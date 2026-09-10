@@ -1,0 +1,868 @@
+ERROR: Failed to open 'user://logs/godot2026-09-10T01.16.11.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Photon beams select distinct audio
+PASS Photon contributors do not multiply firing cues
+PASS Repair does not sound like production completion
+PASS Airborne guns select shorter firing audio
+PASS Distinct combat cues have distinct PCM
+PASS expansion recovery: construction is paid entirely by actual salvage refunds
+PASS expansion recovery: saved construction resumes without duplicate rebuilding or repeated liquidation
+EXPANSION_RECOVERY earned=1120 credits=95 refineries=(25, 14)
+PASS expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+EXPANSION_TECH time=572.8912 factory=True earned=4160
+PASS expansion recovery: income recovery also restores operational vehicle production
+PASS expansion recovery: no liquidation without construction rights
+PASS expansion recovery: no liquidation for an unscouted remote field
+PASS expansion recovery: no liquidation when refunds cannot fund a working replacement
+PASS expansion recovery: no liquidation when worker settings cannot service the planned field
+PASS expansion recovery: no liquidation while the existing mining area still has ore
+PASS expansion recovery: no liquidation while a worker is carrying income home
+PASS expansion recovery: no liquidation inside an observed hostile firing sector
+PASS expansion recovery: no liquidation when the known field is unreachable
+PASS exhaustion: confirmed empty mines do not trigger salvage of combat infrastructure
+PASS exhaustion: no replacement miner ordered after confirmed depletion
+PASS exhaustion: hidden depletion cannot suppress recovery using unexplored deposits
+PASS exhaustion: carried ore still triggers refinery recovery
+PASS exhaustion: no empty-economy refinery rebuild without ore or cargo
+PASS air targeting does not implicitly grant missile interception
+PASS model attack rejects visible incompatible air target
+PASS incompatible direct damage is zero
+PASS ground weapons do not inflate aircraft threat facts
+PASS automatic fire skips incompatible manual target and hits eligible ground enemy
+PASS ground shell splash excludes airborne target
+PASS explicit air capability participates in threat evaluation
+PASS explicit air capability permits actual weapon fire
+PASS swarm production: 64 drones complete through paid timed production
+PASS swarm production: all 64 drones paid at normal price
+PASS swarm production: 65th order refused without charging
+PASS swarm production: full army survives validated save round trip with cap intact
+PASS swarm production: casualty frees one replacement slot
+PASS swarm production: queued replacement reserves the final slot
+PASS swarm production: cancellation releases capacity and refunds replacement
+PASS swarm production: standard and veteran can target the same army size as the player
+PASS drone bay has tech prerequisite
+PASS Wisp enters drone bay production queue
+PASS air production exits over blocked ground terrain
+PASS newly produced Wisp receives airborne rally over rock terrain
+PASS Wisp flies directly across rock terrain
+PASS air group movement can select a rock-covered destination
+PASS air formation rejects off-map destination
+PASS drone rally permits rock terrain and rejects fractional off-map coordinates
+PASS ground producer rally still rejects rock terrain
+PASS mixed formation gives air exact rock destination and ground reachable terrain
+PASS air scout reveals terrain beyond rock obstruction
+PASS distant enemy does not gain vision from allied drone
+PASS Wisp accepts public sector scout mission
+PASS Wisp rejects entity-id scout targets and capture
+PASS adaptive batches separate air reconnaissance from ground roles
+PASS aircraft mission and producer survive version-two save restore
+PASS version-one ground save remains loadable
+PASS Sentinel detects and damages visible nearby Wisp
+PASS computer does not build reactive anti-air from hidden drone knowledge
+PASS computer builds anti-air after observing an airborne intruder
+PASS Sentinel cannot damage ground armor
+PASS Standard computer builds and caps recon production including queues
+PASS Standard recon respects total army budget
+PASS Standard computer produces bounded attack drones after opening phase
+PASS Relaxed computer builds and caps recon production including queues
+PASS Relaxed recon respects total army budget
+PASS Relaxed computer produces bounded attack drones after opening phase
+PASS Veteran computer builds and caps recon production including queues
+PASS Veteran recon respects total army budget
+PASS Veteran computer produces bounded attack drones after opening phase
+PASS computer does not spend recovery reserve on reconnaissance
+PASS computer salvages air infrastructure to replace its last miner
+PASS click on raised drone selects only drone over its building
+PASS building remains selectable beneath airborne drone
+PASS empty click does not select distant unit
+PASS equal-distance click follows air foreground independent of enumeration
+PASS destroyed drone does not intercept building selection
+PASS air formation: full-cap swarm gets unique valid slots at map corner
+PASS air formation: assignment is stable under selection order and duplicate input
+PASS air formation: one aircraft retains exact fractional destination over rocks
+AIR_FORMATION_ARRIVAL []
+PASS air formation: 64 aircraft complete actual flight into their assigned slots
+PASS air formation: arriving swarm stays separated
+PASS air formation: full swarm completes edge-to-edge movement within bounds
+PASS air formation: full swarm completes edge-to-edge movement within bounds
+PASS air formation: different aircraft speeds still complete a shared formation move
+PASS Hornet can be produced by drone bay
+PASS Hornet is independent armed air entity
+PASS Hornet accepts visible ground attack intent
+PASS Hornet firing fact counts visible compatible target in range
+PASS Hornet damages ground target with airborne tracer origin
+PASS Hornet firing fact excludes nearby air targets
+PASS Hornet cannot attack airborne scouts
+PASS attack drone rejects infantry capture and scout-only missions
+PASS ground weapons cannot retaliate against aircraft
+PASS Sentinel destroys a nearby Hornet before losing its structure
+PASS Hornet type and per-unit AI level survive save restore
+PASS packed air choices respect basic AI and enemy target layers
+PASS packed air decoder preserves per-unit identity and revision
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS air-to-air weapon line clears ground ridge
+PASS air combat and AI range/threat facts agree across ridge
+PASS interceptors exchange real damage across ground obstruction
+PASS ground and mixed-layer firing preserve terrain cover
+PASS interceptor enters air production queue
+PASS interceptor completes production as armed aircraft
+PASS local interceptor acquires visible raider without model
+PASS interceptor retains valid target without order churn
+PASS interceptor destroys airborne raider without damaging ground armor
+PASS interceptor holds sector after target destruction
+PASS interceptor does not pursue unseen aircraft
+PASS manual interceptor hold overrides autonomous pursuit
+PASS ground raider cannot return air fire while Sentinel counters interceptor
+PASS damaged tactical interceptor returns to air bay for repair
+PASS computer does not buy interceptor from hidden air knowledge
+PASS computer reserves exactly one interceptor after visible air threat
+PASS interceptor save round-trip preserves fast air role
+PASS coastal map separates water from ground terrain
+PASS shipyard requires factory technology
+PASS inland shipyard placement rejected
+PASS shipyard can actually be built on reachable coast
+PASS shipyard default rally points into water
+PASS completed shipyard accepts frigate production
+PASS frigate launches into sea after actual production
+PASS land destination resolves to a water-only coastal route
+PASS frigate completes transit without crossing land
+PASS ground path cannot enter sea
+PASS naval map and frigate survive save round trip
+PASS naval formation assigns distinct water destinations for a land click
+PASS frigate local guard prioritizes visible hostile ships
+PASS naval guard retains target without order churn
+PASS naval guard actually damages enemy vessel
+PASS manual orders retain priority over naval guard
+PASS naval guard does not acquire unseen targets
+PASS tactical frigate evades incoming shell along a safe water route
+PASS save validation rejects frigate placed inland
+PASS Tidebreaker Bastion armor applies at spawn without granting Veil extra health
+PASS Tidebreaker Veil retains distinct mobility advantage
+PASS Atlas Bastion armor applies at spawn without granting Veil extra health
+PASS Atlas Veil retains distinct mobility advantage
+PASS Bastion surface armor does not silently buff aircraft
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS shipyard repairs vessel at 12 HP/sec and charges restored HP
+PASS disabled shipyard cannot repair vessels
+PASS shipyard repairs stop when credits run out
+PASS critical tactical frigate returns to reachable shipyard
+PASS model scheduling and application preserve active naval service
+PASS naval repair assignment survives validated save round trip
+PASS frigate completes return and repairs without leaving sea
+PASS manual hold prevents automatic shipyard return
+NAVAL_NATURAL Standard time=419.9857 credits=88 reserved=45 units=Base:(21, 10):0:q0,Infantry:(3.275063, 9.128764):0:q0,Infantry:(3.1524482, 12.413373):0:q0,Harvester:(19.8486, 9.591768):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q0,Harvester:(15.981067, 7.176573):0:q0,Factory:(18, 7):0:q0,Infantry:(2.335476, 12.753292):0:q0,Rocket:(6.0258417, 8.90974):0:q0,Tank:(5.1146474, 8.075464):0:q0,Infantry:(3.7337995, 7.8666673):0:q0,Rocket:(5.993081, 10.280027):0:q0,Tank:(4.7418165, 10.573932):0:q0,Infantry:(3.7265005, 10.120049):0:q0,Rocket:(6.151914, 9.59829):0:q0,DroneBay:(23, 12):0:q0,Infantry:(3.900993, 9.442149):0:q0,Artillery:(8.179675, 9.287932):0:q0,Infantry:(4.097687, 8.770356):0:q0,PowerPlant:(17, 13):0:q0,Infantry:(3.9894023, 10.768801):0:q0,Tank:(4.350607, 12.82905):0:q0,Infantry:(3.1720088, 11.664502):0:q0,Wisp:(11.962304, 9.944129):0:q0,Infantry:(4.408107, 9.958596):0:q0,Medic:(3.8016038, 12.151465):0:q0,Wisp:(8.047388, 15.98564):0:q0,Rocket:(5.281581, 7.395663):0:q0,Medic:(4.4945364, 12.052255):0:q0,Rocket:(5.7989297, 8.222961):0:q0,Infantry:(3.320276, 10.979821):0:q0,Tank:(4.382109, 8.130749):0:q0,Rocket:(5.7129273, 11.94861):0:q0,Medic:(4.8258486, 9.3969145):0:q0,Hornet:(4.0610743, 10.219487):0:q0,Infantry:(2.8244917, 10.48566):0:q0,Infantry:(3.8391247, 11.452476):0:q0,Hornet:(4.7571373, 10.293609):0:q0,Tank:(4.793898, 8.697648):0:q0,Infantry:(3.0865438, 9.836406):0:q0,Tank:(5.0903244, 11.62867):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(4.8923316, 3.9999988):0:q0,Tidebreaker:(5.5923295, 3.9999988):0:q0,Rocket:(5.4104066, 10.781259):0:q0,Atlas:(11.079612, 7.000001):0:q0,Infantry:(4.511348, 11.235246):0:q0,Tank:(5.33115, 10.045134):0:q0,Infantry:(18.813883, 7.4806795):0:q0,Medic:(17.147608, 8.682617):0:q0,Rocket:(19.066626, 6.8279023):0:q0
+PASS Standard natural starting economy completes naval fleet within seven minutes
+PASS Standard natural naval development respects army and credit limits
+NAVAL_NATURAL Relaxed time=419.9857 credits=6250 reserved=12 units=Base:(21, 10):0:q0,Infantry:(16.980276, 12.004604):0:q0,Infantry:(11.3858795, 11.949806):0:q0,Harvester:(19.994818, 11.551402):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q0,Factory:(18, 7):0:q0,Harvester:(16.031925, 7.1906075):0:q0,Infantry:(4.7555013, 11.902937):0:q0,Tank:(5.622161, 10.417968):0:q0,Rocket:(5.662394, 8.405629):0:q0,Infantry:(19.94969, 12.107987):0:q0,Medic:(17.523518, 11.963379):0:q0,DroneBay:(23, 12):0:q0,PowerPlant:(17, 13):0:q0,Wisp:(8.025832, 15.961251):0:q0,Hornet:(4.71786, 10.289428):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(5.579664, 3.9999988):0:q0
+PASS Relaxed natural starting economy completes naval fleet within seven minutes
+PASS Relaxed natural naval development respects army and credit limits
+NAVAL_NATURAL Veteran time=419.9857 credits=569 reserved=42 units=Base:(21, 10):0:q0,Infantry:(4.4943986, 9.980617):0:q0,Infantry:(3.127554, 9.871416):0:q0,Harvester:(19.937197, 10.502961):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q0,Factory:(18, 7):0:q0,Harvester:(16.0322, 7.1920333):0:q0,Infantry:(3.4339764, 12.3647785):0:q0,Rocket:(6.0233974, 10.269185):0:q0,Rocket:(5.4071574, 7.56209):0:q0,Infantry:(3.0733783, 11.3332815):0:q0,Infantry:(3.2858987, 10.5532675):0:q0,Artillery:(7.501896, 8.216468):0:q0,Rocket:(4.3805017, 9.281497):0:q0,Medic:(5.05753, 9.564829):0:q0,Infantry:(3.6227314, 9.104222):0:q0,Tank:(3.9834857, 13.105048):0:q0,Rocket:(5.890356, 11.549724):0:q0,Infantry:(3.313006, 7.592238):0:q0,Medic:(3.9727886, 7.8260865):0:q0,Infantry:(3.8605635, 11.809782):0:q0,Infantry:(2.9468296, 8.922137):0:q0,Infantry:(3.9808152, 10.456857):0:q0,Infantry:(4.6922336, 10.652507):0:q0,DroneBay:(23, 12):0:q0,Tank:(5.323422, 10.263548):0:q0,Rocket:(5.2030067, 11.682192):0:q0,Infantry:(3.4951475, 8.337806):0:q0,PowerPlant:(17, 13):0:q0,Medic:(5.1834087, 8.876245):0:q0,Rocket:(4.352193, 7.237827):0:q0,Medic:(4.6110115, 8.113776):0:q0,Wisp:(11.9953575, 10.0070305):0:q0,Infantry:(4.414004, 11.294833):0:q0,Wisp:(21.0672, 12.04032):0:q0,Rocket:(4.1338663, 8.625956):0:q0,Tank:(4.5402436, 12.680762):0:q0,Rocket:(5.46439, 12.356001):0:q0,Tank:(4.5659504, 11.978138):0:q0,Infantry:(3.824129, 9.774622):0:q0,Infantry:(3.737935, 11.113366):0:q0,Tank:(5.5277066, 10.949454):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(4.8923316, 3.9999988):0:q0,Tidebreaker:(5.5923295, 3.9999988):0:q0,Infantry:(19.014896, 6.961372):0:q0,Atlas:(11.07082, 7.0000005):0:q0,Tank:(16.527815, 6.444999):0:q0
+PASS Veteran natural starting economy completes naval fleet within seven minutes
+PASS Veteran natural naval development respects army and credit limits
+PASS computer skips navy on land-only map
+PASS established coastal economy plans shipyard
+PASS naval construction preserves economic reserve
+PASS computer actually places shipyard on legal coast
+PASS computer does not duplicate unfinished shipyard
+PASS computer completes two frigates and respects fleet cap
+PASS computer-produced frigates remain on water
+PASS naval patrol fixture begins with hidden coastal target
+PASS computer scouts coastline without hidden target coordinates
+PASS ongoing naval reconnaissance keeps stable orders
+PASS computer frigate discovers and attacks coastal structure during real patrol
+PASS naval patrol preserves explicit model maneuver
+PASS naval patrol: fully explored coast still launches a public-sector patrol at three minutes
+PASS naval patrol: revealed-map frigate actually reaches and engages enemy coastline
+PASS naval patrol: explored inland core still requires current allied vision before firing
+PASS technology budget: naval savings do not interrupt the opening economy
+PASS technology budget: established coastal economy starts saving at three minutes
+PASS technology budget: saves toward shipyard before it is affordable
+PASS technology budget: routine ground queues cannot consume reserved shipyard funds
+PASS technology budget: actual mining funds shipyard construction and frigate completion
+PASS technology budget: fleet purchase respects funds and population
+PASS technology budget: visible base raid releases savings for immediate defense
+PASS technology budget: hidden distant troops do not suppress naval funding
+PASS technology budget: no legal shoreline means no stranded shipyard reserve
+PASS technology budget: dry map and no known siege target reserve nothing
+PASS technology budget: visible building justifies missile carrier savings
+PASS technology budget: fulfilled missile order releases ordinary recruitment
+PASS expansion mining: two reachable known fields support four harvesters
+PASS expansion mining: unfinished refinery cannot justify extra workers
+PASS expansion mining: known depleted expansion does not trigger extra workers
+PASS expansion mining: isolated ore does not justify extra workers
+PASS expansion mining: normal paid queues complete four workers and deliver actual ore
+PASS expansion mining: funding and population remain bounded
+PASS ore routing: automatic preference skips an enclosed nearer field
+PASS ore routing: model proposals cannot reassign a sealed mineral field
+PASS ore routing: unreachable manual assignment explains failure and preserves order
+PASS ore routing: obstructed standing cycle switches fields and delivers real income
+PASS ore routing: cleared route restores field selection and manual assignment
+PASS mining delivery: bypasses sealed nearest refinery and pays cargo at reachable facility
+PASS mining delivery: alternate return route preserves manual order ownership
+PASS mining delivery: no reachable facility preserves cargo without phantom payment
+PASS mining delivery: opening a route automatically resumes cargo delivery
+PASS mining production: unstaffed reachable expansion precedes staffed home refinery
+PASS mining production: queued workers count toward field staffing
+PASS mining production: selecting producer preserves existing manual assignments
+PASS mining production: paid forward worker reaches expansion and extracts ore
+PASS mining production: known depleted field does not attract new workers
+PASS mining production: inaccessible expansion does not attract new workers
+PASS refinery rally: valid ore assignment accepted
+PASS refinery rally: invalid point preserves previous assignment
+PASS refinery rally: actual paid worker mines specified field instead of nearest field
+PASS refinery rally: assignment survives save round trip
+PASS refinery rally: older saves default to automatic mining
+PASS refinery rally: invalid saved field reference is rejected
+PASS refinery rally: blocked field cannot receive new miners
+PASS refinery rally: depleted assignment falls back to automatic selection
+PASS refinery rally: right-clicking refinery restores automatic mining
+PASS production rally: a walkable but isolated destination is rejected
+PASS production rally: destination reachable through another producer exit is valid
+PASS production rally: paid tank exits via connected side and reaches rally
+PASS production rally: shipyard rejects disconnected water while accepting connected water
+PASS air defense budget: routine troops preserve insufficient Sentinel construction funds
+PASS air defense budget: actual ore delivery funds exactly one completed Sentinel
+PASS air defense budget: completed defense uses real funds
+PASS air defense placement: covers observed northern raid instead of southern preset
+PASS air defense placement: responds to observed southern approach
+PASS air defense placement: hidden aircraft movement cannot affect site order
+PASS air defense placement: preserve front approach coverage instead of rear-only protection
+PASS air defense placement: invalid terrain excluded
+PASS building clearance: crowded placement rejected without spending credits
+PASS building clearance: diagonal clearance still permits a real paid build
+PASS building clearance: existing dense save retains its completed structures
+PASS building clearance: restored games apply new spacing only to future construction
+PASS player defense: idle tactical rally unit responds to visible core raid
+PASS player defense: basic level, player hold and model task retain control
+PASS player defense: stale model result cannot erase local response
+PLAYER_DEFENSE_ENGAGEMENT start=(2, 15) position=(5.7456193, 13.669009) action=attack path=4 enemyHp=198
+PASS player defense: actual movement and fire engage the raider
+PASS player defense: losing visible base contact stops pursuit
+PASS cruise carrier cannot fire on unseen distant structure
+PASS scout vision enables delayed conventional missile over terrain
+PASS in-flight cruise payload and deadline survive save restore
+PASS missile delivers conventional building damage after launcher destroyed and restore
+PASS cruise impact spares friendlies and air while moving ground units can dodge (friendly=180, air=70, dodger=180, position=(16.974602, 8.933746))
+PASS cruise launcher excludes aircraft and has close-range blind zone
+PASS missile carrier cannot launch inside minimum range
+PASS missile carrier waits for stationary deployment
+PASS deployed missile carrier launches after two seconds
+PASS cruise carrier enters factory queue
+PASS factory completes cruise carrier production
+PASS point defense destroys cruise missile before it damages target
+PASS simultaneous missile salvo saturates one defense cooldown
+PASS low power prevents missile interception
+PASS disabled point defense cannot intercept
+PASS point defense does not intercept ordinary artillery shells
+PASS point defense ignores allied missile traffic
+PASS missile interception does not grant ground or aircraft weapons
+PASS interception emits visual event and starts cooldown
+PASS save restore preserves interception cooldown against follow-up missile
+PASS computer missile defense ignores hidden launchers
+PASS computer funds full interception power before point defense
+PASS computer waits for pending interception power without duplication
+PASS visible launcher and available power enable defensive response
+PASS point defense procurement preserves 350-credit reserve
+PASS computer actually constructs point defense near core
+PASS computer does not duplicate unfinished point defense
+PASS visible inbound missile can trigger defense without seeing launcher
+PASS observed missile defense requirement survives loss of current threat visibility
+PASS missile threat memory persists through save restore
+PASS missile threat memory expires without fresh sightings
+PASS brief visible missile is remembered between director updates
+PASS local missile battery prefers visible infrastructure over nearby infantry
+PASS missile battery retains valid target without revision churn
+PASS local missile battery launches from stand-off position without advancing
+PASS out-of-range target does not lure local missile carrier forward
+PASS missile battery relinquishes target when spotter vision is lost
+PASS manual carrier reposition retains priority
+PASS explicit model carrier maneuver retains priority
+PASS computer ground assault does not absorb stand-off missile battery
+PASS computer missile battery refuses unscouted route
+PASS computer missile battery advances along explored route toward visible structure
+PASS computer missile battery rejects route through observed turret coverage
+PASS computer battery relocates, deploys and damages core from stand-off range
+PASS player Tactical missile refuses an unexplored route
+PASS player Tactical missile advances toward observed building with computer disabled
+PASS player manual battery hold overrides automatic positioning
+PASS Basic player missile retains stationary acquisition behavior
+PASS computer does not procure missiles from hidden structure knowledge
+PASS computer funds exactly one carrier including queued production
+PASS missile procurement respects computer army cap
+PASS scout route does not reveal a hidden air defense
+PASS scout detours around every segment of observed anti-air coverage
+PASS scout rejects a destination inside observed anti-air coverage
+PASS scout can cross a currently disabled air defense
+PASS scout already inside coverage can escape outward
+PASS rules-only scout starts public-sector reconnaissance
+PASS local scouts divide unexplored sectors
+PASS scout retains in-progress route without revision churn
+PASS local scout route resumes unchanged after save restore
+PASS local scouts actually reveal all public sectors through simulation
+PASS completed reconnaissance settles without repeated orders
+PASS Tactical scout revisits explored sectors that lost visibility
+PASS Tactical patrol preserves its in-progress destination
+PASS reconnaissance patrol destination survives save restoration
+PASS manual scout hold overrides local exploration
+PASS explicit model scout sector is preserved
+PASS shared facts: exact reconstruction preserves mixed attributes and independent health
+PASS shared facts: only identical static attributes are shared
+PASS repair review: damaged aircraft cannot create an unserviceable patient request
+PASS repair review: damaged ground ally still requests reassessment
+PASS repair review: local response targets serviceable ally and rejects stale standby
+PASS hybrid: unfinished rally is not interrupted by raid mission
+PASS hybrid: actual rally arrival continues into raid flight
+PASS hybrid: completed model move is not mistaken for factory rally
+PASS hybrid: manual lock wins even with rally source
+PASS hybrid: disabled anti-air does not trigger emergency retreat
+PASS hybrid: disabled threat sensing matches actual cease-fire
+PASS hybrid: defense reactivation restores threat and retreat
+PASS hybrid: idle raider continues mission without model
+PASS hybrid: old model reply cannot undo rule order
+PASS hybrid: ongoing mission does not churn revisions
+PASS hybrid: raid order produces actual flight
+PASS hybrid: player hold overrides standing raid
+PASS hybrid: threatened tactical drone retreats immediately
+PASS hybrid: even fresh model attack cannot interrupt rule retreat
+PASS hybrid: retreating unit does not waste model queue slots
+PASS hybrid: duplicate model retreat cannot clear local protection
+PASS hybrid: save/load preserves retreat protection
+PASS hybrid: reaching safety returns unit to model review
+PASS hybrid: basic AI does not gain tactical retreat
+PASS hybrid: low health alone does not trigger emergency retreat
+PASS hybrid: explicit player order also overrides emergency rule
+PASS hybrid: no raid during opening phase
+PASS hybrid: independent policies change retreat threshold
+PASS hybrid: per-unit retreat policy survives save/load
+PASS hybrid: stable policy does not trigger extra inference
+PASS hybrid: policy change rejects old reply and requests immediate review
+PASS hybrid: invalid saved retreat policy rejected
+PASS AI cancellation: live batch is retained
+PASS AI cancellation: one useful unit preserves entire request
+PASS AI cancellation: manual override plus destroyed unit makes batch obsolete
+PASS AI cancellation: empty tracking is not a cancellation signal
+PASS Compatible API preserves base path
+PASS Provider rejects unsafe or ambiguous URL
+PASS Provider rejects unsafe or ambiguous URL
+PASS Provider rejects unsafe or ambiguous URL
+PASS Provider rejects unsafe or ambiguous URL
+PASS Compatible request uses configured endpoint and bearer authentication
+PASS Compatible payload uses model and chat messages without Ollama options
+PASS Compatible reply decodes with original revision
+PASS Compatible reply cannot overwrite newer player order
+PASS Malformed or empty compatible response yields no orders
+PASS Malformed or empty compatible response yields no orders
+PASS Malformed or empty compatible response yields no orders
+PASS Malformed or empty compatible response yields no orders
+PASS Provider failure does not expose API key or response body
+PASS Local simulation continues during unresolved API request and preserves player command
+PASS Local commander launches and moves ground squad while API never responds
+PASS Fresh model standby is preserved
+PASS Expired model standby returns saved ground squad to local commander
+PASS Standby expiry preserves explicit player hold
+PASS Standby expiry preserves useful firing position
+PASS Cancelled compatible request returns no orders
+PASS Ollama retains native schema and never receives compatible API key
+PASS Optional Ollama still decodes native replies
+PASS siege auto-target: visible in-range building takes priority over closer infantry
+PASS siege auto-target: actual impact damages the chosen structure
+PASS siege auto-target: explicit player infantry target retains priority
+PASS siege auto-target: obscured structure does not override a visible infantry target
+PASS siege auto-target: minimum range still excludes nearby structures
+PASS repair rules: select damaged ground ally, not aircraft
+PASS repair rules: retain active repair without churn
+PASS repair rules: actual paid repair completes and returns to standby
+PASS repair rules: manual hold overrides automatic support
+PASS repair rules: preserve model positioning
+PASS repair rules: accept model standby
+PASS repair rules: model standby still provides local support
+PASS repair rules: stale model reply cannot undo new support
+PASS repair rules: model standby results in actual paid healing
+PASS repair rules: preserve explicit model escort despite nearby casualty
+PASS repair rules: player hold remains authoritative after lock expires
+PASS repair rules: distant reachable casualty acquired
+PASS repair rules: blocked active route switches to reachable casualty
+PASS shell evasion: tactical unit reacts to visible impact
+PASS shell evasion: basic level and manual control are respected
+PASS shell evasion: stale reply cannot cancel dodge
+PASS shell evasion: active dodge does not churn orders
+PASS shell evasion: actual movement avoids damage while stationary units are hit
+PASS siege counter: scouted artillery destroys powered photon array outside beam range
+PASS shell evasion: miner retains cargo during dodge
+PASS shell evasion: saved miner resumes work and delivers cargo without model
+PASS shell evasion: standing ground mission is remembered
+PASS shell evasion: saved strike mission resumes after dodge
+PASS shell evasion: explicit new order cancels pending mission resume
+PASS ground rules: dispersed reserves receive a reachable regroup route
+PASS ground rules: ongoing regroup travel is preserved
+PASS ground rules: saved regroup route resumes without replacement
+PASS ground rules: visible base raid interrupts regroup travel
+PASS ground rules: interrupted regroup resumes offensive after base threat ends
+PASS ground rules: dispersed reserves actually converge and launch an attack
+PASS ground rules: undersized group waits and player lock is excluded
+PASS ground rules: model defense is preserved
+PASS ground rules: no opening rush
+PASS ground rules: distant rally travel is not interrupted
+PASS ground rules: assembled squad receives attack move
+PASS ground rules: stale model result cannot undo launch
+PASS ground rules: active mission does not churn revisions
+PASS ground rules: standing order moves actual ground units
+PASS ground rules: fresh model tactics can replace standing mission
+PASS relay mission: capturers and ground escorts receive reachable central objectives
+PASS relay mission: old model result cannot cancel assignment
+PASS relay mission: in-progress capture does not churn orders
+PASS relay mission: saved team actually captures, garrisons infantry and advances armor
+PASS relay mission: surviving garrison responds to ownership loss
+PASS relay mission: surviving escorts regroup when all capturers are lost
+PASS relay mission: capture completion preserves explicit model replacement
+PASS placement exposure: known tank coverage is advisory and keeps legal construction available
+PASS placement exposure: hidden attackers do not leak through warning
+PASS placement exposure: intervening ridge blocks direct ground fire
+PASS placement exposure: air-only interceptor cannot threaten construction
+PASS placement exposure: missile minimum range is respected
+PASS placement exposure: visible cruise missile coverage crosses terrain
+PASS defense coverage: ridge blocks the core approach while clear flank remains covered
+PASS defense coverage: explored cell classification follows actual weapon range and terrain line
+PASS defense coverage: unseen intervening terrain is omitted and cannot reveal hidden rocks
+PASS defense coverage: actual turret damages clear target and cannot fire across ridge
+PASS artillery rally: factory accepts paid siege production
+PASS artillery rally: produced crawler travels without deploying and actually arrives
+PASS artillery rally: arrival still requires deployment time
+ARTILLERY_RALLY deployment=4.50 action=move source=Rally targetHp=472.0
+PASS artillery rally: saved stationary crawler deploys and damages visible target without another order
+PASS expanded map 0: 1728 playable cells and 33-tile core separation
+PASS expanded map 0/0: distant enemy, relay and every deposit have land routes
+PASS expanded map 0/0: own economy known; enemy core remains concealed
+PASS expanded map 0/1: distant enemy, relay and every deposit have land routes
+PASS expanded map 0/1: own economy known; enemy core remains concealed
+PASS expanded map 0: relay reveals its actual sector and enables forward ore construction
+PASS expanded map 0: save roundtrip retains geometry, starts and relay vision
+EXPANDED_ECONOMY map=0 earned=4000 produced=21 units=Base:(40, 18):(40, 18):cargo0:path0:Awaiting local AI orders;Harvester:(39.862648, 22.590452):(40, 24):cargo0:path1:Cargo delivered;Refinery:(39, 21):(39, 21):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 18):(37, 18):cargo0:path0:Awaiting local AI orders;Barracks:(40, 15):(40, 15):cargo0:path0:Awaiting local AI orders;Harvester:(39.948116, 23.121414):(40, 24):cargo120:path0:Extracting ore;Factory:(37, 15):(37, 15):cargo0:path0:Awaiting local AI orders;DroneBay:(42, 20):(42, 20):cargo0:path0:Awaiting local AI orders;PowerPlant:(43, 17):(43, 17):cargo0:path0:Awaiting local AI orders
+PASS expanded map 0: opponent delivers ore and produces a paid army by 150 seconds
+PASS legacy map 0: v2 save restores exact compact terrain and coordinates
+PASS expanded map 1: 1728 playable cells and 33-tile core separation
+PASS expanded map 1/0: distant enemy, relay and every deposit have land routes
+PASS expanded map 1/0: own economy known; enemy core remains concealed
+PASS expanded map 1/1: distant enemy, relay and every deposit have land routes
+PASS expanded map 1/1: own economy known; enemy core remains concealed
+PASS expanded map 1: relay reveals its actual sector and enables forward ore construction
+PASS expanded map 1: save roundtrip retains geometry, starts and relay vision
+EXPANDED_ECONOMY map=1 earned=4000 produced=21 units=Base:(40, 18):(40, 18):cargo0:path0:Awaiting local AI orders;Harvester:(39.862648, 22.590452):(40, 24):cargo0:path1:Cargo delivered;Refinery:(39, 21):(39, 21):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 18):(37, 18):cargo0:path0:Awaiting local AI orders;Barracks:(40, 15):(40, 15):cargo0:path0:Awaiting local AI orders;Harvester:(39.948116, 23.121414):(40, 24):cargo120:path0:Extracting ore;Factory:(37, 15):(37, 15):cargo0:path0:Awaiting local AI orders;DroneBay:(42, 20):(42, 20):cargo0:path0:Awaiting local AI orders;PowerPlant:(43, 17):(43, 17):cargo0:path0:Awaiting local AI orders
+PASS expanded map 1: opponent delivers ore and produces a paid army by 150 seconds
+PASS legacy map 1: v2 save restores exact compact terrain and coordinates
+PASS expanded map 2: 1728 playable cells and 33-tile core separation
+PASS expanded map 2/0: distant enemy, relay and every deposit have land routes
+PASS expanded map 2/0: own economy known; enemy core remains concealed
+PASS expanded map 2/1: distant enemy, relay and every deposit have land routes
+PASS expanded map 2/1: own economy known; enemy core remains concealed
+PASS expanded map 2: relay reveals its actual sector and enables forward ore construction
+PASS expanded coast: connected 48-tile sea and legal land starts
+PASS expanded map 2: save roundtrip retains geometry, starts and relay vision
+EXPANDED_ECONOMY map=2 earned=4000 produced=21 units=Base:(40, 15):(40, 15):cargo0:path0:Awaiting local AI orders;Harvester:(39.862648, 19.590452):(40, 21):cargo0:path1:Cargo delivered;Refinery:(39, 18):(39, 18):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 15):(37, 15):cargo0:path0:Awaiting local AI orders;Barracks:(40, 12):(40, 12):cargo0:path0:Awaiting local AI orders;Harvester:(39.948116, 20.121414):(40, 21):cargo120:path0:Extracting ore;Factory:(37, 12):(37, 12):cargo0:path0:Awaiting local AI orders;DroneBay:(42, 17):(42, 17):cargo0:path0:Awaiting local AI orders;PowerPlant:(43, 14):(43, 14):cargo0:path0:Awaiting local AI orders
+PASS expanded map 2: opponent delivers ore and produces a paid army by 150 seconds
+PASS legacy map 2: v2 save restores exact compact terrain and coordinates
+PASS Large map catalog offers six choices and defaults to a large battlefield
+PASS Large map 3: at least 4800 cells and 60-tile base separation
+PASS Large map 3: starts and ore on usable land
+PASS Large map 3/0: long enemy approach, relay and resource routes exist
+PASS Large map 3/0: own ore known, enemy start concealed
+PASS Large map 3/0: central resources support actual relay expansion
+PASS Large map 3/1: long enemy approach, relay and resource routes exist
+PASS Large map 3/1: own ore known, enemy start concealed
+PASS Large map 3/1: central resources support actual relay expansion
+PASS Large map 3: geometry survives save/load
+PASS Large map 3: invalid legacy geometry rejected explicitly
+PASS Large map 3: both starting harvesters actually reach and collect ore
+PASS Large map 4: at least 4800 cells and 60-tile base separation
+PASS Large map 4: starts and ore on usable land
+PASS Large map 4/0: long enemy approach, relay and resource routes exist
+PASS Large map 4/0: own ore known, enemy start concealed
+PASS Large map 4/0: central resources support actual relay expansion
+PASS Large map 4/1: long enemy approach, relay and resource routes exist
+PASS Large map 4/1: own ore known, enemy start concealed
+PASS Large map 4/1: central resources support actual relay expansion
+PASS Large map 4: geometry survives save/load
+PASS Large map 4: invalid legacy geometry rejected explicitly
+PASS Large map 4: both starting harvesters actually reach and collect ore
+PASS Large map 5: at least 4800 cells and 60-tile base separation
+PASS Large map 5: starts and ore on usable land
+PASS Large map 5/0: long enemy approach, relay and resource routes exist
+PASS Large map 5/0: own ore known, enemy start concealed
+PASS Large map 5/0: central resources support actual relay expansion
+PASS Large map 5/1: long enemy approach, relay and resource routes exist
+PASS Large map 5/1: own ore known, enemy start concealed
+PASS Large map 5/1: central resources support actual relay expansion
+PASS Large map 5: geometry survives save/load
+PASS Large coast 5: ships can traverse the ocean
+PASS Large map 5: invalid legacy geometry rejected explicitly
+PASS Large map 5: both starting harvesters actually reach and collect ore
+SURFACE_CROSSING Tank obstruction=False a=(23.949823, 17.99619) path=0 b=(20.050177, 18.00381) path=0
+PASS surface traffic Tank/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tank/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tank obstruction=True a=(23.980093, 17.95152) path=0 b=(20.020916, 17.948587) path=0
+PASS surface traffic Tank/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tank/True: passing preserves both player destinations and ownership
+SURFACE_CROSSING Harvester obstruction=False a=(23.950712, 17.996479) path=0 b=(20.049288, 18.003521) path=0
+PASS surface traffic Harvester/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Harvester/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Harvester obstruction=True a=(23.980066, 17.949955) path=0 b=(20.014942, 17.964148) path=0
+PASS surface traffic Harvester/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Harvester/True: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tidebreaker obstruction=False a=(23.923029, 7.9940295) path=0 b=(20.076971, 8.005971) path=0
+PASS surface traffic Tidebreaker/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tidebreaker/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tidebreaker obstruction=True a=(23.977762, 7.941243) path=0 b=(20.016989, 7.9577427) path=0
+PASS surface traffic Tidebreaker/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tidebreaker/True: passing preserves both player destinations and ownership
+PASS surface traffic: batteries stopped to fire are not treated as opposing moving traffic
+MINING_TRAFFIC wall=0 earned=4000 produced=23
+PASS mining traffic 0: original head-on coastal geometry sustains income and paid production
+PASS mining traffic 0: stays on legal terrain and preserves manual mining assignment
+MINING_TRAFFIC wall=-1 earned=4160 produced=23
+PASS mining traffic -1: original head-on coastal geometry sustains income and paid production
+PASS mining traffic -1: stays on legal terrain and preserves manual mining assignment
+MINING_TRAFFIC wall=1 earned=4000 produced=23
+PASS mining traffic 1: original head-on coastal geometry sustains income and paid production
+PASS mining traffic 1: stays on legal terrain and preserves manual mining assignment
+PASS base defense: nearby guard intercepts visible raider before opening strike time
+PASS base defense: player and model missions are preserved
+PASS base defense: unchanged contact does not churn revisions
+PASS base defense: stale inference cannot overwrite interception
+PASS base defense: interception actually moves and damages the raider
+PASS base defense: early contact loss returns to staging
+PASS base defense: later incursion creates a new defense mission
+PASS base defense: lost contact resumes strike without tracking hidden raider
+PASS base defense: unarmed aircraft does not distract ground guards
+PASS base defense: disabled computer does not redirect units
+PASS ground recovery: damaged survivors keep recovering
+PASS ground recovery: restored repaired survivors rejoin staging
+PASS ground recovery: recovered squad resumes real strike mission
+PASS ground recovery: recovered rover resumes repair work
+PASS ground recovery: player unit awaits orders instead of attacking automatically
+PASS ground recovery: explicit player retreat remains untouched
+PASS repair cannot cross rock cover or charge for blocked work
+PASS manual repair follows route around cover before restoring health
+PASS nearest free building approach is isolated by rocks
+PASS building approach chooses reachable alternative around obstruction
+PASS repair AI assigns reachable building repair instead of discarding target
+PASS repair rover follows detour and actually restores building health
+PASS fully enclosed building has no fabricated approach route
+PASS photon: requires completed factory
+PASS photon: factory unlocks construction
+PASS photon: visible charge precedes damage
+PASS photon: save preserves charging progress
+PASS photon: blackout interrupts charge without damage
+PASS photon: charged beam damages armor and starts recovery
+PASS photon: out-of-range target cancels charge
+PASS photon: insufficient power cancels charge
+PASS photon: aircraft are a counter, not valid targets
+PASS photon: invalid saved charge rejected
+PASS photon director: funds power before tower
+PASS photon director: waits for pending power
+PASS photon director: healthy economy builds defense
+PASS photon director: protects operating reserve
+PASS photon director: pending tower prevents duplicates
+PASS photon: at most two partners focus a double-strength shot
+PASS photon: nearest contributors consume their firing opportunity only
+PASS photon: consumed contributors do not duplicate damage
+PASS photon: blocked, disabled and cooling towers cannot contribute
+PASS photon: unfinished arrays cannot amplify beams
+PASS service: damaged tactical drone returns to friendly bay
+PASS service: return mission produces actual flight toward bay
+PASS service: repair journey owns unit while model waits
+PASS service: assignment persists through save/load
+PASS service: powered bay restores HP and charges exact cost
+PASS service: disabled bay cannot repair
+PASS service: repairs cannot overspend remaining funds
+PASS service: no free repair when broke
+PASS service: repaired Hornet resumes raid
+PASS service: manual order cancels autonomous service
+PASS service: destroyed bay releases waiting drone
+PASS service: one bay repairs only one drone per tick
+PASS service: low power slows repair to 35 percent
+PASS service: overlapping bays cannot stack repairs on one drone
+PASS service: active repair prevents simultaneous weapon fire
+PASS service: leaving service range restores weapon fire
+PASS service: eight returning drones finish repairs without crowding deadlock
+PASS service: multi-drone cycle charges only restored health
+PASS service: assigned bay can be salvaged during return
+PASS service: save immediately after salvage resumes toward surviving bay
+PASS service: replacement bay completes restored repair journey
+PASS service: repaired scout resumes reconnaissance after saved bay replacement
+PASS service: stale model reply cannot cancel resumed reconnaissance
+PASS service: player hold supersedes repaired scout patrol without reassignment
+PASS service: new return prefers working bay over closer disabled bay
+PASS service: interrupted repair diverts to operational bay
+PASS service: diversion rejects prior model reply
+PASS service: all disabled bays wait without diversion loop
+PASS blackout grid: funded production starts with full supply
+PASS blackout grid: observed enemy generator accepts support target
+PASS blackout grid: disabled generator slows remote factory without disabling it
+PASS blackout grid: loading preserves loss of supply
+PASS blackout grid: remote production advances at low-power rate
+PASS blackout grid: expiry restores power and full production rate
+PASS blackout grid: destroyed generator does not return after expiry
+PASS support budget: visible generator and established army justify cast savings
+PASS support budget: ground production preserves incomplete support fund
+PASS support budget: director pays for visible generator strike at threshold
+PASS support budget: cooldown releases savings
+PASS support budget: visible base raid releases savings
+PASS support budget: lost vision releases target instead of using explored memory
+PASS support budget: damaged mining economy retains priority
+PASS support budget: disabled caster cannot reserve money
+PASS support budget: required missile technology keeps its funding priority
+PASS support budget: relaxed difficulty respects later support timing
+PASS support budget: initial air infrastructure may spend before optional support
+PASS save backup: first save loads primary without inventing backup
+PASS save backup: second save retains previous valid game
+PASS save backup: recovery reports fallback and preserves damaged primary
+PASS save backup: corrupt primary cannot replace good backup on next save
+PASS save backup: rejected new state leaves both copies untouched
+PASS save backup: missing primary can recover previous game
+PASS save backup: incompatible primary can recover compatible backup
+PASS save backup: two invalid copies fail instead of inventing a game
+PASS save backup: failed backup replacement leaves current game intact
+PASS save backup: no temporary files after completed writes
+PASS core alert: opening state is silent
+PASS core alert: enemy damage cannot reveal an alarm
+PASS core alert: own damage triggers visible warning and sound
+PASS core alert: repeated damage refreshes display without sound spam
+PASS core alert: repair does not trigger and old warning expires
+PASS core alert: later attack can sound again
+PASS core alert: loaded damaged core starts without false warning
+PASS core alert: match result supersedes core warning
+PASS economy start: core, two guards, one harvester, $1200
+PASS no free starting refinery
+PASS AI opening guard task prevents early expedition
+PASS harvester rejects enemy sector outside work radius
+PASS factory prerequisite
+PASS build radius enforced
+PASS place power plant
+PASS construction charges immediately and needs time
+PASS construction blocks navigation
+PASS overlapping building rejected
+PASS construction completes and supplies power
+PASS place refinery
+PASS harvest, return and deposit credits
+PASS ore is finite and extracted
+PASS place barracks
+PASS queue infantry
+PASS unit cost reserved once
+PASS queued unit cancellation fully refunds
+PASS production spawns mobile unit
+PASS factory unlocks after barracks
+PASS power loss slows production
+PASS low power production rate is 35 percent
+PASS insufficient funds rejected
+PASS destroyed footprint can be rebuilt
+PASS construction cancellation refunds 75 percent
+PASS friendly fire order rejected
+PASS stale inference cannot override player
+PASS active player objective protected
+PASS movement completion restores autonomous eligibility
+PASS basic AI cannot retreat
+PASS Ollama can assign ore target
+PASS tank cannot harvest
+PASS path detours around walls
+PASS army loss does not end economic match
+PASS no old four-minute timeout
+PASS core destruction settles match
+PASS settled world freezes
+PASS computer develops complete economic base
+PASS computer earns and recruits using same rules
+PASS rockets strongly counter armor
+PASS rifles outperform rockets in infantry duel
+PASS siege weapon specializes against structures
+PASS siege cannot shoot inside minimum range
+PASS siege must deploy before firing
+PASS siege telegraphs impact before applying damage
+PASS moving out of marked area dodges shell
+PASS shell damages targets remaining in impact area
+PASS movement resets siege deployment
+PASS infantry accepts relay mission
+PASS infantry captures after eight seconds
+PASS relay retains central vision after squad leaves
+PASS opposing presence contests relay
+PASS recapture transfers vision away from old owner
+PASS invalid relay target rejected
+PASS save restores time and economy
+PASS save restores pending production
+PASS save preserves player authority and invalidates old revisions
+PASS save restores shell and relay vision
+PASS restored economy continues consistently
+PASS unsupported save version rejected
+PASS malformed save rejected
+PASS completed blocked production remains loadable
+PASS atomic save can be read without leftover temporary file
+PASS original impact audio has deterministic nonempty PCM
+PASS victory and defeat have distinct cues
+PASS depleted miners do not navigate to unscouted enemy ore
+PASS manual mining cannot target unknown deposit
+PASS salvage refunds health-scaled structure and queued unit
+PASS core cannot be salvaged
+PASS computer salvages military assets to rebuild lost economy
+PASS tutorial waits for actual selection
+PASS tutorial waits for movement
+PASS tutorial waits for real AI delegation after economy steps
+PASS tutorial completes after delegation confirmation
+PASS map starts and deposits avoid walls: Ashen Crossing
+PASS map routes reach relay and all ore: 0 / 0
+PASS map routes reach relay and all ore: 0 / 1
+PASS alternative invasion route exists: 0
+PASS map layout survives save/load: 0
+PASS computer economy develops on map: 0
+PASS map starts and deposits avoid walls: Split Basin
+PASS map routes reach relay and all ore: 1 / 0
+PASS map routes reach relay and all ore: 1 / 1
+PASS alternative invasion route exists: 1
+PASS map layout survives save/load: 1
+PASS computer economy develops on map: 1
+PASS map starts and deposits avoid walls: Tidal Reach
+PASS map routes reach relay and all ore: 2 / 0
+PASS map routes reach relay and all ore: 2 / 1
+PASS alternative invasion route exists: 2
+PASS map layout survives save/load: 2
+PASS computer economy develops on map: 2
+PASS maps have different navigable layouts
+PASS factions trade armor against mobility
+PASS support cannot target hidden terrain
+PASS support charges once and schedules warning
+PASS support cooldown rejects repeated casts
+PASS pending support and cooldown survive save/load
+PASS restored support activates once
+PASS support warning precedes damage
+PASS bastion pulse damages marked structures
+PASS veil can call blackout
+PASS blackout disables affected enemy building
+PASS faction and blackout survive save/load
+PASS blackout expires automatically
+PASS destroying factory interrupts pending support
+PASS neutral relay does not permit forward construction
+PASS captured relay permits visible forward refinery
+PASS unfinished refinery does not extend mining service
+PASS completed forward refinery unlocks distant known ore
+PASS forward mine delivers actual income
+PASS relay loss removes construction rights but preserves existing economy
+PASS lost-relay forward base persists across save/load
+PASS destroyed forward refinery removes distant mining service
+PASS computer invests in a scouted relay expansion
+PASS wounded unit gets bounded scheduling priority
+PASS manual authority excludes urgent unit from inference
+PASS aging scheduler serves both full armies without mixing teams
+PASS enemy base starts hidden
+PASS unscouted expansion starts unknown
+PASS scouting reveals enemy
+PASS exploration persists while current sight closes
+PASS hidden resource changes do not leak into intelligence
+PASS rescouting refreshes depleted resource intelligence
+PASS wall blocks line of fire
+PASS AI cannot target unseen enemies
+PASS mixed-team observation batch rejected before network
+PASS accepted stable mission does not immediately requery model
+PASS unchanged mission still receives periodic review
+PASS damage during inference triggers reconsideration after reply
+PASS new visible nearby threat triggers review
+PASS events never override manually held units
+PASS routine cargo changes do not cause redundant model calls
+PASS load requires a fresh model review instead of stale session cache
+PASS world snapshot includes only visible units within its bound
+PASS compact table preserves every observed field and identity
+PASS crowded observations remain bounded and unique
+PASS buildings cannot crowd out threats beside separated batch members
+PASS visible current target retained in crowded context
+PASS empty observation batch safe
+PASS surrender has an explicit defeat reason
+PASS surrender freezes the world without destroying the command core
+PASS settled result cannot be overwritten by surrender
+PASS difficulty builds a funded economy: Standard
+PASS difficulty survives save roundtrip: Standard
+PRESSURE_SAMPLE Standard produced=23 reserved=28 credits=340
+PASS difficulty builds a funded economy: Relaxed
+PASS difficulty survives save roundtrip: Relaxed
+PRESSURE_SAMPLE Relaxed produced=8 reserved=11 credits=2050
+PASS difficulty builds a funded economy: Veteran
+PASS difficulty survives save roundtrip: Veteran
+PRESSURE_SAMPLE Veteran produced=25 reserved=31 credits=210
+PASS older saves default to standard difficulty
+PASS unsupported difficulty rejected without restoring
+PASS relaxed army target includes reserved production across producers
+PASS multiple refineries reserve only the missing harvester
+PASS stale reply has distinct diagnostic reason
+PASS manual authority distinguished from model rule failure
+PASS hidden target rejection is distinguishable
+PASS accepted reply clears rejection diagnostic
+PASS new unit receives no pre-birth scheduling age
+PASS continuous fresh replacements cannot starve an older waiting unit
+PASS adaptive ordinary requests capped at eight
+PASS support cohorts preserve oldest combat leader without mixing roles
+PASS support cohort aged rover receives its own request
+PASS support cohort does not take manual rover control
+PASS urgent request excludes ordinary padding and opposing team
+PASS adaptive scheduling respects manual control
+PASS low health without visible weapon coverage does not shrink a batch
+PASS older ordinary leader is served before urgency without burying urgent unit
+PASS urgent batches cap at two eligible threatened units
+PASS restored units start scheduling age in the new session
+PASS crowded artillery observation retains a visible shootable building
+PASS crowded medic observation retains nearby patient within shared bound
+PASS role relevance never bypasses fog filtering
+PASS targetless action rejects entity target without mutation: hold
+PASS targetless action accepts sentinel: hold
+PASS targetless action rejects entity target without mutation: advance
+PASS targetless action accepts sentinel: advance
+PASS targetless action rejects entity target without mutation: retreat
+PASS targetless action accepts sentinel: retreat
+PASS exactly overlapping held units separate
+PASS crowd separation preserves manual orders and authority
+PASS crowd separation keeps units on walkable cells
+PASS group orders allocate distinct walkable destinations
+PASS formation destinations are reachable by their assigned units
+PASS formation completes movement into a compact separated group
+CROWDED_BATTERY firstShell=3.00 targetHp=9610.0 deployment=18.27
+PASS crowded held artillery settles and fires within ten seconds
+PASS crowded battery group deals actual damage
+PASS nonfatal damage does not create destruction feedback
+PASS fatal damage creates one witnessed destruction event
+PASS unseen enemy destruction stays unannounced to the player
+PASS transient destruction events expire during play
+PASS threat facts count visible hostile weapon coverage only
+PASS threat facts do not reveal enemies through fog
+PASS threat facts respect blocked firing lines
+PASS dead threats and artillery inside minimum range are excluded
+PASS artillery coverage counts within its firing band
+PASS keyed output preserves requested unit and revision
+PASS keyed schema limits retreat per unit AI level without constraining tactical peers
+PASS basic schema preserves multiple model-selected legal actions
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS action-only experiment preserves model identity and action without inventing a rationale
+PASS compact reply preserves identity revision and model reason
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+TESTS_OK 835

@@ -70,12 +70,12 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     training_output = training_result.stdout + training_result.stderr
     (root / '.build-cache/archive-training-test.log').write_text(training_output)
     cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil) ', training_output, re.MULTILINE)
-    expected_cases = {(str(index), faction) for index in range(3) for faction in ('Bastion', 'Veil')}
+    expected_cases = {(str(index), faction) for index in range(6) for faction in ('Bastion', 'Veil')}
     if (training_result.returncode or 'TUTORIAL_FLOW_OK:' not in training_output or
             'ERROR:' in training_output or 'SCRIPT ERROR:' in training_output or
-            len(cases) != 6 or set(cases) != expected_cases):
+            len(cases) != 12 or set(cases) != expected_cases):
         raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
-    print('ARCHIVE_TRAINING_OK: all six map/faction cases complete paid economy and command tutorial')
+    print('ARCHIVE_TRAINING_OK: all twelve map/faction cases complete paid economy and command tutorial')
     naval_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
                                    '--headless', '--', '--naval-training-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=60)

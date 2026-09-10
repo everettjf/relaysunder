@@ -255,8 +255,10 @@ public partial class Main
                         if(sim.Time>=next){CombinedArmsPlayer.Tick(sim,true);next=sim.Time+3;}
                         sim.TickHybridAi();sim.Tick(1f/30);
                     }
-                    ResetBattleCamera();await Capture($"expanded-{map}-base");
-                    battleZoom=.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
+                    ResetBattleCamera();
+                    if(Math.Abs(battleZoom-.8f)>.001f)throw new Exception("Default tile view is not half the previous 1.6 zoom");
+                    await Capture($"expanded-{map}-base");
+                    battleZoom=sim.Width>48?.4f:.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
                     await Capture($"expanded-{map}-overview");
                     foreach(var corner in new[]{Vector2.Zero,new Vector2(sim.Width-1,0),new Vector2(sim.Width-1,sim.Height-1),new Vector2(0,sim.Height-1)})
                     {
@@ -268,7 +270,7 @@ public partial class Main
                     ResetBattleCamera();
                     if(Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Expanded camera did not return home");
                 }
-                GD.Print("EXPANDED_MAP_RENDER_OK three maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp");
+                GD.Print($"EXPANDED_MAP_RENDER_OK {Maps.All.Length} maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp");
                 GetTree().Quit();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--mining-traffic-render"))

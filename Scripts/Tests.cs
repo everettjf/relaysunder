@@ -58,6 +58,7 @@ public static class Tests
             DefenseCoverageTests.Run(Check);
             ArtilleryRallyTests.Run(Check);
             ExpandedMapTests.Run(Check);
+            LargeMapTests.Run(Check);
             MiningTrafficTests.Run(Check);
             ComputerBaseDefenseTests.Run(Check);
             GroundRecoveryTests.Run(Check);
@@ -179,7 +180,7 @@ public static class Tests
             foreach(var kind in new[]{Kind.PowerPlant,Kind.Refinery,Kind.Barracks,Kind.Factory})learning.Spawn(0,kind,new(5,5));learning.Teams[0].Earned=160;learning.Spawn(0,Kind.Infantry,new(5,8));learning.Spawn(0,Kind.Tank,new(6,8));learning.RelayOwner=0;
             for(int stage=2;stage<10;stage++)lesson.Advance(learning,true,true,false);
             Check(lesson.Stage==10&&!lesson.Complete,"tutorial waits for real AI delegation after economy steps");lesson.Advance(learning,true,true,true);Check(lesson.Complete,"tutorial completes after delegation confirmation");
-            for(int mapId=0;mapId<Maps.All.Length;mapId++)
+            for(int mapId=0;mapId<Maps.LegacyCount;mapId++)
             {
                 var battlefield=new Simulation(mapId,expandedMap:false){ComputerEnabled=false};
                 Check(battlefield.Units.All(v=>battlefield.Terrain(Simulation.Cell(v.Position)))&&battlefield.Ores.All(o=>battlefield.Walkable(Simulation.Cell(o.Position))),"map starts and deposits avoid walls: "+Maps.All[mapId].Name);

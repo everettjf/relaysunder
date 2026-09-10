@@ -4,7 +4,7 @@ Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with loc
 
 ## Checkpoint status
 
-Development is paused at the user-requested playable 0.1.0 checkpoint; remaining work is deferred to a future session. Remaining release work and resume instructions are recorded in [TODO.md](TODO.md) and the consolidated [evidence index](docs/EVIDENCE_INDEX.md). This is not a public release. Local packages and historical diagnostic screenshots are intentionally excluded from Git.
+Development has resumed toward macOS release readiness from the playable 0.1.0 checkpoint. Remaining release work and resume instructions are recorded in [TODO.md](TODO.md) and the consolidated [evidence index](docs/EVIDENCE_INDEX.md). This is not a public release. Local packages and historical diagnostic screenshots are intentionally excluded from Git.
 
 ## Play
 
@@ -13,6 +13,21 @@ A standalone macOS development build is available locally at `dist/Signal Front.
 New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.
 
 Double-click `run-macos.command` and select **Rules only (no model)** to play without installing a model. For hybrid tactics, start Ollama with `qwen2.5:7b`, refresh the model list and select it. Alternatively import `project.godot` in Godot_mono.app, build and press F5. The menu detects local models at `http://127.0.0.1:11434`; no cloud inference is used.
+
+### Battlefields and camera
+
+Six battlefields are selectable before deployment. Frontier Expanse is the default. The original maps remain available, and old saves keep their original geometry.
+
+| Battlefield | Size | Core separation | Layout |
+|---|---|---|---|
+| Ashen Crossing | 48 × 36 | 33 tiles | Open center and flanking lanes |
+| Split Basin | 48 × 36 | 33 tiles | Parallel ridges and sheltered sectors |
+| Tidal Reach | 48 × 36 | 33 tiles | Coastal bases and northern sea |
+| Frontier Expanse | 96 × 72 | 75 tiles | Vast land theater and central expansions |
+| Iron Corridor | 80 × 60 | 61 tiles | Large armored battlefield and ridge passes |
+| Tempest Coast | 96 × 72 | 75 tiles | Wide ocean front and deep inland flanks |
+
+The default world zoom is 0.8 instead of 1.6: tiles and units occupy half the previous screen dimensions, revealing roughly four times the area. UI size is unchanged. Wheel/pinch or +/- adjusts zoom from 0.4 to 2.5; Home returns to the home sector at the new default. Click the minimap to navigate long distances.
 
 ### Optional model providers
 

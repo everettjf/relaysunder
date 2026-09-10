@@ -43,7 +43,7 @@ public partial class Main
                 throw new Exception("Requested audit model is not installed locally");
             models.Clear();models.AddItem(auditModel);models.Select(0);
             string Choice(string name,string fallback)=>OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(name+"=")) is { } arg?arg[(name.Length+1)..]:fallback;
-            int auditMap=Choice("--audit-map","ashen") switch{"ashen"=>0,"split"=>1,"tidal"=>2,_=>throw new Exception("Unknown audit map; use ashen, split or tidal")};
+            int auditMap=Choice("--audit-map","ashen") switch{"ashen"=>0,"split"=>1,"tidal"=>2,"frontier"=>3,"iron"=>4,"tempest"=>5,_=>throw new Exception("Unknown audit map; use ashen, split, tidal, frontier, iron or tempest")};
             int auditFaction=Choice("--audit-faction","bastion") switch{"bastion"=>0,"veil"=>1,_=>throw new Exception("Unknown audit faction; use bastion or veil")};
             string policy=Choice("--audit-policy","baseline");
             bool fortified=policy=="fortified";
@@ -51,7 +51,7 @@ public partial class Main
             bool opening=OS.GetCmdlineUserArgs().Contains("--audit-opening");
             mapChoice.Select(auditMap);factionChoice.Select(auditFaction);difficultyChoice.Select((int)OpponentDifficulty.Standard);level.Select(0);
             StartMatch();
-            if(opening){battleZoom=1.6f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));selected.Clear();selected.Add(sim.Base(0).Id);}
+            if(opening){battleZoom=DefaultBattleZoom;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));selected.Clear();selected.Add(sim.Base(0).Id);}
             var world=sim;
             var frames=new List<double>();var timer=Stopwatch.StartNew();long previous=Stopwatch.GetTimestamp();
             float commandAt=0,sampleAt=30,healsObservedAt=-1;int audioFrames=0,maxLiving=0,maxNaval=0,repairPulses=0;long peakManaged=0;

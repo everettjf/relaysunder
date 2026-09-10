@@ -62,7 +62,7 @@ public partial class Main
                     throw new Exception("Graduation failed to start a fresh ordinary skirmish");
                 ShowMenu();
             }
-            GD.Print("TUTORIAL_FLOW_OK: six map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
+            GD.Print($"TUTORIAL_FLOW_OK: {Maps.All.Length*2} map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
             await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}

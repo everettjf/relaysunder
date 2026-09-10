@@ -89,9 +89,9 @@ public partial class Main : Node2D
         void DescribeDifficulty()=>difficultyChoice.TooltipText=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Description+" Same prices, income, health, vision and unit AI rules.";
         difficultyChoice.ItemSelected+=_=>DescribeDifficulty();DescribeDifficulty();
         LabelAt(menu,"BATTLEFIELD",new(40,194),new(660,24),14,muted);
-        mapChoice=new OptionButton{Position=new(40,222),Size=new(320,34)};foreach(var map in Maps.All)mapChoice.AddItem(map.Name);menu.AddChild(mapChoice);
+        mapChoice=new OptionButton{Position=new(40,222),Size=new(320,34)};foreach(var map in Maps.All)mapChoice.AddItem($"{map.Name}  /  {map.Width} x {map.Height}");mapChoice.Select(Maps.DefaultIndex);menu.AddChild(mapChoice);
         factionChoice=new OptionButton{Position=new(382,222),Size=new(327,34)};factionChoice.AddItem("Bastion Union / armor & repair");factionChoice.AddItem("Veil Directorate / mobility");menu.AddChild(factionChoice);factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil);
-        var mapHint=LabelAt(menu,Maps.All[0].Description,new(40,261),new(669,28),13,muted);mapChoice.ItemSelected+=i=>mapHint.Text=Maps.All[(int)i].Description;
+        var mapHint=LabelAt(menu,Maps.All[mapChoice.Selected].Description,new(40,261),new(669,28),13,muted);mapChoice.ItemSelected+=i=>mapHint.Text=Maps.All[(int)i].Description;
         LabelAt(menu,"AI MODE / OPTIONAL MODEL",new(40,298),new(310,25),15,muted);
         models=new OptionButton{Position=new(40,329),Size=new(330,38)};menu.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
         ButtonAt(menu,"Refresh Ollama",new(382,329),new(158,38),()=>_ = RefreshModels());

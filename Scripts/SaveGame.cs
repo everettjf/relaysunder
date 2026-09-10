@@ -43,6 +43,7 @@ public static class SaveGame
         if(!Enum.IsDefined(s.Difficulty))throw new InvalidDataException("Unsupported difficulty.");
         if(s.MapIndex<0||s.MapIndex>=Maps.All.Length)throw new InvalidDataException("Unsupported map.");
         if(s.Version is not (1 or 2 or 3))throw new InvalidDataException("Unsupported save version.");
+        if((s.Version<3||!s.ExpandedMap)&&s.MapIndex>=Maps.LegacyCount)throw new InvalidDataException("Large maps require expanded geometry.");
         var map=Maps.Get(s.MapIndex,s.Version>=3&&s.ExpandedMap);
         bool AirPoint(Vector2 p)=>float.IsFinite(p.X)&&float.IsFinite(p.Y)&&p.X>=0&&p.Y>=0&&p.X<map.Width&&p.Y<map.Height;
         bool Fin(float n)=>float.IsFinite(n);

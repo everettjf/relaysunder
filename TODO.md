@@ -1,18 +1,22 @@
 # Remaining work — Signal Front / RA7
 
-## Paused development checkpoint
+## Active release work
 
-At the user's request, this session wraps up the playable macOS development version, records remaining work and commits/pushes the source. Full release acceptance is deferred, not achieved. macOS remains first priority; Windows is deferred. All in-game text stays English. Godot .NET and C# remain the chosen stack. Local versus AI remains the scope; multiplayer is not planned for this milestone.
+The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game remains English-only, Godot .NET / C#, local versus AI.
 
 ## Accepted development checkpoint
 
 - Version 0.1.0; current local package identity is retained in [docs/BUILD_CHECKPOINT.json](docs/BUILD_CHECKPOINT.json).
-- Three expanded 48 × 36 skirmish maps with 33-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry).
+- Six selectable skirmish maps, including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry).
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
-- Current extracted macOS package passed 800 rule checks, UI/lifecycle, all six map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
+- Current extracted macOS package passed 835 rule checks, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
 - Last package: `dist/Signal Front.app` and `dist/Signal Front-macOS-local.zip` (local only; ignored by Git). Package validation is evidence for this development build, not public-release certification.
+
+## Current user direction
+
+Increase map choice and strategic space. Add larger maps while preserving old saves, and halve the default visible tile size without shrinking the UI. Notarization execution is explicitly deferred; keep its status transparent and continue game work.
 
 ## P0 — before calling it release-ready
 
@@ -20,10 +24,10 @@ At the user's request, this session wraps up the playable macOS development vers
 - [ ] Resolve land-map/faction balance using observed causes. Existing Standard scripted baseline loses 6/6; a construction policy avoiding visible fire wins both coastal cases. Relaxed wins 4/6; Veteran is not uniformly faster than Standard. Do not nerf AI solely from a weak scripted player. See [pacing review](docs/playtests/post-mining-pacing.md).
 - [ ] Finish a coherent art pass: reconcile detailed generated buildings with procedural vehicles, troops, ships, terrain and effects; improve destruction/animation and remaining rough silhouettes. Utility-vehicle improvements are a local art step, not final visual acceptance.
 - [ ] Complete audio/music and mix polish; verify readable warnings and accessible controls/volume choices in actual battles.
-- [ ] **Hybrid late-game strategy acceptance.** The earlier native Tidal/Veil/Standard qwen2.5:7b case stalled at 900 seconds. Idle model-hold ownership now expires back to local rules, with saved squad recovery and player/engagement preservation tested. Re-run complete model matches to measure whether other strategic causes remain; this bounded repair is not whole-match acceptance. Optional Ollama and OpenAI-compatible API configuration, pending/failure fallback and real local protocol calls are now implemented and checked; see [provider evidence](docs/playtests/model-providers.md). Experimental packed/shared-facts/support-cohort paths remain disabled until justified.
+- [ ] **Hybrid late-game strategy acceptance.** The earlier native Tidal/Veil/Standard qwen2.5:7b case stalled at 900 seconds. Idle model-hold ownership now expires back to local rules, with saved squad recovery and player/engagement preservation tested. The post-fix native Tidal/Veil qwen2.5:7b rerun completes at 363.83 seconds with real debrief replay. Repeat across the new larger maps to measure whether other strategic causes remain; this bounded repair is not whole-match acceptance. Optional Ollama and OpenAI-compatible API configuration, pending/failure fallback and real local protocol calls are now implemented and checked; see [provider evidence](docs/playtests/model-providers.md). Experimental packed/shared-facts/support-cohort paths remain disabled until justified.
 - [ ] Measure sustained native frame pacing and memory with dense mixed armies, audio and optional model inference. The resumed packaged native match completed and replayed but exposed 48 rendering errors. The repair passes a native 360-heading sweep and a complete repaired-package Tidal/Veil match with zero engine errors and successful replay; broader dense-army/model-concurrency and long-session tests remain. Screenshots and headless checks do not close this gate.
 - [ ] Validate standalone launch on a clean macOS environment and actual Intel hardware. Bundled arm64/x86_64 runtimes do not prove both architectures execute correctly.
-- [ ] Review source asset provenance/dependency notices for intended distribution; resolve signing/notarization and Steam requirements before public delivery. Current package is locally ad-hoc signed, not notarized. No Steam/public upload has been performed.
+- [ ] Review source asset provenance/dependency notices for intended distribution; prepare signing and Steam requirements for intended delivery; notarization execution is deferred at the user’s request. Current package is locally ad-hoc signed, not notarized. No Steam/public upload has been performed.
 
 ## P1 — gameplay and maintainability
 

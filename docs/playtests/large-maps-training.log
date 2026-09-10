@@ -1,0 +1,57 @@
+ERROR: Failed to open 'user://logs/godot2026-09-10T01.22.29.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=88.632324 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Bastion time=88.6 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=87.29901 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Veil time=87.3 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=88.632324 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Bastion time=88.6 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=87.29901 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Veil time=87.3 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=85.232376 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Bastion time=85.2 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=83.932396 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Veil time=83.9 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=103.632095 decisions=0
+TUTORIAL_FLOW_CASE_OK map=3 faction=Bastion time=103.6 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=100.332146 decisions=0
+TUTORIAL_FLOW_CASE_OK map=3 faction=Veil time=100.3 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=98.63217 decisions=0
+TUTORIAL_FLOW_CASE_OK map=4 faction=Bastion time=98.6 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=95.99888 decisions=0
+TUTORIAL_FLOW_CASE_OK map=4 faction=Veil time=96.0 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=100.23215 decisions=0
+TUTORIAL_FLOW_CASE_OK map=5 faction=Bastion time=100.2 earned=1120 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=96.96553 decisions=0
+TUTORIAL_FLOW_CASE_OK map=5 faction=Veil time=97.0 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+TUTORIAL_FLOW_OK: 12 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation

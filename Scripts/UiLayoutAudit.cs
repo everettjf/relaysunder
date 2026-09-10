@@ -60,9 +60,9 @@ public partial class Main
             if(running||!menu.Visible||sidebar.Visible||pending!=null)throw new Exception("Confirmed leave did not settle at menu");
             running=true;menu.Visible=false;sidebar.Visible=true;
             GD.Print("LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu");
-            var worldPoint=new Vector2(7,9);var before=Project(worldPoint);
+            var worldPoint=new Vector2(7,9);var before=Project(worldPoint);var zoomBefore=battleZoom;
             CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.WheelUp,Pressed=true});
-            if(battleZoom<=1||Project(worldPoint).DistanceTo(before)>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
+            if(battleZoom<=zoomBefore||Project(worldPoint).DistanceTo(before)>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
                 throw new Exception("Camera zoom anchor or world picking changed");
             CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.Middle,Pressed=true});
             CameraInput(new InputEventMouseMotion{Position=before+new Vector2(30,20),Relative=new Vector2(30,20)});
@@ -224,7 +224,7 @@ public partial class Main
             GD.Print("LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared");
             if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||models.GetItemText(models.Selected)!=RulesOnlyModel)
                 throw new Exception("Loaded match settings were not synchronized for rematch");
-            if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=(sim.ExpandedMap?1.6f:1)||(sim.ExpandedMap?Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f:battleOffset!=Vector2.Zero)||lastEvent.Contains("reconnect"))
+            if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=DefaultBattleZoom||(sim.ExpandedMap?Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f:battleOffset!=Vector2.Zero)||lastEvent.Contains("reconnect"))
                 throw new Exception("Rules-only load lost mode or retained old view/control state");
             TogglePause();_Process(1f/30);
             if(pending!=null||requests!=0||sim.Time<=rulesSave.Time)throw new Exception("Rules-only loaded world failed to resume without inference");

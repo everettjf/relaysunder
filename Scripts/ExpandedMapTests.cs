@@ -7,7 +7,7 @@ internal static class ExpandedMapTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        for(int map=0;map<Maps.All.Length;map++)
+        for(int map=0;map<Maps.LegacyCount;map++)
         {
             var sim=new Simulation(map){ComputerEnabled=false};
             check(sim.Width==48&&sim.Height==36&&sim.Base(0).Position.DistanceTo(sim.Base(1).Position)==33,

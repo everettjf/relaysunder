@@ -1,0 +1,86 @@
+[
+  {
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 297,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 276,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 297,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 276,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 277,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 374,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Frontier Expanse",
+    "faction": "Bastion",
+    "seconds": 389,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Frontier Expanse",
+    "faction": "Veil",
+    "seconds": 491,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Iron Corridor",
+    "faction": "Bastion",
+    "seconds": 380,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Iron Corridor",
+    "faction": "Veil",
+    "seconds": 453,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Tempest Coast",
+    "faction": "Bastion",
+    "seconds": 417,
+    "winner": 1,
+    "Finished": true
+  },
+  {
+    "map": "Tempest Coast",
+    "faction": "Veil",
+    "seconds": 355,
+    "winner": 1,
+    "Finished": true
+  }
+]

@@ -1,10 +1,10 @@
 # Signal Front roadmap
 
-Development is paused at the user-requested playable 0.1.0 checkpoint; full release acceptance is deferred. The authoritative remaining plan is [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); [RELEASE.md](RELEASE.md) retains release gates and historical evidence. This checkpoint is not a public release.
+Development has resumed toward full macOS release acceptance from the playable 0.1.0 checkpoint. The authoritative remaining plan is [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); [RELEASE.md](RELEASE.md) retains release gates and historical evidence. This checkpoint is not a public release.
 
 ## Implemented foundation
 
-Godot .NET / C#, macOS first, English UI. Paid economy and production, three expanded maps, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 800 rule checks plus UI/tutorial/naval validation.
+Godot .NET / C#, macOS first, English UI. Paid economy and production, six selectable maps, including large 96 × 72 battlefields, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 835 rule checks plus UI/tutorial/naval validation.
 
 ## Next development order
 

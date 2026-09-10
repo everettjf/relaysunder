@@ -78,7 +78,7 @@ public sealed partial class Simulation
     public int MapIndex {get;private set;}
     public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true)
     {
-        if(mapIndex<0||mapIndex>=Maps.All.Length)throw new ArgumentOutOfRangeException(nameof(mapIndex));
+        if(mapIndex<0||mapIndex>=Maps.All.Length||!expandedMap&&mapIndex>=Maps.LegacyCount)throw new ArgumentOutOfRangeException(nameof(mapIndex));
         Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;
         MapIndex=mapIndex;ExpandedMap=expandedMap;var map=Map;
         Visible=new bool[2,Width,Height];Explored=new bool[2,Width,Height];if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);

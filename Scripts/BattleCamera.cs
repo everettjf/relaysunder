@@ -3,6 +3,7 @@ namespace SignalFront;
 public partial class Main
 {
     private float battleZoom=1;
+    private float DefaultBattleZoom=>sim.ExpandedMap?.8f:1;
     private Vector2 battleOffset;
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
@@ -14,15 +15,18 @@ public partial class Main
     private Vector2 CameraInverse(Vector2 point)=>(point-battleOffset)/battleZoom;
     private void ResetBattleCamera()
     {
-        battleZoom=sim.ExpandedMap?1.6f:1;battleOffset=Vector2.Zero;panningBattle=false;
+        battleZoom=DefaultBattleZoom;battleOffset=Vector2.Zero;panningBattle=false;
         if(sim.ExpandedMap)battleOffset=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));
     }
     private void ClampBattleCamera()
     {
         if(!sim.ExpandedMap)return;
         var center=Unproject(battleCenter);
-        var bounded=new Vector2(Mathf.Clamp(center.X,0,sim.Width-1),Mathf.Clamp(center.Y,0,sim.Height-1));
-        battleOffset+=Project(center)-Project(bounded);
+        // Keep the center a sub-pixel distance inside the edge; inverse projection can
+        // otherwise round a clamped zero to a tiny negative value on large maps.
+        var bounded=new Vector2(Mathf.Clamp(center.X,.001f,sim.Width-1.001f),Mathf.Clamp(center.Y,.001f,sim.Height-1.001f));
+        var unscaled=origin+new Vector2((bounded.X-bounded.Y)*scale.X,(bounded.X+bounded.Y)*scale.Y);
+        battleOffset=battleCenter-unscaled*battleZoom;
     }
     private void ZoomBattle(Vector2 point,bool closer)
     {
@@ -32,7 +36,7 @@ public partial class Main
     {
         if(!float.IsFinite(factor)||factor<=0)return;
         var anchor=CameraInverse(point);
-        battleZoom=Mathf.Clamp(battleZoom*factor,.75f,2.5f);
+        battleZoom=Mathf.Clamp(battleZoom*factor,.4f,2.5f);
         battleOffset=point-anchor*battleZoom;ClampBattleCamera();
     }
     public override void _Input(InputEvent input)

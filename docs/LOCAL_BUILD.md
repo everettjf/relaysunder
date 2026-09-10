@@ -59,3 +59,7 @@ To rebuild from source, use Godot 4.7.2 .NET and a compatible .NET SDK:
     python3 tools/verify_macos_archive.py
 
 Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed outside /Applications/Godot_mono.app. Output is under dist/. macOS prefers Metal; OpenGL compatibility fallback on older hardware remains unverified. Windows work is deferred while macOS is prioritized.
+
+## Optional distribution preflight
+
+`python3 tools/check_macos_release.py` inspects the app signature, Developer ID, hardened runtime, stapled ticket and Gatekeeper assessment without modifying or uploading the app. A nonzero result means those checks have not all passed; it is not gameplay acceptance. Notarization execution is currently deferred at the user’s request. The current local package remains ad-hoc signed.
