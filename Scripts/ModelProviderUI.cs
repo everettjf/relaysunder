@@ -77,9 +77,9 @@ public partial class Main
             GetViewport().GetTexture().GetImage().SavePng("/private/tmp/ra7-provider-ui.png");
             providerDialog.Hide();models.Select(0);UpdateMenuAiControls();
             if(interval.Editable)throw new Exception("Rules-only mode still schedules model controls");
-            GD.Print("PROVIDER_UI_OK selection, refresh, validation, masked key and rules-only controls");GetTree().Quit();
+            GD.Print("PROVIDER_UI_OK selection, refresh, validation, masked key and rules-only controls");QuitWithAudio();
         }
-        catch(Exception e){GD.PrintErr(e);GetTree().Quit(1);}
+        catch(Exception e){GD.PrintErr(e);QuitWithAudio(1);}
     }
     private void ShowModelProvider()
     {

@@ -33,7 +33,7 @@ public partial class Main
         try
         {
             if(DisplayServer.GetName()=="headless")throw new Exception("Native match audit requires a renderer");
-            nativeMatchAudit=true;pauseWhenUnfocused=false;mutedAudio=false;effectsVolume=.015f;
+            nativeMatchAudit=true;pauseWhenUnfocused=false;mutedAudio=false;effectsVolume=.015f;musicVolume=.015f;
             GetWindow().Mode=Window.ModeEnum.Fullscreen;
             await ToSignal(GetTree().CreateTimer(2),SceneTreeTimer.SignalName.Timeout);
             var modelArgument=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--audit-model="));
@@ -140,8 +140,8 @@ public partial class Main
             if(sim==world||sim.Finished||result.Visible||!running||paused||sim.Time<=0||session.IsCancellationRequested||selected.Count!=0)
                 throw new Exception("Native completed match failed actual replay action");
             GD.Print("NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button");
-            GetTree().Quit();
+            QuitWithAudio();
         }
-        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+        catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
     }
 }

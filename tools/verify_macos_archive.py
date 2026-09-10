@@ -64,6 +64,17 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         if marker not in ui_output:
             raise SystemExit(f'Extracted application omitted required lifecycle check: {marker}')
     print('ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation')
+    music_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                   '--headless', '--', '--music-audit'],
+                                  cwd=temporary, capture_output=True, text=True, timeout=60)
+    music_output = music_result.stdout + music_result.stderr
+    (root / '.build-cache/archive-music-test.log').write_text(music_output)
+    if (music_result.returncode or 'MUSIC_AUDIT_OK:' not in music_output or
+            'ERROR:' in music_output or 'SCRIPT ERROR:' in music_output or
+            'ObjectDB instances were leaked' in music_output):
+        raise SystemExit(f'Extracted music audit failed: {music_output[-4000:]}')
+    print('ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown')
+
     training_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
                                       '--headless', '--', '--tutorial-flow-audit'],
                                      cwd=temporary, capture_output=True, text=True, timeout=60)

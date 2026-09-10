@@ -59,6 +59,7 @@ public static class Tests
             ArtilleryRallyTests.Run(Check);
             ExpandedMapTests.Run(Check);
             LargeMapTests.Run(Check);
+            ComputerMedicalSupportTests.Run(Check);
             MiningTrafficTests.Run(Check);
             ComputerBaseDefenseTests.Run(Check);
             GroundRecoveryTests.Run(Check);

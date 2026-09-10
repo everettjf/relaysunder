@@ -1,0 +1,63 @@
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+public partial class Main
+{
+    private async Task AuditMusic()
+    {
+        try
+        {
+            if(musicBed==null||musicPulse==null)throw new Exception("Music streams absent");
+            mutedAudio=false;effectsVolume=.001f;musicVolume=.3f;running=false;paused=false;
+            foreach(var voice in voices)voice.Stop();
+            UpdateMusic(.1);
+            if(!musicBed.Playing||!musicPulse.Playing||musicBed.VolumeDb<=-80||musicPulse.VolumeDb>-79)
+                throw new Exception("Menu music did not start quietly without battle pulse");
+            float normal=musicBed.VolumeDb;
+            PlayCue("warning");UpdateMusic(0);
+            if(musicBed.VolumeDb>normal-9)throw new Exception("Music masks important warning");
+            foreach(var voice in voices)voice.Stop();
+            mutedAudio=true;UpdateMusic(0);
+            if(musicBed.VolumeDb>-79||musicPulse.VolumeDb>-79)throw new Exception("Global mute leaked music");
+            mutedAudio=false;musicVolume=0;UpdateMusic(0);
+            if(musicBed.VolumeDb>-79)throw new Exception("Independent music slider cannot silence score");
+            musicVolume=.3f;sim=new Simulation{ComputerEnabled=false};running=true;
+            sim.Shots.Add(new(sim.Base(0).Position,sim.Base(0).Position,false,sim.Time));
+            sim.RefreshVision();for(int i=0;i<30;i++)UpdateMusic(.1);
+            if(musicIntensity<.8f||musicPulse.VolumeDb<=-79)throw new Exception("Visible combat did not bring in rhythmic layer");
+            paused=true;for(int i=0;i<80;i++)UpdateMusic(.1);
+            if(musicIntensity>.01f)throw new Exception("Paused battle did not fade combat rhythm");
+            var directory=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--capture-dir="))?["--capture-dir=".Length..];
+            foreach(var layer in new[]{musicBed,musicPulse})
+            {
+                var stream=(AudioStreamWav)layer.Stream;
+                var pcm=stream.Data;int peak=0;double energy=0;
+                for(int i=0;i<pcm.Length;i+=2){int value=(short)(pcm[i]|pcm[i+1]<<8);peak=Math.Max(peak,Math.Abs(value));energy+=(double)value*value;}
+                for(int channel=0;channel<2;channel++)
+                {
+                    int end=pcm.Length-4+channel*2;
+                    int first=(short)(pcm[channel*2]|pcm[channel*2+1]<<8),last=(short)(pcm[end]|pcm[end+1]<<8);
+                    if(Math.Abs(first-last)>1200)throw new Exception("Audible discontinuity at loop boundary");
+                }
+                if(peak>=30000||energy<=0||stream.LoopEnd!=MusicSynthesis.Frames||!stream.Stereo)
+                    throw new Exception("Music clipping, silence or loop configuration failed");
+                string name=layer==musicBed?"ambient":"combat";
+                if(directory!=null){Directory.CreateDirectory(directory);if(stream.SaveToWav(Path.Combine(directory,name+".wav"))!=Error.Ok)throw new Exception("Cannot export review audio");}
+                GD.Print($"MUSIC_LAYER_OK {name} frames={pcm.Length/4} peak={peak} rms={Math.Sqrt(energy/(pcm.Length/2)):F1} stereo=true");
+            }
+            running=false;paused=false;mutedAudio=true;UpdateMusic(0);ShowMenu();UpdateEconomyUI();ToggleAudioSettings();
+            if(DisplayServer.GetName()!="headless"&&directory!=null)
+            {
+                for(int i=0;i<4;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var frame=GetViewport().GetTexture().GetImage();
+                if(frame.SavePng(Path.Combine(directory,"music-settings.png"))!=Error.Ok)throw new Exception("Cannot capture music settings");
+            }
+            GD.Print("MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bounds");
+            QuitWithAudio();
+        }
+        catch(Exception e){GD.PrintErr(e);QuitWithAudio(1);}
+    }
+}

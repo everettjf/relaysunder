@@ -11,7 +11,7 @@ The user has resumed the full macOS release-readiness objective. All release gat
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
-- Current extracted macOS package passed 835 rule checks, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
+- Current extracted macOS package passed 846 rule checks, music controls/clean shutdown, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
 - Last package: `dist/Signal Front.app` and `dist/Signal Front-macOS-local.zip` (local only; ignored by Git). Package validation is evidence for this development build, not public-release certification.
 
 ## Current user direction
@@ -19,6 +19,8 @@ The user has resumed the full macOS release-readiness objective. All release gat
 Increase map choice and strategic space. Add larger maps while preserving old saves, and halve the default visible tile size without shrinking the UI. Notarization execution is explicitly deferred; keep its status transparent and continue game work.
 
 ## P0 — before calling it release-ready
+
+Current package includes emergency paid repair-rover procurement, safe post-retreat support, original menu art/music and water rendering optimization. The source native Tempest Coast rerun completed at 416.99 seconds with debrief replay; the optimized 4K repeated workload reached median/P95 16.66/16.81 ms with normal game updates and audio. See [stall/recovery evidence](docs/playtests/tempest-native-stall.md), [water performance](docs/playtests/tempest-water-performance.md) and [independent archive validation](docs/playtests/recovery-music-water-archive.log). Broader full-match, model and hardware acceptance remains open.
 
 - [ ] Play complete matches through real user input across maps, factions and difficulty levels. Assess opening time, expansion pressure, comeback potential, clarity and fun; automated scripts are not human balance validation.
 - [ ] Resolve land-map/faction balance using observed causes. Existing Standard scripted baseline loses 6/6; a construction policy avoiding visible fire wins both coastal cases. Relaxed wins 4/6; Veteran is not uniformly faster than Standard. Do not nerf AI solely from a weak scripted player. See [pacing review](docs/playtests/post-mining-pacing.md).

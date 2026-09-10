@@ -97,6 +97,16 @@
       "evidence": [
         "Assets/icon.svg"
       ]
+    },
+    {
+      "path": "Assets/Menu/frontier-menu-v1.png",
+      "sha256": "7a9916f012b0a815587bb9fc1352ca1f4823bafc63416b36710a87f8dfefb624",
+      "bytes": 2237706,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Menu/PROVENANCE.md",
+        "Assets/Menu/frontier-menu-v1.prompt.txt"
+      ]
     }
   ]
 }

@@ -108,7 +108,8 @@ public partial class Main
     {
         ApplyResponsiveLayout();
         UpdateSidebarSelection();
-        bottomHud.Visible=running;
+        bottomHud.Visible=running;hud.Visible=running;
+        if(fieldManualButton!=null)fieldManualButton.Visible=running;
         var e=sim.Teams[0];
         hud.Text=running?$"CREDITS  ${(int)e.Credits}     POWER  {sim.Demand(0)}/{sim.Supply(0)}     UNITS  {sim.MobileCount(0)}/{Simulation.UnitCap}\n{(BattleSuspended?"PAUSED":$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}")}  /  {Maps.All[sim.MapIndex].Name}  /  {Difficulties.Get(sim.Difficulty).Name}  /  CORE {(int)Math.Max(0,sim.Base(0).Hp)}":"SIGNAL FRONT   /   BASE OPERATIONS";
         economyHint.Text=placing.HasValue?$"PLACE {Content.Get(placing.Value).Name.ToUpperInvariant()}\nClick terrain / Esc to cancel":EconomyGuidance();

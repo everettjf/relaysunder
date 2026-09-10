@@ -6,11 +6,17 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 
 The user has resumed the full macOS release-readiness objective. Remaining release gates are active; provider support and the preceding checkpoint do not establish whole-game acceptance. See [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md). This handoff is not public-release acceptance.
 
-The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T08:29:26.524443+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 835 standalone rule checks, UI/lifecycle checks, all twelve map/faction tutorial cases and naval training. See `playtests/large-maps-archive.log`.
+The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T09:26:24.871431+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 846 standalone rule checks, UI/lifecycle and music checks, all twelve map/faction tutorial cases and naval training. See `playtests/recovery-music-water-archive.log`. The exported application also passed native menu aspect-ratio checks and all six maps at 4K, including default/overview cameras, minimap corners and pan limits.
 
 Playable match flow and packaging are implemented. Release acceptance remains incomplete: human play and balance, coherent final art/audio, hybrid decision quality and latency, sustained performance, clean-machine and Intel execution, and intended Steam distribution. Scripted completion and automated checks do not close these gates.
 
 ## Development evidence — newest first
+
+The native Tempest/Bastion/Standard rules-only stall now completes at 416.99 seconds with paid repairs and actual debrief replay. Need-based repair-rover procurement and safe completed-retreat support remove the observed wounded-army deadlock. See `playtests/tempest-native-stall.md`.
+
+The main menu has an original coastal-war background and adaptive synthesized music with separate volume, master mute and warning ducking. Native menu aspect ratios, real audio streams and clean audio shutdown were checked. See `playtests/menu-release-review.md` and `playtests/music-review.md`; final subjective art/mix acceptance remains open.
+
+Water topology caching, viewport culling and batched animated ripples reduce the Tempest source fixture water draw phase from 16.511 to 0.554 ms. A 1800-frame normal-runtime 4K test reports median/P95 16.66/16.81 ms with UI and quiet audio, versus 18.86/22.63 ms before ripple batching. See `playtests/tempest-water-performance.md`. This is one repeated workload, not all-map/hardware/model performance certification.
 
 Three new large maps bring selection to six, with up to 6912 cells and 75-tile base separation. Default zoom halves world tile size while UI stays unchanged. Source 835 checks, twelve guided cases, six-map native 4K camera/render checks and twelve completed Standard scripted matches pass. Large-map sustained performance and human balance remain open. See `playtests/large-maps.md`.
 

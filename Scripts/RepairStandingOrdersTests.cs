@@ -40,5 +40,17 @@ public static class RepairStandingOrdersTests
         var alternate=sim.Spawn(0,Kind.Tank,new(8,11));alternate.Hp-=20;
         sim.Time=rover.RepathAt;sim.TickHybridAi();
         check(rover.Target==alternate.Id,"repair rules: blocked active route switches to reachable casualty");
+        sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        rover=sim.Spawn(0,Kind.Medic,new(8,8));rover.Hp=1;
+        tank=sim.Spawn(0,Kind.Tank,new(9,8));tank.Hp-=30;
+        sim.Order(rover,"retreat",-1,rover.Position,"Emergency retreat");rover.Source="Rules";rover.Path.Clear();
+        credits=sim.Teams[0].Credits;
+        for(int i=0;i<120;i++){sim.TickHybridAi();sim.Tick(1f/30);}
+        check(tank.Hp==tank.MaxHp&&sim.Teams[0].Credits==credits-12&&rover.Hp==1,"repair rules: wounded rover repairs in safety without free self-healing");
+        tank.Hp-=30;sim.Order(rover,"retreat",-1,rover.Position,"Manual retreat",true);rover.LockUntil=0;
+        sim.TickHybridAi();check(rover.Source=="Player"&&rover.Action=="retreat","repair rules: completed player retreat remains authoritative");
+        sim.Order(rover,"retreat",-1,new(5,8),"Emergency retreat");rover.Source="Rules";
+        sim.TickHybridAi();check(rover.Action=="retreat"&&rover.Path.Count>0,"repair rules: support does not interrupt travel to safety");
+
     }
 }

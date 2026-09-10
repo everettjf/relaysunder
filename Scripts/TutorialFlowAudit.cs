@@ -63,8 +63,8 @@ public partial class Main
                 ShowMenu();
             }
             GD.Print($"TUTORIAL_FLOW_OK: {Maps.All.Length*2} map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
-            await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
+            await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();
         }
-        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+        catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
     }
 }

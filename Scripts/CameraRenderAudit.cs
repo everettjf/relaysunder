@@ -170,12 +170,23 @@ public partial class Main
             }
             bool performance=OS.GetCmdlineUserArgs().Contains("--render-performance");
             bool fullArmies=OS.GetCmdlineUserArgs().Contains("--full-armies");
+            bool tempestPerformance=OS.GetCmdlineUserArgs().Contains("--tempest-performance");
             if(performance&&fullArmies){sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"));selected.Clear();}
             else if(performance&&!naval)
             {
                 sim=SwarmBenchmark.Fixture(64).Sim;selected.Clear();
                 foreach(var drone in sim.Units.Where(u=>u.Team==0&&u.Airborne))
                     sim.Order(drone,"move",-1,new Vector2(13,8),"Render benchmark",true);
+            }
+            if(performance&&tempestPerformance)
+            {
+                sim=new Simulation(5,Faction.Bastion,Faction.Veil);selected.Clear();
+                for(int i=0;i<5400;i++)
+                {
+                    if(i%90==0)CombinedArmsPlayer.Tick(sim,true);
+                    sim.TickHybridAi();sim.Tick(1f/30);
+                }
+                ResetBattleCamera();
             }
             // macOS may finish the launch fullscreen transition after _Ready.
             await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
@@ -271,7 +282,7 @@ public partial class Main
                     if(Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Expanded camera did not return home");
                 }
                 GD.Print($"EXPANDED_MAP_RENDER_OK {Maps.All.Length} maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp");
-                GetTree().Quit();return;
+                QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--mining-traffic-render"))
             {
@@ -294,7 +305,7 @@ public partial class Main
                 }
                 if(sim.Teams[1].Earned<1600||miner.Source!="Player"||!float.IsPositiveInfinity(miner.LockUntil))throw new Exception("Native mining traffic did not recover or changed manual ownership");
                 GD.Print("MINING_TRAFFIC_RENDER_OK original geometry, paid economy, manual assignment preserved");
-                GetTree().Quit();return;
+                QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--expansion-recovery-render"))
             {
@@ -314,7 +325,7 @@ public partial class Main
                 }
                 if(sim.Teams[1].Earned<320||!sim.Has(1,Kind.Factory))throw new Exception("Native recovery did not restore income and vehicle production");
                 GD.Print("EXPANSION_RECOVERY_RENDER_OK paid salvage, construction, renewed deliveries and operational factory");
-                GetTree().Quit();return;
+                QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--refinery-rally-render"))
             {
@@ -347,7 +358,7 @@ public partial class Main
                 if(defenseCoverageActive)throw new Exception("Unpowered photon coverage appears active");
                 selected.Clear();await Capture("defense-coverage-cleared");
                 if(showDefenseCoverage)throw new Exception("Deselected coverage persists");
-                GD.Print("DEFENSE_COVERAGE_RENDER_OK selected, placement, terrain occlusion, low power, deselection");GetTree().Quit();return;
+                GD.Print("DEFENSE_COVERAGE_RENDER_OK selected, placement, terrain occlusion, low power, deselection");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--infantry-art-render"))
             {
@@ -380,7 +391,7 @@ public partial class Main
                         if(PickBattleUnit(sim.Units,UnitScreen(unit)+new Vector2(0,-17)*zoom)?.Id!=unit.Id)
                             throw new Exception("Infantry helmet selection failed");
                 }
-                GD.Print("INFANTRY_ART_RENDER_OK both roles, eight headings, both teams, two zooms, wounded firing and helmet selection at three zooms");GetTree().Quit();return;
+                GD.Print("INFANTRY_ART_RENDER_OK both roles, eight headings, both teams, two zooms, wounded firing and helmet selection at three zooms");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--placement-hint-render"))
             {
@@ -405,7 +416,7 @@ public partial class Main
                 mouse=MinimapPanel.GetCenter();if(PlacementHint()!=null)throw new Exception("Hint covers minimap");
                 mouse=new Vector2(BattleRight+20,250);if(PlacementHint()!=null)throw new Exception("Hint covers sidebar");
                 placing=null;if(PlacementHint()!=null)throw new Exception("Cancelled hint persists");
-                GD.Print("PLACEMENT_HINT_RENDER_OK valid, occupied, range, exposed, unseen, minimap, sidebar and cancellation");GetTree().Quit();return;
+                GD.Print("PLACEMENT_HINT_RENDER_OK valid, occupied, range, exposed, unseen, minimap, sidebar and cancellation");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--opening-guidance-render"))
             {
@@ -424,7 +435,7 @@ public partial class Main
                 await Capture("opening-barracks-building");Complete(barracks);
                 power.DisabledUntil=sim.Time+20;Place(Kind.PowerPlant,new(0,15));lastEvent="Additional power plant construction in progress.";
                 await Capture("opening-power-recovery");
-                GD.Print("OPENING_GUIDANCE_RENDER_OK pending construction and low-power recovery");GetTree().Quit();return;
+                GD.Print("OPENING_GUIDANCE_RENDER_OK pending construction and low-power recovery");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--clearance-layout-render"))
             {
@@ -492,7 +503,7 @@ public partial class Main
                 battleOffset+=battleCenter-Project(emptyOre.Position);
                 _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=true});
                 if(commandFeedbackUntil!=expiry||miner.Action!="hold")throw new Exception("Rejected mining order generated a success confirmation");
-                GD.Print("COMMAND_FEEDBACK_OK actual move/attack input, empty-selection and depleted-mine rejection, expiry");GetTree().Quit();return;
+                GD.Print("COMMAND_FEEDBACK_OK actual move/attack input, empty-selection and depleted-mine rejection, expiry");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--air-formation-render")||OS.GetCmdlineUserArgs().Contains("--large-selection-render"))
             {
@@ -517,7 +528,7 @@ public partial class Main
                     GD.Print("LARGE_SELECTION_OK healthy group clarity, wounded visibility, single-unit detail");
                 }
                 selected.Clear();await Capture("air-formation-unselected");
-                GD.Print("AIR_FORMATION_RENDER_OK 64 mixed aircraft reached distinct slots");GetTree().Quit();return;
+                GD.Print("AIR_FORMATION_RENDER_OK 64 mixed aircraft reached distinct slots");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--defense-turret-render"))
             {
@@ -540,7 +551,7 @@ public partial class Main
                 await Capture("defense-turret-zoom");
                 sim.Shots.Clear();foreach(var tower in sim.Units.Where(u=>u.Kind==Kind.Turret))tower.Construction=Content.Get(Kind.Turret).Seconds*.5f;
                 await Capture("defense-turret-construction");
-                GD.Print("DEFENSE_TURRET_RENDER_OK eight headings, barrel picking, transparent margins, construction");GetTree().Quit();return;
+                GD.Print("DEFENSE_TURRET_RENDER_OK eight headings, barrel picking, transparent margins, construction");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--crawler-render"))
             {
@@ -559,7 +570,7 @@ public partial class Main
                     sim.Shells.Add(new(crawler.Team,crawler.Position,crawler.Position+crawler.Facing*4,sim.Time,sim.Time+1.2f));
                 sim.Time+=.04f;await Capture("siege-crawler-launch");
                 sim.Time+=.56f;await Capture("siege-crawler-flight");
-                GD.Print("CRAWLER_RENDER_OK both teams, four headings");GetTree().Quit();return;
+                GD.Print("CRAWLER_RENDER_OK both teams, four headings");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--tank-fire-render"))
             {
@@ -573,7 +584,7 @@ public partial class Main
                 for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
                 battleZoom=2;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
                 sim.Time+=.035f;await Capture("tank-fire-headings");
-                GD.Print("TANK_FIRE_RENDER_OK eight headings, snapshot tracer origins");GetTree().Quit();return;
+                GD.Print("TANK_FIRE_RENDER_OK eight headings, snapshot tracer origins");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--utility-render"))
             {
@@ -603,7 +614,7 @@ public partial class Main
                 GD.Print("UTILITY_ROTATION_SWEEP_OK 360 rendered headings for both roles and teams");
                 battleZoom=1.6f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9.5f,9.5f));
                 await Capture("utility-game-zoom");
-                GD.Print("UTILITY_RENDER_OK both teams, eight headings, empty/half/full cargo and game zoom");GetTree().Quit();return;
+                GD.Print("UTILITY_RENDER_OK both teams, eight headings, empty/half/full cargo and game zoom");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--ore-render"))
             {
@@ -612,7 +623,7 @@ public partial class Main
                 await Capture("ore-deposit");
                 ore.Amount=0;sim.RefreshVision();await Capture("ore-depleted");
                 if(sim.KnownOreAmount(0,ore)!=0)throw new Exception("Visible depleted ore did not update knowledge");
-                GD.Print("ORE_RENDER_OK full and depleted deposit at native maximum zoom");GetTree().Quit();return;
+                GD.Print("ORE_RENDER_OK full and depleted deposit at native maximum zoom");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--relay-render"))
             {
@@ -633,7 +644,7 @@ public partial class Main
                 }
                 sim.RelayOwner=-1;sim.RelayCapturing=0;sim.RelayProgress=4;
                 await Capture("relay-capturing");sim.RelayContested=true;await Capture("relay-contested");
-                GD.Print("RELAY_RENDER_OK three-zoom emitter capture, ownership, progress and contest states");GetTree().Quit();return;
+                GD.Print("RELAY_RENDER_OK three-zoom emitter capture, ownership, progress and contest states");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--settings-render"))
             {
@@ -644,7 +655,7 @@ public partial class Main
                     if(!new Rect2(Vector2.Zero,settingsBox.Size).Encloses(control.GetRect()))throw new Exception("Settings control outside card");
                 // Closing the fixture must not save over player preferences.
                 audioSettings.Visible=false;paused=settingsWasPaused;
-                GD.Print("SETTINGS_RENDER_OK centered card, control bounds, no preferences written");GetTree().Quit();return;
+                GD.Print("SETTINGS_RENDER_OK centered card, control bounds, no preferences written");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--infantry-detail-render"))
             {
@@ -663,7 +674,7 @@ public partial class Main
                     if(selected.Count!=1||!selected.Contains(troop.Id))throw new Exception("Armored infantry helmet cannot be selected");
                 }
                 selected.Clear();await Capture("infantry-detail");GD.Print("INFANTRY_DETAIL_OK armor, launcher, both teams and helmet picking");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--drone-detail-render"))
             {
@@ -701,35 +712,48 @@ public partial class Main
                 await Capture("drone-detail");
                 if(!OS.GetCmdlineUserArgs().Contains("--direct-drone-bodies")&&droneCacheDraws==priorCacheDraws)throw new Exception("Detail fixture fell back instead of exercising cached bodies");
                 GD.Print($"DRONE_DETAIL_OK maxZoom=2.5 bothTeams=true cachedDraws={droneCacheDraws-priorCacheDraws} pixelsPerUnit={GetWindow().Size.X/ScreenSize.X*battleZoom}");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
             {
                 ShowMenu();models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
                 connection.Text="Rules-only skirmish is ready. A local model is optional.";
                 _Process(0);await Capture("main-menu");
+                if(menuBackdrop==null||hud.Visible||bottomHud.Visible||sidebar.Visible)throw new Exception("Menu backdrop or battle HUD visibility failed");
+                if(OS.GetCmdlineUserArgs().Contains("--menu-fit-render"))
+                {
+                    GetWindow().Mode=Window.ModeEnum.Windowed;
+                    await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
+                    foreach(var size in new[]{new Vector2I(1600,1000),new Vector2I(1600,900),new Vector2I(1920,810)})
+                    {
+                        GetWindow().Size=size;
+                        for(int i=0;i<8;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        _Process(0);await Capture($"main-menu-{size.X}x{size.Y}");
+                        if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(menu.GetGlobalRect()))throw new Exception("Menu leaves viewport at "+size);
+                    }
+                }
                 GD.Print("MENU_RENDER_OK");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--production-progress-render"))
             {
                 await Capture("production-progress");
                 GD.Print("PRODUCTION_PROGRESS_RENDER_OK");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--pause-render"))
             {
                 paused=true;await Capture("pause-native");
                 if(PauseBounds.End!=new Vector2(BattleRight,BattleBottom))throw new Exception("Native pause bounds mismatch");
                 GD.Print($"PAUSE_RENDER_OK bounds={PauseBounds} screen={ScreenSize}");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--core-alert-render"))
             {
                 UpdateCoreAlert();sim.Base(0).Hp-=30;UpdateCoreAlert();await Capture("core-alert");
                 if(!coreAlertButton.Visible)throw new Exception("Core warning missing in native render");
                 if(coreAlertButton.GetGlobalRect().End.Y>100)throw new Exception("Core warning overlaps minimap title");
-                GD.Print("CORE_ALERT_RENDER_OK");await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                GD.Print("CORE_ALERT_RENDER_OK");await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--debrief-render"))
             {
@@ -742,7 +766,7 @@ public partial class Main
                 tutorial=null;sim.Winner=1;sim.EndReason="Command core destroyed";UpdateDebrief();await Capture("debrief-defeat");
                 if(debriefSkirmish.Visible||outcome.Text!="DEFEAT")throw new Exception("Regular debrief retained training controls");
                 GD.Print("DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--manual-render"))
             {
@@ -756,7 +780,7 @@ public partial class Main
                         throw new Exception("Manual tab does not match displayed chapter");
                     if(manualText.GetVScrollBar().Value>.1)throw new Exception("Chapter switch retained old scroll position");
                 }
-                GD.Print("FIELD_MANUAL_RENDER_OK");GetTree().Quit();return;
+                GD.Print("FIELD_MANUAL_RENDER_OK");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--sidebar-render"))
             {
@@ -807,7 +831,7 @@ public partial class Main
                         GD.Print($"DISPLAY_FIT_OK window={pixels} canvas={ScreenSize} sidebar reaches right/bottom edges; last recruit accessible");
                     }
                 }
-                GD.Print($"RESPONSIVE_SIDEBAR_OK logical={ScreenSize} battleRight={BattleRight} troop/building/idle contexts, catalog data, wide camera anchor");GetTree().Quit();return;
+                GD.Print($"RESPONSIVE_SIDEBAR_OK logical={ScreenSize} battleRight={BattleRight} troop/building/idle contexts, catalog data, wide camera anchor");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--context-label-render"))
             {
@@ -856,7 +880,7 @@ public partial class Main
                     service.Hp=0;
                 }
                 GD.Print("SERVICE_DETAILS_OK: air/naval power, repair funds, blackout, text height");
-                GD.Print("CONTEXT_LABELS_OK: idle, tower-top hover, HUD exclusion, selection, construction");GetTree().Quit();return;
+                GD.Print("CONTEXT_LABELS_OK: idle, tower-top hover, HUD exclusion, selection, construction");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--production-feedback-render"))
             {
@@ -867,7 +891,7 @@ public partial class Main
                 await Capture("production-low-power");
                 yard.DisabledUntil=sim.Time+12;
                 await Capture("production-blackout");
-                GD.Print("PRODUCTION_RENDER_OK");GetTree().Quit();return;
+                GD.Print("PRODUCTION_RENDER_OK");QuitWithAudio();return;
             }
             await Capture("camera-render-base");
             if(pointDefense)
@@ -889,7 +913,7 @@ public partial class Main
                 if(scout.Action!="hold"||scout.Source!="Player"||scout.Path.Count!=0)
                     throw new Exception("Hold shortcut did not clear selected scout route");
                 await Capture("scout-route-held");
-                GD.Print("SCOUT_HOLD_RENDER_OK");GetTree().Quit();return;
+                GD.Print("SCOUT_HOLD_RENDER_OK");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--construction-render"))
             {
@@ -898,13 +922,13 @@ public partial class Main
                 for(int i=0;i<600;i++)sim.Tick(1f/30);
                 if(sim.Units.Any(u=>u.Construction>0))throw new Exception("Construction fixture did not finish");
                 await Capture("construction-complete");
-                GD.Print("CONSTRUCTION_RENDER_OK");GetTree().Quit();return;
+                GD.Print("CONSTRUCTION_RENDER_OK");QuitWithAudio();return;
             }
             if(performance)
             {
                 bool runtimeCadence=OS.GetCmdlineUserArgs().Contains("--runtime-cadence");
                 mutedAudio=!runtimeCadence;
-                if(runtimeCadence){effectsVolume=.001f;model=RulesOnlyModel;airControlsFixture=false;accumulator=0;paused=false;}
+                if(runtimeCadence){effectsVolume=.001f;musicVolume=.001f;model=RulesOnlyModel;airControlsFixture=false;accumulator=0;paused=false;}
                 int audioActiveFrames=0;double runtimeSimSeconds=0;
                 long previousRuntimeFrame=System.Diagnostics.Stopwatch.GetTimestamp();
                 var measuredWindow=GetWindow().Size;
@@ -915,14 +939,14 @@ public partial class Main
                 int median=(samples-1)/2,p95=(int)Math.Ceiling(samples*.95)-1;
                 var durations=new double[samples];
                 // Snapshot contains mutable Unit references; serialize before simulation advances.
-                var initialNaval=naval||fullArmies?SaveGame.Encode(sim.Snapshot()):null;
+                var initialNaval=naval||fullArmies||tempestPerformance?SaveGame.Encode(sim.Snapshot()):null;
                 int initialAir=sim.Units.Count(u=>u.Alive&&u.Airborne);
                 int initialSea=sim.Units.Count(u=>u.Alive&&u.Seaborne);
                 int initialGround=sim.Units.Count(u=>u.Alive&&!u.Building&&!u.Airborne&&!u.Seaborne);
                 int minMobile=initialAir+initialSea+initialGround;
                 int scoutRouteFrames=0,maxScoutWaypoints=0;
-                var phaseTotals=Vector4.Zero;
-                GD.Print($"RENDER_WORKLOAD scenario={(fullArmies?"full-armies":naval?"naval":"swarm")} waterTiles={sim.Water.Count} initialAir={initialAir} initialSea={initialSea} initialGround={initialGround} initialBuildings={sim.Units.Count(u=>u.Alive&&u.Building)}");
+                var phaseTotals=Vector4.Zero;var waterTotals=Vector4.Zero;
+                GD.Print($"RENDER_WORKLOAD scenario={(tempestPerformance?"tempest":fullArmies?"full-armies":naval?"naval":"swarm")} waterTiles={sim.Water.Count} initialAir={initialAir} initialSea={initialSea} initialGround={initialGround} initialBuildings={sim.Units.Count(u=>u.Alive&&u.Building)}");
                 GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&sim.CanSee(0,u))}");
                 var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
                 measureDrawSubmission=true;
@@ -974,7 +998,7 @@ public partial class Main
                     if(i>=0)
                     {
                         minMobile=Math.Min(minMobile,sim.MobileCount(0)+sim.MobileCount(1));
-                        phaseTotals+=drawPhaseMilliseconds;
+                        phaseTotals+=drawPhaseMilliseconds;waterTotals+=waterPhaseCosts;
                         drawCosts[i]=drawSubmissionMilliseconds;
                         durations[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
                         simulationCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began,simulated).TotalMilliseconds;
@@ -987,6 +1011,8 @@ public partial class Main
                     GD.Print($"UNIT_DRAW_PROFILE kind={pair.Key} meanFrameMs={pair.Value.Milliseconds/samples:F4} meanInstanceUs={pair.Value.Milliseconds*1000/pair.Value.Draws:F2} meanVisible={pair.Value.Draws/(double)samples:F2}; CPU submission, excludes visibility/sorting and GPU time");
                 GD.Print($"SCOUT_ROUTING_WORKLOAD activeFrames={scoutRouteFrames} maxWaypoints={maxScoutWaypoints}");
                 GD.Print($"RENDER_MIN_MOBILE {minMobile}");
+                var waterMeans=waterTotals/samples;
+                GD.Print($"WATER_PHASE_MEANS colorMs={waterMeans.X:F3} meshSubmitMs={waterMeans.Y:F3} shoreMs={waterMeans.Z:F3} rippleMs={waterMeans.W:F3}");
                 var phaseMeans=phaseTotals/samples;
                 GD.Print($"DRAW_PHASE_MEANS waterMs={phaseMeans.X:F3} unitsMs={phaseMeans.Y:F3} effectsFogMs={phaseMeans.Z:F3} labelsMs={phaseMeans.W:F3}; background, economy and fixed HUD are outside these phases");
                 Array.Sort(drawCosts);
@@ -1007,8 +1033,8 @@ public partial class Main
             await Capture("camera-render-zoom");
             _Input(new InputEventKey{Keycode=Key.Home,Pressed=true});
             await Capture("camera-render-reset");
-            GD.Print("CAMERA_RENDER_OK");GetTree().Quit();
+            GD.Print("CAMERA_RENDER_OK");QuitWithAudio();
         }
-        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+        catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
     }
 }

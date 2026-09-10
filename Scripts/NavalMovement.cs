@@ -15,71 +15,117 @@ public partial class Main
     private Color[] waterColors=System.Array.Empty<Color>();
     private int[] waterIndices=System.Array.Empty<int>();
     private static readonly Vector2[] WaterCorners={new(-.5f,-.5f),new(.5f,-.5f),new(.5f,.5f),new(-.5f,.5f)};
+    private Vector4 waterPhaseCosts;
+    private Vector2[] waterWorld=System.Array.Empty<Vector2>();
+    private Color[] waterBaseColors=System.Array.Empty<Color>();
+    private readonly System.Collections.Generic.HashSet<Vector2I> cachedWater=new(),cachedWaterRocks=new();
+    private readonly System.Collections.Generic.List<(Vector2I Tile,Vector2I Direction)> waterShore=new();
+    private static readonly Vector2I[] ShoreDirections={Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right};
+    private Simulation? waterWorldOwner;
+    private Vector2 waterProjectionOrigin=new(float.NaN,float.NaN);
+    private readonly Vector2[] waterRipple=new Vector2[5];
+    private Vector2[] waterRippleSegments=System.Array.Empty<Vector2>();
+    private Color[] waterRippleColors=System.Array.Empty<Color>();
+    private void PrepareWaterGeometry()
+    {
+        // Saves, map changes and diagnostic edits can replace equal-sized topology.
+        if(waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water)&&cachedWaterRocks.SetEquals(sim.Rocks))return;
+        waterWorldOwner=sim;cachedWater.Clear();cachedWater.UnionWith(sim.Water);
+        cachedWaterRocks.Clear();cachedWaterRocks.UnionWith(sim.Rocks);waterShore.Clear();
+        var positions=new System.Collections.Generic.List<Vector2>();
+        var baseColors=new System.Collections.Generic.List<Color>();
+        var shared=new System.Collections.Generic.Dictionary<Vector2,int>();
+        waterIndices=new int[sim.Water.Count*6];waterProjectionOrigin=new(float.NaN,float.NaN);
+        var deep=new Color("153a50");var shelf=new Color("2b6971");
+        int tileIndex=0;var quad=new int[4];
+        foreach(var tile in sim.Water)
+        {
+            for(int cornerIndex=0;cornerIndex<WaterCorners.Length;cornerIndex++)
+            {
+                var position=(Vector2)tile+WaterCorners[cornerIndex];
+                if(!shared.TryGetValue(position,out int vertex))
+                {
+                    float coast=0;
+                    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
+                    {
+                        var cell=new Vector2I(Mathf.RoundToInt(position.X)+x,Mathf.RoundToInt(position.Y)+y);
+                        if(sim.Terrain(cell))coast=Mathf.Max(coast,Mathf.Clamp(1-position.DistanceTo(cell)/2.2f,0,1));
+                    }
+                    vertex=positions.Count;shared.Add(position,vertex);
+                    positions.Add(position);baseColors.Add(deep.Lerp(shelf,coast));
+                }
+                quad[cornerIndex]=vertex;
+            }
+            int t=tileIndex++*6;
+            waterIndices[t]=quad[0];waterIndices[t+1]=quad[1];waterIndices[t+2]=quad[2];
+            waterIndices[t+3]=quad[0];waterIndices[t+4]=quad[2];waterIndices[t+5]=quad[3];
+            foreach(var direction in ShoreDirections)if(sim.Terrain(tile+direction))waterShore.Add((tile,direction));
+        }
+        waterWorld=positions.ToArray();waterBaseColors=baseColors.ToArray();
+        waterVertices=new Vector2[waterWorld.Length];waterColors=new Color[waterWorld.Length];
+        waterRippleSegments=new Vector2[sim.Water.Count*8];waterRippleColors=new Color[sim.Water.Count*4];
+    }
     private void DrawWater()
     {
         if(sim.Water.Count==0)return;
-        if(waterVertices.Length!=sim.Water.Count*4)
+        long waterStage=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
+        PrepareWaterGeometry();
+        if(waterProjectionOrigin!=origin)
         {
-            waterVertices=new Vector2[sim.Water.Count*4];waterColors=new Color[waterVertices.Length];
-            waterIndices=new int[sim.Water.Count*6];
-            for(int i=0;i<sim.Water.Count;i++)
-            {
-                int v=i*4,t=i*6;
-                waterIndices[t]=v;waterIndices[t+1]=v+1;waterIndices[t+2]=v+2;
-                waterIndices[t+3]=v;waterIndices[t+4]=v+2;waterIndices[t+5]=v+3;
-            }
+            for(int i=0;i<waterWorld.Length;i++)waterVertices[i]=Project(waterWorld[i]);
+            waterProjectionOrigin=origin;
         }
-        var deep=new Color("153a50");var shelf=new Color("2b6971");
-        Color WaterColor(Vector2 position)
+        for(int i=0;i<waterWorld.Length;i++)
         {
-            // Evaluate at shared world-space corners so neighboring tiles do not form a checkerboard.
-            float coast=0;
-            for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
-            {
-                var cell=new Vector2I(Mathf.RoundToInt(position.X)+x,Mathf.RoundToInt(position.Y)+y);
-                if(sim.Terrain(cell))coast=Mathf.Max(coast,Mathf.Clamp(1-position.DistanceTo(cell)/2.2f,0,1));
-            }
+            var position=waterWorld[i];
             float swell=Mathf.Sin(position.X*1.7f+position.Y*.8f-sim.Time*.35f)*.035f
                 +Mathf.Sin(position.X*.6f-position.Y*2.1f+sim.Time*.23f)*.025f;
-            return deep.Lerp(shelf,coast).Lightened(swell);
+            waterColors[i]=waterBaseColors[i].Lightened(swell);
         }
-        int vertex=0;
-        foreach(var tile in sim.Water)
-        {
-            foreach(var corner in WaterCorners)
-            {
-                var world=(Vector2)tile+corner;
-                waterVertices[vertex]=Project(world);waterColors[vertex]=WaterColor(world);vertex++;
-            }
-        }
-        // One indexed submission avoids per-tile polygon triangulation and native calls.
-        // Positions/colors are refreshed even when a new map has the same water tile count.
+        if(measureDrawSubmission){waterPhaseCosts.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
         RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),waterIndices,waterVertices,waterColors);
+        if(measureDrawSubmission){waterPhaseCosts.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
+        // Keep a generous margin around the viewport: shoreline strokes and ripples
+        // can extend beyond a tile center. Panning/zooming always uses current bounds.
+        float margin=48*battleZoom;
+        var view=new Rect2(new Vector2(-margin,-margin),ScreenSize+new Vector2(margin*2,margin*2));
+        foreach(var shore in waterShore)
+        {
+            var p=Project(shore.Tile);
+            if(!view.HasPoint(CameraPoint(p)))continue;
+            var midpoint=(p+Project(shore.Tile+shore.Direction))*.5f;
+            var edge=shore.Direction.X!=0?new Vector2(10.5f,-6):new Vector2(10.5f,6);
+            DrawLine(midpoint-edge,midpoint+edge,new Color("456b69"),2,true);
+            float foam=.16f+.1f*Mathf.Sin(sim.Time*.7f+shore.Tile.X*.9f+shore.Tile.Y);
+            DrawLine(midpoint-edge+new Vector2(0,1),midpoint+edge+new Vector2(0,1),new Color(.65f,.87f,.82f,foam),1,true);
+        }
+        if(measureDrawSubmission){waterPhaseCosts.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
+        int ripplePointCount=0,rippleColorCount=0;
         foreach(var tile in sim.Water)
         {
-            var p=Project(tile);
-            foreach(var d in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right})
-            {
-                if(!sim.Terrain(tile+d))continue;
-                var midpoint=(p+Project(tile+d))*.5f;
-                var edge=d.X!=0?new Vector2(10.5f,-6):new Vector2(10.5f,6);
-                DrawLine(midpoint-edge,midpoint+edge,new Color("456b69"),2,true);
-                float foam=.16f+.1f*Mathf.Sin(sim.Time*.7f+tile.X*.9f+tile.Y);
-                DrawLine(midpoint-edge+new Vector2(0,1),midpoint+edge+new Vector2(0,1),new Color(.65f,.87f,.82f,foam),1,true);
-            }
+            if(!view.HasPoint(CameraPoint(Project(tile))))continue;
             float phase=tile.X*2.39f+tile.Y*5.17f;
             float shimmer=Mathf.Pow(Mathf.Max(0,Mathf.Sin(phase+sim.Time*.55f)),3);
             if(shimmer>.08f)
             {
-                var ripple=new Vector2[5];
-                for(int i=0;i<ripple.Length;i++)
+                for(int i=0;i<waterRipple.Length;i++)
                 {
                     float offset=(i-2)*.11f;
-                    ripple[i]=Project((Vector2)tile+new Vector2(offset,-offset+.06f*Mathf.Sin(phase+i*.8f+sim.Time*.4f)));
+                    waterRipple[i]=Project((Vector2)tile+new Vector2(offset,-offset+.06f*Mathf.Sin(phase+i*.8f+sim.Time*.4f)));
                 }
-                DrawPolyline(ripple,new Color(.42f,.73f,.79f,.22f*shimmer),.7f,true);
+                var color=new Color(.42f,.73f,.79f,.22f*shimmer);
+                for(int i=0;i<waterRipple.Length-1;i++)
+                {
+                    waterRippleSegments[ripplePointCount++]=waterRipple[i];
+                    waterRippleSegments[ripplePointCount++]=waterRipple[i+1];
+                    waterRippleColors[rippleColorCount++]=color;
+                }
             }
         }
+        if(ripplePointCount>0)DrawMultilineColors(
+            new System.ReadOnlySpan<Vector2>(waterRippleSegments,0,ripplePointCount),
+            new System.ReadOnlySpan<Color>(waterRippleColors,0,rippleColorCount),.7f,true);
+        if(measureDrawSubmission)waterPhaseCosts.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;
     }
     private readonly Vector2[] frigateHullVertices=new Vector2[27];
     private readonly Color[] frigateHullColors=new Color[27];

@@ -98,6 +98,7 @@ public partial class Main
                 if(audioSettings.Visible||paused||savedPreferences.Load(preferences)!=Error.Ok||
                    Math.Abs(savedPreferences.GetValue("audio","volume").AsDouble()-effectsVolume)>.001||
                    savedPreferences.GetValue("audio","mute").AsBool()!=mutedAudio||
+                   Math.Abs(savedPreferences.GetValue("audio","music").AsDouble()-musicVolume)>.001||
                    savedPreferences.GetValue("gameplay","pause_unfocused").AsBool()!=pauseWhenUnfocused)
                     throw new Exception("Settings retry did not persist preferences and restore pause state");
                 GD.Print("SETTINGS_SAVE_RECOVERY_OK: failed save stays open, retry persists preferences and resumes");
@@ -267,8 +268,8 @@ public partial class Main
             GD.Print("UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states");
             if(OS.GetCmdlineUserArgs().Contains("--settle-audio"))
                 await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
-            GetTree().Quit();
+            QuitWithAudio();
         }
-        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+        catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
     }
 }

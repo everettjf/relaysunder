@@ -52,8 +52,8 @@ public partial class Main
             if(navalTraining)throw new Exception("Naval mode leaked into a normal skirmish");
             GD.Print("NAVAL_TRAINING_LIFECYCLE_OK: menu entry, victory, retry and ordinary skirmish reset");
             await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);
-            GetTree().Quit();
+            QuitWithAudio();
         }
-        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+        catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
     }
 }

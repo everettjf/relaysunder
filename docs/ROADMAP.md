@@ -4,7 +4,7 @@ Development has resumed toward full macOS release acceptance from the playable 0
 
 ## Implemented foundation
 
-Godot .NET / C#, macOS first, English UI. Paid economy and production, six selectable maps, including large 96 × 72 battlefields, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 835 rule checks plus UI/tutorial/naval validation.
+Godot .NET / C#, macOS first, English UI. Paid economy and production, six selectable maps, including large 96 × 72 battlefields, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 846 rule checks plus music/UI/tutorial/naval validation.
 
 ## Next development order
 

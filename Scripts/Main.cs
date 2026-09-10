@@ -31,7 +31,14 @@ public partial class Main : Node2D
     private readonly Color cyan=new("91bcf3"),red=new("ef967d"),ink=new("11151d"),muted=new("98a5b7");
     private Font font=ThemeDB.FallbackFont;
     private Texture2D commandHub=null!,groundTexture=null!,photonTexture=null!,fusionTexture=null!,refineryTexture=null!,factoryTexture=null!,barracksTexture=null!,droneBayTexture=null!,turretPlatformTexture=null!;
-    private Vector2 origin=>new(470+(BattleRight-980)*.5f,142+(BattleBottom-676)*.5f);
+    private Vector2 drawingOrigin;
+    private Vector2 ViewportOrigin()
+    {
+        var size=ScreenSize;
+        return new(470+(size.X-300-980)*.5f,142+(size.Y-124-676)*.5f);
+    }
+    // Thousands of water/vehicle vertices share one viewport during a draw.
+    private Vector2 origin=>drawingBattle?drawingOrigin:ViewportOrigin();
     private static readonly Vector2 scale=new(21,12);
     private Vector2 Project(Vector2 p){var point=origin+new Vector2((p.X-p.Y)*scale.X,(p.X+p.Y)*scale.Y);return drawingBattle?point:CameraPoint(point);}
     private Vector2 Unproject(Vector2 p){p=CameraInverse(p)-origin;return new((p.X/scale.X+p.Y/scale.Y)/2,(p.Y/scale.Y-p.X/scale.X)/2);}
@@ -124,6 +131,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--quit-flow-audit"))
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
@@ -217,6 +225,7 @@ public partial class Main : Node2D
         if(!sim.Finished)destructionAfterEnd=0;else if(running&&!paused)destructionAfterEnd+=MathF.Min((float)delta,.1f);
         selected.RemoveWhere(id=>sim.Get(id)==null);
         UpdateAudio();
+        UpdateMusic(delta);
         UpdateCoreAlert();
         UpdateEconomyUI();
         if(running&&drillMode){hud.Text="ARTILLERY DRILL / Destroy the training battery";economyHint.Text="Dodge rings / close within 2.5 tiles";feed.Text="Right-click to move. Approach the battery to exploit its minimum range.";}
@@ -301,10 +310,11 @@ public partial class Main : Node2D
     public override void _Draw()
     {
         if(commandHub==null||groundTexture==null||photonTexture==null||fusionTexture==null||refineryTexture==null||factoryTexture==null||barracksTexture==null||droneBayTexture==null)return;
+        if(!running&&menu.Visible){DrawMenuBackdrop();return;}
         long drawStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         DrawTacticalBackdrop();
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
-        drawingBattle=true;
+        drawingOrigin=ViewportOrigin();drawingBattle=true;
         worldLabels.Clear();
         buildingLabelObstacles.Clear();
         healthOverlays.Clear();
@@ -371,5 +381,5 @@ public partial class Main : Node2D
         if(paused)DrawPauseOverlay();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;}
     }
-    public override void _ExitTree(){foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
+    public override void _ExitTree(){foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

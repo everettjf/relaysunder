@@ -95,8 +95,12 @@ public partial class Main
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
         {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
+        var musicPreference=config.GetValue("audio","music",.3f);
+        if((musicPreference.VariantType is Variant.Type.Float or Variant.Type.Int)&&double.IsFinite(musicPreference.AsDouble()))
+            musicVolume=Math.Clamp((float)musicPreference,0,1);
         foreach(string cue in new[]{"click","ready","warning","shot","impact","photon","repair","airshot","victory","defeat"})cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
         for(int i=0;i<6;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
+        SetupMusic();
     }
     private void PlayCue(string cue,int? priorityOverride=null)
     {
@@ -138,28 +142,31 @@ public partial class Main
     {
         quitDialog=new ConfirmationDialog{Title="Quit Signal Front",OkButtonText="Quit game",CancelButtonText="Keep playing",Exclusive=true};
         AddChild(quitDialog);
-        quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else GetTree().Quit();};
+        quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else QuitWithAudio();};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,185),new(570,410),ink);
+        var box=Panel(audioSettings,new(355,158),new(570,484),ink);
         LabelAt(box,"GAME SETTINGS",new(30,24),new(510,40),24);
         LabelAt(box,"Effects volume",new(30,86),new(510,26),14);
         var slider=new HSlider{Position=new(30,128),Size=new(510,30),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
         slider.ValueChanged+=v=>{effectsVolume=(float)v;foreach(var voice in voices)voice.VolumeDb=v<=0?-80:Mathf.LinearToDb((float)v);};
-        var mute=new CheckButton{Text="Mute all game audio",Position=new(30,174),Size=new(300,32),ButtonPressed=mutedAudio};box.AddChild(mute);
-        mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();};
-        ButtonAt(box,"Test sound",new(340,174),new(200,32),()=>PlayCue("ready"));
-        var focus=new CheckButton{Text="Pause when window loses focus",Position=new(30,218),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
+        LabelAt(box,"Music volume",new(30,158),new(510,26),14);
+        var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,198),Size=new(510,30),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
+        musicSlider.ValueChanged+=v=>{musicVolume=(float)v;UpdateMusic(0);};
+        var mute=new CheckButton{Text="Mute all game audio",Position=new(30,248),Size=new(300,32),ButtonPressed=mutedAudio};box.AddChild(mute);
+        mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();UpdateMusic(0);};
+        ButtonAt(box,"Test sound",new(340,248),new(200,32),()=>PlayCue("ready"));
+        var focus=new CheckButton{Text="Pause when window loses focus",Position=new(30,292),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
         focus.TooltipText="Pause local matches when switching apps. Resume manually with Space.";
         focus.Toggled+=v=>pauseWhenUnfocused=v;
-        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,268),new(510,36),ToggleFullscreen);
+        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,338),new(510,36),ToggleFullscreen);
         displayModeButton.TooltipText="Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.";
         UpdateDisplayModeLabel();
-        settingsSaveStatus=LabelAt(box,"",new(30,309),new(510,24),13);
-        ButtonAt(box,"Save and close",new(30,340),new(180,40),CloseAudioSettings);
-        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,340),new(145,40),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
+        settingsSaveStatus=LabelAt(box,"",new(30,382),new(510,24),13);
+        ButtonAt(box,"Save and close",new(30,414),new(180,40),CloseAudioSettings);
+        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,414),new(145,40),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
         closeUnsaved.TooltipText="Keep changes for this session without saving them for the next launch.";
-        ButtonAt(box,"Quit game",new(375,340),new(165,40),RequestQuit);
+        ButtonAt(box,"Quit game",new(375,414),new(165,40),RequestQuit);
     }
     private void ToggleAudioSettings()
     {
@@ -171,7 +178,7 @@ public partial class Main
         =>SaveAndCloseAudioSettings("user://settings.cfg");
     private void SaveAndCloseAudioSettings(string path)
     {
-        using var config=new ConfigFile();config.Load(path);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);
+        using var config=new ConfigFile();config.Load(path);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);
         if(config.Save(path)!=Error.Ok)
         {
             settingsSaveStatus.Text="Could not save settings. Check free disk space and try again.";
