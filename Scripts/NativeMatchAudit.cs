@@ -12,9 +12,21 @@ public partial class Main
     private int nativeSupportDecisions,nativeSupportApplied;
     private void AuditSupportDecision(Decision decision,bool accepted)
     {
+        if(nativeMatchAudit)GD.Print($"NATIVE_MODEL_ORDER unit={decision.Id} action={decision.Action} target={decision.Target} accepted={accepted}");
         if(!nativeMatchAudit||sim.Get(decision.Id)?.Kind!=Kind.Medic)return;
         nativeSupportDecisions++;if(accepted)nativeSupportApplied++;
         GD.Print($"NATIVE_SUPPORT_DECISION unit={decision.Id} action={decision.Action} target={decision.Target} accepted={accepted}");
+    }
+    private void NativeTacticalSnapshot(string cause)
+    {
+        GD.Print("NATIVE_TACTICAL_STATE "+System.Text.Json.JsonSerializer.Serialize(new{
+            cause,seconds=sim.Time,relay=sim.RelayOwner,
+            ores=sim.Ores.Select(o=>new{o.Id,o.Position.X,o.Position.Y,o.Amount}),
+            units=sim.Units.Where(u=>u.Alive).Select(u=>new{u.Id,u.Team,kind=u.Kind.ToString(),u.Hp,u.MaxHp,
+                x=u.Position.X,y=u.Position.Y,u.Action,u.Source,u.Reason,u.Target,u.Cargo,u.Deployed,
+                goalX=u.Goal.X,goalY=u.Goal.Y,path=u.Path.Count,u.Revision,u.LockUntil,
+                visibleEnemies=sim.Units.Where(e=>e.Team!=u.Team&&e.Ready&&sim.CanSee(u.Team,e)).Select(e=>e.Id).ToArray()})
+        },new System.Text.Json.JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals}));
     }
     private async Task AuditNativeMatch()
     {
@@ -59,7 +71,7 @@ public partial class Main
             GD.Print($"NATIVE_MATCH_BEGIN {Maps.All[auditMap].Name} / {(Faction)(auditFaction+1)} / Standard / scripted {policy} / real-time _Process / quiet live audio / model={auditModel} / no resets");
             while(!sim.Finished)
             {
-                if(timer.Elapsed.TotalSeconds>1000||sim.Time>900)throw new Exception("Native full-match timeout");
+                if(timer.Elapsed.TotalSeconds>1000||sim.Time>900){NativeTacticalSnapshot("timeout");throw new Exception("Native full-match timeout");}
                 if(sim!=world||BattleSuspended||!hybrid&&(pending!=null||requests!=0))throw new Exception("Native match interrupted or unexpected inference");
                 if(sim.Time>=commandAt)
                 {
@@ -97,6 +109,7 @@ public partial class Main
                             }
                         }
                     }
+                    if(sampleAt>=360&&sampleAt%120==0)NativeTacticalSnapshot("late-match");
                     sampleAt+=30;
                 }
             }

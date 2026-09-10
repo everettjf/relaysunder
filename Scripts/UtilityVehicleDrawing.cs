@@ -5,6 +5,9 @@ public partial class Main
     private readonly Vector2[] utilityBoxVertices=new Vector2[12];
     private readonly Color[] utilityBoxColors=new Color[12];
     private static readonly int[] UtilityBoxIndices={0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11};
+    private readonly Vector2[] utilityFaceVertices=new Vector2[4];
+    private readonly Color[] utilityFaceColors=new Color[4];
+    private static readonly int[] UtilityFaceIndices={0,1,2,0,2,3};
     private void DrawUtilityVehicle(Unit unit,Vector2 position,Color team)
     {
         var forward=unit.Facing.Normalized();if(forward.LengthSquared()<.1f)forward=Vector2.Right;
@@ -12,6 +15,12 @@ public partial class Main
         Vector2 P(float x,float y,float height=0)
         {
             var v=forward*x+side*y;return position+new Vector2(v.X-v.Y,(v.X+v.Y)*.57f-height);
+        }
+        void Face(Color color,Vector2 a,Vector2 b,Vector2 c,Vector2? d=null)
+        {
+            utilityFaceVertices[0]=a;utilityFaceVertices[1]=b;utilityFaceVertices[2]=c;utilityFaceVertices[3]=d??c;
+            for(int i=0;i<4;i++)utilityFaceColors[i]=color;
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),UtilityFaceIndices,utilityFaceVertices,utilityFaceColors);
         }
         void Box(float x,float y,float width,float depth,float bottom,float top,Color color)
         {
@@ -38,13 +47,13 @@ public partial class Main
         DrawMultiline(new[]{P(-10,-6,6.2f),P(11,-6,6.2f),P(-10,6,6.2f),P(11,6,6.2f)},new Color("b7c0bc"),1,true);
         Box(3,-6,9,12,6,10,new Color("465962"));
         var armor=new Color(mining?"b5a27c":"a8b8b9");
-        DrawColoredPolygon(new[]{P(3,-6,9),P(13,-6,9),P(10,-5,13),P(5,-5,13)},armor.Darkened(.22f));
-        DrawColoredPolygon(new[]{P(13,-6,9),P(13,6,9),P(10,5,13),P(10,-5,13)},armor.Darkened(.3f));
-        DrawColoredPolygon(new[]{P(13,6,9),P(3,6,9),P(5,5,13),P(10,5,13)},armor.Darkened(.12f));
-        DrawColoredPolygon(new[]{P(3,6,9),P(3,-6,9),P(5,-5,13),P(5,5,13)},armor.Darkened(.35f));
-        DrawColoredPolygon(new[]{P(5,-5,13),P(10,-5,13),P(10,5,13),P(5,5,13)},armor);
+        Face(armor.Darkened(.22f),P(3,-6,9),P(13,-6,9),P(10,-5,13),P(5,-5,13));
+        Face(armor.Darkened(.3f),P(13,-6,9),P(13,6,9),P(10,5,13),P(10,-5,13));
+        Face(armor.Darkened(.12f),P(13,6,9),P(3,6,9),P(5,5,13),P(10,5,13));
+        Face(armor.Darkened(.35f),P(3,6,9),P(3,-6,9),P(5,-5,13),P(5,5,13));
+        Face(armor,P(5,-5,13),P(10,-5,13),P(10,5,13),P(5,5,13));
         // Broad sloped glazing, divider and reflected sky replace the flat cabin block.
-        DrawColoredPolygon(new[]{P(10.6f,-4.5f,12),P(12.5f,-3.8f,9.7f),P(12.5f,3.8f,9.7f),P(10.6f,4.5f,12)},new Color("193b4b"));
+        Face(new Color("193b4b"),P(10.6f,-4.5f,12),P(12.5f,-3.8f,9.7f),P(12.5f,3.8f,9.7f),P(10.6f,4.5f,12));
         DrawLine(P(10.6f,-4.3f,12.2f),P(10.6f,4.3f,12.2f),new Color("8baeb7"),.8f,true);
         DrawLine(P(10.6f,0,12.3f),P(12.5f,0,9.8f),new Color("849797"),.8f,true);
         Box(5,-3,3,6,13,13.7f,new Color("63787f"));
@@ -58,17 +67,17 @@ public partial class Main
         {
             Box(-11,-6,13,12,6,8,new Color("34464e"));
             // Recessed mineral hopper with structural rails and discrete ore pieces.
-            DrawColoredPolygon(new[]{P(-10,-5,8.2f),P(1,-5,8.2f),P(1,5,8.2f),P(-10,5,8.2f)},new Color("202e35"));
+            Face(new Color("202e35"),P(-10,-5,8.2f),P(1,-5,8.2f),P(1,5,8.2f),P(-10,5,8.2f));
             int pieces=Mathf.CeilToInt(8*Mathf.Clamp(unit.Cargo/160f,0,1));
             for(int i=0;i<pieces;i++)
             {
                 float x=-8+(i%4)*2.5f,y=-2.5f+(i/4)*5,h=9+(i%3)*.6f;
                 var a=P(x-1.7f,y-1.8f,8.5f);var b=P(x+1.7f,y-1.8f,8.5f);
                 var c=P(x+1.7f,y+1.8f,8.5f);var d=P(x-1.7f,y+1.8f,8.5f);var tip=P(x,y,h+2);
-                DrawColoredPolygon(new[]{a,b,tip},new Color("e1c184"));
-                DrawColoredPolygon(new[]{b,c,tip},new Color("9d743e"));
-                DrawColoredPolygon(new[]{c,d,tip},new Color("c79b55"));
-                DrawColoredPolygon(new[]{d,a,tip},new Color("f0d299"));
+                Face(new Color("e1c184"),a,b,tip);
+                Face(new Color("9d743e"),b,c,tip);
+                Face(new Color("c79b55"),c,d,tip);
+                Face(new Color("f0d299"),d,a,tip);
             }
             Box(-12,-7,15,1.5f,6,10,new Color("7f8c8d"));
             Box(-12,5.5f,15,1.5f,6,10,new Color("7f8c8d"));

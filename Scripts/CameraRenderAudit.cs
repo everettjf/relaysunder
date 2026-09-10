@@ -593,6 +593,12 @@ public partial class Main
                     foreach(var vehicle in sim.Units.Where(u=>u.Kind is Kind.Harvester or Kind.Medic))vehicle.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
                     await Capture($"utility-heading-{heading}");
                 }
+                for(int degree=0;degree<360;degree++)
+                {
+                    foreach(var vehicle in sim.Units.Where(u=>u.Kind is Kind.Harvester or Kind.Medic))vehicle.Facing=Vector2.FromAngle(Mathf.DegToRad(degree));
+                    QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                }
+                GD.Print("UTILITY_ROTATION_SWEEP_OK 360 rendered headings for both roles and teams");
                 battleZoom=1.6f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9.5f,9.5f));
                 await Capture("utility-game-zoom");
                 GD.Print("UTILITY_RENDER_OK both teams, eight headings, empty/half/full cargo and game zoom");GetTree().Quit();return;

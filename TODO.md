@@ -1,8 +1,8 @@
-# Deferred work — Signal Front / RA7
+# Remaining work — Signal Front / RA7
 
-## Handoff decision
+## Paused development checkpoint
 
-The user requested stopping development at the current playable checkpoint, recording remaining work, and committing/pushing the repository. This closes the current work session; it does **not** declare the game ready for public release. Resume the items below in a future session. macOS remains first priority; Windows is deferred. All in-game text stays English. Godot .NET and C# remain the chosen stack. Local versus AI remains the scope; multiplayer is not planned for this milestone.
+At the user's request, this session wraps up the playable macOS development version, records remaining work and commits/pushes the source. Full release acceptance is deferred, not achieved. macOS remains first priority; Windows is deferred. All in-game text stays English. Godot .NET and C# remain the chosen stack. Local versus AI remains the scope; multiplayer is not planned for this milestone.
 
 ## Accepted development checkpoint
 
@@ -20,8 +20,8 @@ The user requested stopping development at the current playable checkpoint, reco
 - [ ] Resolve land-map/faction balance using observed causes. Existing Standard scripted baseline loses 6/6; a construction policy avoiding visible fire wins both coastal cases. Relaxed wins 4/6; Veteran is not uniformly faster than Standard. Do not nerf AI solely from a weak scripted player. See [pacing review](docs/playtests/post-mining-pacing.md).
 - [ ] Finish a coherent art pass: reconcile detailed generated buildings with procedural vehicles, troops, ships, terrain and effects; improve destruction/animation and remaining rough silhouettes. Utility-vehicle improvements are a local art step, not final visual acceptance.
 - [ ] Complete audio/music and mix polish; verify readable warnings and accessible controls/volume choices in actual battles.
-- [ ] Validate optional model AI quality and latency under complete matches. Previous qwen2.5:7b measurements had multi-second replies and stale requests. Improve scheduling/prompting with measured tactical benefit; keep local rules responsive and player ownership intact. Experimental packed/shared-facts/support-cohort paths remain disabled until justified.
-- [ ] Measure sustained native frame pacing and memory with dense mixed armies, audio and optional model inference. The proposed full native match after the utility-art update was **not started** when the user requested wrap-up. Run it next; screenshots and headless checks do not cover this gate.
+- [ ] **Current blocker: native hybrid late-game stall.** Tidal/Veil/Standard with qwen2.5:7b reached 900 seconds with both cores intact despite 279 applied model orders. The follow-up trace shows healthy computer units retaining model `hold` orders which the ground squad planner excludes. Investigate bounded standby recovery while preserving fresh model tactics, engaged units and explicit player orders; no gameplay fix has been applied. The trace was stopped for this handoff and is not a completed-match result. See [tactical handoff](docs/playtests/hybrid-tactical-handoff.md); see [stall evidence](docs/playtests/current-hybrid-stall.md). Validate optional model AI quality and latency under complete matches. Previous qwen2.5:7b measurements had multi-second replies and stale requests. Improve scheduling/prompting with measured tactical benefit; keep local rules responsive and player ownership intact. Experimental packed/shared-facts/support-cohort paths remain disabled until justified.
+- [ ] Measure sustained native frame pacing and memory with dense mixed armies, audio and optional model inference. The resumed packaged native match completed and replayed but exposed 48 rendering errors. The repair passes a native 360-heading sweep and a complete repaired-package Tidal/Veil match with zero engine errors and successful replay; broader dense-army/model-concurrency and long-session tests remain. Screenshots and headless checks do not close this gate.
 - [ ] Validate standalone launch on a clean macOS environment and actual Intel hardware. Bundled arm64/x86_64 runtimes do not prove both architectures execute correctly.
 - [ ] Review source asset provenance/dependency notices for intended distribution; resolve signing/notarization and Steam requirements before public delivery. Current package is locally ad-hoc signed, not notarized. No Steam/public upload has been performed.
 
@@ -32,7 +32,7 @@ The user requested stopping development at the current playable checkpoint, reco
 - [ ] Improve distinct faction technology choices and silhouettes beyond shared-roster stat variants; tune future-war sea/land/air counterplay, mass drones and non-nuclear missile salvos.
 - [ ] Review scouting, defense placement, objective pressure and economy hints under real play. The diagnostic threat-aware builder is opt-in and does not alter normal player/opponent gameplay.
 - [ ] Expand save-slot UX and future schema migration only with old-save compatibility evidence; keep actual user saves/settings untouched.
-- [ ] Consolidate historical documentation and diagnostics. Many older reports are historical snapshots; prefer this TODO and the current acceptance paragraph in [RELEASE.md](docs/RELEASE.md).
+- [x] Consolidate historical documentation and diagnostics. Many older reports are historical snapshots; use this TODO + the current acceptance paragraph in [RELEASE.md](docs/RELEASE.md), plus the new [evidence index](docs/EVIDENCE_INDEX.md) as the single source-of-truth entry point for docs and diagnostics.
 
 ## Later scope
 

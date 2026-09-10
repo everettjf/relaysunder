@@ -1,5 +1,7 @@
 # Playtest record — 2026-09-08
 
+This file is a historical playtest archive. Use the current release gates in [TODO.md](../TODO.md), [RELEASE.md](RELEASE.md), and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md) to determine today’s blockers.
+
 ## Standalone macOS development package
 
 - Exported version 0.1.0 using the matching official Godot 4.7.2 .NET template. The app contains arm64 and x86_64 binaries and .NET 8.0.25 runtimes; native execution was verified only on Apple Silicon.

@@ -2,6 +2,8 @@
 
 This is a local development build, not the finished public release. The app bundles Apple Silicon and Intel binaries plus its own .NET runtime. Native testing covers Apple Silicon; Intel and clean-machine compatibility remain unverified. This archive contains no Steam or Windows installer.
 
+For current blockers and evidence links, start from [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
+
 ## Start playing
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.

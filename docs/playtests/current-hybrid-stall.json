@@ -1,0 +1,54 @@
+{
+  "outcome": "failed: native full-match timeout",
+  "build": {
+    "version": "0.1.0",
+    "bundle_identifier": "local.ra7.signalfront",
+    "built_utc": "2026-09-10T05:49:22.165149+00:00",
+    "engine": "Godot 4.7.2 .NET",
+    "runtime_versions": {
+      "arm64": "8.0.25",
+      "x86_64": "8.0.25"
+    },
+    "signing": "local ad-hoc; not notarized",
+    "status": "development test build; release gates incomplete",
+    "godot_notices_source": "https://github.com/godotengine/godot/tree/4.7.2-stable"
+  },
+  "map": "Tidal Reach",
+  "playerFaction": "Veil",
+  "difficulty": "Standard",
+  "model": "qwen2.5:7b",
+  "scriptedPlayer": "fortified",
+  "gameSeconds": 900,
+  "requestsAtLastSample": 75,
+  "appliedAtLastSample": 279,
+  "cancelledAtLastSample": 4,
+  "requestFailuresAtLastSample": 0,
+  "coreHealthAtTimeout": [
+    1500,
+    1500
+  ],
+  "mobileUnitsAtTimeout": 33,
+  "engineErrors": 0,
+  "responseSeconds": {
+    "count": 71,
+    "median": 13.4,
+    "p95": 20.1,
+    "max": 23.3
+  },
+  "requestSchedulingAgeSeconds": {
+    "median": 69.6,
+    "p95": 110.7,
+    "max": 129.6
+  },
+  "rejections": {
+    "Order revision changed": 20,
+    "Action violates unit or target rules": 69,
+    "Unit unavailable": 2
+  },
+  "limitations": [
+    "Nondeterministic model; one full native case",
+    "No complete per-unit tactical snapshot in this build",
+    "Failure prevents final frame summary and replay acceptance",
+    "Scheduling age is not response duration"
+  ]
+}

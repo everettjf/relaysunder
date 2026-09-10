@@ -1,0 +1,43 @@
+# Evidence and documentation index
+
+## Source-of-truth planning documents
+
+- `TODO.md`: current remaining work list and release-handoff status.
+- `docs/RELEASE.md`: release gates, latest acceptance status, and current package identity.
+- `docs/ROADMAP.md`: checkpoint context and next high-level direction.
+- `README.md`: player-facing checkpoint status and quick play summary.
+
+## Build and run references
+
+- `docs/LOCAL_BUILD.md`: local build, run, export and verification commands.
+- `run-macos.command`: local launcher flow and log path behavior.
+- `docs/MACOS_PRIORITY.md`: macOS-first completion sequencing.
+- `docs/WINDOWS_BUILD.md`: deferred Windows notes.
+
+## Current diagnostics (authoritative execution notes)
+
+- `docs/PLAYTEST.md`: current native/manual testing status and recent validation notes.
+- `docs/BUILD_CHECKPOINT.json`: current package identity.
+- `.build-cache/*` and `dist/*` (local only): generated evidence produced during source verification.
+
+## Historical playtest logs (reference only)
+
+- `docs/playtests/` contains historical fixture/acceptance markdown, logs, and screenshots.
+- `docs/playtests/` files are preserved for traceability but are no longer the first place to determine current release readiness.
+- For current gates and blockers, read `docs/RELEASE.md` and `TODO.md` first.
+
+## AI and game-system references
+
+- `docs/HYBRID_AI.md`
+- `docs/LIVE_AI_FINDINGS.md`
+- `docs/BALANCE_REFERENCES.md`
+- `docs/GAME_DESIGN.md`
+- `docs/LOCAL_BUILD.md`
+
+## Gameplay feature references
+
+- `docs/FUTURE_WARFARE.md`
+- `docs/MODERN_WARFARE.md`
+- `docs/PACKED_AIR_EXPERIMENT.md`
+
+If a file in `docs/playtests/` seems contradictory, treat it as historical context and follow the source-of-truth items above.

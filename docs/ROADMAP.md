@@ -1,6 +1,6 @@
 # Signal Front roadmap
 
-Development is paused at the user-requested playable 0.1.0 checkpoint. The authoritative remaining plan is [TODO.md](../TODO.md); [RELEASE.md](RELEASE.md) retains release gates and historical evidence. This checkpoint is not a public release.
+Development is paused at the user-requested playable 0.1.0 checkpoint; full release acceptance is deferred. The authoritative remaining plan is [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); [RELEASE.md](RELEASE.md) retains release gates and historical evidence. This checkpoint is not a public release.
 
 ## Implemented foundation
 

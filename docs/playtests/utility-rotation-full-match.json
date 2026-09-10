@@ -1,0 +1,31 @@
+{
+  "build": {
+    "version": "0.1.0",
+    "bundle_identifier": "local.ra7.signalfront",
+    "built_utc": "2026-09-10T05:49:22.165149+00:00",
+    "engine": "Godot 4.7.2 .NET",
+    "runtime_versions": {
+      "arm64": "8.0.25",
+      "x86_64": "8.0.25"
+    },
+    "signing": "local ad-hoc; not notarized",
+    "status": "development test build; release gates incomplete",
+    "godot_notices_source": "https://github.com/godotengine/godot/tree/4.7.2-stable"
+  },
+  "case": {
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "difficulty": "Standard",
+    "player": "scripted fortified",
+    "model": "Rules only"
+  },
+  "result": "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=373.86 wallSeconds=377.78 frames=22410 medianMs=16.67 p95Ms=16.84 maxMs=1024.44 peakLiving=51 peakNaval=2 sampledPeakManagedMB=11.9 audioFrames=4520 pixels=(3840, 2160)",
+  "rendererErrors": 0,
+  "replayPassed": true,
+  "limitations": [
+    "One Apple Silicon machine and one scripted match",
+    "Synchronous diagnostic screenshots included in reported timing",
+    "No optional model inference",
+    "No dense 128-unit stress or clean-machine/Intel acceptance"
+  ]
+}

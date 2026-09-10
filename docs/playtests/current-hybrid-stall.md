@@ -1,0 +1,9 @@
+# Current-build native hybrid stall
+
+The repaired packaged game was run with real local qwen2.5:7b, Tidal Reach / Veil / Standard and the same fortified scripted player used for the rules-only comparison. The native runner failed at the existing 900-second test limit; this is not a game-enforced match timer. Both cores remained at 1500 HP and 33 mobiles remained alive. No debrief/replay acceptance was reached.
+
+The last sample records 75 requests, 279 applied orders, four obsolete cancellations, zero request failures and zero renderer errors. Audio-active frame count stops increasing at 4053 from the 390-second sample onward. Both incomes eventually stop at 9960/8000; workers have empty cargo and no paths at timeout. Model requests continue. This establishes a stalled current hybrid scenario despite healthy inference transport; it does not establish the specific tactical cause or prove all hybrid matches stall.
+
+Parsed latency, scheduling-age and rejection counts are retained in current-hybrid-stall.json; raw evidence is current-hybrid-stall.log. Do not confuse scheduling age with inference response duration or interpret legal accepted orders as tactical success. Pure rules completed the counterpart in 373.86 seconds, but model output and resulting battle workloads differ, so this is not an isolated frame-performance A/B experiment.
+
+The source native audit now logs each model decision's action, target and acceptance, plus complete live-unit task/health/goal/visibility snapshots every 120 seconds from 360 and at timeout. Named floating point values allow explicit manual locks to be recorded without serialization failure. This diagnostic-only change compiles; no gameplay correction or replacement package is claimed. Next rerun the hybrid case with those diagnostics and repair the observed task loop before accepting hybrid late-game behavior. No broad TTL, forced victory or arbitrary numerical nerf was introduced.

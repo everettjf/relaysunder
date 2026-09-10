@@ -4,7 +4,7 @@ Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with loc
 
 ## Checkpoint status
 
-Development is paused at the user-requested playable 0.1.0 checkpoint. Remaining release work and resume instructions are recorded in [TODO.md](TODO.md). This is not a public release. Local packages and historical diagnostic screenshots are intentionally excluded from Git.
+Development is paused at the user-requested playable 0.1.0 checkpoint; remaining work is deferred to a future session. Remaining release work and resume instructions are recorded in [TODO.md](TODO.md) and the consolidated [evidence index](docs/EVIDENCE_INDEX.md). This is not a public release. Local packages and historical diagnostic screenshots are intentionally excluded from Git.
 
 ## Play
 

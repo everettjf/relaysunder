@@ -4,13 +4,21 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 
 ## Current acceptance status
 
-The user has requested closing the current development session at this playable checkpoint and deferring the remaining release work. See [TODO.md](../TODO.md). This handoff is not public-release acceptance.
+The user requested a wrap-up, TODO handoff and source commit/push. Development is paused at the playable checkpoint; remaining release gates are deferred. See [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md). This handoff is not public-release acceptance.
 
-The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T04:45:13.539882+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 777 standalone rule checks, UI/lifecycle checks, all six map/faction tutorial cases and naval training. See `playtests/utility-detail-archive.log`.
+The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T05:49:22.165149+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 777 standalone rule checks, UI/lifecycle checks, all six map/faction tutorial cases and naval training. See `playtests/utility-rotation-archive.log`.
 
 Playable match flow and packaging are implemented. Release acceptance remains incomplete: human play and balance, coherent final art/audio, hybrid decision quality and latency, sustained performance, clean-machine and Intel execution, and intended Steam distribution. Scripted completion and automated checks do not close these gates.
 
 ## Development evidence — newest first
+
+The source tactical trace was stopped at the user-requested handoff. Healthy computer units retaining model `hold` orders are a concrete lead for the hybrid stall; no recovery fix is implemented. Source-only diagnostic logging is compiled but is newer than the accepted package. See `playtests/hybrid-tactical-handoff.md`.
+
+A current-package real qwen2.5:7b Tidal/Veil/Standard native match reached the 900-second diagnostic limit with both cores intact, 33 mobiles, 279 applied orders and no transport/rendering errors. This fails hybrid late-game acceptance; the counterpart rules-only case completed. Source-only per-order and late tactical-state logging has been added to locate the task loop; it is not a gameplay fix or a new accepted package. See `playtests/current-hybrid-stall.md`.
+
+The repaired package completed the same full native Tidal/Veil/Standard match with zero renderer errors and successful actual debrief replay. At native 4K, 22,410 frame intervals had median/P95 16.67/16.84 ms with peak 51 mobiles. Synchronous diagnostic screenshot work is included in timing; this single rules-only run does not establish dense-army/model-concurrency or overall performance acceptance. It closes the observed continuous-rotation regression. See `playtests/utility-rotation-full-match.md`.
+
+The resumed full native packaged match completed and replayed but exposed 48 utility-vehicle triangulation errors at intermediate headings. Remaining convex faces now use explicit triangles. Source and final packaged native 360-heading sweeps pass with zero engine errors; the native runner now fails on logged ERROR entries even after a zero process exit. Independent 777-rule archive/UI/tutorial/naval validation passes. The repaired-package full-match rerun is recorded above; broader performance acceptance remains pending. See `playtests/utility-rotation.md`.
 
 Harvesters and repair rovers now have articulated tread detail, sloped glazing, armor seams, lights and role-specific cargo/tool details. Native 4K inspection covers eight headings, both teams, three cargo states and normal game zoom, with zero renderer errors after planar-cabin and edge-on box fixes. Independent macOS archive validation retains 777 rules plus UI/tutorial/naval checks. Final art coherence and sustained performance remain open. See `playtests/utility-detail.md`.
 

@@ -13,3 +13,9 @@ echo "Audit output: $ra7_output"
 # A PTY keeps the engine's stdout line-buffered; -F flushes the transcript.
 # macOS script propagates the child's exit status. No package files are written.
 /usr/bin/script -q -F "$ra7_output/runtime.log" "$ra7_binary" -- "$@" "--capture-dir=$ra7_output"
+
+# Godot can log rendering errors without returning a failing process status.
+if /usr/bin/grep -q 'ERROR:' "$ra7_output/runtime.log"; then
+  echo "Native audit failed: engine errors were recorded in runtime.log." >&2
+  exit 1
+fi
