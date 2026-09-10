@@ -20,6 +20,8 @@ Increase map choice and strategic space. Add larger maps while preserving old sa
 
 ## P0 — before calling it release-ready
 
+- [ ] Historical packaged Tempest/Bastion qwen2.5:7b full match completes at 469.67 seconds with 139 applied decisions and successful replay, but logs two `DrawDefenseTurretArt` triangulation failures. Turret and frigate side quads are now repaired; both cached/direct native extracted-package 360-heading and critical-angle sweeps pass. Full repaired-package rerun is in progress and remains required. Evidence: `docs/playtests/tempest-hybrid-render-failure.log`.
+
 Current package includes emergency paid repair-rover procurement, safe post-retreat support, original menu art/music and water rendering optimization. The source native Tempest Coast rerun completed at 416.99 seconds with debrief replay; the optimized 4K repeated workload reached median/P95 16.66/16.81 ms with normal game updates and audio. See [stall/recovery evidence](docs/playtests/tempest-native-stall.md), [water performance](docs/playtests/tempest-water-performance.md) and [independent archive validation](docs/playtests/recovery-music-water-archive.log). Broader full-match, model and hardware acceptance remains open.
 
 - [ ] Play complete matches through real user input across maps, factions and difficulty levels. Assess opening time, expansion pressure, comeback potential, clarity and fun; automated scripts are not human balance validation.
@@ -52,3 +54,5 @@ Current package includes emergency paid repair-rover procurement, safe post-retr
 Use `run-macos.command` to build/run locally; choose **Rules only (no model)** for offline play. Build with `dotnet build --nologo`, then run Godot with `--headless --path . -- --self-test`. Export with `bash export-macos.command` and independently verify with `python3 tools/verify_macos_archive.py`.
 
 The source-controlled repository contains game assets and text/JSON test evidence. Historical diagnostic PNGs and rejected art screenshots (about 541 MB), their import files, `.build-cache`, `.godot` and `dist` remain locally available and are excluded from Git. Image links in historical playtest reports therefore refer to local evidence, not files guaranteed to exist after cloning. Engine/.NET export caches can be regenerated; see [local build instructions](docs/LOCAL_BUILD.md).
+
+- [x] Repair music shutdown: mixer-reference drain replaces the unreliable fixed delay. Rebuilt extracted package passes functional music, three immediate quit runs and native rendering without retained audio objects. See `docs/playtests/audio-mixer-drain.md` and `docs/playtests/drain-rotation-archive.log`.

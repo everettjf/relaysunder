@@ -252,6 +252,8 @@ public partial class Main
                 if(frame.SavePng(path)!=Error.Ok)throw new Exception("Could not save rendered frame");
                 GD.Print($"CAMERA_FRAME {name} zoom={battleZoom:F3} size={frame.GetSize()}");
             }
+            if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
+            {await AuditRotationRendering(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))
             {
                 SetProcessInput(false);SetProcessUnhandledInput(false);
@@ -267,7 +269,7 @@ public partial class Main
                         sim.TickHybridAi();sim.Tick(1f/30);
                     }
                     ResetBattleCamera();
-                    if(Math.Abs(battleZoom-.8f)>.001f)throw new Exception("Default tile view is not half the previous 1.6 zoom");
+                    if(Math.Abs(battleZoom-.4f)>.001f)throw new Exception("Default tile view is not half the previous 0.8 zoom");
                     await Capture($"expanded-{map}-base");
                     battleZoom=sim.Width>48?.4f:.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
                     await Capture($"expanded-{map}-overview");

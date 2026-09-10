@@ -31,7 +31,7 @@ public partial class Main
             var worldEdge=forward*(b.X-a.X)+side*(b.Y-a.Y);
             var normal=new Vector2(worldEdge.Y,-worldEdge.X).Normalized();
             var surface=Shade("84908f").Darkened(Mathf.Clamp(.22f+normal.Dot(new Vector2(.6f,.8f))*.18f,0,.4f));
-            canvas.DrawColoredPolygon(new[]{P(a.X,a.Y),P(b.X,b.Y),P(b.X,b.Y,7),P(a.X,a.Y,7)},surface);
+            DrawProjectedQuad(canvas,surface,P(a.X,a.Y),P(b.X,b.Y),P(b.X,b.Y,7),P(a.X,a.Y,7));
         }
         canvas.DrawColoredPolygon(new[]{P(-9,-6,7),P(7,-6,7),P(12,0,7),P(7,6,7),P(-9,6,7),P(-12,0,7)},Shade("b9bcb7"));
         canvas.DrawLine(P(-9,6),P(-9,6,7),Shade("707c83"),2,true);

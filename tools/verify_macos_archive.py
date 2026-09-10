@@ -36,6 +36,8 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
                  'Licenses/PROJECT_ASSETS.md', 'Licenses/ASSET_INVENTORY.json'):
         if not (stage / name).is_file():
             raise SystemExit(f'Missing distribution file: {name}')
+    if (stage / 'READ_ME.md').read_bytes() != (root / 'docs/LOCAL_BUILD.md').read_bytes():
+        raise SystemExit('Archive contains stale player/build instructions')
     for name in ('PROJECT_ASSETS.md', 'ASSET_INVENTORY.json'):
         if (stage / 'Licenses' / name).read_bytes() != (root / 'docs/licenses' / name).read_bytes():
             raise SystemExit(f'Archive contains stale project asset records: {name}')
@@ -74,6 +76,20 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             'ObjectDB instances were leaked' in music_output):
         raise SystemExit(f'Extracted music audit failed: {music_output[-4000:]}')
     print('ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown')
+
+    # Exercise immediate exit while streams are still being registered/mixed.
+    # A settled UI run alone misses this startup/shutdown race.
+    for attempt in range(3):
+        quit_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                      '--headless', '--verbose', '--', '--quit-flow-audit'],
+                                     cwd=temporary, capture_output=True, text=True, timeout=15)
+        quit_output = quit_result.stdout + quit_result.stderr
+        (root / f'.build-cache/archive-quit-{attempt}.log').write_text(quit_output)
+        if (quit_result.returncode or 'QUIT_CONFIRM_SENT' not in quit_output or
+                any(marker in quit_output for marker in ('ERROR:', 'SCRIPT ERROR:',
+                                                         'ObjectDB instances were leaked'))):
+            raise SystemExit(f'Immediate audio shutdown failed: {quit_output[-4000:]}')
+    print('ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects')
 
     training_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
                                       '--headless', '--', '--tutorial-flow-audit'],
@@ -127,4 +143,22 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         shutil.copyfile(direct_image, root / '.build-cache/archive-native-drone-direct.png')
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
+        for mode, extra in [('cached', []), ('direct', ['--direct-drone-bodies'])]:
+            rotation_captures = captures / f'rotation-{mode}'
+            rotation_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                              '--', '--camera-render-audit', '--rotation-render-audit',
+                                              '--native-resolution', f'--capture-dir={rotation_captures}', *extra],
+                                             cwd=temporary, capture_output=True, text=True, timeout=60)
+            rotation_output = rotation_result.stdout + rotation_result.stderr
+            (root / f'.build-cache/archive-rotation-{mode}.log').write_text(rotation_output)
+            marker = 'ROTATION_RENDER_OK roles=15 teams=2 headings=360 criticalViews=240'
+            if (rotation_result.returncode or marker not in rotation_output or
+                    'ERROR:' in rotation_output or 'SCRIPT ERROR:' in rotation_output or
+                    'ObjectDB instances were leaked' in rotation_output):
+                raise SystemExit(f'Extracted {mode} rotation audit failed: {rotation_output[-4000:]}')
+            for frame in ('rotation-zero.png', 'rotation-diagonal.png'):
+                shutil.copyfile(rotation_captures / frame, root / f'.build-cache/archive-{mode}-{frame}')
+            print(f'ARCHIVE_ROTATION_OK: {mode} rendering, 15 roles, two teams, 360 headings and 240 critical views')
+        subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
+
 print('ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks')

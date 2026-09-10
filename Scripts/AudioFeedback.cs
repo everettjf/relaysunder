@@ -104,7 +104,7 @@ public partial class Main
     }
     private void PlayCue(string cue,int? priorityOverride=null)
     {
-        if(mutedAudio||effectsVolume<=0||!cues.TryGetValue(cue,out var stream))return;
+        if(quittingApplication||mutedAudio||effectsVolume<=0||!cues.TryGetValue(cue,out var stream))return;
         int priority=priorityOverride??(cue switch{"victory" or "defeat"=>3,"warning"=>2,"click" or "ready"=>1,_=>0});
         var voice=voices.FirstOrDefault(v=>!v.Playing);
         if(voice==null)

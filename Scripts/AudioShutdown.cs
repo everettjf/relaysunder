@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 namespace SignalFront;
 public partial class Main
@@ -20,13 +21,18 @@ public partial class Main
     private async void QuitWithAudio(int code=0)
     {
         if(quittingApplication)return;
-        quittingApplication=true;SetProcess(false);
+        quittingApplication=true;SetProcess(false);SetProcessInput(false);SetProcessUnhandledInput(false);
         var streams=StopAudioPlayback();
         try
         {
-            // AudioServer retires stopped playbacks on its mixing thread. Let that
-            // handoff finish before unloading managed wrappers and the scene tree.
-            await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);
+            // Stop() queues mixer retirement. Keep the scene tree updating until
+            // AudioServer releases the playback references, rather than assuming
+            // a fixed delay covers every driver and startup/shutdown timing.
+            ulong deadline=Time.GetTicksMsec()+2000;
+            while(streams.Any(stream=>stream.GetReferenceCount()>1)&&Time.GetTicksMsec()<deadline)
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            int retained=streams.Count(stream=>stream.GetReferenceCount()>1);
+            if(retained>0){GD.PrintErr($"Audio shutdown retained {retained} streams after mixer drain");code=1;}
         }
         catch(Exception error){GD.PrintErr("Audio shutdown: "+error.Message);code=1;}
         finally{foreach(var stream in streams)stream.Dispose();}

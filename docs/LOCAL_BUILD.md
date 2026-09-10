@@ -2,13 +2,22 @@
 
 This is a local development build, not the finished public release. The app bundles Apple Silicon and Intel binaries plus its own .NET runtime. Native testing covers Apple Silicon; Intel and clean-machine compatibility remain unverified. This archive contains no Steam or Windows installer.
 
-For current blockers and evidence links, start from [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
+The archive includes BUILD.json for the package identity and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
 ## Start playing
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
-For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Three maps are available; choose **Tidal Reach** for naval combat. All game text is English.
+For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Six maps are available; choose **Tidal Reach** or the larger **Tempest Coast** for naval combat. All game text is English.
+
+| Battlefield | Size | Layout |
+| --- | --- | --- |
+| Ashen Crossing | 48 × 36 | Open flanks and a central relay |
+| Split Basin | 48 × 36 | Parallel ridges and three approaches |
+| Tidal Reach | 48 × 36 | Coastal bases with a northern sea lane |
+| Frontier Expanse | 96 × 72 | Default large land map and distant bases |
+| Iron Corridor | 80 × 60 | Broad armored routes and ridge passages |
+| Tempest Coast | 96 × 72 | Large coastal theater and deep inland routes |
 
 Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver ore before you receive credits. The central relay provides vision and permits forward construction after infantry captures it. Ground, air and sea units share a 64-unit cap, including queued production.
 
@@ -23,7 +32,7 @@ Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver 
 - Opening Menu temporarily pauses the battle. Closing it restores your prior pause state. Space toggles explicit pause.
 - F1 opens the scrolling field manual; F8 shows AI status; F10 opens settings. Mac function keys may require Fn.
 
-The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. Scroll or + / - zooms; middle-drag or arrow keys pans; Home resets. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
+The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. All six selectable maps now start at 0.4× zoom, with tiles half their previous displayed width and height. The HUD remains the same size. Scroll or + / - zooms; middle-drag or arrow keys pans; Home returns to your base at the default zoom. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
 
 ## Combined arms
 
@@ -31,7 +40,7 @@ Drone bays produce Wisp scouts, Hornet ground-attack drones and Kestrel intercep
 
 A factory unlocks Photon arrays: charged ground-only beams requiring full power, with cooperation from up to two nearby ready arrays. Aircraft and long-range siege can counter them. Atlas carriers deploy to launch delayed conventional cruise missiles. Aegis point defense intercepts cruise missiles when fully powered; it does not intercept ordinary artillery shells.
 
-On Tidal Reach, build a Coastal shipyard on the shoreline and recruit Tidebreaker frigates. Set its rally point on water. Frigates attack surface targets and coastal structures; Tactical frigates can return for paid shipyard repairs. The field manual explains roles, counters and service requirements.
+On Tidal Reach or Tempest Coast, build a Coastal shipyard on the shoreline and recruit Tidebreaker frigates. Set its rally point on water. Frigates attack surface targets and coastal structures; Tactical frigates can return for paid shipyard repairs. The field manual explains roles, counters and service requirements.
 
 Bastion favors armor and repair and uses Siege Pulse. Veil favors combat mobility and uses Blackout Field. Blackout temporarily disables enemy buildings and their power generation; shortages can slow production elsewhere. Support costs $400 and requires an operational factory, full power, a ready cooldown and currently visible target terrain.
 
@@ -39,19 +48,23 @@ Bastion favors armor and repair and uses Siege Pulse. Veil favors combat mobilit
 
 F5 saves an active skirmish. F9 or Load restores it paused; Space resumes. Saves and settings live in Godot's application-data folder for **RA7 · Signal Front**, shared with development runs.
 
-There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. Current version 2 saves can load version 1 ground saves.
+There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. The current save format is version 3. Older version 1/2 saves retain their original compact map geometry when loaded.
 
-Settings include effects volume, mute, display mode and pause on focus loss. Main menu and quit actions warn before discarding an unfinished match.
+Settings include separate music and effects volume, master mute, display mode and pause on focus loss. Music adds a combat rhythm during visible fighting and lowers itself for important warnings; it uses separate channels from sound effects. Music/effects volume, mute and focus-pause preferences persist. Display mode can be changed for the current session; new launches start fullscreen. Main menu and quit actions warn before discarding an unfinished match.
 
-## Optional local model
+## Optional model providers
 
 Rules-only play needs no model installation. For hybrid tactics, run Ollama with a local chat model, refresh the in-game model list and select it. Unit decisions use `http://127.0.0.1:11434`; Ollama and model weights are not bundled. C# rules handle movement, combat, economy and urgent reactions while the model proposes individual tactical orders. Player orders retain priority. Model latency and full-army hybrid behavior still need broader acceptance testing.
+
+For an OpenAI-compatible chat service, open **API settings** in the main menu. Supply its base URL, model name and an API key if required, then apply and select the entry prefixed **API /**. The JSON mode option requests structured output when the service supports it. Remote endpoints require HTTPS; local HTTP is allowed on loopback. The base URL, model and JSON preference are stored locally. The API key is held for the session and is not written into settings or saves. Provider errors leave local rules active.
+
+AI level controls the selected units' behavior independently of opponent difficulty. Basic and Tactical units both keep ordinary movement and combat rules; Tactical units can perform emergency retreats and service returns. Manual orders stay authoritative until Q releases them.
 
 ## Build status and verification
 
 The application is ad-hoc signed and not notarized. Public signing, clean-machine/Intel testing, Steam work, full-match human acceptance, final art/audio, accessibility and balance remain open. Do not disable system security settings to install it. Runtime versions and bundle metadata are in BUILD.json; license notices accompany the archive.
 
-The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI lifecycle checks and all six map/faction guided-training walkthroughs outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
+The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI/music lifecycle checks, all twelve map/faction guided-training walkthroughs and naval training outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
 
 To rebuild from source, use Godot 4.7.2 .NET and a compatible .NET SDK:
 

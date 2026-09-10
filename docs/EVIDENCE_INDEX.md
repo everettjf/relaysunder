@@ -22,11 +22,16 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/drain-rotation-archive.log`: current extracted package, audio immediate exit and native cached/direct all-heading geometry verification.
+- `docs/playtests/audio-mixer-drain.md`: audio shutdown failure, correction and evidence.
+- `docs/playtests/half-size-tiles.md`: 0.4 default zoom and six-map native checks; its audio warning was subsequently repaired.
+- `docs/playtests/tempest-hybrid-render-failure.md`: historical full-match error and repaired geometry; full rerun pending.
+
 - `docs/playtests/tempest-native-stall.md`: native rules-only stall, cause, paid repair recovery and completed rerun.
 - `docs/playtests/tempest-water-performance.md`: water profiling, native visual comparison and sustained 4K runtime measurements.
 - `docs/playtests/menu-release-review.md`: original menu artwork and aspect-ratio checks.
 - `docs/playtests/music-review.md`: original adaptive score, controls and audio shutdown.
-- `docs/playtests/recovery-music-water-archive.log`: current package extracted rule/music/UI/tutorial validation.
+- `docs/playtests/recovery-music-water-archive.log`: preceding package extracted rule/music/UI/tutorial validation.
 
 ## Historical playtest logs (reference only)
 

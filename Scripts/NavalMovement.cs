@@ -156,8 +156,8 @@ public partial class Main
         DrawLine(P(11,-7,3),P(-19,-7,3),trim,1,true);
         DrawLine(P(11,7,3),P(-19,7,3),color,1.5f,true);
         // Raised armored bridge, with glazed forward face and radar mast.
-        DrawColoredPolygon(new[]{P(-10,-4,3),P(-2,-4,3),P(-2,-4,10),P(-10,-4,10)},trim);
-        DrawColoredPolygon(new[]{P(-2,-4,3),P(-2,4,3),P(-2,4,10),P(-2,-4,10)},new Color("536e76"));
+        DrawProjectedQuad(this,trim,P(-10,-4,3),P(-2,-4,3),P(-2,-4,10),P(-10,-4,10));
+        DrawProjectedQuad(this,new Color("536e76"),P(-2,-4,3),P(-2,4,3),P(-2,4,10),P(-2,-4,10));
         DrawColoredPolygon(new[]{P(-10,-4,10),P(-2,-4,10),P(-2,4,10),P(-10,4,10)},armor);
         DrawLine(P(-1.8f,-3,8),P(-1.8f,3,8),new Color("77dfe5"),2,true);
         DrawLine(P(-8,0,10),P(-8,0,18),dark,2,true);

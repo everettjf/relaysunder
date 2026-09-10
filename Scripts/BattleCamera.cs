@@ -3,7 +3,7 @@ namespace SignalFront;
 public partial class Main
 {
     private float battleZoom=1;
-    private float DefaultBattleZoom=>sim.ExpandedMap?.8f:1;
+    private float DefaultBattleZoom=>sim.ExpandedMap?.4f:1;
     private Vector2 battleOffset;
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
