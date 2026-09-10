@@ -45,6 +45,12 @@ public partial class Main
     private bool quitWasPaused;
     private bool openingQuitDialog;
     private bool leaveForMenu;
+    private bool systemQuitConnected;
+    private void HandleSystemQuit()
+    {
+        if(quittingApplication||quitDialog.Visible)return;
+        RequestQuit();
+    }
     private void RequestQuit()
     {
         leaveForMenu=false;
@@ -140,6 +146,8 @@ public partial class Main
     }
     private void SetupAudioSettings()
     {
+        GetTree().AutoAcceptQuit=false;
+        GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
         quitDialog=new ConfirmationDialog{Title="Quit Signal Front",OkButtonText="Quit game",CancelButtonText="Keep playing",Exclusive=true};
         AddChild(quitDialog);
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else QuitWithAudio();};

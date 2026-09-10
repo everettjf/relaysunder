@@ -387,5 +387,5 @@ public partial class Main : Node2D
         if(paused)DrawPauseOverlay();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;}
     }
-    public override void _ExitTree(){foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
+    public override void _ExitTree(){if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "bundle_identifier": "local.ra7.signalfront",
-  "built_utc": "2026-09-10T10:12:27.394823+00:00",
+  "built_utc": "2026-09-10T10:32:01.188168+00:00",
   "engine": "Godot 4.7.2 .NET",
   "runtime_versions": {
     "arm64": "8.0.25",

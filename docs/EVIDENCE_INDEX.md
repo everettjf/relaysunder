@@ -22,6 +22,9 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/interactive-frontier.md`: actual mouse/keyboard economy, capture, expansion, defeat and replay; bounded usability evidence.
+- `docs/playtests/system-quit.md`: native Cmd+Q protection, repeat/cancel state and regression evidence.
+
 - `docs/playtests/map-briefing.md` and `map-briefing-archive.log`: current package, six-map preview and complete independent archive verification.
 
 - `docs/playtests/tempest-repaired-hybrid.md`: complete repaired native coastal model match, replay and measured frame pacing.

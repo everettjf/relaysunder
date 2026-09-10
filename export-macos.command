@@ -46,7 +46,7 @@ with (app/'Contents/Info.plist').open('rb') as stream:
     executable=plistlib.load(stream)['CFBundleExecutable']
 result=subprocess.run([str(app/'Contents/MacOS'/executable),'--headless','--','--self-test'],cwd=tempfile.gettempdir(),capture_output=True,text=True,timeout=60)
 pathlib.Path('.build-cache/export-self-test.log').write_text(result.stdout+result.stderr)
-if result.returncode or 'TESTS_OK' not in result.stdout:
+if result.returncode or 'TESTS_OK' not in result.stdout or 'ERROR:' in result.stdout+result.stderr:
     print(result.stdout[-5000:]+result.stderr[-5000:])
     raise SystemExit(f'Exported game failed its standalone self-test (exit {result.returncode}).')
 print(result.stdout.splitlines()[-1])

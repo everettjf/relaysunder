@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     (root / '.build-cache/archive-ui-test.log').write_text(ui_output)
     if ui_result.returncode or 'CAMERA_INPUT_OK' not in ui_output or 'UI_LAYOUT_OK' not in ui_output or 'ERROR:' in ui_output or 'SCRIPT ERROR:' in ui_output:
         raise SystemExit(f'Extracted application UI audit failed: {ui_output[-4000:]}')
-    for marker in ('MATCH_FLOW_OK', 'TUTORIAL_MODES_OK', 'INTERCEPTOR_RECRUIT_OK', 'DISPLAY_DEFAULTS_OK', 'ATLAS_RECRUIT_OK', 'AEGIS_BUILD_OK', 'NAVAL_CONTROLS_OK',
+    for marker in ('SYSTEM_QUIT_OK', 'MATCH_FLOW_OK', 'TUTORIAL_MODES_OK', 'INTERCEPTOR_RECRUIT_OK', 'DISPLAY_DEFAULTS_OK', 'ATLAS_RECRUIT_OK', 'AEGIS_BUILD_OK', 'NAVAL_CONTROLS_OK',
                    'ECONOMY_GUIDANCE_OK', 'SAVE_ENTRY_OK', 'TRACKPAD_CAMERA_OK', 'PAUSE_INTERACTION_OK', 'CORE_ALERT_UI_OK', 'SAVE_RECOVERY_UI_OK', 'BATTLE_MENU_OK', 'SHIPYARD_PICK_OK', 'BUILDING_PICK_OK', 'FIELD_MANUAL_OK', 'PRODUCTION_FEEDBACK_OK',
                    'MIXED_PRODUCER_ORDERS_OK', 'ATTACK_MOVE_TARGETING_OK',
                    'SETTINGS_SAVE_RECOVERY_OK', 'AUDIO_VISIBILITY_OK','AUDIO_PRIORITY_OK','AUDIO_SETTLEMENT_OK','CONTROL_GROUP_FOCUS_OK','MODAL_DRAG_OK','ROLE_AUDIO_OK','COMPACT_CATALOG_OK','CATALOG_CONDITIONS_OK','AI_RECOVERY_OK','AI_MONITOR_CADENCE_OK','AI_DELAY_FEEDBACK_OK'):

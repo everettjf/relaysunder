@@ -38,7 +38,10 @@ public partial class Main
             if(!paused)throw new Exception("Manual resumed previously paused match");
             paused=false;ShowManualPage(0);
             GD.Print("FIELD_MANUAL_OK: page switching, modal input, pause and resume state");
-            paused=false;dragging=panningBattle=true;RequestQuit();
+            paused=false;dragging=panningBattle=true;
+            if(GetTree().AutoAcceptQuit)throw new Exception("OS quit bypasses confirmation");
+            GetWindow().EmitSignal(Window.SignalName.CloseRequested);
+            GetWindow().EmitSignal(Window.SignalName.CloseRequested);
             if(dragging||panningBattle)throw new Exception("Quit dialog retained an interrupted drag");
             if(!quitDialog.Visible||!paused||!quitDialog.DialogText.Contains("Unsaved"))throw new Exception("Quit warning did not protect active match");
             var quitZoom=battleZoom;
@@ -47,7 +50,7 @@ public partial class Main
             if(battleZoom!=quitZoom||!paused)throw new Exception("Quit dialog leaked gameplay input");
             quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
             if(paused)throw new Exception("Cancel quit failed to restore live match");
-            paused=true;RequestQuit();quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
+            paused=true;GetWindow().EmitSignal(Window.SignalName.CloseRequested);quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
             if(!paused)throw new Exception("Cancel quit resumed paused match");
             paused=false;
             GD.Print("QUIT_CANCEL_OK: warning, modal input and pause restoration");
@@ -59,6 +62,7 @@ public partial class Main
             RequestMainMenu();quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);
             if(running||!menu.Visible||sidebar.Visible||pending!=null)throw new Exception("Confirmed leave did not settle at menu");
             running=true;menu.Visible=false;sidebar.Visible=true;
+            GD.Print("SYSTEM_QUIT_OK: OS close confirms, repeated requests preserve cancel/pause state");
             GD.Print("LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu");
             var worldPoint=new Vector2(7,9);var before=Project(worldPoint);var zoomBefore=battleZoom;
             CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.WheelUp,Pressed=true});
