@@ -159,6 +159,19 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             for frame in ('rotation-zero.png', 'rotation-diagonal.png'):
                 shutil.copyfile(rotation_captures / frame, root / f'.build-cache/archive-{mode}-{frame}')
             print(f'ARCHIVE_ROTATION_OK: {mode} rendering, 15 roles, two teams, 360 headings and 240 critical views')
+        briefing_captures = captures / 'briefing'
+        briefing_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                          '--', '--camera-render-audit', '--map-briefing-render',
+                                          '--native-resolution', f'--capture-dir={briefing_captures}'],
+                                         cwd=temporary, capture_output=True, text=True, timeout=60)
+        briefing_output = briefing_result.stdout + briefing_result.stderr
+        (root / '.build-cache/archive-map-briefing.log').write_text(briefing_output)
+        if (briefing_result.returncode or 'MAP_BRIEFING_OK six actual maps' not in briefing_output or
+                any(marker in briefing_output for marker in ('ERROR:', 'SCRIPT ERROR:', 'ObjectDB instances were leaked'))):
+            raise SystemExit(f'Native map briefing failed: {briefing_output[-4000:]}')
+        for index in range(6):
+            shutil.copyfile(briefing_captures / f'map-briefing-{index}.png', root / f'.build-cache/archive-map-briefing-{index}.png')
+        print('ARCHIVE_MAP_BRIEFING_OK: six actual map previews, native rendering and modal input')
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
 
 print('ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks')

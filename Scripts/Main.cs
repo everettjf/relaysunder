@@ -121,6 +121,7 @@ public partial class Main : Node2D
         SetupAiDiagnostics();
         SetupAudioSettings();
         SetupFieldManual();
+        SetupMapBriefing();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -246,6 +247,11 @@ public partial class Main : Node2D
             return;
         }
         if(quitDialog.Visible||providerDialog.Visible)return;
+        if(mapBriefing.Visible)
+        {
+            if(e is InputEventKey briefingKey&&briefingKey.Pressed&&briefingKey.Keycode==Key.Escape)mapBriefing.Visible=false;
+            return;
+        }
         if(e is InputEventKey manualKey&&manualKey.Pressed&&!manualKey.Echo&&(manualKey.Keycode==Key.F1||(fieldManual.Visible&&manualKey.Keycode==Key.Escape))){ToggleFieldManual();return;}
         if(fieldManual.Visible)return;
         if(e is InputEventKey audioKey&&audioKey.Pressed&&!audioKey.Echo&&(audioKey.Keycode==Key.F10||(audioSettings.Visible&&audioKey.Keycode==Key.Escape))){ToggleAudioSettings();return;}

@@ -254,6 +254,23 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
             {await AuditRotationRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--map-briefing-render"))
+            {
+                running=false;ShowMenu();SetProcess(false);
+                for(int index=0;index<Maps.All.Length;index++)
+                {
+                    mapChoice.Select(index);ShowMapBriefing();
+                    if(!mapBriefing.Visible||briefingPreview.Map!=Maps.All[index])throw new Exception("Wrong briefing map");
+                    var prior=sim;
+                    _UnhandledInput(new InputEventKey{Keycode=Key.F9,Pressed=true});
+                    if(sim!=prior||!mapBriefing.Visible)throw new Exception("Map briefing leaked load shortcut");
+                    await Capture($"map-briefing-{index}");
+                    _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+                    if(mapBriefing.Visible||!menu.Visible||running)throw new Exception("Map briefing failed return to setup");
+                }
+                GD.Print("MAP_BRIEFING_OK six actual maps, native captures, modal input and return to setup");
+                QuitWithAudio();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))
             {
                 SetProcessInput(false);SetProcessUnhandledInput(false);

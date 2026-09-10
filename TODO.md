@@ -7,7 +7,7 @@ The user has resumed the full macOS release-readiness objective. All release gat
 ## Accepted development checkpoint
 
 - Version 0.1.0; current local package identity is retained in [docs/BUILD_CHECKPOINT.json](docs/BUILD_CHECKPOINT.json).
-- Six selectable skirmish maps, including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry).
+- Six selectable skirmish maps with terrain/core/ore briefing previews, including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry).
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
@@ -20,7 +20,7 @@ Increase map choice and strategic space. Add larger maps while preserving old sa
 
 ## P0 — before calling it release-ready
 
-- [ ] Historical packaged Tempest/Bastion qwen2.5:7b full match completes at 469.67 seconds with 139 applied decisions and successful replay, but logs two `DrawDefenseTurretArt` triangulation failures. Turret and frigate side quads are now repaired; both cached/direct native extracted-package 360-heading and critical-angle sweeps pass. Full repaired-package rerun is in progress and remains required. Evidence: `docs/playtests/tempest-hybrid-render-failure.log`.
+- [x] Repair edge-on turret/frigate geometry and complete the repaired Tempest hybrid rerun: both cached/direct all-heading native sweeps pass; packaged qwen2.5:7b match ends at 368.70 seconds with 118 applied decisions, clean rendering/shutdown and real replay. See `docs/playtests/tempest-repaired-hybrid.md`.
 
 Current package includes emergency paid repair-rover procurement, safe post-retreat support, original menu art/music and water rendering optimization. The source native Tempest Coast rerun completed at 416.99 seconds with debrief replay; the optimized 4K repeated workload reached median/P95 16.66/16.81 ms with normal game updates and audio. See [stall/recovery evidence](docs/playtests/tempest-native-stall.md), [water performance](docs/playtests/tempest-water-performance.md) and [independent archive validation](docs/playtests/recovery-music-water-archive.log). Broader full-match, model and hardware acceptance remains open.
 
