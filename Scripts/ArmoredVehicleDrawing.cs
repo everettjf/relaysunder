@@ -37,9 +37,9 @@ public partial class Main
         {
             float inner=sign*7,outer=sign*12;
             HullFace(new Color("172b33"),P(-14,inner,2),P(13,inner,2),P(17,outer,2),P(12,outer),P(-15,outer),P(-18,inner));
-            HullFace(new Color("526a72"),P(-15,inner,5),P(12,inner,5),P(16,sign*10,5),P(12,outer,5),P(-14,outer,5),P(-17,sign*10,5));
+            HullFace(new Color("6e797f"),P(-15,inner,5),P(12,inner,5),P(16,sign*10,5),P(12,outer,5),P(-14,outer,5),P(-17,sign*10,5));
         }
-        HullFace(new Color("829798"),P(-14,-7,5),P(13,-7,5),P(18,0,5),P(13,7,5),P(-14,7,5),P(-17,0,5));
+        HullFace(new Color("899594"),P(-14,-7,5),P(13,-7,5),P(18,0,5),P(13,7,5),P(-14,7,5),P(-17,0,5));
         // Preserve face order while submitting the hull as one colored triangle array.
         if(indexCount==tankHullIndices.Length)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices,tankHullVertices,tankHullColors);
@@ -48,8 +48,43 @@ public partial class Main
         DrawMultiline(new[]{P(-12,-9,6),P(3,-9,6),P(-12,9,6),P(3,9,6)},teamColor,2.5f,true);
         // Recessed rear cooling deck, raised faceted turret and a split rail barrel.
         DrawMultiline(new[]{P(-12,-4,6),P(-7,-4,6),P(-12,0,6),P(-7,0,6),P(-12,4,6),P(-7,4,6)},new Color("273f49"),2,true);
+        if(battleZoom>=.7f)
+        {
+            // Armor islands and dark seams break up the toy-like flat roof.
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                for(int panel=0;panel<3;panel++)
+                {
+                    float x=-12+panel*8;
+                    DrawProjectedQuad(this,new Color(panel==2?"a1aba6":"85928f"),
+                        P(x,sign*7.5f,5.6f),P(x+6,sign*7.5f,5.6f),P(x+5,sign*11,5.6f),P(x-1,sign*11,5.6f));
+                    DrawLine(P(x,sign*8,5.8f),P(x+5,sign*8,5.8f),new Color("c1c6b9"),.65f,true);
+                }
+                DrawLine(P(-13,sign*9,6),P(-10,sign*9,6),new Color("e5ad66"),1.2f,true);
+                DrawLine(P(10,sign*8,6),P(13,sign*8,6),teamColor.Lightened(.3f),1.5f,true);
+            }
+            for(int vent=0;vent<4;vent++)
+                DrawLine(P(-13+vent*1.3f,-4,6.2f),P(-13+vent*1.3f,4,6.2f),new Color("182d37"),.8f,true);
+        }
         DrawColoredPolygon(new[]{P(-7,-5,8),P(6,-5,8),P(10,0,8),P(6,5,8),P(-7,5,8),P(-10,0,8)},new Color("314b57"));
-        DrawColoredPolygon(new[]{P(-7,-5,11),P(5,-5,11),P(9,0,11),P(5,5,11),P(-7,5,11),P(-10,0,11)},new Color("bbc9c5"));
+        DrawColoredPolygon(new[]{P(-7,-5,11),P(5,-5,11),P(9,0,11),P(5,5,11),P(-7,5,11),P(-10,0,11)},new Color("b5beb6"));
+        // Faceted turret walls retain volume when the view turns side-on.
+        void TurretWall(float ax,float ay,float bx,float by)
+        {
+            var normal=forward*(by-ay)-side*(bx-ax);
+            if(normal.X+normal.Y<=0)return;
+            var shade=normal.X>normal.Y?new Color("56646b"):new Color("374851");
+            DrawProjectedQuad(this,shade,P(ax,ay,8),P(bx,by,8),P(bx,by,11),P(ax,ay,11));
+        }
+        TurretWall(-7,-5,5,-5);TurretWall(5,-5,9,0);TurretWall(9,0,5,5);
+        TurretWall(5,5,-7,5);TurretWall(-7,5,-10,0);TurretWall(-10,0,-7,-5);
+        if(battleZoom>=.7f)
+        {
+            DrawProjectedQuad(this,new Color("657575"),P(-3,-3,11.2f),P(3,-3,11.2f),P(5,0,11.2f),P(-2,0,11.2f));
+            DrawLine(P(-2,-2.5f,11.5f),P(2,-2.5f,11.5f),new Color("d1d3c5"),.7f,true);
+            DrawProjectedQuad(this,new Color("31444e"),P(-6,1,11.5f),P(-2,1,11.5f),P(-2,3.5f,11.5f),P(-6,3.5f,11.5f));
+            DrawLine(P(-5,2,12),P(-3,2,12),teamColor.Lightened(.35f),1,true);
+        }
         DrawLine(P(-5,-3,12),P(-5,3,12),teamColor,3,true);
         DrawLine(P(4,0,11),position+TankMuzzleOffset(unit.Facing),new Color("243a46"),5,true);
         DrawMultiline(new[]{P(9,-1.2f,12),P(24,-1.2f,12),P(9,1.2f,12),P(24,1.2f,12)},new Color("9cbbbe"),1.2f,true);

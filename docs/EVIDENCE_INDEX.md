@@ -22,6 +22,8 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/tank-armor.md`: procedural tank armor, turret walls, close-view detail and native firing review.
+
 - `docs/playtests/debrief-summary.md`: current post-match comparison, native layouts and final extracted-package checks.
 
 - `docs/playtests/intel-runtime.md` and `intel-archive.log`: forced x86_64 Rosetta archive/native verification with bundled .NET and isolated runtime search environment.
@@ -35,7 +37,7 @@
 
 - `docs/playtests/drain-rotation-archive.log`: preceding extracted package, audio immediate exit and native cached/direct all-heading geometry verification.
 - `docs/playtests/audio-mixer-drain.md`: audio shutdown failure, correction and evidence.
-- `docs/playtests/half-size-tiles.md`: 0.4 default zoom and six-map native checks; its audio warning was subsequently repaired.
+- `docs/playtests/half-size-tiles.md`: 0.4 then 0.2 default zoom and six-map native checks; its original audio warning was subsequently repaired.
 - `docs/playtests/tempest-hybrid-render-failure.md`: historical full-match error and repaired geometry; see subsequent repaired-match report.
 
 - `docs/playtests/tempest-native-stall.md`: native rules-only stall, cause, paid repair recovery and completed rerun.
