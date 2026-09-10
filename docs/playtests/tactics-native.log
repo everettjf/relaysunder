@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+OLLAMA_REQUEST unit=4 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 2 latency=6.3 inputTokens=1020 outputTokens=85 prefill=2.43s generation=3.81s total=36
+OLLAMA_REQUEST unit=5 team=1 at=123.9 schedulingAge=7.4 priority=7.4 trigger=Initial review
+OLLAMA_REQUEST unit=6 team=1 at=123.9 schedulingAge=7.4 priority=7.4 trigger=Initial review
+OLLAMA_REQUEST unit=7 team=1 at=123.9 schedulingAge=7.4 priority=7.4 trigger=Initial review
+OLLAMA_REQUEST unit=13 team=1 at=123.9 schedulingAge=7.4 priority=7.4 trigger=Initial review
+OLLAMA_APPLIED 4 latency=10.8 inputTokens=1375 outputTokens=151 prefill=3.77s generation=6.98s total=40
+OLLAMA_REQUEST unit=16 team=1 at=135.8 schedulingAge=19.2 priority=19.2 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=135.8 schedulingAge=19.2 priority=19.2 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=1 at=135.8 schedulingAge=19.2 priority=19.2 trigger=Initial review
+OLLAMA_REQUEST unit=19 team=1 at=135.8 schedulingAge=19.2 priority=19.2 trigger=Initial review
+OLLAMA_APPLIED 4 latency=10.7 inputTokens=1432 outputTokens=146 prefill=4.01s generation=6.63s total=44
+OLLAMA_REQUEST unit=20 team=1 at=147.4 schedulingAge=30.9 priority=30.9 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=147.4 schedulingAge=30.9 priority=30.9 trigger=Initial review
+OLLAMA_REQUEST unit=22 team=1 at=147.4 schedulingAge=30.9 priority=30.9 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=147.4 schedulingAge=30.9 priority=30.9 trigger=Initial review

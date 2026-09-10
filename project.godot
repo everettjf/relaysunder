@@ -1,0 +1,26 @@
+config_version=5
+[application]
+config/name="RA7 · Signal Front"
+config/version="0.1.0"
+config/icon="res://Assets/icon.svg"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+[display]
+window/size/viewport_width=1536
+window/size/viewport_height=960
+window/size/mode=3
+window/size/window_width_override=1600
+window/size/window_height_override=1000
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+[dotnet]
+project/assembly_name="RA7"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.macos="mobile"
+rendering_device/driver.macos="metal"
+rendering_device/fallback_to_opengl3=true
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.075, 0.09, 0.12, 1)

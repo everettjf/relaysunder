@@ -1,0 +1,183 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS economy start: core, two guards, one harvester, $1200
+PASS no free starting refinery
+PASS AI opening guard task prevents early expedition
+PASS harvester rejects enemy sector outside work radius
+PASS factory prerequisite
+PASS build radius enforced
+PASS place power plant
+PASS construction charges immediately and needs time
+PASS construction blocks navigation
+PASS overlapping building rejected
+PASS construction completes and supplies power
+PASS place refinery
+PASS harvest, return and deposit credits
+PASS ore is finite and extracted
+PASS place barracks
+PASS queue infantry
+PASS unit cost reserved once
+PASS queued unit cancellation fully refunds
+PASS production spawns mobile unit
+PASS factory unlocks after barracks
+PASS power loss slows production
+PASS low power production rate is 35 percent
+PASS insufficient funds rejected
+PASS destroyed footprint can be rebuilt
+PASS construction cancellation refunds 75 percent
+PASS friendly fire order rejected
+PASS stale inference cannot override player
+PASS active player objective protected
+PASS movement completion restores autonomous eligibility
+PASS basic AI cannot retreat
+PASS Ollama can assign ore target
+PASS tank cannot harvest
+PASS path detours around walls
+PASS army loss does not end economic match
+PASS no old four-minute timeout
+PASS core destruction settles match
+PASS settled world freezes
+PASS computer develops complete economic base
+PASS computer earns and recruits using same rules
+PASS rockets strongly counter armor
+PASS rifles outperform rockets in infantry duel
+PASS siege weapon specializes against structures
+PASS siege cannot shoot inside minimum range
+PASS siege must deploy before firing
+PASS siege telegraphs impact before applying damage
+PASS moving out of marked area dodges shell
+PASS shell damages targets remaining in impact area
+PASS movement resets siege deployment
+PASS infantry accepts relay mission
+PASS infantry captures after eight seconds
+PASS relay retains central vision after squad leaves
+PASS opposing presence contests relay
+PASS recapture transfers vision away from old owner
+PASS invalid relay target rejected
+PASS save restores time and economy
+PASS save restores pending production
+PASS save preserves player authority and invalidates old revisions
+PASS save restores shell and relay vision
+PASS restored economy continues consistently
+PASS unsupported save version rejected
+PASS malformed save rejected
+PASS completed blocked production remains loadable
+PASS atomic save can be read without leftover temporary file
+PASS original impact audio has deterministic nonempty PCM
+PASS victory and defeat have distinct cues
+PASS depleted miners do not navigate to unscouted enemy ore
+PASS manual mining cannot target unknown deposit
+PASS salvage refunds health-scaled structure and queued unit
+PASS core cannot be salvaged
+PASS computer salvages military assets to rebuild lost economy
+PASS tutorial waits for actual selection
+PASS tutorial waits for movement
+PASS tutorial waits for real AI delegation after economy steps
+PASS tutorial completes after delegation confirmation
+PASS map starts and deposits avoid walls: Ashen Crossing
+PASS map routes reach relay and all ore: 0 / 0
+PASS map routes reach relay and all ore: 0 / 1
+PASS alternative invasion route exists: 0
+PASS map layout survives save/load: 0
+PASS computer economy develops on map: 0
+PASS map starts and deposits avoid walls: Split Basin
+PASS map routes reach relay and all ore: 1 / 0
+PASS map routes reach relay and all ore: 1 / 1
+PASS alternative invasion route exists: 1
+PASS map layout survives save/load: 1
+PASS computer economy develops on map: 1
+PASS maps have different navigable layouts
+PASS factions trade armor against mobility
+PASS support cannot target hidden terrain
+PASS support charges once and schedules warning
+PASS support cooldown rejects repeated casts
+PASS pending support and cooldown survive save/load
+PASS restored support activates once
+PASS support warning precedes damage
+PASS bastion pulse damages marked structures
+PASS veil can call blackout
+PASS blackout disables affected enemy building
+PASS faction and blackout survive save/load
+PASS blackout expires automatically
+PASS destroying factory interrupts pending support
+PASS neutral relay does not permit forward construction
+PASS captured relay permits visible forward refinery
+PASS unfinished refinery does not extend mining service
+PASS completed forward refinery unlocks distant known ore
+PASS forward mine delivers actual income
+PASS relay loss removes construction rights but preserves existing economy
+PASS lost-relay forward base persists across save/load
+PASS destroyed forward refinery removes distant mining service
+PASS computer invests in a scouted relay expansion
+PASS wounded unit gets bounded scheduling priority
+PASS manual authority excludes urgent unit from inference
+PASS aging scheduler serves both full armies without mixing teams
+PASS enemy base starts hidden
+PASS unscouted expansion starts unknown
+PASS scouting reveals enemy
+PASS exploration persists while current sight closes
+PASS hidden resource changes do not leak into intelligence
+PASS rescouting refreshes depleted resource intelligence
+PASS wall blocks line of fire
+PASS AI cannot target unseen enemies
+PASS mixed-team observation batch rejected before network
+PASS accepted stable mission does not immediately requery model
+PASS unchanged mission still receives periodic review
+PASS damage during inference triggers reconsideration after reply
+PASS new visible nearby threat triggers review
+PASS events never override manually held units
+PASS routine cargo changes do not cause redundant model calls
+PASS load requires a fresh model review instead of stale session cache
+PASS world snapshot includes only visible units within its bound
+PASS compact table preserves every observed field and identity
+PASS crowded observations remain bounded and unique
+PASS buildings cannot crowd out threats beside separated batch members
+PASS visible current target retained in crowded context
+PASS empty observation batch safe
+PASS surrender has an explicit defeat reason
+PASS surrender freezes the world without destroying the command core
+PASS settled result cannot be overwritten by surrender
+PASS difficulty builds a funded economy: Standard
+PASS difficulty survives save roundtrip: Standard
+PRESSURE_SAMPLE Standard produced=21 reserved=24 credits=3200
+PASS difficulty builds a funded economy: Relaxed
+PASS difficulty survives save roundtrip: Relaxed
+PRESSURE_SAMPLE Relaxed produced=9 reserved=12 credits=4870
+PASS difficulty builds a funded economy: Veteran
+PASS difficulty survives save roundtrip: Veteran
+PRESSURE_SAMPLE Veteran produced=21 reserved=24 credits=3410
+PASS older saves default to standard difficulty
+PASS unsupported difficulty rejected without restoring
+PASS relaxed army target includes reserved production across producers
+PASS multiple refineries reserve only the missing harvester
+PASS stale reply has distinct diagnostic reason
+PASS manual authority distinguished from model rule failure
+PASS hidden target rejection is distinguishable
+PASS accepted reply clears rejection diagnostic
+PASS new unit receives no pre-birth scheduling age
+PASS continuous fresh replacements cannot starve an older waiting unit
+PASS restored units start scheduling age in the new session
+PASS crowded artillery observation retains a visible shootable building
+PASS crowded medic observation retains nearby patient within shared bound
+PASS role relevance never bypasses fog filtering
+PASS targetless action rejects entity target without mutation: hold
+PASS targetless action accepts sentinel: hold
+PASS targetless action rejects entity target without mutation: advance
+PASS targetless action accepts sentinel: advance
+PASS targetless action rejects entity target without mutation: retreat
+PASS targetless action accepts sentinel: retreat
+PASS exactly overlapping held units separate
+PASS crowd separation preserves manual orders and authority
+PASS crowd separation keeps units on walkable cells
+PASS group orders allocate distinct walkable destinations
+PASS formation destinations are reachable by their assigned units
+PASS formation completes movement into a compact separated group
+CROWDED_BATTERY firstShell=3.00 targetHp=9610.0 deployment=18.27
+PASS crowded held artillery settles and fires within ten seconds
+PASS crowded battery group deals actual damage
+PASS action-only experiment preserves model identity and action without inventing a rationale
+PASS compact reply preserves identity revision and model reason
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+TESTS_OK 176

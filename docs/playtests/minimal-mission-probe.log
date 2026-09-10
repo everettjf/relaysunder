@@ -1,0 +1,1 @@
+{"variant": "mission", "minimal": true, "model": "qwen2.5:7b", "seconds": 1.441402083990397, "message": {"role": "assistant", "content": "{\"8\": {\"a\": \"hold\", \"t\": -1}}"}, "outputTokens": 16}

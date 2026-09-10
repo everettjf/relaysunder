@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+MATCH_START model=Rules only (no model) tactical=True
+NAVAL_TRAINING_OK: real build, production, manual sailing, combat damage and paid repair; time=132.7, credits=1724
+MATCH_END winner=0 time=132.73273 decisions=0
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+NAVAL_TRAINING_LIFECYCLE_OK: menu entry, victory, retry and ordinary skirmish reset

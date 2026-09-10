@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+PAUSE_INTERACTION_OK: simulation freeze, drag cancellation, responsive bounds and keyboard resume
+ECONOMY_GUIDANCE_OK: missing/queued harvester, fog-safe depletion and carried cargo
+SAVE_ENTRY_OK: absent, valid summary, backup recovery and unreadable save; temporary files only
+SAVE_RECOVERY_UI_OK: previous save restored paused, visible fallback notice, primary preserved, no inference before resume
+CORE_ALERT_UI_OK: damage warning, world-label exclusion, camera locate at zoom and result suppression
+WINDOW_FOCUS_LOST running=True enabled=True at=0.07
+FOCUS_PAUSE at=0.07
+BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss
+FIELD_MANUAL_OK: page switching, modal input, pause and resume state
+QUIT_CANCEL_OK: warning, modal input and pause restoration
+LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu
+MODAL_DRAG_OK manual, quit and settings clear interrupted drags
+SETTINGS_SAVE_RECOVERY_OK: failed save stays open, retry persists preferences and resumes
+CATALOG_CONDITIONS_OK: producer, terrain, capacity and power conditions fit; full descriptions retained
+COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions
+INTERCEPTOR_RECRUIT_OK: last row scroll visibility, no queue overlap, actual button production and cost
+ATLAS_RECRUIT_OK: final troop row visible, factory production and price
+AEGIS_BUILD_OK: last build row visible, button placement and construction cost
+TRACKPAD_CAMERA_OK: pan, anchored pinch, HUD/minimap isolation and invalid-factor guard
+BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels
+BUILDING_CYCLE_OK actual Alt/Option input reaches rear, wraps and excludes destroyed buildings at three zooms
+SHIPYARD_PICK_OK: roof, two piers and gantry selected through input; channel and empty corner rejected at four orientations and three zooms
+CONTROL_GROUP_FOCUS_OK timed recall, centered camera and preserved zoom
+CAMERA_INPUT_OK: zoomed troop selection, scaled hit radius and actual power-plant placement
+RECRUITMENT_STATES_OK: missing producer, exact credit gap, full queue, cancellation, reserved population and pause
+ATTACK_MOVE_TARGETING_OK: visible hint, Escape cancellation, Hold/AI override, troop selection required
+MIXED_PRODUCER_ORDERS_OK: producer-only rally, mixed troop move and attack-move through input
+PRODUCTION_FEEDBACK_OK: actual low-power ETA, frozen blackout work, state priority, launch wait and pause
+AUDIO_VISIBILITY_OK: hidden shell waits, discovery records one warning, resolved shell clears
+ROLE_AUDIO_OK photon, repair and airborne streams play
+AUDIO_SETTLEMENT_OK result isolation, once-only playback, new-world reset
+AUDIO_PRIORITY_OK combat pressure, notices, warnings, results and mute
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_APPLIED 0 latency=0.1 inputTokens=0 outputTokens=0 prefill=0.00s generation=0.00s total=0
+AI_DELAY_FEEDBACK_OK pending threshold, completed reply, queue delay, offline priority and reset
+AI_MONITOR_CADENCE_OK closed monitor capped at 4 Hz; eligibility/death refreshed; opening bypasses cooldown
+AI_RECOVERY_OK 5/10/20/30s capped backoff, live rules/manual orders, pause, recovery and session reset; injected responses, no HTTP
+NAVAL_CONTROLS_OK: shipyard button placement, service panel, water rally, invalid land feedback, frigate recruit and real launch
+MATCH_START model=Rules only (no model) tactical=True
+LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared
+MATCH_END winner=1 time=0.06666667 decisions=0
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=0.033333335 decisions=0
+MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=audit-model-no-network tactical=True
+TUTORIAL_MODES_OK: rules release, selection/manual safeguards, hybrid decision gate; fixture-based
+MODEL_SELECTION_OK: preserve choice, deduplicate, reject stale list, empty-list fallback
+UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states

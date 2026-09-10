@@ -1,0 +1,9 @@
+# Interactive opening review
+
+An actual mouse/keyboard review used a separately identified copy of the package recorded in source-build.json. The original desktop game process was observed to have started at 09:11 on September 9 and was still running older loaded code; it was left intact. The review copy was locally re-signed only to give Computer Use an unambiguous application target.
+
+The agent used ordinary UI clicks to start Ashen Crossing / Bastion / Standard / rules-only Tactical, place power, refinery, barracks and factory, recruit a miner and infantry, and toggle pause. Credits, progress, producer selection and queue controls were observed through screenshots. A attempted forward turret placement was outside build range; the explanatory feedback and cancellation worked. A subsequent relay command reached zero surviving selected units after the long tool/analysis interval; successful relay capture is not claimed. The final paused observation had core HP 541 with an explicit attack alert and enemy forces in the base. This was not a completed match or a human-speed balance evaluation.
+
+The actionable issue was visible during refinery construction: the economic hint still said NEXT: Build a refinery, encouraging redundant work. Source inspection confirmed that hints tested completed structures only. This motivated the construction-guidance fix.
+
+The independent test instance was quit through its own app UI; process inspection afterward showed only the original dist game process. No save/load/settings commands were issued. One state read after the first quit relaunched the test app because the UI tool auto-launches absent apps; the fresh menu was then quit again and termination verified by process listing. Screenshots retained here are factory-start.png and relay-orders.png (the latter is the paused failed late command observation, not successful capture).

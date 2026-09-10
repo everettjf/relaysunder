@@ -1,0 +1,63 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+
+public sealed partial class Simulation
+{
+    public static bool RuleRetreatInProgress(Unit unit)=>unit.Source=="Rules"&&(unit.ServiceBay>=0||unit.Action=="retreat"&&unit.Path.Count>0);
+    // Called before simulation movement in autonomous matches, never in manual drills.
+    public void TickHybridAi()
+    {
+        if(Finished)return;
+        TickPlayerBaseDefense();
+        TickComputerBaseDefense();
+        TickGroundStandingOrders();
+        foreach(var u in Units.Where(u=>u.Ready&&!u.Building&&Time>=u.LockUntil&&Time>=u.DisabledUntil))
+        {
+            if(TryEvadeShell(u))continue;
+            if(ContinueDroneService(u))continue;
+            bool critical=u.Hp<u.MaxHp*u.RetreatThreshold;
+            if((u.Airborne||u.Seaborne)&&u.AiLevel>0&&critical&&FindDroneService(u) is { } bay)
+            {
+                u.ServiceBay=bay.Id;
+                RuleOrder(u,"retreat",bay.Position,u.Seaborne?"Returning to shipyard for repairs":"Returning to drone bay for repairs");
+                continue;
+            }
+            if(u.AiLevel>0&&critical&&OllamaBrain.IncomingThreats(this,u)>0)
+            {
+                if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position+new Vector2(u.Team==0?1:-1,2),"Emergency: critical health under threat");
+                continue;
+            }
+            if(u.Kind==Kind.Harvester&&u.Source=="Rules"&&u.Action=="retreat"&&u.Path.Count==0&&
+               OllamaBrain.IncomingThreats(this,u)==0)
+            {
+                var ore=PreferredOre(u);
+                if(ore!=null||u.Cargo>0)
+                {
+                    Order(u,"harvest",ore?.Id??-1,ore?.Position??u.Position,"Resume mining after reaching safety");
+                    u.Source="Economy";
+                }
+                continue;
+            }
+            // Continue the standing raid mission; preserve explicit model targets and recovery.
+            TickRepairStandingOrder(u);
+            TickInterceptorStandingOrder(u,critical);
+            TickScoutStandingOrder(u,critical);
+            TickMissileStandingOrder(u,critical);
+            TickNavalStandingOrder(u,critical);
+            if(ComputerEnabled&&u.ResumeGroundAdvance&&u.Team==1&&u.Source=="Rules"&&u.Action=="retreat"&&
+               u.Path.Count==0&&!critical&&!Shells.Any(s=>s.Team!=u.Team&&s.Impact>Time&&IsVisible(u.Team,s.To)&&u.Position.DistanceTo(s.To)<2.5f))
+                RuleOrder(u,"advance",Base(0).Position,"Resume ground strike after artillery evasion");
+            FinishGroundRecovery(u);
+            bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
+            if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&OllamaBrain.TargetsInRange(this,u)==0)
+                RuleOrder(u,"advance",Base(1-u.Team).Position,"Standing mission: raid enemy sector");
+        }
+    }
+    private void RuleOrder(Unit unit,string action,Vector2 goal,string reason)
+    {
+        Order(unit,action,-1,goal,reason);
+        unit.Source="Rules";
+        // Order increments revision: an older in-flight model reply cannot undo this reaction.
+    }
+}

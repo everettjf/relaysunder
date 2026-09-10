@@ -1,0 +1,107 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS air targeting does not implicitly grant missile interception
+PASS model attack rejects visible incompatible air target
+PASS incompatible direct damage is zero
+PASS ground weapons do not inflate aircraft threat facts
+PASS automatic fire skips incompatible manual target and hits eligible ground enemy
+PASS ground shell splash excludes airborne target
+PASS explicit air capability participates in threat evaluation
+PASS explicit air capability permits actual weapon fire
+PASS drone bay has tech prerequisite
+PASS Wisp enters drone bay production queue
+PASS air production exits over blocked ground terrain
+PASS newly produced Wisp receives airborne rally over rock terrain
+PASS Wisp flies directly across rock terrain
+PASS air group movement can select a rock-covered destination
+PASS air formation rejects off-map destination
+PASS drone rally permits rock terrain and rejects fractional off-map coordinates
+PASS ground producer rally still rejects rock terrain
+PASS mixed formation gives air exact rock destination and ground reachable terrain
+PASS air scout reveals terrain beyond rock obstruction
+PASS distant enemy does not gain vision from allied drone
+PASS Wisp accepts public sector scout mission
+PASS Wisp rejects entity-id scout targets and capture
+PASS adaptive batches separate air reconnaissance from ground roles
+PASS aircraft mission and producer survive version-two save restore
+PASS version-one ground save remains loadable
+PASS Sentinel detects and damages visible nearby Wisp
+PASS computer does not build reactive anti-air from hidden drone knowledge
+PASS computer builds anti-air after observing an airborne intruder
+PASS Sentinel cannot damage ground armor
+PASS Standard computer builds and caps recon production including queues
+PASS Standard recon respects total army budget
+PASS Standard computer produces bounded attack drones after opening phase
+PASS Relaxed computer builds and caps recon production including queues
+PASS Relaxed recon respects total army budget
+PASS Relaxed computer produces bounded attack drones after opening phase
+PASS Veteran computer builds and caps recon production including queues
+PASS Veteran recon respects total army budget
+PASS Veteran computer produces bounded attack drones after opening phase
+PASS computer does not spend recovery reserve on reconnaissance
+PASS computer salvages air infrastructure to replace its last miner
+PASS click on raised drone selects only drone over its building
+PASS building remains selectable beneath airborne drone
+PASS empty click does not select distant unit
+PASS equal-distance click follows air foreground independent of enumeration
+PASS destroyed drone does not intercept building selection
+PASS Hornet can be produced by drone bay
+PASS Hornet is independent armed air entity
+PASS Hornet accepts visible ground attack intent
+PASS Hornet firing fact counts visible compatible target in range
+PASS Hornet damages ground target with airborne tracer origin
+PASS Hornet firing fact excludes nearby air targets
+PASS Hornet cannot attack airborne scouts
+PASS attack drone rejects infantry capture and scout-only missions
+PASS ground weapons cannot retaliate against aircraft
+PASS Sentinel destroys a nearby Hornet before losing its structure
+PASS Hornet type and per-unit AI level survive save restore
+PASS packed air choices respect basic AI and enemy target layers
+PASS packed air decoder preserves per-unit identity and revision
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS hybrid: disabled anti-air does not trigger emergency retreat
+PASS hybrid: disabled threat sensing matches actual cease-fire
+PASS hybrid: defense reactivation restores threat and retreat
+PASS hybrid: idle raider continues mission without model
+PASS hybrid: old model reply cannot undo rule order
+PASS hybrid: ongoing mission does not churn revisions
+PASS hybrid: raid order produces actual flight
+PASS hybrid: player hold overrides standing raid
+PASS hybrid: threatened tactical drone retreats immediately
+PASS hybrid: even fresh model attack cannot interrupt rule retreat
+PASS hybrid: retreating unit does not waste model queue slots
+PASS hybrid: duplicate model retreat cannot clear local protection
+PASS hybrid: save/load preserves retreat protection
+PASS hybrid: reaching safety returns unit to model review
+PASS hybrid: basic AI does not gain tactical retreat
+PASS hybrid: low health alone does not trigger emergency retreat
+PASS hybrid: explicit player order also overrides emergency rule
+PASS hybrid: no raid during opening phase
+PASS hybrid: independent policies change retreat threshold
+PASS hybrid: per-unit retreat policy survives save/load
+PASS hybrid: stable policy does not trigger extra inference
+PASS hybrid: policy change rejects old reply and requests immediate review
+PASS hybrid: invalid saved retreat policy rejected
+PASS service: damaged tactical drone returns to friendly bay
+PASS service: return mission produces actual flight toward bay
+PASS service: repair journey owns unit while model waits
+PASS service: assignment persists through save/load
+PASS service: powered bay restores HP and charges exact cost
+PASS service: disabled bay cannot repair
+PASS service: repairs cannot overspend remaining funds
+PASS service: no free repair when broke
+PASS service: repaired Hornet resumes raid
+PASS service: manual order cancels autonomous service
+PASS service: destroyed bay releases waiting drone
+PASS service: one bay repairs only one drone per tick
+PASS service: low power slows repair to 35 percent
+PASS service: overlapping bays cannot stack repairs on one drone
+PASS service: active repair prevents simultaneous weapon fire
+PASS service: leaving service range restores weapon fire
+SERVICE_QUEUE_STATE 10: hp=85, pos=(5.2162943, 7.711337), path=1, bay=-1, action=hold; 11: hp=85, pos=(4.6981564, 8.182006), path=1, bay=-1, action=hold; 12: hp=85, pos=(5.5073104, 8.37229), path=1, bay=-1, action=hold; 13: hp=85, pos=(3.9669197, 7.2988505), path=1, bay=-1, action=hold; 14: hp=17.73333, pos=(3.676206, 9.015748), path=0, bay=9, action=retreat; 15: hp=85, pos=(4.023163, 7.996586), path=1, bay=-1, action=hold; 16: hp=85, pos=(4.3355947, 8.78079), path=1, bay=-1, action=hold; 17: hp=85, pos=(5.0281515, 8.882586), path=1, bay=-1, action=hold
+TESTS_FAILED System.Exception: service: eight returning drones finish repairs without crowding deadlock
+   at SignalFront.Tests.<>c__DisplayClass0_0.<Run>g__Check|0(Boolean ok, String name) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 12
+   at SignalFront.DroneServiceTests.Run(Action`2 check) in /Users/eevv/github/game/ra7/Scripts/DroneServiceTests.cs:line 59
+   at SignalFront.Tests.Run(SceneTree tree, Boolean live) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 20

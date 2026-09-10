@@ -1,0 +1,56 @@
+"""Package a verified local export with notices; does not sign or publish it."""
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+root = pathlib.Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py')], check=True)
+app = root / 'dist/Signal Front.app'
+archive = root / 'dist/Signal Front-macOS-local.zip'
+with (app / 'Contents/Info.plist').open('rb') as source:
+    info = plistlib.load(source)
+packages = pathlib.Path(os.environ.get('NUGET_PACKAGES', str(pathlib.Path.home() / '.nuget/packages')))
+with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') as temporary:
+    stage = pathlib.Path(temporary) / 'SignalFrontLocal'
+    stage.mkdir()
+    subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
+    shutil.copy(root / 'docs/LOCAL_BUILD.md', stage / 'READ_ME.md')
+    notices = stage / 'Licenses'
+    shutil.copytree(root / 'docs/licenses', notices)
+    versions = {}
+    for architecture in ('arm64', 'x86_64'):
+        runtime = app / f'Contents/Resources/data_RA7_macos_{architecture}/RA7.runtimeconfig.json'
+        data = json.loads(runtime.read_text())
+        version = next(f['version'] for f in data['runtimeOptions']['includedFrameworks'] if f['name'] == 'Microsoft.NETCore.App')
+        versions[architecture] = version
+        rid = 'osx-arm64' if architecture == 'arm64' else 'osx-x64'
+        source = packages / f'microsoft.netcore.app.runtime.{rid}' / version
+        for name in ('LICENSE.TXT', 'THIRD-PARTY-NOTICES.TXT'):
+            shutil.copy(source / name, notices / f'dotnet-{architecture}-{name}')
+    manifest = {
+        'version': info['CFBundleShortVersionString'],
+        'bundle_identifier': info['CFBundleIdentifier'],
+        'built_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'engine': 'Godot 4.7.2 .NET',
+        'runtime_versions': versions,
+        'signing': 'local ad-hoc; not notarized',
+        'status': 'development test build; release gates incomplete',
+        'godot_notices_source': 'https://github.com/godotengine/godot/tree/4.7.2-stable',
+    }
+    (stage / 'BUILD.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    subprocess.run(['/usr/bin/ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', str(stage), str(archive)], check=True)
+    shutil.copy(stage / 'BUILD.json', root / 'dist/BUILD.json')
+    shutil.copy(stage / 'READ_ME.md', root / 'dist/READ_ME.md')
+sha = hashlib.sha256()
+with archive.open('rb') as stream:
+    for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+        sha.update(chunk)
+(root / 'dist/SHA256SUMS.txt').write_text(f'{sha.hexdigest()}  {archive.name}\n')
+print(f'Packaged {archive.name} with runtime notices and BUILD.json')

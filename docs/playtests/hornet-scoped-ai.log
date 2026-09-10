@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"AIR_DECISION","threatened":false,"action":"scout","target":30001,"accepted":true,"seconds":1.1614305}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"wisp / scout","simulationSeconds":15.003204,"playerNetHpLost":0,"enemyNetHpLost":0,"batchSurvivors":1,"batchHp":70,"enemyCoreHp":1500,"playerShellsFired":0,"batchTravel":5.600014,"playerCreditsSpent":0,"finished":false,"winner":-1}
+{"metric":"AIR_DECISION","threatened":true,"action":"retreat","target":-1,"accepted":true,"seconds":0.9279563}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"wisp / threat","simulationSeconds":15.003204,"playerNetHpLost":0,"enemyNetHpLost":0,"batchSurvivors":1,"batchHp":14,"enemyCoreHp":1500,"playerShellsFired":0,"batchTravel":13.0900345,"playerCreditsSpent":0,"finished":false,"winner":-1}
+{"metric":"HORNET_DECISION","threatened":false,"action":"hold","target":-1,"accepted":true,"seconds":2.8651534,"enemyDamage":30,"droneHp":85}
+{"metric":"HORNET_DECISION","threatened":true,"action":"retreat","target":-1,"accepted":true,"seconds":1.9558455,"enemyDamage":6,"droneHp":14}

@@ -1,0 +1,13 @@
+Built-in imagegen, 2026-09-09. Project vehicle-factory-v1.png used only as style reference.
+
+Original generation: isolated high-resolution futuristic coastal shipyard, weathered off-white armor, charcoal steel, restrained teal lights, shore headquarters and twin gantry rails around an empty launch berth. Orthographic isometric 2:1, no ship/water/terrain/text/logos, full object and transparent background. Original exec-211bbd29-e1ea-4387-95f7-85e8740d0c43.png rejected: RGB checkerboard backdrop, no alpha.
+
+First extraction exec-f9bc3295-98d0-4507-9713-564f5b95c2b0.png also rejected: still RGB checkerboard, no alpha. Neither candidate is used by the game.
+
+Second extraction exec-57622109-e392-4e9e-879f-d67d6cb2231a.png rejected for the same reason. All three files were inspected visually and with tools/verify_sprite_assets.py. The original candidate is retained locally as shipyard-v1-rejected.png for art-direction reference only; current procedural shipyard rendering remains in use. No candidate was imported as a runtime building sprite. Extraction remains unfinished.
+
+Extraction prompt:
+Use case: background-extraction. Edit the attached shipyard image only to extract the complete building onto TRUE transparent RGBA PNG. Remove every gray and white checkerboard pixel, including between piers, beneath the overhead gantry, and around antennas. The checkerboard is an unwanted backdrop, NOT part of the subject. Preserve original building, material detail, color, orientation and framing. Do not draw any new checkerboard or solid background; pixels outside object must have alpha zero. All four canvas corners fully transparent. Keep at least 1280x1280 output and do not crop any building extremity. Output the actual transparent PNG asset.
+
+Second extraction prompt:
+Remove the background from this building. Return a transparent-background PNG with a real alpha channel using background removal, not a new drawing. Preserve the shipyard exactly. All checkerboard areas are background to remove, including the hole in the middle. There must be zero checkerboard pixels in the output. Transparent PNG cutout only.

@@ -1,0 +1,33 @@
+WorkerThreadPool: 11 threads, 3 max low-priority.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+.NET: Initializing module...
+Found hostfxr: /usr/local/share/dotnet/host/fxr/10.0.5/libhostfxr.dylib
+.NET: hostfxr initialized
+.NET: GodotPlugins initialized
+CORE API HASH: 3677103882
+EDITOR API HASH: 1629494564
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://Main.tscn remapped: res://Main.tscn
+Loading resource: res://Scripts/Main.cs remapped: res://Scripts/Main.cs
+Completed load for: 'res://Scripts/Main.cs' remapped 'res://Scripts/Main.cs' at thread -1
+Completed load for: 'res://Main.tscn' remapped 'res://Main.tscn' at thread -1
+UI_LAYOUT_OK: build/recruit bounds and button intersections; policy button signal
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Unloading: Disposing tracked instances...
+Unloading: Finished disposing tracked instances.
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: AudioStreamWAV:9223372063748654549 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372073412331500 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Orphan StringName: Master (static: 0, total: 1)
+StringName: 1 unclaimed string names at exit.

@@ -1,0 +1,128 @@
+{
+  "summary": {
+    "with_reason": {
+      "seconds": 6.455,
+      "outputTokens": 102.0,
+      "outputSeconds": 4.76,
+      "promptSeconds": 1.595
+    },
+    "action_only": {
+      "seconds": 5.4175,
+      "outputTokens": 79.5,
+      "outputSeconds": 3.6625,
+      "promptSeconds": 1.7375
+    }
+  },
+  "calls": [
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "0",
+      "compact": "False",
+      "seconds": "7.40",
+      "valid": "4/4",
+      "promptTokens": "1108",
+      "outputTokens": "90",
+      "promptSeconds": "2.87",
+      "outputSeconds": "4.27",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "0",
+      "compact": "True",
+      "seconds": "6.75",
+      "valid": "4/4",
+      "promptTokens": "1087",
+      "outputTokens": "71",
+      "promptSeconds": "3.42",
+      "outputSeconds": "3.30",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "0",
+      "compact": "True",
+      "seconds": "3.33",
+      "valid": "4/4",
+      "promptTokens": "1087",
+      "outputTokens": "71",
+      "promptSeconds": "0.05",
+      "outputSeconds": "3.28",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "0",
+      "compact": "False",
+      "seconds": "4.32",
+      "valid": "4/4",
+      "promptTokens": "1108",
+      "outputTokens": "90",
+      "promptSeconds": "0.05",
+      "outputSeconds": "4.21",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "220",
+      "compact": "False",
+      "seconds": "8.73",
+      "valid": "4/4",
+      "promptTokens": "1252",
+      "outputTokens": "114",
+      "promptSeconds": "3.42",
+      "outputSeconds": "5.27",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "220",
+      "compact": "True",
+      "seconds": "7.53",
+      "valid": "4/4",
+      "promptTokens": "1231",
+      "outputTokens": "88",
+      "promptSeconds": "3.43",
+      "outputSeconds": "4.07",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "220",
+      "compact": "True",
+      "seconds": "4.06",
+      "valid": "4/4",
+      "promptTokens": "1231",
+      "outputTokens": "88",
+      "promptSeconds": "0.05",
+      "outputSeconds": "4.00",
+      "error": ""
+    },
+    {
+      "reasonComparison": "True",
+      "inputComparison": "False",
+      "phase": "220",
+      "compact": "False",
+      "seconds": "5.37",
+      "valid": "4/4",
+      "promptTokens": "1252",
+      "outputTokens": "114",
+      "promptSeconds": "0.04",
+      "outputSeconds": "5.29",
+      "error": ""
+    }
+  ],
+  "limits": [
+    "Eight sequential A/B/B/A calls, two fixtures, one model and host.",
+    "Warm prompt caching affects wall-time comparison.",
+    "All orders legal; action choices differ in combat and tactical quality remains unproven.",
+    "Normal gameplay default unchanged."
+  ]
+}

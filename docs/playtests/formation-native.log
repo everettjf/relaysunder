@@ -1,0 +1,80 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+MATCH_START model=qwen2.5:7b tactical=True
+OLLAMA_REQUEST unit=2 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 3 latency=11.2 inputTokens=759 outputTokens=113 prefill=2.97s generation=5.10s total=3
+OLLAMA_REQUEST unit=5 team=1 at=12.1 schedulingAge=12.1 priority=24.1 trigger=Control delegated
+OLLAMA_REQUEST unit=6 team=1 at=12.1 schedulingAge=12.1 priority=24.1 trigger=Control delegated
+OLLAMA_REQUEST unit=7 team=1 at=12.1 schedulingAge=12.1 priority=12.1 trigger=Initial review
+OLLAMA_APPLIED 3 latency=7.1 inputTokens=840 outputTokens=113 prefill=1.89s generation=5.14s total=6
+OLLAMA_REQUEST unit=4 team=0 at=20.2 schedulingAge=20.2 priority=20.2 trigger=Mining access changed
+OLLAMA_APPLIED 1 latency=2.2 inputTokens=618 outputTokens=26 prefill=1.02s generation=1.14s total=7
+OLLAMA_REQUEST unit=11 team=1 at=24.4 schedulingAge=0.3 priority=0.3 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.6 inputTokens=708 outputTokens=27 prefill=1.40s generation=1.16s total=8
+OLLAMA_REQUEST unit=2 team=0 at=41.5 schedulingAge=41.5 priority=41.5 trigger=Periodic review
+OLLAMA_REQUEST unit=3 team=0 at=41.5 schedulingAge=41.5 priority=41.5 trigger=Periodic review
+OLLAMA_APPLIED 2 latency=3.2 inputTokens=717 outputTokens=39 prefill=1.40s generation=1.80s total=10
+OLLAMA_REQUEST unit=15 team=1 at=45.7 schedulingAge=3.4 priority=3.4 trigger=Initial review
+OLLAMA_REJECT unit=15 action=harvest target=10001 reason=Action violates unit or target rules
+OLLAMA_APPLIED 0 latency=2.6 inputTokens=725 outputTokens=27 prefill=1.40s generation=1.21s total=10
+OLLAMA_REQUEST unit=5 team=1 at=49.4 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=49.4 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=15 team=1 at=49.4 schedulingAge=3.6 priority=3.6 trigger=Initial review
+OLLAMA_APPLIED 3 latency=7.1 inputTokens=890 outputTokens=110 prefill=2.00s generation=5.08s total=13
+OLLAMA_REQUEST unit=16 team=1 at=57.5 schedulingAge=6.1 priority=6.1 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=57.5 schedulingAge=2.1 priority=2.1 trigger=Initial review
+OLLAMA_APPLIED 2 latency=5.7 inputTokens=839 outputTokens=78 prefill=1.90s generation=3.72s total=15
+OLLAMA_REQUEST unit=7 team=1 at=64.2 schedulingAge=52.1 priority=52.1 trigger=Mining access changed
+OLLAMA_REQUEST unit=11 team=1 at=64.2 schedulingAge=39.8 priority=39.8 trigger=Mining access changed
+OLLAMA_REQUEST unit=18 team=1 at=64.2 schedulingAge=6.7 priority=6.7 trigger=Initial review
+OLLAMA_APPLIED 3 latency=8.3 inputTokens=975 outputTokens=119 prefill=2.42s generation=5.79s total=18
+OLLAMA_REQUEST unit=19 team=1 at=73.5 schedulingAge=6.9 priority=6.9 trigger=Initial review
+OLLAMA_REQUEST unit=20 team=1 at=73.5 schedulingAge=2.9 priority=2.9 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=73.5 schedulingAge=0.8 priority=0.8 trigger=Initial review
+OLLAMA_APPLIED 3 latency=8.1 inputTokens=1024 outputTokens=112 prefill=2.62s generation=5.39s total=21
+OLLAMA_REQUEST unit=4 team=0 at=82.6 schedulingAge=62.4 priority=62.4 trigger=Periodic review
+OLLAMA_REQUEST unit=2 team=0 at=82.6 schedulingAge=41.1 priority=41.1 trigger=Periodic review
+OLLAMA_REQUEST unit=3 team=0 at=82.6 schedulingAge=41.1 priority=41.1 trigger=Periodic review
+OLLAMA_APPLIED 3 latency=7.2 inputTokens=800 outputTokens=113 prefill=1.76s generation=5.44s total=24
+OLLAMA_REQUEST unit=5 team=1 at=90.9 schedulingAge=41.5 priority=41.5 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=90.9 schedulingAge=41.5 priority=41.5 trigger=Periodic review
+OLLAMA_REQUEST unit=15 team=1 at=90.9 schedulingAge=41.5 priority=41.5 trigger=Periodic review
+OLLAMA_REQUEST unit=22 team=1 at=90.9 schedulingAge=9.2 priority=9.2 trigger=Initial review
+OLLAMA_APPLIED 4 latency=10.2 inputTokens=1167 outputTokens=143 prefill=3.19s generation=6.91s total=28
+OLLAMA_REQUEST unit=16 team=1 at=102.2 schedulingAge=44.7 priority=44.7 trigger=Periodic review
+OLLAMA_REQUEST unit=17 team=1 at=102.2 schedulingAge=44.7 priority=44.7 trigger=Periodic review
+OLLAMA_REQUEST unit=24 team=1 at=102.2 schedulingAge=14.3 priority=14.3 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=1 at=102.2 schedulingAge=11.4 priority=11.4 trigger=Initial review
+OLLAMA_APPLIED 4 latency=10.6 inputTokens=1212 outputTokens=146 prefill=3.41s generation=7.10s total=32
+OLLAMA_REQUEST unit=18 team=1 at=113.8 schedulingAge=49.6 priority=49.6 trigger=Periodic review
+OLLAMA_REQUEST unit=19 team=1 at=113.8 schedulingAge=40.3 priority=40.3 trigger=Periodic review
+OLLAMA_REQUEST unit=20 team=1 at=113.8 schedulingAge=40.3 priority=40.3 trigger=Periodic review
+OLLAMA_REQUEST unit=21 team=1 at=113.8 schedulingAge=40.3 priority=40.3 trigger=Periodic review
+OLLAMA_APPLIED 4 latency=10.8 inputTokens=1270 outputTokens=146 prefill=3.63s generation=7.11s total=36
+OLLAMA_REQUEST unit=2 team=0 at=125.7 schedulingAge=43.1 priority=43.1 trigger=Control delegated
+OLLAMA_REQUEST unit=3 team=0 at=125.7 schedulingAge=43.1 priority=43.1 trigger=Control delegated
+OLLAMA_REQUEST unit=4 team=0 at=125.7 schedulingAge=43.1 priority=43.1 trigger=Mining access changed
+OLLAMA_REQUEST unit=23 team=0 at=125.7 schedulingAge=39.6 priority=39.6 trigger=Control delegated
+OLLAMA_APPLIED 4 latency=10.0 inputTokens=1009 outputTokens=147 prefill=2.75s generation=7.18s total=40
+OLLAMA_REQUEST unit=7 team=1 at=136.6 schedulingAge=72.4 priority=72.4 trigger=Periodic review
+OLLAMA_REQUEST unit=11 team=1 at=136.6 schedulingAge=72.4 priority=72.4 trigger=Periodic review
+OLLAMA_REQUEST unit=5 team=1 at=136.6 schedulingAge=45.7 priority=45.7 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=136.6 schedulingAge=45.7 priority=45.7 trigger=Periodic review
+OLLAMA_APPLIED 4 latency=12.3 inputTokens=1346 outputTokens=151 prefill=4.83s generation=7.39s total=44
+OLLAMA_REQUEST unit=15 team=1 at=150.0 schedulingAge=59.1 priority=59.1 trigger=Periodic review
+OLLAMA_REQUEST unit=22 team=1 at=150.0 schedulingAge=59.1 priority=59.1 trigger=Periodic review
+OLLAMA_REQUEST unit=27 team=1 at=150.0 schedulingAge=56.0 priority=56.0 trigger=Initial review
+OLLAMA_REQUEST unit=29 team=1 at=150.0 schedulingAge=50.0 priority=50.0 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.9 inputTokens=1361 outputTokens=92 prefill=5.21s generation=4.57s total=48
+OLLAMA_REQUEST unit=26 team=0 at=160.8 schedulingAge=68.7 priority=68.7 trigger=Control delegated
+OLLAMA_REQUEST unit=28 team=0 at=160.8 schedulingAge=62.7 priority=62.7 trigger=Control delegated
+OLLAMA_REQUEST unit=31 team=0 at=160.8 schedulingAge=56.7 priority=56.7 trigger=Control delegated
+OLLAMA_REQUEST unit=2 team=0 at=160.8 schedulingAge=35.2 priority=35.2 trigger=Control delegated
+OLLAMA_APPLIED 4 latency=7.6 inputTokens=973 outputTokens=89 prefill=3.04s generation=4.46s total=52
+OLLAMA_REQUEST unit=16 team=1 at=169.4 schedulingAge=67.2 priority=67.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=17 team=1 at=169.4 schedulingAge=67.2 priority=67.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=24 team=1 at=169.4 schedulingAge=67.2 priority=67.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=25 team=1 at=169.4 schedulingAge=67.2 priority=67.2 trigger=Opening phase ended

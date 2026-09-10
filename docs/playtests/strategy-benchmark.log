@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"hold","simulationSeconds":15.003204,"playerNetHpLost":976,"enemyNetHpLost":881,"batchSurvivors":1,"batchHp":130,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":4.40868,"playerCreditsSpent":3,"finished":false,"winner":-1}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"retreat-tank","simulationSeconds":15.003204,"playerNetHpLost":740,"enemyNetHpLost":789,"batchSurvivors":3,"batchHp":435,"enemyCoreHp":1500,"playerShellsFired":3,"batchTravel":22.79783,"playerCreditsSpent":63,"finished":false,"winner":-1}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"focus-core","simulationSeconds":15.003204,"playerNetHpLost":976,"enemyNetHpLost":1058,"batchSurvivors":1,"batchHp":130,"enemyCoreHp":1188,"playerShellsFired":4,"batchTravel":4.40868,"playerCreditsSpent":3,"finished":false,"winner":-1}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"retreat-and-focus","simulationSeconds":15.003204,"playerNetHpLost":740,"enemyNetHpLost":879,"batchSurvivors":3,"batchHp":435,"enemyCoreHp":1266,"playerShellsFired":3,"batchTravel":22.79783,"playerCreditsSpent":63,"finished":false,"winner":-1}

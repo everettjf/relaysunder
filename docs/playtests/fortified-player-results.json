@@ -1,0 +1,1493 @@
+{
+  "normal": [
+    {
+      "map": "Ashen Crossing",
+      "faction": "Bastion",
+      "seconds": 399,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.1,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "computerRelay": 161.71,
+        "team0Atlas": 205.35,
+        "team1DroneBay": 210.35,
+        "team0EightHornets": 269.36,
+        "team1Atlas": 310.71,
+        "team1CoreDamage": 386.09
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -17,
+          "shots": 14
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 27
+        },
+        {
+          "Id": 65,
+          "Team": 0,
+          "x": 6,
+          "y": 14,
+          "Hp": 350,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        15,
+        3
+      ],
+      "missileObservations": {
+        "lateSamples": 53,
+        "knownStructureSamples": 43,
+        "missileBudgetSamples": 16,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 18
+      }
+    },
+    {
+      "map": "Ashen Crossing",
+      "faction": "Veil",
+      "seconds": 350,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.93,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "team0Atlas": 217.35,
+        "team0EightHornets": 245.32,
+        "team1DroneBay": 249.36,
+        "team1CoreDamage": 330.87
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -48,
+          "shots": 20
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 33
+        },
+        {
+          "Id": 67,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -3.2333508,
+          "shots": 0
+        },
+        {
+          "Id": 69,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -77.05006,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 6,
+          "y": 14,
+          "Hp": 350,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        14,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 36,
+        "knownStructureSamples": 10,
+        "missileBudgetSamples": 10,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 10
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Bastion",
+      "seconds": 189,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "computerRelay": 161.81,
+        "team0CoreDamage": 177.34
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -13,
+          "shots": 10
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 5,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 7,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        0,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 0,
+        "knownStructureSamples": 0,
+        "missileBudgetSamples": 0,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Veil",
+      "seconds": 234,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "team0Hornet": 152.3,
+        "team0CoreDamage": 188.04,
+        "computerRelay": 203.75
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -15,
+          "shots": 12
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 5,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -20.399996,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        0,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 0,
+        "knownStructureSamples": 0,
+        "missileBudgetSamples": 0,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Bastion",
+      "seconds": 385,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.13,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "computerRelay": 172.44,
+        "team1Shipyard": 228.35,
+        "team1Tidebreaker": 249.36,
+        "team1Atlas": 316.78,
+        "team0CoreDamage": 361.77
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -16,
+          "shots": 41
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 7,
+          "y": 13,
+          "Hp": -4,
+          "shots": 70
+        },
+        {
+          "Id": 94,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -60.316826,
+          "shots": 0
+        },
+        {
+          "Id": 95,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -14.2668915,
+          "shots": 0
+        },
+        {
+          "Id": 99,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -5.4167557,
+          "shots": 0
+        },
+        {
+          "Id": 100,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -40.000694,
+          "shots": 0
+        },
+        {
+          "Id": 108,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -47.00078,
+          "shots": 2
+        },
+        {
+          "Id": 112,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -10.000488,
+          "shots": 10
+        }
+      ],
+      "missileLaunches": [
+        0,
+        6
+      ],
+      "missileObservations": {
+        "lateSamples": 48,
+        "knownStructureSamples": 48,
+        "missileBudgetSamples": 11,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Veil",
+      "seconds": 400,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.97,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "team0Atlas": 205.35,
+        "team1Shipyard": 219.35,
+        "team0Shipyard": 225.32,
+        "team1Tidebreaker": 249.36,
+        "team0Tidebreaker": 252.32,
+        "computerRelay": 304.41,
+        "team1CoreDamage": 379.96
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -7,
+          "shots": 33
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 191,
+          "shots": 32
+        },
+        {
+          "Id": 80,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -36.600063,
+          "shots": 0
+        },
+        {
+          "Id": 83,
+          "Team": 0,
+          "x": 7,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        19,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 53,
+        "knownStructureSamples": 6,
+        "missileBudgetSamples": 1,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 23
+      }
+    }
+  ],
+  "relay": [
+    {
+      "map": "Ashen Crossing",
+      "faction": "Bastion",
+      "seconds": 442,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.1,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "computerRelay": 162.11,
+        "team1DroneBay": 210.35,
+        "team0Atlas": 211.35,
+        "team0EightHornets": 254.33,
+        "team1CoreDamage": 412.02
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -5,
+          "shots": 20
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": -14,
+          "shots": 17
+        },
+        {
+          "Id": 69,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -13.800021,
+          "shots": 0
+        },
+        {
+          "Id": 70,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -19.333384,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -45.21674,
+          "shots": 0
+        },
+        {
+          "Id": 76,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -4.633396,
+          "shots": 0
+        },
+        {
+          "Id": 77,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -9.999512,
+          "shots": 14
+        },
+        {
+          "Id": 79,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 8
+        },
+        {
+          "Id": 98,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -15.166779,
+          "shots": 0
+        },
+        {
+          "Id": 102,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -30.300068,
+          "shots": 0
+        },
+        {
+          "Id": 103,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -5.6833763,
+          "shots": 0
+        },
+        {
+          "Id": 105,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -12.750058,
+          "shots": 0
+        },
+        {
+          "Id": 107,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -0.93331313,
+          "shots": 0
+        },
+        {
+          "Id": 109,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": 84.99934,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        21,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 67,
+        "knownStructureSamples": 46,
+        "missileBudgetSamples": 42,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 19
+      }
+    },
+    {
+      "map": "Ashen Crossing",
+      "faction": "Veil",
+      "seconds": 451,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.93,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "computerRelay": 168.27,
+        "team0Atlas": 217.35,
+        "team1DroneBay": 222.35,
+        "team0EightHornets": 269.36,
+        "team0CoreDamage": 374.66
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -2,
+          "shots": 29
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": -12,
+          "shots": 63
+        },
+        {
+          "Id": 104,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -2,
+          "shots": 26
+        },
+        {
+          "Id": 106,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -63,
+          "shots": 23
+        }
+      ],
+      "missileLaunches": [
+        19,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 70,
+        "knownStructureSamples": 56,
+        "missileBudgetSamples": 52,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Bastion",
+      "seconds": 279,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "computerRelay": 161.81,
+        "team0Hornet": 170.31,
+        "team0Atlas": 223.35,
+        "team0CoreDamage": 236.59
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -2,
+          "shots": 26
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 5,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        },
+        {
+          "Id": 93,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -8.333426,
+          "shots": 0
+        },
+        {
+          "Id": 98,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -21.533413,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        6,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 13,
+        "knownStructureSamples": 12,
+        "missileBudgetSamples": 12,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Veil",
+      "seconds": 312,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "team0Hornet": 152.3,
+        "computerRelay": 162.07,
+        "team0Atlas": 235.35,
+        "team0CoreDamage": 279.19
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -23,
+          "shots": 24
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 5,
+          "y": 13,
+          "Hp": 350,
+          "shots": 0
+        },
+        {
+          "Id": 78,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -4.300047,
+          "shots": 0
+        },
+        {
+          "Id": 80,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -58.700066,
+          "shots": 0
+        },
+        {
+          "Id": 84,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -55.333527,
+          "shots": 0
+        },
+        {
+          "Id": 86,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -7.000778,
+          "shots": 0
+        },
+        {
+          "Id": 89,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -26.816704,
+          "shots": 0
+        },
+        {
+          "Id": 91,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -61.666733,
+          "shots": 0
+        },
+        {
+          "Id": 96,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -7.916708,
+          "shots": 0
+        },
+        {
+          "Id": 98,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -34.03341,
+          "shots": 0
+        },
+        {
+          "Id": 99,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -35.316742,
+          "shots": 0
+        },
+        {
+          "Id": 103,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -26.10006,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        8,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 24,
+        "knownStructureSamples": 24,
+        "missileBudgetSamples": 18,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Bastion",
+      "seconds": 432,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.13,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "computerRelay": 165.57,
+        "team0Atlas": 223.35,
+        "team0Shipyard": 228.32,
+        "team1Shipyard": 228.35,
+        "team1Tidebreaker": 273.35,
+        "team1Hornet": 348.24,
+        "team1Atlas": 362.27,
+        "team0CoreDamage": 397.22
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -2,
+          "shots": 24
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 7,
+          "y": 13,
+          "Hp": 0,
+          "shots": 80
+        },
+        {
+          "Id": 83,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": -1.0002441,
+          "shots": 14
+        },
+        {
+          "Id": 108,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": -10,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        22,
+        7
+      ],
+      "missileObservations": {
+        "lateSamples": 63,
+        "knownStructureSamples": 63,
+        "missileBudgetSamples": 21,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Veil",
+      "seconds": 385,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.97,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "computerRelay": 165.31,
+        "team1Shipyard": 216.35,
+        "team1Tidebreaker": 237.36,
+        "team0Atlas": 259.36,
+        "team0Shipyard": 276.32,
+        "team1Atlas": 280.39,
+        "team1Hornet": 302.75,
+        "team0Tidebreaker": 333.94,
+        "team1CoreDamage": 364.37
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 8,
+          "Hp": -52,
+          "shots": 25
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 252,
+          "shots": 31
+        },
+        {
+          "Id": 82,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": -5.5834045,
+          "shots": 0
+        },
+        {
+          "Id": 84,
+          "Team": 0,
+          "x": 7,
+          "y": 12,
+          "Hp": 193.99922,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        11,
+        7
+      ],
+      "missileObservations": {
+        "lateSamples": 48,
+        "knownStructureSamples": 47,
+        "missileBudgetSamples": 5,
+        "missileAffordableSamples": 1,
+        "baseRaidSamples": 16
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "map": "Ashen Crossing",
+      "faction": "Bastion",
+      "seconds": 404,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.1,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "computerRelay": 161.71,
+        "team0Atlas": 205.35,
+        "team0EightHornets": 308.78,
+        "team1DroneBay": 315.84,
+        "team1CoreDamage": 384.66
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 17
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -2,
+          "shots": 12
+        },
+        {
+          "Id": 64,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -15.283365,
+          "shots": 0
+        },
+        {
+          "Id": 66,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -15.13334,
+          "shots": 0
+        },
+        {
+          "Id": 67,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -2.0166607,
+          "shots": 0
+        },
+        {
+          "Id": 71,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": 226,
+          "shots": 25
+        }
+      ],
+      "missileLaunches": [
+        9,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 54,
+        "knownStructureSamples": 36,
+        "missileBudgetSamples": 26,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 18
+      }
+    },
+    {
+      "map": "Ashen Crossing",
+      "faction": "Veil",
+      "seconds": 379,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.93,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 126.13,
+        "team0Hornet": 149.3,
+        "computerRelay": 179.74,
+        "team0Atlas": 205.35,
+        "team1DroneBay": 222.35,
+        "team0EightHornets": 284.52,
+        "team1CoreDamage": 348.27
+      },
+      "groundDefense": [
+        {
+          "Id": 37,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 20
+        },
+        {
+          "Id": 40,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -1,
+          "shots": 12
+        },
+        {
+          "Id": 65,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -1.4833317,
+          "shots": 0
+        },
+        {
+          "Id": 66,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -1.1500092,
+          "shots": 0
+        },
+        {
+          "Id": 68,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -11.4000025,
+          "shots": 0
+        },
+        {
+          "Id": 71,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -1.5000057,
+          "shots": 0
+        },
+        {
+          "Id": 72,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -11.649999,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": 350,
+          "shots": 67
+        }
+      ],
+      "missileLaunches": [
+        15,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 46,
+        "knownStructureSamples": 26,
+        "missileBudgetSamples": 18,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 19
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Bastion",
+      "seconds": 201,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "computerRelay": 161.81,
+        "team0CoreDamage": 187.14
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 6,
+          "y": 9,
+          "Hp": -7,
+          "shots": 7
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 4,
+          "y": 9,
+          "Hp": -7,
+          "shots": 35
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 6,
+          "y": 8,
+          "Hp": -10.749998,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        0,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 0,
+        "knownStructureSamples": 0,
+        "missileBudgetSamples": 0,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Split Basin",
+      "faction": "Veil",
+      "seconds": 194,
+      "winner": 1,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "team0Turret": 100.9,
+        "team1DroneBay": 101.9,
+        "team0DroneBay": 117.03,
+        "team0Hornet": 152.3,
+        "computerRelay": 164.24,
+        "team0CoreDamage": 176.68
+      },
+      "groundDefense": [
+        {
+          "Id": 42,
+          "Team": 0,
+          "x": 5,
+          "y": 9,
+          "Hp": -15,
+          "shots": 12
+        },
+        {
+          "Id": 44,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -11,
+          "shots": 9
+        },
+        {
+          "Id": 72,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -13.283327,
+          "shots": 0
+        },
+        {
+          "Id": 74,
+          "Team": 0,
+          "x": 7,
+          "y": 11,
+          "Hp": -8.933336,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        0,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 0,
+        "knownStructureSamples": 0,
+        "missileBudgetSamples": 0,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 0
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Bastion",
+      "seconds": 411,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 72.13,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "computerRelay": 162.11,
+        "team0Shipyard": 213.32,
+        "team1Shipyard": 228.35,
+        "team0Atlas": 243.82,
+        "team0Tidebreaker": 249.32,
+        "team1Tidebreaker": 249.36,
+        "team1CoreDamage": 395.99
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": -1,
+          "shots": 28
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -63,
+          "shots": 8
+        },
+        {
+          "Id": 68,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -42.433434,
+          "shots": 0
+        },
+        {
+          "Id": 71,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -13.300048,
+          "shots": 0
+        },
+        {
+          "Id": 73,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -13.850007,
+          "shots": 0
+        },
+        {
+          "Id": 76,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -5.383333,
+          "shots": 0
+        },
+        {
+          "Id": 77,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -11.766685,
+          "shots": 0
+        },
+        {
+          "Id": 81,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -59.250034,
+          "shots": 0
+        },
+        {
+          "Id": 83,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -11.016669,
+          "shots": 0
+        },
+        {
+          "Id": 84,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 350,
+          "shots": 0
+        },
+        {
+          "Id": 88,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -15.2500725,
+          "shots": 0
+        },
+        {
+          "Id": 91,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -58.3668,
+          "shots": 0
+        },
+        {
+          "Id": 93,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -20.000488,
+          "shots": 9
+        },
+        {
+          "Id": 117,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": 350,
+          "shots": 0
+        }
+      ],
+      "missileLaunches": [
+        16,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 56,
+        "knownStructureSamples": 21,
+        "missileBudgetSamples": 8,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 26
+      }
+    },
+    {
+      "map": "Tidal Reach",
+      "faction": "Veil",
+      "seconds": 388,
+      "winner": 0,
+      "Finished": true,
+      "EndReason": "Command core destroyed",
+      "milestones": {
+        "playerRelay": 70.97,
+        "playerSecondRefinery": 87.73,
+        "team0Turret": 100.9,
+        "team0DroneBay": 117.03,
+        "team1DroneBay": 120.1,
+        "team0Hornet": 137.3,
+        "computerRelay": 176.08,
+        "team0Shipyard": 210.32,
+        "team1Shipyard": 216.35,
+        "team1Tidebreaker": 237.36,
+        "team0Tidebreaker": 243.32,
+        "team0Atlas": 244.36,
+        "team1CoreDamage": 356.73
+      },
+      "groundDefense": [
+        {
+          "Id": 39,
+          "Team": 0,
+          "x": 5,
+          "y": 10,
+          "Hp": 228,
+          "shots": 23
+        },
+        {
+          "Id": 41,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -69,
+          "shots": 31
+        },
+        {
+          "Id": 79,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -0.66666794,
+          "shots": 0
+        },
+        {
+          "Id": 81,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -2.3333511,
+          "shots": 0
+        },
+        {
+          "Id": 83,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": -3.5166836,
+          "shots": 0
+        },
+        {
+          "Id": 85,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -33.76679,
+          "shots": 0
+        },
+        {
+          "Id": 87,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -2.5500488,
+          "shots": 0
+        },
+        {
+          "Id": 90,
+          "Team": 0,
+          "x": 7,
+          "y": 9,
+          "Hp": -8.950081,
+          "shots": 0
+        },
+        {
+          "Id": 92,
+          "Team": 0,
+          "x": 7,
+          "y": 10,
+          "Hp": 171.99922,
+          "shots": 9
+        }
+      ],
+      "missileLaunches": [
+        14,
+        0
+      ],
+      "missileObservations": {
+        "lateSamples": 49,
+        "knownStructureSamples": 11,
+        "missileBudgetSamples": 11,
+        "missileAffordableSamples": 0,
+        "baseRaidSamples": 23
+      }
+    }
+  ]
+}

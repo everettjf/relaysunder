@@ -1,0 +1,196 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+namespace SignalFront;
+
+// Reproducible adversarial play, not a human-playability or balance certification.
+// Player commands spend ordinary resources and use the same build/order APIs as UI.
+public static class SkirmishBenchmark
+{
+    public static void Run(SceneTree tree)
+    {
+        try
+        {
+            bool siege=OS.GetCmdlineUserArgs().Contains("--siege-player");
+            bool fortified=OS.GetCmdlineUserArgs().Contains("--fortified-player");
+            bool combined=fortified||OS.GetCmdlineUserArgs().Contains("--combined-arms-player");
+            float sampleInterval=OS.GetCmdlineUserArgs().Contains("--economy-trace")?30:120;
+            var clearanceArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--building-clearance="));
+            float clearance=clearanceArg==null?Simulation.BuildingClearance:float.Parse(clearanceArg["--building-clearance=".Length..],System.Globalization.CultureInfo.InvariantCulture);
+            if(!float.IsFinite(clearance)||clearance<2||clearance>3)throw new Exception("Diagnostic building clearance must be between 2 and 3 tiles");
+            bool support=OS.GetCmdlineUserArgs().Contains("--support-player");
+            bool defend=siege||OS.GetCmdlineUserArgs().Contains("--defensive-player");
+            bool allDifficulties=OS.GetCmdlineUserArgs().Contains("--all-difficulties");
+            var difficulties=allDifficulties?new[]{OpponentDifficulty.Relaxed,OpponentDifficulty.Standard,OpponentDifficulty.Veteran}:new[]{OpponentDifficulty.Standard};
+            foreach(var difficulty in difficulties)
+            for(int map=0;map<Maps.All.Length;map++)
+            foreach(var faction in new[]{Faction.Bastion,Faction.Veil})
+            {
+                var enemy=faction==Faction.Bastion?Faction.Veil:Faction.Bastion;
+                var sim=new Simulation(map,faction,enemy){Difficulty=difficulty,LegacyAirDefensePlacement=OS.GetCmdlineUserArgs().Contains("--legacy-air-defense-placement")};
+                sim.DiagnosticBuildingClearance=clearance;
+                sim.DiagnosticRelayAssault=OS.GetCmdlineUserArgs().Contains("--relay-objective");
+                var observedDefenseShots=new System.Collections.Generic.HashSet<Shot>();
+                var defenseShots=new System.Collections.Generic.Dictionary<int,int>();
+                var observedMissiles=new System.Collections.Generic.HashSet<Shell>();
+                var observedSupports=new System.Collections.Generic.HashSet<SupportStrike>();
+                var blackoutGeneratorSeconds=new float[2];
+                var milestones=new System.Collections.Generic.Dictionary<string,double>();
+                float commandAt=0,sampleAt=sampleInterval;
+                int lateSamples=0,knownStructureSamples=0,missileBudgetSamples=0,missileAffordableSamples=0,baseRaidSamples=0;
+                while(!sim.Finished&&sim.Time<900)
+                {
+                    if(sim.Time>=commandAt)
+                    {
+                        if(sim.Time>=240)
+                        {
+                            lateSamples++;
+                            if(sim.Units.Any(u=>u.Team==0&&u.Ready&&u.Building&&sim.CanSee(1,u)))knownStructureSamples++;
+                            if(sim.ComputerTechnologyReserve(1)==Content.Get(Kind.Atlas).Cost+350)missileBudgetSamples++;
+                            if(sim.Teams[1].Credits>=Content.Get(Kind.Atlas).Cost+350)missileAffordableSamples++;
+                            if(sim.Units.Any(u=>u.Team==0&&u.Ready&&!u.Building&&u.Armed&&sim.CanSee(1,u)&&u.Position.DistanceSquaredTo(sim.Base(1).Position)<49))baseRaidSamples++;
+                        }
+                        if(support&&sim.Time>=150&&sim.Teams[0].Credits>=650)
+                        {
+                            var target=sim.Units.Where(u=>u.Team==1&&u.Ready&&u.Building&&sim.CanSee(0,u))
+                                .OrderByDescending(u=>faction==Faction.Veil?u.Kind==Kind.PowerPlant:u.Kind==Kind.Base).FirstOrDefault();
+                            if(target!=null)sim.CastSupport(0,target.Position,out _);
+                        }
+                        if(combined)CombinedArmsPlayer.Tick(sim,fortified,OS.GetCmdlineUserArgs().Contains("--threat-aware-player"));else PlayerCommands(sim,defend,siege);commandAt=sim.Time+3;
+                    }
+                    sim.TickHybridAi();sim.Tick(1f/30);
+                    foreach(var shot in sim.Shots.Where(s=>s.SourceKind is Kind.Sentinel or Kind.Turret))
+                        if(observedDefenseShots.Add(shot))
+                        {
+                            var tower=sim.Units.Where(u=>u.Kind==shot.SourceKind&&u.Position==shot.From).OrderByDescending(u=>u.Id).FirstOrDefault();
+                            if(tower!=null)defenseShots[tower.Id]=defenseShots.GetValueOrDefault(tower.Id)+1;
+                        }
+                    if(combined)
+                    {
+                        void Mark(string key,bool reached){if(reached)milestones.TryAdd(key,Math.Round(sim.Time,2));}
+                        Mark("playerRelay",sim.RelayOwner==0);
+                        Mark("computerRelay",sim.RelayOwner==1);
+                        Mark("playerSecondRefinery",sim.Units.Count(u=>u.Team==0&&u.Ready&&u.Kind==Kind.Refinery)>=2);
+                        foreach(int team in new[]{0,1})
+                        {
+                            Mark($"team{team}CoreDamage",sim.Base(team).Hp<sim.Base(team).MaxHp);
+                            foreach(var kind in new[]{Kind.Turret,Kind.DroneBay,Kind.Hornet,Kind.Atlas,Kind.Shipyard,Kind.Tidebreaker})
+                                Mark($"team{team}{kind}",sim.Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==kind));
+                            Mark($"team{team}EightHornets",sim.Units.Count(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Hornet)>=8);
+                        }
+                    }
+                    foreach(var shell in sim.Shells.Where(s=>s.CruiseMissile))observedMissiles.Add(shell);
+                    foreach(var strike in sim.Supports)observedSupports.Add(strike);
+                    for(int team=0;team<2;team++)
+                    {
+                        if(sim.Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==Kind.PowerPlant&&u.DisabledUntil>sim.Time))blackoutGeneratorSeconds[team]+=1f/30;
+                        if(sim.Teams[team].Credits<-.01f||sim.ReservedMobileCount(team)>Simulation.UnitCap)
+                            throw new Exception($"Invalid economy or population in match {map}/{faction}/{difficulty}");
+                    }
+                    if(sim.Time>=sampleAt||sim.Finished)
+                    {
+                        GD.Print(JsonSerializer.Serialize(new{type="sample",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
+                            cores=new[]{sim.Base(0).Hp,sim.Base(1).Hp},credits=sim.Teams.Select(t=>Math.Round(t.Credits)),
+                            living=Enumerable.Range(0,2).Select(t=>sim.MobileCount(t)),sim.Finished,
+                            computerEconomy=new{technologyReserve=sim.ComputerTechnologyReserve(1),workers=sim.CountWithQueues(1,Kind.Harvester),
+                                factory=sim.Has(1,Kind.Factory),refinery=sim.Has(1,Kind.Refinery),reserved=sim.ReservedMobileCount(1),
+                                atlas=sim.CountWithQueues(1,Kind.Atlas),frigates=sim.CountWithQueues(1,Kind.Tidebreaker),
+                                knownStructures=sim.Units.Count(u=>u.Team==0&&u.Ready&&u.Building&&sim.CanSee(1,u)),
+                                visibleBaseRaid=sim.Units.Any(u=>u.Team==0&&u.Ready&&!u.Building&&u.Armed&&sim.CanSee(1,u)&&u.Position.DistanceSquaredTo(sim.Base(1).Position)<49)}}));
+                        sampleAt+=sampleInterval;
+                    }
+                }
+                GD.Print(JsonSerializer.Serialize(new{type="result",threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
+                    missileLaunches=Enumerable.Range(0,2).Select(team=>observedMissiles.Count(s=>s.Team==team)),
+                    supportEnabled=support,supportCasts=Enumerable.Range(0,2).Select(team=>observedSupports.Count(s=>s.Team==team)),blackoutGeneratorSeconds,
+                    missileObservations=new{lateSamples,knownStructureSamples,missileBudgetSamples,missileAffordableSamples,baseRaidSamples},
+                    milestones,
+                    legacyAirDefensePlacement=sim.LegacyAirDefensePlacement,
+                    relayObjective=sim.DiagnosticRelayAssault,
+                    buildingClearance=clearance,
+                    buildingLayout=sim.Units.Where(u=>u.Building).Select(u=>new{u.Id,u.Team,kind=u.Kind.ToString(),x=u.Position.X,y=u.Position.Y,u.Hp,u.Construction}),
+                    airDefense=sim.Units.Where(u=>u.Kind==Kind.Sentinel).Select(u=>new{u.Id,u.Team,x=u.Position.X,y=u.Position.Y,u.Hp,shots=defenseShots.GetValueOrDefault(u.Id)}),
+                    groundDefense=sim.Units.Where(u=>u.Kind==Kind.Turret).Select(u=>new{u.Id,u.Team,x=u.Position.X,y=u.Position.Y,u.Hp,shots=defenseShots.GetValueOrDefault(u.Id)}),
+                    sim.Finished,winner=sim.Finished?sim.Winner:-1,sim.EndReason,
+                    teams=Enumerable.Range(0,2).Select(team=>new{team,sim.Teams[team].Earned,sim.Teams[team].Spent,sim.Teams[team].Produced,
+                        units=sim.Units.Where(u=>u.Team==team&&!u.Building).GroupBy(u=>u.Kind).Select(g=>new{kind=g.Key.ToString(),total=g.Count(),alive=g.Count(u=>u.Alive)}),
+                        buildings=sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Building).Select(u=>u.Kind.ToString()),
+                        active=sim.Units.Where(u=>u.Team==team&&u.Ready&&!u.Building).Select(u=>new{u.Id,kind=u.Kind.ToString(),u.Hp,u.Action,u.Source,u.Reason,u.Target,
+                            x=u.Position.X,y=u.Position.Y,goalX=u.Goal.X,goalY=u.Goal.Y,path=u.Path.Count})})}));
+            }
+            GD.Print($"SKIRMISH_BENCHMARK_COMPLETE: {difficulties.Length*Maps.All.Length*2} matches across {difficulties.Length} difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input");
+            tree.Quit();
+        }
+        catch(Exception error){GD.PrintErr(error);tree.Quit(1);}
+    }
+    internal static void PlayerCommands(Simulation sim,bool defend,bool siege)
+    {
+        const int team=0;
+        int Count(Kind kind)=>sim.Units.Where(u=>u.Team==team&&u.Alive).Sum(u=>(u.Kind==kind?1:0)+u.Queue.Count(q=>q.Kind==kind));
+        var plan=new[]{Kind.PowerPlant,Kind.Refinery,Kind.Barracks,Kind.Factory};
+        Kind? need=plan.Where(k=>Count(k)==0).Select(k=>(Kind?)k).FirstOrDefault();
+        if(need==null&&sim.Supply(team)<sim.Demand(team)+25&&!sim.Units.Any(u=>u.Team==team&&u.Kind==Kind.PowerPlant&&u.Alive&&!u.Ready))need=Kind.PowerPlant;
+        if(need==null&&Count(Kind.Sentinel)==0&&sim.Units.Any(u=>u.Team==1&&u.Ready&&u.Airborne&&sim.CanSee(team,u)))need=Kind.Sentinel;
+        if(need==null&&Count(Kind.DroneBay)==0&&
+            (siege?sim.Time>=150&&Count(Kind.Factory)>0&&Count(Kind.Harvester)>=2:sim.Time>210&&sim.Teams[team].Credits>900))need=Kind.DroneBay;
+        if(need!=null)
+        {
+            var home=sim.Base(team).Position;
+            var anchor=need==Kind.Refinery?sim.Ores.Where(o=>sim.IsExplored(team,o.Position)).OrderBy(o=>o.Position.DistanceSquaredTo(home)).First().Position:
+                need==Kind.Sentinel?home+new Vector2(2,0):home+new Vector2(0,2);
+            var sites=from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height)
+                      let p=new Vector2(x,y) orderby p.DistanceSquaredTo(anchor) select p;
+            foreach(var p in sites)if(sim.Build(team,need.Value,p,out _)){need=null;break;}
+        }
+        int reserve=need.HasValue?Content.Get(need.Value).Cost:0;
+        bool missilePlan=siege&&sim.Time>=180&&sim.Has(team,Kind.Factory)&&Count(Kind.Harvester)>=2&&Count(Kind.Atlas)==0&&
+            sim.Units.Any(u=>u.Team!=team&&u.Ready&&u.Building&&sim.CanSee(team,u));
+        if(missilePlan)reserve=Math.Max(reserve,Content.Get(Kind.Atlas).Cost);
+        foreach(var producer in sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Building&&u.Queue.Count==0)
+                    .OrderBy(u=>u.Kind==Kind.Refinery?0:u.Kind==Kind.Factory?1:2).ToArray())
+        {
+            Kind? recruit=producer.Kind switch
+            {
+                Kind.Refinery when Count(Kind.Harvester)<2=>Kind.Harvester,
+                Kind.Barracks when sim.ReservedMobileCount(team)<Simulation.UnitCap=>Count(Kind.Rocket)<4?Kind.Rocket:Kind.Infantry,
+                Kind.Factory when sim.ReservedMobileCount(team)<Simulation.UnitCap=>missilePlan?Kind.Atlas:Count(Kind.Medic)<1?Kind.Medic:Count(Kind.Artillery)<2?Kind.Artillery:Kind.Tank,
+                Kind.DroneBay when sim.ReservedMobileCount(team)<Simulation.UnitCap=>siege&&Count(Kind.Wisp)<1?Kind.Wisp:Count(Kind.Kestrel)<1?Kind.Kestrel:Count(Kind.Hornet)<2?Kind.Hornet:null,
+                _=>null
+            };
+            if(recruit!=null)
+            {
+                if(recruit!=Kind.Harvester&&sim.Teams[team].Credits<Content.Get(recruit.Value).Cost+(recruit is Kind.Atlas or Kind.Wisp?(need.HasValue?Content.Get(need.Value).Cost:0):reserve))continue;
+                sim.Enqueue(team,recruit.Value,producer.Id,out _);
+            }
+        }
+        if(defend&&DefendPlayerBase(sim))return;
+        if(sim.Time<150)return;
+        var waiting=sim.Units.Where(u=>u.Team==team&&u.Ready&&!u.Building&&u.Armed&&!u.Airborne&&
+            (u.Source is "Pending" or "Rally"||defend&&u.Source=="Player"&&u.Action=="hold"&&u.Reason is "Player benchmark regroup" or "Player objective complete")&&u.Hp>=u.MaxHp*.6f&&u.Position.DistanceTo(sim.Base(team).Position)<7).ToArray();
+        if(waiting.Length>=6)
+            foreach(var unit in waiting)sim.Order(unit,"advance",-1,sim.Base(1).Position,"Player benchmark attack-move",true);
+    }
+    internal static bool DefendPlayerBase(Simulation sim)
+    {
+        const string defense="Player benchmark base defense";
+        var home=sim.Base(0).Position;
+        var threats=sim.Units.Where(u=>u.Team==1&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
+            sim.CanSee(0,u)&&u.Position.DistanceSquaredTo(home)<=49).OrderBy(u=>u.Position.DistanceSquaredTo(home)).ToArray();
+        foreach(var guard in sim.Units.Where(u=>u.Team==0&&u.Ready&&u.Reason==defense).ToArray())
+            if(!threats.Any(t=>t.Id==guard.Target))sim.Order(guard,"hold",-1,guard.Position,"Player benchmark regroup",true);
+        if(threats.Length==0)return false;
+        var defenders=sim.Units.Where(u=>u.Team==0&&u.Ready&&u.Kind is Kind.Infantry or Kind.Rocket or Kind.Tank&&
+            u.Hp>=u.MaxHp*.6f&&u.Position.DistanceSquaredTo(home)<=100).OrderBy(u=>u.Position.DistanceSquaredTo(home)).Take(8).ToArray();
+        foreach(var guard in defenders)
+        {
+            if(guard.Reason==defense&&threats.Any(t=>t.Id==guard.Target))continue;
+            var target=threats.FirstOrDefault(t=>Combat.CanTarget(guard,t)&&
+                (guard.Position.DistanceTo(t.Position)<=guard.Range&&sim.ClearWeaponLine(guard,t)||sim.FindPath(guard.Position,t.Position).Count>0));
+            if(target!=null)sim.Order(guard,"attack",target.Id,target.Position,defense,true);
+        }
+        return true;
+    }
+
+}

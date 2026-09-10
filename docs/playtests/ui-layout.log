@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+System.Exception: Button outside panel: Salvage selected building
+   at SignalFront.Main.AuditUiLayout() in /Users/eevv/github/game/ra7/Scripts/UiLayoutAudit.cs:line 20

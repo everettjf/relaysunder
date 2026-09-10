@@ -1,0 +1,422 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SignalFront;
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker }
+public enum RetreatPolicy { Balanced, Cautious, Aggressive }
+public sealed class Unit
+{
+    public int Id, Team, Revision, Target = -1, Decisions, AiLevel = 1, Cargo;
+    public RetreatPolicy RetreatPolicy;
+    public int ServiceBay=-1;
+    public int MiningRally=-1;
+    public float RetreatThreshold=>RetreatPolicy switch { RetreatPolicy.Cautious=>.45f, RetreatPolicy.Aggressive=>.15f, _=>.25f };
+    public float HarvestRadius = 11;
+    public Kind Kind;
+    public Faction Faction;
+    public float DisabledUntil;
+    public float LastDecisionAt=-1;
+    [System.Text.Json.Serialization.JsonIgnore] public float SchedulingStartedAt;
+    public Vector2 Position, Goal, Rally, Facing = Vector2.Right;
+    public float Deployed, PhotonCharge;
+    public float Hp, Cooldown, LockUntil, LastRequest = -100, Construction, RepathAt;
+    public bool RepairEnabled;
+    public bool ResumeGroundAdvance;
+    public string Action = "hold", Reason = "Awaiting local AI orders", Source = "Pending";
+    public List<Vector2> Path = new();
+    public List<Production> Queue = new();
+    public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard;
+    public CombatLayer Layer => Content.Get(Kind).Layer;
+    public bool Seaborne => Kind==Kind.Tidebreaker;
+    public bool Airborne => Layer==CombatLayer.Air;
+    public bool Armed => Content.Get(Kind).Targets!=CombatLayer.None;
+    public bool Ready => Alive && Construction <= 0;
+    public float MaxHp => Content.Get(Kind).Health*(Faction==Faction.Bastion&&Kind is Kind.Tank or Kind.Medic or Kind.Artillery or Kind.Atlas or Kind.Tidebreaker?1.15f:1);
+    public float Speed => (Faction==Faction.Veil&&Kind!=Kind.Harvester?1.15f:1)*(Building ? 0 : Kind == Kind.Tidebreaker ? 1.1f : Kind == Kind.Atlas ? .65f : Kind == Kind.Kestrel ? 3.2f : Kind == Kind.Wisp ? 2.1f : Kind == Kind.Hornet ? 1.8f : Kind == Kind.Artillery ? .7f : Kind == Kind.Rocket ? 1.1f : Kind == Kind.Tank ? 1.05f : Kind == Kind.Harvester ? 1.25f : 1.4f);
+    public float Range => Kind switch { Kind.Tidebreaker => 7, Kind.Aegis => 4.5f, Kind.Atlas => 10, Kind.Kestrel => 4.6f, Kind.PhotonArray => 5, Kind.Sentinel => 5.8f, Kind.Rocket => 4.2f, Kind.Artillery => 6.5f, Kind.Base => 3.3f, Kind.Tank => 3.7f, Kind.Turret => 4.1f, Kind.Medic => 2.3f, _ => 2.8f };
+    public float MinRange => Kind == Kind.Atlas ? 4 : Kind == Kind.Artillery ? 2.5f : 0;
+    public bool Alive => Hp > 0;
+    public string Name => Factions.UnitName(Kind,Faction);
+}
+public sealed class Production(Kind kind) { public Kind Kind = kind; public float Remaining = Content.Get(kind).Seconds; }
+public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
+public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
+public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null);
+public sealed partial class Simulation
+{
+    public int Width=>Map.Width;
+    public int Height=>Map.Height;
+    public bool ExpandedMap {get;}
+    public MapDefinition Map=>Maps.Get(MapIndex,ExpandedMap);
+    public const int UnitCap = 64;
+    public const float BuildingClearance=2.5f;
+    internal float DiagnosticBuildingClearance=BuildingClearance;
+    private float BuildingSeparation(Kind first,Kind second)
+    {
+        bool Compact(Kind kind)=>kind is Kind.Turret or Kind.Sentinel or Kind.Aegis or Kind.PhotonArray;
+        return Compact(first)||Compact(second)?2:DiagnosticBuildingClearance;
+    }
+    public readonly List<Unit> Units = new();
+    public readonly List<Shot> Shots = new();
+    public readonly HashSet<Vector2I> Rocks = new();
+    public readonly List<Ore> Ores = new() { new(10000, new(2,3)), new(10001,new(21,17)), new(10002,new(8,17)), new(10003,new(15,3)) };
+    public readonly Economy[] Teams = { new(), new() };
+    public float Time;
+    public int Winner = -1, Applied;
+    public bool Finished, ComputerEnabled = true;
+    public bool Surrender(int team)
+    {
+        if(Finished||team<0||team>1)return false;
+        Finished=true;Winner=1-team;EndReason=team==0?"You surrendered":"Opponent surrendered";
+        return true;
+    }
+    public string EndReason = "", Notice = "Build a power plant, then a refinery.";
+    private int nextId;
+    private float directorAt;
+    public int MapIndex {get;private set;}
+    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true)
+    {
+        if(mapIndex<0||mapIndex>=Maps.All.Length)throw new ArgumentOutOfRangeException(nameof(mapIndex));
+        Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;
+        MapIndex=mapIndex;ExpandedMap=expandedMap;var map=Map;
+        Visible=new bool[2,Width,Height];Explored=new bool[2,Width,Height];if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
+        for(int i=0;i<Ores.Count;i++)Ores[i].Position=map.Ore[i];
+        Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));
+        foreach (int team in new[]{0,1})
+        {
+            var home=Base(team).Position;float x=home.X+(team==0?2:-2);
+            Spawn(team,Kind.Infantry,new(x,home.Y-1)); Spawn(team,Kind.Infantry,new(x,home.Y+1));
+            var h=Spawn(team,Kind.Harvester,expandedMap?home+(Ores[team].Position-home).Normalized()*3:new(team==0?2:21,team==0?7:13));
+            Order(h,"harvest",Ores[team].Id,Ores[team].Position,"Initial mining assignment"); h.Source="Economy";
+        }
+        RefreshVision();
+        for(int team=0;team<2;team++){var c=Cell(Ores[team].Position);Explored[team,c.X,c.Y]=true;}
+    }
+    public Unit Spawn(int team, Kind kind, Vector2 p)
+    {
+        var u=new Unit{SchedulingStartedAt=Time,Id=nextId++,Team=team,Kind=kind,Faction=Teams[team].Faction,Position=p,Goal=p,Rally=p+new Vector2(team==0?2:-2,0),AiLevel=Teams[team].DefaultAi};
+        if(kind==Kind.Shipyard)
+        {
+            var coast=SeaApproach(p,p);
+            u.Rally=SeaApproach(p+(coast-p)*3,coast);
+        }
+        u.Hp=u.MaxHp; Units.Add(u); return u;
+    }
+    public Unit? Get(int id) => Units.FirstOrDefault(u=>u.Id==id && u.Alive);
+    public Unit Base(int team) => Units.First(u=>u.Team==team && u.Kind==Kind.Base);
+    public bool Has(int team,Kind k) => Units.Any(u=>u.Team==team&&u.Kind==k&&u.Ready);
+    public int Supply(int team)=>Units.Where(u=>u.Team==team&&u.Ready&&u.DisabledUntil<=Time).Sum(u=>Math.Max(0,Content.Get(u.Kind).Power));
+    public int Demand(int team)=>Units.Where(u=>u.Team==team&&u.Ready).Sum(u=>Math.Max(0,-Content.Get(u.Kind).Power));
+    public float Efficiency(int team)=>Demand(team)<=Supply(team)?1f:.35f;
+    public int MobileCount(int team)=>Units.Count(u=>u.Team==team&&u.Alive&&!u.Building);
+    public bool Terrain(Vector2I p) => p.X>=0 && p.Y>=0 && p.X<Width && p.Y<Height && !Rocks.Contains(p)&&!Water.Contains(p);
+    public bool Walkable(Vector2I p)=>Terrain(p)&&!Units.Any(u=>u.Alive&&u.Building&&Cell(u.Position)==p);
+    public static Vector2I Cell(Vector2 p)=>new((int)MathF.Round(p.X),(int)MathF.Round(p.Y));
+    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
+    {
+        var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
+        bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Walkable(p));
+        if(!CanEnter(end))return result;
+        var queue=new PriorityQueue<Vector2I,float>();var cost=new Dictionary<Vector2I,float>{{start,0}};var prev=new Dictionary<Vector2I,Vector2I>();queue.Enqueue(start,0);
+        while(queue.TryDequeue(out var p,out _))
+        {
+            if(p==end){while(p!=start){result.Add(p);p=prev[p];}result.Reverse();return result;}
+            foreach(var d in new[]{new Vector2I(1,0),new Vector2I(-1,0),new Vector2I(0,1),new Vector2I(0,-1)})
+            {var n=p+d;if(!CanEnter(n))continue;float c=cost[p]+1;if(cost.TryGetValue(n,out var old)&&old<=c)continue;cost[n]=c;prev[n]=p;queue.Enqueue(n,c+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));}
+        }
+        return result;
+    }
+    public Vector2 Approach(Vector2 goal,Vector2 from)
+    {
+        if(Walkable(Cell(goal)))return Cell(goal);
+        // A free adjacent tile can still be sealed off by terrain. Try reachable
+        // approaches in distance order instead of stranding the unit at the closest one.
+        return new[]{Vector2.Right,Vector2.Left,Vector2.Up,Vector2.Down}.Select(d=>(Vector2)Cell(goal+d))
+            .Where(p=>Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(from))
+            .FirstOrDefault(p=>Cell(p)==Cell(from)||FindPath(from,p).Count>0,from);
+    }
+    private void Destination(Unit u,Vector2 goal)
+    {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):FindPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
+    public void Order(Unit u,string action,int target,Vector2 goal,string reason,bool manual=false)
+    {
+        u.ResumeGroundAdvance=false;
+        u.Revision++;u.Action=action;u.Target=target;u.Reason=reason;u.Source=manual?"Player":"Ollama";Destination(u,goal);
+        if(action=="hold"){u.Goal=u.Position;u.Path.Clear();}
+        if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
+    }
+    public bool Apply(int id,int revision,string action,int target,string reason,bool tactical)=>Apply(id,revision,action,target,reason,tactical,out _);
+    public bool Apply(int id,int revision,string action,int target,string reason,bool tactical,out string rejection)
+    {
+        rejection="Unit unavailable";var u=Get(id);if(u==null||u.Building)return false;
+        rejection="Order revision changed";if(u.Revision!=revision)return false;
+        rejection="Player control active";if(Time<u.LockUntil)return false;
+        rejection="Emergency retreat in progress";if(RuleRetreatInProgress(u))return false;
+        rejection="Action requires target -1";if(action is "hold" or "advance" or "retreat"&&target!=-1)return false;
+        rejection="Action violates unit or target rules";
+        var t=Get(target);Vector2 goal=u.Position;
+        switch(action)
+        {
+            case "attack":
+                rejection="Attack target unavailable";if(t==null)return false;
+                rejection="Attack target friendly";if(t.Team==u.Team)return false;
+                rejection="Attack target out of sight";if(!CanSee(u.Team,t))return false;
+                rejection="Unit cannot attack";if(!u.Armed)return false;
+                rejection="Weapon cannot target this layer";if(!Combat.CanTarget(u,t))return false;
+                rejection="Opening attack constraint";if(Time<150&&t.Position.DistanceTo(u.Position)>4)return false;
+                goal=t.Position;break;
+            case "repair":if(u.Kind!=Kind.Medic||t==null||t.Team!=u.Team||t.Id==u.Id||t.Airborne)return false;goal=t.Position;break;
+            case "harvest":var ore=Ores.FirstOrDefault(o=>o.Id==target&&o.Amount>0);if(u.Kind!=Kind.Harvester||ore==null||!InHarvestArea(u,ore.Position)||!IsExplored(u.Team,ore.Position)||KnownOreAmount(u.Team,ore)==0)return false;rejection="No route to ore deposit";if(!CanReachOre(u,ore))return false;goal=ore.Position;break;
+            case "advance":if(!u.Armed||Time<150)return false;goal=Base(1-u.Team).Position;break;
+            case "retreat":if(!tactical||u.AiLevel==0)return false;goal=Base(u.Team).Position+new Vector2(u.Team==0?1:-1,2);break;
+            case "capture":if(u.Kind is not (Kind.Infantry or Kind.Rocket)||target!=20000)return false;goal=RelayPosition;break;
+            case "scout":if(u.Kind!=Kind.Wisp||!TryScoutSite(target,out goal))return false;break;
+            case "hold":break;
+            default:return false;
+        }
+        rejection="";Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
+    }
+    public string BuildRequirement(int team,Kind kind)
+    {
+        if(!Content.Buildings.Contains(kind))return "Not a buildable structure.";
+        if(Finished||!Base(team).Alive)return "No command core.";
+        if(Teams[team].Credits<Content.Get(kind).Cost)return "Insufficient credits.";
+        if(kind is Kind.DroneBay or Kind.Sentinel&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
+        if(kind is Kind.PhotonArray or Kind.Aegis or Kind.Shipyard&&!Has(team,Kind.Factory))return "Requires completed vehicle factory.";
+        if(kind==Kind.Shipyard&&Water.Count==0)return "This map has no navigable sea.";
+        if(kind==Kind.Factory&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
+        if(kind==Kind.Turret&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
+        return "";
+    }
+    public string CanBuild(int team,Kind kind,Vector2 p)
+    {
+        string requirement=BuildRequirement(team,kind);if(requirement!="")return requirement;
+        return BuildSiteRequirement(team,kind,p);
+    }
+    internal string BuildSiteRequirement(int team,Kind kind,Vector2 p)
+    {
+        if(!Terrain(Cell(p)))return "Invalid terrain.";
+        if(kind==Kind.Shipyard&&!Shoreline(Cell(p)))return "Shipyard requires a shoreline.";
+        if(!InBuildArea(team,p))return "Capture the relay to build beyond your core.";
+        if(p.DistanceTo(Base(team).Position)>6.5f&&!IsVisible(team,p))return "Scout the forward construction site first.";
+        if(p.DistanceTo(RelayPosition)<2)return "Keep the relay approach clear.";
+        var blocker=Units.FirstOrDefault(u=>u.Alive&&!u.Airborne&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f));
+        if(blocker!=null)return blocker.Building?"Leave more space between buildings.":"Area occupied.";
+        if(Ores.Any(o=>o.Position.DistanceTo(p)<1.8f))return "Too close to ore.";
+        return "";
+    }
+    public bool Build(int team,Kind kind,Vector2 p,out string message)
+    {
+        p=Cell(p);message=CanBuild(team,kind,p);if(message!="")return false;
+        var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
+        var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
+        foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
+        message=$"Constructing {def.Name}.";return true;
+    }
+    public bool CancelBuilding(Unit b,out string message)
+    {
+        if(Finished||!b.Alive||b.Construction<=0){message="Only unfinished buildings can be cancelled.";return false;}
+        Teams[b.Team].Credits+=Content.Get(b.Kind).Cost*.75f;b.Hp=0;message="Construction cancelled. 75% refunded.";return true;
+    }
+    public string RecruitmentRequirement(int team,Kind kind,int producerId)
+    {
+        if(Finished)return "Match has ended.";
+        var def=Content.Get(kind);var producer=Get(producerId);
+        if(producer==null||producer.Team!=team||producer.Kind!=def.Producer||!producer.Ready)return "Select a completed production building.";
+        if(producer.Queue.Count>=5)return "Queue full (5).";
+        if(ReservedMobileCount(team)>=UnitCap)return $"Unit limit reached ({UnitCap}).";
+        if(Teams[team].Credits<def.Cost)return "Insufficient credits.";
+        return "";
+    }
+    public bool Enqueue(int team,Kind kind,int producerId,out string message)
+    {
+        message=RecruitmentRequirement(team,kind,producerId);if(message!="")return false;
+        var def=Content.Get(kind);var producer=Get(producerId)!;
+        Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;producer.Queue.Add(new(kind));message=$"Queued {def.Name}.";return true;
+    }
+    public bool CancelProduction(Unit b)
+    {if(Finished||!b.Alive||b.Queue.Count==0)return false;Teams[b.Team].Credits+=Content.Get(b.Queue[^1].Kind).Cost;b.Queue.RemoveAt(b.Queue.Count-1);return true;}
+    private void Harvest(Unit u,float dt)
+    {
+        var ore=Ores.FirstOrDefault(o=>o.Id==u.Target&&o.Amount>0&&IsExplored(u.Team,o.Position)&&InHarvestArea(u,o.Position));
+        if(u.Cargo<160&&Time>=u.RepathAt)
+        {
+            if(ore!=null&&!CanReachOre(u,ore))ore=null;
+            ore??=PreferredOre(u);
+            if(ore==null&&u.Cargo==0)
+            {u.Path.Clear();u.RepathAt=Time+1.2f;u.Reason="No known ore reachable / scout or clear a route";return;}
+        }
+        if(ore==null&&u.Cargo==0){u.Path.Clear();u.Reason="No known ore reachable / scout or clear a route";return;}
+        if(ore!=null)u.Target=ore.Id;
+        var refinery=Units.Where(b=>b.Team==u.Team&&b.Kind==Kind.Refinery&&b.Ready).OrderBy(b=>b.Position.DistanceSquaredTo(u.Position)).FirstOrDefault();
+        if(u.Cargo>=160||ore==null)
+        {
+            if(refinery==null){u.Reason="Cargo full / build a refinery";u.Path.Clear();return;}
+            if(u.Position.DistanceTo(refinery.Position)<1.6f){Teams[u.Team].Credits+=u.Cargo;Teams[u.Team].Earned+=u.Cargo;u.Cargo=0;u.Reason="Cargo delivered";}
+            else if(Time>=u.RepathAt)
+            {
+                // A nearby refinery may be enclosed. Choose a reachable service
+                // approach only when replanning, not once per simulation frame.
+                var reachable=Units.Where(b=>b.Team==u.Team&&b.Kind==Kind.Refinery&&b.Ready)
+                    .OrderBy(b=>b.Position.DistanceSquaredTo(u.Position))
+                    .FirstOrDefault(b=>Approach(b.Position,u.Position).DistanceTo(b.Position)<1.6f);
+                if(reachable!=null)Destination(u,reachable.Position);
+                else {u.Path.Clear();u.Reason="No reachable refinery / clear a delivery route";u.RepathAt=Time+1.2f;}
+            }
+        }
+        else
+        {
+            if(u.Position.DistanceTo(ore.Position)<1.2f)
+            {u.Path.Clear();if(u.Cooldown<=0){int take=Math.Min(40,Math.Min(160-u.Cargo,ore.Amount));u.Cargo+=take;ore.Amount-=take;u.Cooldown=Content.MiningBatchSeconds;u.Reason="Extracting ore";}}
+            else if(Time>=u.RepathAt)Destination(u,ore.Position);
+        }
+    }
+    private void EconomyTick(float dt)
+    {
+        foreach(var b in Units.Where(u=>u.Alive&&u.Building).ToArray())
+        {
+            if(b.Construction>0)
+            {float step=MathF.Min(b.Construction,dt);b.Construction-=step;b.Hp=MathF.Min(b.MaxHp,b.Hp+b.MaxHp*.7f*step/Content.Get(b.Kind).Seconds);if(b.Construction<=0&&b.Team==0)Notice=b.Name+" ready.";continue;}
+            if(b.RepairEnabled&&b.Hp<b.MaxHp&&Teams[b.Team].Credits>=dt*5){b.Hp=MathF.Min(b.MaxHp,b.Hp+dt*10);Teams[b.Team].Credits-=dt*5;}
+            if(b.Queue.Count==0)continue;
+            var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-dt*BuildingEfficiency(b));
+            if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
+            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*1.2f).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<.5f)).ToArray();
+            if(exits.Length==0)continue;
+            var launch=job.Kind==Kind.Harvester?exits[0]:exits.FirstOrDefault(p=>ProductionExitReaches(job.Kind,p,b.Rally),exits[0]);
+            var born=Spawn(b.Team,job.Kind,launch);Teams[b.Team].Produced++;b.Queue.RemoveAt(0);
+            if(born.Kind==Kind.Harvester){var ore=RefineryRallyOre(b)??PreferredOre(born);if(ore!=null){Order(born,"harvest",ore.Id,ore.Position,"Automatic mining cycle");born.Source="Economy";}}
+            else {Order(born,"move",-1,b.Rally,"Factory rally point");born.Source="Rally";}
+            if(b.Team==0)Notice=born.Name+" ready.";
+        }
+    }
+    private void ComputerTick()
+    {
+        if(!ComputerEnabled||Time<directorAt)return;var pressure=Difficulties.Get(Difficulty);directorAt=Time+pressure.DirectorInterval;
+        const int team=1;
+        if(TryRecoverMiningExpansion(team))return;
+        bool recovering=ReserveRecoveryFunds(team);
+        var plan=recovering?new[]{Kind.Refinery,Kind.PowerPlant}:new[]{Kind.PowerPlant,Kind.Refinery,Kind.Barracks,Kind.Factory};
+        Kind? need=plan.Where(k=>k!=Kind.Refinery||PotentialMiningIncome(team)||NeedsOreDelivery(team)).Where(k=>!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==k)).Select(k=>(Kind?)k).FirstOrDefault();
+        if(need==null&&Supply(team)<Demand(team)+20&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.PowerPlant&&!u.Ready))need=Kind.PowerPlant;
+        if(need==null&&!recovering&&Has(team,Kind.Barracks)&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.Sentinel)&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Airborne&&CanSee(team,u)))need=Kind.Sentinel;
+        if(need==null&&!recovering)need=PlannedMissileDefense(team);
+        bool airEconomy=!recovering&&Has(team,Kind.Factory)&&CountWithQueues(team,Kind.Harvester)>=2;
+        int scoutTarget=Difficulty==OpponentDifficulty.Relaxed?1:2;
+        if(need==null&&airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay))need=Kind.DroneBay;
+        if(need==null&&!recovering)need=PlannedShipyard(team);
+        if(need==null&&!recovering)need=PlannedPhotonDefense(team);
+        int airDefenseReserve=0;
+        if(need!=null)
+        {
+            var offsets=new[]{new Vector2(-1,3),new Vector2(-3,3),new Vector2(-3,0),new Vector2(0,-3),new Vector2(-3,-3),new Vector2(-5,1),new Vector2(-5,-2),new Vector2(-1,-5)};
+            var home=Base(team).Position;
+            var anchor=need==Kind.PhotonArray?home+(Base(1-team).Position-home).Normalized()*3:home;
+            var fallback=from x in Enumerable.Range(0,Width)
+                         from y in Enumerable.Range(0,Height)
+                         let position=new Vector2(x,y)
+                         orderby position.DistanceSquaredTo(anchor)
+                         select position;
+            var sites=need==Kind.Sentinel&&!LegacyAirDefensePlacement?AirDefenseSites(team,fallback):need is Kind.PhotonArray or Kind.Aegis?fallback:offsets.Select(off=>home+off).Concat(fallback);
+            foreach(var site in sites)
+            {
+                if(need==Kind.Sentinel&&BuildSiteRequirement(team,need.Value,site)=="")airDefenseReserve=Content.Get(Kind.Sentinel).Cost;
+                if(Build(team,need.Value,site,out _)){airDefenseReserve=0;break;}
+            }
+        }
+        var supportTarget=recovering?null:ComputerSupportTarget(team);
+        int supportReserve=ComputerSupportReserve(team,supportTarget);
+        if(supportTarget!=null&&Teams[team].Credits>=400+Math.Max(250,ComputerTechnologyReserve(team))&&
+            CastSupport(team,supportTarget.Position,out _))supportReserve=0;
+        if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
+        if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
+        int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
+        bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Building&&CanSee(team,u));
+        if(missilePlan&&CountWithQueues(team,Kind.Atlas)<1&&Teams[team].Credits>=Content.Get(Kind.Atlas).Cost+350&&ReservedMobileCount(team)<nonNavalLimit)
+        {
+            var factory=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.Factory&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(factory!=null)Enqueue(team,Kind.Atlas,factory.Id,out _);
+        }
+        bool airThreat=Units.Any(u=>u.Ready&&u.Team!=team&&u.Airborne&&CanSee(team,u));
+        int technologyReserve=recovering?0:Math.Max(airDefenseReserve,Math.Max(ComputerTechnologyReserve(team),supportReserve));
+        if(airEconomy&&airThreat&&Time>=180&&Teams[team].Credits>=Content.Get(Kind.Kestrel).Cost+350&&CountWithQueues(team,Kind.Kestrel)<1&&ReservedMobileCount(team)<nonNavalLimit)
+        {
+            var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(bay!=null)Enqueue(team,Kind.Kestrel,bay.Id,out _);
+        }
+        if(airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.Wisp).Cost+Math.Max(350,technologyReserve)&&CountWithQueues(team,Kind.Wisp)<scoutTarget&&ReservedMobileCount(team)<nonNavalLimit)
+        {
+            var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(bay!=null)Enqueue(team,Kind.Wisp,bay.Id,out _);
+        }
+        int plannedRaiders=Difficulty==OpponentDifficulty.Relaxed?1:2;
+        int raiderTarget=Time>150?plannedRaiders:0;
+        if(airEconomy&&Teams[team].Credits>=Content.Get(Kind.Hornet).Cost+Math.Max(350,technologyReserve)&&CountWithQueues(team,Kind.Hornet)<raiderTarget&&ReservedMobileCount(team)<nonNavalLimit)
+        {
+            var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(bay!=null)Enqueue(team,Kind.Hornet,bay.Id,out _);
+        }
+        int groundLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0)-(missilePlan?Math.Max(0,1-CountWithQueues(team,Kind.Atlas)):0)-(airEconomy&&airThreat&&Time>=180?Math.Max(0,1-CountWithQueues(team,Kind.Kestrel)):0)-(airEconomy?Math.Max(0,scoutTarget-CountWithQueues(team,Kind.Wisp))+Math.Max(0,plannedRaiders-CountWithQueues(team,Kind.Hornet)):0);
+        int harvesterTarget=ComputerHarvesterTarget(team);
+        foreach(var b in Units.Where(u=>u.Team==team&&u.Ready&&u.Queue.Count<pressure.QueueDepth).ToArray())
+        {
+            if(b.Kind==Kind.Refinery&&PotentialMiningIncome(team)&&CountWithQueues(team,Kind.Harvester)<harvesterTarget&&ReservedMobileCount(team)<pressure.ArmyTarget)Enqueue(team,Kind.Harvester,b.Id,out _);
+            var infantry=Teams[team].Produced%3==2?Kind.Rocket:Kind.Infantry;
+            if(!recovering&&Time>pressure.RecruitAt&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Barracks&&Teams[team].Credits>180&&Teams[team].Credits>=Content.Get(infantry).Cost+technologyReserve)Enqueue(team,infantry,b.Id,out _);
+            var vehicle=Teams[team].Produced%5==4?Kind.Medic:Teams[team].Produced%5==3?Kind.Artillery:Kind.Tank;
+            if(!recovering&&(Difficulty==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+technologyReserve)Enqueue(team,vehicle,b.Id,out _);
+        }
+    }
+    public void Tick(float dt)
+    {
+        trafficMovers.Clear();
+        if(Finished)return;Time+=dt;if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        foreach(var u in Units.Where(u=>u.Alive).ToArray())
+        {
+            if(!u.Ready)continue;u.Cooldown-=dt;if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;
+            // Production rallies retain their move mission after arrival. A stopped
+            // battery must still deploy; actual movement/crowding resets it below.
+            if(u.Kind is Kind.Artillery or Kind.Atlas)u.Deployed=u.Path.Count>0&&u.Action is "move" or "retreat"?0:u.Deployed+dt;
+            if(u.Kind==Kind.Harvester&&u.Action=="harvest")Harvest(u,dt);
+            var target=Get(u.Target);
+            if(u.Action=="repair"&&target!=null&&target.Team==u.Team&&u.Kind==Kind.Medic&&!target.Airborne&&u.Position.DistanceTo(target.Position)<=u.Range&&ClearShot(u.Position,target.Position))
+            {if(u.Cooldown<=0&&target.Hp<target.MaxHp&&Teams[u.Team].Credits>=3){target.Hp=MathF.Min(target.MaxHp,target.Hp+(u.Faction==Faction.Bastion?12:9));Teams[u.Team].Credits-=3;u.Cooldown=.7f;Shots.Add(new(u.Position,target.Position,true,Time));}continue;}
+            if(u.Armed&&!servicedUnits.Contains(u.Id))
+            {
+                var enemy=target!=null&&target.Team!=u.Team&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)&&ClearWeaponLine(u,target)&&u.Position.DistanceTo(target.Position)>=u.MinRange?target:null;
+                if(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range)enemy=Units.Where(v=>v.Alive&&v.Team!=u.Team&&Combat.CanTarget(u,v)&&CanSee(u.Team,v)&&ClearWeaponLine(u,v)&&v.Position.DistanceTo(u.Position)<=u.Range&&v.Position.DistanceTo(u.Position)>=u.MinRange).OrderBy(v=>u.Kind==Kind.Artillery&&v.Building?0:1).ThenBy(v=>v.Position.DistanceSquaredTo(u.Position)).ThenBy(v=>v.Id).FirstOrDefault();
+                if(enemy!=null&&u.Position.DistanceTo(enemy.Position)<=u.Range)
+                {
+                    u.Facing=(enemy.Position-u.Position).Normalized();
+                    float deploy=u.Kind==Kind.Atlas?2:u.Kind==Kind.Artillery?1.25f:0;
+                    if(u.Cooldown<=0&&u.Deployed>=deploy)
+                    {
+                        if(u.Kind is Kind.Artillery or Kind.Atlas)
+                            Shells.Add(new(u.Team,u.Position,enemy.Position,Time,Time+(u.Kind==Kind.Atlas?3:1.2f),u.Kind==Kind.Atlas));
+                        else {ApplyDamage(enemy,Combat.Damage(u,enemy));Shots.Add(new(u.Position,enemy.Position,false,Time,u.Airborne,enemy.Airborne,SourceKind:u.Kind));}
+                        u.Cooldown=Combat.Reload(u.Kind)/(u.Building?Efficiency(u.Team):1);
+                    }
+                    if(u.Action!="move"&&u.Action!="retreat")continue;
+                }
+            }
+            if(u.Building||u.Action=="hold")continue;
+            if(target!=null&&(u.Action=="repair"||(u.Action=="attack"&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)))&&Time>=u.RepathAt)Destination(u,target.Position);
+            if(u.Path.Count>0)
+            {
+                if(!(CanMoveTo(u,u.Path[0]))){Destination(u,u.Goal);continue;}
+                var delta=u.Path[0]-u.Position;var p=u.Position+delta.LimitLength(u.Speed*dt);if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);u.Position=p;}
+                if(delta.Length()>.01f)u.Facing=delta.Normalized();
+                // Surface steering may pass an intermediate node within its cell,
+                // instead of forcing opposing vehicles through the exact same point.
+                // Final destinations and aircraft retain their precise arrival tolerance.
+                float waypointTolerance=u.Path.Count>1&&!u.Airborne?.42f:.08f;
+                if(u.Position.DistanceTo(u.Path[0])<waypointTolerance)u.Path.RemoveAt(0);
+            }
+            if(float.IsPositiveInfinity(u.LockUntil)&&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
+            {u.LockUntil=0;u.Action="hold";u.Reason="Player objective complete";u.Revision++;}
+        }
+        ResolveCrowding(dt);
+        if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason="Command core destroyed";}
+    }
+}

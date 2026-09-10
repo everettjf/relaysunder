@@ -1,0 +1,11 @@
+# Aircraft group movement — September 9, 2026
+
+Group movement previously gave all aircraft exactly the same destination, then relied on separation to push them apart. Aircraft now receive unique 1.25-tile-spaced slots around the clicked point, restricted to air bounds. A single aircraft retains the exact fractional clicked coordinate, even over rocks. Stable id ordering and bounded pairwise distance improvements reduce crossing assignments and keep results independent of selection order.
+
+Arrival tests exposed two problems during development: later aircraft pushed settled aircraft several tiles from their destinations; making moving aircraft yield all separation instead caused slower mixed-speed aircraft to be blocked. The final rule permits aircraft to pass a settled player-controlled aircraft without displacing its slot. Other separation remains active. Broadening that exemption to automatic rally units broke the paid 64-drone production test, so the final scope is explicitly player-controlled settled aircraft. Moving sprites may briefly overlap during passage; this is not a full 3D collision-avoidance system.
+
+Eight new checks cover unique bounded 64-aircraft corner destinations, duplicate/order stability, single-aircraft precision, actual 64-aircraft arrival and spacing, travel to both opposite corners, and a mixed Wisp/Hornet/Kestrel move with differing speeds. Existing paid timed 64-drone production and save/cap tests also passed. All 646 checks passed in source and independently extracted macOS archive.
+
+The exported application passed a 3840×2160 fixture with 64 mixed aircraft, actual simulation steps, in-flight and completed-formation captures, and an arrival-position assertion. Selected/unselected final captures were visually inspected. Aircraft form a dispersed group rather than collapsing on one point. Dense selection rings and health bars remain visually busy; improving large-selection overlays is a separate remaining presentation task. These accelerated simulation captures do not establish full-match performance or human input acceptance.
+
+Archive verification also passed UI lifecycle, all six tutorial cases, naval training, checksum/CRC and signature checks. See air-formation-tests.log, air-formation-native.log, air-formation-archive.log and the three air-formation images.

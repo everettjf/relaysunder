@@ -1,0 +1,322 @@
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+MATCH_START model=qwen2.5:7b tactical=True
+NATIVE_MATCH_BEGIN Tidal Reach / Veil / Standard / scripted baseline / real-time _Process / quiet live audio / model=qwen2.5:7b / no resets
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 3 latency=9.0 inputTokens=938 outputTokens=56 prefill=3.65s generation=2.21s total=3
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=10.1 schedulingAge=10.1 priority=22.1 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=10.1 schedulingAge=10.1 priority=22.1 trigger=Control delegated
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=10.1 schedulingAge=10.1 priority=10.1 trigger=Initial review
+OLLAMA_APPLIED 3 latency=4.7 inputTokens=985 outputTokens=56 prefill=2.46s generation=2.21s total=6
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=25.1 schedulingAge=1.0 priority=1.0 trigger=Initial review
+OLLAMA_APPLIED 1 latency=3.5 inputTokens=739 outputTokens=25 prefill=2.47s generation=0.97s total=7
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=29.6 schedulingAge=2.5 priority=2.5 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=11.6 audioFrames=28 requests=3 applied=7 failures=0 cancelled=0 inFlight=1
+OLLAMA_APPLIED 1 latency=2.6 inputTokens=726 outputTokens=25 prefill=1.62s generation=0.99s total=8
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=33.3 schedulingAge=0.1 priority=0.1 trigger=Initial review
+OLLAMA_APPLIED 1 latency=3.3 inputTokens=699 outputTokens=20 prefill=2.55s generation=0.76s total=9
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=39.7 schedulingAge=39.7 priority=39.7 trigger=Periodic review
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=39.7 schedulingAge=39.7 priority=39.7 trigger=Periodic review
+OLLAMA_APPLIED 2 latency=4.5 inputTokens=820 outputTokens=35 prefill=3.06s generation=1.37s total=11
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=45.2 schedulingAge=35.1 priority=35.1 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=45.2 schedulingAge=35.1 priority=35.1 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=45.2 schedulingAge=2.8 priority=2.8 trigger=Initial review
+OLLAMA_APPLIED 3 latency=4.7 inputTokens=956 outputTokens=52 prefill=2.59s generation=2.06s total=14
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=50.9 schedulingAge=8.6 priority=8.6 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.6 inputTokens=735 outputTokens=20 prefill=1.74s generation=0.77s total=15
+OLLAMA_REQUEST unit=22 kind=Rocket team=1 at=54.5 schedulingAge=3.1 priority=3.1 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.5 inputTokens=731 outputTokens=20 prefill=1.74s generation=0.76s total=16
+OLLAMA_REQUEST unit=23 kind=Medic team=0 at=58.1 schedulingAge=5.7 priority=5.7 trigger=Initial review
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=58.1 schedulingAge=3.7 priority=3.7 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=16 cores=1500/1500 managedMB=10.6 audioFrames=85 requests=9 applied=16 failures=0 cancelled=0 inFlight=2
+NATIVE_SUPPORT_DECISION unit=23 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=4.4 inputTokens=908 outputTokens=37 prefill=2.95s generation=1.46s total=18
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=63.6 schedulingAge=8.2 priority=8.2 trigger=Initial review
+OLLAMA_REQUEST unit=26 kind=Infantry team=1 at=63.6 schedulingAge=6.0 priority=6.0 trigger=Initial review
+OLLAMA_APPLIED 2 latency=3.8 inputTokens=892 outputTokens=37 prefill=2.34s generation=1.46s total=20
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=68.4 schedulingAge=35.2 priority=35.2 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Rocket team=0 at=68.4 schedulingAge=4.9 priority=4.9 trigger=Initial review
+OLLAMA_APPLIED 2 latency=4.0 inputTokens=906 outputTokens=37 prefill=2.46s generation=1.45s total=22
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=73.4 schedulingAge=73.4 priority=73.4 trigger=Periodic review
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=73.4 schedulingAge=3.8 priority=3.8 trigger=Initial review
+OLLAMA_REQUEST unit=31 kind=Artillery team=0 at=73.4 schedulingAge=0.9 priority=0.9 trigger=Initial review
+OLLAMA_APPLIED 3 latency=6.7 inputTokens=1189 outputTokens=58 prefill=4.41s generation=2.30s total=25
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=81.2 schedulingAge=71.1 priority=71.1 trigger=Periodic review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=81.2 schedulingAge=36.0 priority=36.0 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=81.2 schedulingAge=36.0 priority=36.0 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=81.2 schedulingAge=36.0 priority=36.0 trigger=Periodic review
+OLLAMA_REQUEST unit=28 kind=Rocket team=1 at=81.2 schedulingAge=14.6 priority=14.6 trigger=Initial review
+OLLAMA_REQUEST unit=30 kind=Tank team=1 at=81.2 schedulingAge=10.6 priority=10.6 trigger=Initial review
+OLLAMA_REQUEST unit=32 kind=Infantry team=1 at=81.2 schedulingAge=8.5 priority=8.5 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=27 cores=1500/1500 managedMB=6.5 audioFrames=106 requests=13 applied=25 failures=0 cancelled=0 inFlight=7
+OLLAMA_APPLIED 7 latency=11.3 inputTokens=1648 outputTokens=124 prefill=6.28s generation=5.02s total=32
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=93.6 schedulingAge=68.5 priority=68.5 trigger=Periodic review
+OLLAMA_REQUEST unit=22 kind=Rocket team=1 at=93.6 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=93.6 schedulingAge=11.8 priority=11.8 trigger=Initial review
+OLLAMA_REQUEST unit=37 kind=Infantry team=1 at=93.6 schedulingAge=5.7 priority=5.7 trigger=Initial review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=93.6 schedulingAge=2.8 priority=2.8 trigger=Initial review
+OLLAMA_APPLIED 5 latency=9.5 inputTokens=1501 outputTokens=93 prefill=5.64s generation=3.78s total=37
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=104.1 schedulingAge=74.5 priority=74.5 trigger=Periodic review
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=104.1 schedulingAge=64.4 priority=64.4 trigger=Periodic review
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=104.1 schedulingAge=64.4 priority=64.4 trigger=Periodic review
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=104.1 schedulingAge=53.2 priority=53.2 trigger=Periodic review
+OLLAMA_REQUEST unit=23 kind=Medic team=0 at=104.1 schedulingAge=46.0 priority=46.0 trigger=Periodic review
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=104.1 schedulingAge=46.0 priority=46.0 trigger=Periodic review
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=104.1 schedulingAge=35.6 priority=35.6 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Rocket team=0 at=104.1 schedulingAge=35.6 priority=35.6 trigger=Periodic review
+NATIVE_SUPPORT_DECISION unit=23 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=13.1 inputTokens=1906 outputTokens=142 prefill=7.27s generation=5.80s total=45
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=118.2 schedulingAge=54.7 priority=54.7 trigger=Periodic review
+OLLAMA_REQUEST unit=26 kind=Infantry team=1 at=118.2 schedulingAge=54.7 priority=54.7 trigger=Periodic review
+OLLAMA_REQUEST unit=42 kind=Infantry team=1 at=118.2 schedulingAge=24.3 priority=24.3 trigger=Initial review
+OLLAMA_REQUEST unit=44 kind=Infantry team=1 at=118.2 schedulingAge=18.2 priority=18.2 trigger=Initial review
+OLLAMA_REQUEST unit=48 kind=Tank team=1 at=118.2 schedulingAge=10.5 priority=10.5 trigger=Initial review
+OLLAMA_REQUEST unit=49 kind=Infantry team=1 at=118.2 schedulingAge=6.2 priority=6.2 trigger=Initial review
+OLLAMA_REQUEST unit=52 kind=Infantry team=1 at=118.2 schedulingAge=0.0 priority=0.0 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=41 cores=1500/1500 managedMB=10.0 audioFrames=141 requests=16 applied=45 failures=0 cancelled=0 inFlight=7
+OLLAMA_APPLIED 7 latency=10.8 inputTokens=1757 outputTokens=122 prefill=5.71s generation=4.99s total=52
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=130.0 schedulingAge=56.6 priority=56.6 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Artillery team=0 at=130.0 schedulingAge=56.6 priority=56.6 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=0 at=130.0 schedulingAge=54.3 priority=54.3 trigger=Initial review
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=130.0 schedulingAge=48.2 priority=48.2 trigger=Initial review
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=130.0 schedulingAge=42.2 priority=42.2 trigger=Initial review
+OLLAMA_REQUEST unit=39 kind=Artillery team=0 at=130.0 schedulingAge=39.3 priority=39.3 trigger=Initial review
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=130.0 schedulingAge=36.1 priority=36.1 trigger=Initial review
+OLLAMA_REQUEST unit=43 kind=Infantry team=0 at=130.0 schedulingAge=30.0 priority=30.0 trigger=Initial review
+OLLAMA_APPLIED 8 latency=13.4 inputTokens=1967 outputTokens=139 prefill=7.61s generation=5.73s total=60
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=144.4 schedulingAge=71.0 priority=71.0 trigger=Periodic review
+OLLAMA_REQUEST unit=46 kind=Tank team=0 at=144.4 schedulingAge=40.5 priority=40.5 trigger=Initial review
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=144.4 schedulingAge=40.4 priority=40.4 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=144.4 schedulingAge=40.4 priority=40.4 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=23 kind=Medic team=0 at=144.4 schedulingAge=40.4 priority=40.4 trigger=Periodic review
+OLLAMA_REQUEST unit=47 kind=Infantry team=0 at=144.4 schedulingAge=38.4 priority=38.4 trigger=Initial review
+OLLAMA_REQUEST unit=50 kind=Infantry team=0 at=144.4 schedulingAge=32.3 priority=32.3 trigger=Initial review
+OLLAMA_REQUEST unit=51 kind=Infantry team=0 at=144.4 schedulingAge=26.3 priority=26.3 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=55 cores=1500/1500 managedMB=6.9 audioFrames=196 requests=18 applied=60 failures=0 cancelled=0 inFlight=8
+OLLAMA_REJECT unit=46 action=hold target=-1 reason=Order revision changed
+NATIVE_SUPPORT_DECISION unit=23 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=23 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=47 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=50 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=51 action=hold target=-1 reason=Order revision changed
+OLLAMA_APPLIED 3 latency=13.8 inputTokens=2032 outputTokens=141 prefill=7.94s generation=5.83s total=63
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=28 kind=Rocket team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=30 kind=Tank team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=32 kind=Infantry team=1 at=159.2 schedulingAge=78.0 priority=78.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=22 kind=Rocket team=1 at=159.2 schedulingAge=65.7 priority=65.7 trigger=Damage received
+OLLAMA_REJECT unit=20 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=28 action=hold target=-1 reason=Unit unavailable
+OLLAMA_REJECT unit=32 action=hold target=-1 reason=Unit unavailable
+OLLAMA_REJECT unit=22 action=retreat target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 4 latency=14.0 inputTokens=2084 outputTokens=142 prefill=8.02s generation=5.97s total=67
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=174.3 schedulingAge=80.7 priority=80.7 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=174.3 schedulingAge=80.7 priority=80.7 trigger=Nearby threats changed
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=42 cores=1500/1500 managedMB=8.1 audioFrames=1437 requests=20 applied=67 failures=0 cancelled=0 inFlight=2
+OLLAMA_APPLIED 2 latency=7.1 inputTokens=1373 outputTokens=42 prefill=5.35s generation=1.71s total=69
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=182.4 schedulingAge=78.3 priority=78.3 trigger=Periodic review
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=182.4 schedulingAge=78.3 priority=78.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=182.4 schedulingAge=78.3 priority=78.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=182.4 schedulingAge=78.3 priority=78.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=27 kind=Rocket team=0 at=182.4 schedulingAge=78.3 priority=78.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=182.4 schedulingAge=52.4 priority=52.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=31 kind=Artillery team=0 at=182.4 schedulingAge=52.4 priority=52.4 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=33 kind=Infantry team=0 at=182.4 schedulingAge=52.4 priority=52.4 trigger=Opening phase ended
+OLLAMA_APPLIED 8 latency=14.6 inputTokens=2102 outputTokens=144 prefill=8.47s generation=6.07s total=77
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=198.0 schedulingAge=79.8 priority=79.8 trigger=Opening phase ended
+OLLAMA_REQUEST unit=26 kind=Infantry team=1 at=198.0 schedulingAge=79.8 priority=79.8 trigger=Opening phase ended
+OLLAMA_REQUEST unit=48 kind=Tank team=1 at=198.0 schedulingAge=79.8 priority=79.8 trigger=Opening phase ended
+OLLAMA_REQUEST unit=54 kind=Medic team=1 at=198.0 schedulingAge=77.6 priority=77.6 trigger=Initial review
+OLLAMA_REQUEST unit=61 kind=Tank team=1 at=198.0 schedulingAge=63.7 priority=63.7 trigger=Initial review
+OLLAMA_REQUEST unit=72 kind=Medic team=1 at=198.0 schedulingAge=36.7 priority=36.7 trigger=Initial review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=198.0 schedulingAge=23.7 priority=23.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=78 kind=Tank team=1 at=198.0 schedulingAge=21.7 priority=21.7 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=39 cores=1500/1500 managedMB=12.2 audioFrames=2259 requests=22 applied=77 failures=0 cancelled=0 inFlight=8
+NATIVE_SUPPORT_DECISION unit=54 action=repair target=25 accepted=False
+OLLAMA_REJECT unit=54 action=repair target=25 reason=Order revision changed
+OLLAMA_REJECT unit=61 action=advance target=-1 reason=Order revision changed
+NATIVE_SUPPORT_DECISION unit=72 action=repair target=61 accepted=False
+OLLAMA_REJECT unit=72 action=repair target=61 reason=Order revision changed
+OLLAMA_REJECT unit=78 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 4 latency=14.6 inputTokens=2081 outputTokens=141 prefill=8.56s generation=5.94s total=81
+OLLAMA_REQUEST unit=57 kind=Wisp team=1 at=213.6 schedulingAge=84.3 priority=84.3 trigger=Initial review
+OLLAMA_REQUEST unit=69 kind=Wisp team=1 at=213.6 schedulingAge=60.2 priority=60.2 trigger=Initial review
+OLLAMA_APPLIED 2 latency=6.7 inputTokens=1163 outputTokens=43 prefill=4.93s generation=1.75s total=83
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=221.4 schedulingAge=91.4 priority=91.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=221.4 schedulingAge=91.4 priority=91.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=39 kind=Artillery team=0 at=221.4 schedulingAge=91.4 priority=91.4 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=221.4 schedulingAge=91.4 priority=91.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=43 kind=Infantry team=0 at=221.4 schedulingAge=91.4 priority=91.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=221.4 schedulingAge=76.9 priority=76.9 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=221.4 schedulingAge=76.9 priority=76.9 trigger=Damage received
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=221.4 schedulingAge=76.9 priority=76.9 trigger=Periodic review
+OLLAMA_APPLIED 8 latency=13.5 inputTokens=2085 outputTokens=141 prefill=7.37s generation=6.04s total=91
+OLLAMA_REQUEST unit=68 kind=Tank team=1 at=235.8 schedulingAge=86.5 priority=86.5 trigger=Initial review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=235.8 schedulingAge=76.6 priority=76.6 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=235.8 schedulingAge=76.6 priority=76.6 trigger=Periodic review
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=235.8 schedulingAge=76.6 priority=76.6 trigger=Periodic review
+OLLAMA_REQUEST unit=30 kind=Tank team=1 at=235.8 schedulingAge=76.6 priority=76.6 trigger=Periodic review
+OLLAMA_REQUEST unit=78 kind=Tank team=1 at=235.8 schedulingAge=37.8 priority=49.8 trigger=Control delegated
+OLLAMA_REQUEST unit=84 kind=Tank team=1 at=235.8 schedulingAge=44.5 priority=44.5 trigger=Initial review
+OLLAMA_REQUEST unit=26 kind=Infantry team=1 at=235.8 schedulingAge=37.8 priority=37.8 trigger=Nearby threats changed
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=41 cores=1500/1500 managedMB=6.1 audioFrames=3046 requests=25 applied=91 failures=0 cancelled=0 inFlight=8
+OLLAMA_REJECT unit=68 action=advance target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=84 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 6 latency=14.3 inputTokens=2088 outputTokens=141 prefill=8.01s generation=6.23s total=97
+OLLAMA_REQUEST unit=81 kind=Rocket team=1 at=251.1 schedulingAge=66.8 priority=78.8 trigger=Control delegated
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=251.1 schedulingAge=76.8 priority=76.8 trigger=Periodic review
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=251.1 schedulingAge=53.1 priority=53.1 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=251.1 schedulingAge=53.1 priority=53.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=48 kind=Tank team=1 at=251.1 schedulingAge=53.1 priority=53.1 trigger=Periodic review
+OLLAMA_REQUEST unit=54 kind=Medic team=1 at=251.1 schedulingAge=53.1 priority=53.1 trigger=Initial review
+OLLAMA_REQUEST unit=61 kind=Tank team=1 at=251.1 schedulingAge=53.1 priority=53.1 trigger=Initial review
+OLLAMA_REQUEST unit=26 kind=Infantry team=1 at=251.1 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+NATIVE_SUPPORT_DECISION unit=54 action=retreat target=-1 accepted=True
+OLLAMA_REJECT unit=61 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 7 latency=15.9 inputTokens=2136 outputTokens=145 prefill=9.43s generation=6.41s total=104
+OLLAMA_REQUEST unit=83 kind=Medic team=0 at=268.1 schedulingAge=76.7 priority=96.7 trigger=Initial review
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Damage received
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Periodic review
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Periodic review
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Rocket team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Periodic review
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Artillery team=0 at=268.1 schedulingAge=85.6 priority=85.6 trigger=Nearby threats changed
+NATIVE_MATCH_SAMPLE game=270.0 wall=270.0 living=42 cores=1500/1500 managedMB=12.8 audioFrames=3833 requests=27 applied=104 failures=0 cancelled=0 inFlight=8
+NATIVE_SUPPORT_DECISION unit=83 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=14.6 inputTokens=2115 outputTokens=145 prefill=7.79s generation=6.70s total=112
+OLLAMA_REQUEST unit=33 kind=Infantry team=0 at=283.7 schedulingAge=101.2 priority=101.2 trigger=Periodic review
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Damage received
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Damage received
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Periodic review
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Periodic review
+OLLAMA_REQUEST unit=39 kind=Artillery team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Periodic review
+OLLAMA_REQUEST unit=43 kind=Infantry team=0 at=283.7 schedulingAge=62.3 priority=62.3 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=300.0 wall=300.0 living=47 cores=1500/1500 managedMB=6.8 audioFrames=4699 requests=28 applied=112 failures=0 cancelled=0 inFlight=8
+OLLAMA_REJECT unit=4 action=harvest target=10002 reason=Order revision changed
+OLLAMA_APPLIED 7 latency=16.5 inputTokens=2127 outputTokens=142 prefill=9.81s generation=6.63s total=119
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=301.2 schedulingAge=79.8 priority=99.8 trigger=Damage received
+OLLAMA_REQUEST unit=83 kind=Medic team=0 at=301.2 schedulingAge=33.1 priority=53.1 trigger=Repair needs changed
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=301.2 schedulingAge=17.5 priority=37.5 trigger=Damage received
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=301.2 schedulingAge=33.1 priority=33.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=31 kind=Artillery team=0 at=301.2 schedulingAge=33.1 priority=33.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=114 kind=Infantry team=0 at=301.2 schedulingAge=14.6 priority=14.6 trigger=Initial review
+OLLAMA_REQUEST unit=116 kind=Infantry team=0 at=301.2 schedulingAge=8.5 priority=8.5 trigger=Initial review
+OLLAMA_REQUEST unit=118 kind=Infantry team=0 at=301.2 schedulingAge=2.4 priority=2.4 trigger=Initial review
+NATIVE_SUPPORT_DECISION unit=83 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=16.8 inputTokens=2149 outputTokens=150 prefill=9.69s generation=7.02s total=127
+OLLAMA_REQUEST unit=57 kind=Wisp team=1 at=318.9 schedulingAge=105.3 priority=105.3 trigger=Periodic review
+OLLAMA_REQUEST unit=69 kind=Wisp team=1 at=318.9 schedulingAge=105.3 priority=105.3 trigger=Nearby threats changed
+OLLAMA_APPLIED 2 latency=7.4 inputTokens=1158 outputTokens=43 prefill=5.45s generation=1.89s total=129
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=327.4 schedulingAge=91.6 priority=91.6 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=327.4 schedulingAge=91.6 priority=91.6 trigger=Periodic review
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=327.4 schedulingAge=91.6 priority=91.6 trigger=Damage received
+OLLAMA_REQUEST unit=30 kind=Tank team=1 at=327.4 schedulingAge=91.6 priority=91.6 trigger=Periodic review
+OLLAMA_REQUEST unit=68 kind=Tank team=1 at=327.4 schedulingAge=91.6 priority=91.6 trigger=Initial review
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=327.4 schedulingAge=76.3 priority=76.3 trigger=Damage received
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=327.4 schedulingAge=76.3 priority=76.3 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=327.4 schedulingAge=76.3 priority=76.3 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=330.0 wall=330.0 living=41 cores=1500/1500 managedMB=7.5 audioFrames=5484 requests=31 applied=129 failures=0 cancelled=0 inFlight=8
+OLLAMA_REJECT unit=68 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 7 latency=16.5 inputTokens=2131 outputTokens=146 prefill=9.87s generation=6.59s total=136
+OLLAMA_REQUEST unit=97 kind=Kestrel team=0 at=344.9 schedulingAge=102.6 priority=102.6 trigger=Initial review
+OLLAMA_APPLIED 1 latency=5.2 inputTokens=1052 outputTokens=13 prefill=4.65s generation=0.51s total=137
+OLLAMA_REQUEST unit=48 kind=Tank team=1 at=351.2 schedulingAge=100.0 priority=100.0 trigger=Periodic review
+OLLAMA_REQUEST unit=54 kind=Medic team=1 at=351.2 schedulingAge=100.0 priority=100.0 trigger=Repair needs changed
+OLLAMA_REQUEST unit=81 kind=Rocket team=1 at=351.2 schedulingAge=100.0 priority=100.0 trigger=Periodic review
+OLLAMA_REQUEST unit=102 kind=Tidebreaker team=1 at=351.2 schedulingAge=92.8 priority=92.8 trigger=Initial review
+OLLAMA_REQUEST unit=109 kind=Atlas team=1 at=351.2 schedulingAge=73.8 priority=73.8 trigger=Initial review
+OLLAMA_REQUEST unit=115 kind=Medic team=1 at=351.2 schedulingAge=63.6 priority=63.6 trigger=Initial review
+OLLAMA_REQUEST unit=120 kind=Tank team=1 at=351.2 schedulingAge=48.5 priority=48.5 trigger=Initial review
+OLLAMA_REQUEST unit=122 kind=Infantry team=1 at=351.2 schedulingAge=28.1 priority=28.1 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=360.0 wall=360.0 living=33 cores=754/1500 managedMB=9.4 audioFrames=6113 requests=33 applied=137 failures=0 cancelled=0 inFlight=8
+NATIVE_SUPPORT_DECISION unit=54 action=retreat target=-1 accepted=True
+OLLAMA_REJECT unit=102 action=attack target=2 reason=Order revision changed
+OLLAMA_REJECT unit=109 action=attack target=0 reason=Order revision changed
+NATIVE_SUPPORT_DECISION unit=115 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=115 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=120 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 4 latency=16.0 inputTokens=2206 outputTokens=145 prefill=9.11s generation=6.81s total=141
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=368.2 schedulingAge=100.1 priority=100.1 trigger=Periodic review
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=368.2 schedulingAge=100.1 priority=100.1 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Rocket team=0 at=368.2 schedulingAge=100.1 priority=100.1 trigger=Damage received
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=368.2 schedulingAge=100.1 priority=100.1 trigger=Periodic review
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=368.2 schedulingAge=84.5 priority=84.5 trigger=Periodic review
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=368.2 schedulingAge=84.5 priority=84.5 trigger=Periodic review
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=368.2 schedulingAge=84.5 priority=84.5 trigger=Periodic review
+OLLAMA_REQUEST unit=119 kind=Tank team=0 at=368.2 schedulingAge=68.5 priority=68.5 trigger=Initial review
+OLLAMA_REJECT unit=27 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=41 action=hold target=-1 reason=Order revision changed
+OLLAMA_APPLIED 6 latency=13.6 inputTokens=1797 outputTokens=140 prefill=7.32s generation=6.23s total=147
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=382.8 schedulingAge=81.6 priority=101.6 trigger=Periodic review
+OLLAMA_REQUEST unit=114 kind=Infantry team=0 at=382.8 schedulingAge=81.6 priority=81.6 trigger=Damage received
+OLLAMA_REQUEST unit=118 kind=Infantry team=0 at=382.8 schedulingAge=81.6 priority=81.6 trigger=Periodic review
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=382.8 schedulingAge=14.6 priority=14.6 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=390.0 wall=390.0 living=31 cores=460/1500 managedMB=11.0 audioFrames=6239 requests=35 applied=147 failures=0 cancelled=0 inFlight=4
+OLLAMA_APPLIED 4 latency=8.4 inputTokens=1342 outputTokens=78 prefill=4.79s generation=3.50s total=151
+OLLAMA_REQUEST unit=113 kind=Kestrel team=1 at=392.3 schedulingAge=107.8 priority=107.8 trigger=Initial review
+OLLAMA_APPLIED 1 latency=4.7 inputTokens=1156 outputTokens=21 prefill=3.75s generation=0.89s total=152
+OLLAMA_REQUEST unit=68 kind=Tank team=1 at=398.0 schedulingAge=70.6 priority=82.6 trigger=Control delegated
+OLLAMA_REQUEST unit=123 kind=Medic team=1 at=398.0 schedulingAge=71.0 priority=71.0 trigger=Initial review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=398.0 schedulingAge=70.6 priority=70.6 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=398.0 schedulingAge=70.6 priority=70.6 trigger=Periodic review
+OLLAMA_REQUEST unit=25 kind=Tank team=1 at=398.0 schedulingAge=70.6 priority=70.6 trigger=Periodic review
+OLLAMA_REQUEST unit=30 kind=Tank team=1 at=398.0 schedulingAge=70.6 priority=70.6 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Artillery team=1 at=398.0 schedulingAge=70.6 priority=70.6 trigger=Periodic review
+OLLAMA_REQUEST unit=120 kind=Tank team=1 at=398.0 schedulingAge=46.8 priority=58.8 trigger=Control delegated
+NATIVE_SUPPORT_DECISION unit=123 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=15.5 inputTokens=2062 outputTokens=139 prefill=9.29s generation=6.15s total=160
+OLLAMA_REQUEST unit=57 kind=Wisp team=1 at=414.5 schedulingAge=95.5 priority=95.5 trigger=Periodic review
+OLLAMA_REQUEST unit=69 kind=Wisp team=1 at=414.5 schedulingAge=95.5 priority=95.5 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=420.0 wall=420.0 living=31 cores=460/1500 managedMB=12.0 audioFrames=6239 requests=38 applied=160 failures=0 cancelled=0 inFlight=2
+OLLAMA_APPLIED 2 latency=7.2 inputTokens=1173 outputTokens=43 prefill=5.28s generation=1.84s total=162
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=422.7 schedulingAge=95.3 priority=95.3 trigger=Periodic review
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=422.7 schedulingAge=95.3 priority=95.3 trigger=Periodic review
+OLLAMA_REQUEST unit=48 kind=Tank team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Periodic review
+OLLAMA_REQUEST unit=54 kind=Medic team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Periodic review
+OLLAMA_REQUEST unit=81 kind=Rocket team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Periodic review
+OLLAMA_REQUEST unit=102 kind=Tidebreaker team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Initial review
+OLLAMA_REQUEST unit=109 kind=Atlas team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Initial review
+OLLAMA_REQUEST unit=115 kind=Medic team=1 at=422.7 schedulingAge=71.5 priority=71.5 trigger=Initial review
+NATIVE_SUPPORT_DECISION unit=54 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=115 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=17.2 inputTokens=2298 outputTokens=152 prefill=10.44s generation=6.76s total=170
+OLLAMA_REQUEST unit=97 kind=Kestrel team=0 at=441.0 schedulingAge=96.1 priority=96.1 trigger=Nearby threats changed
+OLLAMA_APPLIED 1 latency=3.2 inputTokens=911 outputTokens=13 prefill=2.59s generation=0.51s total=171
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=119 kind=Tank team=0 at=445.2 schedulingAge=77.0 priority=77.0 trigger=Periodic review
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=445.2 schedulingAge=62.4 priority=62.4 trigger=Periodic review
+OLLAMA_REQUEST unit=114 kind=Infantry team=0 at=445.2 schedulingAge=62.4 priority=62.4 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=450.0 wall=450.0 living=36 cores=460/1500 managedMB=5.9 audioFrames=6239 requests=41 applied=171 failures=0 cancelled=0 inFlight=8
+OLLAMA_REJECT unit=114 action=retreat target=-1 reason=Order revision changed
+OLLAMA_APPLIED 7 latency=14.2 inputTokens=1775 outputTokens=143 prefill=7.87s generation=6.30s total=178
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=460.5 schedulingAge=77.7 priority=97.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=118 kind=Infantry team=0 at=460.5 schedulingAge=77.7 priority=77.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=18 kind=Rocket team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=19 kind=Rocket team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=29 kind=Infantry team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=35 kind=Infantry team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=36 kind=Infantry team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=41 kind=Infantry team=0 at=460.5 schedulingAge=15.3 priority=15.3 trigger=Nearby threats changed
+MATCH_END winner=1 time=466.9742 decisions=178
+NATIVE_SUPPORT_RESULT decisions=13 applied=9 repairPulses=323; pulses include local-rule repairs
+NATIVE_MATCH_AI model=qwen2.5:7b requests=42 applied=178 failures=0 cancelled=0 rejected=25
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=466.97 wallSeconds=467.33 frames=27706 medianMs=16.67 p95Ms=25.92 maxMs=66.14 peakLiving=57 peakNaval=2 sampledPeakManagedMB=12.8 audioFrames=6474 pixels=(3840, 2160)
+MATCH_START model=qwen2.5:7b tactical=True
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.1 schedulingAge=0.1 priority=0.1 trigger=Initial review
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

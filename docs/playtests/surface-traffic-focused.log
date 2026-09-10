@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+SURFACE_CROSSING Tank obstruction=False a=(23.949823, 17.99619) path=0 b=(20.050177, 18.00381) path=0
+PASS surface traffic Tank/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tank/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tank obstruction=True a=(23.980093, 17.95152) path=0 b=(20.020916, 17.948587) path=0
+PASS surface traffic Tank/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tank/True: passing preserves both player destinations and ownership
+SURFACE_CROSSING Harvester obstruction=False a=(23.950712, 17.996479) path=0 b=(20.049288, 18.003521) path=0
+PASS surface traffic Harvester/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Harvester/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Harvester obstruction=True a=(23.980066, 17.949955) path=0 b=(20.014942, 17.964148) path=0
+PASS surface traffic Harvester/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Harvester/True: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tidebreaker obstruction=False a=(23.923029, 7.9940295) path=0 b=(20.076971, 8.005971) path=0
+PASS surface traffic Tidebreaker/False: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tidebreaker/False: passing preserves both player destinations and ownership
+SURFACE_CROSSING Tidebreaker obstruction=True a=(23.977762, 7.941243) path=0 b=(20.016989, 7.9577427) path=0
+PASS surface traffic Tidebreaker/True: opposing manual trips pass and arrive on legal terrain
+PASS surface traffic Tidebreaker/True: passing preserves both player destinations and ownership
+PASS surface traffic: batteries stopped to fire are not treated as opposing moving traffic
+MINING_TRAFFIC wall=0 earned=4000 produced=23
+PASS mining traffic 0: original head-on coastal geometry sustains income and paid production
+PASS mining traffic 0: stays on legal terrain and preserves manual mining assignment
+MINING_TRAFFIC wall=-1 earned=4160 produced=23
+PASS mining traffic -1: original head-on coastal geometry sustains income and paid production
+PASS mining traffic -1: stays on legal terrain and preserves manual mining assignment
+MINING_TRAFFIC wall=1 earned=4000 produced=23
+PASS mining traffic 1: original head-on coastal geometry sustains income and paid production
+PASS mining traffic 1: stays on legal terrain and preserves manual mining assignment
+TRAFFIC_TESTS_OK 19

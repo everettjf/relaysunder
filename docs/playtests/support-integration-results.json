@@ -1,0 +1,26 @@
+{
+  "source": "support-integration-native.log",
+  "normal_speed": true,
+  "model": "qwen2.5:7b",
+  "successful_response_count": 22,
+  "successful_response_median_seconds": 5.05,
+  "successful_response_max_seconds": 20.4,
+  "maximum_logged_scheduling_age_seconds": 87.5,
+  "support_response_seconds": [
+    4.2,
+    2.8,
+    5.1
+  ],
+  "terminal_markers": [
+    "NATIVE_SUPPORT_RESULT decisions=3 applied=3 repairPulses=71; pulses include local-rule repairs",
+    "NATIVE_MATCH_AI model=qwen2.5:7b requests=24 applied=74 failures=0 cancelled=2 rejected=4",
+    "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=209.28 wallSeconds=209.52 frames=12119 medianMs=16.69 p95Ms=27.43 maxMs=105.16 peakLiving=53 sampledPeakManagedMB=12.2 audioFrames=2051 pixels=(3840, 2160)",
+    "NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button"
+  ],
+  "limitations": [
+    "One scripted player policy, one map/faction/difficulty, source runtime.",
+    "Scheduling age is since last request and is not continuous queued wait.",
+    "Repair pulses include local-rule work; not solely model-caused.",
+    "Not an isolated A/B performance comparison; no default promotion."
+  ]
+}

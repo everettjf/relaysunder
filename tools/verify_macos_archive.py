@@ -1,0 +1,119 @@
+"""Verify our local distribution archive outside the repository working directory."""
+import argparse
+import shutil
+import hashlib
+import pathlib
+import plistlib
+import re
+import subprocess
+import tempfile
+import zipfile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--native", action="store_true", help="Also open the native renderer and check cached drone input; requires a desktop session")
+arguments = parser.parse_args()
+
+root = pathlib.Path(__file__).resolve().parents[1]
+archive = root / 'dist/Signal Front-macOS-local.zip'
+expected = (root / 'dist/SHA256SUMS.txt').read_text().split()[0]
+with archive.open('rb') as stream:
+    if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+        raise SystemExit('Archive checksum mismatch')
+with zipfile.ZipFile(archive) as package:
+    if package.testzip() is not None:
+        raise SystemExit('Archive CRC failure')
+    for name in package.namelist():
+        path = pathlib.PurePosixPath(name)
+        if path.is_absolute() or '..' in path.parts:
+            raise SystemExit('Unsafe archive member')
+with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
+    subprocess.run(['/usr/bin/ditto', '-x', '-k', str(archive), temporary], check=True)
+    stage = pathlib.Path(temporary) / 'SignalFrontLocal'
+    for name in ('READ_ME.md', 'BUILD.json', 'Licenses/Godot-LICENSE.txt',
+                 'Licenses/Godot-COPYRIGHT.txt',
+                 'Licenses/dotnet-arm64-LICENSE.TXT', 'Licenses/dotnet-x86_64-LICENSE.TXT',
+                 'Licenses/dotnet-arm64-THIRD-PARTY-NOTICES.TXT', 'Licenses/dotnet-x86_64-THIRD-PARTY-NOTICES.TXT',
+                 'Licenses/PROJECT_ASSETS.md', 'Licenses/ASSET_INVENTORY.json'):
+        if not (stage / name).is_file():
+            raise SystemExit(f'Missing distribution file: {name}')
+    for name in ('PROJECT_ASSETS.md', 'ASSET_INVENTORY.json'):
+        if (stage / 'Licenses' / name).read_bytes() != (root / 'docs/licenses' / name).read_bytes():
+            raise SystemExit(f'Archive contains stale project asset records: {name}')
+    app = stage / 'Signal Front.app'
+    subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                             '--headless', '--', '--self-test'], cwd=temporary,
+                            capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    (root / '.build-cache/archive-self-test.log').write_text(output)
+    if result.returncode or 'TESTS_OK' not in output or 'ERROR:' in output or 'SCRIPT ERROR:' in output:
+        raise SystemExit(f'Extracted application failed: {output[-4000:]}')
+    print(next(line for line in output.splitlines() if line.startswith('TESTS_OK')))
+    ui_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                '--headless', '--', '--ui-layout-audit', '--settle-audio'],
+                               cwd=temporary, capture_output=True, text=True, timeout=60)
+    ui_output = ui_result.stdout + ui_result.stderr
+    (root / '.build-cache/archive-ui-test.log').write_text(ui_output)
+    if ui_result.returncode or 'CAMERA_INPUT_OK' not in ui_output or 'UI_LAYOUT_OK' not in ui_output or 'ERROR:' in ui_output or 'SCRIPT ERROR:' in ui_output:
+        raise SystemExit(f'Extracted application UI audit failed: {ui_output[-4000:]}')
+    for marker in ('MATCH_FLOW_OK', 'TUTORIAL_MODES_OK', 'INTERCEPTOR_RECRUIT_OK', 'DISPLAY_DEFAULTS_OK', 'ATLAS_RECRUIT_OK', 'AEGIS_BUILD_OK', 'NAVAL_CONTROLS_OK',
+                   'ECONOMY_GUIDANCE_OK', 'SAVE_ENTRY_OK', 'TRACKPAD_CAMERA_OK', 'PAUSE_INTERACTION_OK', 'CORE_ALERT_UI_OK', 'SAVE_RECOVERY_UI_OK', 'BATTLE_MENU_OK', 'SHIPYARD_PICK_OK', 'BUILDING_PICK_OK', 'FIELD_MANUAL_OK', 'PRODUCTION_FEEDBACK_OK',
+                   'MIXED_PRODUCER_ORDERS_OK', 'ATTACK_MOVE_TARGETING_OK',
+                   'SETTINGS_SAVE_RECOVERY_OK', 'AUDIO_VISIBILITY_OK','AUDIO_PRIORITY_OK','AUDIO_SETTLEMENT_OK','CONTROL_GROUP_FOCUS_OK','MODAL_DRAG_OK','ROLE_AUDIO_OK','COMPACT_CATALOG_OK','CATALOG_CONDITIONS_OK','AI_RECOVERY_OK','AI_MONITOR_CADENCE_OK','AI_DELAY_FEEDBACK_OK'):
+        if marker not in ui_output:
+            raise SystemExit(f'Extracted application omitted required lifecycle check: {marker}')
+    print('ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation')
+    training_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                      '--headless', '--', '--tutorial-flow-audit'],
+                                     cwd=temporary, capture_output=True, text=True, timeout=60)
+    training_output = training_result.stdout + training_result.stderr
+    (root / '.build-cache/archive-training-test.log').write_text(training_output)
+    cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil) ', training_output, re.MULTILINE)
+    expected_cases = {(str(index), faction) for index in range(3) for faction in ('Bastion', 'Veil')}
+    if (training_result.returncode or 'TUTORIAL_FLOW_OK:' not in training_output or
+            'ERROR:' in training_output or 'SCRIPT ERROR:' in training_output or
+            len(cases) != 6 or set(cases) != expected_cases):
+        raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
+    print('ARCHIVE_TRAINING_OK: all six map/faction cases complete paid economy and command tutorial')
+    naval_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                   '--headless', '--', '--naval-training-audit'],
+                                  cwd=temporary, capture_output=True, text=True, timeout=60)
+    naval_output = naval_result.stdout + naval_result.stderr
+    (root / '.build-cache/archive-naval-training-test.log').write_text(naval_output)
+    if (naval_result.returncode or 'ERROR:' in naval_output or 'SCRIPT ERROR:' in naval_output or
+            'OLLAMA_REQUEST' in naval_output or
+            any(marker not in naval_output for marker in ('NAVAL_TRAINING_OK:', 'NAVAL_GRADUATION_OK:', 'NAVAL_TRAINING_LIFECYCLE_OK:'))):
+        raise SystemExit(f'Extracted application naval training audit failed: {naval_output[-4000:]}')
+    print('ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation')
+    if arguments.native:
+        captures = pathlib.Path(temporary) / 'native-captures'
+        native_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                        '--', '--camera-render-audit', '--drone-detail-render',
+                                        '--native-resolution', f'--capture-dir={captures}'],
+                                       cwd=temporary, capture_output=True, text=True, timeout=60)
+        native_output = native_result.stdout + native_result.stderr
+        (root / '.build-cache/archive-native-drone.log').write_text(native_output)
+        image = captures / 'drone-detail.png'
+        if (native_result.returncode or 'ERROR:' in native_output or 'SCRIPT ERROR:' in native_output or
+                'DRONE_CACHE_FALLBACK' in native_output or not image.is_file() or
+                any(marker not in native_output for marker in ('DRONE_BODY_CACHE_READY', 'DRONE_INPUT_OK', 'DRONE_DETAIL_OK', 'NATIVE_PIXELS'))):
+            raise SystemExit(f'Extracted native drone audit failed: {native_output[-4000:]}')
+        shutil.copyfile(image, root / '.build-cache/archive-native-drone.png')
+        subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
+        print('ARCHIVE_NATIVE_DRONE_OK: cache initialized, rotor selection and orders at three zooms, max-zoom capture; bundle signature intact')
+        direct_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+                                        '--', '--camera-render-audit', '--drone-detail-render',
+                                        '--native-resolution', '--direct-drone-bodies', f'--capture-dir={captures / "direct"}'],
+                                       cwd=temporary, capture_output=True, text=True, timeout=60)
+        direct_output = direct_result.stdout + direct_result.stderr
+        (root / '.build-cache/archive-native-drone-direct.log').write_text(direct_output)
+        direct_image = captures / 'direct' / 'drone-detail.png'
+        if (direct_result.returncode or 'ERROR:' in direct_output or 'SCRIPT ERROR:' in direct_output or
+                'DRONE_BODY_CACHE_READY' in direct_output or not direct_image.is_file() or
+                any(marker not in direct_output for marker in ('DRONE_INPUT_OK', 'DRONE_DETAIL_OK', 'cachedDraws=0', 'NATIVE_PIXELS'))):
+            raise SystemExit(f'Extracted direct-drone audit failed: {direct_output[-4000:]}')
+        shutil.copyfile(direct_image, root / '.build-cache/archive-native-drone-direct.png')
+        subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
+        print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
+print('ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks')

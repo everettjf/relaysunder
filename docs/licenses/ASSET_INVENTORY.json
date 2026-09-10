@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "scope": "Source images and icon; excludes engine-imported representations, procedural drawing/audio and development screenshots.",
+  "assets": [
+    {
+      "path": "Assets/Buildings/barracks-v1.png",
+      "sha256": "560a04f2627fa89aae0ff75e3ff130ea501f410013e2df9311f5753fcee84802",
+      "bytes": 1849024,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/barracks-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/command-hub-v1.png",
+      "sha256": "62e22a1c62e13911b3cd1a0b0cecaf4262e7a4a21704be0842e9a907941be551",
+      "bytes": 1425141,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/drone-bay-v1.png",
+      "sha256": "5bb15eaf056cb1d5596d99994efe8ad9f8c3d7daf6077a59e37d159e0d1c35d5",
+      "bytes": 1901248,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/drone-bay-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/fusion-plant-v1.png",
+      "sha256": "163f7579909828556cd3f20a57ee7ab84246dc7bb50a919cfcd2307623873e88",
+      "bytes": 1810127,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/fusion-plant-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/photon-array-v1.png",
+      "sha256": "d09aaa40e5b7582097741099dbdc05b052ea76d14ec28f33057460abbd9e8d67",
+      "bytes": 1417102,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/refinery-v1.png",
+      "sha256": "d54a236605b1d9aadf65c600e467ce4efc6f0feb5b41873f440697ee3abadcd5",
+      "bytes": 2037555,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/refinery-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/turret-platform-v1.png",
+      "sha256": "002c492553d96be643136ec11e6f6c1700cce96ba7a700c84d15e2f84d33dd5c",
+      "bytes": 1432408,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/turret-platform-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Buildings/vehicle-factory-v1.png",
+      "sha256": "7bb4c7d86316c4de4e58ec881899dab5ffc692630453033ba8f9bc7ad0604cb0",
+      "bytes": 2150903,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Buildings/PROVENANCE.md",
+        "Assets/Buildings/vehicle-factory-v1.prompt.txt"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/earth-v1.png",
+      "sha256": "3cd9fa9e1179a6329101bbb89fccf1abe02ac376edebbd9c23199750f0e35432",
+      "bytes": 3497296,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Terrain/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "Assets/icon.svg",
+      "sha256": "89688456ddbab6d03fbcaee77ec1f58b82354b637c523671ff24e9909479d459",
+      "bytes": 508,
+      "type": "project SVG; no separate creation log",
+      "evidence": [
+        "Assets/icon.svg"
+      ]
+    }
+  ]
+}

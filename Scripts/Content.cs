@@ -1,0 +1,39 @@
+using System.Collections.Generic;
+namespace SignalFront;
+[System.Flags]
+public enum CombatLayer { None=0, Ground=1, Air=2, Missile=4 }
+public sealed record Definition(string Name, int Cost, float Seconds, float Health, int Power = 0, Kind? Producer = null,
+    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None);
+public static class Content
+{
+    // 40-credit batches: close-refinery income is bounded near $1,000/min per miner.
+    public const float MiningBatchSeconds=2.4f;
+    public static readonly Dictionary<Kind, Definition> Definitions = new()
+    {
+        [Kind.Shipyard]=new("Coastal shipyard",400,20,650,-25),
+        [Kind.Tidebreaker]=new("Tidebreaker frigate",380,20,360,Producer:Kind.Shipyard,Targets:CombatLayer.Ground),
+        [Kind.Aegis]=new("Aegis point defense",320,16,300,-30,Targets:CombatLayer.Missile),
+        [Kind.Atlas]=new("Atlas missile carrier",550,24,180,Producer:Kind.Factory,Targets:CombatLayer.Ground),
+        [Kind.Kestrel]=new("Kestrel interceptor",280,16,140,Producer:Kind.DroneBay,Layer:CombatLayer.Air,Targets:CombatLayer.Air),
+        [Kind.PhotonArray]=new("Photon array",420,18,420,-50,Targets:CombatLayer.Ground),
+        [Kind.DroneBay]=new("Drone bay",300,14,420,-25),
+        [Kind.Sentinel]=new("Sentinel array",220,12,300,-20,Targets:CombatLayer.Air),
+        [Kind.Wisp]=new("Wisp scout",100,8,70,Producer:Kind.DroneBay,Layer:CombatLayer.Air),
+        [Kind.Hornet]=new("Hornet drone",150,10,85,Producer:Kind.DroneBay,Layer:CombatLayer.Air,Targets:CombatLayer.Ground),
+        [Kind.Base] = new("Command core", 0, 0, 1500, 20, Targets:CombatLayer.Ground),
+        [Kind.PowerPlant] = new("Power plant", 150, 8, 350, 80),
+        [Kind.Refinery] = new("Refinery", 300, 12, 550, -25),
+        [Kind.Barracks] = new("Barracks", 220, 10, 400, -15),
+        [Kind.Factory] = new("Vehicle factory", 450, 16, 600, -40),
+        [Kind.Turret] = new("Defense turret", 200, 10, 350, -20, Targets:CombatLayer.Ground),
+        [Kind.Infantry] = new("Rifle squad", 70, 6, 75, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
+        [Kind.Rocket] = new("Rocket team", 120, 9, 65, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
+        [Kind.Artillery] = new("Siege crawler", 320, 18, 130, Producer: Kind.Factory, Targets:CombatLayer.Ground),
+        [Kind.Tank] = new("Battle tank", 220, 13, 220, Producer: Kind.Factory, Targets:CombatLayer.Ground),
+        [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
+        [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery)
+    };
+    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard };
+    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker };
+    public static Definition Get(Kind k) => Definitions[k];
+}

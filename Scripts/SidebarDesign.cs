@@ -1,0 +1,102 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    private Button buildModeButton=null!,trainModeButton=null!,aiControlButton=null!,holdControlButton=null!,repairControlButton=null!,salvageControlButton=null!,cancelControlButton=null!,armyControlButton=null!;
+    private Label selectionCaption=null!,selectionHelp=null!;
+    private MenuButton battleOptions=null!;
+    private bool BattleSuspended=>paused||(battleOptions?.GetPopup().Visible??false);
+    private readonly System.Collections.Generic.Dictionary<Button,(Label Name,Label Price,Label Status)> catalogLabels=new();
+    private readonly System.Collections.Generic.Dictionary<Button,CatalogProgress> catalogProgress=new();
+    private void StyleCatalogButton(Button button,Kind kind)
+    {
+        button.Alignment=HorizontalAlignment.Left;button.ClipContents=true;button.ClipText=true;
+        button.AddThemeFontSizeOverride("font_size",11);
+        foreach(var state in new[]{"normal","hover","pressed","disabled"})
+        {
+            var surface=InterfaceSurface(state switch{"hover"=>"2c394c","pressed"=>"213754","disabled"=>"191f29",_=>"202732"},"00000000",4);
+            surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
+            surface.BorderColor=new Color(state is "hover" or "pressed"?"91bcf3":"303c4e");
+            button.AddThemeStyleboxOverride(state,surface);
+        }
+        button.AddThemeColorOverride("font_disabled_color",new Color("778394"));
+        foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color","font_disabled_color","font_focus_color"})button.AddThemeColorOverride(state,Colors.Transparent);
+        var thumbnail=kind switch
+        {
+            Kind.PowerPlant=>fusionTexture,Kind.Refinery=>refineryTexture,Kind.Barracks=>barracksTexture,
+            Kind.Factory=>factoryTexture,Kind.DroneBay=>droneBayTexture,Kind.PhotonArray=>photonTexture,_=>null
+        };
+        if(thumbnail!=null)button.AddChild(new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=thumbnail,Position=new(7,3),Size=new(38,31),
+            StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter=Control.MouseFilterEnum.Ignore});
+        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(8,6),Size=new(34,25),MouseFilter=Control.MouseFilterEnum.Ignore});
+        var name=LabelAt(button,"",new(8,35),new(98,30),10,new Color("e0e7f2"));
+        name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        var price=LabelAt(button,"",new(54,9),new(52,18),10,cyan);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var status=LabelAt(button,"",new(8,68),new(98,14),9,Colors.White);
+        status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(98,14);
+        var progress=new CatalogProgress{Position=new(8,86),Size=new(98,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        button.AddChild(progress);catalogProgress[button]=progress;
+        catalogLabels[button]=(name,price,status);
+    }
+    private void SetCatalogContent(Button button,string name,int price,string status,bool unavailable)
+    {
+        button.Text=$"{name}   ${price}\n{status}";button.AccessibilityName=$"{name}, {price} credits. {status}";
+        var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=CompactCatalogStatus(status);
+        labels.Status.Modulate=unavailable||status.StartsWith("BLACKOUT")||status.StartsWith("LOW POWER")?new Color("d7b783"):muted;
+        labels.Name.Modulate=labels.Price.Modulate=unavailable?new Color(.58f,.63f,.72f):Colors.White;
+    }
+    private static string CompactCatalogStatus(string status)
+    {
+        if(status.StartsWith("Needs completed "))
+        {
+            string producer=status["Needs completed ".Length..];
+            return "Needs "+(producer.ToLowerInvariant() switch
+            {"vehicle factory"=>"Factory","coastal shipyard"=>"Shipyard",_=>producer});
+        }
+        return status switch
+        {
+            "Requires completed vehicle factory."=>"Needs Factory",
+            "Requires completed barracks."=>"Needs Barracks",
+            "This map has no navigable sea."=>"No sea on this map",
+            "Unit cap includes queued units"=>"Unit cap reached",
+            "BLACKOUT / orders will wait"=>"Blackout / waiting",
+            "LOW POWER / 35% speed"=>"Low power / 35%",
+            "Queue full (5)."=>"Queue full / 5",
+            "Match has ended."=>"Match ended",
+            _=>status
+        };
+    }
+    private void SetupBattleOptions()
+    {
+        battleOptions=new MenuButton{Text="Menu",Position=new(219,20),Size=new(55,26),FocusMode=Control.FocusModeEnum.None};
+        battleOptions.AddThemeFontSizeOverride("font_size",11);sidebar.AddChild(battleOptions);
+        battleOptions.AboutToPopup+=()=>{dragging=false;panningBattle=false;};
+        var popup=battleOptions.GetPopup();popup.AddThemeFontSizeOverride("font_size",13);
+        popup.FocusExited+=()=>Callable.From(CheckBattleMenuFocus).CallDeferred();
+        popup.AddItem("Pause / resume   Space",0);popup.AddSeparator();
+        popup.AddItem("Save game   F5",1);popup.AddItem("Load game   F9",2);popup.AddItem("Settings   F10",3);
+        popup.AddSeparator();popup.AddItem("Main menu",4);popup.AddItem("Surrender",5);popup.AddItem("Quit game",6);
+        popup.IdPressed+=id=>{switch(id){case 0:TogglePause();break;case 1:QuickSave();break;case 2:QuickLoad();break;case 3:ToggleAudioSettings();break;case 4:RequestMainMenu();break;case 5:if(running&&!sim.Finished)sim.Surrender(0);break;case 6:RequestQuit();break;}};
+    }
+    private void UpdateSidebarSelection()
+    {
+        var troops=sim.Units.Count(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
+        var building=SelectedBuilding();bool hasTroops=troops>0,hasBuilding=building!=null&&!hasTroops;
+        selectionCaption.Text=hasTroops?$"UNIT COMMAND / {troops} SELECTED":hasBuilding?building!.Name.ToUpperInvariant():"FIELD COMMAND";
+        selectionHelp.Visible=!hasTroops&&!hasBuilding;
+        foreach(var button in new[]{aiControlButton,holdControlButton,unitAiLevelButton,retreatPolicyButton})button.Visible=hasTroops;
+        repairControlButton.Visible=salvageControlButton.Visible=hasBuilding&&building!.Ready;
+        repairControlButton.Text=building?.RepairEnabled==true?"Repair: on":"Repair";
+        bool commandsUnavailable=!running||sim.Finished||BattleSuspended;
+        aiControlButton.Disabled=holdControlButton.Disabled=commandsUnavailable||!hasTroops;
+        repairControlButton.Disabled=cancelControlButton.Disabled=commandsUnavailable||!hasBuilding;
+        salvageControlButton.Disabled=commandsUnavailable||!hasBuilding||building?.Kind==Kind.Base;
+        cancelControlButton.Visible=hasBuilding&&(!building!.Ready||building.Queue.Count>0);
+        cancelControlButton.Text=building?.Ready==false?"Cancel build / 75% refund":"Cancel last unit / full refund";
+        buildModeButton.ToggleMode=trainModeButton.ToggleMode=true;
+        buildModeButton.SetPressedNoSignal(buildTab.Visible);
+        trainModeButton.SetPressedNoSignal(trainTab.Visible);
+    }
+}

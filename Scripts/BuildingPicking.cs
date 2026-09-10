@@ -1,0 +1,96 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+namespace SignalFront;
+
+public partial class Main
+{
+    private readonly Dictionary<Kind,Image> buildingHitImages=new();
+    private float buildingArtScale=1;
+    private (Texture2D? Texture,Rect2 Bounds) RawBuildingSprite(Kind kind)=>kind switch
+    {
+        Kind.Base=>(commandHub,new(-58,-92,116,116)),
+        Kind.PhotonArray=>(photonTexture,new(-43,-105,86,116)),
+        Kind.PowerPlant=>(fusionTexture,new(-46,-77,92,92)),
+        Kind.Refinery=>(refineryTexture,new(-50,-77,100,100)),
+        Kind.Factory=>(factoryTexture,new(-54,-80,108,108)),
+        Kind.Barracks=>(barracksTexture,new(-46,-74,92,92)),
+        Kind.DroneBay=>(droneBayTexture,new(-51,-78,102,102)),
+        Kind.Turret=>(turretPlatformTexture,new(-42,-62,84,84)),
+        // Procedural shipyard: reserve its rotated piers and gantry for label routing.
+        Kind.Shipyard=>(null,new(-55,-64,110,96)),
+        Kind.Aegis=>(null,new(-24,-49,48,58)),
+        _=>(null,default)
+    };
+    private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind)
+    {
+        var sprite=RawBuildingSprite(kind);
+        if(kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay)
+            return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
+        return sprite;
+    }
+    private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint)
+    {
+        var (texture,bounds)=BuildingSprite(kind);
+        if(texture!=null)DrawTextureRect(texture,new Rect2(position+bounds.Position,bounds.Size),false,tint);
+    }
+    private bool BattleHit(Unit unit,Vector2 point)
+    {
+        var (texture,bounds)=BuildingSprite(unit.Kind);
+        var local=(point-UnitScreen(unit))/battleZoom;
+        if(unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
+        if(unit.Kind==Kind.Sentinel)return SentinelHit(local);
+        if(unit.Kind==Kind.Aegis)return AegisHit(local);
+        if(unit.Kind==Kind.Turret&&TurretGunHit(unit,local))return true;
+        if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
+        if(!bounds.HasPoint(local))return false;
+        if(!buildingHitImages.TryGetValue(unit.Kind,out var image))
+        {
+            image=texture.GetImage();
+            if(image==null||image.IsEmpty())return false;
+            buildingHitImages[unit.Kind]=image;
+        }
+        var pixel=(local-bounds.Position)/bounds.Size*image.GetSize();
+        // Ignore transparent margins and faint cutout residue. Cache CPU images;
+        // do not read a GPU texture on every mouse event.
+        return image.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+    }
+    private bool ShipyardHit(Unit yard,Vector2 point)
+    {
+        var toward=ShipyardDirection(yard);
+        Vector2 P(float x,float y,float z=0)=>ShipyardPoint(toward,x,y,z);
+        bool Block(float x,float y,float width,float depth,float height)
+        {
+            var hull=Geometry2D.ConvexHull(new[]{P(x,y),P(x+width,y),P(x+width,y+depth),P(x,y+depth),
+                P(x,y,height),P(x+width,y,height),P(x+width,y+depth,height),P(x,y+depth,height)});
+            return Geometry2D.IsPointInPolygon(point,hull);
+        }
+        bool Beam(Vector2 a,Vector2 b,float radius)=>point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,a,b))<=radius*radius;
+        // Test solid architecture separately so the open launch channel remains clickable water.
+        return Block(-20,-16,40,22,5)||Block(-20,6,7,28,4)||Block(13,6,7,28,4)
+            ||Block(-17,-13,18,14,24)||Block(5,-12,11,12,10)
+            ||Beam(P(-17,14,4),P(-17,14,32),4)||Beam(P(17,14,4),P(17,14,32),4)
+            ||Beam(P(-17,14,32),P(17,14,32),4);
+    }
+    private Unit? CycleBuildingPick(IEnumerable<Unit> units,Vector2 point,int current)
+    {
+        var hits=units.Where(u=>u.Alive&&u.Building&&BattleHit(u,point))
+            .OrderByDescending(u=>u.Position.X+u.Position.Y).ThenByDescending(u=>u.Id).ToArray();
+        if(hits.Length==0)return PickBattleUnit(units,point);
+        int index=System.Array.FindIndex(hits,u=>u.Id==current);
+        var next=hits[(index+1)%hits.Length];
+        lastEvent=$"{next.Name} / overlapping structure {(index+1)%hits.Length+1} of {hits.Length}";
+        return next;
+    }
+    private Unit? PickBattleUnit(IEnumerable<Unit> units,Vector2 point)
+    {
+        var candidates=units.Where(u=>u.Alive).ToArray();
+        // Keep troops accessible around large production sprites, using the
+        // established nearest-anchor priority inside their small click radius.
+        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,UnitScreen,battleZoom);
+        return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
+            .OrderByDescending(u=>u.Airborne)
+            .ThenByDescending(u=>u.Position.X+u.Position.Y)
+            .ThenByDescending(u=>u.Id).FirstOrDefault();
+    }
+}

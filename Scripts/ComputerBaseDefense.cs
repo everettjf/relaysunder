@@ -1,0 +1,37 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public sealed partial class Simulation
+{
+    private const string BaseDefenseReason="Base defense: intercept visible ground raider";
+    private float nextBaseDefenseAt;
+    private void TickComputerBaseDefense()
+    {
+        if(!ComputerEnabled||Time<nextBaseDefenseAt)return;
+        nextBaseDefenseAt=Time+.5f;
+        var home=Base(1).Position;
+        var threats=Units.Where(u=>u.Team==0&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
+            u.Position.DistanceSquaredTo(home)<=49&&CanSee(1,u)).OrderBy(u=>u.Position.DistanceSquaredTo(home)).ToArray();
+        bool Owned(Unit u)=>u.Source=="Rules"&&u.Reason==BaseDefenseReason&&u.Action=="attack";
+        foreach(var guard in Units.Where(u=>u.Team==1&&u.Ready&&Owned(u)&&Time>=u.LockUntil&&Time>=u.DisabledUntil).ToArray())
+        {
+            if(threats.Any(t=>t.Id==guard.Target))continue;
+            // End the defense mission when contact is lost; never chase hidden raiders.
+            if(Time>=150)RuleOrder(guard,"advance",Base(0).Position,"Base secure: resume ground strike");
+            else {RuleOrder(guard,"hold",guard.Position,"Base secure: await strike group");guard.Source="Pending";}
+        }
+        if(threats.Length==0)return;
+        var defenders=Units.Where(u=>u.Team==1&&u.Ready&&u.Kind is Kind.Infantry or Kind.Rocket or Kind.Tank&&
+            Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.Hp>=u.MaxHp*u.RetreatThreshold&&u.Position.DistanceSquaredTo(home)<=64&&
+            (u.Source is "Pending" or "Rally"||u.Source=="Rules"&&(u.Action=="advance"||Owned(u)||u.Action=="move"&&u.Reason==GroundRegroupReason)))
+            .OrderBy(u=>u.Position.DistanceSquaredTo(home)).ThenBy(u=>u.Id).Take(6);
+        foreach(var guard in defenders)
+        {
+            if(Owned(guard)&&threats.Any(t=>t.Id==guard.Target))continue;
+            var target=threats.FirstOrDefault(t=>Combat.CanTarget(guard,t)&&
+                (guard.Position.DistanceTo(t.Position)<=guard.Range&&ClearWeaponLine(guard,t)||FindPath(guard.Position,t.Position).Count>0));
+            if(target==null)continue;
+            Order(guard,"attack",target.Id,target.Position,BaseDefenseReason);guard.Source="Rules";
+        }
+    }
+}

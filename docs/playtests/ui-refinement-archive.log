@@ -1,0 +1,5 @@
+TESTS_OK 609
+ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+ARCHIVE_TRAINING_OK: all six map/faction cases complete paid economy and command tutorial
+ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation
+ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks

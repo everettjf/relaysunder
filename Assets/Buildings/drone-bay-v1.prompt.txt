@@ -1,0 +1,5 @@
+Built-in imagegen, no CLI fallback. Style reference: fusion-plant-v1.png.
+Generation: original futuristic isometric drone service bay, octagonal landing deck, cyan perimeter lights, off-white worn armor, charcoal machinery, flight-control booth, two repair arms. No aircraft, people, text, terrain or background. Full prompt in docs/art-candidates/drone-bay-prompts.txt.
+Initial output exec-106f442a-685e-4e29-b1cd-54bb93438ca0.png and first extraction exec-f2c82dd1-8290-4f4c-a97b-a5c0a4a624d3.png were rejected for missing alpha.
+Final prompt: Extract this building as a transparent PNG cutout. Delete all checkerboard pixels outside the building silhouette. The output file must contain an alpha channel. Keep the building itself unchanged. No background of any kind.
+Final output exec-6b161c12-eb08-4f3f-8091-a4bcf7eb1eb6.png copied unchanged. 1254x1254 RGBA, alpha range 0..255. One corner is black at alpha 1/255; the strict zero-corner checker flags it. This is a known near-transparent residual, not an opaque background; approval is conditional on native visual inspection. Do not report a strict sprite-check PASS for this asset.

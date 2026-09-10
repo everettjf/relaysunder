@@ -1,0 +1,50 @@
+[
+  {
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 430,
+    "winner": 0,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 533,
+    "winner": 0,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 433,
+    "winner": 1,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 220,
+    "winner": 1,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 331,
+    "winner": 1,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 422,
+    "winner": 1,
+    "Finished": true,
+    "EndReason": "Command core destroyed"
+  }
+]

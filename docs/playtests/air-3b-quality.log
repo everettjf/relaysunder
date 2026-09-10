@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"AIR_DECISION","threatened":false,"action":"scout","target":30000,"accepted":true,"seconds":3.3761653}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"wisp / scout","simulationSeconds":15.003204,"playerNetHpLost":0,"enemyNetHpLost":0,"batchSurvivors":1,"batchHp":70,"enemyCoreHp":1500,"playerShellsFired":0,"batchTravel":8.190009,"playerCreditsSpent":0,"finished":false,"winner":-1}
+{"metric":"AIR_DECISION","threatened":true,"action":"scout","target":30000,"accepted":true,"seconds":1.2244254}
+System.Exception: Air role objective not selected
+   at SignalFront.AiBenchmark.AirRoles(SceneTree tree) in /Users/eevv/github/game/ra7/Scripts/AiBenchmark.cs:line 66

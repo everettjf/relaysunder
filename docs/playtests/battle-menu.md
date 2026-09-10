@@ -1,0 +1,11 @@
+# Battle menu suspension and native focus
+
+September 9, 2026. The sidebar Menu now suspends simulation, production, model-order application and new inference scheduling while visible. It does not overwrite the user's explicit pause flag. HUD/catalog/production feedback reflects suspension; closing the menu resumes only if neither explicit pause nor focus-loss pause is active. Menu opening cancels selection-box and camera drags. Settings continue to use their existing pause/restore logic, so the temporary menu state is not inherited as a permanent pause.
+
+Initial real-popup testing reproduced native focus transfer being treated as leaving the game. Focus validation is now deferred until the transfer finishes and checks the main game window, its battle popup and quit dialog. Losing focus from the popup schedules the same check, so leaving the application from an open menu still triggers focus pause.
+
+The new BattleMenuAudit opens the actual MenuButton popup, checks frozen time/credits, camera/key isolation, PAUSED feedback, no catch-up on resume, persistence of explicit pause, settings Close unsaved, menu pause/resume actions, and persistence of an injected external-focus pause. The existing full UI suite also runs. Headless initial checks passed. The final code passed the native Metal UI suite on Apple M3 Pro; see battle-menu-native-ui.log. Native audit waits for initial window focus to settle before testing menu transitions. The focus-loss policy injection verifies state retention, not physical switching to a separate application.
+
+The archive verifier now requires BATTLE_MENU_OK for future packages. English field manual and README describe the behavior. This does not complete whole-match human acceptance or public release gates. Final package verification is recorded below.
+
+Mac archive built 2026-09-09T16:37:32.640645+00:00. Exported standalone self-tests: 591 passed. Independent archive verification exited 0 with checksum/CRC/signature checks, 591 self-tests and complete UI lifecycle audit including required BATTLE_MENU_OK. Logs: battle-menu-macos-archive.log, battle-menu-standalone-tests.log, battle-menu-standalone-ui.log. SHA256: 2b697130ceab7f232c18f31b4ecc78bbb8e69ff9ae73de3b15bb0a0aad7fc7a4. Still an ad-hoc development build.

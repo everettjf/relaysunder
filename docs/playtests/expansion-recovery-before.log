@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+EXPANSION_RECOVERY earned=0 credits=0 refineries=(39, 21)
+TESTS_FAILED System.Exception: expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+   at SignalFront.Tests.<>c__DisplayClass0_0.<Run>g__Check|0(Boolean ok, String name) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 12
+   at SignalFront.ExpansionRecoveryTests.Run(Action`2 check) in /Users/eevv/github/game/ra7/Scripts/ExpansionRecoveryTests.cs:line 23
+   at SignalFront.Tests.Run(SceneTree tree, Boolean live) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 16

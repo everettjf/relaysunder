@@ -1,0 +1,13 @@
+# Complete guided-training flow
+
+September 9, 2026. The previous TutorialModeAudit populated completed economy fixtures to verify mode/delegation gates. The new --tutorial-flow-audit separately runs every tutorial step using ordinary $1200 starting credits on all three maps and both factions.
+
+It starts via the actual training button signal, selects via Tab input, moves via right-click input, selects build entries and places via mouse input handlers, recruits via actual buttons, waits for real construction and production, receives real harvester deliveries, commands infantry to capture the relay, and releases control via Q. It never directly spawns completion buildings/units, grants money, assigns relay ownership or changes tutorial stages. The simulation runs fixed steps through Main._Process, with rules-only mode and the tutorial's actual AI restrictions. It checks victory/result UI and no pending inference. Placement is chosen from legal sites algorithmically, and button signals bypass physical scrolling/hit testing: this is an automated integration walkthrough, not human usability proof.
+
+All six cases passed in source. Simulated completion time 79.8–82.5 seconds; each spent $1410 through actual APIs, earning $800 on the two dry maps and $1120 on Tidal Reach. These timings are scripted minimum-delay execution, not player completion-time estimates. Log: tutorial-flow.log. Build: zero warnings/errors.
+
+Actual pointer-driven playthrough remains unverified. Computer use could capture the current main menu but coordinate clicks repeatedly returned noWindowsAvailable, including when selecting the app by its verified bundle identifier. A process check confirmed the game was still running. This was not classified as a game crash or a completed manual walkthrough. Other user's Godot editor processes were left alone.
+
+The Mac archive verifier now runs the entire training flow outside the repository and requires exactly the six unique map/faction completion markers plus TUTORIAL_FLOW_OK, a successful exit, and no runtime errors. Current shipping gameplay is unchanged by this checkpoint; the added code and package entry exist to validate onboarding end to end. Final package evidence follows.
+
+Independent Mac archive verification exited 0: 601 self-tests, complete UI/lifecycle checks, all six full training cases, checksum/CRC and signature passed. Built 2026-09-09T16:49:59.151585+00:00; SHA256 ced1b653ae735b986c708b880b22447e07a94b8d65ec9e3f6ff67b5bc4af1ba3. Evidence: tutorial-flow-macos-archive.log and tutorial-flow-standalone-*.log. This closes the missing automated end-to-end training coverage, not human onboarding acceptance or the full release objective.

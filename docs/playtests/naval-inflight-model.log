@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"audit":"NAVAL_MODEL","model":"qwen2.5:7b","basic":false,"Seconds":1.7899404,"PromptTokens":705,"OutputTokens":19,"Action":"hold","Target":-1,"applied":true,"rejection":"","enemy":9}
+{"audit":"NAVAL_MODEL","model":"qwen2.5:7b","basic":true,"Seconds":1.7296497,"PromptTokens":704,"OutputTokens":19,"Action":"hold","Target":-1,"applied":true,"rejection":"","enemy":9}
+{"audit":"NAVAL_MODEL_IN_FLIGHT","Seconds":2.543468,"ticks":76,"simulationAdvanced":2.5338745,"moved":2.0872467,"accepted":false,"staleReason":"Order revision changed"}
+NAVAL_MODEL_OK: two frozen engagement requests applied; third request ran alongside simulation and respected player override; bounded fixture, not full-match validation

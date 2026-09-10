@@ -1,0 +1,10 @@
+Tool: built-in imagegen. No CLI/API fallback used.
+Style reference: fusion-plant-v1.png.
+Generation prompt:
+Use case: stylized-concept. Create a NEW production-ready isometric RTS vehicle factory sprite. Match realistic worn off-white armor, dark charcoal machinery, subtle cyan lighting, orthographic elevated three-quarter angle, upper-left illumination and sharp readable silhouette. Broad low military vehicle assembly hangar with two recessed vehicle doors facing lower-right, raised compact control room, roof ventilation and mechanical fabrication equipment. Original futuristic war architecture. Entire building centered on square transparent canvas. No vehicles outside, people, environment, terrain tile, text or logos. High-resolution PNG minimum 1280x1280 with real alpha. No baked ground shadow beyond footprint.
+Initial candidate exec-ac2d1dc4-4fd7-4407-9f80-f73699b33a02.png was RGB with painted checkerboard; not installed.
+
+Final edit prompt:
+Use case: background-extraction. Edit target: attached vehicle factory sprite. Remove the entire painted checkerboard background and replace it with REAL TRANSPARENCY in PNG alpha channel. Preserve building geometry, materials, colors and camera angle. Keep entire building centered with at least 5 percent transparent margin on every edge, no cropping. Output high resolution RGBA PNG with alpha zero outside the building. Do not illustrate transparency as a checkerboard: no checkerboard pixels, no white backdrop, no ground plane, no shadow outside building footprint. This is an isolated production game sprite, not a preview image.
+Selected output: exec-470b15ef-6fb0-4bac-862c-47199f0cb360.png copied unchanged into vehicle-factory-v1.png.
+Actual output: 1254x1254 RGBA. Transparent corners and alpha range 0..255 verified; requested five percent horizontal margin was not delivered. Review edges in runtime before changing scale or framing.

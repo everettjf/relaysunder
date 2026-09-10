@@ -1,0 +1,202 @@
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=qwen2.5:7b tactical=True
+NATIVE_MATCH_BEGIN Ashen Crossing / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / model=qwen2.5:7b / no resets
+OLLAMA_REQUEST unit=2 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 3 latency=3.8 inputTokens=898 outputTokens=56 prefill=1.48s generation=2.29s total=3
+OLLAMA_REQUEST unit=5 team=1 at=4.9 schedulingAge=4.9 priority=16.9 trigger=Control delegated
+OLLAMA_REQUEST unit=6 team=1 at=4.9 schedulingAge=4.9 priority=16.9 trigger=Control delegated
+OLLAMA_REQUEST unit=7 team=1 at=4.9 schedulingAge=4.9 priority=4.9 trigger=Initial review
+OLLAMA_APPLIED 3 latency=4.7 inputTokens=943 outputTokens=56 prefill=2.22s generation=2.29s total=6
+OLLAMA_REQUEST unit=4 team=0 at=10.6 schedulingAge=10.6 priority=10.6 trigger=Mining access changed
+OLLAMA_APPLIED 1 latency=2.6 inputTokens=667 outputTokens=24 prefill=1.39s generation=1.00s total=7
+OLLAMA_REQUEST unit=14 team=1 at=24.5 schedulingAge=0.4 priority=0.4 trigger=Initial review
+OLLAMA_APPLIED 1 latency=1.8 inputTokens=702 outputTokens=25 prefill=0.65s generation=1.02s total=8
+OLLAMA_REQUEST unit=16 team=0 at=27.3 schedulingAge=0.2 priority=0.2 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.6 inputTokens=702 outputTokens=25 prefill=1.50s generation=1.05s total=9
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=13.1 audioFrames=28 requests=5 applied=9 failures=0 cancelled=0 inFlight=0
+OLLAMA_REQUEST unit=2 team=0 at=34.0 schedulingAge=34.0 priority=34.0 trigger=Periodic review
+OLLAMA_REQUEST unit=3 team=0 at=34.0 schedulingAge=34.0 priority=34.0 trigger=Periodic review
+OLLAMA_REQUEST unit=18 team=0 at=34.0 schedulingAge=0.8 priority=0.8 trigger=Initial review
+OLLAMA_APPLIED 3 latency=5.8 inputTokens=907 outputTokens=52 prefill=3.34s generation=2.30s total=12
+OLLAMA_REQUEST unit=5 team=1 at=40.8 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=40.8 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_APPLIED 2 latency=3.8 inputTokens=790 outputTokens=35 prefill=2.01s generation=1.47s total=14
+OLLAMA_REQUEST unit=19 team=0 at=45.6 schedulingAge=3.4 priority=3.4 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.5 inputTokens=706 outputTokens=20 prefill=1.65s generation=0.83s total=15
+OLLAMA_REQUEST unit=21 team=1 at=49.2 schedulingAge=3.8 priority=3.8 trigger=Initial review
+OLLAMA_APPLIED 1 latency=2.8 inputTokens=686 outputTokens=20 prefill=1.62s generation=0.84s total=16
+OLLAMA_REQUEST unit=22 team=0 at=53.0 schedulingAge=0.6 priority=0.6 trigger=Initial review
+OLLAMA_OBSOLETE_CANCELLED
+OLLAMA_REQUEST unit=22 team=0 at=53.8 schedulingAge=0.9 priority=0.9 trigger=Initial review
+OLLAMA_OBSOLETE_CANCELLED
+OLLAMA_REQUEST unit=22 team=0 at=54.5 schedulingAge=0.7 priority=0.7 trigger=Initial review
+OLLAMA_APPLIED 1 latency=4.3 inputTokens=696 outputTokens=13 prefill=1.74s generation=0.53s total=17
+OLLAMA_REQUEST unit=23 team=1 at=59.9 schedulingAge=5.5 priority=5.5 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=1 at=59.9 schedulingAge=1.5 priority=1.5 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=15 cores=1500/1500 managedMB=8.4 audioFrames=89 requests=12 applied=17 failures=0 cancelled=2 inFlight=2
+OLLAMA_APPLIED 2 latency=3.8 inputTokens=847 outputTokens=37 prefill=2.24s generation=1.50s total=19
+OLLAMA_REQUEST unit=7 team=1 at=64.7 schedulingAge=59.8 priority=59.8 trigger=Mining access changed
+OLLAMA_REQUEST unit=14 team=1 at=64.7 schedulingAge=40.2 priority=40.2 trigger=Mining access changed
+OLLAMA_REQUEST unit=26 team=1 at=64.7 schedulingAge=4.1 priority=4.1 trigger=Initial review
+OLLAMA_APPLIED 3 latency=5.7 inputTokens=1099 outputTokens=63 prefill=2.87s generation=2.59s total=22
+OLLAMA_REQUEST unit=2 team=0 at=71.4 schedulingAge=37.4 priority=37.4 trigger=Periodic review
+OLLAMA_REQUEST unit=3 team=0 at=71.4 schedulingAge=37.4 priority=37.4 trigger=Periodic review
+OLLAMA_REQUEST unit=18 team=0 at=71.4 schedulingAge=37.4 priority=37.4 trigger=Periodic review
+OLLAMA_REQUEST unit=24 team=0 at=71.4 schedulingAge=14.0 priority=14.0 trigger=Initial review
+OLLAMA_REQUEST unit=27 team=0 at=71.4 schedulingAge=4.9 priority=4.9 trigger=Initial review
+OLLAMA_APPLIED 5 latency=7.9 inputTokens=1234 outputTokens=86 prefill=3.77s generation=4.07s total=27
+OLLAMA_REQUEST unit=4 team=0 at=80.3 schedulingAge=69.7 priority=69.7 trigger=Mining access changed
+OLLAMA_REQUEST unit=16 team=0 at=80.3 schedulingAge=53.0 priority=53.0 trigger=Mining access changed
+OLLAMA_REQUEST unit=19 team=0 at=80.3 schedulingAge=34.7 priority=34.7 trigger=Periodic review
+OLLAMA_REQUEST unit=22 team=0 at=80.3 schedulingAge=25.8 priority=25.8 trigger=Periodic review
+OLLAMA_REQUEST unit=29 team=0 at=80.3 schedulingAge=7.6 priority=7.6 trigger=Initial review
+OLLAMA_REQUEST unit=30 team=0 at=80.3 schedulingAge=4.8 priority=4.8 trigger=Initial review
+OLLAMA_REQUEST unit=33 team=0 at=80.3 schedulingAge=1.6 priority=1.6 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=25 cores=1500/1500 managedMB=11.4 audioFrames=109 requests=15 applied=27 failures=0 cancelled=2 inFlight=7
+OLLAMA_APPLIED 7 latency=12.0 inputTokens=1708 outputTokens=131 prefill=6.44s generation=5.45s total=34
+OLLAMA_REQUEST unit=5 team=1 at=93.3 schedulingAge=52.4 priority=52.4 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=93.3 schedulingAge=52.4 priority=52.4 trigger=Periodic review
+OLLAMA_REQUEST unit=21 team=1 at=93.3 schedulingAge=44.1 priority=44.1 trigger=Periodic review
+OLLAMA_REQUEST unit=28 team=1 at=93.3 schedulingAge=23.7 priority=23.7 trigger=Initial review
+OLLAMA_REQUEST unit=31 team=1 at=93.3 schedulingAge=17.5 priority=17.5 trigger=Initial review
+OLLAMA_REQUEST unit=32 team=1 at=93.3 schedulingAge=16.6 priority=16.6 trigger=Initial review
+OLLAMA_REQUEST unit=34 team=1 at=93.3 schedulingAge=11.5 priority=11.5 trigger=Initial review
+OLLAMA_APPLIED 7 latency=11.0 inputTokens=1615 outputTokens=120 prefill=6.04s generation=4.97s total=41
+OLLAMA_REQUEST unit=23 team=1 at=105.4 schedulingAge=45.5 priority=45.5 trigger=Periodic review
+OLLAMA_REQUEST unit=25 team=1 at=105.4 schedulingAge=45.5 priority=45.5 trigger=Periodic review
+OLLAMA_REQUEST unit=26 team=1 at=105.4 schedulingAge=40.7 priority=40.7 trigger=Periodic review
+OLLAMA_REQUEST unit=38 team=1 at=105.4 schedulingAge=8.6 priority=8.6 trigger=Initial review
+OLLAMA_REQUEST unit=40 team=1 at=105.4 schedulingAge=8.4 priority=8.4 trigger=Initial review
+OLLAMA_APPLIED 5 latency=9.4 inputTokens=1442 outputTokens=88 prefill=5.42s generation=3.91s total=46
+OLLAMA_REQUEST unit=2 team=0 at=115.8 schedulingAge=44.4 priority=44.4 trigger=Periodic review
+OLLAMA_REQUEST unit=3 team=0 at=115.8 schedulingAge=44.4 priority=44.4 trigger=Periodic review
+OLLAMA_REQUEST unit=18 team=0 at=115.8 schedulingAge=44.4 priority=44.4 trigger=Periodic review
+OLLAMA_REQUEST unit=24 team=0 at=115.8 schedulingAge=44.4 priority=44.4 trigger=Periodic review
+OLLAMA_REQUEST unit=27 team=0 at=115.8 schedulingAge=44.4 priority=44.4 trigger=Periodic review
+OLLAMA_REQUEST unit=22 team=0 at=115.8 schedulingAge=35.5 priority=35.5 trigger=Periodic review
+OLLAMA_REQUEST unit=35 team=0 at=115.8 schedulingAge=31.0 priority=31.0 trigger=Initial review
+OLLAMA_REQUEST unit=36 team=0 at=115.8 schedulingAge=24.9 priority=24.9 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=37 cores=1500/1500 managedMB=5.7 audioFrames=136 requests=18 applied=46 failures=0 cancelled=2 inFlight=8
+OLLAMA_APPLIED 8 latency=12.8 inputTokens=1835 outputTokens=137 prefill=6.93s generation=5.79s total=54
+OLLAMA_REQUEST unit=19 team=0 at=129.6 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=29 team=0 at=129.6 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=30 team=0 at=129.6 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=33 team=0 at=129.6 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=37 team=0 at=129.6 schedulingAge=35.8 priority=35.8 trigger=Initial review
+OLLAMA_REQUEST unit=39 team=0 at=129.6 schedulingAge=32.6 priority=32.6 trigger=Initial review
+OLLAMA_REQUEST unit=41 team=0 at=129.6 schedulingAge=26.6 priority=26.6 trigger=Initial review
+OLLAMA_REQUEST unit=43 team=0 at=129.6 schedulingAge=22.6 priority=22.6 trigger=Initial review
+OLLAMA_APPLIED 8 latency=13.4 inputTokens=1924 outputTokens=139 prefill=7.34s generation=5.98s total=62
+OLLAMA_REQUEST unit=7 team=1 at=143.9 schedulingAge=79.2 priority=79.2 trigger=Periodic review
+OLLAMA_REQUEST unit=14 team=1 at=143.9 schedulingAge=79.2 priority=79.2 trigger=Periodic review
+OLLAMA_REQUEST unit=5 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+OLLAMA_REQUEST unit=21 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+OLLAMA_REQUEST unit=28 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+OLLAMA_REQUEST unit=31 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+OLLAMA_REQUEST unit=32 team=1 at=143.9 schedulingAge=50.6 priority=50.6 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=50 cores=1500/1500 managedMB=7.8 audioFrames=164 requests=20 applied=62 failures=0 cancelled=2 inFlight=8
+OLLAMA_APPLIED 8 latency=14.0 inputTokens=1999 outputTokens=146 prefill=7.55s generation=6.40s total=70
+OLLAMA_REQUEST unit=4 team=0 at=158.9 schedulingAge=78.6 priority=78.6 trigger=Periodic review
+OLLAMA_REQUEST unit=16 team=0 at=158.9 schedulingAge=78.6 priority=78.6 trigger=Periodic review
+OLLAMA_REQUEST unit=2 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=3 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=18 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=22 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Repair needs changed
+OLLAMA_REQUEST unit=24 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=27 team=0 at=158.9 schedulingAge=43.2 priority=43.2 trigger=Opening phase ended
+OLLAMA_REJECT unit=2 action=hold target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 7 latency=13.6 inputTokens=2001 outputTokens=146 prefill=7.15s generation=6.36s total=77
+OLLAMA_REQUEST unit=34 team=1 at=173.5 schedulingAge=80.2 priority=80.2 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=46 team=1 at=173.5 schedulingAge=61.4 priority=73.4 trigger=Control delegated
+OLLAMA_REQUEST unit=23 team=1 at=173.5 schedulingAge=68.1 priority=68.1 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=25 team=1 at=173.5 schedulingAge=68.1 priority=68.1 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=26 team=1 at=173.5 schedulingAge=68.1 priority=68.1 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=38 team=1 at=173.5 schedulingAge=68.1 priority=68.1 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=40 team=1 at=173.5 schedulingAge=68.1 priority=68.1 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=45 team=1 at=173.5 schedulingAge=63.5 priority=63.5 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=50 cores=1205/1500 managedMB=11.0 audioFrames=861 requests=22 applied=77 failures=0 cancelled=2 inFlight=8
+OLLAMA_REJECT unit=46 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=26 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=45 action=advance target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 5 latency=13.9 inputTokens=2034 outputTokens=139 prefill=7.86s generation=5.94s total=82
+OLLAMA_REQUEST unit=35 team=0 at=188.4 schedulingAge=72.6 priority=72.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=36 team=0 at=188.4 schedulingAge=72.6 priority=72.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=19 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=29 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=30 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=33 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=37 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=39 team=0 at=188.4 schedulingAge=58.8 priority=58.8 trigger=Relay ownership changed
+OLLAMA_APPLIED 8 latency=12.8 inputTokens=1958 outputTokens=139 prefill=6.49s generation=6.23s total=90
+OLLAMA_REQUEST unit=42 team=1 at=202.2 schedulingAge=96.2 priority=96.2 trigger=Initial review
+OLLAMA_APPLIED 1 latency=5.0 inputTokens=1099 outputTokens=20 prefill=4.09s generation=0.80s total=91
+OLLAMA_REQUEST unit=51 team=1 at=208.2 schedulingAge=86.0 priority=86.0 trigger=Initial review
+OLLAMA_REQUEST unit=56 team=1 at=208.2 schedulingAge=70.9 priority=70.9 trigger=Initial review
+OLLAMA_REQUEST unit=5 team=1 at=208.2 schedulingAge=64.3 priority=64.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=6 team=1 at=208.2 schedulingAge=64.3 priority=64.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=21 team=1 at=208.2 schedulingAge=64.3 priority=64.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=28 team=1 at=208.2 schedulingAge=64.3 priority=64.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=32 team=1 at=208.2 schedulingAge=64.3 priority=64.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=60 team=1 at=208.2 schedulingAge=58.8 priority=58.8 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=45 cores=1095/1500 managedMB=6.1 audioFrames=1890 requests=25 applied=91 failures=0 cancelled=2 inFlight=8
+OLLAMA_REJECT unit=51 action=repair target=60 reason=Order revision changed
+OLLAMA_REJECT unit=60 action=repair target=51 reason=Order revision changed
+OLLAMA_APPLIED 6 latency=13.6 inputTokens=2045 outputTokens=139 prefill=7.55s generation=6.03s total=97
+OLLAMA_REQUEST unit=57 team=1 at=222.8 schedulingAge=83.5 priority=95.5 trigger=Control delegated
+OLLAMA_REQUEST unit=7 team=1 at=222.8 schedulingAge=78.9 priority=78.9 trigger=Periodic review
+OLLAMA_REQUEST unit=14 team=1 at=222.8 schedulingAge=78.9 priority=78.9 trigger=Periodic review
+OLLAMA_REQUEST unit=63 team=1 at=222.8 schedulingAge=65.5 priority=65.5 trigger=Initial review
+OLLAMA_REQUEST unit=66 team=1 at=222.8 schedulingAge=58.5 priority=58.5 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=222.8 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=25 team=1 at=222.8 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REQUEST unit=34 team=1 at=222.8 schedulingAge=49.3 priority=49.3 trigger=Periodic review
+OLLAMA_REJECT unit=57 action=hold target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=63 action=advance target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=66 action=advance target=-1 reason=Order revision changed
+OLLAMA_REJECT unit=23 action=hold target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 4 latency=14.4 inputTokens=2078 outputTokens=148 prefill=7.74s generation=6.53s total=101
+OLLAMA_REQUEST unit=41 team=0 at=238.2 schedulingAge=108.6 priority=108.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=43 team=0 at=238.2 schedulingAge=108.6 priority=108.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=18 team=0 at=238.2 schedulingAge=79.3 priority=79.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=22 team=0 at=238.2 schedulingAge=79.3 priority=79.3 trigger=Repair needs changed
+OLLAMA_REQUEST unit=24 team=0 at=238.2 schedulingAge=79.3 priority=79.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=27 team=0 at=238.2 schedulingAge=79.3 priority=79.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=19 team=0 at=238.2 schedulingAge=49.8 priority=49.8 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=29 team=0 at=238.2 schedulingAge=49.8 priority=49.8 trigger=Periodic review
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=33 cores=595/1500 managedMB=6.2 audioFrames=3004 requests=27 applied=101 failures=0 cancelled=2 inFlight=8
+OLLAMA_APPLIED 8 latency=13.3 inputTokens=1927 outputTokens=139 prefill=7.19s generation=6.04s total=109
+OLLAMA_REQUEST unit=38 team=1 at=252.5 schedulingAge=79.0 priority=79.0 trigger=Periodic review
+OLLAMA_REQUEST unit=40 team=1 at=252.5 schedulingAge=79.0 priority=79.0 trigger=Periodic review
+OLLAMA_REQUEST unit=75 team=1 at=252.5 schedulingAge=61.1 priority=61.1 trigger=Initial review
+OLLAMA_REQUEST unit=5 team=1 at=252.5 schedulingAge=44.3 priority=44.3 trigger=Periodic review
+OLLAMA_REQUEST unit=6 team=1 at=252.5 schedulingAge=44.3 priority=44.3 trigger=Periodic review
+OLLAMA_REQUEST unit=28 team=1 at=252.5 schedulingAge=44.3 priority=44.3 trigger=Periodic review
+OLLAMA_REQUEST unit=32 team=1 at=252.5 schedulingAge=44.3 priority=44.3 trigger=Periodic review
+OLLAMA_REQUEST unit=51 team=1 at=252.5 schedulingAge=44.3 priority=44.3 trigger=Initial review
+OLLAMA_REJECT unit=75 action=retreat target=-1 reason=Order revision changed
+OLLAMA_APPLIED 7 latency=14.2 inputTokens=2071 outputTokens=138 prefill=7.98s generation=6.15s total=116
+OLLAMA_REQUEST unit=33 team=0 at=267.7 schedulingAge=79.3 priority=79.3 trigger=Periodic review
+OLLAMA_REQUEST unit=35 team=0 at=267.7 schedulingAge=79.3 priority=79.3 trigger=Periodic review
+OLLAMA_REQUEST unit=37 team=0 at=267.7 schedulingAge=79.3 priority=79.3 trigger=Damage received
+OLLAMA_REQUEST unit=39 team=0 at=267.7 schedulingAge=79.3 priority=79.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=82 team=0 at=267.7 schedulingAge=53.4 priority=53.4 trigger=Initial review
+OLLAMA_REQUEST unit=85 team=0 at=267.7 schedulingAge=40.4 priority=40.4 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=0 at=267.7 schedulingAge=29.5 priority=29.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=19 team=0 at=267.7 schedulingAge=29.5 priority=29.5 trigger=Nearby threats changed
+NATIVE_MATCH_SAMPLE game=270.0 wall=270.0 living=31 cores=261/1500 managedMB=11.7 audioFrames=3656 requests=29 applied=116 failures=0 cancelled=2 inFlight=8
+OLLAMA_APPLIED 8 latency=12.6 inputTokens=1812 outputTokens=139 prefill=6.38s generation=6.19s total=124
+MATCH_END winner=1 time=281.35287 decisions=124
+NATIVE_MATCH_AI model=qwen2.5:7b requests=30 applied=124 failures=0 cancelled=2 rejected=11
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=281.35 wallSeconds=281.56 frames=16693 medianMs=16.67 p95Ms=24.73 maxMs=67.97 peakLiving=53 sampledPeakManagedMB=13.1 audioFrames=3838 pixels=(3840, 2160)
+MATCH_START model=qwen2.5:7b tactical=True
+OLLAMA_REQUEST unit=2 team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=3 team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=4 team=0 at=0.1 schedulingAge=0.1 priority=0.1 trigger=Initial review
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

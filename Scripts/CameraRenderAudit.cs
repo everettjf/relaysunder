@@ -1,0 +1,1006 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+public partial class Main
+{
+    private bool measureDrawSubmission;
+    private double drawSubmissionMilliseconds;
+    private int drawSubmissionCount;
+    private Vector4 drawPhaseMilliseconds;
+    private bool profileUnitDrawing;
+    private readonly System.Collections.Generic.Dictionary<Kind,(double Milliseconds,int Draws)> unitDrawTotals=new();
+    private async Task AuditCameraRendering()
+    {
+        try
+        {
+            StartAirControlsFixture();SetProcess(false);pauseWhenUnfocused=false;
+            if(OS.GetCmdlineUserArgs().Contains("--sidebar-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};selected.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(3,13));sim.Spawn(0,Kind.Refinery,new(7,8));
+                sim.Spawn(0,Kind.Barracks,new(6,12));sim.Spawn(0,Kind.Factory,new(8,14));
+                sim.Spawn(0,Kind.PowerPlant,new(5,15));
+                selected.Add(sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry).Id);
+                sim.RefreshVision();lastEvent="Select a unit to command it. Choose BUILD or RECRUIT to expand your force.";
+                model=RulesOnlyModel;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--production-progress-render"))
+            {
+                sim.Teams[0].Credits=4000;
+                var barracks=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Barracks);
+                selected.Clear();selected.Add(barracks.Id);
+                sim.Enqueue(0,Kind.Infantry,barracks.Id,out _);
+                barracks.Queue[0].Remaining=Content.Get(Kind.Infantry).Seconds*.4f;
+                buildTab.Visible=false;trainTab.Visible=true;
+            }
+            bool photon=OS.GetCmdlineUserArgs().Contains("--photon-render-audit");
+            if(photon)
+            {
+                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(7,12));
+                sim.Spawn(0,Kind.Refinery,new(11,12));
+                var tower=sim.Spawn(0,Kind.PhotonArray,new(8,8));selected.Add(tower.Id);
+                if(OS.GetCmdlineUserArgs().Contains("--photon-links"))
+                {
+                    sim.Spawn(0,Kind.PowerPlant,new(3,15));sim.Spawn(0,Kind.PowerPlant,new(3,18));
+                    sim.Spawn(0,Kind.PhotonArray,new(6,8));sim.Spawn(0,Kind.PhotonArray,new(8,5));
+                }
+                sim.Spawn(1,Kind.Tank,new(12,8));sim.RefreshVision();
+                for(int i=0;i<15;i++)sim.Tick(1f/30);
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--scout-route-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                sim.Spawn(1,Kind.PowerPlant,new(13,9));sim.Spawn(1,Kind.Sentinel,new(10,10));
+                var spotter=sim.Spawn(0,Kind.Wisp,new(8,5));sim.Order(spotter,"hold",-1,spotter.Position,"Fixture spotter",true);
+                var scout=sim.Spawn(0,Kind.Wisp,new(2,10));scout.AiLevel=1;
+                sim.Order(scout,"scout",30002,new(15,16),"Fixture patrol");scout.Source="Rules";scout.RepathAt=0;
+                sim.RefreshVision();sim.TickHybridAi();selected.Add(scout.Id);
+                if(scout.Path.Count<=1)throw new Exception("Scout render fixture did not produce an anti-air detour");
+                battleOffset+=battleCenter-Project(new(9,10));
+                GD.Print($"SCOUT_ROUTE_RENDER waypoints={scout.Path.Count} destination={scout.Goal}");
+                var defense=sim.Units.Single(u=>u.Kind==Kind.Sentinel);
+                var originalZoom=battleZoom;
+                foreach(float zoom in new[]{.7f,1f,1.6f})
+                {
+                    battleZoom=zoom;
+                    foreach(var local in new[]{new Vector2(0,-48),new Vector2(0,-38),SentinelPoint(-14,0,29),SentinelPoint(13,0,29),new Vector2(0,5)})
+                        if(!BattleHit(defense,UnitScreen(defense)+local*zoom))throw new Exception("Sentinel visible architecture is not selectable");
+                    if(BattleHit(defense,UnitScreen(defense)+new Vector2(32,-48)*zoom))throw new Exception("Sentinel empty margin steals clicks");
+                }
+                battleZoom=originalZoom;GD.Print("SENTINEL_PICKING_OK: antenna, sensor, magazines, platform; three zoom levels");
+                lastEvent="SCOUT ROUTE FIXTURE: selected Tactical patrol avoids observed air defense. Saving disabled.";
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
+            {
+                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(5,11));sim.Spawn(0,Kind.DroneBay,new(7,11));
+                var fighter=sim.Spawn(0,Kind.Kestrel,new(9,9));selected.Add(fighter.Id);
+                sim.Spawn(1,Kind.Hornet,new(12,9));sim.Spawn(1,Kind.Tank,new(10,12));
+                sim.RefreshVision();sim.TickHybridAi();sim.Tick(1f/30);
+            }
+            bool cruise=OS.GetCmdlineUserArgs().Contains("--cruise-render");
+            if(cruise)
+            {
+                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(5,15));sim.Spawn(0,Kind.Factory,new(7,15));
+                var friendlyTarget=sim.Spawn(0,Kind.Refinery,new(8,8));var hostileTarget=sim.Spawn(1,Kind.Refinery,new(14,12));
+                var friendly=sim.Spawn(0,Kind.Atlas,new(6,12));var hostile=sim.Spawn(1,Kind.Atlas,new(15,8));selected.Add(friendly.Id);
+                sim.Spawn(0,Kind.Wisp,new(13,10));sim.Spawn(1,Kind.Wisp,new(9,8));
+                sim.Order(friendly,"attack",hostileTarget.Id,hostileTarget.Position,"Cruise render",true);
+                sim.Order(hostile,"attack",friendlyTarget.Id,friendlyTarget.Position,"Cruise render",true);
+                sim.RefreshVision();for(int i=0;i<105;i++)sim.Tick(1f/30);
+                if(sim.Shells.Count(s=>s.CruiseMissile)!=2)throw new Exception("Cruise render fixture did not launch both missiles");
+            }
+            bool pointDefense=OS.GetCmdlineUserArgs().Contains("--point-defense-render");
+            if(pointDefense)
+            {
+                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(5,13));sim.Spawn(0,Kind.Factory,new(7,15));
+                var protectedBuilding=sim.Spawn(0,Kind.Refinery,new(8,8));var defense=sim.Spawn(0,Kind.Aegis,new(8,10));selected.Add(defense.Id);
+                float oldZoom=battleZoom;
+                foreach(float zoom in new[]{.7f,1f,1.6f})
+                {
+                    battleZoom=zoom;
+                    foreach(var local in new[]{new Vector2(0,-41),new Vector2(0,-20),new Vector2(17,1)})
+                        if(!BattleHit(defense,UnitScreen(defense)+local*zoom))throw new Exception("Aegis visible architecture cannot be selected");
+                    if(BattleHit(defense,UnitScreen(defense)+new Vector2(20,-30)*zoom))throw new Exception("Aegis empty side margin consumed a click");
+                }
+                battleZoom=oldZoom;GD.Print("AEGIS_PICKING_OK crown, column, platform and empty margins at three zooms");
+                var launcher=sim.Spawn(1,Kind.Atlas,new(14,8));sim.Spawn(1,Kind.Wisp,new(9,8));
+                sim.Order(launcher,"attack",protectedBuilding.Id,protectedBuilding.Position,"Interception render",true);sim.RefreshVision();
+                for(int i=0;i<180&&sim.Interceptions.Count==0;i++)sim.Tick(1f/30);
+                if(sim.Interceptions.Count!=1||protectedBuilding.Hp!=protectedBuilding.MaxHp)throw new Exception("Point defense render failed to intercept real launch");
+                buildTab.Visible=true;trainTab.Visible=false;
+            }
+            bool naval=OS.GetCmdlineUserArgs().Contains("--naval-render");
+            if(naval)
+            {
+                sim=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=250};selected.Clear();
+                sim.Units.RemoveAll(u=>!u.Building);
+                sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.Factory,new(4,8));
+                var yard=sim.Spawn(0,Kind.Shipyard,new(1,5));
+                var ship=sim.Spawn(0,Kind.Tidebreaker,new(9,3));selected.Add(ship.Id);
+                sim.Spawn(0,Kind.Tidebreaker,new(6,3));sim.Spawn(0,Kind.Wisp,new(12,5));
+                sim.Spawn(1,Kind.Tidebreaker,new(13,3));sim.Spawn(1,Kind.Shipyard,new(21,5));
+                sim.RefreshVision();sim.TickHybridAi();sim.Tick(1f/30);
+                if(OS.GetCmdlineUserArgs().Contains("--shipyard-render")){selected.Clear();selected.Add(yard.Id);battleOffset+=battleCenter-Project(yard.Position);}
+                lastEvent="NAVAL RENDER FIXTURE: coastal combat and recruit list. Saving disabled.";
+            }
+            bool nativeResolution=OS.GetCmdlineUserArgs().Contains("--native-resolution");
+            if(OS.GetCmdlineUserArgs().Contains("--frigate-headings-render"))
+            {
+                sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+                for(int i=0;i<8;i++)
+                {
+                    var ship=sim.Spawn(0,Kind.Tidebreaker,new(3+i%4*4,1+i/4*2));
+                    ship.Facing=Vector2.Right.Rotated(i*Mathf.Pi/4);
+                }
+                sim.RefreshVision();battleOffset+=battleCenter-Project(new(9,2));
+                lastEvent="NAVAL ART REVIEW / eight headings / saving disabled";
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--armor-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};selected.Clear();sim.Rocks.Clear();
+                sim.Units.RemoveAll(u=>!u.Building);
+                for(int i=0;i<8;i++)
+                {
+                    var tank=sim.Spawn(i%2,Kind.Tank,new(6+i%4*2,5+i/4*3));
+                    tank.Facing=Vector2.Right.Rotated(i*Mathf.Pi/4);
+                    if(i==0)selected.Add(tank.Id);
+                }
+                sim.RefreshVision();battleOffset+=battleCenter-Project(new(9,6));
+                lastEvent="ARMOR RENDER FIXTURE: eight headings, both teams. Saving disabled.";
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--factory-render")||OS.GetCmdlineUserArgs().Contains("--barracks-render")||OS.GetCmdlineUserArgs().Contains("--drone-bay-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};selected.Clear();
+                sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+                sim.Spawn(0,Kind.PowerPlant,new(5,11));
+                sim.Spawn(0,Kind.Refinery,new(7,13));
+                var structure=OS.GetCmdlineUserArgs().Contains("--drone-bay-render")?Kind.DroneBay:OS.GetCmdlineUserArgs().Contains("--barracks-render")?Kind.Barracks:Kind.Factory;
+                var factory=sim.Spawn(0,structure,new(8,10));selected.Add(factory.Id);
+                if(OS.GetCmdlineUserArgs().Contains("--construction-render")){factory.Construction=Content.Get(structure).Seconds*.5f;factory.Hp=factory.MaxHp*.5f;}
+                sim.Spawn(1,structure,new(12,8));
+                sim.Spawn(0,Kind.Wisp,new(11,11));
+                sim.RefreshVision();battleOffset+=battleCenter-Project(factory.Position);
+                lastEvent="BUILDING RENDER FIXTURE: production architecture. Saving disabled.";
+            }
+            bool performance=OS.GetCmdlineUserArgs().Contains("--render-performance");
+            bool fullArmies=OS.GetCmdlineUserArgs().Contains("--full-armies");
+            if(performance&&fullArmies){sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"));selected.Clear();}
+            else if(performance&&!naval)
+            {
+                sim=SwarmBenchmark.Fixture(64).Sim;selected.Clear();
+                foreach(var drone in sim.Units.Where(u=>u.Team==0&&u.Airborne))
+                    sim.Order(drone,"move",-1,new Vector2(13,8),"Render benchmark",true);
+            }
+            // macOS may finish the launch fullscreen transition after _Ready.
+            await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            if(nativeResolution)GetWindow().Mode=Window.ModeEnum.Fullscreen;
+            else {GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().Size=new(1280,800);}
+            await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            if(!nativeResolution){GetWindow().Size=new(1280,800);}
+            for(int i=0;i<10;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            if(naval||cruise||OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
+            {
+                buildTab.Visible=false;trainTab.Visible=true;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                var scroll=(ScrollContainer)trainButtons[Kind.Kestrel].GetParent().GetParent();
+                scroll.ScrollVertical=10000;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            UpdateEconomyUI();
+            async Task Capture(string name)
+            {
+                UpdateEconomyUI();
+                QueueRedraw();
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                if(pointDefense)
+                {
+                    var buildScroll=(ScrollContainer)buildList.GetParent();buildScroll.ScrollVertical=(int)buildScroll.GetVScrollBar().MaxValue;QueueRedraw();
+                }
+                if(naval||cruise||OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
+                {
+                    var recruitScroll=(ScrollContainer)trainButtons[Content.Troops.Last()].GetParent().GetParent();
+                    recruitScroll.ScrollVertical=(int)recruitScroll.GetVScrollBar().MaxValue;QueueRedraw();
+                }
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                if(naval||cruise||OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
+                {
+                    var last=trainButtons[Content.Troops.Last()];var clip=((Control)last.GetParent().GetParent()).GetGlobalRect();
+                    if(!clip.Encloses(last.GetGlobalRect()))throw new Exception("Final recruit row is not fully visible in rendered capture");
+                }
+                if(pointDefense&&!((Control)buildList.GetParent()).GetGlobalRect().Encloses(buildButtons[Kind.Aegis].GetGlobalRect()))throw new Exception("Aegis build row is clipped");
+                if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render")||OS.GetCmdlineUserArgs().Contains("--mining-traffic-render")||OS.GetCmdlineUserArgs().Contains("--expansion-recovery-render"))
+                {
+                    // A capture resumed from FramePostDraw can precede the next queued
+                    // canvas update. Advance full frames after changing maps/cameras.
+                    for(int settle=0;settle<3;settle++)
+                    {
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);QueueRedraw();
+                        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    }
+                    GD.Print($"EXPANDED_VIEW {name} center={Unproject(battleCenter)} coreScreen={Project(sim.Base(0).Position)}");
+                }
+                using var frame=GetViewport().GetTexture().GetImage();
+                if(frame==null||frame.IsEmpty())throw new Exception("Renderer returned no image");
+                if(nativeResolution)
+                {
+                    var pixels=GetWindow().Size;
+                    var expected=(Vector2)pixels;
+                    GD.Print($"NATIVE_PIXELS window={pixels} render={frame.GetSize()} expectedContent={expected}");
+                    if(((Vector2)frame.GetSize()).DistanceTo(expected)>2)throw new Exception("Render does not fill native window resolution");
+                }
+                var outputArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--capture-dir=",StringComparison.Ordinal));
+                var directory=outputArg==null?ProjectSettings.GlobalizePath("res://.build-cache"):System.IO.Path.GetFullPath(outputArg["--capture-dir=".Length..]);
+                System.IO.Directory.CreateDirectory(directory);
+                var path=System.IO.Path.Combine(directory,name+".png");
+                if(frame.SavePng(path)!=Error.Ok)throw new Exception("Could not save rendered frame");
+                GD.Print($"CAMERA_FRAME {name} zoom={battleZoom:F3} size={frame.GetSize()}");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))
+            {
+                SetProcessInput(false);SetProcessUnhandledInput(false);
+                models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+                for(int map=0;map<Maps.All.Length;map++)
+                {
+                    mapChoice.Select(map);StartMatch();SetProcess(false);selected.Add(sim.Base(0).Id);
+                    await Capture($"expanded-{map}-opening");
+                    float next=0;
+                    while(sim.Time<150&&!sim.Finished)
+                    {
+                        if(sim.Time>=next){CombinedArmsPlayer.Tick(sim,true);next=sim.Time+3;}
+                        sim.TickHybridAi();sim.Tick(1f/30);
+                    }
+                    ResetBattleCamera();await Capture($"expanded-{map}-base");
+                    battleZoom=.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
+                    await Capture($"expanded-{map}-overview");
+                    foreach(var corner in new[]{Vector2.Zero,new Vector2(sim.Width-1,0),new Vector2(sim.Width-1,sim.Height-1),new Vector2(0,sim.Height-1)})
+                    {
+                        CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=minimapOrigin+corner*minimapCell});
+                        if(Unproject(battleCenter).DistanceTo(corner)>.02f)throw new Exception("Expanded minimap corner navigation failed");
+                    }
+                    battleOffset+=new Vector2(100000,100000);ClampBattleCamera();
+                    if(!sim.InAirBounds(Unproject(battleCenter)))throw new Exception("Expanded camera escaped world bounds");
+                    ResetBattleCamera();
+                    if(Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Expanded camera did not return home");
+                }
+                GD.Print("EXPANDED_MAP_RENDER_OK three maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp");
+                GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--mining-traffic-render"))
+            {
+                SetProcessInput(false);SetProcessUnhandledInput(false);airControlsFixture=false;
+                sim=new Simulation(2);sim.Ores[1].Position=new(40,19);
+                var miner=sim.Units.Single(u=>u.Team==1&&u.Kind==Kind.Harvester);
+                miner.Position=new(40,18);sim.Order(miner,"harvest",sim.Ores[1].Id,sim.Ores[1].Position,"Manual mining traffic audit",true);
+                sim.RefreshVision();selected.Clear();selected.Add(miner.Id);model=RulesOnlyModel;
+                battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(39,18));
+                foreach(int seconds in new[]{30,32,34,60,150})
+                {
+                    while(sim.Time<seconds){sim.TickHybridAi();sim.Tick(1f/30);}
+                    // Diagnostic observer only. No additional units or economic gifts.
+                    // The real opponent still makes decisions with its own normal fog.
+                    for(int x=34;x<45;x++)for(int y=12;y<25;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                    lastEvent="TRAFFIC DIAGNOSTIC / opposing mining trips / original coastal layout";
+                    await Capture($"mining-traffic-{seconds}");
+                    GD.Print($"MINING_TRAFFIC_FRAME time={sim.Time:F2} earned={sim.Teams[1].Earned} miners="+
+                        string.Join(";",sim.Units.Where(u=>u.Team==1&&u.Alive&&u.Kind==Kind.Harvester).Select(u=>$"{u.Id}:{u.Position}:cargo={u.Cargo}:path={u.Path.Count}:{u.Source}")));
+                }
+                if(sim.Teams[1].Earned<1600||miner.Source!="Player"||!float.IsPositiveInfinity(miner.LockUntil))throw new Exception("Native mining traffic did not recover or changed manual ownership");
+                GD.Print("MINING_TRAFFIC_RENDER_OK original geometry, paid economy, manual assignment preserved");
+                GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--expansion-recovery-render"))
+            {
+                SetProcessInput(false);SetProcessUnhandledInput(false);airControlsFixture=false;
+                sim=ExpansionRecoveryTests.Fixture();selected.Clear();selected.Add(sim.Base(1).Id);model=RulesOnlyModel;
+                battleZoom=1.2f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(32,18));
+                foreach(int elapsed in new[]{0,1,15,80,180})
+                {
+                    while(sim.Time<400+elapsed&&!sim.Finished){sim.TickHybridAi();sim.Tick(1f/30);}
+                    // Observer overlay for this diagnostic only; team 1 retains its
+                    // normal vision, resources, build rules and ordinary unit orders.
+                    for(int x=20;x<48;x++)for(int y=8;y<30;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                    lastEvent=$"RECOVERY DIAGNOSTIC / enemy credits ${(int)sim.Teams[1].Credits} / ore delivered ${sim.Teams[1].Earned}";
+                    await Capture($"expansion-recovery-{elapsed}");
+                    GD.Print($"EXPANSION_RECOVERY_FRAME elapsed={sim.Time-400:F2} credits={sim.Teams[1].Credits} earned={sim.Teams[1].Earned} factory={sim.Has(1,Kind.Factory)} refineries="+
+                        string.Join(";",sim.Units.Where(u=>u.Team==1&&u.Alive&&u.Kind==Kind.Refinery).Select(u=>$"{u.Position}:construction={u.Construction}")));
+                }
+                if(sim.Teams[1].Earned<320||!sim.Has(1,Kind.Factory))throw new Exception("Native recovery did not restore income and vehicle production");
+                GD.Print("EXPANSION_RECOVERY_RENDER_OK paid salvage, construction, renewed deliveries and operational factory");
+                GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--refinery-rally-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+                sim.Ores.Clear();sim.Ores.Add(new(10000,new(3,6)));sim.Ores.Add(new(10001,new(7,8)));
+                var refinery=sim.Spawn(0,Kind.Refinery,new(3,8));sim.Spawn(0,Kind.PowerPlant,new(5,12));
+                sim.RefreshVision();selected.Clear();selected.Add(refinery.Id);model=RulesOnlyModel;
+                battleZoom=1.5f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(5,8));
+                if(!EconomyInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Right,Position=Project(new(7,8))})||refinery.MiningRally!=10001)
+                    throw new Exception("Native refinery ore assignment failed");
+                await Capture("refinery-ore-rally");
+                if(!queueInfo.Text.Contains("Ore rally set"))throw new Exception("Refinery assignment status missing");
+                EconomyInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Right,Position=Project(refinery.Position)});
+                await Capture("refinery-auto-rally");
+                if(refinery.MiningRally!=-1||!queueInfo.Text.Contains("Auto mining"))throw new Exception("Native automatic mining reset failed");
+                GD.Print("REFINERY_RALLY_RENDER_OK native ore assignment, empty-queue marker and automatic reset");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--defense-coverage-render"))
+            {
+                sim=new Simulation(1,expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();model=RulesOnlyModel;
+                var generator=sim.Spawn(0,Kind.PowerPlant,new(0,13));sim.Spawn(0,Kind.Barracks,new(0,7));
+                var tower=sim.Spawn(0,Kind.Turret,new(5,13));selected.Add(tower.Id);
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                battleZoom=1.6f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(7,11));
+                await Capture("defense-coverage-selected");
+                if(!showDefenseCoverage||!coverageCells.Any(c=>c.Cell==new Vector2I(5,10)&&!c.Clear))throw new Exception("Selected turret lacks ridge warning");
+                placing=Kind.Turret;mouse=Project(new(6,9));await Capture("defense-coverage-placement");
+                if(coverageOrigin!=new Vector2(6,9)||!showDefenseCoverage)throw new Exception("Placement coverage did not follow cursor");
+                placing=null;tower.Kind=Kind.PhotonArray;generator.DisabledUntil=sim.Time+20;await Capture("defense-coverage-low-power");
+                if(defenseCoverageActive)throw new Exception("Unpowered photon coverage appears active");
+                selected.Clear();await Capture("defense-coverage-cleared");
+                if(showDefenseCoverage)throw new Exception("Deselected coverage persists");
+                GD.Print("DEFENSE_COVERAGE_RENDER_OK selected, placement, terrain occlusion, low power, deselection");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--infantry-art-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.Clear();sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
+                sim.Spawn(0,Kind.Base,new(2,2));sim.Spawn(1,Kind.Base,new(21,20));
+                sim.Spawn(0,Kind.Barracks,new(3,3));
+                foreach(var kind in new[]{Kind.Infantry,Kind.Rocket})foreach(int heading in Enumerable.Range(0,8))
+                {
+                    var unit=sim.Spawn(heading%2,kind,new(7+heading%4*2.5f,7+heading/4*2.5f+(kind==Kind.Rocket?6:0)));
+                    unit.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
+                    if(heading==0)selected.Add(unit.Id);
+                }
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                trainTab.Visible=true;buildTab.Visible=false;battleZoom=2;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
+                lastEvent="INFANTRY ART REVIEW / rifles and launchers / eight headings / both teams";
+                await Capture("infantry-headings");
+                battleZoom=1;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
+                await Capture("infantry-normal");
+                foreach(var unit in sim.Units.Where(u=>u.Kind is Kind.Infantry or Kind.Rocket))
+                {
+                    unit.Hp*=.7f;unit.Path.Add(unit.Position+unit.Facing);
+                    sim.Shots.Add(new(unit.Position,unit.Position+unit.Facing*1.5f,false,sim.Time,SourceKind:unit.Kind));
+                }
+                sim.Time+=.035f;battleZoom=2;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
+                await Capture("infantry-fire-wounded");
+                foreach(float zoom in new[]{.7f,1f,2f})
+                {
+                    battleZoom=zoom;
+                    foreach(var unit in sim.Units.Where(u=>u.Kind is Kind.Infantry or Kind.Rocket))
+                        if(PickBattleUnit(sim.Units,UnitScreen(unit)+new Vector2(0,-17)*zoom)?.Id!=unit.Id)
+                            throw new Exception("Infantry helmet selection failed");
+                }
+                GD.Print("INFANTRY_ART_RENDER_OK both roles, eight headings, both teams, two zooms, wounded firing and helmet selection at three zooms");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--placement-hint-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
+                placing=Kind.PowerPlant;
+                foreach(var point in new[]{new Vector2(3,13),sim.Base(0).Position,new Vector2(15,15)})
+                {
+                    battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(point);mouse=Project(point);
+                    var reason=sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse)));
+                    var hint=PlacementHint()??throw new Exception("Missing placement hint");
+                    if(hint.Valid!=(reason.Length==0)||reason.Length>0&&hint.Text!=reason)throw new Exception("Placement reason differs from build validation");
+                    await Capture(reason.Length==0?"placement-valid":point==sim.Base(0).Position?"placement-occupied":"placement-range");
+                }
+                var exposedPoint=new Vector2(3,13);var attacker=sim.Spawn(1,Kind.Tank,new(6,13));sim.RefreshVision();
+                battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(exposedPoint);mouse=Project(exposedPoint);
+                var exposedHint=PlacementHint()??throw new Exception("Missing exposed placement hint");
+                if(!exposedHint.Valid||!exposedHint.Exposed||!exposedHint.Text.Contains("Exposed to enemy fire"))throw new Exception("Exposed construction must remain allowed with warning");
+                await Capture("placement-exposed");
+                sim.Visible[0,6,13]=false;
+                if(PlacementHint()?.Exposed!=false)throw new Exception("Construction warning reveals hidden attacker");
+                await Capture("placement-unseen");
+                mouse=MinimapPanel.GetCenter();if(PlacementHint()!=null)throw new Exception("Hint covers minimap");
+                mouse=new Vector2(BattleRight+20,250);if(PlacementHint()!=null)throw new Exception("Hint covers sidebar");
+                placing=null;if(PlacementHint()!=null)throw new Exception("Cancelled hint persists");
+                GD.Print("PLACEMENT_HINT_RENDER_OK valid, occupied, range, exposed, unseen, minimap, sidebar and cancellation");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--opening-guidance-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
+                Unit Place(Kind kind,Vector2 point)
+                {
+                    if(!sim.Build(0,kind,point,out var error))throw new Exception(error);
+                    var building=sim.Units.Last(u=>u.Team==0&&u.Kind==kind);selected.Clear();selected.Add(building.Id);return building;
+                }
+                void Complete(Unit unit){unit.Construction=0;unit.Hp=unit.MaxHp;}
+                var power=Place(Kind.PowerPlant,new(3,13));sim.Tick(2);lastEvent="Power plant construction in progress.";
+                await Capture("opening-power-building");Complete(power);
+                var refinery=Place(Kind.Refinery,new(5,8));lastEvent="Refinery construction in progress.";
+                await Capture("opening-refinery-building");Complete(refinery);
+                var barracks=Place(Kind.Barracks,new(7,11));lastEvent="Barracks construction in progress.";
+                await Capture("opening-barracks-building");Complete(barracks);
+                power.DisabledUntil=sim.Time+20;Place(Kind.PowerPlant,new(0,15));lastEvent="Additional power plant construction in progress.";
+                await Capture("opening-power-recovery");
+                GD.Print("OPENING_GUIDANCE_RENDER_OK pending construction and low-power recovery");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--clearance-layout-render"))
+            {
+                var layoutArg=OS.GetCmdlineUserArgs().First(a=>a.StartsWith("--layout-json="));
+                using var layouts=System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(layoutArg["--layout-json=".Length..]));
+                foreach(var layout in layouts.RootElement.EnumerateArray())
+                {
+                    sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+                    foreach(var item in layout.GetProperty("buildings").EnumerateArray())
+                    {
+                        var kind=Enum.Parse<Kind>(item.GetProperty("kind").GetString()!);
+                        if(kind!=Kind.Base)sim.Spawn(0,kind,new(item.GetProperty("x").GetSingle(),item.GetProperty("y").GetSingle()));
+                    }
+                    buildingArtScale=1;sim.RefreshVision();battleZoom=1.2f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(5,10));
+                    await Capture("clearance-"+layout.GetProperty("clearance").GetString());
+                }
+                GD.Print("CLEARANCE_LAYOUT_RENDER_OK actual proposed build positions, original art size, same camera");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--building-cycle-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                var rear=sim.Spawn(0,Kind.Factory,new(8,9));var front=sim.Spawn(0,Kind.PowerPlant,new(8,10));sim.RefreshVision();
+                battleZoom=2;battleOffset+=battleCenter-Project(new(8,9));
+                var point=(from x in Enumerable.Range(-45,91) from y in Enumerable.Range(-70,71)
+                    let p=UnitScreen(front)+new Vector2(x,y)*battleZoom where BattleHit(front,p)&&BattleHit(rear,p) select p).First();
+                void Click(bool alternate)
+                {
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true,AltPressed=alternate});
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false,AltPressed=alternate});
+                }
+                Click(false);if(!selected.SetEquals(new[]{front.Id}))throw new Exception("Native front selection failed");await Capture("building-cycle-front");
+                Click(true);if(!selected.SetEquals(new[]{rear.Id}))throw new Exception("Native rear selection failed");await Capture("building-cycle-rear");
+                GD.Print("BUILDING_CYCLE_RENDER_OK normal front and Option-selected rear through real input");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--dense-base-render"))
+            {
+                sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+                foreach(var entry in new[]{(Kind.PowerPlant,2,12),(Kind.Refinery,1,6),(Kind.Barracks,0,12),(Kind.Factory,2,14),
+                    (Kind.PowerPlant,4,12),(Kind.Refinery,5,15),(Kind.DroneBay,0,10),(Kind.Shipyard,5,5),(Kind.PowerPlant,0,14)})
+                    sim.Spawn(0,entry.Item1,new(entry.Item2,entry.Item3));
+                sim.RefreshVision();battleZoom=1.5f;battleOffset+=battleCenter-Project(new(3,10));
+                buildingArtScale=1;await Capture("dense-base-original");
+                buildingArtScale=.82f;await Capture("dense-base-compact");
+                GD.Print("DENSE_BASE_COMPARISON_OK same native layout with shared drawing/picking bounds");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--command-feedback-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                var tank=sim.Spawn(0,Kind.Tank,new Vector2(7,10));selected.Add(tank.Id);
+                battleZoom=1.5f;battleOffset+=battleCenter-Project(new Vector2(9,10));sim.RefreshVision();
+                var goal=new Vector2(8,8);
+                _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
+                if(commandFeedbackUntil<=sim.Time||commandFeedbackAttack||commandFeedbackPosition.DistanceTo(goal)>.01f||tank.Action!="move")throw new Exception("Move input did not confirm destination");
+                sim.Time+=.25f;await Capture("command-move");
+                var enemy=sim.Spawn(1,Kind.Infantry,new Vector2(9,10));sim.RefreshVision();
+                _UnhandledInput(new InputEventMouseButton{Position=UnitScreen(enemy),ButtonIndex=MouseButton.Right,Pressed=true});
+                if(!commandFeedbackAttack||commandFeedbackPosition!=enemy.Position||tank.Target!=enemy.Id)throw new Exception("Attack input did not confirm target");
+                sim.Time+=.25f;await Capture("command-attack");
+                float expiry=commandFeedbackUntil;selected.Clear();
+                _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
+                if(commandFeedbackUntil!=expiry)throw new Exception("Empty selection generated command confirmation");
+                sim.Time=expiry+.1f;await Capture("command-expired");
+                var emptyOre=sim.Ores[0];emptyOre.Amount=0;
+                var miner=sim.Spawn(0,Kind.Harvester,emptyOre.Position+Vector2.Right);sim.RefreshVision();selected.Add(miner.Id);
+                battleOffset+=battleCenter-Project(emptyOre.Position);
+                _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=true});
+                if(commandFeedbackUntil!=expiry||miner.Action!="hold")throw new Exception("Rejected mining order generated a success confirmation");
+                GD.Print("COMMAND_FEEDBACK_OK actual move/attack input, empty-selection and depleted-mine rejection, expiry");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--air-formation-render")||OS.GetCmdlineUserArgs().Contains("--large-selection-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                var drones=Enumerable.Range(0,64).Select(i=>sim.Spawn(0,i%3==0?Kind.Kestrel:i%3==1?Kind.Hornet:Kind.Wisp,new Vector2(3+i%8*.8f,3+i/8*.8f))).ToArray();
+                var slots=sim.FormationSlots(drones,new Vector2(11,10));
+                foreach(var drone in drones){selected.Add(drone.Id);sim.Order(drone,"move",-1,slots[drone.Id],"Player formation",true);}
+                battleZoom=1.5f;battleOffset+=battleCenter-Project(new Vector2(9,9));
+                for(int frame=0;frame<75;frame++)sim.Tick(1f/30);
+                await Capture("air-formation-flight");
+                for(int frame=0;frame<1125;frame++)sim.Tick(1f/30);
+                if(drones.Any(u=>u.Path.Count>0||u.Position.DistanceTo(slots[u.Id])>.35f))throw new Exception("Native mixed swarm did not reach formation");
+                await Capture("air-formation-arrival");
+                if(OS.GetCmdlineUserArgs().Contains("--large-selection-render"))
+                {
+                    if(healthOverlays.Count!=0)throw new Exception("Healthy large selection retained health clutter");
+                    var wounded=drones.Where((_,i)=>i%11==0).ToArray();foreach(var drone in wounded)drone.Hp=drone.MaxHp*.3f;
+                    await Capture("large-selection-wounded");
+                    if(healthOverlays.Count!=wounded.Length||wounded.Any(u=>!healthOverlays.Any(h=>h.Unit.Id==u.Id)))throw new Exception("Large selection hides wounded health");
+                    selected.Clear();selected.Add(drones[1].Id);await Capture("large-selection-single");
+                    if(!healthOverlays.Any(h=>h.Unit.Id==drones[1].Id))throw new Exception("Single healthy selection lost health bar");
+                    GD.Print("LARGE_SELECTION_OK healthy group clarity, wounded visibility, single-unit detail");
+                }
+                selected.Clear();await Capture("air-formation-unselected");
+                GD.Print("AIR_FORMATION_RENDER_OK 64 mixed aircraft reached distinct slots");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--defense-turret-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                foreach(int heading in Enumerable.Range(0,8))
+                {
+                    var tower=sim.Spawn(heading%2,Kind.Turret,new(6+heading%4*3,7+heading/4*5));
+                    tower.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
+                    sim.Shots.Add(new(tower.Position,tower.Position+tower.Facing*3,false,sim.Time,SourceKind:Kind.Turret));
+                }
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                battleZoom=1;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
+                sim.Time+=.035f;await Capture("defense-turret-base");
+                battleZoom=2;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
+                foreach(var tower in sim.Units.Where(u=>u.Kind==Kind.Turret))
+                {
+                    if(!BattleHit(tower,UnitScreen(tower)+TurretMuzzleOffset(tower.Facing)*battleZoom))throw new Exception("Turret barrel cannot be selected");
+                    if(BattleHit(tower,UnitScreen(tower)+new Vector2(-40,-60)*battleZoom))throw new Exception("Turret transparent corner steals input");
+                }
+                await Capture("defense-turret-zoom");
+                sim.Shots.Clear();foreach(var tower in sim.Units.Where(u=>u.Kind==Kind.Turret))tower.Construction=Content.Get(Kind.Turret).Seconds*.5f;
+                await Capture("defense-turret-construction");
+                GD.Print("DEFENSE_TURRET_RENDER_OK eight headings, barrel picking, transparent margins, construction");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--crawler-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();sim.Rocks.Clear();
+                foreach(int team in new[]{0,1})foreach(int heading in new[]{0,1,2,3})
+                {
+                    var crawler=sim.Spawn(team,Kind.Artillery,new Vector2(6+heading*3,8+team*4));
+                    crawler.Facing=Vector2.FromAngle(heading*Mathf.Pi/2);
+
+                }
+                sim.RefreshVision();
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                battleZoom=2;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
+                await Capture("siege-crawler");
+                foreach(var crawler in sim.Units.Where(u=>u.Kind==Kind.Artillery))
+                    sim.Shells.Add(new(crawler.Team,crawler.Position,crawler.Position+crawler.Facing*4,sim.Time,sim.Time+1.2f));
+                sim.Time+=.04f;await Capture("siege-crawler-launch");
+                sim.Time+=.56f;await Capture("siege-crawler-flight");
+                GD.Print("CRAWLER_RENDER_OK both teams, four headings");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--tank-fire-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                foreach(int heading in Enumerable.Range(0,8))
+                {
+                    var tank=sim.Spawn(heading%2,Kind.Tank,new(6+heading%4*3,7+heading/4*5));
+                    tank.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
+                    sim.Shots.Add(new(tank.Position,tank.Position+tank.Facing*2,false,sim.Time,SourceKind:Kind.Tank));
+                }
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                battleZoom=2;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
+                sim.Time+=.035f;await Capture("tank-fire-headings");
+                GD.Print("TANK_FIRE_RENDER_OK eight headings, snapshot tracer origins");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--utility-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+                foreach(int team in new[]{0,1})foreach(var kind in new[]{Kind.Harvester,Kind.Medic})
+                {
+                    var unit=sim.Spawn(team,kind,new Vector2(8+team*3,8+(kind==Kind.Medic?3:0)));
+                    unit.Facing=team==0?Vector2.Right:Vector2.Up;
+                }
+                sim.Spawn(0,Kind.Wisp,new(10,10));sim.RefreshVision();
+                battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9.5f,9.5f));
+                await Capture("utility-empty");
+                foreach(var miner in sim.Units.Where(u=>u.Kind==Kind.Harvester))miner.Cargo=160;
+                await Capture("utility-loaded");
+                foreach(var miner in sim.Units.Where(u=>u.Kind==Kind.Harvester))miner.Cargo=80;
+                await Capture("utility-half");
+                for(int heading=0;heading<8;heading++)
+                {
+                    foreach(var vehicle in sim.Units.Where(u=>u.Kind is Kind.Harvester or Kind.Medic))vehicle.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
+                    await Capture($"utility-heading-{heading}");
+                }
+                battleZoom=1.6f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9.5f,9.5f));
+                await Capture("utility-game-zoom");
+                GD.Print("UTILITY_RENDER_OK both teams, eight headings, empty/half/full cargo and game zoom");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--ore-render"))
+            {
+                var ore=sim.Ores.First();sim.Spawn(0,Kind.Wisp,ore.Position);sim.RefreshVision();
+                battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(ore.Position);
+                await Capture("ore-deposit");
+                ore.Amount=0;sim.RefreshVision();await Capture("ore-depleted");
+                if(sim.KnownOreAmount(0,ore)!=0)throw new Exception("Visible depleted ore did not update knowledge");
+                GD.Print("ORE_RENDER_OK full and depleted deposit at native maximum zoom");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--relay-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};selected.Clear();
+                var troop=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry);selected.Add(troop.Id);
+                foreach(float zoom in new[]{.75f,1f,2.5f})
+                {
+                    battleZoom=zoom;battleOffset=Vector2.Zero;
+                    battleOffset=battleCenter-Project(sim.RelayPosition);
+                    var target=Project(sim.RelayPosition)+new Vector2(0,-33)*zoom;
+                    _UnhandledInput(new InputEventMouseButton{Position=target,ButtonIndex=MouseButton.Right,Pressed=true});
+                    if(troop.Action!="capture"||troop.Source!="Player")throw new Exception("Relay emitter click missed capture order");
+                }
+                foreach(int owner in new[]{-1,0,1})
+                {
+                    sim.RelayOwner=owner;sim.RelayCapturing=-1;sim.RelayContested=false;
+                    await Capture("relay-owner-"+owner);
+                }
+                sim.RelayOwner=-1;sim.RelayCapturing=0;sim.RelayProgress=4;
+                await Capture("relay-capturing");sim.RelayContested=true;await Capture("relay-contested");
+                GD.Print("RELAY_RENDER_OK three-zoom emitter capture, ownership, progress and contest states");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--settings-render"))
+            {
+                ToggleAudioSettings();await Capture("game-settings");
+                var settingsBox=audioSettings.GetChildren().OfType<Control>().First();
+                if(!audioSettings.GetGlobalRect().Encloses(settingsBox.GetGlobalRect()))throw new Exception("Settings card outside overlay");
+                foreach(var control in settingsBox.GetChildren().OfType<Control>().Where(c=>c.Visible))
+                    if(!new Rect2(Vector2.Zero,settingsBox.Size).Encloses(control.GetRect()))throw new Exception("Settings control outside card");
+                // Closing the fixture must not save over player preferences.
+                audioSettings.Visible=false;paused=settingsWasPaused;
+                GD.Print("SETTINGS_RENDER_OK centered card, control bounds, no preferences written");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--infantry-detail-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                foreach(int team in new[]{0,1})foreach(var kind in new[]{Kind.Infantry,Kind.Rocket})
+                {
+                    var troop=sim.Spawn(team,kind,new Vector2(8+team*3,8+(kind==Kind.Rocket?3:0)));
+                    troop.Facing=team==0?Vector2.Right:Vector2.Up;
+                }
+                sim.RefreshVision();battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new Vector2(9.5f,9.5f));
+                foreach(var troop in sim.Units.Where(u=>u.Team==0&&!u.Building))
+                {
+                    var point=UnitScreen(troop)+new Vector2(0,-16)*battleZoom;
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false});
+                    if(selected.Count!=1||!selected.Contains(troop.Id))throw new Exception("Armored infantry helmet cannot be selected");
+                }
+                selected.Clear();await Capture("infantry-detail");GD.Print("INFANTRY_DETAIL_OK armor, launcher, both teams and helmet picking");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--drone-detail-render"))
+            {
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                foreach(int team in new[]{0,1})foreach(var kind in new[]{Kind.Wisp,Kind.Hornet})
+                {
+                    var drone=sim.Spawn(team,kind,new Vector2(8+team*4,8+(kind==Kind.Hornet?4:0)));
+                    drone.Facing=team==0?Vector2.Right:Vector2.Up;
+                }
+                sim.RefreshVision();battleZoom=2.5f;battleOffset=Vector2.Zero;
+                battleOffset+=battleCenter-Project(new Vector2(10,10));
+                if(!OS.GetCmdlineUserArgs().Contains("--direct-drone-bodies")&&droneBodies.Any(t=>t==null))
+                    throw new Exception("Drone detail fixture did not receive both cached bodies");
+                var cameraBefore=battleOffset;
+                foreach(float zoom in new[]{.75f,1f,2.5f})
+                {
+                    battleZoom=zoom;battleOffset=Vector2.Zero;
+                    battleOffset+=battleCenter-Project(new Vector2(10,10));
+                    foreach(var drone in sim.Units.Where(u=>u.Team==0&&u.Airborne))
+                    {
+                        var click=UnitScreen(drone)+new Vector2(12,-5)*zoom;
+                        _UnhandledInput(new InputEventMouseButton{Position=click,ButtonIndex=MouseButton.Left,Pressed=true});
+                        _UnhandledInput(new InputEventMouseButton{Position=click,ButtonIndex=MouseButton.Left,Pressed=false});
+                        if(selected.Count!=1||!selected.Contains(drone.Id))throw new Exception("Drone rotor click did not select its visible unit");
+                        var destination=new Vector2(10,10);
+                        _UnhandledInput(new InputEventMouseButton{Position=Project(destination),ButtonIndex=MouseButton.Right,Pressed=true});
+                        if(drone.Source!="Player"||drone.Action!="move"||drone.Goal.DistanceTo(destination)>.01f)
+                            throw new Exception("Selected drone did not receive manual move at camera zoom");
+                        Hold();
+                    }
+                }
+                selected.Clear();battleZoom=2.5f;battleOffset=cameraBefore;
+                GD.Print("DRONE_INPUT_OK: both friendly drone types, visible rotor selection and manual move at three zoom levels");
+                int priorCacheDraws=droneCacheDraws;
+                await Capture("drone-detail");
+                if(!OS.GetCmdlineUserArgs().Contains("--direct-drone-bodies")&&droneCacheDraws==priorCacheDraws)throw new Exception("Detail fixture fell back instead of exercising cached bodies");
+                GD.Print($"DRONE_DETAIL_OK maxZoom=2.5 bothTeams=true cachedDraws={droneCacheDraws-priorCacheDraws} pixelsPerUnit={GetWindow().Size.X/ScreenSize.X*battleZoom}");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
+            {
+                ShowMenu();models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
+                connection.Text="Rules-only skirmish is ready. A local model is optional.";
+                _Process(0);await Capture("main-menu");
+                GD.Print("MENU_RENDER_OK");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--production-progress-render"))
+            {
+                await Capture("production-progress");
+                GD.Print("PRODUCTION_PROGRESS_RENDER_OK");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--pause-render"))
+            {
+                paused=true;await Capture("pause-native");
+                if(PauseBounds.End!=new Vector2(BattleRight,BattleBottom))throw new Exception("Native pause bounds mismatch");
+                GD.Print($"PAUSE_RENDER_OK bounds={PauseBounds} screen={ScreenSize}");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--core-alert-render"))
+            {
+                UpdateCoreAlert();sim.Base(0).Hp-=30;UpdateCoreAlert();await Capture("core-alert");
+                if(!coreAlertButton.Visible)throw new Exception("Core warning missing in native render");
+                if(coreAlertButton.GetGlobalRect().End.Y>100)throw new Exception("Core warning overlaps minimap title");
+                GD.Print("CORE_ALERT_RENDER_OK");await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--debrief-render"))
+            {
+                tutorial=new TutorialProgress();sim.Time=82;sim.Teams[0].Earned=800;sim.Teams[0].Produced=2;
+                sim.Finished=true;sim.Winner=0;sim.EndReason="Training complete: economy, combat production and AI control.";
+                _Process(0);await Capture("debrief-training");
+                foreach(var child in result.GetChildren().OfType<Control>().Where(c=>c.Visible))
+                    if(!new Rect2(Vector2.Zero,result.Size).Encloses(new Rect2(child.Position,child.Size)))throw new Exception("Debrief child outside panel");
+                if(!debriefSkirmish.Visible)throw new Exception("Training debrief action missing");
+                tutorial=null;sim.Winner=1;sim.EndReason="Command core destroyed";UpdateDebrief();await Capture("debrief-defeat");
+                if(debriefSkirmish.Visible||outcome.Text!="DEFEAT")throw new Exception("Regular debrief retained training controls");
+                GD.Print("DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility");
+                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--manual-render"))
+            {
+                ToggleFieldManual();
+                for(int page=0;page<ManualPages.Length;page++)
+                {
+                    manualText.GetVScrollBar().Value=manualText.GetVScrollBar().MaxValue;
+                    manualTabs[page].EmitSignal(Button.SignalName.Pressed);
+                    await Capture("field-manual-"+page);
+                    if(manualTabs.Count(tab=>tab.ButtonPressed)!=1||!manualTabs[page].ButtonPressed||manualText.Text!=ManualPages[page])
+                        throw new Exception("Manual tab does not match displayed chapter");
+                    if(manualText.GetVScrollBar().Value>.1)throw new Exception("Chapter switch retained old scroll position");
+                }
+                GD.Print("FIELD_MANUAL_RENDER_OK");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--sidebar-render"))
+            {
+                buildButtons[Kind.PowerPlant].EmitSignal(Button.SignalName.Pressed);
+                await Capture("sidebar-placement");
+                if(placing!=Kind.PowerPlant||!buildButtons[Kind.PowerPlant].ButtonPressed||buildButtons.Values.Count(b=>b.ButtonPressed)!=1||!economyHint.Text.Contains("Esc to cancel"))
+                    throw new Exception("Placement card and guidance do not match active building");
+                _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});UpdateEconomyUI();
+                if(placing!=null||buildButtons.Values.Any(b=>b.ButtonPressed))throw new Exception("Cancel retained placement selection");
+                await Capture("sidebar-build");
+                if(!aiControlButton.Visible||repairControlButton.Visible||!unitAiLevelButton.Visible)
+                    throw new Exception("Troop context contains building actions");
+                if(Mathf.Abs(sidebar.GetRect().End.X-ScreenSize.X)>.1f||Mathf.Abs(bottomHud.GetRect().End.X-(BattleRight-16))>.1f)
+                    throw new Exception("Responsive HUD is not aligned to viewport");
+                var cameraPoint=new Vector2(BattleRight-24,360);var anchor=Unproject(cameraPoint);
+                if(!CameraInput(new InputEventMouseButton{Position=cameraPoint,ButtonIndex=MouseButton.WheelUp,Pressed=true})||Project(anchor).DistanceTo(cameraPoint)>.1f)
+                    throw new Exception("Expanded battlefield camera/picking is misaligned");
+                CameraInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+                var factory=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Factory);selected.Clear();selected.Add(factory.Id);
+                trainModeButton.EmitSignal(Button.SignalName.Pressed);
+                if(!sim.Enqueue(0,Kind.Tank,factory.Id,out var queueError))throw new Exception(queueError);
+                await Capture("sidebar-production");
+                if(aiControlButton.Visible||!repairControlButton.Visible||!cancelControlButton.Visible)
+                    throw new Exception("Production context does not expose queue cancellation");
+                var item=catalogLabels[trainButtons[Kind.Tank]];
+                if(item.Name.Text!=Factions.UnitName(Kind.Tank,sim.Teams[0].Faction)||item.Price.Text!="$"+Content.Get(Kind.Tank).Cost||!item.Status.Text.Contains("Queue 1/5"))
+                    throw new Exception("Catalog name, price or queue state differs from game data");
+                selected.Clear();UpdateEconomyUI();
+                if(aiControlButton.Visible||repairControlButton.Visible||!selectionHelp.Visible)throw new Exception("Idle sidebar exposes irrelevant commands");
+                if(OS.GetCmdlineUserArgs().Contains("--aspect-audit"))
+                {
+                    GetWindow().Mode=Window.ModeEnum.Windowed;
+                    await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+                    foreach(var resolution in new[]{new Vector2I(1600,1000),new Vector2I(1600,900),new Vector2I(1920,810)})
+                    {
+                        GetWindow().Size=resolution;
+                        await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
+                        ApplyResponsiveLayout();
+                        var scroll=(ScrollContainer)trainButtons[Content.Troops.Last()].GetParent().GetParent();
+                        scroll.ScrollVertical=10000;
+                        await Capture($"display-fit-{resolution.X}x{resolution.Y}");
+                        var pixels=GetWindow().Size;
+                        if(Mathf.Abs(ScreenSize.X/ScreenSize.Y-(float)pixels.X/pixels.Y)>.003f||
+                            Mathf.Abs(sidebar.GetRect().End.X-ScreenSize.X)>.1f||Mathf.Abs(sidebar.Size.Y-ScreenSize.Y)>.1f)
+                            throw new Exception("Expanded canvas does not fill display aspect");
+                        if(!scroll.GetGlobalRect().Encloses(trainButtons[Content.Troops.Last()].GetGlobalRect()))
+                            throw new Exception("Final card clipped at display aspect");
+                        GD.Print($"DISPLAY_FIT_OK window={pixels} canvas={ScreenSize} sidebar reaches right/bottom edges; last recruit accessible");
+                    }
+                }
+                GD.Print($"RESPONSIVE_SIDEBAR_OK logical={ScreenSize} battleRight={BattleRight} troop/building/idle contexts, catalog data, wide camera anchor");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--context-label-render"))
+            {
+                var tower=sim.Units.Single(u=>u.Kind==Kind.Sentinel);
+                selected.Clear();hoveredBuildingLabel=-1;
+                if(ShowBuildingLabel(tower))throw new Exception("Idle tower caption should be contextual");
+                var top=UnitScreen(tower)+new Vector2(0,-48)*battleZoom;
+                if(HoveredBuildingLabel(top)!=tower.Id)throw new Exception("Tower-top hover misses caption owner");
+                hoveredBuildingLabel=HoveredBuildingLabel(top);
+                if(!ShowBuildingLabel(tower))throw new Exception("Hovered tower caption unavailable");
+                foreach(var point in new[]{aiStatusButton.GetGlobalRect().GetCenter(),fieldManualButton.GetGlobalRect().GetCenter(),sidebar.Position+new Vector2(50,300),new Vector2(40,140)})
+                    if(HoveredBuildingLabel(point)!=-1)throw new Exception("HUD activates underlying building caption");
+                hoveredBuildingLabel=-1;selected.Add(tower.Id);
+                await Capture("context-label-selected");
+                if(!worldLabels.Any(l=>l.Text=="ANTI-AIR"))throw new Exception("Selected tower caption not submitted");
+                selected.Clear();tower.Construction=Content.Get(tower.Kind).Seconds*.5f;
+                await Capture("context-label-construction");
+                if(!worldLabels.Any(l=>l.Text.StartsWith("ANTI-AIR / BUILDING")))throw new Exception("Construction progress caption missing");
+                tower.Construction=0;tower.DisabledUntil=sim.Time+20;selected.Add(tower.Id);
+                if(sim.BuildingEfficiency(tower)>0)throw new Exception("Disabled tower fixture remains powered");
+                await Capture("context-label-disabled");
+                if(!details.Text.Contains("Blackout: 20s")||details.Text.Contains("Operational"))throw new Exception("Disabled building details contradict blackout state");
+                if(!worldLabels.Any(l=>l.Text=="ANTI-AIR"))throw new Exception("Disabled selected tower loses identity");
+                var factory=sim.Spawn(0,Kind.Factory,new(6,12));factory.RepairEnabled=true;factory.Hp-=50;
+                sim.Teams[0].Credits=0;selected.Clear();selected.Add(factory.Id);sim.RefreshVision();
+                await Capture("building-status-low-power");
+                if(!details.Text.Contains("Low power: 35% speed")||!details.Text.Contains("Repairs waiting for credits"))
+                    throw new Exception("Factory details omit power or repair constraint");
+                sim.Spawn(0,Kind.PowerPlant,new(3,14));sim.Teams[0].Credits=100;factory.Hp=factory.MaxHp;
+                UpdateEconomyUI();
+                if(!details.Text.Contains("Operational / Repair standby"))throw new Exception("Recovered factory status did not clear constraints");
+                GD.Print("BUILDING_STATUS_OK: low power, repair funds, full-health standby, recovery");
+                foreach(var kind in new[]{Kind.DroneBay,Kind.Shipyard})
+                {
+                    var service=sim.Spawn(0,kind,new(7,14));service.Hp-=50;service.RepairEnabled=true;
+                    sim.Teams[0].Credits=0;
+                    foreach(var power in sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.PowerPlant))power.Hp=0;
+                    selected.Clear();selected.Add(service.Id);sim.RefreshVision();
+                    await Capture("service-status-"+kind);
+                    if(!details.Text.Contains("Repairs waiting for credits")||!details.Text.Contains("Service: 35%"))
+                        throw new Exception("Service building loses repair or power status");
+                    if(details.GetMinimumSize().Y>46)throw new Exception("Service details exceed allocated height");
+                    service.DisabledUntil=sim.Time+20;UpdateEconomyUI();
+                    if(!details.Text.Contains("Blackout: 20s")||!details.Text.Contains("Service: 0%"))
+                        throw new Exception("Service override hides blackout status");
+                    service.Hp=0;
+                }
+                GD.Print("SERVICE_DETAILS_OK: air/naval power, repair funds, blackout, text height");
+                GD.Print("CONTEXT_LABELS_OK: idle, tower-top hover, HUD exclusion, selection, construction");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--production-feedback-render"))
+            {
+                var yard=SelectedBuilding()??throw new Exception("Select a producer for production feedback render");
+                if(!sim.Enqueue(0,Kind.Tidebreaker,yard.Id,out var error))throw new Exception(error);
+                sim.Spawn(0,Kind.DroneBay,new(7,12));sim.Spawn(0,Kind.Barracks,new(8,14));
+                if(sim.BuildingEfficiency(yard)>=1)throw new Exception("Production render requires low power");
+                await Capture("production-low-power");
+                yard.DisabledUntil=sim.Time+12;
+                await Capture("production-blackout");
+                GD.Print("PRODUCTION_RENDER_OK");GetTree().Quit();return;
+            }
+            await Capture("camera-render-base");
+            if(pointDefense)
+            {
+                var defense=sim.Units.Single(u=>u.Kind==Kind.Aegis);
+                var hits=sim.Interceptions.ToArray();sim.Interceptions.Clear();
+                defense.DisabledUntil=sim.Time+10;await Capture("aegis-blackout");defense.DisabledUntil=0;
+                var generators=sim.Units.Where(u=>u.Kind==Kind.PowerPlant&&u.Team==0).ToArray();
+                foreach(var generator in generators)generator.DisabledUntil=sim.Time+10;
+                if(sim.Supply(0)>=sim.Demand(0))throw new Exception("Aegis low-power fixture is not low power");
+                await Capture("aegis-low-power");foreach(var generator in generators)generator.DisabledUntil=0;
+                defense.Construction=8;await Capture("aegis-construction");defense.Construction=0;
+                sim.Interceptions.AddRange(hits);GD.Print("AEGIS_STATES_RENDER_OK blackout, low power and construction");
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--scout-route-render"))
+            {
+                var scout=sim.Units.Single(u=>selected.Contains(u.Id));
+                _UnhandledInput(new InputEventKey{Keycode=Key.H,Pressed=true});
+                if(scout.Action!="hold"||scout.Source!="Player"||scout.Path.Count!=0)
+                    throw new Exception("Hold shortcut did not clear selected scout route");
+                await Capture("scout-route-held");
+                GD.Print("SCOUT_HOLD_RENDER_OK");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("--construction-render"))
+            {
+                for(int i=0;i<5;i++)_Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+                await Capture("construction-half");
+                for(int i=0;i<600;i++)sim.Tick(1f/30);
+                if(sim.Units.Any(u=>u.Construction>0))throw new Exception("Construction fixture did not finish");
+                await Capture("construction-complete");
+                GD.Print("CONSTRUCTION_RENDER_OK");GetTree().Quit();return;
+            }
+            if(performance)
+            {
+                bool runtimeCadence=OS.GetCmdlineUserArgs().Contains("--runtime-cadence");
+                mutedAudio=!runtimeCadence;
+                if(runtimeCadence){effectsVolume=.001f;model=RulesOnlyModel;airControlsFixture=false;accumulator=0;paused=false;}
+                int audioActiveFrames=0;double runtimeSimSeconds=0;
+                long previousRuntimeFrame=System.Diagnostics.Stopwatch.GetTimestamp();
+                var measuredWindow=GetWindow().Size;
+                var measuredMode=GetWindow().Mode;
+                if(!nativeResolution&&(measuredMode!=Window.ModeEnum.Windowed||measuredWindow!=new Vector2I(1280,800)))
+                    throw new Exception("Requested windowed benchmark mode did not settle");
+                int samples=OS.GetCmdlineUserArgs().Contains("--long-performance")?1800:180;
+                int median=(samples-1)/2,p95=(int)Math.Ceiling(samples*.95)-1;
+                var durations=new double[samples];
+                // Snapshot contains mutable Unit references; serialize before simulation advances.
+                var initialNaval=naval||fullArmies?SaveGame.Encode(sim.Snapshot()):null;
+                int initialAir=sim.Units.Count(u=>u.Alive&&u.Airborne);
+                int initialSea=sim.Units.Count(u=>u.Alive&&u.Seaborne);
+                int initialGround=sim.Units.Count(u=>u.Alive&&!u.Building&&!u.Airborne&&!u.Seaborne);
+                int minMobile=initialAir+initialSea+initialGround;
+                int scoutRouteFrames=0,maxScoutWaypoints=0;
+                var phaseTotals=Vector4.Zero;
+                GD.Print($"RENDER_WORKLOAD scenario={(fullArmies?"full-armies":naval?"naval":"swarm")} waterTiles={sim.Water.Count} initialAir={initialAir} initialSea={initialSea} initialGround={initialGround} initialBuildings={sim.Units.Count(u=>u.Alive&&u.Building)}");
+                GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&sim.CanSee(0,u))}");
+                var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
+                measureDrawSubmission=true;
+                for(int i=-30;i<durations.Length;i++)
+                {
+                    if(i==0){unitDrawTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");}
+                    if(i>=0)
+                    {
+                        var scouts=sim.Units.Where(u=>u.Ready&&u.Kind==Kind.Wisp&&u.Source=="Rules"&&u.Action=="scout");
+                        int waypoints=scouts.Select(u=>u.Path.Count).DefaultIfEmpty(0).Max();
+                        if(waypoints>0)scoutRouteFrames++;
+                        maxScoutWaypoints=Math.Max(maxScoutWaypoints,waypoints);
+                    }
+                    if(samples>180&&i>0&&i%180==0)
+                    {
+                        // Repeat the same workload; do not let casualties or victory
+                        // make the latter part of a long sample artificially cheap.
+                        if(initialNaval!=null)sim=Simulation.Restore(SaveGame.Decode(initialNaval));
+                        else
+                        {
+                            sim=SwarmBenchmark.Fixture(64).Sim;
+                            foreach(var drone in sim.Units.Where(u=>u.Team==0&&u.Airborne))
+                                sim.Order(drone,"move",-1,new Vector2(13,8),"Render benchmark",true);
+                        }
+                    }
+                    drawSubmissionMilliseconds=0;drawSubmissionCount=0;
+                    long began=System.Diagnostics.Stopwatch.GetTimestamp();
+                    long simulated,prepared;
+                    if(runtimeCadence)
+                    {
+                        double delta=System.Diagnostics.Stopwatch.GetElapsedTime(previousRuntimeFrame,began).TotalSeconds;
+                        previousRuntimeFrame=began;float before=sim.Time;
+                        _Process(delta);
+                        if(i>=0){runtimeSimSeconds+=sim.Time-before;if(voices.Any(v=>v.Playing))audioActiveFrames++;}
+                        if(pending!=null||requests!=0)throw new Exception("Rules runtime benchmark requested a model");
+                        simulated=prepared=System.Diagnostics.Stopwatch.GetTimestamp();
+                    }
+                    else
+                    {
+                        sim.TickHybridAi();sim.Tick(1f/60);
+                        simulated=System.Diagnostics.Stopwatch.GetTimestamp();
+                        UpdateEconomyUI();UpdateCoreAlert();UpdateSupportUI();UpdateAiDiagnostics();QueueRedraw();
+                        prepared=System.Diagnostics.Stopwatch.GetTimestamp();
+                    }
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    if(GetWindow().Size!=measuredWindow||GetWindow().Mode!=measuredMode)
+                        throw new Exception("Window mode or resolution changed during measurement; discard sample");
+                    if(drawSubmissionCount!=1)throw new Exception($"Expected one drawing callback per sample, got {drawSubmissionCount}");
+                    if(i>=0)
+                    {
+                        minMobile=Math.Min(minMobile,sim.MobileCount(0)+sim.MobileCount(1));
+                        phaseTotals+=drawPhaseMilliseconds;
+                        drawCosts[i]=drawSubmissionMilliseconds;
+                        durations[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+                        simulationCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began,simulated).TotalMilliseconds;
+                        uiCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(simulated,prepared).TotalMilliseconds;
+                    }
+                }
+                measureDrawSubmission=false;
+                profileUnitDrawing=false;
+                foreach(var pair in unitDrawTotals.OrderByDescending(p=>p.Value.Milliseconds))
+                    GD.Print($"UNIT_DRAW_PROFILE kind={pair.Key} meanFrameMs={pair.Value.Milliseconds/samples:F4} meanInstanceUs={pair.Value.Milliseconds*1000/pair.Value.Draws:F2} meanVisible={pair.Value.Draws/(double)samples:F2}; CPU submission, excludes visibility/sorting and GPU time");
+                GD.Print($"SCOUT_ROUTING_WORKLOAD activeFrames={scoutRouteFrames} maxWaypoints={maxScoutWaypoints}");
+                GD.Print($"RENDER_MIN_MOBILE {minMobile}");
+                var phaseMeans=phaseTotals/samples;
+                GD.Print($"DRAW_PHASE_MEANS waterMs={phaseMeans.X:F3} unitsMs={phaseMeans.Y:F3} effectsFogMs={phaseMeans.Z:F3} labelsMs={phaseMeans.W:F3}; background, economy and fixed HUD are outside these phases");
+                Array.Sort(drawCosts);
+                GD.Print($"DRAW_SUBMISSION samples={samples} medianMs={drawCosts[median]:F3} p95Ms={drawCosts[p95]:F3} maxMs={drawCosts[samples-1]:F3}; Main._Draw CPU callback only, excludes child Control drawing and GPU execution");
+                Array.Sort(durations);
+                Array.Sort(simulationCosts);Array.Sort(uiCosts);
+                if(runtimeCadence)
+                {
+                    if(runtimeSimSeconds<=0||audioActiveFrames==0)throw new Exception("Runtime fixture did not exercise simulation and audio");
+                    GD.Print($"RUNTIME_CPU_PHASE processMedianMs={simulationCosts[median]:F3} processP95Ms={simulationCosts[p95]:F3} simulationSeconds={runtimeSimSeconds:F2} audioActiveFrames={audioActiveFrames} samples={samples}; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model");
+                }
+                else
+                GD.Print($"FRAME_CPU_PHASES simulationMedianMs={simulationCosts[median]:F3} simulationP95Ms={simulationCosts[p95]:F3} uiMedianMs={uiCosts[median]:F3} uiP95Ms={uiCosts[p95]:F3}; rendering callback and frame scheduling excluded from CPU phases");
+                GD.Print($"RENDER_FRAME_PACING samples={samples} medianMs={durations[median]:F2} p95Ms={durations[p95]:F2} maxMs={durations[samples-1]:F2} window={GetWindow().Size} alive={sim.Units.Count(u=>u.Alive)} initialAir={initialAir} initialGround={initialGround} initialSea={initialSea} modelCalls=0 repeatedWorkload={samples>180}; wall-frame latency, not isolated GPU time");
+            }
+            for(int i=0;i<5;i++)_Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+            if(photon)for(int i=0;i<16;i++)sim.Tick(1f/30);
+            await Capture("camera-render-zoom");
+            _Input(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            await Capture("camera-render-reset");
+            GD.Print("CAMERA_RENDER_OK");GetTree().Quit();
+        }
+        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+    }
+}

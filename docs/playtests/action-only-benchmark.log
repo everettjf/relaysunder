@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+BENCH_ORDER role=Harvester action=harvest target=10000 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+BENCH_ORDER role=Infantry action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=0 compact=False seconds=7.40 valid=4/4 promptTokens=1108 outputTokens=90 promptSeconds=2.87 outputSeconds=4.27 error=
+BENCH_ORDER role=Harvester action=harvest target=10000 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+BENCH_ORDER role=Infantry action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=0 compact=True seconds=6.75 valid=4/4 promptTokens=1087 outputTokens=71 promptSeconds=3.42 outputSeconds=3.30 error=
+BENCH_ORDER role=Harvester action=harvest target=10000 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+BENCH_ORDER role=Infantry action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=0 compact=True seconds=3.33 valid=4/4 promptTokens=1087 outputTokens=71 promptSeconds=0.05 outputSeconds=3.28 error=
+BENCH_ORDER role=Harvester action=harvest target=10000 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+BENCH_ORDER role=Infantry action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=0 compact=False seconds=4.32 valid=4/4 promptTokens=1108 outputTokens=90 promptSeconds=0.05 outputSeconds=4.21 error=
+BENCH_ORDER role=Tank action=hold target=-1 accepted=True
+BENCH_ORDER role=Medic action=repair target=10 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=220 compact=False seconds=8.73 valid=4/4 promptTokens=1252 outputTokens=114 promptSeconds=3.42 outputSeconds=5.27 error=
+BENCH_ORDER role=Tank action=hold target=-1 accepted=True
+BENCH_ORDER role=Medic action=repair target=10 accepted=True
+BENCH_ORDER role=Rocket action=attack target=32 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=220 compact=True seconds=7.53 valid=4/4 promptTokens=1231 outputTokens=88 promptSeconds=3.43 outputSeconds=4.07 error=
+BENCH_ORDER role=Tank action=hold target=-1 accepted=True
+BENCH_ORDER role=Medic action=repair target=10 accepted=True
+BENCH_ORDER role=Rocket action=attack target=32 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=220 compact=True seconds=4.06 valid=4/4 promptTokens=1231 outputTokens=88 promptSeconds=0.05 outputSeconds=4.00 error=
+BENCH_ORDER role=Tank action=hold target=-1 accepted=True
+BENCH_ORDER role=Medic action=repair target=10 accepted=True
+BENCH_ORDER role=Rocket action=hold target=-1 accepted=True
+BENCH_ORDER role=Artillery action=hold target=-1 accepted=True
+AI_BENCH reasonComparison=True inputComparison=False phase=220 compact=False seconds=5.37 valid=4/4 promptTokens=1252 outputTokens=114 promptSeconds=0.04 outputSeconds=5.29 error=

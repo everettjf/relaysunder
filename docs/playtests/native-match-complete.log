@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_BEGIN Ashen Crossing / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / no inference / no resets
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.1 living=8 cores=1500/1500 managedMB=9.8 audioFrames=28
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.1 living=15 cores=1500/1500 managedMB=10.7 audioFrames=88
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.1 living=25 cores=1500/1500 managedMB=4.4 audioFrames=109
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.1 living=37 cores=1500/1500 managedMB=6.3 audioFrames=137
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=50 cores=1500/1500 managedMB=7.2 audioFrames=165
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=35 cores=1346/1500 managedMB=5.2 audioFrames=1448
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=30 cores=1500/1500 managedMB=6.5 audioFrames=2554
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=31 cores=983/1500 managedMB=4.5 audioFrames=3619
+NATIVE_MATCH_SAMPLE game=270.0 wall=270.0 living=24 cores=1484/1500 managedMB=4.3 audioFrames=4752
+NATIVE_MATCH_SAMPLE game=300.0 wall=300.0 living=18 cores=1148/1500 managedMB=5.3 audioFrames=5302
+NATIVE_MATCH_SAMPLE game=330.0 wall=330.0 living=22 cores=965/1500 managedMB=6.4 audioFrames=5574
+NATIVE_MATCH_SAMPLE game=360.0 wall=360.0 living=20 cores=185/1500 managedMB=9.9 audioFrames=6278
+MATCH_END winner=1 time=365.79892 decisions=0
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=365.80 wallSeconds=366.06 frames=21944 medianMs=16.67 p95Ms=17.31 maxMs=45.88 peakLiving=52 sampledPeakManagedMB=10.7 audioFrames=6413 pixels=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

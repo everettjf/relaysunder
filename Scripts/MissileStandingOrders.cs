@@ -1,0 +1,31 @@
+using System.Linq;
+namespace SignalFront;
+public sealed partial class Simulation
+{
+    private void TickMissileStandingOrder(Unit carrier,bool critical)
+    {
+        if(carrier.Kind!=Kind.Atlas||critical)return;
+        bool firing=carrier.Source=="Rules"&&carrier.Action=="attack";
+        bool idle=carrier.Action=="hold"&&carrier.Source is "Pending" or "Rules";
+        bool rallied=carrier.Source=="Rally"&&carrier.Action=="move"&&carrier.Path.Count==0;
+        bool positioning=carrier.Source=="Rules"&&carrier.Action=="move";
+        if(positioning&&carrier.Path.Count>0)return;
+        if(!firing&&!idle&&!rallied&&!positioning)return;
+        bool Valid(Unit? target)=>target!=null&&target.Ready&&target.Team!=carrier.Team&&Combat.CanTarget(carrier,target)&&
+            CanSee(carrier.Team,target)&&carrier.Position.DistanceTo(target.Position)>=carrier.MinRange&&carrier.Position.DistanceTo(target.Position)<=carrier.Range;
+        var current=Get(carrier.Target);
+        if(firing&&Valid(current))return;
+        var target=Units.Where(u=>Valid(u))
+            .OrderBy(u=>u.Kind==Kind.Base?0:u.Kind==Kind.PowerPlant?1:u.Building?2:3)
+            .ThenBy(u=>carrier.Position.DistanceSquaredTo(u.Position)).ThenBy(u=>u.Id).FirstOrDefault();
+        if(target!=null)
+        {
+            Order(carrier,"attack",target.Id,target.Position,"Stand-off missile fire on visible target");carrier.Source="Rules";
+        }
+        else
+        {
+            if(firing||rallied||positioning)RuleOrder(carrier,"hold",carrier.Position,"Missile battery: awaiting targets in range");
+            TryPositionMissile(carrier);
+        }
+    }
+}

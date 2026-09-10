@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+OLLAMA_REQUEST unit=4 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 2 latency=3.9 inputTokens=954 outputTokens=85 prefill=0.06s generation=3.78s total=36
+OLLAMA_REQUEST unit=5 team=1 at=121.5 schedulingAge=5.0 priority=5.0 trigger=Initial review
+OLLAMA_REQUEST unit=6 team=1 at=121.5 schedulingAge=5.0 priority=5.0 trigger=Initial review
+OLLAMA_REQUEST unit=7 team=1 at=121.5 schedulingAge=5.0 priority=5.0 trigger=Initial review
+OLLAMA_REQUEST unit=13 team=1 at=121.5 schedulingAge=5.0 priority=5.0 trigger=Initial review
+OLLAMA_APPLIED 4 latency=11.0 inputTokens=1282 outputTokens=151 prefill=3.81s generation=7.18s total=40
+OLLAMA_REQUEST unit=16 team=1 at=133.5 schedulingAge=17.0 priority=17.0 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=133.5 schedulingAge=17.0 priority=17.0 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=1 at=133.5 schedulingAge=17.0 priority=17.0 trigger=Initial review
+OLLAMA_REQUEST unit=19 team=1 at=133.5 schedulingAge=17.0 priority=17.0 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.1 inputTokens=1348 outputTokens=90 prefill=3.98s generation=4.06s total=44
+OLLAMA_REQUEST unit=20 team=1 at=142.6 schedulingAge=26.1 priority=26.1 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=142.6 schedulingAge=26.1 priority=26.1 trigger=Initial review
+OLLAMA_REQUEST unit=22 team=1 at=142.6 schedulingAge=26.1 priority=26.1 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=142.6 schedulingAge=26.1 priority=26.1 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.0 inputTokens=1354 outputTokens=90 prefill=3.95s generation=4.02s total=48
+OLLAMA_REQUEST unit=24 team=1 at=151.6 schedulingAge=35.1 priority=35.1 trigger=Initial review
+OLLAMA_REQUEST unit=26 team=1 at=151.6 schedulingAge=35.1 priority=35.1 trigger=Initial review
+OLLAMA_REQUEST unit=27 team=1 at=151.6 schedulingAge=35.1 priority=35.1 trigger=Initial review
+OLLAMA_REQUEST unit=28 team=1 at=151.6 schedulingAge=35.1 priority=35.1 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.0 inputTokens=1349 outputTokens=89 prefill=3.93s generation=4.01s total=52
+OLLAMA_REQUEST unit=25 team=0 at=160.6 schedulingAge=44.0 priority=44.0 trigger=Nearby threats changed
+OLLAMA_APPLIED 1 latency=3.5 inputTokens=927 outputTokens=27 prefill=2.29s generation=1.20s total=53
+OLLAMA_REQUEST unit=29 team=1 at=165.1 schedulingAge=48.6 priority=48.6 trigger=Initial review
+OLLAMA_REQUEST unit=30 team=1 at=165.1 schedulingAge=48.6 priority=48.6 trigger=Initial review
+OLLAMA_REQUEST unit=31 team=1 at=165.1 schedulingAge=48.6 priority=48.6 trigger=Initial review
+OLLAMA_REQUEST unit=32 team=1 at=165.1 schedulingAge=46.9 priority=46.9 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.2 inputTokens=1346 outputTokens=90 prefill=4.00s generation=4.15s total=57
+OLLAMA_REQUEST unit=4 team=0 at=174.3 schedulingAge=57.8 priority=57.8 trigger=Mining access changed
+OLLAMA_APPLIED 1 latency=3.4 inputTokens=903 outputTokens=26 prefill=2.20s generation=1.16s total=58
+OLLAMA_REQUEST unit=5 team=1 at=178.7 schedulingAge=57.2 priority=57.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 team=1 at=178.7 schedulingAge=57.2 priority=57.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=13 team=1 at=178.7 schedulingAge=57.2 priority=57.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=33 team=1 at=178.7 schedulingAge=51.5 priority=51.5 trigger=Initial review
+OLLAMA_APPLIED 4 latency=10.8 inputTokens=1331 outputTokens=147 prefill=3.85s generation=6.91s total=62
+OLLAMA_REQUEST unit=34 team=1 at=190.5 schedulingAge=62.3 priority=62.3 trigger=Initial review
+OLLAMA_REQUEST unit=35 team=1 at=190.5 schedulingAge=57.1 priority=57.1 trigger=Initial review
+OLLAMA_REQUEST unit=16 team=1 at=190.5 schedulingAge=57.0 priority=57.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=17 team=1 at=190.5 schedulingAge=57.0 priority=57.0 trigger=Nearby threats changed

@@ -1,0 +1,11 @@
+# Quicksave backup and recovery
+
+September 9, 2026. A successful save preserves the previous validated quicksave as quicksave.json.bak before replacing the primary. Both writes flush a temporary file and rename it into place. A damaged or incompatible primary is never rotated over a valid backup. Failure to write the backup aborts before primary replacement. Invalid new game state is rejected before either file changes.
+
+Loading first validates the primary, then tries the backup only for missing, damaged or incompatible data. A recovered game stays paused and explicitly reports use of the previous backup. Recovery does not rewrite the damaged primary. If neither copy is valid, the existing game session is retained. Read permission errors are not silently treated as corrupt saves. There is still one active quicksave slot, not a multiple-slot save manager.
+
+Tests use unique temporary directories, never the player's actual save path. Covered first save, rotation, corrupt primary recovery, backup preservation after a corrupt primary, invalid new state, missing primary, unsupported primary schema, both invalid, failed backup replacement, and temporary-file cleanup. The UI audit invokes the same load handler on an isolated damaged save, verifies the older game is restored paused, checks the explicit recovery message and unchanged primary, then checks no simulation or inference starts before resume.
+
+The full suite before the final failed-replacement scenario passed 600 checks; the UI suite passed SAVE_RECOVERY_UI_OK and all existing checks (save-backup-tests.log and save-backup-ui.log). The archive verifier now requires SAVE_RECOVERY_UI_OK. Final exported-app results and package metadata are recorded below. Recovery across a real disk power loss is not physically tested; flush-and-rename behavior and controlled failure are the available evidence.
+
+Mac archive built 2026-09-09T16:44:10.102087+00:00. Exported-app tests: 601 passed, including failed backup replacement preserving the primary. Independent archive verification exited 0 with checksum/CRC/signature, 601 standalone tests and full UI lifecycle checks including recovery. SHA256: c173c86add60c8f2c23ddac42b5a1e92153865261d1a213656585c9e86ff8483. Evidence: save-backup-macos-archive.log and save-backup-standalone-*.log. Ad-hoc development build; full release gates remain open.

@@ -1,0 +1,50 @@
+# Render performance sample
+
+Current Mac / Apple M3 Pro, OpenGL compatibility through Metal; 3840×2160 window, 3456×2160 rendered content. Command: `Godot --path . -- --camera-render-audit --native-resolution --render-performance`.
+
+The fixture starts 64 drones, 24 ground units and two cores (90 survive the sample), above the normal per-team unit cap. Thirty warm-up frames precede 180 measured frames. Each iteration executes local rules, 1/60 second of simulation, economy UI refresh, redraw and awaits FramePostDraw. No model calls. Median wall-frame latency 18.07ms, P95 20.75ms, maximum 31.98ms. This includes frame scheduling/vsync and is not isolated GPU time or a stable-60-FPS guarantee. It is a short stress sample, not sustained combat/model performance or Windows evidence.
+
+Evidence: `playtests/native-performance.log`. Native resolution assertions passed for normal/zoom/reset captures.
+
+A window comparison was attempted, but macOS changed the window from 1280×800 to fullscreen during the sample, even on a windowed-start retry. The output records the mismatch (`playtests/window-performance-inconclusive.log`); do not use these samples to claim low-versus-high-resolution cost. A future comparison must enforce a settled mode and validate dimensions throughout measurement.
+
+## Settled-mode comparison
+
+Waiting for the startup fullscreen transition before setting the requested mode resolves the mixed-size sample in this environment. The benchmark now checks window size and mode on every sampled frame and rejects changes. Same-build, sequential 180-frame samples:
+
+| Content resolution | Median wall-frame ms | P95 ms | Maximum ms |
+|---|---:|---:|---:|
+| 1280×800 window | 17.26 | 20.66 | 24.26 |
+| 3456×2160 in 3840×2160 fullscreen | 21.70 | 25.12 | 25.41 |
+
+Both retained 90 live objects and made zero model calls. The observed median difference is 4.44ms; single short runs are sensitive to system load/vsync and do not isolate GPU cost. Native rendering remains the default per user preference. These results leave a 60fps stress target unmet and justify profiling rather than silently reducing resolution. Evidence: `playtests/window-performance-stable.log`, `playtests/native-performance-stable.log`. The earlier inconclusive window samples remain excluded.
+
+## CPU phase instrumentation
+
+A same-fixture native run separately measured local rules + simulation and economy UI update + redraw request. Median / P95: simulation 0.685 / 2.015ms, UI 0.062 / 0.076ms. Whole wall-frame median 18.30ms, P95 21.37ms, max 33.35ms. The 90-object fixture and resolution remained stable. Evidence: `playtests/render-cpu-phases.log`.
+
+This narrows the next profiling target to drawing/render submission/frame scheduling; it does not prove a GPU bottleneck. The measured CPU phases exclude the subsequent _Draw callback and cannot be subtracted as independently sorted percentiles to obtain exact GPU costs. No gameplay logic or rendering quality was reduced on the strength of this short sample. Build passed.
+
+
+## Main drawing callback measurement
+
+The audit now enables a benchmark-only timer around `Main._Draw` and requires exactly one callback between each redraw request and measured post-draw event. Normal gameplay does not read the clock. The same 90-object native fixture produced 180 samples: drawing submission median 3.259 ms, P95 4.027 ms, maximum 5.105 ms; simulation median 0.674 ms / P95 2.119 ms; UI preparation median 0.066 ms / P95 0.095 ms. Whole frame median 19.16 ms, P95 24.92 ms, maximum 32.65 ms.
+
+This measures C# drawing command submission, not GPU execution or child Control drawing. Independently sorted percentiles cannot be subtracted to estimate the remaining phases. Native content stayed 3456×2160 throughout normal, zoom, and reset captures. Evidence: `playtests/draw-submission.log`; build succeeded with zero warnings or errors. The measurement narrows further profiling without changing default resolution or visual quality. Stable 60 fps is still unproven.
+
+
+## Minimap terrain command consolidation
+
+Minimap terrain now merges horizontally adjacent cells of the same visibility state into rectangles, recomputing each frame so scouting updates remain immediate. Unit, resource, and camera markers retain their existing rendering. This reduces terrain draw commands from 480 to the number of contiguous row runs (20–480 depending on visibility), without changing resolution. Native normal/zoom/reset audits and build passed; the base capture was visually inspected for map terrain and markers.
+
+The subsequent native sample recorded submission median 3.450 ms / P95 5.033 ms and whole-frame median 20.63 ms / P95 28.93 ms. These are slower than the prior run, so **no measured frame-rate improvement is established** by this change. System load and frame scheduling remain uncontrolled. Evidence: `playtests/minimap-runs.log`. Retain this simple command reduction, but do not treat it as resolving the frame-rate target.
+
+### Current-content fog batching comparison
+
+With current naval/service/pathfinding code, the original 90-object (64 drones + 24 ground + 2 cores) native fixture produced median/P95 wall frames of 18.48/20.93 ms, main drawing callback 3.135/3.378 ms, and simulation 0.697/2.140 ms. Adjacent horizontal fog cells of identical visibility/exploration are now submitted as one parallelogram rather than individual diamonds. Visible cells remain uncovered and explored/unexplored runs retain distinct opacity. This removes per-cell internal overlap seams; it is not a pixel-identical rendering change.
+
+Same-fixture follow-up: wall frames 14.98/17.64 ms median/P95 (max 30.07), draw callback 2.293/2.469 ms, simulation 0.666/1.858 ms. Both used 3456×2160 content in a 3840×2160 window, 180 measured frames and zero model calls, with normal/zoom/reset resolution assertions passing. The post-change base screenshot was inspected. Evidence: `playtests/current-native-performance.log`, `fog-runs-native-performance.log`, `fog-runs-native-base.png`. Build passed. These short samples show a useful reduction in CPU drawing work; wall-frame changes include system scheduling and are not an isolated GPU measurement. P95 still exceeds the 16.67 ms budget, so stable 60 fps remains unproven. Distribution archives predate this change.
+
+### Reused small geometry buffers
+
+Diamond drawing now reuses its four-vertex array; Wisp/Hornet rotor centers use a shared immutable offset array instead of allocating each draw. The native pre/post base captures are pixel-identical at 3456×2160 (Pillow read-only pixel comparison against `fog-runs-native-base.png`). Build and native normal/zoom/reset checks passed. Same-fixture sample: draw callback median/P95 2.271/2.458 ms, wall frames 14.67/18.04 ms, max 31.06 (`playtests/reused-geometry-native-performance.log`). Compared with the immediately preceding fog-batched run, these timings are essentially unchanged/noisy, including a worse wall-frame P95. Keep this as removal of avoidable allocations, not evidence of another FPS gain. Stable 60 fps remains unproven; archives predate these rendering changes.

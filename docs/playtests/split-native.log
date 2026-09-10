@@ -1,0 +1,21 @@
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_BEGIN Split Basin / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / model=Rules only (no model) / no resets
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.1 living=8 cores=1500/1500 managedMB=13.0 audioFrames=28 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.1 living=16 cores=1500/1500 managedMB=10.6 audioFrames=88 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=27 cores=1500/1500 managedMB=11.7 audioFrames=115 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=40 cores=1500/1500 managedMB=9.6 audioFrames=143 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=54 cores=1500/1500 managedMB=4.2 audioFrames=189 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=31 cores=1500/1500 managedMB=8.2 audioFrames=1423 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=23 cores=1500/1500 managedMB=8.4 audioFrames=2479 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=24 cores=410/1500 managedMB=5.1 audioFrames=3422 requests=0 applied=0 failures=0 cancelled=0 inFlight=0
+MATCH_END winner=1 time=251.49142 decisions=0
+NATIVE_SUPPORT_RESULT decisions=0 applied=0 repairPulses=145; pulses include local-rule repairs
+NATIVE_MATCH_AI model=Rules only (no model) requests=0 applied=0 failures=0 cancelled=0 rejected=0
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=251.49 wallSeconds=251.67 frames=15088 medianMs=16.67 p95Ms=18.28 maxMs=26.93 peakLiving=57 peakNaval=0 sampledPeakManagedMB=13.0 audioFrames=3860 pixels=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

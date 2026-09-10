@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+BATCH_ORDER size=4 id=10 role=Tank action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=11 role=Medic action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=12 role=Rocket action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=13 role=Artillery action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":4,"accepted":4,"seconds":5.804035,"cumulativeSeconds":5.804035,"input":1319,"output":86,"error":""}
+BATCH_ORDER size=4 id=2 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=3 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=4 role=Harvester action=harvest target=10000 accepted=True
+BATCH_ORDER size=4 id=8 role=Rocket action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":8,"accepted":8,"seconds":9.5684723,"cumulativeSeconds":15.372507299999999,"input":1317,"output":71,"error":""}
+BATCH_ORDER size=4 id=9 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=14 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=15 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=16 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":12,"accepted":12,"seconds":10.1953628,"cumulativeSeconds":25.5678701,"input":1282,"output":69,"error":""}
+BATCH_ORDER size=4 id=17 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=18 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=19 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=20 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":16,"accepted":16,"seconds":11.5434344,"cumulativeSeconds":37.1113045,"input":1252,"output":86,"error":""}
+BATCH_ORDER size=4 id=21 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=22 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=23 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=24 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":20,"accepted":20,"seconds":9.4334969,"cumulativeSeconds":46.544801400000004,"input":1252,"output":70,"error":""}
+BATCH_ORDER size=4 id=25 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=26 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=27 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=28 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":4,"requested":24,"accepted":24,"seconds":9.6543958,"cumulativeSeconds":56.1991972,"input":1252,"output":70,"error":""}
+{"metric":"ARMY_BATCH_RESULT","model":"qwen2.5:7b","size":4,"requested":24,"accepted":24,"seconds":56.1991972,"input":7674,"output":452}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"army / batch-4","simulationSeconds":15.003204,"playerNetHpLost":840,"enemyNetHpLost":752,"batchSurvivors":13,"batchHp":1205,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":15.28721,"playerCreditsSpent":0,"finished":false,"winner":-1}
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","size":8,"requested":8,"accepted":0,"seconds":19.7573997,"cumulativeSeconds":19.7573997,"input":0,"output":0,"error":"JsonException: Unknown or duplicate unit id"}
+System.Exception: Batch inference failed: JsonException: Unknown or duplicate unit id
+   at SignalFront.AiBenchmark.Batches(SceneTree tree) in /Users/eevv/github/game/ra7/Scripts/AiBenchmark.cs:line 40

@@ -1,0 +1,70 @@
+# Visual overhaul — first pass
+
+The current geometric prototype is not visually release-ready. User feedback prioritizes replacing its placeholder appearance.
+
+Direction: grounded military science fiction, warm gray armor and charcoal machinery, limited teal/coral team identifiers, readable isometric silhouettes, restrained directional light and weathered terrain. Avoid solid neon-colored toy geometry and large flat checkerboard tiles.
+
+First asset: Assets/Buildings/command-hub-v1.png, generated original transparent headquarters sprite. Integrated into actual Base rendering with team marker and adjusted health-bar anchor. Native base/zoom capture succeeded; see playtests/command-hub-in-game-v1.png. The new detailed headquarters and remaining geometric buildings currently mismatch; this is a transition, not approved finished art. Downsampling quality also needs attention.
+
+Next: coherent terrain surface, matching power/refinery/barracks/drone-bay sprites, tank/infantry silhouettes, restrained HUD hierarchy with fewer simultaneous labels. Review assets in-game at normal and zoomed view, not only at source resolution. Preserve gameplay and input correctness throughout.
+
+## Continuous terrain pass
+
+Added original earth-v1 texture rendered as one isometric ground polygon with continuous UV coordinates, replacing alternating per-tile ground colors. Ashen/Split use cool/warm modulation respectively. Gameplay cells, collision and fog retain their existing logic. Enabled mipmap import for terrain/headquarters and linear mipmap sampling to reduce small-scale aliasing. Native render audit and build passed; normal/2.011× Ashen fixture frames inspected (`playtests/terrain-v1-base.png`, `playtests/terrain-v1-zoom.png`). No checkerboard remains in revealed ground, and the headquarters downsampling is visibly smoother. The geometric secondary buildings now stand out as inconsistent. Split map appearance, broad terrain repetition and moving-camera shimmer still require review.
+
+## Fusion power station
+
+`Assets/Buildings/fusion-plant-v1.png` replaces the procedural PowerPlant cylinders. Built-in imagegen used the existing command hub as a material/camera reference; full prompt is stored alongside the asset. The transparent original is preserved, with mipmaps enabled. A 92×92 world-space sprite keeps its square aspect, with a team marker and raised health bar. Statistics, construction and power mechanics are unchanged. Native GPU inspection is recorded in `playtests/fusion-render.log` and `fusion-plant-base.png` / `fusion-plant-zoom.png`. Other production structures and vehicles still require the same art pass; this does not constitute a completed visual overhaul.
+
+## Refinery art pass
+
+`Assets/Buildings/refinery-v1.png` replaces the refinery's procedural geometry. Built-in imagegen used the fusion plant as a style reference; full prompt is `Assets/Buildings/refinery-v1.prompt.txt`. Original alpha retained, mipmaps enabled, square 100×100 drawing preserves aspect. Amber ore, separator, silos and conveyor provide an economic silhouette distinct from cyan reactor machinery. Build passed; native GPU render reviewed at 2.011× zoom (`playtests/refinery-zoom.png`, `refinery-render.log`). Close neighboring structures can occlude world labels because labels are currently interleaved with sprite drawing; overlay ordering remains to address. Distribution predates this art pass.
+
+World label overlay: label requests are now collected during world drawing and rendered after units/effects/fog, before fixed HUD panels. Existing visibility checks remain at call sites. This prevents later building sprites from cutting through earlier building names while retaining fixed screen-size text. Native comparison at 2.011× zoom confirms PHOTON ARRAY remains readable over the refinery (`playtests/label-overlay-zoom.png`, `label-overlay-render.log`). Build passed. This does not yet resolve label-to-label collisions or reposition labels around tall neighboring structures.
+
+High-resolution preference: explicit hiDPI enabled, window override raised to 1600×1000, fullscreen remains default. The 1280×800 dimensions are logical layout coordinates; canvas_items renders at actual content pixel resolution. Native GPU audit on the attached 3840×2160 display verified 3456×2160 content (16:10 aspect preserved, side letterboxing), at normal/2.011×/reset zoom. Screenshot and evidence: `playtests/native-resolution-zoom.png`, `native-resolution-render.log`. This verifies current Mac rendering, not Windows or performance at all resolutions. Original 1280px building assets remain available at full resolution; no new low-resolution raster intermediate was introduced.
+
+
+## Contextual health overlays
+
+Living, visible units now show health bars when damaged or selected. Full-health unselected units no longer obscure drone formations with overlapping bars. Requests are collected during world rendering and flushed after geometry/effects/fog so adjacent structures cannot paint over them; existing unit visibility filtering is preserved. Building team-color ground markers remain visible and are not health bars.
+
+Build passed with no warnings/errors. Native 3456×2160 audits were visually inspected: `playtests/health-overlay-swarm.png` shows the healthy formation without bar clutter; `health-overlay-selected.png` shows a selected full-health Photon array; `health-overlay-damaged.png` shows the damaged enemy tank's partial bar. Logs: `health-overlay-swarm.log`, `health-overlay-photon.log`. This does not address overlap among many selected/damaged units, labels, or bars outside the camera view. Distribution has not been refreshed with this change.
+
+## Vehicle factory sprite
+
+`Assets/Buildings/vehicle-factory-v1.png` now replaces the generic production-building geometry for Factory. Built-in imagegen produced the design and a background-extraction edit supplied real alpha; the original RGB checkerboard candidate was rejected. The selected 1254×1254 RGBA output is preserved unchanged, with mipmaps enabled and square 108×108 world rendering. The prompt and provenance are stored in `Assets/Buildings/vehicle-factory-v1.prompt.txt`. The requested horizontal transparent margin was not delivered, but the installed image has transparent corners and no visible checkerboard in the reviewed runtime render.
+
+The selected factory health overlay was raised above its antenna instead of crossing its roof. Build passed with zero warnings/errors. `--camera-render-audit --factory-render --native-resolution` passed normal, 2.011× and reset captures at 3456×2160 content on a 3840×2160 Mac display. Final screenshots: `playtests/factory-art-base.png`, `factory-art-zoom.png`; log: `factory-art-render.log`. Friendly and enemy color variants are visible, and the sprite matches the existing power/refinery materials. This fixture is a visual inspection, not a balance or full-match test. Other structures, units, relay and ore still need coherent artwork; close-building label placement remains imperfect. Distribution archives have not yet been refreshed with this change.
+
+## Barracks sprite
+
+`Assets/Buildings/barracks-v1.png` replaces the generic Barracks geometry. A new built-in imagegen background-extraction edit of the retained candidate successfully delivered real alpha; the old rejected images remain unused. Prompt/provenance: `Assets/Buildings/barracks-v1.prompt.txt`. The unchanged high-resolution PNG uses mipmaps, square 92×92 world rendering, team tint and a ground marker. Its selected health bar sits above the antenna.
+
+Build passed with zero warnings/errors. All six building PNGs passed the source-resolution/alpha checker. Native `--camera-render-audit --barracks-render --native-resolution` passed normal, 2.011× and reset captures at 3456×2160 content. Reviewed `playtests/barracks-art-zoom.png`: transparent edges read cleanly at gameplay scale and friendly/enemy variants are distinct. Evidence: `playtests/barracks-art-render.log`, `barracks-art-base.png`, `barracks-art-zoom.png`. These are render fixtures, not evidence of complete gameplay or release readiness. Drone bay, defenses, mobile units, relay and ore still need a coherent art pass; release archives still predate these changes.
+
+## Drone aviation bay
+
+`Assets/Buildings/drone-bay-v1.png` replaces the simple DroneBay polygon with a landing deck, control booth and repair arms. Built-in imagegen generation plus two extraction attempts; final source and prompts are recorded in `Assets/Buildings/drone-bay-v1.prompt.txt` and `docs/art-candidates/drone-bay-prompts.txt`. Original 1254×1254 RGBA retained unchanged; mipmaps enabled, 102×102 square rendering, team tint and elevated health overlay.
+
+Important validation exception: the strict sprite checker flags the lower-left corner, whose black pixel has alpha 1/255 instead of zero. Other corners are zero; image has real transparency. The checker was not weakened. Native visual review found no visible rectangular background or checkerboard, so this near-transparent residual is accepted for the current source build, with final asset cleanup still outstanding.
+
+Build passed, zero warnings/errors. Native normal, 2.011× and reset render captures passed at 3456×2160 content on a 3840×2160 Mac display. Reviewed zoom capture for both team variants, silhouette and transparency. Evidence: `playtests/drone-bay-art-render.log`, `drone-bay-art-base.png`, `drone-bay-art-zoom.png`. No mechanics changed; service UI still reports 8 HP/sec at full power. Release archives have not been refreshed; defenses and mobile-unit artwork remain unfinished.
+
+## Building silhouette input
+
+High-resolution building sprites now accept clicks on opaque parts, including roofs outside the previous 30-pixel anchor radius. The same picker resolves right-click hostile building targets, with visibility filtering preserved. Transparent areas and alpha below 0.15 do not consume clicks. CPU texture images are cached lazily and disposed at exit. Mobile units retain the existing nearest-anchor priority around buildings so production sprites do not make nearby troops unselectable; among building hits the frontmost depth wins. Drag selection remains troop-only. Procedural structures retain their existing circular hit area.
+
+Build passed with zero warnings/errors. The UI audit exercises actual roof selection, rejection of a transparent corner and right-click roof attack at 0.75, 1 and 2.5 zoom. An initial regression where buildings stole nearby troop clicks was reproduced and fixed; the final complete UI suite passed without errors (`playtests/building-picking-ui.log`, BUILDING_PICK_OK and CAMERA_INPUT_OK). Validation uses factory geometry as the interaction fixture; other sprites share the code but have not each received an individual mouse fixture. Packaged binaries predate this input fix.
+
+## Building label placement
+
+Building names now search nearby screen-space positions that avoid the high-resolution building rectangles, previously placed labels, minimap and main viewport edges. Displaced labels receive a dark backing and a thin leader anchored to the upper building body. This prevents the former POWER label from being painted directly on the adjacent refinery in the crowded base fixture. Candidate search is bounded; exceptionally dense scenes can still fall back to the existing label separation, and leaders can overlap when buildings share a screen X coordinate. Procedural structure bodies are not yet avoidance obstacles.
+
+Build passed with no warnings/errors. Native normal, 2.011× and reset captures passed; the final dense-base zoom was inspected (`playtests/building-label-placement.png`, `building-label-placement.log`). The text sits clear of the sprites and leader endpoints identify the intended structures. This is a readability improvement, not proof that every crowding case is resolved. Current distribution archives predate the change.
+
+## Construction visibility
+
+Native training showed that unfinished buildings looked ready apart from small progress indicators. The structure renderer now dims unfinished sprite buildings, draws amber assembly uprights and a progress-dependent rail, and appends BUILDING plus percentage to the name. The existing progress bar remains. Completed buildings revert to their original tint and label and lose the assembly overlay; no gameplay timings or costs were changed. Procedural structures get the overlay and label but retain some fixed-color components.
+
+Build passed. Native render fixture at half completion was visually compared with the same building after 20 seconds of actual simulation ticks. The scaffold, amber percentage and dimming disappeared when Construction reached zero. Evidence: `playtests/construction-half.png`, `construction-complete.png`, `construction-render.log` (CONSTRUCTION_RENDER_OK), 3456×2160 content. The fixture starts a factory halfway through construction; this is visual transition validation, not another complete UI build walkthrough. Current archives predate this change.

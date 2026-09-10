@@ -1,0 +1,53 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public sealed record Shell(int Team,Vector2 From,Vector2 To,float Fired,float Impact,bool CruiseMissile=false);
+public sealed partial class Simulation
+{
+    public readonly System.Collections.Generic.List<Shell> Shells=new();
+    private void ResolveShells()
+    {
+        foreach(var shell in Shells.Where(s=>s.Impact<=Time).ToArray())
+        {
+            foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&u.Team!=shell.Team&&u.Position.DistanceTo(shell.To)<=.85f))
+                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery},unit));
+            Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
+        }
+    }
+}
+public partial class Main
+{
+    private bool drillMode;
+    private int drillTank,drillBattery;
+    private void UpdateSiegeDrill()
+    {
+        if(!drillMode||sim.Finished)return;
+        if(sim.Get(drillTank)==null||sim.Get(drillBattery)==null)
+        {sim.Finished=true;sim.Winner=sim.Get(drillTank)!=null?0:1;sim.EndReason=sim.Winner==0?"Drill complete: battery destroyed":"Drill failed: tank lost. Try closing the distance.";}
+    }
+    private void StartSiegeDrill()
+    {
+        if(models.ItemCount==0){connection.Text="Connect a local model before starting a drill.";return;}
+        StartMatch();sim=new Simulation(sim.MapIndex,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);ResetBattleCamera();drillMode=true;sim.ComputerEnabled=false;nextDecision=float.PositiveInfinity;
+        foreach(var u in sim.Units.Where(u=>!u.Building))u.Hp=0;
+        var tank=sim.Spawn(0,Kind.Tank,new(7,9));var siege=sim.Spawn(1,Kind.Artillery,new(11,9));
+        sim.Order(tank,"hold",-1,tank.Position,"Drill: dodge the marked impact",true);
+        sim.Order(siege,"hold",-1,siege.Position,"Training battery",true);
+        drillTank=tank.Id;drillBattery=siege.Id;sim.RefreshVision();selected.Clear();selected.Add(tank.Id);
+        status="TRAINING / scripted firing exercise";
+        lastEvent="DRILL: Right-click to leave an INCOMING ring. Approach within 2.5 tiles to stop siege fire.";
+    }
+    private void DrawSiegeWarnings()
+    {
+        DrawCruiseMissiles();
+        DrawSiegeProjectiles();
+        foreach(var shell in sim.Shells.Where(s=>sim.IsVisible(0,s.To)))
+        {
+            var p=Project(shell.To);float remaining=System.Math.Clamp((shell.Impact-sim.Time)/System.Math.Max(.001f,shell.Impact-shell.Fired),0,1);
+            var color=shell.Team==0?new Color("f5d68a"):new Color("ff756d");
+            var ring=Enumerable.Range(0,33).Select(i=>Project(shell.To+Vector2.FromAngle(i*Mathf.Tau/32)*.85f)).ToArray();
+            DrawPolyline(ring,color,2,true);DrawArc(p,7+remaining*15,0,Mathf.Tau,32,color,2,true);
+            WorldLabel(p+new Vector2(0,-22),shell.CruiseMissile?"MISSILE INBOUND":"INCOMING",12,color);
+        }
+    }
+}

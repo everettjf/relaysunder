@@ -1,0 +1,13 @@
+.godot/
+bin/
+obj/
+.DS_Store
+*.user
+.build-cache/
+dist/
+
+# Local diagnostic captures; retain text evidence and actual game assets.
+docs/**/*.png
+docs/**/*.png.import
+__pycache__/
+*.py[cod]

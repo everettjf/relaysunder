@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+EXPANDED_VIEW mining-traffic-30 center=(39, 18) coreScreen=(-819.5, -592)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME mining-traffic-30 zoom=2.500 size=(3840, 2160)
+MINING_TRAFFIC_FRAME time=30.03 earned=320 miners=7:(40.054176, 18):cargo=120:path=0:Player;11:(39.354195, 18):cargo=80:path=0:Economy
+EXPANDED_VIEW mining-traffic-32 center=(39, 18) coreScreen=(-819.5, -592)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME mining-traffic-32 zoom=2.500 size=(3840, 2160)
+MINING_TRAFFIC_FRAME time=32.03 earned=320 miners=7:(38.67275, 18.108538):cargo=160:path=1:Player;11:(39.81431, 17.817785):cargo=120:path=0:Economy
+EXPANDED_VIEW mining-traffic-34 center=(39, 18) coreScreen=(-819.5, -592)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME mining-traffic-34 zoom=2.500 size=(3840, 2160)
+MINING_TRAFFIC_FRAME time=34.03 earned=480 miners=7:(39.272717, 18.06141):cargo=40:path=0:Player;11:(39.92918, 17.820648):cargo=160:path=0:Economy
+EXPANDED_VIEW mining-traffic-60 center=(39, 18) coreScreen=(-819.5, -592)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME mining-traffic-60 zoom=2.500 size=(3840, 2160)
+MINING_TRAFFIC_FRAME time=60.03 earned=1280 miners=7:(39.864857, 17.84467):cargo=120:path=0:Player;11:(39.216595, 18.094986):cargo=40:path=0:Economy
+EXPANDED_VIEW mining-traffic-150 center=(39, 18) coreScreen=(-819.5, -592)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME mining-traffic-150 zoom=2.500 size=(3840, 2160)
+MINING_TRAFFIC_FRAME time=150.00 earned=4000 miners=7:(39.213936, 18.111395):cargo=120:path=0:Player;11:(39.858177, 17.83766):cargo=160:path=0:Economy
+MINING_TRAFFIC_RENDER_OK original geometry, paid economy, manual assignment preserved

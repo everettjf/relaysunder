@@ -1,0 +1,55 @@
+using System;
+using System.Linq;
+using Godot;
+namespace SignalFront;
+public static class GroundStandingOrdersTests
+{
+    public static void Run(Action<bool,string> check)
+    {
+        var scattered=new Simulation(expandedMap:false){Time=200};scattered.Rocks.Clear();scattered.Units.RemoveAll(u=>!u.Building);scattered.Teams[1].Credits=0;
+        var reserves=new[]{new Vector2(15,5),new Vector2(21,5),new Vector2(15,15),new Vector2(21,15)}
+            .Select(p=>scattered.Spawn(1,Kind.Tank,p)).ToArray();
+        scattered.TickGroundStandingOrders();
+        check(reserves.Any(u=>u.Source=="Rules"&&u.Action=="move"&&u.Path.Count>0),"ground rules: dispersed reserves receive a reachable regroup route");
+        var marching=reserves.First(u=>u.Path.Count>0);int regroupRevision=marching.Revision;
+        scattered.TickGroundStandingOrders();check(marching.Revision==regroupRevision,"ground rules: ongoing regroup travel is preserved");
+        var resumed=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(scattered.Snapshot())));
+        var resumedMarch=resumed.Get(marching.Id)!;int resumedRevision=resumedMarch.Revision;
+        resumed.TickGroundStandingOrders();
+        check(resumedMarch.Action=="move"&&resumedMarch.Path.Count>0&&resumedMarch.Revision==resumedRevision,"ground rules: saved regroup route resumes without replacement");
+        var raid=resumed.Spawn(0,Kind.Infantry,new(19,8));resumed.RefreshVision();resumed.TickHybridAi();
+        check(resumedMarch.Action=="attack"&&resumedMarch.Target==raid.Id,"ground rules: visible base raid interrupts regroup travel");
+        raid.Hp=0;resumed.Time+=.6f;resumed.RefreshVision();resumed.TickHybridAi();
+        check(resumedMarch.Action=="advance"&&resumedMarch.Target==-1,"ground rules: interrupted regroup resumes offensive after base threat ends");
+        bool launched=false;
+        for(int i=0;i<1800&&!launched;i++){scattered.TickHybridAi();scattered.Tick(1f/30);launched=reserves.Any(u=>u.Action=="advance");}
+        check(launched,"ground rules: dispersed reserves actually converge and launch an attack");
+        var sim=new Simulation(expandedMap:false){Time=200};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var squad=Enumerable.Range(0,4).Select(i=>sim.Spawn(1,Kind.Tank,new Vector2(15+i%2,10+i/2))).ToArray();
+        foreach(var u in squad){sim.Order(u,"move",-1,u.Position,"Factory rally point");u.Source="Rally";u.Path.Clear();}
+        squad[3].LockUntil=float.PositiveInfinity;
+        sim.TickHybridAi();
+        check(squad.All(u=>u.Source=="Rally"),"ground rules: undersized group waits and player lock is excluded");
+        squad[3].LockUntil=0;
+        sim.Order(squad[3],"hold",-1,squad[3].Position,"Model defense order");
+        sim.TickHybridAi();
+        check(squad[3].Source=="Ollama"&&squad[0].Source=="Rally","ground rules: model defense is preserved");
+        squad[3].Source="Rally";squad[3].Action="move";
+        sim.Time=100;sim.TickHybridAi();
+        check(squad.All(u=>u.Source=="Rally"),"ground rules: no opening rush");
+        squad[3].Goal=squad[3].Position+Vector2.Right*3;
+        sim.Time=200;sim.TickHybridAi();
+        check(squad.All(u=>u.Source=="Rally"),"ground rules: distant rally travel is not interrupted");
+        squad[3].Goal=squad[3].Position+Vector2.Right*1.2f;
+        squad[3].Path.Add(squad[3].Goal);
+        sim.Time=200;int revision=squad[0].Revision;sim.TickHybridAi();
+        check(squad.All(u=>u.Action=="advance"&&u.Source=="Rules"),"ground rules: assembled squad receives attack move");
+        check(!sim.Apply(squad[0].Id,revision,"hold",-1,"stale",true),"ground rules: stale model result cannot undo launch");
+        revision=squad[0].Revision;sim.TickHybridAi();
+        check(squad[0].Revision==revision,"ground rules: active mission does not churn revisions");
+        var start=squad[0].Position;sim.ComputerEnabled=false;
+        for(int i=0;i<30;i++){sim.TickHybridAi();sim.Tick(1f/30);}
+        check(squad[0].Position.DistanceTo(start)>.3f,"ground rules: standing order moves actual ground units");
+        check(sim.Apply(squad[0].Id,squad[0].Revision,"hold",-1,"Defend this sector",true),"ground rules: fresh model tactics can replace standing mission");
+    }
+}

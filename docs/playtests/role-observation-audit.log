@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"role":"Tank","id":10,"walkable":true,"visibleEnemies":[1,5,6,7,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"shootable":[5,6,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"observedShootable":[5,6,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,47,48,49],"visibleBuildings":[1],"observedBuildings":[1]}
+{"role":"Medic","id":11,"walkable":true,"visibleEnemies":[1,5,6,7,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"shootable":[],"observedShootable":[],"visibleBuildings":[1],"observedBuildings":[1]}
+{"role":"Rocket","id":12,"walkable":true,"visibleEnemies":[1,5,6,7,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"shootable":[1,5,6,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"observedShootable":[1,5,6,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,47,48,49],"visibleBuildings":[1],"observedBuildings":[1]}
+{"role":"Artillery","id":13,"walkable":true,"visibleEnemies":[1,5,6,7,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"shootable":[1,5,6,7,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"observedShootable":[1,5,6,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,47,48,49],"visibleBuildings":[1],"observedBuildings":[1]}

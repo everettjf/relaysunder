@@ -1,0 +1,7 @@
+# Direct-fire tracer readability — 2026-09-09
+
+Weapon feedback has moved from the large Main draw loop into `WeaponFeedback.cs`. Ordinary direct-fire tracers now last 0.14 seconds, fade quadratically, use a 1.2-unit line width and a smaller fading impact flash. Previously the whole 2-unit line stayed fully bright throughout the 0.24-second Shot lifetime. Photon cooperation/attack beams retain their three-layer glow; healing lines and artillery impact flashes retain their distinct branches. Simulation Shot retention, damage, rate of fire, visibility and audio event handling are unchanged.
+
+Final build passed with zero warnings/errors. Dense combat at the same sampled battle state was visually inspected in `tracer-readability-native.png`: the persistent bright web is reduced. Aircraft overlap, rings and health bars still create clutter. A separate photon-link native capture passed and was visually inspected (`tracer-photon-render.log`, `tracer-photon-native.png`), showing both contributor links and the primary attack beam.
+
+The same 1800-frame full-army workload on M3 Pro / Metal reported median frame interval 16.66 ms, P95 17.42 ms, maximum 19.42 ms; effects/fog mean 0.840 ms. `tracer-readability.log` confirms 128 initial mobiles, 89 minimum, 107 final total alive, unchanged native resolution, no model calls, exit 0 / CAMERA_RENDER_OK. This is a small reduction versus the previous smoke pass and still not sustained 60 FPS. No new Windows, full human match or packaging validation was performed.

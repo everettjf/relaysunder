@@ -1,0 +1,3 @@
+TESTS_OK 573
+ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks

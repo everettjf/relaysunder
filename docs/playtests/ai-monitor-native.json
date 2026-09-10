@@ -1,0 +1,21 @@
+{
+  "build": "2026-09-09T20:51:10.010176+00:00",
+  "model": "qwen2.5:7b",
+  "game_seconds": 281.35,
+  "wall_seconds": 281.56,
+  "frames": 16693,
+  "frame_median_ms": 16.67,
+  "frame_p95_ms": 24.73,
+  "frame_max_ms": 67.97,
+  "peak_mobile_units": 53,
+  "completed_responses_including_cancellations": 30,
+  "successful_responses": 28,
+  "applied": 124,
+  "failed_requests": 0,
+  "cancelled": 2,
+  "rejected": 11,
+  "latency_median_seconds": 8.65,
+  "latency_p95_seconds": 14.2,
+  "latency_max_seconds": 14.4,
+  "maximum_logged_request_age_seconds": 108.6
+}

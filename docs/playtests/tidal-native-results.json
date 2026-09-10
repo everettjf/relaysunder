@@ -1,0 +1,28 @@
+{
+  "map": "Tidal Reach",
+  "faction": "Veil",
+  "model": "qwen2.5:7b",
+  "source_native": true,
+  "completed_response_count": 42,
+  "response_median_seconds": 9.25,
+  "response_max_seconds": 17.2,
+  "requests": 42,
+  "applied_orders": 178,
+  "rejected_orders": 25,
+  "failures": 0,
+  "game_seconds": 466.97,
+  "wall_seconds": 467.33,
+  "p95_frame_ms": 25.92,
+  "peak_naval": 2,
+  "repair_pulses_combined": 323,
+  "max_logged_scheduling_age": 107.8,
+  "review_triggers": {
+    "Control delegated": 10,
+    "Initial review": 64,
+    "Periodic review": 84,
+    "Nearby threats changed": 26,
+    "Opening phase ended": 17,
+    "Damage received": 11,
+    "Repair needs changed": 2
+  }
+}

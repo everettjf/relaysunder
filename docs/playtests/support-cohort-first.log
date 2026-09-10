@@ -1,0 +1,19 @@
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"SUPPORT_COHORT","packed":false,"Id":8,"AiLevel":1,"retreat":false,"Action":"repair","Target":9,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":10,"AiLevel":1,"retreat":false,"Action":"repair","Target":9,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":12,"AiLevel":1,"retreat":true,"Action":"retreat","Target":-1,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":15,"AiLevel":0,"retreat":false,"Action":"repair","Target":16,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":18,"AiLevel":1,"retreat":false,"Action":"repair","Target":19,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":20,"AiLevel":1,"retreat":false,"Action":"repair","Target":19,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":22,"AiLevel":1,"retreat":true,"Action":"retreat","Target":-1,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":false,"Id":25,"AiLevel":0,"retreat":false,"Action":"repair","Target":26,"role":true,"accepted":true,"Seconds":16.2818387,"PromptTokens":2921,"OutputTokens":144}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":8,"AiLevel":1,"retreat":false,"Action":"repair","Target":9,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":10,"AiLevel":1,"retreat":false,"Action":"repair","Target":9,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":12,"AiLevel":1,"retreat":true,"Action":"retreat","Target":-1,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":15,"AiLevel":0,"retreat":false,"Action":"repair","Target":16,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":18,"AiLevel":1,"retreat":false,"Action":"repair","Target":19,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":20,"AiLevel":1,"retreat":false,"Action":"repair","Target":19,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":22,"AiLevel":1,"retreat":true,"Action":"retreat","Target":-1,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+{"metric":"SUPPORT_COHORT","packed":true,"Id":25,"AiLevel":0,"retreat":false,"Action":"repair","Target":26,"role":true,"accepted":true,"Seconds":13.9842277,"PromptTokens":2950,"OutputTokens":88}
+SUPPORT_COHORT_COMPLETE roles=True

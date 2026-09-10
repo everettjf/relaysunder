@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+EXPANSION_RECOVERY earned=1120 credits=95 refineries=(25, 14)
+PASS expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+EXPANSION_TECH time=572.82446 factory=True earned=4160
+PASS expansion recovery: rebuilding essential production outranks repeated low-tier recruitment
+EXPANSION_TESTS_OK 2

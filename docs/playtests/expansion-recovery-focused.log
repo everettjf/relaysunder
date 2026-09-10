@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS expansion recovery: construction is paid entirely by actual salvage refunds
+PASS expansion recovery: saved construction resumes without duplicate rebuilding or repeated liquidation
+EXPANSION_RECOVERY earned=1120 credits=95 refineries=(25, 14)
+PASS expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+EXPANSION_TECH time=572.8912 factory=True earned=4160
+PASS expansion recovery: income recovery also restores operational vehicle production
+PASS expansion recovery: no liquidation without construction rights
+PASS expansion recovery: no liquidation for an unscouted remote field
+PASS expansion recovery: no liquidation when refunds cannot fund a working replacement
+PASS expansion recovery: no liquidation when worker settings cannot service the planned field
+PASS expansion recovery: no liquidation while the existing mining area still has ore
+PASS expansion recovery: no liquidation while a worker is carrying income home
+PASS expansion recovery: no liquidation inside an observed hostile firing sector
+PASS expansion recovery: no liquidation when the known field is unreachable
+EXPANSION_TESTS_OK 12

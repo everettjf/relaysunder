@@ -1,0 +1,70 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+public partial class Main
+{
+    private async Task AuditTutorialFlow()
+    {
+        try
+        {
+            pauseWhenUnfocused=false;
+            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            for(int map=0;map<Maps.All.Length;map++)for(int faction=0;faction<2;faction++)
+            {
+                mapChoice.Select(map);factionChoice.Select(faction);
+                menu.GetChildren().OfType<Button>().Single(b=>b.Text.StartsWith("GUIDED TRAINING")).EmitSignal(Button.SignalName.Pressed);
+                if(tutorial==null||sim.ComputerEnabled||sim.Teams[0].Credits!=1200)throw new Exception("Training opening differs from real starting economy");
+                void StepTo(int stage,float limit=120)
+                {
+                    float deadline=sim.Time+limit;
+                    while(tutorial.Stage<stage&&sim.Time<deadline&&!sim.Finished)_Process(1d/30);
+                    if(tutorial.Stage!=stage)throw new Exception($"Training stalled: map={map}, faction={faction}, stage={tutorial.Stage}, expected={stage}, time={sim.Time}, credits={sim.Teams[0].Credits}");
+                }
+                void Focus(Vector2 point)=>CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=minimapOrigin+point*minimapCell});
+                void RightClick(Vector2 point){Focus(point);_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true,Position=Project(point)});}
+                void Build(Kind kind,int stage)
+                {
+                    UpdateEconomyUI();buildModeButton.EmitSignal(Button.SignalName.Pressed);buildButtons[kind].EmitSignal(Button.SignalName.Pressed);
+                    if(placing!=kind)throw new Exception($"Training cannot select {kind}: {lastEvent}");
+                    var sites=from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height)
+                              let p=new Vector2(x,y) where sim.CanBuild(0,kind,p)=="" orderby p.DistanceSquaredTo(sim.Base(0).Position) select p;
+                    var site=sites.First();Focus(site);
+                    _UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=Project(site)});
+                    if(placing!=null||!sim.Units.Any(u=>u.Team==0&&u.Kind==kind))throw new Exception("Training placement input failed: "+lastEvent);
+                    StepTo(stage);
+                }
+                void Recruit(Kind kind,int stage)
+                {
+                    UpdateEconomyUI();trainModeButton.EmitSignal(Button.SignalName.Pressed);
+                    if(trainButtons[kind].Disabled)throw new Exception("Training recruit unavailable: "+trainButtons[kind].Text);
+                    trainButtons[kind].EmitSignal(Button.SignalName.Pressed);StepTo(stage);
+                }
+                _UnhandledInput(new InputEventKey{Keycode=Key.Tab,Pressed=true});StepTo(1);
+                var guard=sim.Units.First(u=>selected.Contains(u.Id)&&u.Kind==Kind.Infantry);
+                var destination=(from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height) let p=new Vector2(x,y)
+                                 where p.DistanceTo(guard.Position)>2&&sim.Walkable(Simulation.Cell(p))&&sim.FindPath(guard.Position,p).Count>0
+                                 orderby p.DistanceSquaredTo(guard.Position) select p).First();
+                RightClick(destination);StepTo(2);
+                Build(Kind.PowerPlant,3);Build(Kind.Refinery,4);StepTo(5);
+                Build(Kind.Barracks,6);Recruit(Kind.Infantry,7);
+                Build(Kind.Factory,8);Recruit(Kind.Tank,9);
+                _UnhandledInput(new InputEventKey{Keycode=Key.Tab,Pressed=true});RightClick(sim.RelayPosition);StepTo(10,180);
+                _UnhandledInput(new InputEventKey{Keycode=Key.Q,Pressed=true});StepTo(11);
+                _Process(0);
+                if(!sim.Finished||sim.Winner!=0||!result.Visible||pending!=null||sim.Teams[0].Credits<0)
+                    throw new Exception("Training completion did not reach rules-only victory");
+                GD.Print($"TUTORIAL_FLOW_CASE_OK map={map} faction={sim.Teams[0].Faction} time={sim.Time:F1} earned={sim.Teams[0].Earned} spent={sim.Teams[0].Spent} stages={tutorial.Stage}");
+                if(!debriefSkirmish.Visible||outcome.Text!="TRAINING COMPLETE")throw new Exception("Training completion has no clear next-match action");
+                debriefSkirmish.EmitSignal(Button.SignalName.Pressed);
+                if(tutorial!=null||drillMode||navalTraining||sim.Finished||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=1200||sim.MapIndex!=map||result.Visible)
+                    throw new Exception("Graduation failed to start a fresh ordinary skirmish");
+                ShowMenu();
+            }
+            GD.Print("TUTORIAL_FLOW_OK: six map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
+            await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
+        }
+        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+    }
+}

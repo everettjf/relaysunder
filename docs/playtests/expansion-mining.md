@@ -1,0 +1,11 @@
+# Computer expansion mining
+
+The computer previously kept a global two-harvester target after completing an expansion refinery. It now targets four only when at least two completed refineries serve distinct known nonempty mineral fields with a walkable route from a production exit. Unfinished refineries, duplicate field coverage, confirmed depletion and inaccessible ore do not add capacity. The opening and recovery target remains two; this does not remove existing workers after a field depletes.
+
+Production still uses normal paid queues and the global population check. Existing refinery iteration shares the queued-worker count, preventing both producers from over-ordering past the target. No free money, unit statistics or hidden ore amount access was added. The target is computed once per computer director update.
+
+Source build passed with zero warnings/errors. All 652 checks passed, including an actual paid production-and-delivery simulation with four surviving ready harvesters and positive earned income, plus unfinished, depleted and isolated-field cases. These tests establish working production, not a quantified improvement in income over a control run.
+
+Twelve full Standard headless matches (six baseline and six economy/combined-arms player cases) completed through core destruction with nonnegative funds and legal population. Rounded times and winners match the preceding versions exactly: baseline 320/426/251/279/293/338 seconds; combined-arms 348/364/333/332/389/317. These cases do not establish stronger computer play: the computer does not secure a productive two-field expansion in them. The targeted fixture covers the newly enabled state. Improving relay competition and response to air pressure remains separate work.
+
+Evidence: expansion-mining-build.log, expansion-mining-tests.log, expansion-mining-baseline.log, expansion-mining-combined.log. The macOS app was rebuilt at 2026-09-09T23:36:09.522869+00:00. Exported standalone and independently extracted archive checks passed all 652 tests; the archive verifier also passed UI/lifecycle, all six map/faction tutorials, naval training and integrity/signature checks. Evidence: expansion-mining-export.log and expansion-mining-archive.log. This is still an ad-hoc signed, non-notarized development build.

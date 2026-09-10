@@ -1,0 +1,124 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+namespace SignalFront;
+public sealed class SavedGame
+{
+    public int Version=3;
+    public bool ExpandedMap;
+    public int MapIndex;
+    public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;
+    public string Model="qwen2.5:7b";
+    public bool Tactical=true,ComputerEnabled=true,RelayContested;
+    public float Gap=1,Time,DirectorAt,RelayProgress;
+    public int Applied,RelayOwner=-1,RelayCapturing=-1;
+    public List<Unit> Units=new();
+    public List<Ore> Ores=new();
+    public List<Shell> Shells=new();
+    public List<SupportStrike> Supports=new();
+    public Economy[] Teams=Array.Empty<Economy>();
+    public List<Vector2> Rocks=new();
+    public bool[] Explored=Array.Empty<bool>();
+    public List<OreMemory> Memory=new();
+}
+public sealed record OreMemory(int Team,int Id,int Amount);
+public sealed class VectorSaveConverter:JsonConverter<Vector2>
+{
+    public override Vector2 Read(ref Utf8JsonReader r,Type t,JsonSerializerOptions o)
+    {if(r.TokenType!=JsonTokenType.StartArray)throw new JsonException();r.Read();float x=r.GetSingle();r.Read();float y=r.GetSingle();r.Read();if(r.TokenType!=JsonTokenType.EndArray)throw new JsonException();return new(x,y);}
+    public override void Write(Utf8JsonWriter w,Vector2 v,JsonSerializerOptions o){w.WriteStartArray();w.WriteNumberValue(v.X);w.WriteNumberValue(v.Y);w.WriteEndArray();}
+}
+public static class SaveGame
+{
+    public static readonly JsonSerializerOptions Options=new(){IncludeFields=true,IgnoreReadOnlyProperties=true,WriteIndented=true,NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals,Converters={new VectorSaveConverter()}};
+    public static string Encode(SavedGame save)=>JsonSerializer.Serialize(save,Options);
+    public static SavedGame Decode(string json)
+    {
+        if(json.Length>4_000_000)throw new InvalidDataException("Save file is too large.");
+        var s=JsonSerializer.Deserialize<SavedGame>(json,Options)??throw new InvalidDataException("Empty save file.");
+        if(!Enum.IsDefined(s.Difficulty))throw new InvalidDataException("Unsupported difficulty.");
+        if(s.MapIndex<0||s.MapIndex>=Maps.All.Length)throw new InvalidDataException("Unsupported map.");
+        if(s.Version is not (1 or 2 or 3))throw new InvalidDataException("Unsupported save version.");
+        var map=Maps.Get(s.MapIndex,s.Version>=3&&s.ExpandedMap);
+        bool AirPoint(Vector2 p)=>float.IsFinite(p.X)&&float.IsFinite(p.Y)&&p.X>=0&&p.Y>=0&&p.X<map.Width&&p.Y<map.Height;
+        bool Fin(float n)=>float.IsFinite(n);
+        bool Point(Vector2 p)=>Fin(p.X)&&Fin(p.Y)&&Math.Abs(p.X)<100&&Math.Abs(p.Y)<100;
+        if(s.Units==null||s.Units.Count is <2 or >2048||s.Teams?.Length!=2||s.Ores==null||s.Ores.Count>64||s.Shells==null||s.Shells.Count>1024||s.Supports==null||s.Supports.Count>32||s.Rocks==null||s.Rocks.Count>map.Width*map.Height||s.Explored?.Length!=2*map.Width*map.Height||s.Memory==null||s.Memory.Count>128||!Fin(s.Time)||s.Time<0||!Fin(s.DirectorAt)||!Fin(s.Gap)||s.Gap<.5||s.Gap>5||s.Model==null||s.Model.Length>200||s.RelayOwner is <-1 or >1||s.RelayCapturing is <-1 or >1||!Fin(s.RelayProgress)||s.RelayProgress<0||s.RelayProgress>8)throw new InvalidDataException("Invalid save metadata.");
+        if(s.Units.Any(u=>u==null)||s.Shells.Any(s=>s==null)||s.Memory.Any(m=>m==null))throw new InvalidDataException("Missing save entries.");
+        if(s.Units.Select(u=>u.Id).Distinct().Count()!=s.Units.Count)throw new InvalidDataException("Duplicate unit IDs.");
+        foreach(var u in s.Units)
+        {
+            if(u.MiningRally!=-1&&(u.Kind!=Kind.Refinery||!s.Ores.Any(o=>o!=null&&o.Id==u.MiningRally)))throw new InvalidDataException("Invalid refinery ore assignment.");
+            if(u.Id<0||u.Id>1_000_000||u.Team is <0 or >1||!Enum.IsDefined(u.Kind)||!Enum.IsDefined(u.RetreatPolicy)||!Enum.IsDefined(u.Faction)||!Fin(u.LastDecisionAt)||!Fin(u.DisabledUntil)||!Point(u.Position)||!Point(u.Goal)||!Point(u.Rally)||!Point(u.Facing)||!Fin(u.Hp)||!Fin(u.Cooldown)||!Fin(u.Construction)||!Fin(u.Deployed)||!Fin(u.PhotonCharge)||u.PhotonCharge<0||u.PhotonCharge>1||!Fin(u.RepathAt)||!Fin(u.LastRequest)||!Fin(u.HarvestRadius)||u.HarvestRadius<0||u.Cargo is <0 or >160||u.AiLevel is <0 or >1||(!Fin(u.LockUntil)&&!float.IsPositiveInfinity(u.LockUntil))||u.Path==null||u.Path.Count>map.Width*map.Height||u.Path.Any(p=>!Point(p))||u.Queue==null||u.Queue.Count>5||u.Action==null||!new[]{"hold","move","attack","advance","repair","retreat","harvest","capture","scout"}.Contains(u.Action)||u.Reason==null||u.Reason.Length>2000||u.Source==null||u.Source.Length>100)throw new InvalidDataException("Invalid unit state.");
+            if(u.Airborne&&(!AirPoint(u.Position)||!AirPoint(u.Goal)||u.Path.Any(p=>!AirPoint(p))))throw new InvalidDataException("Invalid airborne position.");
+            if(u.Seaborne)
+            {
+                var water=map.Water;
+                bool Sea(Vector2 p)=>water!=null&&water.Contains(Simulation.Cell(p))&&!s.Rocks.Any(r=>Simulation.Cell(r)==Simulation.Cell(p));
+                if(!Sea(u.Position)||!Sea(u.Goal)||u.Path.Any(p=>!Sea(p)))throw new InvalidDataException("Invalid naval position.");
+            }
+            if(u.Action=="scout"&&(u.Kind!=Kind.Wisp||u.Target<30000||u.Target>30004))throw new InvalidDataException("Invalid scout mission.");
+            if(u.ServiceBay < -1 || u.ServiceBay>=0&&(!(u.Airborne||u.Seaborne)||!s.Units.Any(b=>b.Id==u.ServiceBay&&b.Kind==(u.Seaborne?Kind.Shipyard:Kind.DroneBay)&&b.Team==u.Team)))throw new InvalidDataException("Invalid drone service assignment.");
+            foreach(var q in u.Queue)if(q==null||!Enum.IsDefined(q.Kind)||Content.Get(q.Kind).Producer!=u.Kind||!Fin(q.Remaining))throw new InvalidDataException("Invalid production queue.");
+        }
+        for(int team=0;team<2;team++)if(s.Units.Count(u=>u.Team==team&&u.Kind==Kind.Base)!=1||!s.Units.Any(u=>u.Team==team&&u.Kind==Kind.Base&&u.Alive))throw new InvalidDataException("Save has no active command core.");
+        if(s.Teams.Any(e=>e==null||!Fin(e.Credits)||e.Credits<0||!Enum.IsDefined(e.Faction)||!Fin(e.SupportReadyAt)||!Fin(e.MissileThreatUntil)||e.MissileThreatUntil<0||e.MissileThreatUntil>s.Time+60.1f||e.DefaultAi is <0 or >1)||s.Ores.Any(o=>o==null||!Point(o.Position)||o.Amount<0)||s.Ores.Select(o=>o.Id).Distinct().Count()!=s.Ores.Count||s.Rocks.Any(p=>!Point(p))||s.Memory.Any(m=>m.Team is <0 or >1||m.Amount<0||!s.Ores.Any(o=>o.Id==m.Id))||s.Shells.Any(s=>s.Team is <0 or >1||!Point(s.From)||!Point(s.To)||!Fin(s.Fired)||!Fin(s.Impact)||s.Impact<s.Fired))throw new InvalidDataException("Invalid world state.");
+        if(s.Supports.Any(v=>v==null||v.Team is <0 or >1||!Enum.IsDefined(v.Faction)||!Point(v.Target)||!Fin(v.Activates)))throw new InvalidDataException("Invalid support state.");
+        return s;
+    }
+    public static void WriteAtomic(string path,SavedGame save)
+    {
+        string json=Encode(save);Decode(json);
+        // Rotate only a validated primary save; a damaged file must not replace a good backup.
+        if(File.Exists(path))
+        {
+            string? previous=null;
+            try{previous=Encode(Read(path));}
+            catch(Exception e) when(e is InvalidDataException or System.Text.Json.JsonException){ }
+            if(previous!=null)WriteJsonAtomic(path+".bak",previous);
+        }
+        WriteJsonAtomic(path,json);
+    }
+    private static void WriteJsonAtomic(string path,string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string temp=path+".tmp";
+        try{using(var f=new FileStream(temp,FileMode.Create,System.IO.FileAccess.Write,FileShare.None)){var bytes=System.Text.Encoding.UTF8.GetBytes(json);f.Write(bytes);f.Flush(true);}File.Move(temp,path,true);}
+        finally{if(File.Exists(temp))File.Delete(temp);}
+    }
+    public static SavedGame Read(string path)
+    {if(new FileInfo(path).Length>4_000_000)throw new InvalidDataException("Save file is too large.");return Decode(File.ReadAllText(path));}
+    public static SavedGame ReadWithBackup(string path,out bool recovered)
+    {
+        recovered=false;
+        try{return Read(path);}
+        catch(Exception error) when(error is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or System.Text.Json.JsonException)
+        {
+            try{var backup=Read(path+".bak");recovered=true;return backup;}
+            catch(Exception backupError) when(backupError is IOException or UnauthorizedAccessException or System.Text.Json.JsonException){ }
+            throw;
+        }
+    }
+}
+public sealed partial class Simulation
+{
+    public SavedGame Snapshot(string model="qwen2.5:7b",bool tactical=true,float gap=1)
+    {
+        var explored=new bool[2*Width*Height];for(int t=0;t<2;t++)for(int x=0;x<Width;x++)for(int y=0;y<Height;y++)explored[(t*Width+x)*Height+y]=Explored[t,x,y];
+        return new(){ExpandedMap=ExpandedMap,Difficulty=Difficulty,MapIndex=MapIndex,Model=model,Tactical=tactical,Gap=gap,Time=Time,DirectorAt=directorAt,Applied=Applied,ComputerEnabled=ComputerEnabled,Units=Units.ToList(),Ores=Ores.ToList(),Shells=Shells.ToList(),Supports=Supports.ToList(),Teams=Teams.ToArray(),Rocks=Rocks.Select(r=>(Vector2)r).ToList(),Explored=explored,Memory=knownOre.Select(p=>new OreMemory(p.Key.Team,p.Key.Ore,p.Value)).ToList(),RelayOwner=RelayOwner,RelayCapturing=RelayCapturing,RelayProgress=RelayProgress,RelayContested=RelayContested};
+    }
+    public static Simulation Restore(SavedGame s)
+    {
+        var sim=new Simulation(s.MapIndex,expandedMap:s.Version>=3&&s.ExpandedMap){Difficulty=s.Difficulty,Time=s.Time,directorAt=s.DirectorAt,Applied=s.Applied,ComputerEnabled=s.ComputerEnabled,RelayOwner=s.RelayOwner,RelayCapturing=s.RelayCapturing,RelayProgress=s.RelayProgress,RelayContested=s.RelayContested};
+        sim.Units.Clear();sim.Units.AddRange(s.Units);sim.nextId=sim.Units.Max(u=>u.Id)+1;
+        foreach(var u in sim.Units){u.Revision++;u.LastRequest=-100;u.SchedulingStartedAt=s.Time;}
+        sim.Ores.Clear();sim.Ores.AddRange(s.Ores);sim.Shells.Clear();sim.Shells.AddRange(s.Shells);sim.Supports.AddRange(s.Supports);sim.Rocks.Clear();foreach(var p in s.Rocks)sim.Rocks.Add(Cell(p));
+        for(int t=0;t<2;t++){sim.Teams[t]=s.Teams[t];for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Explored[t,x,y]=s.Explored[(t*sim.Width+x)*sim.Height+y];}
+        sim.knownOre.Clear();foreach(var m in s.Memory)sim.knownOre[(m.Team,m.Id)]=m.Amount;
+        sim.RefreshVision();sim.Notice="Save restored. Press Space to resume.";return sim;
+    }
+}

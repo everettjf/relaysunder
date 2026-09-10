@@ -1,0 +1,68 @@
+using Godot;
+namespace SignalFront;
+// Small vector silhouettes remain sharp at native Retina resolution.
+public partial class CatalogGlyph : Control
+{
+    public Kind Kind { get; set; }
+    public Texture2D? TurretPlatform { get; set; }
+    public override void _Draw()
+    {
+        var color=new Color("9bb9da");
+        if(Kind is Kind.Infantry or Kind.Rocket)
+        {
+            DrawSetTransform(new Vector2(12,22),0,new Vector2(.9f,.9f));
+            Main.DrawInfantryArt(this,new Unit{Kind=Kind,Facing=Vector2.Right},Vector2.Zero,color);
+            DrawSetTransform(Vector2.Zero);return;
+        }
+        if(Kind==Kind.Aegis)
+        {
+            DrawSetTransform(new Vector2(17,20),0,new Vector2(.38f,.38f));
+            Main.DrawAegisArt(this,new Unit{Kind=Kind.Aegis},Vector2.Zero,color,true);
+            DrawSetTransform(Vector2.Zero);return;
+        }
+        if(Kind==Kind.Sentinel)
+        {
+            DrawSetTransform(new Vector2(17,18),0,new Vector2(.32f,.32f));
+            Main.DrawSentinelArt(this,new Unit{Kind=Kind.Sentinel},Vector2.Zero,color,true);
+            DrawSetTransform(Vector2.Zero);
+            return;
+        }
+        if(Kind==Kind.Turret&&TurretPlatform!=null)
+        {
+            DrawSetTransform(new Vector2(17,18),0,new Vector2(.36f,.36f));
+            Main.DrawDefenseTurretArt(this,TurretPlatform,new Unit{Facing=Vector2.Right},Vector2.Zero,color,Colors.White);
+            DrawSetTransform(Vector2.Zero);
+            return;
+        }
+        void Line(float x,float y,float xx,float yy,float width=1.5f)=>DrawLine(new(x,y),new(xx,yy),color,width,true);
+        void Shape(params Vector2[] points)=>DrawPolyline(points,color,1.5f,true);
+        switch(Kind)
+        {
+            case Kind.Wisp: case Kind.Hornet: case Kind.Kestrel:
+                Line(7,5,27,21);Line(7,21,27,5);
+                foreach(var p in new[]{new Vector2(7,5),new Vector2(27,5),new Vector2(7,21),new Vector2(27,21)})
+                    DrawArc(p,4,0,Mathf.Tau,16,color,1,true);
+                DrawRect(new Rect2(14,8,6,10),color);
+                if(Kind!=Kind.Wisp){Line(14,8,14,1);Line(20,8,20,1);}
+                break;
+            case Kind.Tidebreaker: case Kind.Shipyard:
+                Shape(new(2,14),new(9,23),new(26,23),new(33,14),new(2,14));
+                Line(10,14,10,8);Line(10,8,24,8);Line(24,8,24,14);Line(17,8,17,1);
+                if(Kind==Kind.Shipyard){Line(3,11,3,2);Line(3,2,30,2);Line(30,2,30,11);}
+                break;
+            case Kind.Turret:
+                Line(4,23,30,23);Line(17,22,17,12,3);
+                Shape(new(8,12),new(8,6),new(26,6),new(26,12),new(8,12));
+                if(Kind==Kind.Turret)Line(17,6,29,0,3);
+                else{Line(12,6,9,0,2);Line(22,6,25,0,2);}
+                break;
+            default:
+                Shape(new(3,14),new(8,10),new(27,10),new(32,14),new(29,22),new(5,22),new(3,14));
+                Line(6,18,29,18);
+                if(Kind==Kind.Medic){Line(17,3,17,13,3);Line(12,8,22,8,3);}
+                else if(Kind==Kind.Harvester){DrawRect(new Rect2(8,3,15,7),color,false,1.5f);Line(28,10,32,3);}
+                else{Line(14,10,14,5);Line(14,5,23,5);Line(23,5,32,Kind==Kind.Artillery?0:4,2);}
+                break;
+        }
+    }
+}

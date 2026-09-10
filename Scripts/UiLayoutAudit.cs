@@ -1,0 +1,274 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+public partial class Main
+{
+    private async Task AuditUiLayout()
+    {
+        try
+        {
+            if(!ProjectSettings.GetSetting("display/window/dpi/allow_hidpi").AsBool()||
+               ProjectSettings.GetSetting("display/window/stretch/mode").AsString()!="canvas_items"||
+               ProjectSettings.GetSetting("display/window/stretch/aspect").AsString()!="expand"||
+               ProjectSettings.GetSetting("display/window/size/window_width_override").AsInt32()<1600||
+               ProjectSettings.GetSetting("display/window/size/window_height_override").AsInt32()<1000)
+                throw new Exception("High-resolution display defaults missing");
+            GD.Print("DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000");
+            running=true;menu.Visible=false;sidebar.Visible=true;UpdateEconomyUI();
+            AuditPauseInteraction();
+            AuditEconomyGuidance();
+            AuditSaveEntry();
+            AuditSaveRecoveryUi();
+            AuditCoreAlertUi();
+            await AuditBattleMenu();
+            paused=false;dragging=panningBattle=true;ToggleFieldManual();
+            if(dragging||panningBattle)throw new Exception("Manual retained an interrupted drag");
+            if(!fieldManual.Visible||!paused)throw new Exception("Field manual failed to pause");
+            var manualZoom=battleZoom;
+            _Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
+            if(battleZoom!=manualZoom||!paused)throw new Exception("Manual leaked gameplay input");
+            ShowManualPage(2);
+            if(!manualText.Text.Contains("Tidebreaker"))throw new Exception("Air/sea manual page missing");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            if(fieldManual.Visible||paused)throw new Exception("Manual did not restore live match");
+            paused=true;ToggleFieldManual();ToggleFieldManual();
+            if(!paused)throw new Exception("Manual resumed previously paused match");
+            paused=false;ShowManualPage(0);
+            GD.Print("FIELD_MANUAL_OK: page switching, modal input, pause and resume state");
+            paused=false;dragging=panningBattle=true;RequestQuit();
+            if(dragging||panningBattle)throw new Exception("Quit dialog retained an interrupted drag");
+            if(!quitDialog.Visible||!paused||!quitDialog.DialogText.Contains("Unsaved"))throw new Exception("Quit warning did not protect active match");
+            var quitZoom=battleZoom;
+            _Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
+            if(battleZoom!=quitZoom||!paused)throw new Exception("Quit dialog leaked gameplay input");
+            quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
+            if(paused)throw new Exception("Cancel quit failed to restore live match");
+            paused=true;RequestQuit();quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
+            if(!paused)throw new Exception("Cancel quit resumed paused match");
+            paused=false;
+            GD.Print("QUIT_CANCEL_OK: warning, modal input and pause restoration");
+            var leaveWorld=sim;var leaveCredits=sim.Teams[0].Credits;var leaveCount=sim.Units.Count;
+            battleOptions.GetPopup().EmitSignal(PopupMenu.SignalName.IdPressed,4L);
+            if(!quitDialog.Visible||!paused||!running||!leaveForMenu)throw new Exception("Menu button abandoned match without warning");
+            quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
+            if(paused||!running||sim!=leaveWorld||sim.Teams[0].Credits!=leaveCredits||sim.Units.Count!=leaveCount)throw new Exception("Cancel menu damaged match state");
+            RequestMainMenu();quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);
+            if(running||!menu.Visible||sidebar.Visible||pending!=null)throw new Exception("Confirmed leave did not settle at menu");
+            running=true;menu.Visible=false;sidebar.Visible=true;
+            GD.Print("LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu");
+            var worldPoint=new Vector2(7,9);var before=Project(worldPoint);
+            CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.WheelUp,Pressed=true});
+            if(battleZoom<=1||Project(worldPoint).DistanceTo(before)>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
+                throw new Exception("Camera zoom anchor or world picking changed");
+            CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.Middle,Pressed=true});
+            CameraInput(new InputEventMouseMotion{Position=before+new Vector2(30,20),Relative=new Vector2(30,20)});
+            CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Middle,Pressed=false});
+            if(Project(worldPoint).DistanceTo(before+new Vector2(30,20))>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
+                throw new Exception("Camera pan or picking failed");
+            CameraInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            if(battleZoom!=1||battleOffset!=Vector2.Zero||panningBattle)throw new Exception("Camera reset failed");
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            paused=false;dragging=panningBattle=true;ToggleAudioSettings();
+            if(dragging||panningBattle)throw new Exception("Settings retained an interrupted drag");
+            GD.Print("MODAL_DRAG_OK manual, quit and settings clear interrupted drags");
+            if(!paused||!audioSettings.Visible)throw new Exception("Settings did not pause match");
+            var settingsBox=audioSettings.GetChildren().OfType<Control>().First();
+            foreach(var control in settingsBox.GetChildren().OfType<Control>())
+                if(control.Position.X<0||control.Position.Y<0||control.Position.X+control.Size.X>settingsBox.Size.X+.1f||control.Position.Y+control.Size.Y>settingsBox.Size.Y+.1f)
+                    throw new Exception("Settings control outside panel: "+control.Name);
+            displayModeButton.EmitSignal(Button.SignalName.Pressed);
+            if(!paused||!audioSettings.Visible)throw new Exception("Display switch closed settings or resumed match");
+            _UnhandledInput(new InputEventKey{Keycode=Key.F11,Pressed=true});
+            if(!paused||!audioSettings.Visible)throw new Exception("F11 closed settings or resumed match");
+            // Exercise failure/retry against isolated paths, never the player's settings file.
+            var settingsTest=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-settings-"+Guid.NewGuid().ToString("N"));
+            try
+            {
+                SaveAndCloseAudioSettings(System.IO.Path.Combine(settingsTest,"preferences.cfg"));
+                if(!audioSettings.Visible||!paused||!settingsSaveStatus.Text.Contains("Could not save"))
+                    throw new Exception("Settings save failure did not preserve the modal and pause");
+                System.IO.Directory.CreateDirectory(settingsTest);
+                var preferences=System.IO.Path.Combine(settingsTest,"preferences.cfg");
+                SaveAndCloseAudioSettings(preferences);
+                using var savedPreferences=new ConfigFile();
+                if(audioSettings.Visible||paused||savedPreferences.Load(preferences)!=Error.Ok||
+                   Math.Abs(savedPreferences.GetValue("audio","volume").AsDouble()-effectsVolume)>.001||
+                   savedPreferences.GetValue("audio","mute").AsBool()!=mutedAudio||
+                   savedPreferences.GetValue("gameplay","pause_unfocused").AsBool()!=pauseWhenUnfocused)
+                    throw new Exception("Settings retry did not persist preferences and restore pause state");
+                GD.Print("SETTINGS_SAVE_RECOVERY_OK: failed save stays open, retry persists preferences and resumes");
+            }
+            finally{if(System.IO.Directory.Exists(settingsTest))System.IO.Directory.Delete(settingsTest,true);}
+            foreach(var panel in new[]{buildList,buildTab,trainTab,sidebar})
+            {
+                var buttons=panel.GetChildren().OfType<Button>().Where(b=>b.Visible).ToArray();
+                foreach(var button in buttons)
+                {
+                    if(button.Position.X<0||button.Position.Y<0||button.Position.X+button.Size.X>panel.Size.X+.1f||button.Position.Y+button.Size.Y>panel.Size.Y+.1f)
+                        throw new Exception("Button outside panel: "+button.Text);
+                    foreach(var other in buttons.Where(b=>b.GetInstanceId()>button.GetInstanceId()))
+                        if(button.GetRect().Intersects(other.GetRect()))throw new Exception("Overlapping buttons: "+button.Text+" / "+other.Text);
+                }
+            }
+            foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
+            {
+                var bounds=new Rect2(Vector2.Zero,card.Size);
+                foreach(var child in card.GetChildren().OfType<Control>())
+                    if(!bounds.Encloses(child.GetRect()))throw new Exception($"Catalog content exceeds card: {card.AccessibilityName} child={child.GetClass()} rect={child.GetRect()} card={card.Size}");
+                if(card.Size.X>114.1f||string.IsNullOrWhiteSpace(card.AccessibilityName))
+                    throw new Exception("Catalog card lost compact width or accessible description");
+            }
+            var statusCard=buildButtons[Kind.PowerPlant];
+            foreach(var message in new[]{"Needs completed Vehicle factory","Needs completed Coastal shipyard",
+                "Needs completed Drone bay","Needs completed Barracks","Requires completed vehicle factory.",
+                "Requires completed barracks.","This map has no navigable sea.","Unit cap includes queued units",
+                "BLACKOUT / orders will wait","LOW POWER / 35% speed","Queue full (5).","Need $550 more"})
+            {
+                SetCatalogContent(statusCard,"Power plant",150,message,true);
+                var label=catalogLabels[statusCard].Status;
+                if(label.GetThemeFont("font").GetStringSize(label.Text,HorizontalAlignment.Left,-1,label.GetThemeFontSize("font_size")).X>label.Size.X)
+                    throw new Exception("Required catalog condition is truncated: "+label.Text);
+                if(!statusCard.AccessibilityName.Contains(message)||!statusCard.Text.Contains(message))
+                    throw new Exception("Compact status discarded full condition");
+            }
+            UpdateEconomyUI();
+            GD.Print("CATALOG_CONDITIONS_OK: producer, terrain, capacity and power conditions fit; full descriptions retained");
+            GD.Print("COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions");
+            var unit=sim.Units.First(u=>u.Team==0&&!u.Building);selected.Add(unit.Id);UpdateEconomyUI();
+            retreatPolicyButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+            if(unit.RetreatPolicy!=RetreatPolicy.Cautious||retreatPolicyButton.Text!="Retreat: 45%")throw new Exception("Policy button did not update unit and label");
+            var otherUnit=sim.Units.First(u=>u.Team==0&&!u.Building&&u.Id!=unit.Id);selected.Add(otherUnit.Id);UpdateEconomyUI();
+            if(retreatPolicyButton.Text!="Retreat: mixed")throw new Exception("Mixed policies not displayed");
+            sim.Order(unit,"hold",-1,unit.Position,"Manual hold",true);
+            retreatPolicyButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+            if(unit.RetreatPolicy!=RetreatPolicy.Aggressive||otherUnit.RetreatPolicy!=unit.RetreatPolicy||!float.IsPositiveInfinity(unit.LockUntil))throw new Exception("Group policy or manual priority changed incorrectly");
+            otherUnit.AiLevel=0;UpdateEconomyUI();
+            if(unitAiLevelButton.Text!="AI: Mixed")throw new Exception("Mixed AI levels not shown");
+            unitAiLevelButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+            if(unit.AiLevel!=1||otherUnit.AiLevel!=1||unitAiLevelButton.Text!="AI: Tactical"||!float.IsPositiveInfinity(unit.LockUntil))throw new Exception("Group AI level not unified or manual lock lost");
+            unitAiLevelButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+            if(unit.AiLevel!=0||otherUnit.AiLevel!=0||unitAiLevelButton.Text!="AI: Basic")throw new Exception("Group Basic level failed");
+            selected.Clear();UpdateEconomyUI();
+            if(!retreatPolicyButton.Disabled||!unitAiLevelButton.Disabled)throw new Exception("AI control enabled without troops");
+            selected.Add(sim.Base(0).Id);UpdateEconomyUI();
+            if(!retreatPolicyButton.Disabled)throw new Exception("Policy control enabled for a building");
+            // The recruit buttons live inside a scrolling content control now.
+            var recruitContent=(Control)trainButtons[Kind.Kestrel].GetParent();
+            var recruitScroll=(ScrollContainer)recruitContent.GetParent();
+            buildTab.Visible=false;trainTab.Visible=true;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            var recruitButtons=recruitContent.GetChildren().OfType<Button>().ToArray();
+            if(recruitButtons.Length!=Content.Troops.Length)throw new Exception("Missing recruit button");
+            foreach(var button in recruitButtons)
+            {
+                if(!recruitContent.GetRect().HasPoint(button.Position+button.Size-new Vector2(.01f,.01f)))throw new Exception("Recruit button exceeds content bounds");
+                foreach(var other in recruitButtons.Where(b=>b.GetInstanceId()>button.GetInstanceId()))
+                    if(button.GetRect().Intersects(other.GetRect()))throw new Exception("Recruit buttons overlap");
+            }
+            recruitScroll.ScrollVertical=10000;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            var kestrelButton=trainButtons[Kind.Kestrel];
+            var clip=recruitScroll.GetGlobalRect();var buttonRect=trainButtons[Content.Troops.Last()].GetGlobalRect();
+            if(!clip.HasPoint(buttonRect.Position)||!clip.HasPoint(buttonRect.End-new Vector2(.1f,.1f))||clip.Intersects(queueInfo.GetGlobalRect()))
+                throw new Exception("Final recruit row is clipped or overlaps queue information");
+            sim.Teams[0].Credits=2000;var airProducer=sim.Spawn(0,Kind.DroneBay,new(7,11));selected.Clear();selected.Add(airProducer.Id);UpdateEconomyUI();
+            int queued=airProducer.Queue.Count;float credits=sim.Teams[0].Credits;
+            if(kestrelButton.Disabled)throw new Exception("Available interceptor recruit button disabled");
+            kestrelButton.EmitSignal(Button.SignalName.Pressed);
+            if(airProducer.Queue.Count!=queued+1||airProducer.Queue.Last().Kind!=Kind.Kestrel||sim.Teams[0].Credits!=credits-Content.Get(Kind.Kestrel).Cost)
+                throw new Exception("Recruit button failed to queue and charge interceptor");
+            GD.Print("INTERCEPTOR_RECRUIT_OK: last row scroll visibility, no queue overlap, actual button production and cost");
+            var factory=sim.Spawn(0,Kind.Factory,new(6,14));selected.Clear();selected.Add(factory.Id);UpdateEconomyUI();
+            var atlasButton=trainButtons[Kind.Atlas];queued=factory.Queue.Count;credits=sim.Teams[0].Credits;
+            if(atlasButton.Disabled)throw new Exception("Available Atlas button disabled");
+            atlasButton.EmitSignal(Button.SignalName.Pressed);
+            if(factory.Queue.Count!=queued+1||factory.Queue.Last().Kind!=Kind.Atlas||sim.Teams[0].Credits!=credits-Content.Get(Kind.Atlas).Cost)
+                throw new Exception("Atlas recruit failed to queue and charge");
+            GD.Print("ATLAS_RECRUIT_OK: final troop row visible, factory production and price");
+            buildTab.Visible=true;trainTab.Visible=false;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            var constructionScroll=(ScrollContainer)buildList.GetParent();constructionScroll.ScrollVertical=10000;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(!constructionScroll.GetGlobalRect().Encloses(buildButtons[Kind.Aegis].GetGlobalRect()))throw new Exception("Aegis build row is clipped");
+            var site=(from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height)
+                      let point=new Vector2(x,y) where sim.CanBuild(0,Kind.Aegis,point)=="" select point).First();
+            credits=sim.Teams[0].Credits;buildButtons[Kind.Aegis].EmitSignal(Button.SignalName.Pressed);
+            if(placing!=Kind.Aegis)throw new Exception("Aegis button failed to enter placement");
+            EconomyInput(new InputEventMouseButton{Position=Project(site),ButtonIndex=MouseButton.Left,Pressed=true});
+            if(placing!=null||sim.Units[^1].Kind!=Kind.Aegis||sim.Units[^1].Construction<=0||sim.Teams[0].Credits!=credits-Content.Get(Kind.Aegis).Cost)
+                throw new Exception("Aegis placement failed to construct and charge");
+            UpdateEconomyUI();
+            if(!details.Text.Contains("Cruise missiles")||details.Text.Contains("set rally"))throw new Exception("Aegis selected panel shows wrong role");
+            GD.Print("AEGIS_BUILD_OK: last build row visible, button placement and construction cost");
+            AuditCameraOrders();
+            AuditRecruitmentStates();
+            AuditProductionFeedback();
+            AuditShellWarningVisibility();
+            AuditAudioPriority();
+            AuditAiRecovery();
+            await AuditNavalControls();
+            if(models.ItemCount==0)models.AddItem("audit-model-no-network");
+            models.Select(0);StartMatch();
+            model=RulesOnlyModel;_Process(1f/30);
+            if(pending!=null||requests!=0||sim.Time<=0)throw new Exception("Rules-only mode requested inference or failed to advance");
+            var rulesSave=SaveGame.Decode(SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval)));
+            mapChoice.Select(1);level.Select(1);interval.Value=4;
+            battleZoom=2;battleOffset=new(50,30);selected.Add(sim.Base(0).Id);
+            commandFeedbackUntil=rulesSave.Time+300;commandFeedbackPosition=new Vector2(10,10);
+            ApplyLoadedGame(rulesSave);
+            if(commandFeedbackUntil>=sim.Time)throw new Exception("Loading earlier save retained previous-world command feedback");
+            GD.Print("LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared");
+            if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||models.GetItemText(models.Selected)!=RulesOnlyModel)
+                throw new Exception("Loaded match settings were not synchronized for rematch");
+            if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=(sim.ExpandedMap?1.6f:1)||(sim.ExpandedMap?Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f:battleOffset!=Vector2.Zero)||lastEvent.Contains("reconnect"))
+                throw new Exception("Rules-only load lost mode or retained old view/control state");
+            TogglePause();_Process(1f/30);
+            if(pending!=null||requests!=0||sim.Time<=rulesSave.Time)throw new Exception("Rules-only loaded world failed to resume without inference");
+            aiPanel.Visible=true;UpdateAiDiagnostics();
+            if(!aiReport.Text.Contains("no model requests")||aiReport.Text.Contains("queue wait"))throw new Exception("Rules-only monitor displays a model queue");
+            aiPanel.Visible=false;
+            sim.Surrender(0);_Process(0);
+            var settledUnit=sim.Units.First(u=>u.Team==0&&!u.Building);selected.Add(settledUnit.Id);
+            int settledRevision=settledUnit.Revision;Hold();Autonomy();
+            if(sidebar.Visible||settledUnit.Revision!=settledRevision)
+                throw new Exception("Result overlay permits battle controls to change settled units");
+            if(!result.Visible||!outcome.Text.Contains("DEFEAT")||!session.IsCancellationRequested||pending!=null)
+                throw new Exception("Surrender did not settle UI and inference state");
+            var oldWorld=sim;
+            result.GetChildren().OfType<Button>().Single(b=>b.Text=="Play again").EmitSignal(Button.SignalName.Pressed);
+            if(sim==oldWorld||sim.Finished||sim.Time!=0||result.Visible||!running||paused||session.IsCancellationRequested||selected.Count!=0)
+                throw new Exception("Rematch did not create a clean active world");
+            sim.Base(1).Hp=0;sim.Tick(1f/30);_Process(0);
+            if(!result.Visible||!outcome.Text.Contains("VICTORY"))throw new Exception("Core destruction did not show victory");
+            result.GetChildren().OfType<Button>().Single(b=>b.Text=="Main menu").EmitSignal(Button.SignalName.Pressed);
+            if(running||!menu.Visible||sidebar.Visible||result.Visible||pending!=null)
+                throw new Exception("Result menu transition retained battle UI or inference");
+            GD.Print("MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests");
+            AuditTutorialModes();
+            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            int refresh=++modelRefreshRevision;ApplyModelList(refresh,new[]{"qwen2.5:7b","qwen2.5:7b"});
+            if(models.Selected!=0||models.ItemCount!=2)throw new Exception("Model discovery changed rules choice or duplicated entries");
+            models.Select(1);ApplyModelList(refresh,new[]{"another-model","qwen2.5:7b"});
+            if(models.GetItemText(models.Selected)!="qwen2.5:7b")throw new Exception("Refresh lost selected model");
+            ApplyModelList(refresh-1,Array.Empty<string>());
+            if(models.ItemCount!=3)throw new Exception("Stale model refresh replaced current results");
+            models.Select(1);models.EmitSignal(OptionButton.SignalName.ItemSelected,1L);
+            if(!interval.Editable||!interval.Visible)throw new Exception("Hybrid mode hides request timing");
+            double previousGap=interval.Value;models.Select(0);models.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
+            if(interval.Editable||interval.Visible||interval.Value!=previousGap||!requestGapLabel.Text.Contains("No model requests"))
+                throw new Exception("Rules mode exposes irrelevant request timing or loses saved setting");
+            ApplyModelList(refresh,Array.Empty<string>());
+            if(models.Selected!=0||start.Disabled)throw new Exception("Empty model list disabled rules play");
+            GD.Print("MODEL_SELECTION_OK: preserve choice, deduplicate, reject stale list, empty-list fallback");
+            GD.Print("UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states");
+            if(OS.GetCmdlineUserArgs().Contains("--settle-audio"))
+                await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            GetTree().Quit();
+        }
+        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+    }
+}
