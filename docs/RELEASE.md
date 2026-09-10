@@ -6,11 +6,13 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 
 The user requested a wrap-up, TODO handoff and source commit/push. Development is paused at the playable checkpoint; remaining release gates are deferred. See [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md). This handoff is not public-release acceptance.
 
-The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T05:49:22.165149+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 777 standalone rule checks, UI/lifecycle checks, all six map/faction tutorial cases and naval training. See `playtests/utility-rotation-archive.log`.
+The authoritative package identity is `dist/BUILD.json`: version 0.1.0, built at 2026-09-10T07:42:26.709066+00:00. It is a local ad-hoc signed macOS development build with bundled arm64 and x86_64 runtimes; it is not notarized. Independent extraction passed 800 standalone rule checks, UI/lifecycle checks, all six map/faction tutorial cases and naval training. See `playtests/model-providers-archive.log`.
 
 Playable match flow and packaging are implemented. Release acceptance remains incomplete: human play and balance, coherent final art/audio, hybrid decision quality and latency, sustained performance, clean-machine and Intel execution, and intended Steam distribution. Scripted completion and automated checks do not close these gates.
 
 ## Development evidence — newest first
+
+Optional Ollama and OpenAI-compatible providers now share local-rule fallback and validated model order application. Menu configuration supports base URL, model, a session-only API key and a JSON-mode toggle. Native UI and real local qwen2.5:7b calls pass for both protocols. Unresolved requests leave local squads moving; stale non-engaged model holds return to the rules commander after 20 seconds, including after save/load, while explicit player orders remain intact. The full suite passes 800 checks. Complete late-game model strategy acceptance remains open. See `playtests/model-providers.md`.
 
 The source tactical trace was stopped at the user-requested handoff. Healthy computer units retaining model `hold` orders are a concrete lead for the hybrid stall; no recovery fix is implemented. Source-only diagnostic logging is compiled but is newer than the accepted package. See `playtests/hybrid-tactical-handoff.md`.
 

@@ -9,6 +9,7 @@ public sealed partial class Simulation
     public void TickHybridAi()
     {
         if(Finished)return;
+        ReleaseExpiredModelStandby();
         TickPlayerBaseDefense();
         TickComputerBaseDefense();
         TickGroundStandingOrders();
@@ -52,6 +53,18 @@ public sealed partial class Simulation
             bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
             if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&OllamaBrain.TargetsInRange(this,u)==0)
                 RuleOrder(u,"advance",Base(1-u.Team).Position,"Standing mission: raid enemy sector");
+        }
+    }
+    // Model standby is a short-lived suggestion, not a permanent commander lock.
+    // Useful firing positions and explicit player orders remain authoritative.
+    internal void ReleaseExpiredModelStandby()
+    {
+        foreach(var u in Units.Where(u=>u.Ready&&!u.Building&&u.Source=="Ollama"&&u.Action=="hold"&&
+            Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.LastDecisionAt>=0&&Time-u.LastDecisionAt>=20&&
+            u.Hp>=u.MaxHp*u.RetreatThreshold))
+        {
+            if(OllamaBrain.TargetsInRange(this,u)>0||OllamaBrain.IncomingThreats(this,u)>0)continue;
+            u.Revision++;u.Source="Pending";u.Reason="Local rules resumed after model standby";
         }
     }
     private void RuleOrder(Unit unit,string action,Vector2 goal,string reason)

@@ -13,7 +13,7 @@ public sealed record Decision(int Id,int Revision,string Action,int Target,strin
 public sealed record BrainResult(List<Decision> Decisions,double Seconds,string Error,int PromptTokens=0,int OutputTokens=0,double PromptSeconds=0,double OutputSeconds=0);
 public sealed partial class OllamaBrain : IDisposable
 {
-    private readonly HttpClient http=new(){Timeout=TimeSpan.FromSeconds(45)};
+    private readonly HttpClient http;
     public const string Endpoint="http://127.0.0.1:11434";
     public async Task<string[]> Models(CancellationToken ct)
     {
@@ -161,15 +161,19 @@ public sealed partial class OllamaBrain : IDisposable
         var watch=Stopwatch.StartNew();
         try
         {
-            using var response=await http.PostAsync(Endpoint+"/api/chat",new StringContent(JsonSerializer.Serialize(body),Encoding.UTF8,"application/json"),ct);response.EnsureSuccessStatusCode();
+            using var request=CreateDecisionRequest(model,body);
+            using var response=await http.SendAsync(request,ct);response.EnsureSuccessStatusCode();
             using var envelope=JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            var content=envelope.RootElement.GetProperty("message").GetProperty("content").GetString()!;
+            bool compatible=model.StartsWith(CompatiblePrefix,StringComparison.Ordinal);
+            var content=ReplyContent(envelope.RootElement,compatible);
+            if(Godot.OS.GetCmdlineUserArgs().Contains("--provider-live"))Godot.GD.Print("PROVIDER_LIVE_CONTENT "+content);
             var decisions=packedAir||packedGround?DecodePackedAir(content,revisions,packedChoices!):keyedOutput?DecodeKeyed(content,revisions,includeReason):Decode(content,revisions,compact,includeReason);
             double Metric(string name)=>envelope.RootElement.TryGetProperty(name,out var value)&&value.TryGetDouble(out var number)?number:0;
+            if(compatible)return new(decisions,watch.Elapsed.TotalSeconds,"");
             return new(decisions,watch.Elapsed.TotalSeconds,"",(int)Metric("prompt_eval_count"),(int)Metric("eval_count"),Metric("prompt_eval_duration")/1e9,Metric("eval_duration")/1e9);
         }
-        catch(Exception e) when(e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException)
-        {return new(new(),watch.Elapsed.TotalSeconds,ct.IsCancellationRequested?"Cancelled":e.GetType().Name+": "+e.Message);}
+        catch(Exception e) when(e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException or ArgumentException or IndexOutOfRangeException)
+        {return new(new(),watch.Elapsed.TotalSeconds,ct.IsCancellationRequested?"Cancelled":e.GetType().Name+" (model request failed; local rules remain active)");}
     }
     public static System.Text.Json.Nodes.JsonNode ConstrainTargets(object schema,bool compact)
     {

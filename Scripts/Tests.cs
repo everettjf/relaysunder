@@ -13,6 +13,7 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("--provider-live")){await ModelProviderTests.RunLive(Check);GD.Print($"PROVIDER_LIVE_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--expansion-only")){ExpansionRecoveryTests.Run(Check);GD.Print($"EXPANSION_TESTS_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--traffic-only")){MiningTrafficTests.Run(Check);GD.Print($"TRAFFIC_TESTS_OK {count}");tree.Quit();return;}
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,Photon:true))=="photon","Photon beams select distinct audio");
@@ -48,6 +49,7 @@ public static class Tests
             ComputerMissileTests.Run(Check);
             ScoutStandingOrdersTests.Run(Check);
             HybridAiTests.Run(Check);
+            await ModelProviderTests.Run(Check);
             ArtilleryTargetingTests.Run(Check);
             RepairStandingOrdersTests.Run(Check);
             ShellEvasionTests.Run(Check);

@@ -163,7 +163,7 @@ public partial class Main
         if(u?.Kind==Kind.DroneBay&&u.Ready)details.Text=$"{u.Name} #{u.Id} / HP {u.Hp:F0}/{u.MaxHp:F0} / {BuildingStatus(u)} / Service: {sim.BuildingEfficiency(u)*100:F0}%\nRepairs one drone within 1.5 tiles: 8 HP/sec, $1 per HP. Right-click sets rally.";
         var producer=SelectedBuilding();
         queueInfo.Text=ProductionSummary(producer);
-        network.Text=model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":"HYBRID AI  /  LOCAL MODEL";
+        network.Text=model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA");
         network.TooltipText=$"{model} / {status} / Orders {sim.Applied}";
         if(placing!=null)feed.Text=$"PLACE {Content.Get(placing.Value).Name.ToUpper()} / "+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?reason:"Left-click to build. Esc cancels.");
         else if(attackMove)feed.Text="ATTACK MOVE / Right-click a destination. Esc cancels.";

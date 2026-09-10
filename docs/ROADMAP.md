@@ -4,7 +4,7 @@ Development is paused at the user-requested playable 0.1.0 checkpoint; full rele
 
 ## Implemented foundation
 
-Godot .NET / C#, macOS first, English UI. Paid economy and production, three expanded maps, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional local Ollama, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 777 rule checks plus UI/tutorial/naval validation.
+Godot .NET / C#, macOS first, English UI. Paid economy and production, three expanded maps, two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest extracted package passes 800 rule checks plus UI/tutorial/naval validation.
 
 ## Next development order
 

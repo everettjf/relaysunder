@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PROVIDER_LIVE_CONTENT {
+  "2": {"a": "hold", "t": -1}
+}
+PASS Live provider returns a decoded decision: qwen2.5:7b / 
+PASS Live provider decision passes world validation: qwen2.5:7b
+PROVIDER_LIVE_CONTENT {"2":{"a":"hold","t":-1}}
+PASS Live provider returns a decoded decision: API / qwen2.5:7b / 
+PASS Live provider decision passes world validation: API / qwen2.5:7b
+PROVIDER_LIVE_OK 4

@@ -1,6 +1,6 @@
 # Signal Front / RA7
 
-Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with local rules and optional Ollama unit tactics. All game text is English. Art combines generated isometric terrain/buildings with remaining procedural placeholders.
+Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with local rules and optional Ollama or OpenAI-compatible unit tactics. All game text is English. Art combines generated isometric terrain/buildings with remaining procedural placeholders.
 
 ## Checkpoint status
 
@@ -13,6 +13,14 @@ A standalone macOS development build is available locally at `dist/Signal Front.
 New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.
 
 Double-click `run-macos.command` and select **Rules only (no model)** to play without installing a model. For hybrid tactics, start Ollama with `qwen2.5:7b`, refresh the model list and select it. Alternatively import `project.godot` in Godot_mono.app, build and press F5. The menu detects local models at `http://127.0.0.1:11434`; no cloud inference is used.
+
+### Optional model providers
+
+Rules only is the default and needs no server. For Ollama, use **Refresh Ollama** and select an installed model. For an OpenAI-compatible Chat Completions server, open **API settings**, enter the base URL (usually ending in `/v1`), exact model name and optional API key, then apply and select `API / <model>` before deploying. The configured endpoint receives battle observations only when this provider is selected. Requests use `POST <base URL>/chat/completions`; the server must return JSON decisions in `choices[0].message.content` as instructed by the prompt.
+
+Base URL and model name are remembered locally in `user://model-provider.cfg`. API keys are session-only, never stored in that file or game saves; optionally supply `RA7_AI_API_KEY` when launching the process. Use HTTPS for remote services; HTTP is supported on localhost. API settings accept a base URL, not the full completion route. Redirects are disabled. Compatible servers need not support Ollama options or JSON-schema response formats. JSON object mode is requested by default; disable **Request JSON mode** for servers that reject `response_format`.
+
+Local rules and ongoing orders run while requests are pending, fail, return invalid content or time out (45 seconds). Failures retry with bounded backoff. Valid replies pass the same vision, target, unit-revision and player-order checks as Ollama. These checks do not establish strategic quality for every model. Idle model holds with no engagement or threat yield back to local rules after 20 simulated seconds, while player holds and useful firing positions remain intact. This addresses stale standby ownership; broader late-game model strategy still requires match testing.
 
 You begin with $1200, a core, two guards and a harvester. **Build Power → Refinery → Barracks → Factory**, recruit units and destroy the enemy core. Losing your army does not end the match; replace casualties through production. There is no four-minute cutoff. Surrender is available.
 

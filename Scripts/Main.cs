@@ -92,9 +92,11 @@ public partial class Main : Node2D
         mapChoice=new OptionButton{Position=new(40,222),Size=new(320,34)};foreach(var map in Maps.All)mapChoice.AddItem(map.Name);menu.AddChild(mapChoice);
         factionChoice=new OptionButton{Position=new(382,222),Size=new(327,34)};factionChoice.AddItem("Bastion Union / armor & repair");factionChoice.AddItem("Veil Directorate / mobility");menu.AddChild(factionChoice);factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil);
         var mapHint=LabelAt(menu,Maps.All[0].Description,new(40,261),new(669,28),13,muted);mapChoice.ItemSelected+=i=>mapHint.Text=Maps.All[(int)i].Description;
-        LabelAt(menu,"AI MODE / OPTIONAL LOCAL MODEL",new(40,298),new(310,25),15,muted);
-        models=new OptionButton{Position=new(40,329),Size=new(450,38)};menu.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
-        ButtonAt(menu,"Refresh models",new(507,329),new(202,38),()=>_ = RefreshModels());
+        LabelAt(menu,"AI MODE / OPTIONAL MODEL",new(40,298),new(310,25),15,muted);
+        models=new OptionButton{Position=new(40,329),Size=new(330,38)};menu.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
+        ButtonAt(menu,"Refresh Ollama",new(382,329),new(158,38),()=>_ = RefreshModels());
+        ButtonAt(menu,"API settings",new(550,329),new(159,38),ShowModelProvider);
+        SetupModelProviderUI();
         level=new OptionButton{Position=new(40,384),Size=new(285,38)};level.AddItem("Tactical AI / retreat enabled");level.AddItem("Basic AI / attack and repair");menu.AddChild(level);
         requestGapLabel=LabelAt(menu,"Request gap (0.5 - 5s)",new(354,380),new(350,44),13,muted);
         interval=new HSlider{Position=new(354,409),Size=new(350,22),MinValue=0.5,MaxValue=5,Step=.5,Value=1};menu.AddChild(interval);
@@ -123,6 +125,7 @@ public partial class Main : Node2D
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }
@@ -140,10 +143,10 @@ public partial class Main : Node2D
         string selectedMode=models.Selected>=0?models.GetItemText(models.Selected):RulesOnlyModel;
         models.Clear();models.AddItem(RulesOnlyModel);
         foreach(var name in list.Where(name=>!string.IsNullOrWhiteSpace(name)&&name!=RulesOnlyModel).Distinct())models.AddItem(name);
-        models.Select(0);
+        EnsureCompatibleModel();models.Select(0);
         for(int i=1;i<models.ItemCount;i++)if(models.GetItemText(i)==selectedMode){models.Select(i);break;}
         start.Disabled=false;UpdateMenuAiControls();
-        connection.Text=models.ItemCount>1?"Choose rules only or a local model for hybrid tactics.":"No local model found. Rules-only skirmish is ready.";
+        connection.Text=models.ItemCount>1?"Choose rules only, Ollama, or a configured API.":"No local model found. Rules-only skirmish is ready.";
     }
     private void UpdateMenuAiControls()
     {
@@ -158,11 +161,11 @@ public partial class Main : Node2D
     {
         int revision=++modelRefreshRevision;
         if(models.ItemCount==0){models.AddItem(RulesOnlyModel);models.Select(0);}
-        start.Disabled=false;UpdateMenuAiControls();connection.Text="Play is available. Checking optional local models...";
+        EnsureCompatibleModel();start.Disabled=false;UpdateMenuAiControls();connection.Text="Play is available. Checking optional Ollama models...";
         try{ApplyModelList(revision,await brain.Models(lifetime.Token));}
         catch(Exception e)
         {
-            if(revision==modelRefreshRevision)connection.Text="Ollama offline. Select Rules only to play without a model.";
+            if(revision==modelRefreshRevision)connection.Text="Ollama offline. Rules only and configured API remain available.";
             GD.Print(e.Message);
         }
     }
@@ -206,7 +209,7 @@ public partial class Main : Node2D
                 bool adaptive=!OS.GetCmdlineUserArgs().Contains("--fixed-batches");
                 bool supportCohorts=OS.GetCmdlineUserArgs().Contains("--support-cohorts");
                 var batch=AiScheduling.Next(sim,adaptive,supportCohorts);
-                if(batch.Length>0){foreach(var u in batch){GD.Print($"OLLAMA_REQUEST unit={u.Id} kind={u.Kind} team={u.Team} at={sim.Time:F1} schedulingAge={AiScheduling.Age(u,sim.Time):F1} priority={AiScheduling.Priority(u,sim.Time):F1} trigger={sim.AiReviewReason(u)}");sim.BeginAiRequest(u);}inFlight=batch.Select(u=>u.Id).ToArray();inferenceStarted=Time.GetTicksMsec();nextAiDiagnosticsAt=0;pending=brain.Decide(model,sim,batch,true,BeginTrackedRequest(batch),includeReason:false,leanFacts:OS.GetCmdlineUserArgs().Contains("--lean-facts"),keyedOutput:adaptive,packedGround:supportCohorts&&adaptive&&batch.All(u=>u.Kind==Kind.Medic));status="Inference in progress...";}else nextDecision=sim.Time+1;
+                if(batch.Length>0){foreach(var u in batch){GD.Print($"OLLAMA_REQUEST unit={u.Id} kind={u.Kind} team={u.Team} at={sim.Time:F1} schedulingAge={AiScheduling.Age(u,sim.Time):F1} priority={AiScheduling.Priority(u,sim.Time):F1} trigger={sim.AiReviewReason(u)}");sim.BeginAiRequest(u);}inFlight=batch.Select(u=>u.Id).ToArray();inferenceStarted=Time.GetTicksMsec();nextAiDiagnosticsAt=0;pending=brain.Decide(model,sim,batch,true,BeginTrackedRequest(batch),includeReason:false,leanFacts:OS.GetCmdlineUserArgs().Contains("--lean-facts"),keyedOutput:adaptive,packedGround:supportCohorts&&adaptive&&batch.All(u=>u.Kind==Kind.Medic));status="Local rules active / awaiting model...";}else nextDecision=sim.Time+1;
             }
 
         }
@@ -233,7 +236,7 @@ public partial class Main : Node2D
             GetViewport().SetInputAsHandled();
             return;
         }
-        if(quitDialog.Visible)return;
+        if(quitDialog.Visible||providerDialog.Visible)return;
         if(e is InputEventKey manualKey&&manualKey.Pressed&&!manualKey.Echo&&(manualKey.Keycode==Key.F1||(fieldManual.Visible&&manualKey.Keycode==Key.Escape))){ToggleFieldManual();return;}
         if(fieldManual.Visible)return;
         if(e is InputEventKey audioKey&&audioKey.Pressed&&!audioKey.Echo&&(audioKey.Keycode==Key.F10||(audioSettings.Visible&&audioKey.Keycode==Key.Escape))){ToggleAudioSettings();return;}
