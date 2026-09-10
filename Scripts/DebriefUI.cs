@@ -1,9 +1,12 @@
 using Godot;
 using System;
+using System.Linq;
+using System.Globalization;
 namespace SignalFront;
 public partial class Main
 {
-    private Label debriefReason=null!,debriefStats=null!;
+    private Label debriefReason=null!,debriefStats=null!,debriefPlayer=null!,debriefOpponent=null!,debriefAdvice=null!;
+    private Control debriefComparison=null!;
     private Button debriefSkirmish=null!,debriefReplay=null!,debriefMenu=null!;
     private ColorRect debriefShade=null!;
     private void SetupDebrief()
@@ -14,6 +17,15 @@ public partial class Main
         outcome=LabelAt(result,"",new(36,53),new(608,44),32);
         debriefReason=LabelAt(result,"",new(36,107),new(608,56),14,muted);
         debriefStats=LabelAt(result,"",new(36,180),new(608,44),13);
+        debriefComparison=new Control{Position=new(36,232),Size=new(608,112),MouseFilter=Control.MouseFilterEnum.Ignore};result.AddChild(debriefComparison);
+        LabelAt(debriefComparison,"BATTLE SUMMARY",Vector2.Zero,new(280,22),12,muted);
+        LabelAt(debriefComparison,"YOU",new(290,0),new(135,22),12,cyan);
+        LabelAt(debriefComparison,"OPPONENT",new(440,0),new(160,22),12,red);
+        LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining",new(0,28),new(280,84),13,muted);
+        debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,84),13);
+        debriefOpponent=LabelAt(debriefComparison,"",new(440,28),new(160,84),13);
+        debriefAdvice=LabelAt(result,"",new(36,359),new(608,42),13,muted);
+        debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),StartSkirmishAfterTraining);
         debriefSkirmish.Visible=false;
         debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else StartMatch();});
@@ -29,8 +41,25 @@ public partial class Main
         debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}     /     UNITS BUILT  {sim.Teams[0].Produced}\nCREDITS EARNED  ${sim.Teams[0].Earned:0}     /     MODEL ORDERS  {sim.Applied}";
         debriefSkirmish.Visible=graduate;
         debriefSkirmish.Text=$"Start skirmish / {Maps.All[sim.MapIndex].Name}  →";
-        result.Size=new(680,graduate?380:330);
-        debriefReplay.Position=new(36,graduate?304:254);debriefMenu.Position=new(352,graduate?304:254);
+        debriefComparison.Visible=debriefAdvice.Visible=!training;
+        string TeamSummary(int team)
+        {
+            var economy=sim.Teams[team];
+            int surviving=sim.Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed);
+            string Money(float value)=>"$"+Math.Max(0,value).ToString("N0",CultureInfo.InvariantCulture);
+            return $"{Money(economy.Earned)}\n{economy.Produced}\n{surviving}\n{Money(economy.Credits)}";
+        }
+        if(!training)
+        {
+            debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}  /  {sim.Map.Name}  /  {Difficulties.Get(sim.Difficulty).Name}\nMODEL ORDERS (BOTH SIDES)  {sim.Applied}";
+            debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
+            debriefAdvice.Text=sim.Winner==1
+                ?"Next battle: keep a reserve near your core while expanding. Home returns the camera to your base."
+                :"Compare both economies and surviving forces before your next deployment.";
+        }
+        int footer=training?(graduate?304:254):414;
+        result.Size=new(680,footer+76);
+        debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
         debriefShade.MoveToFront();result.MoveToFront();
         ApplyResponsiveLayout();
     }

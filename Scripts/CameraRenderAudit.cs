@@ -781,8 +781,10 @@ public partial class Main
                 _Process(0);await Capture("debrief-training");
                 foreach(var child in result.GetChildren().OfType<Control>().Where(c=>c.Visible))
                     if(!new Rect2(Vector2.Zero,result.Size).Encloses(new Rect2(child.Position,child.Size)))throw new Exception("Debrief child outside panel");
-                if(!debriefSkirmish.Visible)throw new Exception("Training debrief action missing");
-                tutorial=null;sim.Winner=1;sim.EndReason="Command core destroyed";UpdateDebrief();await Capture("debrief-defeat");
+                if(!debriefSkirmish.Visible||debriefComparison.Visible)throw new Exception("Training debrief action missing or comparison leaked");
+                tutorial=null;sim.Winner=1;sim.EndReason="Command core destroyed";
+                sim.Teams[0].Earned=12400;sim.Teams[1].Earned=16800;sim.Teams[1].Produced=36;sim.Teams[1].Credits=730;
+                UpdateDebrief();await Capture("debrief-defeat");
                 if(debriefSkirmish.Visible||outcome.Text!="DEFEAT")throw new Exception("Regular debrief retained training controls");
                 GD.Print("DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility");
                 await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;

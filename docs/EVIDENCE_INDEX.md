@@ -22,6 +22,8 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/debrief-summary.md`: current post-match comparison, native layouts and final extracted-package checks.
+
 - `docs/playtests/intel-runtime.md` and `intel-archive.log`: forced x86_64 Rosetta archive/native verification with bundled .NET and isolated runtime search environment.
 
 - `docs/playtests/interactive-frontier.md`: actual mouse/keyboard economy, capture, expansion, defeat and replay; bounded usability evidence.
