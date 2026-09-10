@@ -14,6 +14,8 @@ Playable match flow and packaging are implemented. Release acceptance remains in
 
 ## Development evidence — newest first
 
+A source-native five-minute dense sea/air/land workload (128 initial mobiles, 36 buildings, quiet audio) completes 18,000 samples without renderer errors or progressive latency/memory degradation. The packaged short baseline and source Debug endurance run have different configurations; their timing scope excludes snapshot restoration and is not full presentation interval measurement. See `playtests/dense-endurance.md`. Full performance acceptance remains open.
+
 The normal debrief now compares both economies, units built, surviving combat units and remaining credits, with model counts explicitly labeled as both sides. Training keeps its compact report and graduation action. Final package, native 4K layouts and archive checks pass; see `playtests/debrief-summary.md`. This is feedback polish, not a balance change.
 
 At checkpoint a203331, the macOS package passed the complete extracted archive/native suite forced to x86_64 under Rosetta: 846 rules, UI/quit/music, all tutorials, cached/direct geometry and six map previews. Live loaded-library inspection confirms the packaged x86_64 .NET host/runtime. See `playtests/intel-runtime.md`. Physical Intel hardware and older-system compatibility remain unverified.

@@ -22,6 +22,8 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/dense-endurance.md`: packaged dense-army baseline and five-minute source-native runtime/memory evidence, with timing and coverage limits.
+
 - `docs/playtests/tank-armor.md`: procedural tank armor, turret walls, close-view detail and native firing review.
 
 - `docs/playtests/debrief-summary.md`: current post-match comparison, native layouts and final extracted-package checks.

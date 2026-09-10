@@ -956,7 +956,8 @@ public partial class Main
                 var measuredMode=GetWindow().Mode;
                 if(!nativeResolution&&(measuredMode!=Window.ModeEnum.Windowed||measuredWindow!=new Vector2I(1280,800)))
                     throw new Exception("Requested windowed benchmark mode did not settle");
-                int samples=OS.GetCmdlineUserArgs().Contains("--long-performance")?1800:180;
+                bool endurance=OS.GetCmdlineUserArgs().Contains("--endurance-performance");
+                int samples=endurance?18000:OS.GetCmdlineUserArgs().Contains("--long-performance")?1800:180;
                 int median=(samples-1)/2,p95=(int)Math.Ceiling(samples*.95)-1;
                 var durations=new double[samples];
                 // Snapshot contains mutable Unit references; serialize before simulation advances.
@@ -971,8 +972,21 @@ public partial class Main
                 GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&sim.CanSee(0,u))}");
                 var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
                 measureDrawSubmission=true;
+                // Sample the live managed heap and resident process memory without forcing GC.
+                // Segment reports expose drift hidden by one aggregate percentile.
+                using var benchmarkProcess=System.Diagnostics.Process.GetCurrentProcess();
+                long baselineResident=0,peakResident=0,peakManaged=0;
+                void MemorySample(int frame)
+                {
+                    benchmarkProcess.Refresh();
+                    long resident=benchmarkProcess.WorkingSet64,managed=GC.GetTotalMemory(false);
+                    if(frame==0)baselineResident=resident;
+                    peakResident=Math.Max(peakResident,resident);peakManaged=Math.Max(peakManaged,managed);
+                    GD.Print($"RENDER_MEMORY frame={frame} residentMB={resident/1048576.0:F2} managedMB={managed/1048576.0:F2} gen2Collections={GC.CollectionCount(2)}; sampled RSS and live managed allocation, no forced collection");
+                }
                 for(int i=-30;i<durations.Length;i++)
                 {
+                    if(endurance&&i==0)MemorySample(0);
                     if(i==0){unitDrawTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");}
                     if(i>=0)
                     {
@@ -1024,8 +1038,15 @@ public partial class Main
                         durations[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
                         simulationCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began,simulated).TotalMilliseconds;
                         uiCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(simulated,prepared).TotalMilliseconds;
+                        if(endurance&&(i+1)%1800==0)
+                        {
+                            var segment=durations[(i+1-1800)..(i+1)];Array.Sort(segment);
+                            GD.Print($"RENDER_SEGMENT frames={i+1-1800}-{i} medianMs={segment[899]:F2} p95Ms={segment[1709]:F2} maxMs={segment[^1]:F2}");
+                            MemorySample(i+1);
+                        }
                     }
                 }
+                if(endurance)GD.Print($"RENDER_ENDURANCE_MEMORY baselineResidentMB={baselineResident/1048576.0:F2} peakSampledResidentMB={peakResident/1048576.0:F2} peakSampledManagedMB={peakManaged/1048576.0:F2}; sparse samples, not a leak proof or peak GPU memory measurement");
                 measureDrawSubmission=false;
                 profileUnitDrawing=false;
                 foreach(var pair in unitDrawTotals.OrderByDescending(p=>p.Value.Milliseconds))
