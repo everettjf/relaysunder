@@ -12,6 +12,8 @@ Playable match flow and packaging are implemented. Release acceptance remains in
 
 ## Development evidence — newest first
 
+The unchanged macOS package now passes the complete extracted archive/native suite forced to x86_64 under Rosetta: 846 rules, UI/quit/music, all tutorials, cached/direct geometry and six map previews. Live loaded-library inspection confirms the packaged x86_64 .NET host/runtime. See `playtests/intel-runtime.md`. Physical Intel hardware and older-system compatibility remain unverified.
+
 The native Tempest/Bastion/Standard rules-only stall now completes at 416.99 seconds with paid repairs and actual debrief replay. Need-based repair-rover procurement and safe completed-retreat support remove the observed wounded-army deadlock. See `playtests/tempest-native-stall.md`.
 
 The main menu has an original coastal-war background and adaptive synthesized music with separate volume, master mute and warning ducking. Native menu aspect ratios, real audio streams and clean audio shutdown were checked. See `playtests/menu-release-review.md` and `playtests/music-review.md`; final subjective art/mix acceptance remains open.

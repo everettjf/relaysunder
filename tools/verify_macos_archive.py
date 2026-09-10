@@ -1,5 +1,6 @@
 """Verify our local distribution archive outside the repository working directory."""
 import argparse
+import os
 import shutil
 import hashlib
 import pathlib
@@ -11,7 +12,17 @@ import zipfile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--native", action="store_true", help="Also open the native renderer and check cached drone input; requires a desktop session")
+parser.add_argument("--architecture", choices=("arm64", "x86_64"), help="Force the bundled architecture (x86_64 uses Rosetta on Apple Silicon)")
 arguments = parser.parse_args()
+# Do not discover a developer-installed dotnet executable or host/runtime path.
+game_environment = {key: value for key, value in os.environ.items()
+                    if not key.startswith(("DOTNET_", "COREHOST_"))}
+game_environment["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+def run_game(command, **kwargs):
+    if arguments.architecture == "x86_64":
+        kwargs["timeout"] = max(kwargs.get("timeout", 60), 180)
+    return subprocess.run(command, env=game_environment, **kwargs)
+
 
 root = pathlib.Path(__file__).resolve().parents[1]
 archive = root / 'dist/Signal Front-macOS-local.zip'
@@ -44,7 +55,9 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     app = stage / 'Signal Front.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-    result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+    launch = (["/usr/bin/arch", "-" + arguments.architecture] if arguments.architecture else []) + [str(app / 'Contents/MacOS' / info['CFBundleExecutable'])]
+    print(f'ARCHIVE_RUNTIME architecture={arguments.architecture or "host-default"} PATH=system-only external-dotnet-variables=removed')
+    result = run_game([*launch,
                              '--headless', '--', '--self-test'], cwd=temporary,
                             capture_output=True, text=True, timeout=60)
     output = result.stdout + result.stderr
@@ -52,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     if result.returncode or 'TESTS_OK' not in output or 'ERROR:' in output or 'SCRIPT ERROR:' in output:
         raise SystemExit(f'Extracted application failed: {output[-4000:]}')
     print(next(line for line in output.splitlines() if line.startswith('TESTS_OK')))
-    ui_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+    ui_result = run_game([*launch,
                                 '--headless', '--', '--ui-layout-audit', '--settle-audio'],
                                cwd=temporary, capture_output=True, text=True, timeout=60)
     ui_output = ui_result.stdout + ui_result.stderr
@@ -66,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         if marker not in ui_output:
             raise SystemExit(f'Extracted application omitted required lifecycle check: {marker}')
     print('ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation')
-    music_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+    music_result = run_game([*launch,
                                    '--headless', '--', '--music-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=60)
     music_output = music_result.stdout + music_result.stderr
@@ -80,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     # Exercise immediate exit while streams are still being registered/mixed.
     # A settled UI run alone misses this startup/shutdown race.
     for attempt in range(3):
-        quit_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+        quit_result = run_game([*launch,
                                       '--headless', '--verbose', '--', '--quit-flow-audit'],
                                      cwd=temporary, capture_output=True, text=True, timeout=15)
         quit_output = quit_result.stdout + quit_result.stderr
@@ -91,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             raise SystemExit(f'Immediate audio shutdown failed: {quit_output[-4000:]}')
     print('ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects')
 
-    training_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+    training_result = run_game([*launch,
                                       '--headless', '--', '--tutorial-flow-audit'],
                                      cwd=temporary, capture_output=True, text=True, timeout=60)
     training_output = training_result.stdout + training_result.stderr
@@ -103,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             len(cases) != 12 or set(cases) != expected_cases):
         raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
     print('ARCHIVE_TRAINING_OK: all twelve map/faction cases complete paid economy and command tutorial')
-    naval_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+    naval_result = run_game([*launch,
                                    '--headless', '--', '--naval-training-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=60)
     naval_output = naval_result.stdout + naval_result.stderr
@@ -115,7 +128,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     print('ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation')
     if arguments.native:
         captures = pathlib.Path(temporary) / 'native-captures'
-        native_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+        native_result = run_game([*launch,
                                         '--', '--camera-render-audit', '--drone-detail-render',
                                         '--native-resolution', f'--capture-dir={captures}'],
                                        cwd=temporary, capture_output=True, text=True, timeout=60)
@@ -129,7 +142,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         shutil.copyfile(image, root / '.build-cache/archive-native-drone.png')
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         print('ARCHIVE_NATIVE_DRONE_OK: cache initialized, rotor selection and orders at three zooms, max-zoom capture; bundle signature intact')
-        direct_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+        direct_result = run_game([*launch,
                                         '--', '--camera-render-audit', '--drone-detail-render',
                                         '--native-resolution', '--direct-drone-bodies', f'--capture-dir={captures / "direct"}'],
                                        cwd=temporary, capture_output=True, text=True, timeout=60)
@@ -145,7 +158,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
         for mode, extra in [('cached', []), ('direct', ['--direct-drone-bodies'])]:
             rotation_captures = captures / f'rotation-{mode}'
-            rotation_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+            rotation_result = run_game([*launch,
                                               '--', '--camera-render-audit', '--rotation-render-audit',
                                               '--native-resolution', f'--capture-dir={rotation_captures}', *extra],
                                              cwd=temporary, capture_output=True, text=True, timeout=60)
@@ -160,7 +173,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
                 shutil.copyfile(rotation_captures / frame, root / f'.build-cache/archive-{mode}-{frame}')
             print(f'ARCHIVE_ROTATION_OK: {mode} rendering, 15 roles, two teams, 360 headings and 240 critical views')
         briefing_captures = captures / 'briefing'
-        briefing_result = subprocess.run([str(app / 'Contents/MacOS' / info['CFBundleExecutable']),
+        briefing_result = run_game([*launch,
                                           '--', '--camera-render-audit', '--map-briefing-render',
                                           '--native-resolution', f'--capture-dir={briefing_captures}'],
                                          cwd=temporary, capture_output=True, text=True, timeout=60)
