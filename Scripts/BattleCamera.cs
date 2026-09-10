@@ -3,7 +3,7 @@ namespace SignalFront;
 public partial class Main
 {
     private float battleZoom=1;
-    private float DefaultBattleZoom=>sim.ExpandedMap?.4f:1;
+    private float DefaultBattleZoom=>sim.ExpandedMap?.2f:1;
     private Vector2 battleOffset;
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
@@ -36,7 +36,7 @@ public partial class Main
     {
         if(!float.IsFinite(factor)||factor<=0)return;
         var anchor=CameraInverse(point);
-        battleZoom=Mathf.Clamp(battleZoom*factor,.4f,2.5f);
+        battleZoom=Mathf.Clamp(battleZoom*factor,.2f,2.5f);
         battleOffset=point-anchor*battleZoom;ClampBattleCamera();
     }
     public override void _Input(InputEvent input)

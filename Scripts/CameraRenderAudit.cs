@@ -286,7 +286,7 @@ public partial class Main
                         sim.TickHybridAi();sim.Tick(1f/30);
                     }
                     ResetBattleCamera();
-                    if(Math.Abs(battleZoom-.4f)>.001f)throw new Exception("Default tile view is not half the previous 0.8 zoom");
+                    if(Math.Abs(battleZoom-.2f)>.001f)throw new Exception("Default tile view is not half the previous 0.4 zoom");
                     await Capture($"expanded-{map}-base");
                     battleZoom=sim.Width>48?.4f:.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
                     await Capture($"expanded-{map}-overview");
