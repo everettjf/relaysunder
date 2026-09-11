@@ -16,10 +16,12 @@ Godot .NET / C#, macOS first, English UI. Paid economy and production, six selec
 
 Do not treat automated passing checks as proof that these remaining gates are complete. Historical experiments are retained in playtest reports; their flags are not automatically enabled for normal gameplay.
 
-## Terrain presentation
+## Terrain and input
 
 The battlefield currently renders as one continuous ground texture with flat obstacle paint: the
-simulation has only land, rock and water, and rocks are drawn as flat polygons. A phased plan to
-make the ground read as terrain — ground identity, then obstacle volume and grounding, then
-terrain with tactical meaning — is in [TERRAIN_PLAN.md](TERRAIN_PLAN.md). It is a proposal; no part
-of it is implemented yet.
+simulation has only land, rock and water, and rocks are drawn as flat polygons. The input scheme
+also differs from Red Alert 2 — most visibly, the right button orders units but cannot scroll the
+view, and there is no edge scrolling. A two-workstream proposal (terrain presentation, and input
+aligned with Red Alert 2) is in [NEXT_STEP_PLAN.md](NEXT_STEP_PLAN.md), including the current
+bindings as verified in source, the proposed mappings and the open questions. It is a proposal; no
+part of it is implemented yet.
