@@ -248,8 +248,10 @@ cost two frames there, and the cause of that tail is not yet attributed.
 
 - Attribute the remaining Frontier Expanse re-order tail (single bursts above 33 ms) now that the
   median is inside budget; no CPU profiler has been used.
-- Confirm these simulation fixes with a native in-match measurement, not this headless benchmark
-  alone.
+- The three simulation fixes have now been confirmed in native workloads (`dense-endurance.md`):
+  the dense fixture's `_Process` P95 fell 6.90 → 4.98 ms and its frame-interval P95 19.55–19.90 →
+  17.54–18.22 ms with focus held end to end. A native rules-only match pair is consistent with a
+  smaller reduction but its control run lost focus, so it is not a controlled result.
 - Investigate the reproduced hybrid stall and the blocked-waypoint movement loop recorded in
   `model-concurrency.md`.
 

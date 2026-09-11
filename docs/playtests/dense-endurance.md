@@ -84,3 +84,52 @@ Evidence: `playtests/interval-attribution-unfocused.log` (run 1), `playtests/int
 
 Large-theater pathfinding, which this fixture does not exercise, is measured separately in
 [large-map-routing.md](large-map-routing.md).
+
+## Native confirmation of the simulation fixes
+
+The three simulation changes documented in [large-map-routing.md](large-map-routing.md) —
+collecting building cells once per path request, selecting targets in one ordered pass, and
+removing the per-expansion array and repeated tests from A* — were measured against the pre-fix
+`v0.1.0` source (`de60d7f`) by swapping only `Scripts/Simulation.cs`, so the harness, rendering and
+instrumentation are identical between builds.
+
+Native dense workload (the fixture above, 1800 frames, 3840 × 2160; all four runs were focused from
+the first frame to the last):
+
+| Build | Runs | `_Process` median | `_Process` P95 | Frame interval median | Frame P95 | Frame max |
+|---|---:|---|---|---|---|---|
+| before the fixes | 2 | 0.916 / 0.832 ms | 6.898 / 6.910 ms | 16.66 ms | 19.55 / 19.90 ms | 24.50 / 25.01 ms |
+| all three fixes | 2 | 1.080 / 0.408 ms | 4.977 / 4.990 ms | 16.67 ms | 18.22 / 17.54 ms | 23.17 / 23.50 ms |
+
+- Simulation/host CPU P95 fell from 6.90 ms to 4.98 ms (−28%) in **both** runs.
+- Presentation interval P95 fell from 19.55–19.90 ms to 17.54–18.22 ms, and the worst interval from
+  about 25.0 ms to 23.5 ms.
+- The median is the 60 Hz vsync interval in all four runs, so a vsync-locked scene does not show a
+  median change.
+- The median `_Process` stays bimodal (0.41–1.08 ms in both builds), so it is not usable as a
+  comparison; only the P95 is.
+
+Complete native rules-only match (Frontier Expanse / Bastion / combined-arms / Standard,
+3840 × 2160, live audio). The simulation is deterministic, so both builds played the same
+255.69-second match with the same winner and the same 58 peak living units:
+
+| Build | Frames | Median | P95 | max | over 33.3 ms | Average cores | CPU ms/frame |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| before the fixes | 15,338 | 16.66 ms | 17.53 ms | 44.66 ms | 2 | 0.530 | 8.83 |
+| all three fixes | 15,340 | 16.67 ms | 16.87 ms | 33.03 ms | 0 | 0.519 | 8.65 |
+
+Both runs stayed in the 60 Hz vsync regime — 15,338 against 15,340 frames over the identical match —
+so the pairing is meaningful, but the pre-fix run's window was flagged unfocused for most of its
+duration while the post-fix run held focus. In an earlier attempt the same flag coincided with an
+uncapped 6.97 ms median and twice the frame count, so **this match pairing is weaker evidence than
+the dense workload above**, where focus held end to end. Treat the match result as consistent with a
+small tail reduction (P95 17.53 → 16.87 ms, two frames over 33.3 ms → none), not as a controlled one.
+
+What this confirms and what it does not: the fixes reduce the simulation CPU tail and, on the dense
+native workload, the frame-interval tail, while leaving a vsync-locked median unchanged. Neither
+test is a played match, neither uses a profiler or GPU counter, and the rules-only match is not a
+balance or playability assessment.
+
+Raw evidence: `playtests/confirm-a-{before,after}-{1,2}.log` for the dense workload and
+`playtests/confirm-b-{before,before-2,after}.log` for the rules-only match, including the rejected
+first control attempt.
