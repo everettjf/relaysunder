@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+WINDOW_FOCUS_LOST running=True enabled=False at=252.07
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 93
+WATER_PHASE_MEANS colorMs=0.006 meshSubmitMs=0.013 shoreMs=0.012 rippleMs=0.035
+DRAW_PHASE_MEANS waterMs=0.066 unitsMs=4.737 effectsFogMs=0.717 labelsMs=0.239; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.381 p95Ms=7.787 maxMs=15.460; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=11.85 p95Ms=16.61 maxMs=212.27 over33=2 over50=1 over100=1] restoreOnly[n=9 medianMs=24.33 p95Ms=24.66 maxMs=24.66 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=31 medianMs=12.56 p95Ms=19.45 maxMs=23.77 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1760 medianMs=11.85 p95Ms=16.60 maxMs=212.27 over33=2 over50=1 over100=1] meanOrdinaryAllocatedKB=139.0 maxOrdinaryAllocatedKB=1537.2; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_HITCH frame=89 ms=212.27; ordinary frame with no fixture restore or report in this interval
+RENDER_HITCH frame=90 ms=45.82; ordinary frame with no fixture restore or report in this interval
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=11.86 p95Ms=16.63 maxMs=212.27 over33ms=2 over50ms=1 over100ms=1; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.280 processP95Ms=4.806 simulationSeconds=22.14 audioActiveFrames=1672 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=11.84 p95Ms=16.61 maxMs=212.25 window=(3840, 2160) alive=142 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

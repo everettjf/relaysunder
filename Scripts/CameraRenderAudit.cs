@@ -966,6 +966,9 @@ public partial class Main
                 int median=(samples-1)/2,p95=(int)Math.Ceiling(samples*.95)-1;
                 var durations=new double[samples];
                 var completeIntervals=new double[samples];
+                // Per-frame collection and allocation accounting: a frame tail can come from
+                // garbage collection or from the work itself, and these separate them.
+                var frameCollected=new bool[samples];var frameAllocated=new long[samples];
                 long previousPostDraw=0;
                 // Snapshot contains mutable Unit references; serialize before simulation advances.
                 var initialNaval=naval||fullArmies||tempestPerformance?SaveGame.Encode(sim.Snapshot()):null;
@@ -1019,6 +1022,8 @@ public partial class Main
                     }
                     drawSubmissionMilliseconds=0;drawSubmissionCount=0;
                     long began=System.Diagnostics.Stopwatch.GetTimestamp();
+                    int frameGen0Before=GC.CollectionCount(0);
+                    long frameAllocatedBefore=GC.GetAllocatedBytesForCurrentThread();
                     long simulated,prepared;
                     if(runtimeCadence)
                     {
@@ -1039,6 +1044,7 @@ public partial class Main
                     await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     long postDraw=System.Diagnostics.Stopwatch.GetTimestamp();
                     if(i>=0)completeIntervals[i]=System.Diagnostics.Stopwatch.GetElapsedTime(previousPostDraw,postDraw).TotalMilliseconds;
+                    if(i>=0){frameCollected[i]=GC.CollectionCount(0)>frameGen0Before;frameAllocated[i]=GC.GetAllocatedBytesForCurrentThread()-frameAllocatedBefore;}
                     previousPostDraw=postDraw;
                     if(GetWindow().Size!=measuredWindow||GetWindow().Mode!=measuredMode)
                         throw new Exception("Window mode or resolution changed during measurement; discard sample");
@@ -1086,13 +1092,18 @@ public partial class Main
                 // print plus memory sampling) are harness overhead, not gameplay. Separate
                 // them so a fixture cost is never reported as a player-facing hitch.
                 var ordinaryIntervals=new List<(double Ms,int Frame)>();var restoreIntervals=new List<double>();var restoreReportIntervals=new List<double>();
+                var collectedIntervals=new List<double>();var uncollectedIntervals=new List<double>();
                 for(int i=0;i<samples;i++)
                 {
                     bool restore=samples>180&&i>0&&i%180==0;
                     bool report=endurance&&i>0&&i%1800==0;
                     if(restore&&report)restoreReportIntervals.Add(completeIntervals[i]);
                     else if(restore)restoreIntervals.Add(completeIntervals[i]);
-                    else ordinaryIntervals.Add((completeIntervals[i],i));
+                    else
+                    {
+                        ordinaryIntervals.Add((completeIntervals[i],i));
+                        if(frameCollected[i])collectedIntervals.Add(completeIntervals[i]);else uncollectedIntervals.Add(completeIntervals[i]);
+                    }
                 }
                 string IntervalSummary(IEnumerable<double> values)
                 {
@@ -1103,6 +1114,9 @@ public partial class Main
                     return $"n={sorted.Length} medianMs={sorted[groupMedian]:F2} p95Ms={sorted[groupP95]:F2} maxMs={sorted[^1]:F2} over33={sorted.Count(v=>v>1000.0/30)} over50={sorted.Count(v=>v>50)} over100={sorted.Count(v=>v>100)}";
                 }
                 GD.Print($"RENDER_INTERVAL_ATTRIBUTION ordinary[{IntervalSummary(ordinaryIntervals.Select(s=>s.Ms))}] restoreOnly[{IntervalSummary(restoreIntervals)}] restoreReport[{IntervalSummary(restoreReportIntervals)}]; fixture restore/report frames separated from gameplay intervals");
+                double meanOrdinaryAllocatedKB=ordinaryIntervals.Count==0?0:ordinaryIntervals.Average(s=>frameAllocated[s.Frame])/1024.0;
+                double maxOrdinaryAllocatedKB=ordinaryIntervals.Count==0?0:ordinaryIntervals.Max(s=>frameAllocated[s.Frame])/1024.0;
+                GD.Print($"RENDER_GC_ATTRIBUTION ordinaryWithGen0[{IntervalSummary(collectedIntervals)}] ordinaryWithoutGen0[{IntervalSummary(uncollectedIntervals)}] meanOrdinaryAllocatedKB={meanOrdinaryAllocatedKB:F1} maxOrdinaryAllocatedKB={maxOrdinaryAllocatedKB:F1}; a collection is the generation-0 count changing inside the interval, allocations are this thread only");
                 foreach(var hitch in ordinaryIntervals.Where(s=>s.Ms>1000.0/30).OrderByDescending(s=>s.Ms).Take(5))
                     GD.Print($"RENDER_HITCH frame={hitch.Frame} ms={hitch.Ms:F2}; ordinary frame with no fixture restore or report in this interval");
                 Array.Sort(completeIntervals);

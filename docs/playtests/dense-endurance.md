@@ -85,6 +85,34 @@ Evidence: `playtests/interval-attribution-unfocused.log` (run 1), `playtests/int
 Large-theater pathfinding, which this fixture does not exercise, is measured separately in
 [large-map-routing.md](large-map-routing.md).
 
+## Where the remaining frame time goes: garbage collection
+
+The same loop now also records, for every interval, whether the generation-0 collection count
+changed inside it and how many bytes the main thread allocated. Three 1800-frame native dense runs
+were captured. The window was unfocused in all three, so they ran uncapped at an 11.9–14.0 ms
+median instead of the 16.67 ms vsync interval; the comparison between buckets is still valid
+because both buckets come from the same runs.
+
+| Bucket | Frames | Median | P95 | max | over 33.3 ms |
+|---|---:|---|---|---|---:|
+| ordinary, a generation-0 collection occurred | 30–31 | 12.6–15.8 ms | 19.5–26.1 ms | 23.8–30.1 ms | 0 |
+| ordinary, no collection | 1760–1761 | 11.9–14.0 ms | 16.6–17.3 ms | 212–1202 ms | 2–6 |
+
+- The main thread allocates about **140 KB per frame** (worst single frame 1.5 MB), which produces
+  roughly one generation-0 collection per second.
+- A collection costs that frame about 0.7–2 ms and lifts its P95 to 19–26 ms, but **no collection
+  frame exceeded 33.3 ms in any of the three runs**.
+- Every interval above 33.3 ms — including the ~1.2-second stalls — happened in a frame with **no**
+  collection, which matches the unfocused-window stalls recorded in the interval section above.
+  Garbage collection is therefore not the cause of the frame tail.
+- Cutting allocation would remove about one slightly slow frame per second, not the outliers. The
+  ~140 KB per-frame rate is now measured, and it is the next candidate if per-frame cost has to fall
+  further.
+
+The focused 60 Hz regime could not be captured today: the window lost focus in all three attempts.
+At 60 Hz each frame runs more simulation than in these uncapped runs, so per-frame allocation and
+collection frequency would be somewhat higher than measured here.
+
 ## Native confirmation of the simulation fixes
 
 The three simulation changes documented in [large-map-routing.md](large-map-routing.md) —
