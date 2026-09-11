@@ -69,6 +69,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--ai-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--self-test")){SetProcess(false);_ = Tests.Run(GetTree(),OS.GetCmdlineUserArgs().Contains("--live-ollama"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--mining-benchmark")){SetProcess(false);MiningBenchmark.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--routing-benchmark")){SetProcess(false);RoutingBenchmark.Run(GetTree());return;}
         pauseOnDestruction=OS.GetCmdlineUserArgs().Contains("--pause-on-destruction");
         TextureFilter=TextureFilterEnum.LinearWithMipmaps;
         TextureRepeat=TextureRepeatEnum.Enabled;

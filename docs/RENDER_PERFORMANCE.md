@@ -48,3 +48,16 @@ Same-fixture follow-up: wall frames 14.98/17.64 ms median/P95 (max 30.07), draw 
 ### Reused small geometry buffers
 
 Diamond drawing now reuses its four-vertex array; Wisp/Hornet rotor centers use a shared immutable offset array instead of allocating each draw. The native pre/post base captures are pixel-identical at 3456×2160 (Pillow read-only pixel comparison against `fog-runs-native-base.png`). Build and native normal/zoom/reset checks passed. Same-fixture sample: draw callback median/P95 2.271/2.458 ms, wall frames 14.67/18.04 ms, max 31.06 (`playtests/reused-geometry-native-performance.log`). Compared with the immediately preceding fog-batched run, these timings are essentially unchanged/noisy, including a worse wall-frame P95. Keep this as removal of avoidable allocations, not evidence of another FPS gain. Stable 60 fps remains unproven; archives predate these rendering changes.
+
+### Complete frame-interval accounting
+
+The dense native audit now times successive `FramePostDraw` callbacks instead of only the
+measured update, so fixture restore, reporting, collection and scheduling are inside the
+interval; fixture restore/report frames are reported separately from ordinary gameplay frames,
+and every ordinary interval above 33.3 ms is listed with its frame index. A focused five-minute
+native 4K run of 18,000 frames recorded no ordinary interval above 33.3 ms (median 16.66 / P95
+18.53 / max 33.31 ms); an earlier identical run that lost window focus recorded a 1196.51 ms
+stall and a shift to a ~12 ms pacing regime, which the new environment line attributes to the
+window/OS state rather than game load. See `playtests/dense-endurance.md`. Large-theater
+pathfinding is measured separately in `playtests/large-map-routing.md`; this interval work does
+not close the stable-60-fps or model-concurrency gates.

@@ -35,3 +35,52 @@ Reproduce from a built source checkout:
 ```
 
 Raw evidence: `dense-endurance.log`. Source build: `.build-cache/dense-endurance-build.log` (zero warnings/errors). No gameplay, art, saved user state or distribution package changed during this diagnostic pass.
+
+## Complete frame-interval accounting (2026-09-10 rerun)
+
+The latency timer above starts after the per-180-frame snapshot restore and ends at
+`FramePostDraw`, so it cannot see restore, reporting, collection or scheduling work. The audit
+now also times the interval between successive `FramePostDraw` callbacks, which covers every
+kind of work in the loop, and it separates fixture overhead from gameplay:
+
+- `RENDER_COMPLETE_INTERVAL`: all intervals.
+- `RENDER_INTERVAL_ATTRIBUTION ordinary[...] restoreOnly[...] restoreReport[...]`: restore
+  frames (snapshot rebuild every 180 frames) and report frames (percentile print plus memory
+  sampling every 1800 frames) are reported separately so a fixture cost is not read as a
+  player-facing hitch.
+- `RENDER_HITCH frame=...`: any ordinary interval above 33.3 ms, listed with its frame index.
+- `RENDER_ENVIRONMENT frame=begin|N|end`: window focus, vsync mode, screen refresh rate,
+  max-FPS cap, window mode and size, so a pacing shift in a long run can be attributed.
+
+A diagnostic-only run injected a known 75 ms stall and asserted that the new interval report
+captures it (`FRAME_INTERVAL_PROBE_OK ... countedGapMs=83.71`), proving the pre-update work is
+counted. That stall is excluded from acceptance.
+
+Two full 18,000-frame native runs of the same command produced different pictures, and the
+environment line explains why:
+
+| Run | Window focus | Ordinary intervals | Fixture restore | Fixture restore + report |
+|---|---|---|---|---|
+| 1 | lost at game time 252.53 s and not regained | max 1196.51 ms, 4 over 33.3 ms | median 16.90, max 28.85 | median 18.62, max 29.00 |
+| 2 | held for the whole run | median 16.66, P95 18.53, max 33.31 ms, 0 over 33.3 ms | median 26.19, max 29.34 | median 26.90, max 27.38 |
+
+Run 1 also shifted its median from 16.66 ms to about 12.0 ms from frame ~10800 onward and lost
+about 200 MB of resident memory, while run 2 held 16.64–16.67 ms median and 18.53–18.89 ms P95
+in every one of its ten segments with focus, vsync `Enabled`, 60 Hz refresh and an unchanged
+fullscreen 3840 × 2160 window throughout. The 1.2 s stall and the regimen change in run 1 are
+therefore attributed to the lost-focus window and the operating system, not to game load — an
+inference from the recorded environment, not a profiler trace. Run 1 was not a benchmark of the
+game; it was a benchmark of a backgrounded window.
+
+Result: with the window focused, the five-minute native 4K dense fixture shows no ordinary
+frame interval above 33.3 ms (the single slowest ordinary interval was 33.31 ms, one dropped
+vsync interval). The fixture's own restore and report frames cost 26–29 ms and are now visible
+instead of being silently mixed into the gameplay distribution. Resident memory moved
+474 → 481 MB, dropped to 417 MB after a reclaim and stayed at 416.7 MB; managed memory stayed
+between 10.7 and 12.2 MB with generation-2 collections advancing from 3 to 6. These remain
+sparse samples, not a leak proof, and this is still one machine, one workload and one build.
+
+Evidence: `playtests/interval-attribution-unfocused.log` (run 1), `playtests/interval-attribution-focused.log` (run 2) and `playtests/interval-probe.log` for the injected stall. Both runs exited cleanly. No gameplay, art, save state or distribution package changed.
+
+Large-theater pathfinding, which this fixture does not exercise, is measured separately in
+[large-map-routing.md](large-map-routing.md).

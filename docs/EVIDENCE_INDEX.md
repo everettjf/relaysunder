@@ -22,7 +22,9 @@
 
 ## Latest release-work evidence
 
-- `docs/playtests/dense-endurance.md`: packaged dense-army baseline and five-minute source-native runtime/memory evidence, with timing and coverage limits.
+- `docs/playtests/dense-endurance.md`: packaged dense-army baseline, five-minute source-native runtime/memory evidence, and complete frame-interval attribution with the focused-window rerun.
+
+- `docs/playtests/large-map-routing.md`: large-theater pathfinding validation, cold path and sustained movement cost, whole-army re-order bursts and the armed-unit control matrix.
 
 - `docs/playtests/tank-armor.md`: procedural tank armor, turret walls, close-view detail and native firing review.
 

@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 85
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.014 shoreMs=0.012 rippleMs=0.036
+DRAW_PHASE_MEANS waterMs=0.071 unitsMs=5.123 effectsFogMs=0.923 labelsMs=0.246; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.913 p95Ms=8.357 maxMs=9.260; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+FRAME_INTERVAL_PROBE_OK sample=900 injectedMs=75 fullMs=105.93 timedUpdateMs=22.22 countedGapMs=83.71; diagnostic stall, exclude from normal performance acceptance
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.66 p95Ms=18.55 maxMs=105.93 over33ms=1 over50ms=1 over100ms=1; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=2.374 processP95Ms=6.218 simulationSeconds=30.07 audioActiveFrames=1755 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_FRAME_PACING samples=1800 medianMs=16.64 p95Ms=18.33 maxMs=22.22 window=(3840, 2160) alive=126 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

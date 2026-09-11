@@ -1,0 +1,72 @@
+ERROR: Failed to open 'user://logs/godot2026-09-10T23.01.31.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_MEMORY frame=0 residentMB=474.41 managedMB=10.69 gen2Collections=3; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=0-1799 medianMs=16.65 p95Ms=18.63 maxMs=24.44
+RENDER_INTERVAL_SEGMENT frames=0-1799 medianMs=16.66 p95Ms=18.64 maxMs=24.46
+RENDER_MEMORY frame=1800 residentMB=480.98 managedMB=7.16 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=1800 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=1800-3599 medianMs=16.65 p95Ms=18.66 maxMs=23.37
+RENDER_INTERVAL_SEGMENT frames=1800-3599 medianMs=16.66 p95Ms=18.67 maxMs=23.39
+RENDER_MEMORY frame=3600 residentMB=480.81 managedMB=11.12 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=3600 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=3600-5399 medianMs=16.65 p95Ms=18.88 maxMs=33.28
+RENDER_INTERVAL_SEGMENT frames=3600-5399 medianMs=16.67 p95Ms=18.89 maxMs=33.31
+RENDER_MEMORY frame=5400 residentMB=480.95 managedMB=7.27 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=5400 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=5400-7199 medianMs=16.65 p95Ms=18.58 maxMs=24.41
+RENDER_INTERVAL_SEGMENT frames=5400-7199 medianMs=16.67 p95Ms=18.59 maxMs=29.34
+RENDER_MEMORY frame=7200 residentMB=480.77 managedMB=11.02 gen2Collections=5; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=7200 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=7200-8999 medianMs=16.64 p95Ms=18.65 maxMs=24.06
+RENDER_INTERVAL_SEGMENT frames=7200-8999 medianMs=16.66 p95Ms=18.65 maxMs=27.15
+RENDER_MEMORY frame=9000 residentMB=416.84 managedMB=7.23 gen2Collections=5; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=9000 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=9000-10799 medianMs=16.65 p95Ms=18.59 maxMs=23.46
+RENDER_INTERVAL_SEGMENT frames=9000-10799 medianMs=16.66 p95Ms=18.60 maxMs=27.38
+RENDER_MEMORY frame=10800 residentMB=417.02 managedMB=12.19 gen2Collections=5; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=10800 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=10800-12599 medianMs=16.65 p95Ms=18.59 maxMs=23.63
+RENDER_INTERVAL_SEGMENT frames=10800-12599 medianMs=16.66 p95Ms=18.60 maxMs=26.85
+RENDER_MEMORY frame=12600 residentMB=417.06 managedMB=8.38 gen2Collections=5; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=12600 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=12600-14399 medianMs=16.65 p95Ms=18.55 maxMs=23.32
+RENDER_INTERVAL_SEGMENT frames=12600-14399 medianMs=16.67 p95Ms=18.56 maxMs=27.15
+RENDER_MEMORY frame=14400 residentMB=416.70 managedMB=11.23 gen2Collections=6; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=14400 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=14400-16199 medianMs=16.65 p95Ms=18.53 maxMs=23.86
+RENDER_INTERVAL_SEGMENT frames=14400-16199 medianMs=16.66 p95Ms=18.55 maxMs=26.90
+RENDER_MEMORY frame=16200 residentMB=416.73 managedMB=7.47 gen2Collections=6; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=16200 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_SEGMENT frames=16200-17999 medianMs=16.64 p95Ms=18.60 maxMs=23.35
+RENDER_INTERVAL_SEGMENT frames=16200-17999 medianMs=16.66 p95Ms=18.61 maxMs=27.04
+RENDER_MEMORY frame=18000 residentMB=416.73 managedMB=11.65 gen2Collections=6; sampled RSS and live managed allocation, no forced collection
+RENDER_ENVIRONMENT frame=18000 focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_ENDURANCE_MEMORY baselineResidentMB=474.41 peakSampledResidentMB=480.98 peakSampledManagedMB=12.19; sparse samples, not a leak proof or peak GPU memory measurement
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.015 shoreMs=0.013 rippleMs=0.036
+DRAW_PHASE_MEANS waterMs=0.071 unitsMs=4.990 effectsFogMs=0.830 labelsMs=0.243; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=18000 medianMs=7.655 p95Ms=8.042 maxMs=9.941; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=17901 medianMs=16.66 p95Ms=18.53 maxMs=33.31 over33=0 over50=0 over100=0] restoreOnly[n=90 medianMs=26.19 p95Ms=26.94 maxMs=29.34 over33=0 over50=0 over100=0] restoreReport[n=9 medianMs=26.90 p95Ms=27.38 maxMs=27.38 over33=0 over50=0 over100=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_COMPLETE_INTERVAL samples=18000 medianMs=16.66 p95Ms=18.65 maxMs=33.31 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=2.306 processP95Ms=6.803 simulationSeconds=300.10 audioActiveFrames=16811 samples=18000; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=18000 medianMs=16.65 p95Ms=18.63 maxMs=33.28 window=(3840, 2160) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

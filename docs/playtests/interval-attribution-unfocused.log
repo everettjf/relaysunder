@@ -1,0 +1,64 @@
+ERROR: Failed to open 'user://logs/godot2026-09-10T22.47.11.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_MEMORY frame=0 residentMB=413.03 managedMB=30.91 gen2Collections=1; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=0-1799 medianMs=16.65 p95Ms=19.23 maxMs=25.36
+RENDER_INTERVAL_SEGMENT frames=0-1799 medianMs=16.67 p95Ms=19.24 maxMs=25.37
+RENDER_MEMORY frame=1800 residentMB=337.38 managedMB=12.01 gen2Collections=2; sampled RSS and live managed allocation, no forced collection
+WINDOW_FOCUS_LOST running=True enabled=False at=252.53
+RENDER_SEGMENT frames=1800-3599 medianMs=16.65 p95Ms=19.60 maxMs=54.00
+RENDER_INTERVAL_SEGMENT frames=1800-3599 medianMs=16.67 p95Ms=19.65 maxMs=54.03
+RENDER_MEMORY frame=3600 residentMB=292.56 managedMB=8.14 gen2Collections=2; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=3600-5399 medianMs=16.65 p95Ms=19.74 maxMs=33.66
+RENDER_INTERVAL_SEGMENT frames=3600-5399 medianMs=16.66 p95Ms=19.79 maxMs=33.68
+RENDER_MEMORY frame=5400 residentMB=211.70 managedMB=13.71 gen2Collections=2; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=5400-7199 medianMs=16.65 p95Ms=19.01 maxMs=49.79
+RENDER_INTERVAL_SEGMENT frames=5400-7199 medianMs=16.67 p95Ms=19.02 maxMs=49.81
+RENDER_MEMORY frame=7200 residentMB=198.81 managedMB=6.87 gen2Collections=3; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=7200-8999 medianMs=16.65 p95Ms=19.24 maxMs=32.92
+RENDER_INTERVAL_SEGMENT frames=7200-8999 medianMs=16.67 p95Ms=19.26 maxMs=32.94
+RENDER_MEMORY frame=9000 residentMB=206.80 managedMB=8.67 gen2Collections=3; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=9000-10799 medianMs=16.65 p95Ms=18.64 maxMs=33.23
+RENDER_INTERVAL_SEGMENT frames=9000-10799 medianMs=16.66 p95Ms=18.65 maxMs=33.25
+RENDER_MEMORY frame=10800 residentMB=210.03 managedMB=13.15 gen2Collections=3; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=10800-12599 medianMs=14.28 p95Ms=18.34 maxMs=1196.49
+RENDER_INTERVAL_SEGMENT frames=10800-12599 medianMs=14.31 p95Ms=18.35 maxMs=1196.51
+RENDER_MEMORY frame=12600 residentMB=222.12 managedMB=9.90 gen2Collections=3; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=12600-14399 medianMs=12.01 p95Ms=17.06 maxMs=22.61
+RENDER_INTERVAL_SEGMENT frames=12600-14399 medianMs=12.02 p95Ms=17.07 maxMs=26.01
+RENDER_MEMORY frame=14400 residentMB=222.52 managedMB=13.36 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=14400-16199 medianMs=11.98 p95Ms=16.81 maxMs=23.04
+RENDER_INTERVAL_SEGMENT frames=14400-16199 medianMs=11.99 p95Ms=16.81 maxMs=25.43
+RENDER_MEMORY frame=16200 residentMB=223.23 managedMB=9.05 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_SEGMENT frames=16200-17999 medianMs=12.00 p95Ms=16.89 maxMs=22.72
+RENDER_INTERVAL_SEGMENT frames=16200-17999 medianMs=12.02 p95Ms=16.91 maxMs=26.16
+RENDER_MEMORY frame=18000 residentMB=223.03 managedMB=12.13 gen2Collections=4; sampled RSS and live managed allocation, no forced collection
+RENDER_ENDURANCE_MEMORY baselineResidentMB=413.03 peakSampledResidentMB=413.03 peakSampledManagedMB=30.91; sparse samples, not a leak proof or peak GPU memory measurement
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.007 meshSubmitMs=0.014 shoreMs=0.013 rippleMs=0.036
+DRAW_PHASE_MEANS waterMs=0.070 unitsMs=5.009 effectsFogMs=0.811 labelsMs=0.248; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=18000 medianMs=7.595 p95Ms=8.549 maxMs=15.937; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=17901 medianMs=16.57 p95Ms=18.44 maxMs=1196.51 over33=4 over50=2 over100=1] restoreOnly[n=90 medianMs=16.90 p95Ms=27.66 maxMs=28.85 over33=0 over50=0 over100=0] restoreReport[n=9 medianMs=18.62 p95Ms=29.00 maxMs=29.00 over33=0 over50=0 over100=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_HITCH frame=11416 ms=1196.51; ordinary frame with no fixture restore or report in this interval
+RENDER_HITCH frame=3572 ms=54.03; ordinary frame with no fixture restore or report in this interval
+RENDER_HITCH frame=6340 ms=49.81; ordinary frame with no fixture restore or report in this interval
+RENDER_HITCH frame=5351 ms=33.68; ordinary frame with no fixture restore or report in this interval
+RENDER_COMPLETE_INTERVAL samples=18000 medianMs=16.57 p95Ms=18.50 maxMs=1196.51 over33ms=4 over50ms=2 over100ms=1; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.328 processP95Ms=6.697 simulationSeconds=274.73 audioActiveFrames=16634 samples=18000; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_FRAME_PACING samples=18000 medianMs=16.55 p95Ms=18.47 maxMs=1196.49 window=(3840, 2160) alive=138 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

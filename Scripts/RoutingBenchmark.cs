@@ -1,0 +1,181 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text.Json;
+namespace SignalFront;
+// Synthetic large-theater routing workload. The dense endurance fixture runs the compact
+// coastal map at zoom 1.0, so it never exercises ground pathfinding across thousands of
+// cells. This orders a real army to distant destinations on every large map, validates
+// every returned route and reports cold path cost plus sustained tick cost. It is a
+// reproducible pathfinding/simulation measurement: no rendering, no model, no opponent AI.
+public static class RoutingBenchmark
+{
+    public static void Run(SceneTree tree)
+    {
+        try
+        {
+            var args=OS.GetCmdlineUserArgs();
+            int units=IntArg(args,"--routing-units=",48,1,48);
+            int ticks=IntArg(args,"--routing-ticks=",1800,60,18000);
+            int repathEvery=IntArg(args,"--routing-repath-every=",180,1,1800);
+            int buildings=IntArg(args,"--routing-buildings=",0,0,48);
+            bool idle=args.Contains("--routing-idle");
+            Kind kind=args.FirstOrDefault(a=>a.StartsWith("--routing-kind=",StringComparison.Ordinal))?["--routing-kind=".Length..] switch
+            {
+                "harvester"=>Kind.Harvester,"medic"=>Kind.Medic,"rocket"=>Kind.Rocket,"infantry"=>Kind.Infantry,null or "tank"=>Kind.Tank,
+                var other=>throw new Exception($"Unknown routing unit kind '{other}'")
+            };
+            bool hostileLayout=args.Contains("--routing-hostile-buildings");
+            string filter=args.FirstOrDefault(a=>a.StartsWith("--routing-map=",StringComparison.Ordinal))?["--routing-map=".Length..]??"";
+            bool any=false;
+            for(int index=Maps.LegacyCount;index<Maps.All.Length;index++)
+            {
+                var map=Maps.All[index];
+                if(filter.Length>0&&!map.Name.Contains(filter,StringComparison.OrdinalIgnoreCase)&&index.ToString()!=filter)continue;
+                any=true;
+                Measure(index,map,units,ticks,repathEvery,buildings,idle,kind,hostileLayout);
+            }
+            if(!any)throw new Exception($"No large map matched '{filter}'");
+            GD.Print("ROUTING_BENCHMARK_OK: validated long-distance routes on every large theater, no rendering and no model");
+            tree.Quit();
+        }
+        catch(Exception error){GD.PrintErr(error);tree.Quit(1);}
+    }
+    private static void Measure(int index,MapDefinition map,int count,int ticks,int repathEvery,int buildings,bool idle,Kind kind,bool hostileLayout)
+    {
+        var sim=new Simulation(index){ComputerEnabled=false};
+        // Keep the bases and generated architecture as real obstacles, drop every unit.
+        sim.Units.RemoveAll(u=>!u.Building);
+        var startCells=(from x in Enumerable.Range(0,sim.Width)
+                        from y in Enumerable.Range(0,sim.Height)
+                        let cell=new Vector2I(x,y)
+                        where sim.Terrain(cell)
+                        orderby ((Vector2)cell).DistanceSquaredTo(sim.Base(0).Position)
+                        select cell).Take(count).ToArray();
+        if(startCells.Length<count)throw new Exception($"{map.Name}: only {startCells.Length} free start cells for {count} units");
+        var units=startCells.Select(cell=>sim.Spawn(0,kind,cell)).ToArray();
+        // Optional developed-base density. Realistic layout: each team's structures sit in
+        // its own base sector. --routing-hostile-buildings instead stages hostile structures
+        // in the player's sector, a deliberate worst case for armed-unit target evaluation.
+        var occupied=new HashSet<Vector2I>(startCells);
+        for(int team=0;team<2;team++)
+        {
+            var anchor=hostileLayout?sim.Base(0).Position:sim.Base(team).Position;
+            var candidates=(from x in Enumerable.Range(0,sim.Width)
+                            from y in Enumerable.Range(0,sim.Height)
+                            let cell=new Vector2I(x,y)
+                            where sim.Terrain(cell)&&!occupied.Contains(cell)
+                            orderby ((Vector2)cell).DistanceTo(anchor),x,y
+                            select cell).ToArray();
+            int placed=0;
+            foreach(var cell in candidates)
+            {
+                if(placed>=buildings)break;
+                if(occupied.Any(t=>Math.Abs(t.X-cell.X)<=1&&Math.Abs(t.Y-cell.Y)<=1))continue;
+                occupied.Add(cell);sim.Spawn(team,Kind.PowerPlant,cell);placed++;
+            }
+        }
+        // Destinations sit in the far half of the theater so every route spans the map.
+        // A destination must also be a free, actually reachable tile: the enemy base sector
+        // can contain buildings, and a benchmark fixture must not depend on a blocked goal.
+        float far=(new Vector2(sim.Width,sim.Height)).Length()*.55f;
+        var farCells=(from x in Enumerable.Range(0,sim.Width)
+                      from y in Enumerable.Range(0,sim.Height)
+                      let cell=new Vector2I(x,y)
+                      where sim.Walkable(cell)&&((Vector2)cell).DistanceTo(sim.Base(0).Position)>=far
+                      orderby x,y
+                      select cell).ToArray();
+        var reachable=new List<Vector2I>();
+        for(int tested=0;tested<farCells.Length&&reachable.Count<count*2&&tested<600;tested++)
+            if(sim.FindPath(startCells[0],farCells[tested]).Count>0)reachable.Add(farCells[tested]);
+        if(reachable.Count<count*2)throw new Exception($"{map.Name}: only {reachable.Count} reachable distant destination cells");
+        var outbound=new Vector2[count];var inbound=new Vector2[count];
+        for(int i=0;i<count;i++)
+        {
+            outbound[i]=reachable[(int)((long)i*reachable.Count/count)];
+            inbound[i]=reachable[(int)(((long)i*reachable.Count/count+reachable.Count/2)%reachable.Count)];
+        }
+        // Warm up A* and the pathfinding collections so the cold sample is not JIT-inflated.
+        sim.Order(units[0],"move",-1,outbound[0],"Routing warm-up",true);
+        var coldCosts=new double[count];
+        long coldStart=Stopwatch.GetTimestamp();
+        long coldAllocated=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<count;i++)
+        {
+            long began=Stopwatch.GetTimestamp();
+            sim.Order(units[i],"move",-1,outbound[i],"Routing benchmark",true);
+            coldCosts[i]=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+        }
+        double coldTotal=Stopwatch.GetElapsedTime(coldStart).TotalMilliseconds;
+        coldAllocated=GC.GetAllocatedBytesForCurrentThread()-coldAllocated;
+        int minWaypoints=int.MaxValue,maxWaypoints=0;double longestRoute=0;
+        for(int i=0;i<count;i++)
+        {
+            var route=units[i].Path;
+            if(route.Count==0)throw new Exception($"{map.Name}: unit {i} has no route to {outbound[i]}");
+            var previous=Simulation.Cell(units[i].Position);
+            int steps=0;
+            foreach(var waypoint in route)
+            {
+                var cell=Simulation.Cell(waypoint);
+                if(!sim.Terrain(cell))throw new Exception($"{map.Name}: route crosses impassable {cell}");
+                if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1)throw new Exception($"{map.Name}: route jumps {previous} -> {cell}");
+                previous=cell;steps++;
+            }
+            if(((Vector2)previous).DistanceTo((Vector2)Simulation.Cell(units[i].Goal))>1)
+                throw new Exception($"{map.Name}: route stops {previous} away from goal {units[i].Goal}");
+            // The route ends on a walkable approach cell, which can sit one tile short of a
+            // blocked goal, so compare against the distance to the route's own end cell.
+            var origin=Simulation.Cell(units[i].Position);
+            int manhattan=Math.Abs(origin.X-previous.X)+Math.Abs(origin.Y-previous.Y);
+            if(steps<manhattan)throw new Exception($"{map.Name}: route of {steps} steps is shorter than its {manhattan} cell separation");
+            minWaypoints=Math.Min(minWaypoints,steps);maxWaypoints=Math.Max(maxWaypoints,steps);longestRoute=Math.Max(longestRoute,steps);
+        }
+        var tickCosts=new double[ticks];var combinedCosts=new double[ticks];var repathBursts=new List<double>();
+        var starts=units.Select(u=>u.Position).ToArray();
+        int repaths=0;
+        // Control mode: hold every unit so the same map and building density is measured
+        // without movement or crowd separation. Isolates steady-state simulation cost.
+        if(idle)foreach(var unit in units)sim.Order(unit,"hold",-1,unit.Position,"Routing idle control",true);
+        long sustainedAllocated=GC.GetAllocatedBytesForCurrentThread();
+        for(int tick=0;tick<ticks;tick++)
+        {
+            double repathMs=0;
+            if(!idle&&tick>0&&tick%repathEvery==0)
+            {
+                bool even=(tick/repathEvery)%2==0;
+                long repathStart=Stopwatch.GetTimestamp();
+                for(int i=0;i<count;i++){sim.Order(units[i],"move",-1,even?inbound[i]:outbound[i],"Routing benchmark",true);repaths++;}
+                repathMs=Stopwatch.GetElapsedTime(repathStart).TotalMilliseconds;repathBursts.Add(repathMs);
+            }
+            long began=Stopwatch.GetTimestamp();
+            sim.Tick(1f/30);
+            tickCosts[tick]=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            combinedCosts[tick]=tickCosts[tick]+repathMs;
+        }
+        sustainedAllocated=GC.GetAllocatedBytesForCurrentThread()-sustainedAllocated;
+        if(units.Any(u=>!u.Alive||!float.IsFinite(u.Position.X)||!float.IsFinite(u.Position.Y)))
+            throw new Exception($"{map.Name}: army state became invalid during sustained routing");
+        double travelled=units.Select((u,i)=>u.Position.DistanceTo(starts[i])).Max();
+        if(!idle&&travelled<10)throw new Exception($"{map.Name}: army moved only {travelled:F2} tiles; long-distance workload did not run");
+        Array.Sort(coldCosts);Array.Sort(tickCosts);Array.Sort(combinedCosts);repathBursts.Sort();
+        int coldMedian=(count-1)/2,coldP95=(int)Math.Ceiling(count*.95)-1;
+        int median=(ticks-1)/2,p95=(int)Math.Ceiling(ticks*.95)-1;
+        GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_COLD",map=map.Name,mapIndex=index,width=sim.Width,height=sim.Height,
+            playableCells=Enumerable.Range(0,sim.Width).Sum(x=>Enumerable.Range(0,sim.Height).Count(y=>sim.Terrain(new Vector2I(x,y)))),
+            buildings=sim.Units.Count(u=>u.Building),units=count,totalMs=Math.Round(coldTotal,3),medianMs=Math.Round(coldCosts[coldMedian],3),
+            p95Ms=Math.Round(coldCosts[coldP95],3),maxMs=Math.Round(coldCosts[^1],3),minWaypoints=minWaypoints,maxWaypoints=maxWaypoints,
+            allocatedBytes=coldAllocated,renderingMeasured=false}));
+        GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_SUSTAINED",map=map.Name,mapIndex=index,units=count,ticks,simulationSeconds=Math.Round(ticks/30.0,2),
+            repaths,repathBursts=repathBursts.Count,repathMedianMs=repathBursts.Count==0?0:Math.Round(repathBursts[repathBursts.Count/2],3),repathMaxMs=repathBursts.Count==0?0:Math.Round(repathBursts[^1],3),
+            tickMedianMs=Math.Round(tickCosts[median],3),tickP95Ms=Math.Round(tickCosts[p95],3),tickMaxMs=Math.Round(tickCosts[^1],3),
+            combinedP95Ms=Math.Round(combinedCosts[p95],3),combinedMaxMs=Math.Round(combinedCosts[^1],3),
+            allocatedBytesPerTick=(long)(sustainedAllocated/(double)ticks),longestRouteWaypoints=longestRoute,
+            furthestTravelledTiles=Math.Round(travelled,2),alive=units.Count(u=>u.Alive),renderingMeasured=false}));
+    }
+    private static int IntArg(string[] args,string prefix,int fallback,int minimum,int maximum)
+        =>args.FirstOrDefault(a=>a.StartsWith(prefix,StringComparison.Ordinal)) is { } value&&int.TryParse(value[prefix.Length..],out var parsed)
+            ?Math.Clamp(parsed,minimum,maximum):fallback;
+}

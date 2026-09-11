@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 namespace SignalFront;
@@ -954,6 +955,9 @@ public partial class Main
                 long previousRuntimeFrame=System.Diagnostics.Stopwatch.GetTimestamp();
                 var measuredWindow=GetWindow().Size;
                 var measuredMode=GetWindow().Mode;
+                // A long native sample can outlive a display or window-state change; record
+                // the pacing environment so a median shift is never read as a game change.
+                string EnvironmentReport()=>$"focus={GetWindow().HasFocus()} vsync={DisplayServer.WindowGetVsyncMode()} refreshHz={DisplayServer.ScreenGetRefreshRate():F2} maxFps={Engine.MaxFps} mode={GetWindow().Mode} size={GetWindow().Size}";
                 if(!nativeResolution&&(measuredMode!=Window.ModeEnum.Windowed||measuredWindow!=new Vector2I(1280,800)))
                     throw new Exception("Requested windowed benchmark mode did not settle");
                 bool endurance=OS.GetCmdlineUserArgs().Contains("--endurance-performance");
@@ -973,6 +977,7 @@ public partial class Main
                 var phaseTotals=Vector4.Zero;var waterTotals=Vector4.Zero;
                 GD.Print($"RENDER_WORKLOAD scenario={(tempestPerformance?"tempest":fullArmies?"full-armies":naval?"naval":"swarm")} waterTiles={sim.Water.Count} initialAir={initialAir} initialSea={initialSea} initialGround={initialGround} initialBuildings={sim.Units.Count(u=>u.Alive&&u.Building)}");
                 GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&sim.CanSee(0,u))}");
+                GD.Print($"RENDER_ENVIRONMENT frame=begin {EnvironmentReport()}");
                 var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
                 measureDrawSubmission=true;
                 // Sample the live managed heap and resident process memory without forcing GC.
@@ -1053,6 +1058,7 @@ public partial class Main
                             var completeSegment=completeIntervals[(i+1-1800)..(i+1)];Array.Sort(completeSegment);
                             GD.Print($"RENDER_INTERVAL_SEGMENT frames={i+1-1800}-{i} medianMs={completeSegment[899]:F2} p95Ms={completeSegment[1709]:F2} maxMs={completeSegment[^1]:F2}");
                             MemorySample(i+1);
+                            GD.Print($"RENDER_ENVIRONMENT frame={i+1} {EnvironmentReport()}");
                         }
                     }
                 }
@@ -1076,6 +1082,29 @@ public partial class Main
                     GD.Print($"FRAME_INTERVAL_PROBE_OK sample=900 injectedMs=75 fullMs={completeIntervals[900]:F2} timedUpdateMs={durations[900]:F2} countedGapMs={countedGap:F2}; diagnostic stall, exclude from normal performance acceptance");
                 }
                 int over33=completeIntervals.Count(ms=>ms>1000.0/30),over50=completeIntervals.Count(ms=>ms>50),over100=completeIntervals.Count(ms=>ms>100);
+                // Fixture restore frames (snapshot rebuild) and report frames (percentile
+                // print plus memory sampling) are harness overhead, not gameplay. Separate
+                // them so a fixture cost is never reported as a player-facing hitch.
+                var ordinaryIntervals=new List<(double Ms,int Frame)>();var restoreIntervals=new List<double>();var restoreReportIntervals=new List<double>();
+                for(int i=0;i<samples;i++)
+                {
+                    bool restore=samples>180&&i>0&&i%180==0;
+                    bool report=endurance&&i>0&&i%1800==0;
+                    if(restore&&report)restoreReportIntervals.Add(completeIntervals[i]);
+                    else if(restore)restoreIntervals.Add(completeIntervals[i]);
+                    else ordinaryIntervals.Add((completeIntervals[i],i));
+                }
+                string IntervalSummary(IEnumerable<double> values)
+                {
+                    var sorted=values.ToArray();
+                    if(sorted.Length==0)return "n=0";
+                    Array.Sort(sorted);
+                    int groupMedian=(sorted.Length-1)/2,groupP95=(int)Math.Ceiling(sorted.Length*.95)-1;
+                    return $"n={sorted.Length} medianMs={sorted[groupMedian]:F2} p95Ms={sorted[groupP95]:F2} maxMs={sorted[^1]:F2} over33={sorted.Count(v=>v>1000.0/30)} over50={sorted.Count(v=>v>50)} over100={sorted.Count(v=>v>100)}";
+                }
+                GD.Print($"RENDER_INTERVAL_ATTRIBUTION ordinary[{IntervalSummary(ordinaryIntervals.Select(s=>s.Ms))}] restoreOnly[{IntervalSummary(restoreIntervals)}] restoreReport[{IntervalSummary(restoreReportIntervals)}]; fixture restore/report frames separated from gameplay intervals");
+                foreach(var hitch in ordinaryIntervals.Where(s=>s.Ms>1000.0/30).OrderByDescending(s=>s.Ms).Take(5))
+                    GD.Print($"RENDER_HITCH frame={hitch.Frame} ms={hitch.Ms:F2}; ordinary frame with no fixture restore or report in this interval");
                 Array.Sort(completeIntervals);
                 GD.Print($"RENDER_COMPLETE_INTERVAL samples={samples} medianMs={completeIntervals[median]:F2} p95Ms={completeIntervals[p95]:F2} maxMs={completeIntervals[^1]:F2} over33ms={over33} over50ms={over50} over100ms={over100}; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps");
                 Array.Sort(durations);
@@ -1087,6 +1116,7 @@ public partial class Main
                 }
                 else
                 GD.Print($"FRAME_CPU_PHASES simulationMedianMs={simulationCosts[median]:F3} simulationP95Ms={simulationCosts[p95]:F3} uiMedianMs={uiCosts[median]:F3} uiP95Ms={uiCosts[p95]:F3}; rendering callback and frame scheduling excluded from CPU phases");
+                GD.Print($"RENDER_ENVIRONMENT frame=end {EnvironmentReport()}");
                 GD.Print($"RENDER_FRAME_PACING samples={samples} medianMs={durations[median]:F2} p95Ms={durations[p95]:F2} maxMs={durations[samples-1]:F2} window={GetWindow().Size} alive={sim.Units.Count(u=>u.Alive)} initialAir={initialAir} initialGround={initialGround} initialSea={initialSea} modelCalls=0 repeatedWorkload={samples>180}; wall-frame latency, not isolated GPU time");
             }
             for(int i=0;i<5;i++)_Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});

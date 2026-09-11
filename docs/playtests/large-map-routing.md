@@ -1,0 +1,136 @@
+# Large-theater routing and simulation cost — 2026-09-10
+
+## Scope
+
+The dense endurance fixture runs the compact coastal map at zoom 1.0 on a 24 × 20 grid; it
+never exercises ground pathfinding across a large theater, and its own scouting counter
+reported `activeFrames=0`. `Scripts/RoutingBenchmark.cs` fills that gap. It creates a real
+large-map simulation, removes the starting units, spawns a ground army on free land near the
+player core, orders every unit to a distant reachable destination, validates every returned
+route and then runs the ordinary `Simulation.Tick` loop while the army repeatedly crosses the
+map.
+
+This is a synthetic pathfinding/simulation workload. It renders nothing, requests no model,
+runs no opponent AI and does not represent a played match. The source build was a Debug build
+on the same Apple M3 Pro machine; no CPU profiler was used.
+
+Reproduce:
+
+```sh
+Godot --headless --path . -- --routing-benchmark
+Godot --headless --path . -- --routing-benchmark --routing-buildings=24
+Godot --headless --path . -- --routing-benchmark --routing-map=frontier --routing-buildings=24 --routing-hostile-buildings --routing-idle
+```
+
+Options: `--routing-units=1..48`, `--routing-ticks=60..18000`, `--routing-repath-every`,
+`--routing-buildings=0..48` per team, `--routing-kind=tank|infantry|rocket|medic|harvester`,
+`--routing-idle`, `--routing-hostile-buildings`, `--routing-map=<name|index>`.
+
+## Route validation
+
+Every measured route is checked before any timing is reported: it must be non-empty, every
+consecutive waypoint must be four-directionally adjacent on terrain, the last waypoint must be
+the goal cell or one tile from it, and the step count must be at least the Manhattan distance
+between start and end. A route that jumps, crosses impassable terrain, stops short or is
+impossibly short fails the run. All three large theaters passed with 48 units. One earlier
+fixture revision failed this check (`route of 75 steps is shorter than its 76 cell
+separation`) because the route legitimately ended on a walkable approach tile one cell short of
+a blocked goal; the comparison was corrected to measure against the route's own end cell.
+
+## Cold long-range path cost
+
+48 tanks, one long order each, after one discarded warm-up path so the sample is not
+JIT-inflated. Median/p95 are per path in milliseconds.
+
+| Theater | Playable cells | Route waypoints | Median | P95 | Max | All 48 |
+|---|---:|---:|---:|---:|---:|---:|
+| Frontier Expanse 96 × 72 | 6882 | 82–100 | 1.334 | 1.961 | 2.215 | 66.85 ms |
+| Iron Corridor 80 × 60 | 4760 | 66–88 | 0.968 | 1.426 | 2.048 | 47.70 ms |
+| Tempest Coast 96 × 72 | 4988 | 83–102 | 1.692 | 2.644 | 2.992 | 81.37 ms |
+
+With 24 structures per team added around each team's own core (`--routing-buildings=24`, 50
+buildings total including the two command cores) the same orders cost roughly three times as
+much:
+
+| Theater | Route waypoints | Median | P95 | Max | All 48 |
+|---|---:|---:|---:|---:|---:|
+| Frontier Expanse | 82–100 | 3.803 | 5.272 | 5.588 | 186.17 ms |
+| Iron Corridor | 66–88 | 2.549 | 3.862 | 4.482 | 121.08 ms |
+| Tempest Coast | 83–102 | 3.888 | 5.550 | 6.207 | 196.91 ms |
+
+The increase is consistent with `Walkable()` scanning every building for each candidate tile
+that A* expands; a single `FindPath` is affordable, but a whole-army order in one frame is not.
+
+## Sustained movement
+
+1800 ticks (60 s of simulation) at 1/30 s, with every unit re-ordered to the opposite far
+destination every 180 ticks (six seconds), producing nine re-order bursts. `tick` is
+`Simulation.Tick` only; `repath` is the whole-army re-order burst timed separately but paid in
+the same frame.
+
+| Theater | Layout | Tick median | Tick P95 | Tick max | Repath median | Repath max | Allocated/tick |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Frontier | open | 0.098 | 3.094 | 5.193 | 35.4 | 63.8 | 146.6 KB |
+| Frontier | developed | 0.228 | 4.999 | 5.761 | 98.0 | 159.2 | 154.7 KB |
+| Iron Corridor | open | 0.097 | 2.835 | 3.282 | 22.9 | 41.6 | 111.5 KB |
+| Iron Corridor | developed | 0.228 | 4.920 | 5.259 | 60.0 | 104.2 | 121.6 KB |
+| Tempest Coast | open | 0.106 | 2.844 | 3.128 | 37.9 | 77.5 | 144.9 KB |
+| Tempest Coast | developed | 0.238 | 4.790 | 5.028 | 102.8 | 183.7 | 152.9 KB |
+
+**A whole-army long-range re-order costs 23–103 ms in a single frame (worst observed 183.7 ms).**
+That is the largest measured hitch source in this workload and it exceeds a 16.67 ms frame
+budget by a wide margin. Steady movement itself stays cheap: the moving simulation costs
+~0.23 ms median even on a developed 96 × 72 theater. The allocation rate is 20–155 KB per
+tick, i.e. roughly 0.6–4.6 MB/s at 30 Hz, which is a plausible contributor to periodic
+collection pauses. The game runs simulation through a 30 Hz accumulator, so a 0.2 ms tick is
+amortized, but a re-order burst is paid inside one rendered frame.
+
+## What drives the steady-state cost (controls)
+
+Frontier Expanse, 48 units, 1800 ticks. `idle` holds every unit in place so the same map and
+structures are measured without movement, crowd separation or re-pathing.
+
+| Layout | Kind | Idle | Tick median | Tick P95 | Tick max | Allocated/tick |
+|---|---|---:|---:|---:|---:|---:|
+| Open (2 cores) | tank | no | 0.098 | 3.094 | 5.193 | 146.6 KB |
+| Open | tank | yes | 0.059 | 3.112 | 5.410 | 42.8 KB |
+| Hostile structures staged in the player sector | tank | no | 3.121 | 7.539 | 8.706 | 151.3 KB |
+| Hostile structures staged in the player sector | tank | yes | 1.916 | 6.629 | 7.822 | 51.6 KB |
+| Hostile structures staged in the player sector | harvester | yes | 0.636 | 3.312 | 4.977 | 20.6 KB |
+
+The armed tanks cost about three times the unarmed harvesters under an identical layout, and
+the difference persists when nothing moves, so it is not crowd separation or movement. It is
+consistent with the per-tick target acquisition loop in `Simulation.Tick`, which for every
+armed unit scans every hostile entity and evaluates vision and weapon-line geometry. Buildings
+are valid ground targets, so structure count contributes directly. An earlier fixture revision
+that interleaved an enemy structure beside nearly every unit reached 9.5 ms median on the same
+control, which shows how strongly this cost depends on how many hostile entities are actually
+in vision and range; treat 1.9–3.1 ms as the measured staged-assault range, not a general
+constant.
+
+## Limits
+
+- Synthetic Debug-build fixtures on one Apple M3 Pro; not a played match, not Windows, not
+  Intel, not a release package.
+- No rendering, audio, model inference or opponent AI runs during these numbers, so they are a
+  lower bound on real frame cost, not a frame-rate result.
+- No CPU profiler was used. The armed-target-acquisition explanation is inferred from
+  armed/unarmed and idle/moving controls plus the source path; it is not a sampled call tree.
+- The developed layout places structures in legal positions with one-tile gaps, but it is still
+  a constructed layout rather than organic late-game base growth.
+- Run-to-run variance on this machine reached roughly 2× on the re-order bursts under
+  background load; the tables above are single runs.
+
+## Next
+
+- Make building occupancy an O(1) lookup instead of a per-candidate scan so a whole-army order
+  does not scale with structure count, then re-measure with the same commands.
+- Re-order the target-acquisition predicate so cheap range checks short-circuit before vision
+  and weapon-line geometry, then confirm with the armed/unarmed control.
+- Confirm both changes with a native in-match measurement, not this headless benchmark alone.
+
+Raw evidence: `playtests/large-map-routing.log` (open theaters),
+`playtests/large-map-routing-developed.log` (developed theaters) and
+`playtests/large-map-routing-controls.log` (idle/armed/unarmed controls). Each run exited
+cleanly with `ROUTING_BENCHMARK_OK`. No gameplay, art, saved user state or distribution
+package changed during this diagnostic pass.
