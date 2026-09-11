@@ -957,9 +957,12 @@ public partial class Main
                 if(!nativeResolution&&(measuredMode!=Window.ModeEnum.Windowed||measuredWindow!=new Vector2I(1280,800)))
                     throw new Exception("Requested windowed benchmark mode did not settle");
                 bool endurance=OS.GetCmdlineUserArgs().Contains("--endurance-performance");
-                int samples=endurance?18000:OS.GetCmdlineUserArgs().Contains("--long-performance")?1800:180;
+                bool intervalProbe=OS.GetCmdlineUserArgs().Contains("--frame-interval-probe");
+                int samples=endurance?18000:intervalProbe||OS.GetCmdlineUserArgs().Contains("--long-performance")?1800:180;
                 int median=(samples-1)/2,p95=(int)Math.Ceiling(samples*.95)-1;
                 var durations=new double[samples];
+                var completeIntervals=new double[samples];
+                long previousPostDraw=0;
                 // Snapshot contains mutable Unit references; serialize before simulation advances.
                 var initialNaval=naval||fullArmies||tempestPerformance?SaveGame.Encode(sim.Snapshot()):null;
                 int initialAir=sim.Units.Count(u=>u.Alive&&u.Airborne);
@@ -995,6 +998,8 @@ public partial class Main
                         if(waypoints>0)scoutRouteFrames++;
                         maxScoutWaypoints=Math.Max(maxScoutWaypoints,waypoints);
                     }
+                    // Diagnostic-only known stall validates that pre-update work is counted.
+                    if(intervalProbe&&i==900)System.Threading.Thread.Sleep(75);
                     if(samples>180&&i>0&&i%180==0)
                     {
                         // Repeat the same workload; do not let casualties or victory
@@ -1027,6 +1032,9 @@ public partial class Main
                         prepared=System.Diagnostics.Stopwatch.GetTimestamp();
                     }
                     await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    long postDraw=System.Diagnostics.Stopwatch.GetTimestamp();
+                    if(i>=0)completeIntervals[i]=System.Diagnostics.Stopwatch.GetElapsedTime(previousPostDraw,postDraw).TotalMilliseconds;
+                    previousPostDraw=postDraw;
                     if(GetWindow().Size!=measuredWindow||GetWindow().Mode!=measuredMode)
                         throw new Exception("Window mode or resolution changed during measurement; discard sample");
                     if(drawSubmissionCount!=1)throw new Exception($"Expected one drawing callback per sample, got {drawSubmissionCount}");
@@ -1035,13 +1043,15 @@ public partial class Main
                         minMobile=Math.Min(minMobile,sim.MobileCount(0)+sim.MobileCount(1));
                         phaseTotals+=drawPhaseMilliseconds;waterTotals+=waterPhaseCosts;
                         drawCosts[i]=drawSubmissionMilliseconds;
-                        durations[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+                        durations[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began,postDraw).TotalMilliseconds;
                         simulationCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(began,simulated).TotalMilliseconds;
                         uiCosts[i]=System.Diagnostics.Stopwatch.GetElapsedTime(simulated,prepared).TotalMilliseconds;
                         if(endurance&&(i+1)%1800==0)
                         {
                             var segment=durations[(i+1-1800)..(i+1)];Array.Sort(segment);
                             GD.Print($"RENDER_SEGMENT frames={i+1-1800}-{i} medianMs={segment[899]:F2} p95Ms={segment[1709]:F2} maxMs={segment[^1]:F2}");
+                            var completeSegment=completeIntervals[(i+1-1800)..(i+1)];Array.Sort(completeSegment);
+                            GD.Print($"RENDER_INTERVAL_SEGMENT frames={i+1-1800}-{i} medianMs={completeSegment[899]:F2} p95Ms={completeSegment[1709]:F2} maxMs={completeSegment[^1]:F2}");
                             MemorySample(i+1);
                         }
                     }
@@ -1059,6 +1069,15 @@ public partial class Main
                 GD.Print($"DRAW_PHASE_MEANS waterMs={phaseMeans.X:F3} unitsMs={phaseMeans.Y:F3} effectsFogMs={phaseMeans.Z:F3} labelsMs={phaseMeans.W:F3}; background, economy and fixed HUD are outside these phases");
                 Array.Sort(drawCosts);
                 GD.Print($"DRAW_SUBMISSION samples={samples} medianMs={drawCosts[median]:F3} p95Ms={drawCosts[p95]:F3} maxMs={drawCosts[samples-1]:F3}; Main._Draw CPU callback only, excludes child Control drawing and GPU execution");
+                if(intervalProbe)
+                {
+                    double countedGap=completeIntervals[900]-durations[900];
+                    if(countedGap<70)throw new Exception("Complete interval omitted the injected pre-update stall");
+                    GD.Print($"FRAME_INTERVAL_PROBE_OK sample=900 injectedMs=75 fullMs={completeIntervals[900]:F2} timedUpdateMs={durations[900]:F2} countedGapMs={countedGap:F2}; diagnostic stall, exclude from normal performance acceptance");
+                }
+                int over33=completeIntervals.Count(ms=>ms>1000.0/30),over50=completeIntervals.Count(ms=>ms>50),over100=completeIntervals.Count(ms=>ms>100);
+                Array.Sort(completeIntervals);
+                GD.Print($"RENDER_COMPLETE_INTERVAL samples={samples} medianMs={completeIntervals[median]:F2} p95Ms={completeIntervals[p95]:F2} maxMs={completeIntervals[^1]:F2} over33ms={over33} over50ms={over50} over100ms={over100}; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps");
                 Array.Sort(durations);
                 Array.Sort(simulationCosts);Array.Sort(uiCosts);
                 if(runtimeCadence)
