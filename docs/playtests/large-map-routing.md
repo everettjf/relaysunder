@@ -202,13 +202,56 @@ pre-fix build produced both ~0.72 ms and ~2.31 ms medians across runs, so the me
 unstable in this fixture to support a claim either way, and the higher post-fix median in the
 first A/B is reported rather than hidden.
 
+## Fix: A* inner loop
+
+The whole-army orders above were still dominated by `FindPath` itself. Three avoidable costs sat in
+the expansion loop: it allocated a fresh four-element `Vector2I` array for every expansion, it
+re-read `cost[p]` once per neighbour, and it re-ran the terrain and building tests for every
+neighbour even when that tile had already been reached. `FindPath` now uses a shared static
+direction array, hoists the parent cost, and skips the terrain and building tests for tiles already
+in `cost` — they passed those tests when they were added and neither terrain nor occupancy can
+change during one request. Recall the earlier fix in this document: the route's own correctness
+validation (adjacency, terrain, approach tile, Manhattan lower bound) still runs on every path.
+
+Behavior preservation: the 846-check self-test suite passes, and the twelve deterministic scripted
+matches of `--skirmish-benchmark` are byte-identical to the pre-change build, so no unit moved
+differently.
+
+Cold whole-army order, 48 units, one order each, two interleaved runs per configuration:
+
+| Theater | Layout | Before | After | Change |
+|---|---|---:|---:|---:|
+| Frontier Expanse | open | 74.1–77.7 ms | 47.0–47.4 ms | −38% |
+| Frontier Expanse | developed | 77.8–78.9 ms | 51.2–51.7 ms | −34% |
+| Iron Corridor | open | 16.8–17.0 ms | 10.0–10.4 ms | −40% |
+| Iron Corridor | developed | 16.6–17.1 ms | 10.2–10.6 ms | −38% |
+| Tempest Coast | open | 32.7–33.6 ms | 18.4–18.7 ms | −44% |
+| Tempest Coast | developed | 31.4–35.5 ms | 17.7–22.8 ms | −36% |
+
+Whole-army re-order bursts (open layouts, median of nine bursts per run):
+
+| Theater | Burst median before | after | Burst max before | after |
+|---|---:|---:|---:|---:|
+| Frontier Expanse | 13.2–13.4 ms | 7.8 ms | 35.1–53.0 ms | 33.6–42.1 ms |
+| Iron Corridor | 8.4 ms | 5.4–5.5 ms | 14.9 ms | 9.1 ms |
+| Tempest Coast | 15.6 ms | 8.6–8.8 ms | 30.7 ms | 17.1 ms |
+
+Allocation also fell: the Frontier open cold sample went from 12.67 MB to 9.97 MB, and the developed
+sustained sample from 67.1 KB to 58.8 KB per tick.
+
+After this fix the **median** whole-army long-range re-order is inside one 16.67 ms frame on all
+three theaters (5.4–8.8 ms), where it previously was not on Frontier Expanse and Tempest Coast. A
+tail remains: Frontier Expanse still shows single bursts of 33.6–42.1 ms, so a large order can still
+cost two frames there, and the cause of that tail is not yet attributed.
+
 ## Next
 
-- Identify what dominates Frontier Expanse cold paths now that the building scan is gone; the
-  remaining cost is not yet attributed and no CPU profiler has been used.
-- Confirm both fixes with a native in-match measurement, not this headless benchmark alone.
-- Attribute the frame tail measured during live local model inference (`model-concurrency.md`),
-  which is the largest remaining unexplained cost.
+- Attribute the remaining Frontier Expanse re-order tail (single bursts above 33 ms) now that the
+  median is inside budget; no CPU profiler has been used.
+- Confirm these simulation fixes with a native in-match measurement, not this headless benchmark
+  alone.
+- Investigate the reproduced hybrid stall and the blocked-waypoint movement loop recorded in
+  `model-concurrency.md`.
 
 Raw evidence: `playtests/large-map-routing.log` (open theaters),
 `playtests/large-map-routing-developed.log` (developed theaters) and
@@ -218,7 +261,8 @@ measurements; `playtests/large-map-routing-before*.log` and
 `playtests/large-map-routing-controls-after-targeting.log` and
 `playtests/large-map-routing-controls-final.log` for the targeting-fix control;
 `playtests/targeting-refactor-matches-before.log` and
-`playtests/targeting-refactor-matches-after.log` for the deterministic match comparison; and
-`playtests/targeting-refactor-native.log` for the extracted native `_Process` A/B lines. Each
-benchmark run exited cleanly. No art, saved user state or distribution package changed during
-this work.
+`playtests/targeting-refactor-matches-after.log` for the deterministic match comparison;
+`playtests/targeting-refactor-native.log` for the extracted native `_Process` A/B lines; and
+`playtests/astar-before*.log`, `playtests/astar-after*.log` and
+`playtests/astar-matches.log` for this A* comparison. Each benchmark run exited cleanly. No art,
+saved user state or distribution package changed during this work.

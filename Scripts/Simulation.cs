@@ -114,6 +114,7 @@ public sealed partial class Simulation
     public bool Terrain(Vector2I p) => p.X>=0 && p.Y>=0 && p.X<Width && p.Y<Height && !Rocks.Contains(p)&&!Water.Contains(p);
     public bool Walkable(Vector2I p)=>Terrain(p)&&!Units.Any(u=>u.Alive&&u.Building&&Cell(u.Position)==p);
     public static Vector2I Cell(Vector2 p)=>new((int)MathF.Round(p.X),(int)MathF.Round(p.Y));
+    private static readonly Vector2I[] PathDirections={new(1,0),new(-1,0),new(0,1),new(0,-1)};
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
@@ -132,8 +133,17 @@ public sealed partial class Simulation
         while(queue.TryDequeue(out var p,out _))
         {
             if(p==end){while(p!=start){result.Add(p);p=prev[p];}result.Reverse();return result;}
-            foreach(var d in new[]{new Vector2I(1,0),new Vector2I(-1,0),new Vector2I(0,1),new Vector2I(0,-1)})
-            {var n=p+d;if(!CanEnter(n))continue;float c=cost[p]+1;if(cost.TryGetValue(n,out var old)&&old<=c)continue;cost[n]=c;prev[n]=p;queue.Enqueue(n,c+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));}
+            float next=cost[p]+1;
+            // A tile already in cost passed CanEnter when it was added, and terrain cannot change
+            // during one request, so the terrain and building tests are only needed for tiles not
+            // yet reached. The shared direction array removes one allocation per expansion.
+            foreach(var d in PathDirections)
+            {
+                var n=p+d;
+                if(cost.TryGetValue(n,out var old)){if(old<=next)continue;}
+                else if(!CanEnter(n))continue;
+                cost[n]=next;prev[n]=p;queue.Enqueue(n,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
+            }
         }
         return result;
     }
