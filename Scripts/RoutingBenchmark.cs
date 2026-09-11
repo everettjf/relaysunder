@@ -141,15 +141,22 @@ public static class RoutingBenchmark
         // without movement or crowd separation. Isolates steady-state simulation cost.
         if(idle)foreach(var unit in units)sim.Order(unit,"hold",-1,unit.Position,"Routing idle control",true);
         long sustainedAllocated=GC.GetAllocatedBytesForCurrentThread();
+        // Per-burst allocation and collection counts, so a slow burst can be attributed to
+        // garbage collection rather than to the search itself.
+        var burstAllocated=new List<long>();var burstCollections=new List<(int G0,int G1,int G2)>();
         for(int tick=0;tick<ticks;tick++)
         {
             double repathMs=0;
             if(!idle&&tick>0&&tick%repathEvery==0)
             {
                 bool even=(tick/repathEvery)%2==0;
+                int beforeG0=GC.CollectionCount(0),beforeG1=GC.CollectionCount(1),beforeG2=GC.CollectionCount(2);
+                long beforeAllocated=GC.GetAllocatedBytesForCurrentThread();
                 long repathStart=Stopwatch.GetTimestamp();
                 for(int i=0;i<count;i++){sim.Order(units[i],"move",-1,even?inbound[i]:outbound[i],"Routing benchmark",true);repaths++;}
                 repathMs=Stopwatch.GetElapsedTime(repathStart).TotalMilliseconds;repathBursts.Add(repathMs);
+                burstAllocated.Add(GC.GetAllocatedBytesForCurrentThread()-beforeAllocated);
+                burstCollections.Add((GC.CollectionCount(0)-beforeG0,GC.CollectionCount(1)-beforeG1,GC.CollectionCount(2)-beforeG2));
             }
             long began=Stopwatch.GetTimestamp();
             sim.Tick(1f/30);
@@ -161,6 +168,13 @@ public static class RoutingBenchmark
             throw new Exception($"{map.Name}: army state became invalid during sustained routing");
         double travelled=units.Select((u,i)=>u.Position.DistanceTo(starts[i])).Max();
         if(!idle&&travelled<10)throw new Exception($"{map.Name}: army moved only {travelled:F2} tiles; long-distance workload did not run");
+        int worstBurst=0;
+        for(int i=1;i<repathBursts.Count;i++)if(repathBursts[i]>repathBursts[worstBurst])worstBurst=i;
+        double worstBurstMs=repathBursts.Count==0?0:repathBursts[worstBurst];
+        long worstBurstAllocated=repathBursts.Count==0?0:burstAllocated[worstBurst];
+        int worstBurstCollections=repathBursts.Count==0?0:burstCollections[worstBurst].G0+burstCollections[worstBurst].G1+burstCollections[worstBurst].G2;
+        long burstAllocatedTotal=0;int burstG0=0,burstG1=0,burstG2=0;
+        for(int i=0;i<burstAllocated.Count;i++){burstAllocatedTotal+=burstAllocated[i];burstG0+=burstCollections[i].G0;burstG1+=burstCollections[i].G1;burstG2+=burstCollections[i].G2;}
         Array.Sort(coldCosts);Array.Sort(tickCosts);Array.Sort(combinedCosts);repathBursts.Sort();
         int coldMedian=(count-1)/2,coldP95=(int)Math.Ceiling(count*.95)-1;
         int median=(ticks-1)/2,p95=(int)Math.Ceiling(ticks*.95)-1;
@@ -174,6 +188,8 @@ public static class RoutingBenchmark
             tickMedianMs=Math.Round(tickCosts[median],3),tickP95Ms=Math.Round(tickCosts[p95],3),tickMaxMs=Math.Round(tickCosts[^1],3),
             combinedP95Ms=Math.Round(combinedCosts[p95],3),combinedMaxMs=Math.Round(combinedCosts[^1],3),
             allocatedBytesPerTick=(long)(sustainedAllocated/(double)ticks),longestRouteWaypoints=longestRoute,
+            burstAllocatedKB=(long)(burstAllocatedTotal/1024),worstBurstMs=Math.Round(worstBurstMs,3),worstBurstAllocatedKB=worstBurstAllocated/1024,worstBurstCollections=worstBurstCollections,
+            burstGen0=burstG0,burstGen1=burstG1,burstGen2=burstG2,
             furthestTravelledTiles=Math.Round(travelled,2),alive=units.Count(u=>u.Alive),renderingMeasured=false}));
     }
     private static int IntArg(string[] args,string prefix,int fallback,int minimum,int maximum)

@@ -244,14 +244,65 @@ three theaters (5.4–8.8 ms), where it previously was not on Frontier Expanse a
 tail remains: Frontier Expanse still shows single bursts of 33.6–42.1 ms, so a large order can still
 cost two frames there, and the cause of that tail is not yet attributed.
 
+## Fix: reusable A* scratch buffers
+
+The remaining Frontier Expanse tail was allocation, not search. Per-burst instrumentation showed
+nine whole-army re-orders allocating 56,842 KB in total — about **131 KB per long path** — with
+eight generation-0 collections, and the worst burst (44.02 ms) coinciding with a collection while
+the median burst (7.7 ms) allocated the same order of magnitude. Neither a gen-1 nor a gen-2
+collection occurred.
+
+`FindPath` now uses reused instance arrays indexed by `y*Width+x` with visit stamps instead of a
+`Dictionary<Vector2I,float>` cost map, a `Dictionary<Vector2I,Vector2I>` predecessor map and a
+lazily built `HashSet<Vector2I>` of building cells. The priority queue, its priorities and the
+insertion order are unchanged, so the search visits nodes in the same order and returns the same
+route. The buffers are owned by one `FindPath` call for its whole duration; nothing reachable from
+the search calls `FindPath` again.
+
+Behavior preservation: the 846-check self-test suite passes and the twelve deterministic scripted
+matches are byte-identical. An intermediate revision of this change returned a route shifted by one
+tile at each end because the reconstruction advanced to the predecessor before recording the current
+cell; the self-test suite failed immediately (`expansion recovery: zero-credit depleted home
+rebuilds a working forward economy using real salvage`) and the reconstruction was corrected before
+any measurement was taken.
+
+Cold whole-army order, 48 units, two runs per configuration:
+
+| Theater | Layout | Before | After | Cold allocation before | after |
+|---|---|---:|---:|---:|---:|
+| Frontier Expanse | open | 47.0–47.4 ms | 25.8–25.9 ms | 10,209 KB | 655 KB |
+| Frontier Expanse | developed | 51.2–51.7 ms | 27.1–27.3 ms | 10,261 KB | 655 KB |
+| Iron Corridor | open | 10.0–10.4 ms | 8.5–8.6 ms | 7,850 KB | 511 KB |
+| Iron Corridor | developed | 10.2–10.6 ms | 8.5 ms | 7,490 KB | 498 KB |
+| Tempest Coast | open | 18.4–18.7 ms | 14.5–15.5 ms | 12,333 KB | 791 KB |
+| Tempest Coast | developed | 17.7–22.8 ms | 14.5–14.9 ms | 10,899 KB | 719 KB |
+
+Whole-army re-order bursts, nine per run:
+
+| Theater | Layout | Burst median before | after | Burst max before | after | Burst allocation before | after | Gen-0 in bursts before | after |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Frontier Expanse | open | 7.76–7.78 ms | 6.67–6.68 ms | 33.6–42.1 ms | **21.7–24.3 ms** | 56,842 KB | 3,950 KB | 8 | 0 |
+| Frontier Expanse | developed | 8.52–8.67 ms | 7.01–7.12 ms | 32.8–33.7 ms | 21.7–21.8 ms | — | 3,851 KB | — | 0 |
+| Iron Corridor | open | 5.39–5.54 ms | 4.39–4.42 ms | 9.1 ms | 7.4–7.8 ms | — | 2,851 KB | — | 0 |
+| Tempest Coast | open | 8.84 ms | 7.19–7.32 ms | 17.1 ms | 13.8–14.8 ms | — | 3,905 KB | — | 0–1 |
+
+Allocation per long path fell from about 131 KB to about 8 KB (**−94%**), and no whole-army
+long-range re-order exceeds 33.3 ms on any theater or layout any more. Generation-0 collections
+during the re-order bursts fell from eight to zero in the Frontier runs, which is what the tail was.
+
+A native dense run pair was taken as well. Simulation `_Process` P95 moved from 4.98 ms to 4.86 ms
+in both runs, but both lost window focus and the single worst frame interval moved the other way
+(23.2 ms to 26.2–27.7 ms), so **no native framing improvement is claimed for this change**; the
+interleaved headless benchmark above is the evidence.
+
 ## Next
 
-- Attribute the remaining Frontier Expanse re-order tail (single bursts above 33 ms) now that the
-  median is inside budget; no CPU profiler has been used.
-- The three simulation fixes have now been confirmed in native workloads (`dense-endurance.md`):
-  the dense fixture's `_Process` P95 fell 6.90 → 4.98 ms and its frame-interval P95 19.55–19.90 →
-  17.54–18.22 ms with focus held end to end. A native rules-only match pair is consistent with a
-  smaller reduction but its control run lost focus, so it is not a controlled result.
+- The Frontier Expanse re-order tail is now attributed to allocation and removed; re-check it if
+  the pathfinder changes again.
+- The three simulation fixes were confirmed in native workloads (`dense-endurance.md`): the dense
+  fixture's `_Process` P95 fell 6.90 → 4.98 ms and its frame-interval P95 19.55–19.90 → 17.54–18.22 ms
+  with focus held end to end. A native rules-only match pair is consistent with a smaller reduction
+  but its control run lost focus, so it is not a controlled result.
 - Investigate the reproduced hybrid stall and the blocked-waypoint movement loop recorded in
   `model-concurrency.md`.
 
@@ -266,5 +317,7 @@ measurements; `playtests/large-map-routing-before*.log` and
 `playtests/targeting-refactor-matches-after.log` for the deterministic match comparison;
 `playtests/targeting-refactor-native.log` for the extracted native `_Process` A/B lines; and
 `playtests/astar-before*.log`, `playtests/astar-after*.log` and
-`playtests/astar-matches.log` for this A* comparison. Each benchmark run exited cleanly. No art,
+`playtests/astar-matches.log` for the A* inner-loop comparison; and `playtests/buf-after*.log`,
+`playtests/buf-native-*.log` and `playtests/astar-buffer-matches.log` for the reusable-buffer
+change. Each benchmark run exited cleanly. No art,
 saved user state or distribution package changed during this work.

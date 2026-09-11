@@ -115,34 +115,65 @@ public sealed partial class Simulation
     public bool Walkable(Vector2I p)=>Terrain(p)&&!Units.Any(u=>u.Alive&&u.Building&&Cell(u.Position)==p);
     public static Vector2I Cell(Vector2 p)=>new((int)MathF.Round(p.X),(int)MathF.Round(p.Y));
     private static readonly Vector2I[] PathDirections={new(1,0),new(-1,0),new(0,1),new(0,-1)};
+    // Reused A* scratch, indexed by y*Width+x. One FindPath call owns these for its whole
+    // duration: nothing reachable from the search calls FindPath again, so no dictionary or
+    // hash-set needs to be allocated per path. A whole-army order previously allocated about
+    // 131 KB per path, which drove generation-0 collections.
+    private float[] pathCost=System.Array.Empty<float>();
+    private int[] pathPrevious=System.Array.Empty<int>();
+    private int[] pathVisitedStamp=System.Array.Empty<int>();
+    private int[] pathBlockedStamp=System.Array.Empty<int>();
+    private int pathVisit,pathBlockedVisit;
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
-        // Building occupancy cannot change during one path request. Scanning every unit for
-        // every A* expansion made a whole-army long-range order cost tens of milliseconds,
-        // so the blocked cells are collected once per request and then probed in O(1).
-        HashSet<Vector2I>? buildingCells=null;
+        if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return result;
+        int cells=Width*Height;
+        if(pathCost.Length<cells){pathCost=new float[cells];pathPrevious=new int[cells];pathVisitedStamp=new int[cells];pathBlockedStamp=new int[cells];}
+        // Stamps avoid clearing the scratch arrays between searches; reset them on the
+        // practically unreachable wrap so a long session can never read a stale stamp.
+        if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
+        int visit=++pathVisit;
+        bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
-            if(buildingCells==null){buildingCells=new HashSet<Vector2I>();foreach(var u in Units)if(u.Alive&&u.Building)buildingCells.Add(Cell(u.Position));}
-            return buildingCells.Contains(p);
+            if(!blockedBuilt)
+            {
+                blockedBuilt=true;int stamp=++pathBlockedVisit;
+                foreach(var u in Units)if(u.Alive&&u.Building)
+                {
+                    var c=Cell(u.Position);
+                    if(c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height)pathBlockedStamp[c.Y*Width+c.X]=stamp;
+                }
+            }
+            return pathBlockedStamp[p.Y*Width+p.X]==pathBlockedVisit;
         }
         bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
         if(!CanEnter(end))return result;
-        var queue=new PriorityQueue<Vector2I,float>();var cost=new Dictionary<Vector2I,float>{{start,0}};var prev=new Dictionary<Vector2I,Vector2I>();queue.Enqueue(start,0);
-        while(queue.TryDequeue(out var p,out _))
+        int startIndex=start.Y*Width+start.X,endIndex=end.Y*Width+end.X;
+        var queue=new PriorityQueue<int,float>();
+        pathVisitedStamp[startIndex]=visit;pathCost[startIndex]=0;queue.Enqueue(startIndex,0);
+        while(queue.TryDequeue(out var index,out _))
         {
-            if(p==end){while(p!=start){result.Add(p);p=prev[p];}result.Reverse();return result;}
-            float next=cost[p]+1;
-            // A tile already in cost passed CanEnter when it was added, and terrain cannot change
+            if(index==endIndex)
+            {
+                while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
+                result.Reverse();return result;
+            }
+            var p=new Vector2I(index%Width,index/Width);
+            float next=pathCost[index]+1;
+            // A tile already reached passed CanEnter when it was added, and terrain cannot change
             // during one request, so the terrain and building tests are only needed for tiles not
             // yet reached. The shared direction array removes one allocation per expansion.
             foreach(var d in PathDirections)
             {
                 var n=p+d;
-                if(cost.TryGetValue(n,out var old)){if(old<=next)continue;}
+                if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
+                int nIndex=n.Y*Width+n.X;
+                if(pathVisitedStamp[nIndex]==visit){if(pathCost[nIndex]<=next)continue;}
                 else if(!CanEnter(n))continue;
-                cost[n]=next;prev[n]=p;queue.Enqueue(n,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
+                pathVisitedStamp[nIndex]=visit;pathCost[nIndex]=next;pathPrevious[nIndex]=index;
+                queue.Enqueue(nIndex,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
             }
         }
         return result;
