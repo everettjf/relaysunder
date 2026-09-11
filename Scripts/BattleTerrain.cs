@@ -1,16 +1,49 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
 // Per-map terrain presentation. Each battlefield carries its own base and variation colours, so an
 // ice field, a desert pass, an oil plain and a volcanic atoll no longer render with the same ground.
 // The same simulation rules apply everywhere: this file only changes what the surface looks like.
+//
+// The layer is presentation only and never touches simulation state. It is built once per map and
+// cached: the merged shoreline and plateau runs, the dirt roads and the surface decals are all
+// derived from the map and the rock set, so an ordinary frame only projects and submits them.
 public partial class Main
 {
     private static readonly Vector2[] TerrainQuad=new Vector2[4];
+    private static readonly Vector2[] MesaTop=new Vector2[4];
+    // Obstacles read as plateaus: a raised top face, three shaded side steps and a cast shadow along
+    // a fixed light vector. 12 px keeps the raised silhouette inside one dimetric tile step (21 px
+    // across, 12 px down), so a unit standing beside a mesa keeps its own pixels.
+    private const float MesaHeight=12f;
+    private static readonly Vector2 MesaShadowStep=new(7,6),MesaShadowSoftStep=new(4,3.5f);
+    private const int MaxDecals=280,MaxSpeckle=900;
+    // Fine speckle only appears once the view is close enough that a sub-tile mark cannot shimmer.
+    private const float SpeckleZoom=1.2f;
     private Simulation? terrainStyleWorld;
-    private Vector2[][] shorelineRuns=System.Array.Empty<Vector2[]>();
-    private Color terrainBase,terrainBand,terrainShore;
+    private int terrainRockCount=-1;
+    private Vector2[][] shorelineRuns=Array.Empty<Vector2[]>();
+    private Vector2[][] mesaRuns=Array.Empty<Vector2[]>();
+    private int[] mesaOrder=Array.Empty<int>();
+    private float[] mesaKeys=Array.Empty<float>();
+    private Vector2[][] roads=Array.Empty<Vector2[]>();
+    private Decal[] decals=Array.Empty<Decal>();
+    private Rect2 terrainView;
+    private Color terrainBase,terrainBand,terrainShore,terrainRockTop,terrainRockSide,terrainRockRim;
+    private int mesaFlush;
+
+    private readonly struct Decal
+    {
+        public readonly Vector2 Position;
+        public readonly float Size;
+        public readonly float Lift;
+        public readonly float Alpha;
+        public readonly int Kind;
+        public Decal(Vector2 position,float size,float lift,float alpha,int kind)
+        {Position=position;Size=size;Lift=lift;Alpha=alpha;Kind=kind;}
+    }
 
     private static Color ShoreColor(TerrainStyle style)=>style switch
     {
@@ -32,15 +65,45 @@ public partial class Main
         TerrainStyle.Basin=>new Color("585444"),
         _=>new Color("3c4b4f")
     };
+    // Rock keeps the same silhouette on every map but takes the map's own material colour.
+    private static Color RockColor(TerrainStyle style)=>style switch
+    {
+        TerrainStyle.Snow=>new Color("93a3b0"),
+        TerrainStyle.Desert=>new Color("8f7455"),
+        TerrainStyle.Oil=>new Color("6d5c4a"),
+        TerrainStyle.Volcanic=>new Color("4e3c39"),
+        TerrainStyle.Coast=>new Color("63736a"),
+        TerrainStyle.Basin=>new Color("5f6555"),
+        _=>new Color("526667")
+    };
 
     private void RefreshTerrainStyle()
     {
-        if(terrainStyleWorld==sim)return;
-        terrainStyleWorld=sim;
+        // Rocks are editable in diagnostic fixtures, so a changed rock count rebuilds the mesas.
+        if(terrainStyleWorld==sim&&terrainRockCount==sim.Rocks.Count)return;
+        terrainStyleWorld=sim;terrainRockCount=sim.Rocks.Count;
         var map=sim.Map;
         terrainBase=new Color(map.GroundA);terrainBand=BandColor(map.Style);terrainShore=ShoreColor(map.Style);
+        terrainRockTop=RockColor(map.Style);terrainRockSide=terrainRockTop.Darkened(.5f);terrainRockRim=terrainRockTop.Lightened(.22f);
         // Shore bands are cached: water never changes during a match, and rows of touching land are
         // merged vertically so a straight coast costs one polygon instead of one per row.
+        shorelineRuns=MergeRuns(ShoreCell);
+        mesaRuns=MergeRuns((x,y)=>sim.Rocks.Contains(new Vector2I(x,y)));
+        mesaKeys=new float[mesaRuns.Length];mesaOrder=new int[mesaRuns.Length];
+        for(int i=0;i<mesaRuns.Length;i++)
+        {
+            // Depth key: the shallowest cell of the run, so a unit at the same depth is drawn after
+            // the plateau beside it while anything further north is drawn before it.
+            mesaKeys[i]=mesaRuns[i][0].X+.5f+mesaRuns[i][0].Y+.5f;mesaOrder[i]=i;
+        }
+        // Painters order: a run with a larger tile sum sits in front of one behind it.
+        Array.Sort(mesaOrder,(a,b)=>mesaKeys[a].CompareTo(mesaKeys[b]));
+        roads=BuildRoads();
+        decals=BuildDecals();
+        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} roads={roads.Length} decals={decals.Length} base={map.GroundA}");
+    }
+    private Vector2[][] MergeRuns(Func<int,int,bool> cell)
+    {
         var merged=new List<Vector2[]>();
         var active=new Dictionary<(int Start,int End),int>();
         for(int y=0;y<sim.Height;y++)
@@ -49,8 +112,8 @@ public partial class Main
             int x=0;
             while(x<sim.Width)
             {
-                if(!ShoreCell(x,y)){x++;continue;}
-                int start=x;while(x<sim.Width&&ShoreCell(x,y))x++;
+                if(!cell(x,y)){x++;continue;}
+                int start=x;while(x<sim.Width&&cell(x,y))x++;
                 rowRuns.Add((start,x));
             }
             var seen=new HashSet<(int Start,int End)>(rowRuns);
@@ -59,8 +122,7 @@ public partial class Main
             foreach(var key in rowRuns)if(!active.ContainsKey(key))active[key]=y;
         }
         foreach(var pair in active)merged.Add(TerrainRect(pair.Key.Start,pair.Key.End,pair.Value,sim.Height));
-        shorelineRuns=merged.ToArray();
-        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} base={map.GroundA}");
+        return merged.ToArray();
     }
     private Vector2[] TerrainRect(int start,int end,int row0,int row1)
     {
@@ -73,9 +135,20 @@ public partial class Main
         foreach(var direction in ShoreDirections)if(sim.Water.Contains(new Vector2I(x,y)+direction))return true;
         return false;
     }
+    // One soft contact shadow per unit keeps it grounded. The shadow always sits under the unit's own
+    // cell, not under the sprite, so it cannot slide away from the body it belongs to.
+    private void DrawContactShadow(Unit unit)
+    {
+        var ground=Project(unit.Position);
+        float width=unit.Kind==Kind.Base?38:unit.Building?24:unit.Airborne?10:14;
+        float depth=unit.Kind==Kind.Base?21:unit.Building?13:unit.Airborne?5:7;
+        if(unit.Building)Diamond(ground+new Vector2(1,4),width*1.2f,depth*1.5f,new Color(0,0,0,.12f));
+        Diamond(ground+new Vector2(2,5),width,depth,new Color(0,0,0,unit.Airborne?.12f:.3f));
+    }
     private void DrawBattleTerrain()
     {
         RefreshTerrainStyle();
+        terrainView=new Rect2(new Vector2(-72,-112),ScreenSize+new Vector2(144,164));
         if(sim.ExpandedMap)
         {
             // Continue the same terrain texture beyond the operational boundary.
@@ -100,6 +173,8 @@ public partial class Main
             TerrainQuad[2]=Project(new Vector2(sim.Width-.5f,y1));TerrainQuad[3]=Project(new Vector2(-.5f,y1));
             DrawColoredPolygon(TerrainQuad,band);
         }
+        DrawTerrainDecals();
+        DrawTerrainRoads();
         if(shorelineRuns.Length>0)
         {
             var shore=new Color(terrainShore,.55f);
@@ -110,5 +185,227 @@ public partial class Main
                 DrawColoredPolygon(TerrainQuad,shore);
             }
         }
+        // Shadows belong to the ground layer. Bodies are submitted inside the unit pass, in depth
+        // order with the units themselves, so a structure behind a plateau is partly hidden by it and
+        // a unit in front of the same plateau keeps drawing on top.
+        for(int i=0;i<mesaOrder.Length;i++)DrawMesaShadow(mesaOrder[i]);
+        mesaFlush=0;
+    }
+    // A run is drawn when its raised silhouette plus its cast shadow can reach the viewport.
+    private bool ProjectRun(Vector2[] run)
+    {
+        for(int i=0;i<4;i++)MesaTop[i]=Project(run[i])-new Vector2(0,MesaHeight);
+        float minX=MathF.Min(MathF.Min(MesaTop[0].X,MesaTop[1].X),MathF.Min(MesaTop[2].X,MesaTop[3].X));
+        float maxX=MathF.Max(MathF.Max(MesaTop[0].X,MesaTop[1].X),MathF.Max(MesaTop[2].X,MesaTop[3].X));
+        float minY=MathF.Min(MathF.Min(MesaTop[0].Y,MesaTop[1].Y),MathF.Min(MesaTop[2].Y,MesaTop[3].Y));
+        float maxY=MathF.Max(MathF.Max(MesaTop[0].Y,MesaTop[1].Y),MathF.Max(MesaTop[2].Y,MesaTop[3].Y));
+        return maxX+MesaShadowStep.X>=terrainView.Position.X&&minX-MesaShadowStep.X<=terrainView.End.X
+            &&maxY+MesaShadowStep.Y>=terrainView.Position.Y&&minY-MesaShadowStep.Y-MesaHeight<=terrainView.End.Y;
+    }
+    private void DrawMesaShadow(int index)
+    {
+        if(!ProjectRun(mesaRuns[index]))return;
+        // Two offset copies give a penumbra without a blurred texture.
+        for(int pass=0;pass<2;pass++)
+        {
+            var step=pass==0?MesaShadowSoftStep:MesaShadowStep;
+            for(int i=0;i<4;i++)TerrainQuad[i]=MesaTop[i]+step;
+            DrawColoredPolygon(TerrainQuad,pass==0?new Color(0,0,0,.10f):new Color(0,0,0,.16f));
+        }
+    }
+    private void DrawMesaBody(int index)
+    {
+        if(!ProjectRun(mesaRuns[index]))return;
+        // Ground footprint, a middle step and the raised top face read as a shaded wall.
+        for(int i=0;i<4;i++){TerrainQuad[i]=MesaTop[i]+new Vector2(0,MesaHeight);}
+        DrawColoredPolygon(TerrainQuad,terrainRockSide.Darkened(.28f));
+        for(int i=0;i<4;i++)TerrainQuad[i]=MesaTop[i]+new Vector2(0,MesaHeight*.5f);
+        DrawColoredPolygon(TerrainQuad,terrainRockSide);
+        DrawColoredPolygon(MesaTop,terrainRockTop);
+        // The two edges facing the light keep a bright rim.
+        DrawLine(MesaTop[0],MesaTop[1],terrainRockRim,2,true);
+        DrawLine(MesaTop[0],MesaTop[3],terrainRockRim,2,true);
+        DrawLine(MesaTop[1],MesaTop[2],terrainRockSide.Darkened(.35f),2,true);
+        DrawLine(MesaTop[3],MesaTop[2],terrainRockSide.Darkened(.35f),2,true);
+    }
+    // A plateau in front of a unit has to paint over it, because the unit pass has already run. Only
+    // runs whose raised silhouette overlaps a unit that stands strictly behind them are redrawn, so a
+    // unit in front of the same rock keeps drawing on top of it.
+    // Plateau bodies are submitted in the same depth order as the units. Everything shallower than
+    // the unit being drawn is already on the canvas; a plateau beside or in front of the unit draws
+    // after it and may therefore hide the part of the unit that stands behind its raised top edge.
+    private void DrawMesaBodiesBehind(int depth)
+    {
+        while(mesaFlush<mesaOrder.Length&&mesaKeys[mesaOrder[mesaFlush]]<depth)
+        {
+            DrawMesaBody(mesaOrder[mesaFlush]);mesaFlush++;
+        }
+    }
+    private void DrawTerrainRoads()
+    {
+        if(roads.Length==0)return;
+        Color bed=new(terrainBase.Darkened(.36f),.34f),rut=new(terrainBase.Lightened(.12f),.26f);
+        foreach(var road in roads)
+        {
+            for(int i=0;i<road.Length-1;i++)
+            {
+                var a=Project(road[i]);var b=Project(road[i+1]);
+                if(!SegmentVisible(a,b))continue;
+                DrawLine(a,b,bed,8,true);
+                var direction=(b-a).Normalized();var lateral=new Vector2(-direction.Y,direction.X)*2.6f;
+                DrawLine(a+lateral,b+lateral,rut,2,true);
+                DrawLine(a-lateral,b-lateral,rut,2,true);
+            }
+        }
+    }
+    private bool SegmentVisible(Vector2 a,Vector2 b)
+    {
+        var min=new Vector2(MathF.Min(a.X,b.X)-10,MathF.Min(a.Y,b.Y)-10);
+        var max=new Vector2(MathF.Max(a.X,b.X)+10,MathF.Max(a.Y,b.Y)+10);
+        return terrainView.Intersects(new Rect2(min,max-min));
+    }
+    private void DrawTerrainDecals()
+    {
+        if(decals.Length==0)return;
+        bool speckle=battleZoom>=SpeckleZoom;
+        Color dark=new(terrainBase.Darkened(.24f),.17f),light=new(terrainBase.Lightened(.18f),.15f);
+        Color snow=new(.86f,.93f,1f,.20f),stain=new(.10f,.09f,.08f,.30f);
+        for(int i=0;i<decals.Length;i++)
+        {
+            var decal=decals[i];
+            bool fine=decal.Kind==2;
+            if(fine&&!speckle)continue;
+            var p=Project(decal.Position);
+            if(!terrainView.HasPoint(p))continue;
+            float size=decal.Size*(fine?.45f:1f);
+            // A lifted quad reads as a surface mark instead of a screen-space sticker.
+            var along=new Vector2(MathF.Cos(decal.Lift),MathF.Sin(decal.Lift))*(size*scale.X*.5f);
+            var across=new Vector2(-along.Y,along.X)*.42f;
+            TerrainQuad[0]=p-along-across;TerrainQuad[1]=p+along-across;
+            TerrainQuad[2]=p+along+across;TerrainQuad[3]=p-along+across;
+            Color color=sim.Map.Style switch
+            {
+                TerrainStyle.Snow=>stain.Lerp(snow,decal.Alpha),
+                TerrainStyle.Oil=>stain,
+                TerrainStyle.Volcanic=>dark,
+                _=>decal.Alpha>.5f?dark:light
+            };
+            DrawColoredPolygon(TerrainQuad,new Color(color,color.A*(fine?.6f:1f)));
+        }
+    }
+    // Assets are identified by a hash of their tile, so the layout is stable across frames, saves and
+    // rebuilds without touching the simulation's random sources.
+    private static int TileHash(int x,int y,int salt)
+    {
+        int hash=x*73856093^y*19349663^salt*83492791;
+        hash^=hash>>13;hash*=1274126177;return hash^(hash>>16);
+    }
+    private Decal[] BuildDecals()
+    {
+        var list=new List<Decal>();
+        int salt=sim.MapIndex*7+sim.Width*3+sim.Height;
+        // The chance per tile falls with the map area, so the layer stays spread over the whole
+        // battlefield instead of filling its cap while scanning the northern rows of a large map.
+        int land=Math.Max(1,sim.Width*sim.Height-sim.Rocks.Count-sim.Water.Count);
+        float scale=Math.Min(1f,2000f/land);
+        int patchCut=Math.Max(4,Mathf.RoundToInt(24*scale));
+        int streakCut=patchCut+Math.Max(2,Mathf.RoundToInt(8*scale));
+        int speckleCut=streakCut+Math.Max(6,Mathf.RoundToInt(12*scale));
+        for(int y=0;y<sim.Height;y++)
+        for(int x=0;x<sim.Width;x++)
+        {
+            if(!sim.Terrain(new Vector2I(x,y)))continue;
+            int hash=TileHash(x,y,salt);
+            int roll=(hash>>3)&255;
+            if(roll<patchCut)
+            {
+                if(list.Count>=MaxDecals)continue;
+                float jitterX=((hash>>11)&15)/15f-.5f,jitterY=((hash>>15)&15)/15f-.5f;
+                float size=.55f+((hash>>19)&7)/7f*.85f;
+                float alpha=((hash>>22)&7)/7f;
+                list.Add(new Decal(new Vector2(x+jitterX*.6f,y+jitterY*.6f),size,((hash>>25)&31)/31f*3.14f,alpha,0));
+            }
+            else if(roll<streakCut)
+            {
+                if(list.Count>=MaxDecals)continue;
+                float jitterX=((hash>>9)&15)/15f-.5f,jitterY=((hash>>13)&15)/15f-.5f;
+                list.Add(new Decal(new Vector2(x+jitterX*.6f,y+jitterY*.6f),.7f,((hash>>17)&31)/31f*3.14f,(hash>>21&3)/3f,1));
+            }
+            else if(roll<speckleCut)
+            {
+                // Speckle stays inside its own tile: a mark that rounded into a neighbouring cell
+                // could land on rock or water.
+                float jitterX=(((hash>>7)&15)/15f-.5f)*.9f,jitterY=(((hash>>11)&15)/15f-.5f)*.9f;
+                float size=.16f+((hash>>15)&7)/7f*.18f;
+                list.Add(new Decal(new Vector2(x+jitterX,y+jitterY),size,((hash>>19)&31)/31f*3.14f,(hash>>23&3)/3f,2));
+            }
+        }
+        return list.ToArray();
+    }
+    private static readonly Vector2I[] RoadDirections={new(1,0),new(-1,0),new(0,1),new(0,-1)};
+    // Dirt trails link each core to the relay and to its nearest deposits. The search only knows land
+    // and rock, so a road never depends on where a building happens to stand.
+    private Vector2[][] BuildRoads()
+    {
+        var built=new List<Vector2[]>();
+        var bases=new List<Vector2>();
+        foreach(var unit in sim.Units)if(unit.Alive&&unit.Kind==Kind.Base&&unit.Team is 0 or 1)bases.Add(unit.Position);
+        if(bases.Count==0)return built.ToArray();
+        var anchors=new List<Vector2>{sim.RelayPosition};
+        foreach(var ore in sim.Ores.OrderBy(o=>o.Position.X).ThenBy(o=>o.Position.Y))anchors.Add(ore.Position);
+        foreach(var produced in sim.Units.Where(u=>u.Alive&&u.Building&&u.Kind==Kind.Refinery).Select(u=>u.Position))anchors.Add(produced);
+        var used=new HashSet<(int,int)>();
+        foreach(var home in bases)
+        {
+            var ordered=anchors.OrderBy(a=>a.DistanceSquaredTo(home)).ThenBy(a=>a.X).ThenBy(a=>a.Y).Take(3).ToArray();
+            foreach(var anchor in ordered)
+            {
+                var key=(Mathf.RoundToInt(home.X*4),Mathf.RoundToInt(anchor.X*4)^Mathf.RoundToInt(anchor.Y*4));
+                if(!used.Add(key))continue;
+                var road=TraceRoad(home,anchor);
+                if(road.Length>1)built.Add(road);
+            }
+        }
+        return built.ToArray();
+    }
+    private Vector2[] TraceRoad(Vector2 from,Vector2 to)
+    {
+        var start=Simulation.Cell(from);var end=Simulation.Cell(to);
+        if(!sim.Terrain(start)||!sim.Terrain(end))return Array.Empty<Vector2>();
+        int cells=sim.Width*sim.Height;
+        var previous=new int[cells];var seen=new bool[cells];
+        var queue=new Queue<int>();
+        int startIndex=start.Y*sim.Width+start.X;
+        seen[startIndex]=true;previous[startIndex]=-1;queue.Enqueue(startIndex);
+        int endIndex=end.Y*sim.Width+end.X;
+        bool found=startIndex==endIndex;
+        while(queue.Count>0&&!found)
+        {
+            int index=queue.Dequeue();
+            int x=index%sim.Width,y=index/sim.Width;
+            foreach(var direction in RoadDirections)
+            {
+                int nx=x+direction.X,ny=y+direction.Y;
+                if(nx<0||ny<0||nx>=sim.Width||ny>=sim.Height)continue;
+                int next=ny*sim.Width+nx;
+                if(seen[next]||!sim.Terrain(new Vector2I(nx,ny)))continue;
+                seen[next]=true;previous[next]=index;
+                if(next==endIndex){found=true;break;}
+                queue.Enqueue(next);
+            }
+        }
+        if(!found)return Array.Empty<Vector2>();
+        // Walk back to the start, then keep only the cells where the trail changes direction.
+        var whole=new List<Vector2>();
+        for(int index=endIndex;index>=0;index=previous[index])whole.Add(new Vector2(index%sim.Width,index/sim.Width));
+        whole.Reverse();
+        var simplified=new List<Vector2>{whole[0]};
+        for(int i=1;i<whole.Count-1;i++)
+        {
+            var step=whole[i]-whole[i-1];var next=whole[i+1]-whole[i];
+            if(step!=next)simplified.Add(whole[i]);
+        }
+        simplified.Add(whole[^1]);
+        return simplified.ToArray();
     }
 }

@@ -1,92 +1,104 @@
 # Next-step plan
 
-Status: **workstreams B (input) and C (map pack) are implemented and verified**; workstream A
-(terrain presentation) is implemented only as the per-map palette layer that the map pack needed —
-ground identity, obstacle volume and tactical terrain remain proposals. The workstreams are
-**A. terrain presentation**, **B. input scheme aligned with Red Alert 2** and **C. map pack**.
+Status: **workstreams A (terrain presentation), B (input) and C (map pack) are implemented and
+verified.** Terrain phases T1 (ground detail) and T2 (obstacle volume and grounding) are complete;
+T3 (terrain with tactical meaning) remains a deliberate simulation-change milestone. The
+workstreams are **A. terrain presentation**, **B. input scheme aligned with Red Alert 2** and
+**C. map pack**.
 
 ## Workstream A — Terrain presentation
 
-### What the battlefield actually is today (verified in source)
+### What the battlefield was before this pass (verified in source)
 
 - **Simulation terrain is a flat cell grid with three states**: land (walkable), rock (impassable,
   and it blocks weapon lines through `ClearShot`), water (naval only). `Simulation.Terrain()` is the
   only terrain query. There is no elevation, no terrain type, no ramp, no cover class and no
-  movement modifier.
-- **Rendering is one textured quad plus a palette layer.** `DrawBattleTerrain` still draws the map as
-  one polygon with `Assets/Terrain/earth-v1.png` (1254 × 1254, tiled at 1/8) and a darkened off-map
-  quad, but each map now supplies its own `TerrainStyle` and `GroundA` / `GroundB` colours, six
-  macro-variation bands and a merged shoreline band (0–76 polygons per frame depending on the map).
-  The surface is no longer one flat colour, but it is still only a **tint**: there is no material
-  detail, no relief and no lighting.
-- **Obstacles are flat paint.** Rocks are dark polygons with an outline, water is a flat plane with
-  a shore line and animated ripples, ore is a flat shape, fog is a set of parallelogram runs.
-- **Height exists only as a 2D trick.** The projection is dimetric (`(x−y)·21, (x+y)·12`) and unit
-  and building art offsets a screen-space Y value (`P(x, y, height)`); the world model has no Z.
-- `docs/ART_DIRECTION.md` already records this as an open gap: the continuous-texture pass replaced
-  the checkerboard, and "broad terrain repetition and moving-camera shimmer still require review".
-  The current look is therefore a known unfinished area, not a regression.
+  movement modifier. **This is still true after T1 and T2**: both phases are presentation-only.
+- **Rendering was one textured quad plus a palette tint.** `DrawBattleTerrain` draws the map as one
+  polygon with `Assets/Terrain/earth-v1.png` (1254 x 1254, tiled at 1/8) and a darkened off-map quad,
+  with per-map `GroundA` / `GroundB`, six macro-variation bands and a merged shoreline band. T1 added
+  roads, per-style decals and zoom-gated speckle on top of that quad; T2 added plateau bodies and
+  contact shadows around the units.
+- **Obstacles used to be flat paint.** Rocks were a single unshaded polygon per cell; they are now
+  merged, raised plateaus with shaded side steps, a lit rim and a cast shadow, submitted in depth
+  order with the units.
+- **Height is still only a 2D trick.** The projection is dimetric (`(x-y)*21, (x+y)*12`) and unit and
+  building art offsets a screen-space Y value (`P(x, y, height)`); the world model has no Z.
 
 ## Target
 
 Make the battlefield read as terrain instead of a plane, while keeping gameplay semantics unchanged
-in the first two phases:
+in T1 and T2:
 
 1. the ground has local identity — rock, ash, coastal sand, gravel, roads — instead of one texture;
 2. obstacles have volume — lit tops, shaded sides, cast shadows;
 3. units and buildings are grounded by a consistent light direction and contact shadows;
 4. tactical ground is readable at a glance (choke points, ridges, shoreline);
-5. cost stays inside the current budget: `_Draw` is about 7.7 ms per frame, 5.1 ms of it unit
-   drawing, and an ordinary frame allocates 81 KB on the main thread.
+5. cost stays inside the frame budget. The dense native fixture now measures an ordinary frame
+   interval of 16.67 ms median / 16.82 ms P95 / 17.15 ms maximum with zero frames over 33.3 ms, and a
+   `Main._Draw` callback of 4.15 ms median / 4.62 ms P95 (4K content, focused, 180 samples). The
+   extra ~1.9 ms over the previous callback measurement is the terrain layer; the frame interval is
+   unchanged because the sample is vsync-bound. See `docs/RENDER_PERFORMANCE.md`.
 
-### Already done (map-pack pass)
+### Already done before this pass (map-pack)
 
-The map pack landed the first slice of T1 and one part of the camera work, so the phases below are
-now about what is left rather than about starting:
-
-- **Per-map palette is live.** Every map has a `TerrainStyle` (ashen, basin, coast, snow, desert, oil,
+- **Per-map palette.** Every map has a `TerrainStyle` (ashen, basin, coast, snow, desert, oil,
   volcanic) and its own `GroundA` / `GroundB`; six macro bands break up the flat sheet; shorelines are
   merged into rectangles and drawn in a style colour. Measured cost: 0 polygons on landlocked maps,
   1 on Tidal Reach and Tempest Coast, 8 on Glacier Strait, 76 on the Ashfall Atoll ring.
-- **Ten maps** with mirrored-by-construction layouts, verified by 947 rule checks, 20 guided-training
+- **Ten maps** with mirrored-by-construction layouts, verified by 949 rule checks, 20 guided-training
   cases, 20 completed scripted matches and native 10-map captures.
-- **Opening view fixed.** The match now centres on the player's own core on every map and opens at a
-  zoom that shows about fifty tiles across, instead of one fixed factor that made a 96 × 72 theater
-  look like a plan. Home restores that view; the wheel and + / − still zoom out to the full map.
+- **Opening view fixed.** The match centres on the player's own core on every map and opens at a zoom
+  that shows about fifty tiles across. Home restores that view; the wheel and + / - still zoom out to
+  the full map.
 
 ### What is left
 
-- **T1 remainder** — material detail rather than tint: gravel, ice cracks, sand ripples, dirt roads
-  between bases/relay/deposits, scorch and crater decals, and fine speckle gated behind a zoom
-  threshold so it never shimmers when zoomed out.
-- **T2** — everything that gives obstacles volume and grounds the scene.
+- **T1 (ground detail) — done.** Dirt roads, per-style surface decals and zoom-gated speckle are live;
+  see "Phase T1 (landed)" below.
+- **T2 (obstacle volume and grounding) — done.** Rock plateaus with lit tops, shaded side steps, cast
+  shadows and depth-interleaved draw order, plus per-unit contact shadows; see "Phase T2 (landed)".
 - **T3** — terrain with tactical meaning, which is a simulation change and needs balance evidence.
 
-## Phase T1 (remaining) — Ground detail (art only, no simulation change)
+## Phase T1 (landed) — Ground detail (art only, no simulation change)
 
-- Add authoring-side detail layers drawn over the base quad: roads or trails linking each base to its
-  relay and deposits, per-style surface decals (ice cracks, sand ripples, gravel patches, bitumen
-  stains, ash drifts) and zoom-gated fine speckle.
-- Keep everything as vector layers with no 4K bake, so the map stays sharp at 2.5× and memory stays
-  low. Budget: a few hundred extra polygons per frame; the shoreline work measured 1–76, so there is
-  room.
-- Verify: 947 self-tests unchanged (no simulation change); `--routing-benchmark` unchanged; before and
-  after native captures at three zoom levels for review; `_Draw` cost, frame interval and per-frame
-  allocation re-measured with the existing audit; renderer error count zero.
+- **Dirt roads.** Each core is linked to the relay and to its nearest deposits/refinery by a trail
+  found with a land-only breadth-first search (`BuildRoads`, `TraceRoad`), simplified to its turning
+  points and drawn as a dark bed with two lighter ruts. The search ignores buildings entirely, so a
+  road never depends on where a structure happens to stand. On the ten shipped maps this produces
+  176 road segments; the audit asserts every point and every segment stays on land.
+- **Per-style decals.** A deterministic tile hash places gravel/ripple patches, elongated marks and
+  bitumen or ash stains; the colour is derived from the map's own ground colour, with snow and oil
+  reading as their own materials. No random source is touched, so layout is stable across frames,
+  saves and rebuilds.
+- **Zoom-gated speckle.** Fine sub-tile marks only draw at 1.2× or closer, so a zoomed-out view cannot
+  shimmer. Patches (280 cap) draw at every zoom; speckle (900 cap) is gated.
+- Budget: 0–280 patch polygons plus roads and the plateau/shadow layers per frame, all culled
+  against the viewport. Cost measured with the native render audit (see `docs/RENDER_PERFORMANCE.md`).
+- Verify: 949 self-tests unchanged (no simulation change); `--terrain-audit` checks the decal cap,
+  decal placement and every road cell on all ten maps; `--ui-layout-audit` prints
+  `TERRAIN_GEOMETRY_OK`; native captures at three zoom levels on all ten maps for review.
 
-## Phase T2 — Obstacle volume and grounding (art only)
+## Phase T2 (landed) — Obstacle volume and grounding (art only)
 
-- Rocks become plateaus: the current silhouette becomes the top face, with 3–5 side faces, a
-  vertical shade gradient, a cast shadow along a fixed light vector and a rim highlight. The
-  shoreline band is already in; the plateau faces are the main missing piece.
-- Draw plateaus in the existing depth order so a unit behind one is occluded by its top edge and
-  reappears beside it. Occlusion ordering already exists for turrets; this needs the same care
-  because a rendering regression here was already observed once.
-- Water gains a shallow-depth gradient and a foam line on top of the existing shore band and ripples.
-- One soft contact shadow per visible unit and building, drawn with the terrain layer so it can
-  never paint over a neighbouring building's body.
-- Verify: before/after captures at several zooms and both fog states; an explicit check that an
-  occluded unit is hidden behind a plateau; measured `_Draw` cost and allocation; zero errors.
+- **Rocks are plateaus.** Each rock mass is merged into vertical runs once per map and drawn as a
+  ground footprint, a middle step and a raised top face 12 px high, with a lit rim on the two edges
+  facing the light, a darker edge on the other two and a two-pass cast shadow on the ground. The
+  merged run set covers the rock set exactly, which the geometry audit asserts cell by cell.
+- **Depth-interleaved draw order.** Plateau bodies are submitted *inside* the unit pass: before each
+  unit, every plateau whose depth key is shallower than that unit is drawn. A structure standing
+  behind a plateau is therefore partly hidden by its raised top edge, while a unit standing in front
+  of the same plateau keeps drawing over it. This replaced a "redraw the plateau over the units"
+  approach that could not hide the structure without also painting over the unit in front.
+- **Contact shadows.** One soft, size-aware contact shadow per unit and building, drawn under the
+  body from the unit's own cell (never from the sprite offset), with a wider, fainter second pass for
+  buildings.
+- **Water** already had a shallow-to-deep vertex gradient and an animated foam line from the shoreline
+  pass; T2 needed no further water work.
+- Verify: `--terrain-audit` renders one fixture twice — a structure behind a one-tile plateau and a
+  soldier in front of it — and compares real pixels: the structure behind must lose some of its body
+  to the plateau's top edge and keep the rest, and the soldier in front must be pixel-identical.
+  Log: `TERRAIN_OCCLUSION_OK behind=…/… front=0`. `--ui-layout-audit` prints `TERRAIN_GEOMETRY_OK`.
 
 ## Phase T3 — Terrain with tactical meaning (simulation change, later)
 

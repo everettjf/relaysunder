@@ -132,6 +132,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--tutorial-flow-audit")){SetProcess(false);_=AuditTutorialFlow();return;}
         if(OS.GetCmdlineUserArgs().Contains("--quit-flow-audit"))
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
+        if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
@@ -367,7 +368,6 @@ public partial class Main : Node2D
         healthOverlays.Clear();
         DrawSetTransform(battleOffset,0,Vector2.One*battleZoom);
         DrawBattleTerrain();
-        foreach(var rock in sim.Rocks){var p=Project(rock);Diamond(p,22,13,new Color("152b2e"));DrawColoredPolygon(new[]{p+new Vector2(-18,0),p+new Vector2(-13,-18),p+new Vector2(3,-24),p+new Vector2(20,-8),p+new Vector2(16,5),p+new Vector2(0,10)},new Color("526667"));DrawLine(p+new Vector2(-13,-18),p+new Vector2(3,-24),new Color("88918a"),2);}
         long phaseStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         DrawWater();
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
@@ -376,6 +376,10 @@ public partial class Main : Node2D
         long allocUnitsBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         foreach(var u in sim.Units.OrderBy(u=>u.Airborne?1:0).ThenBy(u=>u.Position.X+u.Position.Y))
         {
+            // Plateaus shallower than this unit are already on the canvas, so a plateau behind the
+            // unit is drawn while one beside or in front of it still hides what stands behind it.
+            var depthCell=Simulation.Cell(u.Position);
+            DrawMesaBodiesBehind(depthCell.X+depthCell.Y);
             if(!sim.CanSee(0,u))continue;
             var p=UnitScreen(u);var color=u.Team==0?cyan:red;
             if(!u.Alive){Diamond(p,9,5,new Color("192b30"));DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
@@ -384,7 +388,7 @@ public partial class Main : Node2D
             if(u.Building&&BuildingLabelBounds(u.Kind) is var labelBounds&&labelBounds.HasArea())
                 buildingLabelObstacles.Add(new Rect2(CameraPoint(p+labelBounds.Position),labelBounds.Size*battleZoom));
             if(selected.Contains(u.Id))DrawSelectionMarker(u,p);
-            Diamond(Project(u.Position)+new Vector2(2,5),u.Kind==Kind.Base?34:14,u.Kind==Kind.Base?19:7,new Color(0,0,0,.3f));
+            DrawContactShadow(u);
             if(u.Kind==Kind.Tidebreaker)DrawFrigate(u,p,color);
             else if(u.Kind==Kind.Atlas)DrawAtlas(u,p,color);
             else if(u.Kind==Kind.Kestrel)DrawKestrel(u,p,color);
@@ -406,6 +410,7 @@ public partial class Main : Node2D
                 unitAllocTotals.TryGetValue(u.Kind,out var priorAlloc);unitAllocTotals[u.Kind]=priorAlloc+GC.GetAllocatedBytesForCurrentThread()-unitAllocatedBefore;
             }
         }
+        DrawMesaBodiesBehind(int.MaxValue);
         if(measureDrawSubmission){drawPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();allocDrawUnits+=GC.GetAllocatedBytesForCurrentThread()-allocUnitsBefore;}
         DrawWeaponFeedback();
 

@@ -1,0 +1,5 @@
+two consecutive --skirmish-benchmark runs, JSON result lines compared
+DIFF_LINES=       0
+SKIRMISH_BENCHMARK_COMPLETE: 20 matches across 1 difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input
+sample_lines_a=72
+result_lines_a=20

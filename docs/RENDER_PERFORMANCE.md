@@ -150,3 +150,31 @@ sub-millisecond-scale cost rather than the frame tail. The remaining shares are 
 
 Evidence: `playtests/alloc-ui-before.log`, `playtests/alloc-ui-after.log` and
 `playtests/draw-alloc-final.log`.
+
+## Terrain relief and ground-detail cost
+
+Command: `Godot --path . -- --camera-render-audit --native-resolution --render-performance
+--profile-allocations` (dense swarm fixture: 64 drones, 24 ground units, two cores, quiet audio,
+focused window, 3456×2160 content, 180 measured frames). The terrain pass now draws, per frame:
+roads as a bed plus two ruts per segment, viewport-culled patch decals (cap 280) and, only at
+1.2× or closer, fine speckle (cap 900), a cast shadow for every merged plateau run, and plateau
+bodies interleaved with the units.
+
+Measured with the change in place: ordinary frame interval **median 16.67 ms / P95 16.82 ms /
+maximum 17.15 ms** with **zero** ordinary intervals above 33.3 ms; `Main._Draw` callback
+**median 4.151 ms / P95 4.615 ms / maximum 6.511 ms**; mean per-frame allocation on the main
+thread 41.4 KB; one generation-0 collection in 180 ordinary frames. Draw phase means inside the
+unit pass were water 0.000, units 1.555, effects/fog 0.457, labels 0.034 ms.
+
+The previous measurement of the same fixture in this document recorded a draw callback of
+2.271/2.458 ms median/P95 before the terrain layer existed, so the layer costs roughly 1.9 ms of
+CPU submission at 4K. The frame interval is unchanged because this sample is vsync-bound at 60 Hz
+(P95 16.82 ms), and the callback remains far below the 16.67 ms budget. This is one short native
+sample on one map and one machine: it is not a promise of headroom on larger maps, in hybrid
+matches, or on other hardware. All ten maps were captured at the opening, developed-base and
+overview zooms in the same native session (`EXPANDED_MAP_RENDER_OK 10 maps`), with 44 merged
+plateau runs and 6–76 shoreline runs per map.
+
+Evidence: `playtests/terrain-perf.log` for the timing sample and `playtests/terrain-occlusion.log`
+for the ordering fixture. Running the audits with `--capture-dir` writes the ten-map captures and the
+two occlusion frames under `.build-cache/`; those images are regenerated rather than committed.

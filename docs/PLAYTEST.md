@@ -595,3 +595,61 @@ Model selection stability: model discovery retains the selection current at resp
 Rules-only save restoration: QuickLoad now delegates decoded state to ApplyLoadedGame, preserving validate-before-session-replacement behavior. The common restore path resets old camera zoom/pan and uses mode-specific resume text. UI audit serializes/decodes a rules-only snapshot in memory, invokes that same path, checks paused mode/selection/camera state, then resumes actual simulation and verifies no model request. Build and UI audit passed (`playtests/rules-load-ui.log`). No player quicksave file was read or written; native file-dialog/keyboard interaction is not established by this check.
 
 Loaded setup synchronization: loading now updates map, AI level, request interval and model selector, appending the saved model name if discovery has not listed it. Bastion/Veil player faction selection also follows the save. This prevents the rematch handler from using stale menu values. The UI audit deliberately changes menu settings before load and verifies restoration, then runs existing rematch checks. Build and UI audit passed (`playtests/loaded-settings-ui.log`). Legacy Independent saves retain the existing faction selector because that legacy faction is not a selectable new-match faction; their loaded simulation itself remains unchanged.
+
+## Terrain relief, roads and decals (presentation only)
+
+Rocks were the last flat-paint obstacle: one unshaded polygon per cell, drawn before every unit, so
+nothing could ever stand behind them. They are now merged into vertical runs once per map and drawn
+as a ground footprint, a middle step and a raised top face 12 px high, with a lit rim on the two
+edges facing the light, a darker edge on the other two and a two-pass cast shadow on the ground. The
+bodies are submitted *inside* the unit pass, in depth order: before each unit, every plateau whose
+depth key is shallower than that unit is drawn, so a structure standing behind a plateau is partly
+hidden by its raised edge while a unit in front of the same plateau keeps drawing over it. This
+replaced an earlier "redraw the plateau over the finished unit pass" approach, which could hide the
+structure behind but also painted over the unit in front — the pixel fixture below is what exposed
+that.
+
+The same pass added dirt trails from each core to the relay and its nearest deposits (land-only
+breadth-first search, so a road never depends on where a building stands; 176 segments across the ten
+maps), deterministic per-style surface decals from a tile hash (patches, elongated marks, and
+bitumen/ash stains, with a chance per tile that falls with map area so large maps stay spread instead
+of filling a cap in scan order), and fine speckle gated behind a 1.2× zoom threshold. Units and
+buildings gained size-aware contact shadows anchored to their own cell.
+
+Verification: 949 self-tests pass (no simulation file changed); `--ui-layout-audit` prints
+`TERRAIN_GEOMETRY_OK 10 maps, 44 merged plateau runs and 176 road segments on land` after asserting
+that the merged runs cover the rock set exactly once, that every road cell and segment stays on land,
+and that decals stay on land, stay under their cap and stay distributed between the map halves; the
+new `--terrain-audit` (window required) renders a fixture twice with a structure behind a one-tile
+plateau and a soldier in front of it and compares real pixels — `TERRAIN_OCCLUSION_OK
+behind=2775/5740 front=0 pixels scale=2.25` — then `TERRAIN_RENDER_OK` (`playtests/terrain-occlusion.log`); `--camera-render-audit`
+passes with `CAMERA_RENDER_OK`, and `--camera-render-audit --expanded-map-render` completes
+`EXPANDED_MAP_RENDER_OK 10 maps` with native opening, developed-base and overview captures. The
+`--skirmish-benchmark` scripted matches were re-run and two consecutive runs are byte-identical
+(20 matches, 72 sample lines each, zero differing JSON lines; `playtests/skirmish-determinism.log`).
+
+Cost: the dense focused 4K fixture holds an ordinary frame interval of median 16.67 ms / P95
+16.82 ms / max 17.15 ms with no frame above 33.3 ms, while the `Main._Draw` callback rises from
+2.271/2.458 ms to 4.151/4.615 ms median/P95 — the terrain layer is ~1.9 ms of CPU submission in a
+vsync-bound sample. See `RENDER_PERFORMANCE.md` and `playtests/terrain-perf.log`. Still open: plateau-side strata and rubble,
+post-combat scorch and crater decals, authored road routes instead of shortest land paths, and human
+judgement of the look.
+
+## Audio: hum-only bed and weapon/shell feedback
+
+The background bed is no longer melodic. `MusicSynthesis` renders a 24-second stereo drone (detuned
+root stack, low rumble, a quieter tenser combat layer with slow tremolo) with every frequency snapped
+to an exact multiple of the loop rate, so the loop is phase-continuous; `MusicAudit` reports
+`MUSIC_LAYER_OK` for both layers and `MUSIC_AUDIT_OK` for independent volume, master mute, alert
+ducking, combat entry, pause fade and loop bounds. The default music volume dropped from 0.3 to 0.18
+with a one-time migration for anyone who never moved the slider.
+
+Effects gained per-class weapon cues (cannon, rifle, rocket, drone gun, anti-air, point defence,
+naval, siege, missile), a launch report when a battery is visible, an incoming whistle when the impact
+point is visible, an impact when the tracked shell resolves, and `explosion`/`explosion_big` for unit
+and building destruction — each with its own synthesized PCM. Rapid weapon cues are rate-limited,
+priority still evicts the quietest voice, and the pool grew from six to ten voices. `TESTS_OK 949`
+covers the cue mapping and the new samples; `ROLE_AUDIO_OK`, `AUDIO_VISIBILITY_OK`,
+`AUDIO_SETTLEMENT_OK` and `AUDIO_PRIORITY_OK` pass inside `--ui-layout-audit`, including the
+hidden-shell bookkeeping that must wait for discovery, record exactly one warning and clear when the
+shell resolves. Subjective mix judgement remains yours.

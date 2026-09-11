@@ -6,7 +6,30 @@ Direction: grounded military science fiction, warm gray armor and charcoal machi
 
 First asset: Assets/Buildings/command-hub-v1.png, generated original transparent headquarters sprite. Integrated into actual Base rendering with team marker and adjusted health-bar anchor. Native base/zoom capture succeeded; see playtests/command-hub-in-game-v1.png. The new detailed headquarters and remaining geometric buildings currently mismatch; this is a transition, not approved finished art. Downsampling quality also needs attention.
 
-Next: coherent terrain surface, matching power/refinery/barracks/drone-bay sprites, tank/infantry silhouettes, restrained HUD hierarchy with fewer simultaneous labels. Review assets in-game at normal and zoomed view, not only at source resolution. Preserve gameplay and input correctness throughout.
+Next: mobile-unit and defense artwork, restrained HUD hierarchy with fewer simultaneous labels. Review assets in-game at normal and zoomed view, not only at source resolution. Preserve gameplay and input correctness throughout.
+
+## Terrain relief, roads and decals
+
+Obstacles now read as volume instead of paint. Each rock mass is merged into vertical runs once per
+map and drawn as a ground footprint, a middle step and a raised top face 12 px high, with a lit rim on
+the two edges facing the light, a darker edge on the other two, and a two-pass cast shadow on the
+ground. The bodies are submitted inside the unit pass in depth order (a plateau is drawn once every
+shallower unit is on the canvas), so a structure standing behind a plateau is partly hidden by its
+raised top edge and a unit in front of the same plateau keeps drawing over it. Contact shadows under
+units and buildings are size-aware and anchored to the unit's own cell rather than to its sprite
+offset. `--terrain-audit` verifies the ordering with real pixels: the structure behind loses part of
+its body and keeps the rest, the soldier in front is pixel-identical.
+
+The ground gained material detail on top of the continuous texture: dirt trails from each core to the
+relay and its nearest deposits (land-only search, so a road never depends on where a building stands),
+deterministic per-style surface decals derived from a tile hash, and fine speckle gated behind a 1.2×
+zoom threshold so a zoomed-out camera cannot shimmer. Every layer is vector geometry with no baked
+4K texture, so the map stays sharp at 2.5× and memory stays low. Native opening, developed-base and
+overview captures for all ten maps are in `.build-cache/terrain-review` when the audit is run with
+`--capture-dir`; `TERRAIN_GEOMETRY_OK` asserts the merged runs cover the rock set exactly and that
+roads and decals stay on land. Still open: plateau-side detail (strata, rubble), scorch and crater
+decals after combat, and per-map road shapes that follow authored routes rather than the shortest land
+path.
 
 ## Continuous terrain pass
 
