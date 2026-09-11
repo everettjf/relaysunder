@@ -105,8 +105,8 @@ armed unit scans every hostile entity and evaluates vision and weapon-line geome
 are valid ground targets, so structure count contributes directly. An earlier fixture revision
 that interleaved an enemy structure beside nearly every unit reached 9.5 ms median on the same
 control, which shows how strongly this cost depends on how many hostile entities are actually
-in vision and range; treat 1.9–3.1 ms as the measured staged-assault range, not a general
-constant.
+in vision and range; treat 1.9–3.1 ms as the measured staged-assault range before the fix recorded
+below, not a general constant.
 
 ## Limits
 
@@ -151,18 +151,74 @@ that map's dominant path cost is something other than the building scan and is n
 identified. A whole-army order on Frontier Expanse and Tempest Coast still costs more than one
 16.67 ms frame even after the fix.
 
+## Fix: armed-unit target acquisition is one ordered pass
+
+The controls above attributed the staged-assault tick cost to the per-tick target scan. Every
+armed unit selected its target with a LINQ `Where(...).OrderBy(...).ThenBy(...).ThenBy(...)`
+query, which allocated a closure, an enumerator and a sort buffer for every armed unit on every
+tick, and which evaluated vision and weapon-line geometry before the cheapest rejection test.
+`Simulation.Tick` now runs a single index loop that tests life, team and target layer, then the
+visibility grid, then the squared range, and only then the weapon-line raycast, keeping the best
+candidate with the same selection key (artillery still prefers buildings, then nearest, then
+lowest id). `Range` and `MinRange` are switch expressions, so they are hoisted out of the
+candidate loop.
+
+Behavior preservation, because this is the combat targeting path:
+
+- The 846-check self-test suite passes.
+- `--skirmish-benchmark` runs twelve deterministic scripted matches (six maps × two factions,
+  Standard, 900-second limit, scripted player versus local rules). Two consecutive runs are
+  byte-identical, and the post-change output is byte-identical to the pre-change output, so no
+  match outcome, milestone or economy figure moved.
+
+Effect on the isolated control (Frontier Expanse, 48 units, 1800 ticks; the idle rows compute no
+paths at all, so they isolate targeting). The "before" column is the pre-fix build measured in
+round one.
+
+| Layout | Kind | Idle | Before median | After median | Before alloc/tick | After alloc/tick |
+|---|---|---:|---:|---:|---:|---:|
+| Hostile structures staged in the player sector | tank | yes | 1.916 | 0.134 | 51.6 KB | 15.4 KB |
+| Hostile structures staged in the player sector | tank | no | 3.121 | 0.205 | 151.3 KB | 64.5 KB |
+| Hostile structures staged in the player sector | harvester | yes | 0.636 | 0.057 | 20.6 KB | 16.1 KB |
+| Open (2 cores) | tank | yes | 0.059 | 0.055 | 42.8 KB | 8.0 KB |
+
+The armed/unarmed gap effectively disappears: 1.916 ms against 0.636 ms before, 0.134 ms against
+0.057 ms after. The moving row also includes the earlier pathfinding fix, so it is not a targeting
+measurement on its own.
+
+End-to-end effect on the native dense fixture (`--camera-render-audit --render-performance
+--full-armies --autonomous-scouts --defense-heavy --runtime-cadence --long-performance
+--native-resolution`, 1800 frames, focused window, 3840 × 2160, `_Process` median/P95):
+
+| Build | Runs | Median | P95 |
+|---|---:|---|---|
+| before this fix | 4 | 0.716–0.756 and 2.314 ms (bimodal) | 6.701–6.804 ms in every run |
+| after this fix, earlier iterations of the same rewrite | 4 | 0.898–1.001 ms | 4.736–4.778 ms |
+| after this fix, current source | 2 | 0.889–0.963 ms | 4.849–4.854 ms |
+
+The P95 is the consistent end-to-end result: **6.70–6.80 ms before, 4.74–4.85 ms after, a ~28%
+reduction in every one of the ten measured runs.** The median is tighter after the fix, but the
+pre-fix build produced both ~0.72 ms and ~2.31 ms medians across runs, so the median is too
+unstable in this fixture to support a claim either way, and the higher post-fix median in the
+first A/B is reported rather than hidden.
+
 ## Next
 
 - Identify what dominates Frontier Expanse cold paths now that the building scan is gone; the
   remaining cost is not yet attributed and no CPU profiler has been used.
-- Re-order the target-acquisition predicate so cheap range checks short-circuit before vision
-  and weapon-line geometry, then confirm with the armed/unarmed control.
-- Confirm the routing fix with a native in-match measurement, not this headless benchmark alone.
+- Confirm both fixes with a native in-match measurement, not this headless benchmark alone.
+- Attribute the frame tail measured during live local model inference (`model-concurrency.md`),
+  which is the largest remaining unexplained cost.
 
 Raw evidence: `playtests/large-map-routing.log` (open theaters),
 `playtests/large-map-routing-developed.log` (developed theaters) and
 `playtests/large-map-routing-controls.log` (idle/armed/unarmed controls) for the pre-fix
 measurements; `playtests/large-map-routing-before*.log` and
-`playtests/large-map-routing-after*.log` for the same-build before/after comparison. Each run
-exited cleanly with `ROUTING_BENCHMARK_OK`. No gameplay, art, saved user state or distribution
-package changed during this diagnostic pass.
+`playtests/large-map-routing-after*.log` for the pathfinding-fix comparison;
+`playtests/large-map-routing-controls-after-targeting.log` and
+`playtests/large-map-routing-controls-final.log` for the targeting-fix control;
+`playtests/targeting-refactor-matches-before.log` and
+`playtests/targeting-refactor-matches-after.log` for the deterministic match comparison; and
+`playtests/targeting-refactor-native.log` for the extracted native `_Process` A/B lines. Each
+benchmark run exited cleanly. No art, saved user state or distribution package changed during
+this work.

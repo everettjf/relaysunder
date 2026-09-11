@@ -1,0 +1,20 @@
+## native-before-1.log
+RUNTIME_CPU_PHASE processMedianMs=0.831 processP95Ms=6.804 simulationSeconds=30.01 audioActiveFrames=1681 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-before-2.log
+RUNTIME_CPU_PHASE processMedianMs=0.716 processP95Ms=6.779 simulationSeconds=30.01 audioActiveFrames=1681 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-before-5.log
+RUNTIME_CPU_PHASE processMedianMs=0.756 processP95Ms=6.758 simulationSeconds=30.01 audioActiveFrames=1682 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-before-6.log
+RUNTIME_CPU_PHASE processMedianMs=2.314 processP95Ms=6.701 simulationSeconds=30.04 audioActiveFrames=1702 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-1.log
+RUNTIME_CPU_PHASE processMedianMs=0.932 processP95Ms=4.758 simulationSeconds=30.01 audioActiveFrames=1680 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-2.log
+RUNTIME_CPU_PHASE processMedianMs=0.975 processP95Ms=4.748 simulationSeconds=30.01 audioActiveFrames=1680 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-3.log
+RUNTIME_CPU_PHASE processMedianMs=0.898 processP95Ms=4.736 simulationSeconds=30.01 audioActiveFrames=1675 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-4.log
+RUNTIME_CPU_PHASE processMedianMs=1.001 processP95Ms=4.778 simulationSeconds=30.01 audioActiveFrames=1695 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-5.log
+RUNTIME_CPU_PHASE processMedianMs=0.889 processP95Ms=4.849 simulationSeconds=30.01 audioActiveFrames=1675 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+## native-after-6.log
+RUNTIME_CPU_PHASE processMedianMs=0.963 processP95Ms=4.854 simulationSeconds=30.01 audioActiveFrames=1680 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model

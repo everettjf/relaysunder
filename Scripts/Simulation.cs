@@ -395,7 +395,34 @@ public sealed partial class Simulation
             if(u.Armed&&!servicedUnits.Contains(u.Id))
             {
                 var enemy=target!=null&&target.Team!=u.Team&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)&&ClearWeaponLine(u,target)&&u.Position.DistanceTo(target.Position)>=u.MinRange?target:null;
-                if(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range)enemy=Units.Where(v=>v.Alive&&v.Team!=u.Team&&Combat.CanTarget(u,v)&&CanSee(u.Team,v)&&ClearWeaponLine(u,v)&&v.Position.DistanceTo(u.Position)<=u.Range&&v.Position.DistanceTo(u.Position)>=u.MinRange).OrderBy(v=>u.Kind==Kind.Artillery&&v.Building?0:1).ThenBy(v=>v.Position.DistanceSquaredTo(u.Position)).ThenBy(v=>v.Id).FirstOrDefault();
+                if(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range)
+                {
+                    // Single pass with the cheapest tests first. This replaces a per-unit
+                    // Where/OrderBy/ThenBy query that allocated and sorted for every armed unit
+                    // on every tick, and it hoists the Range/MinRange switch expressions out of
+                    // the candidate loop. Selection is unchanged: artillery still prefers
+                    // buildings, then the nearest target, then the lowest id.
+                    bool artillery=u.Kind==Kind.Artillery;
+                    float rangeSquared=u.Range*u.Range,minRangeSquared=u.MinRange*u.MinRange;
+                    Unit? best=null;float bestDistanceSquared=0;bool bestPreferred=false;
+                    for(int i=0;i<Units.Count;i++)
+                    {
+                        var candidate=Units[i];
+                        if(!candidate.Alive||candidate.Team==u.Team||!Combat.CanTarget(u,candidate))continue;
+                        // The visibility grid lookup is cheap and rejects most candidates, so it
+                        // stays ahead of the distance arithmetic; the weapon-line raycast is the
+                        // expensive test and stays last, after the range rejection.
+                        if(!CanSee(u.Team,candidate))continue;
+                        float distanceSquared=candidate.Position.DistanceSquaredTo(u.Position);
+                        if(distanceSquared>rangeSquared||distanceSquared<minRangeSquared)continue;
+                        if(!ClearWeaponLine(u,candidate))continue;
+                        bool preferred=artillery&&candidate.Building;
+                        if(best==null||preferred&&!bestPreferred
+                            ||preferred==bestPreferred&&(distanceSquared<bestDistanceSquared||distanceSquared==bestDistanceSquared&&candidate.Id<best.Id))
+                        {best=candidate;bestDistanceSquared=distanceSquared;bestPreferred=preferred;}
+                    }
+                    enemy=best;
+                }
                 if(enemy!=null&&u.Position.DistanceTo(enemy.Position)<=u.Range)
                 {
                     u.Facing=(enemy.Position-u.Position).Normalized();
