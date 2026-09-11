@@ -104,8 +104,16 @@ public partial class Main
         }
         return sim.Units.Where(b=>b.Team==0&&b.Kind==Content.Get(k).Producer&&b.Ready).OrderBy(b=>b.Queue.Count).FirstOrDefault();
     }
+    // The catalog rebuilds every frame, but its text only depends on a few state strings.
+    // Caching the last applied status skips rebuilding labels, accessibility names and tooltips
+    // while nothing changed, which was the largest per-frame allocation in the whole frame.
+    private readonly System.Collections.Generic.Dictionary<Kind,string> catalogTrainStatus=new();
+    private readonly System.Collections.Generic.Dictionary<Kind,string> catalogBuildStatus=new();
+    private readonly System.Collections.Generic.Dictionary<Kind,Unit> catalogConstruction=new();
+    private bool catalogBuildSuspended;
     private void UpdateEconomyUI()
     {
+        long economyMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         ApplyResponsiveLayout();
         UpdateSidebarSelection();
         bottomHud.Visible=running;hud.Visible=running;
@@ -113,6 +121,11 @@ public partial class Main
         var e=sim.Teams[0];
         hud.Text=running?$"CREDITS  ${(int)e.Credits}     POWER  {sim.Demand(0)}/{sim.Supply(0)}     UNITS  {sim.MobileCount(0)}/{Simulation.UnitCap}\n{(BattleSuspended?"PAUSED":$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}")}  /  {Maps.All[sim.MapIndex].Name}  /  {Difficulties.Get(sim.Difficulty).Name}  /  CORE {(int)Math.Max(0,sim.Base(0).Hp)}":"SIGNAL FRONT   /   BASE OPERATIONS";
         economyHint.Text=placing.HasValue?$"PLACE {Content.Get(placing.Value).Name.ToUpperInvariant()}\nClick terrain / Esc to cancel":EconomyGuidance();
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
+        // The unavailable/dim styling depends on suspension as well as on the status text, and the
+        // build buttons' line text does not change when a pause starts, so a suspended toggle
+        // forces one full refresh of both catalogs.
+        if(catalogBuildSuspended!=BattleSuspended){catalogBuildSuspended=BattleSuspended;catalogTrainStatus.Clear();catalogBuildStatus.Clear();}
         foreach(var pair in trainButtons)
         {
             var d=Content.Get(pair.Key);var factory=Producer(pair.Key);
@@ -122,13 +135,27 @@ public partial class Main
                 requirement==$"Unit limit reached ({Simulation.UnitCap})."?"Unit cap includes queued units":
                 requirement!=""?requirement:factory.DisabledUntil>sim.Time?"BLACKOUT / orders will wait":
                 sim.BuildingEfficiency(factory)<1?"LOW POWER / 35% speed":$"{d.Seconds}s / Queue {factory.Queue.Count}/5";
-            SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[0].Faction),d.Cost,status,requirement!=""||BattleSuspended);
+            if(!catalogTrainStatus.TryGetValue(pair.Key,out var priorTrainStatus)||priorTrainStatus!=status)
+            {
+                catalogTrainStatus[pair.Key]=status;
+                SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[0].Faction),d.Cost,status,requirement!=""||BattleSuspended);
+                pair.Value.TooltipText=$"{status}\n{Combat.Role(pair.Key)}\n{d.Seconds}s / Requires {Content.Get(d.Producer!.Value).Name}";
+            }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
-            pair.Value.TooltipText=$"{status}\n{Combat.Role(pair.Key)}\n{d.Seconds}s / Requires {Content.Get(d.Producer!.Value).Name}";
-            var activeJob=factory?.Queue.FirstOrDefault();
+            var activeJob=factory!=null&&factory.Queue.Count>0?factory.Queue[0]:null;
             UpdateCatalogProgress(pair.Value,activeJob?.Kind==pair.Key?1-activeJob.Remaining/d.Seconds:null,
                 BattleSuspended||factory!=null&&(sim.BuildingEfficiency(factory)<=0||activeJob?.Remaining<=0));
         }
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyTrain+=allocNow-economyMark;economyMark=allocNow;}
+        // One pass replaces the per-button Where/OrderBy/FirstOrDefault query the build loop used
+        // to run every frame; the least-constructed unit per kind is the same choice.
+        catalogConstruction.Clear();
+        foreach(var candidate in sim.Units)
+            if(candidate.Team==0&&candidate.Alive&&!candidate.Ready&&buildButtons.ContainsKey(candidate.Kind))
+            {
+                if(!catalogConstruction.TryGetValue(candidate.Kind,out var current)||candidate.Construction<current.Construction)
+                    catalogConstruction[candidate.Kind]=candidate;
+            }
         foreach(var pair in buildButtons)
         {
             pair.Value.ToggleMode=true;pair.Value.SetPressedNoSignal(placing==pair.Key);
@@ -136,18 +163,24 @@ public partial class Main
             string line=requirement=="Insufficient credits."?$"Need ${Math.Ceiling(d.Cost-e.Credits)} more":
                 requirement=="Requires completed barracks."?"Needs completed barracks":
                 requirement!=""?requirement:$"{d.Seconds}s / {(d.Power>0?"+":"")}{d.Power} power";
-            SetCatalogContent(pair.Value,d.Name,d.Cost,line,requirement!=""||BattleSuspended);
+            if(!catalogBuildStatus.TryGetValue(pair.Key,out var priorBuildStatus)||priorBuildStatus!=line)
+            {
+                catalogBuildStatus[pair.Key]=line;
+                SetCatalogContent(pair.Value,d.Name,d.Cost,line,requirement!=""||BattleSuspended);
+                string tooltip=requirement!=""?requirement:"Select, then click a valid construction site.";
+                if(pair.Key==Kind.Aegis)tooltip+="\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.";
+                if(pair.Key==Kind.DroneBay)tooltip+="\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.";
+                if(pair.Key==Kind.Shipyard)tooltip+="\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.";
+                if(pair.Key==Kind.PhotonArray)tooltip+="\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.";
+                if(pair.Key is Kind.Turret or Kind.PhotonArray)tooltip+="\nPlacement and selection show estimated ground coverage: blue clear, amber terrain-blocked.\nUnexplored paths are omitted. Actual fire requires target vision and range.";
+                if(pair.Key==Kind.Sentinel)tooltip+="\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.";
+                pair.Value.TooltipText=tooltip;
+            }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished;
-            var construction=sim.Units.Where(u=>u.Team==0&&u.Alive&&u.Kind==pair.Key&&!u.Ready).OrderBy(u=>u.Construction).FirstOrDefault();
+            catalogConstruction.TryGetValue(pair.Key,out var construction);
             UpdateCatalogProgress(pair.Value,construction==null?null:1-construction.Construction/d.Seconds,BattleSuspended);
-            pair.Value.TooltipText=requirement!=""?requirement:"Select, then click a valid construction site.";
-            if(pair.Key==Kind.Aegis)pair.Value.TooltipText+="\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.";
-            if(pair.Key==Kind.DroneBay)pair.Value.TooltipText+="\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.";
-            if(pair.Key==Kind.Shipyard)pair.Value.TooltipText+="\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.";
-            if(pair.Key==Kind.PhotonArray)pair.Value.TooltipText+="\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.";
-            if(pair.Key is Kind.Turret or Kind.PhotonArray)pair.Value.TooltipText+="\nPlacement and selection show estimated ground coverage: blue clear, amber terrain-blocked.\nUnexplored paths are omitted. Actual fire requires target vision and range.";
-            if(pair.Key==Kind.Sentinel)pair.Value.TooltipText+="\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.";
         }
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyBuild+=allocNow-economyMark;economyMark=allocNow;}
         var u=sim.Units.FirstOrDefault(u=>u.Alive&&selected.Contains(u.Id));
         var policyUnits=sim.Units.Where(v=>v.Team==0&&v.Alive&&!v.Building&&selected.Contains(v.Id)).ToArray();
         unitAiLevelButton.Disabled=!running||BattleSuspended||sim.Finished||policyUnits.Length==0;
@@ -169,6 +202,7 @@ public partial class Main
         if(placing!=null)feed.Text=$"PLACE {Content.Get(placing.Value).Name.ToUpper()} / "+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?reason:"Left-click to build. Esc cancels.");
         else if(attackMove)feed.Text="ATTACK MOVE / Right-click a destination. Esc cancels.";
         else feed.Text=lastEvent+"   |   "+sim.Notice;
+        if(profileAllocations)allocEconomyDetails+=GC.GetAllocatedBytesForCurrentThread()-economyMark;
     }
     private bool EconomyInput(InputEvent e)
     {

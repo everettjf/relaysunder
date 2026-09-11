@@ -11,6 +11,8 @@ public partial class Main
     private bool profileAllocations;
     private long allocProcessSim,allocProcessUi,allocProcessOther,allocDraw,allocFrames;
     private long allocDrawUnits,allocDrawFog;
+    private long allocUiAudio,allocUiAlert,allocUiEconomy,allocUiSupport,allocUiAi;
+    private long allocEconomyHeader,allocEconomyTrain,allocEconomyBuild,allocEconomyDetails;
     private double drawSubmissionMilliseconds;
     private int drawSubmissionCount;
     private Vector4 drawPhaseMilliseconds;
@@ -1004,7 +1006,7 @@ public partial class Main
                 for(int i=-30;i<durations.Length;i++)
                 {
                     if(endurance&&i==0)MemorySample(0);
-                    if(i==0){unitDrawTotals.Clear();unitAllocTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");allocProcessSim=allocProcessUi=allocProcessOther=allocDraw=allocDrawUnits=allocDrawFog=0;allocFrames=0;}
+                    if(i==0){unitDrawTotals.Clear();unitAllocTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");allocProcessSim=allocProcessUi=allocProcessOther=allocDraw=allocDrawUnits=allocDrawFog=0;allocUiAudio=allocUiAlert=allocUiEconomy=allocUiSupport=allocUiAi=0;allocEconomyHeader=allocEconomyTrain=allocEconomyBuild=allocEconomyDetails=0;allocFrames=0;}
                     if(i>=0)
                     {
                         var scouts=sim.Units.Where(u=>u.Ready&&u.Kind==Kind.Wisp&&u.Source=="Rules"&&u.Action=="scout");
@@ -1131,7 +1133,11 @@ public partial class Main
                 if(profileAllocations)
                 {
                     double perFrame=Math.Max(1,allocFrames);
-                    GD.Print($"RENDER_ALLOC_PHASE processSimKB={allocProcessSim/1024.0/perFrame:F1} processUiKB={allocProcessUi/1024.0/perFrame:F1} processOtherKB={allocProcessOther/1024.0/perFrame:F1} drawKB={allocDraw/1024.0/perFrame:F1} drawUnitsKB={allocDrawUnits/1024.0/perFrame:F1} drawFogKB={allocDrawFog/1024.0/perFrame:F1} processFrames={allocFrames}; main-thread allocation per frame by phase, engine-internal work excluded");
+                    double uiAudio=allocUiAudio/1024.0/perFrame,uiAlert=allocUiAlert/1024.0/perFrame,uiEconomy=allocUiEconomy/1024.0/perFrame,uiSupport=allocUiSupport/1024.0/perFrame,uiAi=allocUiAi/1024.0/perFrame;
+                    double uiOther=allocProcessUi/1024.0/perFrame,uiTotal=uiAudio+uiAlert+uiEconomy+uiSupport+uiAi+uiOther;
+                    GD.Print($"RENDER_ALLOC_PHASE processSimKB={allocProcessSim/1024.0/perFrame:F1} processUiKB={uiTotal:F1} processOtherKB={allocProcessOther/1024.0/perFrame:F1} drawKB={allocDraw/1024.0/perFrame:F1} drawUnitsKB={allocDrawUnits/1024.0/perFrame:F1} drawFogKB={allocDrawFog/1024.0/perFrame:F1} processFrames={allocFrames}; main-thread allocation per frame by phase, engine-internal work excluded");
+                    GD.Print($"RENDER_ALLOC_UI audioKB={uiAudio:F1} alertKB={uiAlert:F1} economyKB={uiEconomy:F1} supportKB={uiSupport:F1} aiDiagnosticsKB={uiAi:F1} otherKB={uiOther:F1}; split of the UI update phase, other is tutorial, naval training and selection bookkeeping");
+                    GD.Print($"RENDER_ALLOC_ECONOMY layoutAndHeaderKB={allocEconomyHeader/1024.0/perFrame:F1} trainButtonsKB={allocEconomyTrain/1024.0/perFrame:F1} buildButtonsKB={allocEconomyBuild/1024.0/perFrame:F1} detailsAndFeedKB={allocEconomyDetails/1024.0/perFrame:F1}; split of UpdateEconomyUI");
                 }
                 foreach(var hitch in ordinaryIntervals.Where(s=>s.Ms>1000.0/30).OrderByDescending(s=>s.Ms).Take(5))
                     GD.Print($"RENDER_HITCH frame={hitch.Frame} ms={hitch.Ms:F2}; ordinary frame with no fixture restore or report in this interval");

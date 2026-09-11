@@ -115,3 +115,38 @@ collection remains a bounded ~1 ms-scale cost, not the frame tail.
 
 Evidence: `playtests/draw-alloc-final.log`, `playtests/draw-alloc-pixel.log` and
 `playtests/dense-endurance.md`.
+
+### Per-frame allocation in the UI phase
+
+The same profiling splits the UI update phase, which held the next largest share. `UpdateEconomyUI`
+was 34.9 KB of the 35.6 KB:
+
+| Part of `UpdateEconomyUI` | KB per frame before | after |
+|---|---:|---:|
+| layout, sidebar selection and header text | 3.3 | 3.3 |
+| train catalog buttons (11) | 18.8 | 12.0 |
+| build catalog buttons (10) | 12.1 | **1.8** |
+| details, queue, network and feed text | 0.7 | 0.7 |
+| **whole UI phase** | **35.6** | **18.5** |
+
+Every frame rebuilt all 21 catalog buttons — button text, accessibility name, compact status label,
+modulate colours and a tooltip string, plus six constant paragraphs appended to some tooltips —
+although their text only changes when the underlying status changes. The catalog now caches the
+last applied status per button kind and skips the rebuild while it is unchanged. The build loop's
+per-button `Where(...).OrderBy(...).FirstOrDefault()` query over every unit became one pass that
+picks the least-constructed unit per kind, the train loop's `Queue.FirstOrDefault()` became an
+index read, and a pause toggle forces one full refresh because the unavailable styling depends on
+suspension as well as on the text — a gap the first version of this change had.
+
+Verification: two runs of the same build are pixel-identical, and all three native captures with
+this change are pixel-identical to the previous build, so no label, colour or tooltip moved.
+
+Across this work an ordinary frame's main-thread allocation fell from **136.3 KB to 81.4 KB**
+(drawing 73.5 → 32.4, UI 35.6 → 18.5, simulation and AI 37.7 unchanged) and generation-0
+collections fell from 28 to 20 per 1800 frames. In the focused runs no ordinary interval reached
+33.3 ms; the 20 collection intervals had a worst interval of 16.79 ms, so collection remains a
+sub-millisecond-scale cost rather than the frame tail. The remaining shares are simulation and AI
+37.7 KB, drawing 32.4 KB (28.7 of it the unit loop) and UI 18.5 KB.
+
+Evidence: `playtests/alloc-ui-before.log`, `playtests/alloc-ui-after.log` and
+`playtests/draw-alloc-final.log`.

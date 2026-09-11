@@ -230,11 +230,16 @@ public partial class Main : Node2D
         selected.RemoveWhere(id=>sim.Get(id)==null);
         UpdateAudio();
         UpdateMusic(delta);
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAudio+=allocNow-allocMark;allocMark=allocNow;}
         UpdateCoreAlert();
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
         UpdateEconomyUI();
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
         if(running&&drillMode){hud.Text="ARTILLERY DRILL / Destroy the training battery";economyHint.Text="Dodge rings / close within 2.5 tiles";feed.Text="Right-click to move. Approach the battery to exploit its minimum range.";}
         UpdateSupportUI();
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
         if(airControlsFixture)hud.Text="DEV AIR CONTROLS / Manual fixture / AI disabled";
