@@ -12,12 +12,17 @@ public partial class Main
         try
         {
             sim=new Simulation{ComputerEnabled=false};model=RulesOnlyModel;
+            // This step asserts popup suspension, not the focus-loss auto pause, and the popup can take
+            // focus before the window manager reports it. Auto pause on focus loss is exercised later.
+            pauseWhenUnfocused=false;
             GetWindow().GrabFocus();
             for(int i=0;i<6;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             paused=false;
             // Opening this game's own popup should not behave like switching applications.
             dragging=true;panningBattle=true;battleOptions.ShowPopup();
-            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            // The popup's AboutToPopup signal and its visibility both settle asynchronously, so wait
+            // for them instead of assuming a single frame.
+            for(int settle=0;settle<8&&(!popup.Visible||dragging||panningBattle);settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             if(!popup.Visible||!BattleSuspended||paused||dragging||panningBattle)throw new Exception("Battle menu did not suspend without changing explicit pause state");
             float time=sim.Time;var credits=sim.Teams[0].Credits;float zoom=battleZoom;
             _Process(.1);

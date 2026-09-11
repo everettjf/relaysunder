@@ -3,7 +3,19 @@ namespace SignalFront;
 public partial class Main
 {
     private float battleZoom=1;
-    private float DefaultBattleZoom=>sim.ExpandedMap?.35f:1;
+    // Opening view: show roughly fifty tiles across the battlefield so buildings stay legible on every
+    // map size, instead of one fixed factor that made a 96 x 72 theater look like a plan. ResetBattleCamera
+    // centres it on the player's own core, and the wheel or + / - zooms out for the wider picture.
+    private const float OpeningTilesAcross=50f;
+    private float DefaultBattleZoom
+    {
+        get
+        {
+            if(!sim.ExpandedMap)return 1;
+            float viewport=Mathf.Max(320,BattleRight);
+            return Mathf.Clamp(viewport/(scale.X*OpeningTilesAcross),.6f,1.4f);
+        }
+    }
     private Vector2 battleOffset;
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
@@ -16,7 +28,9 @@ public partial class Main
     private void ResetBattleCamera()
     {
         battleZoom=DefaultBattleZoom;battleOffset=Vector2.Zero;panningBattle=false;
-        if(sim.ExpandedMap)battleOffset=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));
+        // Focus the opening view on the player's own core on every map, so the first thing on screen
+        // is the base the player has to defend rather than the middle of the theater.
+        battleOffset=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));
     }
     private void ClampBattleCamera()
     {

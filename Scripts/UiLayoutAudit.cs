@@ -74,7 +74,7 @@ public partial class Main
             if(Project(worldPoint).DistanceTo(before+new Vector2(30,20))>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
                 throw new Exception("Camera pan or picking failed");
             CameraInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
-            if(battleZoom!=1||battleOffset!=Vector2.Zero||panningBattle)throw new Exception("Camera reset failed");
+            if(battleZoom!=DefaultBattleZoom||Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f||panningBattle)throw new Exception("Camera reset failed");
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             paused=false;dragging=panningBattle=true;ToggleAudioSettings();
             if(dragging||panningBattle)throw new Exception("Settings retained an interrupted drag");
@@ -230,7 +230,7 @@ public partial class Main
             GD.Print("LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared");
             if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||models.GetItemText(models.Selected)!=RulesOnlyModel)
                 throw new Exception("Loaded match settings were not synchronized for rematch");
-            if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=DefaultBattleZoom||(sim.ExpandedMap?Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f:battleOffset!=Vector2.Zero)||lastEvent.Contains("reconnect"))
+            if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=DefaultBattleZoom||Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f||lastEvent.Contains("reconnect"))
                 throw new Exception("Rules-only load lost mode or retained old view/control state");
             TogglePause();_Process(1f/30);
             if(pending!=null||requests!=0||sim.Time<=rulesSave.Time)throw new Exception("Rules-only loaded world failed to resume without inference");

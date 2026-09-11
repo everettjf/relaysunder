@@ -52,7 +52,7 @@ public partial class Main
         _Input(new InputEventKey{Keycode=Key.Right,Pressed=true});
         if(battleOffset.X>=previousOffset.X)throw new Exception("Keyboard pan failed");
         _Input(new InputEventKey{Keycode=Key.Home,Pressed=true});
-        if(battleZoom!=1||battleOffset!=Vector2.Zero)throw new Exception("Keyboard reset failed");
+        if(battleZoom!=DefaultBattleZoom||Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Keyboard reset did not restore the opening view on the home core");
         placing=Kind.PowerPlant;selected.Add(troop.Id);
         int revision=troop.Revision,unitCount=sim.Units.Count;
         var mapTarget=new Vector2(14,10);
