@@ -1141,6 +1141,19 @@ public partial class Main
                 }
                 foreach(var hitch in ordinaryIntervals.Where(s=>s.Ms>1000.0/30).OrderByDescending(s=>s.Ms).Take(5))
                     GD.Print($"RENDER_HITCH frame={hitch.Frame} ms={hitch.Ms:F2}; ordinary frame with no fixture restore or report in this interval");
+                // Composition of the slowest ordinary frames: how much of the interval the two
+                // measured callbacks explain and how much is scheduling, present/GPU wait or
+                // engine work outside them. Printed before either cost array is sorted.
+                foreach(var slow in ordinaryIntervals.OrderByDescending(s=>s.Ms).Take(5))
+                {
+                    double slowProcess=simulationCosts[slow.Frame],slowDraw=drawCosts[slow.Frame];
+                    GD.Print($"RENDER_SLOW_FRAME frame={slow.Frame} intervalMs={slow.Ms:F2} processMs={slowProcess:F2} drawMs={slowDraw:F2} accountedMs={slowProcess+slowDraw:F2} restMs={slow.Ms-slowProcess-slowDraw:F2}; rest is scheduling, present/GPU wait and engine work outside the measured callbacks");
+                }
+                double ordinaryMeanProcess=ordinaryIntervals.Average(s=>simulationCosts[s.Frame]);
+                double ordinaryMeanDraw=ordinaryIntervals.Average(s=>drawCosts[s.Frame]);
+                GD.Print($"RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs={ordinaryMeanProcess:F2} ordinaryMeanDrawMs={ordinaryMeanDraw:F2} ordinaryMeanIntervalMs={ordinaryIntervals.Average(s=>s.Ms):F2}; means over ordinary frames only");
+                var doubleTick=ordinaryIntervals.Where(s=>simulationCosts[s.Frame]>5).ToArray();
+                GD.Print($"RENDER_DOUBLE_TICK frames={doubleTick.Length} of {ordinaryIntervals.Count} meanIntervalMs={(doubleTick.Length==0?0:doubleTick.Average(s=>s.Ms)):F2} meanProcessMs={(doubleTick.Length==0?0:doubleTick.Average(s=>simulationCosts[s.Frame])):F2} meanDrawMs={(doubleTick.Length==0?0:doubleTick.Average(s=>drawCosts[s.Frame])):F2}; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame");
                 Array.Sort(completeIntervals);
                 GD.Print($"RENDER_COMPLETE_INTERVAL samples={samples} medianMs={completeIntervals[median]:F2} p95Ms={completeIntervals[p95]:F2} maxMs={completeIntervals[^1]:F2} over33ms={over33} over50ms={over50} over100ms={over100}; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps");
                 Array.Sort(durations);

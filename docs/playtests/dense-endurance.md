@@ -113,6 +113,47 @@ The focused 60 Hz regime could not be captured today: the window lost focus in a
 At 60 Hz each frame runs more simulation than in these uncapped runs, so per-frame allocation and
 collection frequency would be somewhat higher than measured here.
 
+## Frame composition and the residual tail
+
+Three focused 1800-frame runs of the dense native fixture (3840 × 2160, 60 Hz vsync, quiet live
+audio, no model). `_Process` is the whole update including simulation, UI and audio; `_Draw` is the
+main drawing-submission callback.
+
+| Run | Ordinary median | P95 | max | over 33.3 ms | mean `_Process` | mean `_Draw` | Frames with `_Process` over 5 ms | Their mean interval |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 16.67 | 16.92 | 21.83 | 0 | 1.03 | 7.72 | — | — |
+| 2 | 16.67 | 17.23 | 22.32 | 0 | 1.11 | 7.77 | 65 of 1791 | 18.96 |
+| 3 | 16.67 | 17.19 | 21.95 | 0 | 1.10 | 7.68 | 48 of 1791 | 19.14 |
+
+Composition of the five slowest ordinary frames of run 1:
+
+| Frame | Interval | `_Process` | `_Draw` | Accounted | Rest |
+|---:|---:|---:|---:|---:|---:|
+| 44 | 21.83 | 9.51 | 6.68 | 16.19 | 5.64 |
+| 1512 | 21.51 | 8.89 | 8.11 | 17.00 | 4.51 |
+| 1692 | 21.45 | 9.04 | 8.24 | 17.27 | 4.18 |
+| 792 | 21.40 | 8.95 | 7.76 | 16.71 | 4.69 |
+| 612 | 21.38 | 9.02 | 7.66 | 16.68 | 4.70 |
+
+- The two measured callbacks explain 16.2–17.3 ms of each 21.4–21.8 ms slow frame; only 4.2–5.6 ms is
+  scheduling, present/GPU wait or engine work outside them. The earlier suggestion that the residual
+  tail was GPU or scheduler cost **is not supported**: the slow frames are the frame's own CPU work.
+- Every slow frame is the 30 Hz accumulator running **two simulation steps in one frame**: 48–65 of
+  1791 ordinary frames (2.7–3.6%) have `_Process` over 5 ms, and their mean interval is 19.0–19.1 ms
+  against 16.6 ms for the whole run.
+- Everyday cost is `_Draw` 7.7 ms — 5.1 ms of it unit drawing — plus `_Process` 1.0–1.1 ms, against a
+  16.67 ms budget, so about 8 ms of headroom.
+- **No ordinary frame reached 33.3 ms in any of the three runs**, and generation-0 collections cost
+  well under a millisecond on the 20 frames that contained one.
+
+Read together with the earlier sections: the dense fixture's "P95 above the 16.67 ms budget" is a
+sub-millisecond spread above a vsync-locked median plus a 3% population of two-step frames reaching
+~19–22 ms. It is a mild pacing cost, not a stutter, and no frame missed two vsync intervals. The
+remaining headroom work, in measured order, is unit-drawing CPU (5.1 ms), those two-step frames and
+simulation allocation (37.7 KB per frame).
+
+Evidence: `playtests/frame-tail-1.log`, `frame-tail-2.log` and `frame-tail-3.log`.
+
 ## Native confirmation of the simulation fixes
 
 The three simulation changes documented in [large-map-routing.md](large-map-routing.md) —
