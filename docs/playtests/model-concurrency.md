@@ -66,9 +66,58 @@ or scheduler trace was captured, and the audit cannot separate OS scheduling noi
 contention. What is measured is that the game's own per-frame model work is negligible and that
 the slow frames cluster exactly where a local request is generating.
 
-**Stable 60 fps during local model inference is therefore not established**: P95 is about 34.5 ms
+**Stable 60 fps during local 7B model inference is therefore not established**: P95 is about 34.5 ms
 in both runs. The offline dense fixture without a model met the same threshold with no ordinary
-interval above 33.3 ms, so this is specific to running a local model alongside the game.
+interval above 33.3 ms, and the controlled comparison below shows a small local model meeting it
+too, so the failure is specific to the larger local model running alongside the game.
+
+## Controlled comparison: no model, a 1.5B model and a 7B model
+
+The same command on the same map (Frontier Expanse), faction (Bastion), scripted policy
+(combined-arms), Standard difficulty, 3840 × 2160, live audio, real-time `_Process` and a focused
+window. The only difference is which model, if any, serves decisions. `ps` and `top` are blocked
+in this environment, so process CPU is read from the process's own `TotalProcessorTime`.
+
+| Configuration | Match end | Game s | Frames | Median | P95 | Frames over 33.3 ms | Request latency median | Requests | Applied | Game CPU, average cores |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| No model (rules only) | computer wins | 255.69 | 15,337 | 16.66 | 17.04 | 3 | — | 0 | 0 | 0.528 |
+| qwen2.5:1.5b | computer wins | 295.28 | 17,704 | 16.67 | 16.99 | 6 | 1.9 s | 95 | 325 | 0.478 |
+| qwen2.5:7b | computer wins | 253.83 | 14,728 | 16.65 | 31.76 | 558 | 7.0 s | 28 | 104 | 0.501 |
+
+The rules-only and 7B rows are nearly the same match length (255.69 s against 253.83 s) with almost
+the same peak living count (58 against 57), so they are closely comparable. Three other completed
+7B runs of the identical configuration measured P95 34.19–34.58 ms with 1,405–1,454 slow frames over
+23,660–26,847 frames, and one further 7B run stalled at the 900-second cap (below).
+
+This resolves the question the previous section left open:
+
+- The 1.5B run exercises the **same in-game model path more heavily** than the 7B runs — 95 requests
+  and 325 applied decisions against 28 and 104, 21.6 ms of total reply application, 2.35 ms worst
+  case — and shows **no frame tail at all** (P95 16.99 ms, six slow frames in 17,704, against 558 in
+  14,728 for 7B). In-game model bookkeeping therefore cannot explain the tail.
+- The game process used 0.478–0.528 cores in all three configurations, including the completed 7B
+  run at 0.501: the same CPU with no model, a small model and a large model. The game is not doing
+  more work; frames are waiting.
+- The tail tracks the cost of local inference itself. A 1.5B model on this machine is
+  indistinguishable from no model; a 7B model is not.
+
+Contention for shared machine resources — the `ollama` process competing for CPU, GPU and memory
+bandwidth with Metal rendering — remains the consistent explanation, now supported by a control
+that changes model size while holding the game path fixed and by process CPU that does not move.
+It is still not a GPU counter or a scheduler trace: no permitted sampling path for those was found
+in this environment. Peak living units were 58, 51 and 57 across the three configurations, so
+match density is not the difference.
+
+## Reproduced hybrid stall
+
+One of five 7B runs on this configuration reached the audit's 900-second limit instead of finishing. At the cap both command cores were at full health (1500/1500), two scripted player
+artillery sat at (76, 37) with advance orders toward the enemy core at (85, 36) — about nine tiles
+away, outside their 6.5-tile range — with enemy structures blocking the approach, and the
+computer's harvesters reported no reachable ore. The rules-only and 1.5B runs completed the
+identical configuration. This is the same class of failure recorded for the earlier Tidal/Veil
+case and is not fixed by this round; it is a scripted-player and AI-strategy observation, not human
+play. The audit now prints its pacing and CPU telemetry before aborting on a timeout, so a stalled
+run no longer loses its evidence.
 
 ## Memory
 
@@ -88,26 +137,33 @@ prints the focus fraction with every run so this can always be checked.
 
 ## Limits
 
-- Two automated scripted matches on one Apple M3 Pro with one model, one map, one faction and one
+- Automated scripted matches on one Apple M3 Pro with two models, one map, one faction and one
   policy. Not human play, not balance evidence, not Windows, not Intel, not a release package.
-- No profiler, GPU counter or power measurement was used; the contention explanation is inferred
-  from the correlation and from the negligible in-game apply cost.
+- No profiler, GPU counter, power measurement or per-process CPU sampler was available: `ps` and
+  `top` are blocked in this environment. The contention explanation rests on controls that change
+  model size while holding the game path fixed, plus in-process CPU that does not move.
+- The 7B game-CPU figure comes from a completed run, but only one completed 7B run was captured with
+  CPU accounting; the three earlier completed 7B runs predate that instrumentation.
 - The audit cannot distinguish a dropped presented frame from a late `FramePostDraw` callback;
   intervals are engine callbacks, not display presentation timestamps.
-- Model latency (6.7–13.4 s) dominates the match, so these results are specific to a local 7B
-  model on this machine; a remote provider or a smaller model would change the balance between
+- Model latency (6.7–13.4 s for 7B, 1.9 s for 1.5B) dominates the match, so these results are
+  specific to local models on this machine; a remote provider would change the balance between
   waiting and rendering.
 
 ## Next
 
-- Separate game cost from local-inference contention by repeating with the OpenAI-compatible
-  remote provider path, or by sampling CPU/GPU utilisation during a run.
-- Repeat on Iron Corridor and Tempest Coast and with the Veil faction to check whether the P95
-  tail persists across maps.
+- Repeat the three-way control on Iron Corridor and Tempest Coast and with the Veil faction to
+  check whether the 7B tail and the 1.5B null result hold across maps.
+- Establish why one of five 7B runs reached the 900-second cap while rules-only and 1.5B finished;
+  the scripted player's stalled artillery approach is the concrete lead.
 - Decide whether the single-request design should change; nothing measured here shows a game-side
   need for concurrent requests, only for lower local inference contention.
+- If a permitted GPU/CPU sampling path becomes available, confirm the contention explanation
+  directly instead of by controls.
 
-Raw evidence: `playtests/model-concurrency-run1.log` and `playtests/model-concurrency-run2.log`.
-Both exited cleanly with `NATIVE_MATCH_REPLAY_OK`; the only error lines are the sandbox-blocked
-`user://logs` writes. No gameplay, art, saved user state or distribution package changed during
-this measurement.
+Raw evidence: `playtests/model-concurrency-run1.log` and `playtests/model-concurrency-run2.log`
+(the first two 7B matches); `playtests/model-pacing-rules.log`,
+`playtests/model-pacing-qwen2.5-1.5b.log`, `playtests/model-pacing-qwen2.5-7b-stalled.log` and
+`playtests/model-pacing-qwen2.5-7b-repeat.log` for the controlled comparison. The only error lines
+are the sandbox-blocked `user://logs` writes; the stalled run ends with the audit's explicit
+`Native full-match timeout`. No art, saved user state or distribution package changed.

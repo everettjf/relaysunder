@@ -1,0 +1,894 @@
+ERROR: Failed to open 'user://logs/godot2026-09-11T00.22.35.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=qwen2.5:1.5b tactical=True
+NATIVE_MATCH_BEGIN Frontier Expanse / Bastion / Standard / scripted combined-arms / real-time _Process / quiet live audio / model=qwen2.5:1.5b / no resets
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=True
+OLLAMA_APPLIED 3 latency=17.3 inputTokens=917 outputTokens=51 prefill=1.00s generation=0.53s total=3
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=18.4 schedulingAge=18.4 priority=30.4 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=18.4 schedulingAge=18.4 priority=30.4 trigger=Control delegated
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=18.4 schedulingAge=18.4 priority=18.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 3 latency=0.9 inputTokens=969 outputTokens=37 prefill=0.49s generation=0.36s total=6
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=24.5 schedulingAge=0.4 priority=0.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=720 outputTokens=18 prefill=0.50s generation=0.18s total=7
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=27.3 schedulingAge=0.2 priority=0.2 trigger=Initial review
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=713 outputTokens=18 prefill=0.32s generation=0.18s total=8
+NATIVE_MATCH_CPU game=30.0 windowCores=0.402 averageCores=0.402; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=7.8 residentMB=236.5 audioFrames=28 requests=4 applied=8 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_ECONOMY {"seconds":30.033218,"teams":[{"team":0,"Earned":320,"Credits":80,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"harvest","Cargo":80,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0}]},{"team":1,"Earned":320,"Credits":150,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.61395,"y":41.198902,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.21214,"y":40.835423,"Action":"harvest","Cargo":80,"path":0}]}]}
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=30.9 schedulingAge=0.7 priority=0.7 trigger=Initial review
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=681 outputTokens=14 prefill=0.47s generation=0.17s total=9
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=36.7 schedulingAge=0.5 priority=0.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=697 outputTokens=14 prefill=0.33s generation=0.17s total=10
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=38.3 schedulingAge=38.3 priority=50.3 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=38.3 schedulingAge=38.3 priority=50.3 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=0.7 inputTokens=815 outputTokens=22 prefill=0.44s generation=0.23s total=12
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=40.0 schedulingAge=21.6 priority=33.6 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=40.0 schedulingAge=21.6 priority=33.6 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=0.6 inputTokens=799 outputTokens=22 prefill=0.41s generation=0.22s total=14
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=42.7 schedulingAge=0.4 priority=0.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=698 outputTokens=14 prefill=0.33s generation=0.15s total=15
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=45.3 schedulingAge=0.0 priority=0.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=730 outputTokens=14 prefill=0.55s generation=0.17s total=16
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=52.2 schedulingAge=21.3 priority=33.3 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=727 outputTokens=14 prefill=0.36s generation=0.16s total=17
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=53.8 schedulingAge=2.4 priority=2.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=709 outputTokens=14 prefill=0.33s generation=0.14s total=18
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=55.3 schedulingAge=0.9 priority=0.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=749 outputTokens=14 prefill=0.38s generation=0.17s total=19
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=56.9 schedulingAge=1.5 priority=1.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=743 outputTokens=14 prefill=0.55s generation=0.16s total=20
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=58.7 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=760 outputTokens=14 prefill=0.38s generation=0.16s total=21
+NATIVE_MATCH_CPU game=60.0 windowCores=0.447 averageCores=0.424; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=17 cores=1500/1500 managedMB=10.1 residentMB=240.6 audioFrames=74 requests=15 applied=21 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_ECONOMY {"seconds":60.03276,"teams":[{"team":0,"Earned":1280,"Credits":87,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"harvest","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":1280,"Credits":290,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.515465,"y":41.228203,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.06732,"y":40.798214,"Action":"harvest","Cargo":40,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=60.3 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=60.3 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=2 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=878 outputTokens=22 prefill=0.50s generation=0.22s total=22
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=62.1 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=62.1 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=62.1 schedulingAge=6.7 priority=6.7 trigger=Initial review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=62.1 schedulingAge=4.5 priority=4.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=1.3 inputTokens=1117 outputTokens=65 prefill=0.66s generation=0.67s total=26
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=64.4 schedulingAge=0.9 priority=0.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=780 outputTokens=14 prefill=0.41s generation=0.17s total=27
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=67.1 schedulingAge=21.8 priority=33.8 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=784 outputTokens=14 prefill=0.41s generation=0.17s total=28
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=68.7 schedulingAge=2.2 priority=2.2 trigger=Initial review
+NATIVE_MODEL_ORDER unit=29 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=763 outputTokens=14 prefill=0.38s generation=0.15s total=29
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=71.4 schedulingAge=0.8 priority=0.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.8 inputTokens=769 outputTokens=14 prefill=0.58s generation=0.16s total=30
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=73.2 schedulingAge=20.9 priority=32.9 trigger=Control delegated
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=73.2 schedulingAge=0.6 priority=0.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=32 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=0.9 inputTokens=942 outputTokens=27 prefill=0.53s generation=0.30s total=32
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=75.1 schedulingAge=32.3 priority=32.3 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=75.1 schedulingAge=4.5 priority=4.5 trigger=Initial review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=75.1 schedulingAge=2.4 priority=2.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.1 inputTokens=1066 outputTokens=38 prefill=0.63s generation=0.40s total=35
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=77.2 schedulingAge=21.8 priority=33.8 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.6 inputTokens=830 outputTokens=14 prefill=0.44s generation=0.17s total=36
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=78.8 schedulingAge=78.8 priority=78.8 trigger=Periodic review
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=78.8 schedulingAge=21.9 priority=33.9 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.0 inputTokens=1009 outputTokens=24 prefill=0.77s generation=0.25s total=38
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=80.9 schedulingAge=62.5 priority=62.5 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=852 outputTokens=17 prefill=0.48s generation=0.17s total=39
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=82.6 schedulingAge=23.9 priority=35.9 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=82.6 schedulingAge=22.3 priority=34.3 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=0.9 inputTokens=982 outputTokens=25 prefill=0.57s generation=0.26s total=41
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=84.5 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=84.5 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=84.5 schedulingAge=30.7 priority=30.7 trigger=Periodic review
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=84.5 schedulingAge=2.8 priority=2.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=1.4 inputTokens=1205 outputTokens=65 prefill=0.73s generation=0.67s total=45
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=87.0 schedulingAge=62.5 priority=62.5 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=871 outputTokens=18 prefill=0.44s generation=0.18s total=46
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=88.7 schedulingAge=61.4 priority=61.4 trigger=Periodic review
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=88.7 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=88.7 schedulingAge=21.6 priority=33.6 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=88.7 schedulingAge=3.0 priority=3.0 trigger=Initial review
+NATIVE_MATCH_CPU game=90.0 windowCores=0.458 averageCores=0.436; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=26 cores=1500/1500 managedMB=10.5 residentMB=246.4 audioFrames=102 requests=29 applied=46 failures=0 cancelled=0 inFlight=4 focused=True
+NATIVE_ECONOMY {"seconds":90.0323,"teams":[{"team":0,"Earned":2080,"Credits":327,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":2080,"Credits":440,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.64434,"y":40.53228,"Action":"harvest","Cargo":80,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.201324,"y":40.945023,"Action":"harvest","Cargo":160,"path":1},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=1.6 inputTokens=1363 outputTokens=46 prefill=1.04s generation=0.48s total=50
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=91.3 schedulingAge=22.6 priority=34.6 trigger=Control delegated
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=91.3 schedulingAge=3.4 priority=3.4 trigger=Initial review
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=91.3 schedulingAge=0.6 priority=0.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=29 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.3 inputTokens=1158 outputTokens=38 prefill=0.88s generation=0.42s total=53
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=93.7 schedulingAge=22.3 priority=34.3 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=93.7 schedulingAge=20.5 priority=20.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=93.7 schedulingAge=20.5 priority=20.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=93.7 schedulingAge=16.5 priority=16.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=93.7 schedulingAge=11.0 priority=11.0 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=93.7 schedulingAge=11.0 priority=11.0 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=93.7 schedulingAge=5.0 priority=5.0 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=93.7 schedulingAge=5.0 priority=5.0 trigger=Relay ownership changed
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=18 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=32 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.1 inputTokens=1799 outputTokens=179 prefill=1.19s generation=1.82s total=60
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=97.8 schedulingAge=35.7 priority=35.7 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=97.8 schedulingAge=35.7 priority=35.7 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=97.8 schedulingAge=22.7 priority=22.7 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=97.8 schedulingAge=22.7 priority=22.7 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=97.8 schedulingAge=22.7 priority=22.7 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=97.8 schedulingAge=13.2 priority=13.2 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=97.8 schedulingAge=13.2 priority=13.2 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=97.8 schedulingAge=13.2 priority=13.2 trigger=Relay ownership changed
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=3.1 inputTokens=1783 outputTokens=183 prefill=1.20s generation=1.88s total=68
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=101.9 schedulingAge=23.1 priority=35.1 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=101.9 schedulingAge=23.1 priority=23.1 trigger=Periodic review
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=101.9 schedulingAge=8.2 priority=20.2 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=101.9 schedulingAge=13.2 priority=13.2 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=41 kind=Tank team=0 at=101.9 schedulingAge=1.0 priority=1.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=1.9 inputTokens=1541 outputTokens=57 prefill=1.18s generation=0.64s total=73
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=104.8 schedulingAge=20.3 priority=20.3 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=104.8 schedulingAge=13.5 priority=13.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=104.8 schedulingAge=13.5 priority=13.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=104.8 schedulingAge=13.5 priority=13.5 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=104.8 schedulingAge=10.9 priority=10.9 trigger=Initial review
+OLLAMA_REQUEST unit=40 kind=Infantry team=1 at=104.8 schedulingAge=4.8 priority=4.8 trigger=Initial review
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=104.8 schedulingAge=0.9 priority=0.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=34 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=40 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=2.1 inputTokens=1727 outputTokens=86 prefill=1.12s generation=0.90s total=80
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=107.9 schedulingAge=1.8 priority=1.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=43 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.8 inputTokens=955 outputTokens=17 prefill=0.55s generation=0.18s total=81
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=110.7 schedulingAge=22.0 priority=34.0 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=988 outputTokens=13 prefill=0.54s generation=0.14s total=82
+OLLAMA_REQUEST unit=45 kind=Infantry team=1 at=112.5 schedulingAge=0.3 priority=0.3 trigger=Initial review
+NATIVE_MODEL_ORDER unit=45 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.8 inputTokens=974 outputTokens=14 prefill=0.56s generation=0.17s total=83
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=117.4 schedulingAge=23.7 priority=35.7 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=2.1 inputTokens=1567 outputTokens=96 prefill=1.02s generation=0.99s total=89
+NATIVE_MATCH_CPU game=120.0 windowCores=0.498 averageCores=0.451; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=34 cores=1500/1500 managedMB=7.5 residentMB=230.7 audioFrames=123 requests=39 applied=89 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_ECONOMY {"seconds":120.031845,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":3040,"Credits":380,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":85.075676,"y":40.812992,"Action":"harvest","Cargo":40,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.52366,"y":41.24338,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=120.5 schedulingAge=1.4 priority=1.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=46 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.8 inputTokens=964 outputTokens=17 prefill=0.58s generation=0.19s total=90
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=122.3 schedulingAge=24.5 priority=36.5 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=122.3 schedulingAge=24.5 priority=36.5 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.0 inputTokens=1137 outputTokens=31 prefill=0.68s generation=0.32s total=92
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=124.4 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=124.4 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=124.4 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=41 kind=Tank team=0 at=124.4 schedulingAge=22.5 priority=34.5 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=124.4 schedulingAge=22.5 priority=22.5 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=1.7 inputTokens=1541 outputTokens=57 prefill=1.10s generation=0.58s total=97
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=127.1 schedulingAge=33.5 priority=33.5 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=32 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=948 outputTokens=15 prefill=0.53s generation=0.16s total=98
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=128.9 schedulingAge=21.0 priority=33.0 trigger=Control delegated
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=128.9 schedulingAge=5.6 priority=5.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=43 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.0 inputTokens=1166 outputTokens=26 prefill=0.70s generation=0.29s total=100
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=130.9 schedulingAge=33.1 priority=33.1 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=1.9 inputTokens=1693 outputTokens=74 prefill=1.12s generation=0.75s total=106
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=133.8 schedulingAge=23.1 priority=35.1 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.7 inputTokens=988 outputTokens=13 prefill=0.53s generation=0.14s total=107
+OLLAMA_REQUEST unit=45 kind=Infantry team=1 at=135.5 schedulingAge=23.0 priority=35.0 trigger=Control delegated
+OLLAMA_REQUEST unit=49 kind=Infantry team=1 at=135.5 schedulingAge=0.9 priority=0.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=45 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=49 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.0 inputTokens=1185 outputTokens=26 prefill=0.71s generation=0.29s total=109
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Infantry team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=137.5 schedulingAge=32.7 priority=32.7 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=40 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.2 inputTokens=1873 outputTokens=164 prefill=1.45s generation=1.67s total=116
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=141.7 schedulingAge=60.8 priority=60.8 trigger=Periodic review
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=141.7 schedulingAge=21.2 priority=33.2 trigger=Control delegated
+OLLAMA_REQUEST unit=50 kind=Tank team=1 at=141.7 schedulingAge=2.2 priority=2.2 trigger=Initial review
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=46 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=50 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.3 inputTokens=1375 outputTokens=40 prefill=0.85s generation=0.42s total=119
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=144.0 schedulingAge=26.6 priority=38.6 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=2.2 inputTokens=1567 outputTokens=96 prefill=1.19s generation=0.99s total=125
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=147.2 schedulingAge=24.9 priority=36.9 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=147.2 schedulingAge=24.9 priority=36.9 trigger=Control delegated
+OLLAMA_REQUEST unit=51 kind=Infantry team=1 at=147.2 schedulingAge=4.9 priority=4.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=51 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.2 inputTokens=1332 outputTokens=34 prefill=0.84s generation=0.36s total=128
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=149.5 schedulingAge=62.5 priority=62.5 trigger=Periodic review
+NATIVE_MATCH_CPU game=150.0 windowCores=0.493 averageCores=0.459; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=39 cores=1500/1500 managedMB=12.8 residentMB=226.1 audioFrames=123 requests=51 applied=128 failures=0 cancelled=0 inFlight=1 focused=True
+NATIVE_ECONOMY {"seconds":150.00308,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":4000,"Credits":440,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.01209,"y":40.051483,"Action":"harvest","Cargo":0,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.89389,"y":40.806347,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":44,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 1 latency=0.9 inputTokens=1145 outputTokens=18 prefill=0.71s generation=0.19s total=129
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=151.4 schedulingAge=27.0 priority=39.0 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=151.4 schedulingAge=27.0 priority=39.0 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=151.4 schedulingAge=27.0 priority=39.0 trigger=Control delegated
+OLLAMA_REQUEST unit=41 kind=Tank team=0 at=151.4 schedulingAge=27.0 priority=39.0 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=151.4 schedulingAge=27.0 priority=27.0 trigger=Periodic review
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=151.4 schedulingAge=24.3 priority=24.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=151.4 schedulingAge=7.4 priority=7.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=151.4 schedulingAge=7.4 priority=7.4 trigger=Opening phase ended
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=32 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=3.4 inputTokens=1918 outputTokens=179 prefill=1.49s generation=1.87s total=137
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=155.8 schedulingAge=26.9 priority=38.9 trigger=Control delegated
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=155.8 schedulingAge=26.9 priority=38.9 trigger=Control delegated
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=155.8 schedulingAge=24.9 priority=24.9 trigger=Opening phase ended
+NATIVE_MODEL_ORDER unit=43 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=43 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=48 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=3.4 inputTokens=1998 outputTokens=185 prefill=1.47s generation=1.90s total=143
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=160.2 schedulingAge=26.4 priority=38.4 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=160.2 schedulingAge=16.2 priority=16.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=160.2 schedulingAge=16.2 priority=16.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=160.2 schedulingAge=16.2 priority=16.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=160.2 schedulingAge=16.2 priority=16.2 trigger=Opening phase ended
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=1.6 inputTokens=1522 outputTokens=57 prefill=0.92s generation=0.58s total=148
+OLLAMA_REQUEST unit=45 kind=Infantry team=1 at=162.8 schedulingAge=27.3 priority=39.3 trigger=Control delegated
+OLLAMA_REQUEST unit=49 kind=Infantry team=1 at=162.8 schedulingAge=27.3 priority=39.3 trigger=Control delegated
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=40 kind=Infantry team=1 at=162.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+NATIVE_MODEL_ORDER unit=45 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=45 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=49 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=49 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=29 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=40 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=3.1 inputTokens=2043 outputTokens=135 prefill=1.59s generation=1.45s total=154
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=166.8 schedulingAge=29.3 priority=29.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=166.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=50 kind=Tank team=1 at=166.8 schedulingAge=25.2 priority=25.2 trigger=Opening phase ended
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=166.8 schedulingAge=19.6 priority=19.6 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=166.8 schedulingAge=19.6 priority=19.6 trigger=Opening phase ended
+OLLAMA_REQUEST unit=51 kind=Infantry team=1 at=166.8 schedulingAge=19.6 priority=19.6 trigger=Opening phase ended
+OLLAMA_REQUEST unit=53 kind=Infantry team=1 at=166.8 schedulingAge=15.5 priority=15.5 trigger=Initial review
+OLLAMA_REQUEST unit=54 kind=Tank team=1 at=166.8 schedulingAge=11.5 priority=11.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=42 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=46 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=50 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=5 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=6 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=51 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=53 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=54 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=2.9 inputTokens=1992 outputTokens=130 prefill=1.54s generation=1.35s total=160
+OLLAMA_REQUEST unit=52 kind=Wisp team=1 at=170.8 schedulingAge=23.4 priority=23.4 trigger=Initial review
+OLLAMA_REQUEST unit=55 kind=Wisp team=1 at=170.8 schedulingAge=8.4 priority=8.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=52 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=55 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.4 inputTokens=1220 outputTokens=35 prefill=0.96s generation=0.35s total=162
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=173.1 schedulingAge=6.3 priority=18.3 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=173.1 schedulingAge=6.3 priority=18.3 trigger=Control delegated
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=173.1 schedulingAge=17.3 priority=17.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=173.1 schedulingAge=17.3 priority=17.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=45 kind=Infantry team=1 at=173.1 schedulingAge=10.4 priority=10.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=49 kind=Infantry team=1 at=173.1 schedulingAge=10.4 priority=10.4 trigger=Opening phase ended
+OLLAMA_REQUEST unit=56 kind=Rocket team=1 at=173.1 schedulingAge=9.8 priority=9.8 trigger=Initial review
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=173.1 schedulingAge=5.8 priority=5.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=43 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=45 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=49 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=56 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=57 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=57 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=3.5 inputTokens=2032 outputTokens=177 prefill=1.61s generation=1.81s total=170
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=41 kind=Tank team=0 at=177.6 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=177.6 schedulingAge=26.2 priority=26.2 trigger=Periodic review
+NATIVE_MATCH_CPU game=180.0 windowCores=0.493 averageCores=0.465; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=45 cores=1500/1500 managedMB=7.7 residentMB=217.6 audioFrames=184 requests=59 applied=170 failures=0 cancelled=0 inFlight=7 focused=True
+NATIVE_ECONOMY {"seconds":180.00949,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":4800,"Credits":454,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":85.10879,"y":41.44963,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.79575,"y":40.823544,"Action":"harvest","Cargo":80,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":44,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.1 inputTokens=1840 outputTokens=156 prefill=1.43s generation=1.59s total=177
+OLLAMA_REQUEST unit=52 kind=Wisp team=1 at=181.7 schedulingAge=10.9 priority=10.9 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=52 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=1.0 inputTokens=1087 outputTokens=15 prefill=0.84s generation=0.17s total=178
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=183.7 schedulingAge=23.5 priority=35.5 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=183.7 schedulingAge=23.5 priority=35.5 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=183.7 schedulingAge=23.5 priority=35.5 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=183.7 schedulingAge=23.5 priority=35.5 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=183.7 schedulingAge=23.5 priority=35.5 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=2.1 inputTokens=1574 outputTokens=81 prefill=1.25s generation=0.84s total=183
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=186.8 schedulingAge=35.4 priority=35.4 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=32 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.9 inputTokens=1017 outputTokens=15 prefill=0.69s generation=0.17s total=184
+OLLAMA_REQUEST unit=58 kind=Rocket team=1 at=188.7 schedulingAge=16.4 priority=16.4 trigger=Initial review
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=188.7 schedulingAge=15.6 priority=15.6 trigger=Damage received
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=188.7 schedulingAge=15.6 priority=15.6 trigger=Damage received
+OLLAMA_REQUEST unit=59 kind=Infantry team=1 at=188.7 schedulingAge=10.4 priority=10.4 trigger=Initial review
+OLLAMA_REQUEST unit=60 kind=Tank team=1 at=188.7 schedulingAge=6.4 priority=6.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=58 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=43 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=59 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=60 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=2.0 inputTokens=1640 outputTokens=81 prefill=1.11s generation=0.83s total=189
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=191.7 schedulingAge=35.9 priority=35.9 trigger=Periodic review
+OLLAMA_REQUEST unit=61 kind=Rocket team=1 at=191.7 schedulingAge=1.4 priority=1.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=2.2 inputTokens=1922 outputTokens=86 prefill=1.30s generation=0.90s total=196
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+OLLAMA_REQUEST unit=40 kind=Infantry team=1 at=195.9 schedulingAge=33.2 priority=33.2 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=29 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=40 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=2.5 inputTokens=1808 outputTokens=97 prefill=1.42s generation=1.01s total=202
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=199.4 schedulingAge=26.3 priority=38.3 trigger=Control delegated
+OLLAMA_REQUEST unit=62 kind=Infantry team=1 at=199.4 schedulingAge=3.0 priority=3.0 trigger=Initial review
+OLLAMA_REQUEST unit=63 kind=Tank team=1 at=199.4 schedulingAge=2.1 priority=2.1 trigger=Initial review
+NATIVE_MODEL_ORDER unit=57 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=57 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=62 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=63 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.5 inputTokens=1423 outputTokens=37 prefill=1.09s generation=0.39s total=205
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=41 kind=Tank team=0 at=201.9 schedulingAge=24.3 priority=36.3 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=201.9 schedulingAge=24.3 priority=24.3 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.0 inputTokens=1807 outputTokens=156 prefill=1.31s generation=1.61s total=212
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=205.9 schedulingAge=64.2 priority=64.2 trigger=Periodic review
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+OLLAMA_REQUEST unit=50 kind=Tank team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+OLLAMA_REQUEST unit=51 kind=Infantry team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+OLLAMA_REQUEST unit=53 kind=Infantry team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=54 kind=Tank team=1 at=205.9 schedulingAge=39.1 priority=39.1 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=7 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=46 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=50 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=51 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=53 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=53 action=advance target=-1 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=54 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=3.1 inputTokens=2006 outputTokens=159 prefill=1.39s generation=1.63s total=218
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=210.0 schedulingAge=21.2 priority=41.2 trigger=Damage received
+NATIVE_MATCH_CPU game=210.0 windowCores=0.512 averageCores=0.472; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=48 cores=1500/1500 managedMB=11.6 residentMB=218.1 audioFrames=290 requests=69 applied=218 failures=0 cancelled=0 inFlight=1 focused=True
+NATIVE_ECONOMY {"seconds":210.0159,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":5760,"Credits":464,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.87002,"y":39.660526,"Action":"retreat","Cargo":120,"path":3},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.06289,"y":40.807854,"Action":"harvest","Cargo":40,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":44,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=1.0 inputTokens=1146 outputTokens=17 prefill=0.80s generation=0.19s total=219
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=212.0 schedulingAge=62.5 priority=62.5 trigger=Periodic review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=212.0 schedulingAge=38.9 priority=38.9 trigger=Periodic review
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=212.0 schedulingAge=38.9 priority=38.9 trigger=Periodic review
+OLLAMA_REQUEST unit=56 kind=Rocket team=1 at=212.0 schedulingAge=38.9 priority=38.9 trigger=Periodic review
+OLLAMA_REQUEST unit=58 kind=Rocket team=1 at=212.0 schedulingAge=23.3 priority=35.3 trigger=Control delegated
+OLLAMA_REQUEST unit=59 kind=Infantry team=1 at=212.0 schedulingAge=23.3 priority=35.3 trigger=Control delegated
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=212.0 schedulingAge=16.1 priority=16.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=212.0 schedulingAge=16.1 priority=16.1 trigger=Damage received
+NATIVE_MODEL_ORDER unit=14 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=56 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=58 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=59 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=39 action=advance target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 7 latency=3.5 inputTokens=2112 outputTokens=179 prefill=1.66s generation=1.85s total=226
+OLLAMA_REQUEST unit=55 kind=Wisp team=1 at=216.6 schedulingAge=45.8 priority=45.8 trigger=Periodic review
+OLLAMA_REQUEST unit=52 kind=Wisp team=1 at=216.6 schedulingAge=34.9 priority=34.9 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=55 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=52 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.3 inputTokens=1237 outputTokens=28 prefill=0.96s generation=0.29s total=228
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=218.9 schedulingAge=35.1 priority=47.1 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=218.9 schedulingAge=35.1 priority=47.1 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=218.9 schedulingAge=35.1 priority=35.1 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=218.9 schedulingAge=35.1 priority=35.1 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=218.9 schedulingAge=35.1 priority=35.1 trigger=Control delegated
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=218.9 schedulingAge=32.0 priority=32.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=218.9 schedulingAge=16.9 priority=16.9 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=218.9 schedulingAge=16.9 priority=16.9 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=30 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=22 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=32 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.5 inputTokens=2013 outputTokens=178 prefill=1.59s generation=1.83s total=235
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=223.3 schedulingAge=23.9 priority=35.9 trigger=Control delegated
+OLLAMA_REQUEST unit=60 kind=Tank team=1 at=223.3 schedulingAge=34.6 priority=34.6 trigger=Periodic review
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=223.3 schedulingAge=13.3 priority=33.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=65 kind=Infantry team=1 at=223.3 schedulingAge=17.9 priority=17.9 trigger=Initial review
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=223.3 schedulingAge=17.4 priority=17.4 trigger=Damage received
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=223.3 schedulingAge=11.3 priority=11.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=56 kind=Rocket team=1 at=223.3 schedulingAge=11.3 priority=11.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=66 kind=Artillery team=1 at=223.3 schedulingAge=6.0 priority=6.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=57 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=57 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=60 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=65 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=46 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=46 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=56 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=66 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=3.5 inputTokens=2092 outputTokens=179 prefill=1.61s generation=1.86s total=242
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=227.9 schedulingAge=25.9 priority=37.9 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=227.9 schedulingAge=9.0 priority=29.0 trigger=Damage received
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=227.9 schedulingAge=25.9 priority=25.9 trigger=Repair needs changed
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.2 inputTokens=1297 outputTokens=36 prefill=0.75s generation=0.36s total=245
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=61 kind=Rocket team=1 at=230.0 schedulingAge=38.3 priority=38.3 trigger=Periodic review
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=230.0 schedulingAge=34.1 priority=34.1 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=3.6 inputTokens=2052 outputTokens=187 prefill=1.60s generation=1.93s total=253
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=234.6 schedulingAge=38.6 priority=38.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=62 kind=Infantry team=1 at=234.6 schedulingAge=35.2 priority=35.2 trigger=Periodic review
+OLLAMA_REQUEST unit=63 kind=Tank team=1 at=234.6 schedulingAge=35.2 priority=35.2 trigger=Periodic review
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=234.6 schedulingAge=11.3 priority=31.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=234.6 schedulingAge=11.3 priority=11.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=67 kind=Rocket team=1 at=234.6 schedulingAge=11.2 priority=11.2 trigger=Initial review
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=234.6 schedulingAge=4.6 priority=4.6 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=37 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=62 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=63 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=67 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=2.7 inputTokens=1927 outputTokens=115 prefill=1.49s generation=1.18s total=260
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=238.3 schedulingAge=26.3 priority=38.3 trigger=Control delegated
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=238.3 schedulingAge=3.7 priority=23.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=238.3 schedulingAge=3.7 priority=3.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=238.3 schedulingAge=3.7 priority=3.7 trigger=Damage received
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=238.3 schedulingAge=3.7 priority=3.7 trigger=Nearby threats changed
+NATIVE_MATCH_CPU game=240.0 windowCores=0.507 averageCores=0.476; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=42 cores=1500/1500 managedMB=12.1 residentMB=218.8 audioFrames=882 requests=77 applied=260 failures=0 cancelled=0 inFlight=5 focused=True
+NATIVE_ECONOMY {"seconds":240.02231,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":5760,"Credits":344,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":82.91638,"y":37.120277,"Action":"retreat","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.06289,"y":40.807854,"Action":"hold","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":44,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=14 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=2.5 inputTokens=1773 outputTokens=114 prefill=1.28s generation=1.16s total=265
+OLLAMA_REQUEST unit=64 kind=Hornet team=1 at=241.8 schedulingAge=38.4 priority=38.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=64 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=1.1 inputTokens=1028 outputTokens=26 prefill=0.79s generation=0.28s total=266
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=243.9 schedulingAge=38.0 priority=38.0 trigger=Periodic review
+OLLAMA_REQUEST unit=50 kind=Tank team=1 at=243.9 schedulingAge=38.0 priority=38.0 trigger=Periodic review
+OLLAMA_REQUEST unit=51 kind=Infantry team=1 at=243.9 schedulingAge=38.0 priority=38.0 trigger=Periodic review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=243.9 schedulingAge=31.9 priority=31.9 trigger=Damage received
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=243.9 schedulingAge=31.9 priority=31.9 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=243.9 schedulingAge=5.6 priority=25.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=62 kind=Infantry team=1 at=243.9 schedulingAge=9.3 priority=9.3 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=243.9 schedulingAge=5.6 priority=5.6 trigger=Damage received
+NATIVE_MODEL_ORDER unit=42 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=50 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=51 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=62 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=3.5 inputTokens=2038 outputTokens=179 prefill=1.62s generation=1.83s total=274
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=248.4 schedulingAge=29.6 priority=41.6 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=248.4 schedulingAge=20.6 priority=40.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=248.4 schedulingAge=20.6 priority=20.6 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.1 inputTokens=1203 outputTokens=37 prefill=0.68s generation=0.37s total=277
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=250.5 schedulingAge=27.2 priority=39.2 trigger=Control delegated
+OLLAMA_REQUEST unit=58 kind=Rocket team=1 at=250.5 schedulingAge=38.5 priority=38.5 trigger=Periodic review
+OLLAMA_REQUEST unit=59 kind=Infantry team=1 at=250.5 schedulingAge=38.5 priority=38.5 trigger=Periodic review
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=250.5 schedulingAge=6.6 priority=26.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=250.5 schedulingAge=12.2 priority=12.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=250.5 schedulingAge=6.6 priority=6.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=250.5 schedulingAge=6.6 priority=6.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=250.5 schedulingAge=6.6 priority=6.6 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=57 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=57 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=58 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=59 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=attack target=15 accepted=True
+OLLAMA_APPLIED 8 latency=3.7 inputTokens=2096 outputTokens=184 prefill=1.72s generation=1.91s total=285
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=255.2 schedulingAge=66.4 priority=86.4 trigger=Damage received
+OLLAMA_REQUEST unit=48 kind=Infantry team=1 at=255.2 schedulingAge=4.7 priority=24.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=63 kind=Tank team=1 at=255.2 schedulingAge=20.6 priority=20.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=62 kind=Infantry team=1 at=255.2 schedulingAge=11.3 priority=11.3 trigger=Damage received
+NATIVE_MODEL_ORDER unit=43 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=attack target=15 accepted=True
+NATIVE_MODEL_ORDER unit=63 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=62 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=1.7 inputTokens=1524 outputTokens=69 prefill=0.98s generation=0.73s total=289
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=258.0 schedulingAge=30.1 priority=42.1 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=258.0 schedulingAge=9.5 priority=29.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=258.0 schedulingAge=9.5 priority=9.5 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=retreat target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 3 latency=1.3 inputTokens=1261 outputTokens=36 prefill=0.93s generation=0.36s total=292
+OLLAMA_REQUEST unit=52 kind=Wisp team=1 at=260.3 schedulingAge=43.8 priority=43.8 trigger=Periodic review
+OLLAMA_REQUEST unit=55 kind=Wisp team=1 at=260.3 schedulingAge=43.8 priority=43.8 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=52 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=55 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=1.3 inputTokens=1230 outputTokens=35 prefill=0.96s generation=0.35s total=294
+OLLAMA_REQUEST unit=65 kind=Infantry team=1 at=262.7 schedulingAge=39.4 priority=39.4 trigger=Periodic review
+OLLAMA_REQUEST unit=66 kind=Artillery team=1 at=262.7 schedulingAge=39.4 priority=39.4 trigger=Periodic review
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=262.7 schedulingAge=24.4 priority=36.4 trigger=Control delegated
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=262.7 schedulingAge=12.2 priority=12.2 trigger=Damage received
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=262.7 schedulingAge=12.2 priority=12.2 trigger=Damage received
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=262.7 schedulingAge=12.2 priority=12.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=262.7 schedulingAge=12.2 priority=12.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=58 kind=Rocket team=1 at=262.7 schedulingAge=12.2 priority=12.2 trigger=Target lost
+NATIVE_MODEL_ORDER unit=65 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=66 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=14 action=advance target=-1 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=5 action=attack target=6 accepted=False
+OLLAMA_REJECT unit=5 action=attack target=6 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=6 action=attack target=6 accepted=False
+OLLAMA_REJECT unit=6 action=attack target=6 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=34 action=attack target=6 accepted=False
+OLLAMA_REJECT unit=34 action=attack target=6 reason=Attack target unavailable
+NATIVE_MODEL_ORDER unit=37 action=attack target=6 accepted=False
+OLLAMA_REJECT unit=37 action=attack target=6 reason=Attack target unavailable
+NATIVE_MODEL_ORDER unit=58 action=attack target=6 accepted=False
+OLLAMA_REJECT unit=58 action=attack target=6 reason=Attack target unavailable
+OLLAMA_APPLIED 2 latency=3.6 inputTokens=2131 outputTokens=177 prefill=1.70s generation=1.85s total=296
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=61 kind=Rocket team=1 at=267.3 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=59 kind=Infantry team=1 at=267.3 schedulingAge=16.8 priority=16.8 trigger=Target lost
+NATIVE_MATCH_CPU game=270.0 windowCores=0.493 averageCores=0.478; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=270.0 wall=270.0 living=34 cores=1302/1500 managedMB=10.9 residentMB=211.2 audioFrames=1637 requests=86 applied=296 failures=0 cancelled=0 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":270.0223,"teams":[{"team":0,"Earned":2080,"Credits":27,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1302,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"hold","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"hold","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":216,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":5760,"Credits":344,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":82.711,"y":36.631382,"Action":"retreat","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.06289,"y":40.807854,"Action":"hold","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":44,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=59 action=attack target=56 accepted=False
+OLLAMA_REJECT unit=59 action=attack target=56 reason=Attack target friendly
+OLLAMA_APPLIED 7 latency=3.6 inputTokens=2068 outputTokens=187 prefill=1.61s generation=1.94s total=303
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=271.9 schedulingAge=66.0 priority=66.0 trigger=Periodic review
+OLLAMA_REQUEST unit=67 kind=Rocket team=1 at=271.9 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=271.9 schedulingAge=33.6 priority=33.6 trigger=Periodic review
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=271.9 schedulingAge=28.0 priority=28.0 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=271.9 schedulingAge=9.2 priority=21.2 trigger=Control delegated
+OLLAMA_REQUEST unit=63 kind=Tank team=1 at=271.9 schedulingAge=16.7 priority=16.7 trigger=Damage received
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=271.9 schedulingAge=9.2 priority=9.2 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=271.9 schedulingAge=9.2 priority=9.2 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=7 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=67 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=63 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=attack target=63 accepted=False
+OLLAMA_REJECT unit=34 action=attack target=63 reason=Attack target friendly
+NATIVE_MODEL_ORDER unit=37 action=attack target=63 accepted=False
+OLLAMA_REJECT unit=37 action=attack target=63 reason=Attack target friendly
+OLLAMA_APPLIED 6 latency=3.6 inputTokens=2118 outputTokens=183 prefill=1.66s generation=1.91s total=309
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=276.6 schedulingAge=28.2 priority=40.2 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.8 inputTokens=847 outputTokens=13 prefill=0.64s generation=0.14s total=310
+OLLAMA_REQUEST unit=54 kind=Tank team=1 at=278.5 schedulingAge=72.5 priority=92.5 trigger=Damage received
+OLLAMA_REQUEST unit=50 kind=Tank team=1 at=278.5 schedulingAge=34.5 priority=34.5 trigger=Periodic review
+OLLAMA_REQUEST unit=51 kind=Infantry team=1 at=278.5 schedulingAge=34.5 priority=34.5 trigger=Periodic review
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=278.5 schedulingAge=27.9 priority=27.9 trigger=Repair needs changed
+OLLAMA_REQUEST unit=58 kind=Rocket team=1 at=278.5 schedulingAge=15.8 priority=15.8 trigger=Target lost
+OLLAMA_REQUEST unit=59 kind=Infantry team=1 at=278.5 schedulingAge=11.2 priority=11.2 trigger=Target lost
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=278.5 schedulingAge=6.5 priority=6.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=278.5 schedulingAge=6.5 priority=6.5 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=54 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=50 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=51 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=57 action=repair target=0 accepted=False
+NATIVE_SUPPORT_DECISION unit=57 action=repair target=0 accepted=False
+OLLAMA_REJECT unit=57 action=repair target=0 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=58 action=attack target=8 accepted=True
+NATIVE_MODEL_ORDER unit=59 action=attack target=0 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=attack target=14 accepted=False
+OLLAMA_REJECT unit=34 action=attack target=14 reason=Attack target friendly
+NATIVE_MODEL_ORDER unit=37 action=attack target=0 accepted=True
+OLLAMA_APPLIED 6 latency=3.6 inputTokens=2086 outputTokens=183 prefill=1.62s generation=1.90s total=316
+OLLAMA_REQUEST unit=46 kind=Tank team=1 at=283.1 schedulingAge=59.7 priority=79.7 trigger=Damage received
+OLLAMA_REQUEST unit=42 kind=Tank team=1 at=283.1 schedulingAge=11.1 priority=11.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=63 kind=Tank team=1 at=283.1 schedulingAge=11.1 priority=11.1 trigger=Damage received
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=283.1 schedulingAge=4.6 priority=4.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=283.1 schedulingAge=4.6 priority=4.6 trigger=Repair needs changed
+NATIVE_MODEL_ORDER unit=46 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=63 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=63 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=34 action=attack target=0 accepted=True
+NATIVE_MODEL_ORDER unit=57 action=repair target=0 accepted=False
+NATIVE_SUPPORT_DECISION unit=57 action=repair target=0 accepted=False
+OLLAMA_REJECT unit=57 action=repair target=0 reason=Action violates unit or target rules
+OLLAMA_APPLIED 3 latency=2.5 inputTokens=1650 outputTokens=114 prefill=1.28s generation=1.18s total=319
+OLLAMA_REQUEST unit=56 kind=Rocket team=1 at=286.6 schedulingAge=63.3 priority=83.3 trigger=Damage received
+OLLAMA_REQUEST unit=57 kind=Medic team=1 at=286.6 schedulingAge=3.5 priority=3.5 trigger=Repair needs changed
+NATIVE_MODEL_ORDER unit=56 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=57 action=repair target=11 accepted=True
+NATIVE_SUPPORT_DECISION unit=57 action=repair target=11 accepted=True
+OLLAMA_APPLIED 2 latency=1.1 inputTokens=1290 outputTokens=27 prefill=0.76s generation=0.30s total=321
+OLLAMA_REQUEST unit=64 kind=Hornet team=1 at=288.7 schedulingAge=46.9 priority=46.9 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=64 action=retreat target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=1.1 inputTokens=1037 outputTokens=26 prefill=0.83s generation=0.28s total=322
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=290.9 schedulingAge=32.9 priority=44.9 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=4 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=0.5 inputTokens=779 outputTokens=12 prefill=0.36s generation=0.12s total=323
+OLLAMA_REQUEST unit=43 kind=Infantry team=1 at=292.5 schedulingAge=37.3 priority=37.3 trigger=Periodic review
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=292.5 schedulingAge=14.0 priority=14.0 trigger=Periodic review
+NATIVE_MODEL_ORDER unit=43 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=attack target=0 accepted=True
+OLLAMA_APPLIED 2 latency=1.3 inputTokens=1308 outputTokens=26 prefill=1.00s generation=0.28s total=325
+OLLAMA_REQUEST unit=52 kind=Wisp team=1 at=294.8 schedulingAge=34.5 priority=34.5 trigger=Periodic review
+OLLAMA_REQUEST unit=55 kind=Wisp team=1 at=294.8 schedulingAge=34.5 priority=34.5 trigger=Periodic review
+MATCH_END winner=1 time=295.2828 decisions=325
+NATIVE_SUPPORT_RESULT decisions=17 applied=15 repairPulses=19; pulses include local-rule repairs
+NATIVE_SIEGE_LAUNCHES player=0 computer=14
+NATIVE_MATCH_AI model=qwen2.5:1.5b requests=95 applied=325 failures=0 cancelled=0 rejected=25
+NATIVE_MATCH_PACING all[n=17704 medianMs=16.67 p95Ms=16.99 maxMs=83.54 over33=6 over50=1] inferenceInFlight[n=10390 medianMs=16.66 p95Ms=17.09 maxMs=35.27 over33=3 over50=0] idle[n=7314 medianMs=16.67 p95Ms=16.85 maxMs=83.54 over33=3 over50=1]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps
+NATIVE_MATCH_CONCURRENCY requests=95 applied=325 failed=0 cancelled=0 rejected=25 pendingFrames=10390 maxBatchUnits=8 simSecondsDuringInference=172.65 wallSecondsDuringInference=173.22 inferenceRealTimeRatio=0.997; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests
+NATIVE_MATCH_MODEL_LATENCY samples=64 medianS=1.88 p95S=3.58 maxS=3.67; last 64 completed requests
+NATIVE_MATCH_APPLY replies=95 totalMs=21.6 meanMs=0.23 maxMs=2.35; time spent applying model decisions inside _Process, including the pathfinding their orders trigger
+NATIVE_MATCH_CPU_SUMMARY cpuSeconds=141.17 wallSeconds=295.37 averageCores=0.478 cpuMsPerFrame=7.974; whole process CPU, so a low value beside slow frames means the frame waited outside the game's own CPU work
+NATIVE_MATCH_FOCUS frames=17704 focusedFrames=17704 focusedWallSeconds=295.3 wallSeconds=295.4; an unfocused window changes the pacing regime on this machine
+NATIVE_MATCH_MEMORY baselineResidentMB=236.55 peakSampledResidentMB=246.39 peakManagedMB=12.79; sparse 30-second samples, not a leak proof or peak GPU memory measurement
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=295.28 wallSeconds=295.37 frames=17704 medianMs=16.67 p95Ms=16.99 maxMs=83.54 peakLiving=51 peakNaval=0 sampledPeakManagedMB=12.8 audioFrames=2239 pixels=(3840, 2160)
+MATCH_START model=qwen2.5:1.5b tactical=True
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.1 schedulingAge=0.1 priority=0.1 trigger=Initial review
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

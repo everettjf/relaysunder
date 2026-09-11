@@ -64,8 +64,35 @@ public partial class Main
             float previousSim=sim.Time;
             long baselineResident=0,peakResident=0;
             using var auditProcess=System.Diagnostics.Process.GetCurrentProcess();
+            // In-process CPU accounting. Per-process samplers (ps/top) are unavailable in this
+            // environment, and total processor time separates "the game is busy" from "the game
+            // is waiting on the GPU or on scheduling".
+            auditProcess.Refresh();TimeSpan previousCpu=auditProcess.TotalProcessorTime;double previousCpuWall=timer.Elapsed.TotalSeconds;
+            TimeSpan firstCpu=previousCpu;double firstCpuWall=previousCpuWall;
             float commandAt=0,sampleAt=30,healsObservedAt=-1;int audioFrames=0,maxLiving=0,maxNaval=0,repairPulses=0;long peakManaged=0;
             var observedSiege=new HashSet<Shell>();var siegeLaunches=new int[2];
+            string Pace(List<double> values)
+            {
+                if(values.Count==0)return "n=0";
+                var sorted=values.ToArray();Array.Sort(sorted);
+                int paceMedian=(sorted.Length-1)/2,paceP95=(int)Math.Ceiling(sorted.Length*.95)-1;
+                return $"n={sorted.Length} medianMs={sorted[paceMedian]:F2} p95Ms={sorted[paceP95]:F2} maxMs={sorted[^1]:F2} over33={sorted.Count(v=>v>1000.0/30)} over50={sorted.Count(v=>v>50)}";
+            }
+            // Printed after a completed match and again before a timeout aborts it, so a stalled
+            // match still reports its pacing and CPU evidence instead of losing it.
+            void ReportTelemetry()
+            {
+                var latency=inferenceSamples.OrderBy(x=>x).ToArray();
+                GD.Print($"NATIVE_MATCH_PACING all[{Pace(frames)}] inferenceInFlight[{Pace(inferenceFrames)}] idle[{Pace(idleFrames)}]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps");
+                GD.Print($"NATIVE_MATCH_CONCURRENCY requests={requests} applied={sim.Applied} failed={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders} pendingFrames={pendingFrames} maxBatchUnits={maxBatchUnits} simSecondsDuringInference={inferenceSimSeconds:F2} wallSecondsDuringInference={inferenceWallSeconds:F2} inferenceRealTimeRatio={(inferenceWallSeconds<=0?0:inferenceSimSeconds/inferenceWallSeconds):F3}; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests");
+                GD.Print($"NATIVE_MATCH_MODEL_LATENCY samples={latency.Length} medianS={(latency.Length==0?0:latency[(latency.Length-1)/2]):F2} p95S={(latency.Length==0?0:latency[(int)Math.Ceiling(latency.Length*.95)-1]):F2} maxS={(latency.Length==0?0:latency[^1]):F2}; last {latency.Length} completed requests");
+                GD.Print($"NATIVE_MATCH_APPLY replies={nativeApplyReplies} totalMs={nativeApplyMilliseconds:F1} meanMs={(nativeApplyReplies==0?0:nativeApplyMilliseconds/nativeApplyReplies):F2} maxMs={nativeApplyMaxMilliseconds:F2}; time spent applying model decisions inside _Process, including the pathfinding their orders trigger");
+                auditProcess.Refresh();var cpuEnd=auditProcess.TotalProcessorTime;double cpuEndWall=timer.Elapsed.TotalSeconds;
+                double cpuSeconds=(cpuEnd-firstCpu).TotalSeconds,cpuWallSeconds=cpuEndWall-firstCpuWall;
+                GD.Print($"NATIVE_MATCH_CPU_SUMMARY cpuSeconds={cpuSeconds:F2} wallSeconds={cpuWallSeconds:F2} averageCores={cpuSeconds/Math.Max(.001,cpuWallSeconds):F3} cpuMsPerFrame={(frames.Count==0?0:cpuSeconds*1000/frames.Count):F3}; whole process CPU, so a low value beside slow frames means the frame waited outside the game's own CPU work");
+                GD.Print($"NATIVE_MATCH_FOCUS frames={frames.Count} focusedFrames={focusedFrames} focusedWallSeconds={focusedWallSeconds:F1} wallSeconds={timer.Elapsed.TotalSeconds:F1}; an unfocused window changes the pacing regime on this machine");
+                GD.Print($"NATIVE_MATCH_MEMORY baselineResidentMB={baselineResident/1048576.0:F2} peakSampledResidentMB={peakResident/1048576.0:F2} peakManagedMB={peakManaged/1048576.0:F2}; sparse 30-second samples, not a leak proof or peak GPU memory measurement");
+            }
             void OpeningSnapshot(string name)
             {
                 GD.Print("NATIVE_OPENING "+System.Text.Json.JsonSerializer.Serialize(new{name,seconds=sim.Time,
@@ -83,7 +110,7 @@ public partial class Main
             {
                 bool inferenceInFlight=pending is {IsCompleted:false};
                 maxBatchUnits=Math.Max(maxBatchUnits,inFlight.Length);
-                if(timer.Elapsed.TotalSeconds>1000||sim.Time>900){NativeTacticalSnapshot("timeout");throw new Exception("Native full-match timeout");}
+                if(timer.Elapsed.TotalSeconds>1000||sim.Time>900){NativeTacticalSnapshot("timeout");ReportTelemetry();throw new Exception("Native full-match timeout");}
                 if(sim!=world||BattleSuspended||!hybrid&&(pending!=null||requests!=0))throw new Exception("Native match interrupted or unexpected inference");
                 if(sim.Time>=commandAt)
                 {
@@ -109,6 +136,9 @@ public partial class Main
                 {
                     long memory=GC.GetTotalMemory(false);peakManaged=Math.Max(peakManaged,memory);
                     auditProcess.Refresh();long resident=auditProcess.WorkingSet64;if(baselineResident==0)baselineResident=resident;peakResident=Math.Max(peakResident,resident);
+                    TimeSpan cpuNow=auditProcess.TotalProcessorTime;double cpuWallNow=timer.Elapsed.TotalSeconds;
+                    GD.Print($"NATIVE_MATCH_CPU game={sim.Time:F1} windowCores={(cpuNow-previousCpu).TotalSeconds/Math.Max(.001,cpuWallNow-previousCpuWall):F3} averageCores={(cpuNow-firstCpu).TotalSeconds/Math.Max(.001,cpuWallNow-firstCpuWall):F3}; this process only, all threads, not GPU time");
+                    previousCpu=cpuNow;previousCpuWall=cpuWallNow;
                     GD.Print($"NATIVE_MATCH_SAMPLE game={sim.Time:F1} wall={timer.Elapsed.TotalSeconds:F1} living={sim.MobileCount(0)+sim.MobileCount(1)} cores={sim.Base(0).Hp:F0}/{sim.Base(1).Hp:F0} managedMB={memory/1048576.0:F1} residentMB={resident/1048576.0:F1} audioFrames={audioFrames} requests={requests} applied={sim.Applied} failures={failedCalls} cancelled={cancelledObsoleteCalls} inFlight={inFlight.Length} focused={GetWindow().HasFocus()}");
                     if(opening&&sampleAt>=90&&sampleAt<=240)OpeningSnapshot($"{sampleAt:F0}");
                     if(combined)
@@ -151,20 +181,7 @@ public partial class Main
             GD.Print($"NATIVE_SIEGE_LAUNCHES player={siegeLaunches[0]} computer={siegeLaunches[1]}");
             GD.Print($"NATIVE_MATCH_AI model={auditModel} requests={requests} applied={sim.Applied} failures={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders}");
             frames.Sort();
-            string Pace(List<double> values)
-            {
-                if(values.Count==0)return "n=0";
-                var sorted=values.ToArray();Array.Sort(sorted);
-                int paceMedian=(sorted.Length-1)/2,paceP95=(int)Math.Ceiling(sorted.Length*.95)-1;
-                return $"n={sorted.Length} medianMs={sorted[paceMedian]:F2} p95Ms={sorted[paceP95]:F2} maxMs={sorted[^1]:F2} over33={sorted.Count(v=>v>1000.0/30)} over50={sorted.Count(v=>v>50)}";
-            }
-            var latency=inferenceSamples.OrderBy(x=>x).ToArray();
-            GD.Print($"NATIVE_MATCH_PACING all[{Pace(frames)}] inferenceInFlight[{Pace(inferenceFrames)}] idle[{Pace(idleFrames)}]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps");
-            GD.Print($"NATIVE_MATCH_CONCURRENCY requests={requests} applied={sim.Applied} failed={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders} pendingFrames={pendingFrames} maxBatchUnits={maxBatchUnits} simSecondsDuringInference={inferenceSimSeconds:F2} wallSecondsDuringInference={inferenceWallSeconds:F2} inferenceRealTimeRatio={(inferenceWallSeconds<=0?0:inferenceSimSeconds/inferenceWallSeconds):F3}; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests");
-            GD.Print($"NATIVE_MATCH_MODEL_LATENCY samples={latency.Length} medianS={(latency.Length==0?0:latency[(latency.Length-1)/2]):F2} p95S={(latency.Length==0?0:latency[(int)Math.Ceiling(latency.Length*.95)-1]):F2} maxS={(latency.Length==0?0:latency[^1]):F2}; last {latency.Length} completed requests");
-            GD.Print($"NATIVE_MATCH_APPLY replies={nativeApplyReplies} totalMs={nativeApplyMilliseconds:F1} meanMs={(nativeApplyReplies==0?0:nativeApplyMilliseconds/nativeApplyReplies):F2} maxMs={nativeApplyMaxMilliseconds:F2}; time spent applying model decisions inside _Process, including the pathfinding their orders trigger");
-            GD.Print($"NATIVE_MATCH_FOCUS frames={frames.Count} focusedFrames={focusedFrames} focusedWallSeconds={focusedWallSeconds:F1} wallSeconds={timer.Elapsed.TotalSeconds:F1}; an unfocused window changes the pacing regime on this machine");
-            GD.Print($"NATIVE_MATCH_MEMORY baselineResidentMB={baselineResident/1048576.0:F2} peakSampledResidentMB={peakResident/1048576.0:F2} peakManagedMB={peakManaged/1048576.0:F2}; sparse 30-second samples, not a leak proof or peak GPU memory measurement");
+            ReportTelemetry();
             GD.Print($"NATIVE_MATCH_COMPLETE winner={sim.Winner} reason={sim.EndReason} gameSeconds={sim.Time:F2} wallSeconds={timer.Elapsed.TotalSeconds:F2} frames={frames.Count} medianMs={frames[frames.Count/2]:F2} p95Ms={frames[(int)(frames.Count*.95)]:F2} maxMs={frames[^1]:F2} peakLiving={maxLiving} peakNaval={maxNaval} sampledPeakManagedMB={peakManaged/1048576.0:F1} audioFrames={audioFrames} pixels={GetWindow().Size}");
             debriefReplay.EmitSignal(Button.SignalName.Pressed);
             await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
