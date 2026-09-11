@@ -21,6 +21,15 @@ public static class Tests
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,true,0))=="repair","Repair does not sound like production completion");
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,FromAir:true))=="airshot","Airborne guns select shorter firing audio");
             Check(!SoundSynthesis.Pcm("photon").SequenceEqual(SoundSynthesis.Pcm("shot"))&&!SoundSynthesis.Pcm("repair").SequenceEqual(SoundSynthesis.Pcm("ready")),"Distinct combat cues have distinct PCM");
+            Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,SourceKind:Kind.Tank))=="cannon"&&
+                SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,SourceKind:Kind.Harvester))=="rifle"&&
+                SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,SourceKind:Kind.Artillery))=="arty"&&
+                SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,SourceKind:Kind.Sentinel))=="aa"&&
+                SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,SourceKind:Kind.Tidebreaker))=="naval",
+                "Weapon classes map to distinct firing cues instead of one generic shot");
+            Check(new[]{"cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"}
+                .All(cue=>SoundSynthesis.Pcm(cue).Length>0)&&SoundSynthesis.Pcm("explosion_big").Length>SoundSynthesis.Pcm("explosion").Length,
+                "Shell launches, incoming warnings and impacts carry their own samples");
             ExpansionRecoveryTests.Run(Check);
             ExhaustedEconomyTests.Run(Check);
             CombatLayerTests.Run(Check);

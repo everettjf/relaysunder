@@ -6,7 +6,11 @@ namespace SignalFront;
 public partial class Main
 {
     private AudioStreamPlayer? musicBed,musicPulse;
-    private float musicVolume=.3f,musicIntensity;
+    // The ambience is a low drone, so it sits well below the effects bed. 0.3 was the shipped
+    // default before; a saved value equal to that old default is migrated rather than kept, so
+    // players who never touched the slider get the quieter mix.
+    private const float DefaultMusicVolume=.18f,LegacyDefaultMusicVolume=.3f;
+    private float musicVolume=DefaultMusicVolume,musicIntensity;
     private double musicThreatUntil;
     private Simulation? musicWorld;
     private void SetupMusic()

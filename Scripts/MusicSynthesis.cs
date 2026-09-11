@@ -1,65 +1,50 @@
 using System;
 namespace SignalFront;
 
-// Original looping score: four slow chords with a separate rhythmic combat layer.
-// Everything is rendered once to PCM; combat never synthesizes audio on a frame.
+// Original looping ambience: a low industrial drone, not a melody and not a rhythm. A detuned root
+// stack, a fifth and an octave beat slowly against each other, with a quiet low rumble underneath;
+// the combat layer adds a lower, tenser drone with a slow tremolo. Every frequency is snapped to an
+// exact multiple of the loop rate, so the loop is phase continuous and the seam is inaudible.
+// Rendered once to PCM at startup; nothing is synthesized per frame.
 internal static class MusicSynthesis
 {
     internal const int Rate=22050;
-    internal const double Beat=2.0/3;
-    internal const int Frames=940800; // 64 beats / 90 BPM, exact at 22.05 kHz.
+    internal const int Frames=529200; // 24 s at 22.05 kHz.
+    private static double LoopSeconds=>(double)Frames/Rate;
+    private static double Snap(double frequency)=>Math.Max(1,Math.Round(frequency*LoopSeconds))/LoopSeconds;
+
     internal static byte[] Render(bool combat)
     {
         var left=new float[Frames];var right=new float[Frames];
-        void Note(double at,double duration,double frequency,float gain,float pan,bool pluck=false)
+        (double Frequency,float Gain,float Pan)[] voices=combat
+            ?new[]{(41.0,.34f,0f),(55.0,.30f,0f),(58.3,.22f,0f),(82.4,.16f,-.35f),(87.3,.14f,.35f),(110.0,.08f,.2f),(123.5,.06f,-.2f)}
+            :new[]{(36.7,.34f,0f),(55.0,.26f,0f),(82.4,.18f,-.3f),(110.0,.10f,.3f),(164.8,.05f,0f)};
+        double swell=Snap(combat?.11:.07),tremolo=Snap(.55);
+        foreach(var voice in voices)
         {
-            int count=(int)(duration*Rate),start=(int)(at*Rate);
-            double phase=0;
-            for(int i=0;i<count;i++)
+            double frequency=Snap(voice.Frequency),phase=0;
+            for(int i=0;i<Frames;i++)
             {
-                double t=(double)i/Rate,p=(double)i/count;
-                double envelope=pluck?Math.Min(1,t/.012)*Math.Exp(-p*6)*Math.Min(1,(1-p)*30):Math.Pow(Math.Sin(Math.PI*p),2);
+                double time=(double)i/Rate;
                 phase+=2*Math.PI*frequency/Rate;
-                float value=(float)((Math.Sin(phase)+.18*Math.Sin(phase*2)+.06*Math.Sin(phase*3))*envelope)*gain;
-                int frame=(start+i)%Frames;
-                left[frame]+=value*MathF.Sqrt((1-pan)*.5f);right[frame]+=value*MathF.Sqrt((1+pan)*.5f);
+                double breathing=.78+.22*Math.Sin(2*Math.PI*swell*time);
+                double pulse=combat?1+.28*Math.Sin(2*Math.PI*tremolo*time):1;
+                float value=(float)(Math.Sin(phase)*breathing*pulse)*voice.Gain;
+                left[i]+=value*MathF.Sqrt((1-voice.Pan)*.5f);
+                right[i]+=value*MathF.Sqrt((1+voice.Pan)*.5f);
             }
         }
-        double Hz(int midi)=>440*Math.Pow(2,(midi-69)/12.0);
-        int[] roots={38,34,41,36};
-        for(int section=0;section<4;section++)
+        // Low rumble built from bin-snapped tones with fixed phases, so it loops without a seam and
+        // reads as machinery rather than as hiss.
+        for(int n=0;n<6;n++)
         {
-            int root=roots[section];double start=section*16*Beat;
-            if(!combat)
+            double frequency=Snap(18+n*11+(combat?3:0)),phase=(n*1.7+.3)%(2*Math.PI);
+            float gain=(combat?.05f:.032f)/(1+n*.35f);
+            for(int i=0;i<Frames;i++)
             {
-                int third=section==0?3:4;
-                foreach(int interval in new[]{0,12,12+third,19})
-                    Note(start,18*Beat,Hz(root+interval),interval==0?.13f:.065f,interval==0?0:(interval%3-1)*.55f);
-                for(int n=0;n<4;n++)
-                    Note(start+(n*4+1)*Beat,3.5*Beat,Hz(root+new[]{24,31,24+third,26}[n]),.024f,n%2==0?-.65f:.65f,true);
-            }
-            else
-            {
-                for(int n=0;n<16;n++)
-                {
-                    Note(start+n*Beat,.8*Beat,Hz(root),.14f,0,true);
-                    if(n%2==0)Note(start+(n+.5)*Beat,.65*Beat,Hz(root+new[]{24,31,36,31}[n/2%4]),.04f,n%4==0?-.45f:.45f,true);
-                }
-            }
-        }
-        if(combat)
-        {
-            var noise=new Random(7041);
-            for(int beat=0;beat<64;beat++)
-            {
-                int start=(int)(beat*Beat*Rate);
-                for(int i=0;i<(int)(.22*Rate);i++)
-                {
-                    double t=(double)i/Rate;
-                    float kick=(float)(Math.Sin(2*Math.PI*(48*t+5*(1-Math.Exp(-t*24))))*Math.Exp(-t*24))*.15f;
-                    if(beat%4 is 1 or 3)kick+=(float)((noise.NextDouble()*2-1)*Math.Exp(-t*38))*.07f;
-                    left[(start+i)%Frames]+=kick;right[(start+i)%Frames]+=kick;
-                }
+                phase+=2*Math.PI*frequency/Rate;
+                float value=(float)Math.Sin(phase)*gain;
+                left[i]+=value;right[i]+=value*(n%2==0?1f:.92f);
             }
         }
         float peak=0;

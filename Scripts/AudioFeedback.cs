@@ -5,22 +5,74 @@ using System.Linq;
 namespace SignalFront;
 public static class SoundSynthesis
 {
-    public static string? ShotCue(Shot shot)=>shot.PhotonLink?null:shot.Heal?"repair":shot.Photon?"photon":shot.From==shot.To?"impact":shot.FromAir?"airshot":"shot";
+    // Weapon fire is separated by the shooter's kind so a rifle crack, a tank cannon, a rocket
+    // launch, a siege report, an anti-air burst and a point-defence tick all sound different.
+    public static string? ShotCue(Shot shot)
+    {
+        if(shot.PhotonLink)return null;
+        if(shot.Heal)return "repair";
+        if(shot.Photon)return "photon";
+        if(shot.From==shot.To)return "impact";
+        if(shot.FromAir)return shot.SourceKind==Kind.Hornet?"drone_gun":"airshot";
+        return shot.SourceKind switch
+        {
+            Kind.Tank or Kind.Turret or Kind.Base=>"cannon",
+            Kind.Infantry or Kind.Harvester=>"rifle",
+            Kind.Rocket=>"rocket",
+            Kind.Artillery=>"arty",
+            Kind.Atlas=>"missile",
+            Kind.Sentinel=>"aa",
+            Kind.Aegis=>"pd",
+            Kind.PhotonArray=>"photon",
+            Kind.Tidebreaker=>"naval",
+            Kind.Hornet=>"drone_gun",
+            Kind.Kestrel=>"airshot",
+            _=>"shot"
+        };
+    }
+    // Duration, base frequency, pitch sweep across the sample, noise mix, attack and decay exponent.
+    private static (float Duration,float Frequency,float Sweep,float Noise,float Attack,float Decay) Voice(string cue)=>cue switch
+    {
+        "click"=>(.04f,1200f,-.2f,.08f,.002f,2.2f),
+        "ready"=>(.12f,740f,0f,0f,.004f,2f),
+        "warning"=>(.32f,420f,-.05f,.05f,.01f,1.6f),
+        "cannon"=>(.28f,150f,-.35f,.5f,.002f,2.6f),
+        "rifle"=>(.07f,900f,-.5f,.45f,.001f,3.2f),
+        "rocket"=>(.32f,320f,.2f,.55f,.008f,2.2f),
+        "drone_gun"=>(.10f,640f,-.25f,.3f,.003f,2.4f),
+        "aa"=>(.09f,1050f,-.3f,.28f,.002f,2.6f),
+        "pd"=>(.06f,1500f,-.2f,.18f,.001f,3f),
+        "naval"=>(.36f,120f,-.3f,.55f,.004f,2.4f),
+        "missile"=>(.55f,220f,.35f,.4f,.02f,1.6f),
+        "arty"=>(.45f,95f,-.25f,.65f,.003f,2.2f),
+        "incoming"=>(.55f,1500f,-.75f,.22f,.05f,1.2f),
+        "impact"=>(.25f,90f,-.2f,.6f,.001f,2.6f),
+        "explosion"=>(.40f,70f,-.3f,.75f,.001f,2.2f),
+        "explosion_big"=>(.85f,48f,-.35f,.8f,.002f,1.8f),
+        "photon"=>(.24f,980f,.05f,.04f,.003f,2f),
+        "repair"=>(.16f,600f,.2f,.02f,.004f,1.8f),
+        "airshot"=>(.09f,210f,-.2f,.8f,.002f,2.4f),
+        "shot"=>(.12f,130f,-.25f,.55f,.002f,2.4f),
+        "victory"=>(.65f,520f,.6f,.02f,.01f,1.4f),
+        "defeat"=>(.65f,190f,-.5f,.04f,.01f,1.4f),
+        _=>(.12f,300f,0f,.3f,.004f,2f)
+    };
     public static byte[] Pcm(string cue)
     {
-        const int rate=22050;float duration=cue is "victory" or "defeat"?.65f:cue=="impact"?.25f:cue=="photon"?.24f:cue=="repair"?.16f:cue=="airshot"?.09f:.12f;
-        int count=(int)(rate*duration);var bytes=new byte[count*2];var random=new Random(41);
-        float frequency=cue switch{"photon"=>980,"repair"=>600,"airshot"=>210,"ready"=>740,"warning"=>420,"impact"=>90,"shot"=>130,"victory"=>520,"defeat"=>190,_=>880};
+        const int rate=22050;
+        var voice=Voice(cue);
+        int count=(int)(rate*voice.Duration);var bytes=new byte[count*2];var random=new Random(41);
         for(int i=0;i<count;i++)
         {
-            float t=(float)i/rate,progress=t/duration;
-            float pitch=frequency*(cue=="victory"?1+(int)(progress*3)*.25f:cue=="defeat"?1-progress*.5f:1-progress*.2f);
+            float t=(float)i/rate,progress=t/voice.Duration;
+            float pitch=voice.Frequency*(1+voice.Sweep*progress);
             float wave=MathF.Sin(Mathf.Tau*pitch*t);
+            // A second harmonic keeps the low thumps and explosions audible on small speakers.
+            if(voice.Frequency<300)wave=wave*.8f+MathF.Sin(Mathf.Tau*pitch*2*t)*.25f;
             if(cue=="photon")wave=wave*.65f+MathF.Sin(Mathf.Tau*pitch*2.01f*t)*.2f;
             if(cue=="repair")wave=(wave+MathF.Sin(Mathf.Tau*pitch*1.5f*t))*.22f;
-            if(cue=="airshot")wave=wave*.2f+((float)random.NextDouble()*2-1)*.8f;
-            if(cue is "shot" or "impact")wave=wave*.35f+((float)random.NextDouble()*2-1)*.65f;
-            float envelope=MathF.Min(1,t/.004f)*MathF.Pow(1-progress,2);
+            if(voice.Noise>0)wave=wave*(1-voice.Noise)+((float)random.NextDouble()*2-1)*voice.Noise;
+            float envelope=MathF.Min(1,t/voice.Attack)*MathF.Pow(1-progress,voice.Decay);
             short sample=(short)(wave*envelope*8500);bytes[i*2]=(byte)(sample&255);bytes[i*2+1]=(byte)((sample>>8)&255);
         }
         return bytes;
@@ -33,6 +85,9 @@ public partial class Main
     private readonly Dictionary<AudioStreamPlayer,int> voicePriorities=new();
     private readonly HashSet<Shot> heardShots=new();
     private readonly HashSet<Shell> heardShells=new();
+    private readonly HashSet<Shell> previousShells=new();
+    private readonly List<Shell> impactScratch=new();
+    private readonly Dictionary<string,double> cueNextAt=new();
     private readonly HashSet<Destruction> heardDestructions=new();
     private Simulation? audioWorld;
     private string heardNotice="";
@@ -101,17 +156,29 @@ public partial class Main
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
         {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
-        var musicPreference=config.GetValue("audio","music",.3f);
+        var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
         if((musicPreference.VariantType is Variant.Type.Float or Variant.Type.Int)&&double.IsFinite(musicPreference.AsDouble()))
+        {
             musicVolume=Math.Clamp((float)musicPreference,0,1);
-        foreach(string cue in new[]{"click","ready","warning","shot","impact","photon","repair","airshot","victory","defeat"})cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
-        for(int i=0;i<6;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
+            // Anyone who never moved the slider still carries the older, louder default.
+            if(Math.Abs(musicVolume-LegacyDefaultMusicVolume)<.001f)musicVolume=DefaultMusicVolume;
+        }
+        foreach(string cue in new[]{"click","ready","warning","shot","impact","photon","repair","airshot","victory","defeat",
+            "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
+            cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+        for(int i=0;i<10;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
         SetupMusic();
     }
     private void PlayCue(string cue,int? priorityOverride=null)
     {
         if(quittingApplication||mutedAudio||effectsVolume<=0||!cues.TryGetValue(cue,out var stream))return;
-        int priority=priorityOverride??(cue switch{"victory" or "defeat"=>3,"warning"=>2,"click" or "ready"=>1,_=>0});
+        // Sustained fire would otherwise stack one voice per shot into a wall of noise; rapid weapon
+        // cues are spaced so the mix stays readable.
+        double now=Time.GetTicksMsec()/1000.0;
+        double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,_=>0};
+        if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return;
+        if(spacing>0)cueNextAt[cue]=now+spacing;
+        int priority=priorityOverride??(cue switch{"victory" or "defeat"=>3,"warning" or "incoming" or "explosion_big"=>2,"click" or "ready" or "explosion"=>1,_=>0});
         var voice=voices.FirstOrDefault(v=>!v.Playing);
         if(voice==null)
         {
@@ -126,7 +193,7 @@ public partial class Main
     private void UpdateAudio()
     {
         if(!running)return;
-        if(audioWorld!=sim){foreach(var voice in voices)voice.Stop();audioWorld=sim;heardShots.Clear();heardShells.Clear();heardDestructions.Clear();heardNotice=sim.Notice;heardResult=false;}
+        if(audioWorld!=sim){foreach(var voice in voices)voice.Stop();audioWorld=sim;heardShots.Clear();heardShells.Clear();previousShells.Clear();heardDestructions.Clear();heardNotice=sim.Notice;heardResult=false;}
         if(sim.Finished)
         {
             if(!heardResult)
@@ -139,8 +206,27 @@ public partial class Main
         if(BattleSuspended)return;
         if(sim.Notice!=heardNotice){heardNotice=sim.Notice;PlayCue("ready");}
         foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&sim.IsVisible(0,shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
-        foreach(var shell in sim.Shells)if(sim.IsVisible(0,shell.To)&&heardShells.Add(shell))PlayCue("warning");
-        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&(effect.SeenBy&1)!=0&&sim.IsVisible(0,effect.Position))PlayCue("impact");
+        // Shells get a distinct treatment from instant shots: the launch report is heard when the
+        // battery is in view, the whistle is heard when the impact point is, and the landing itself
+        // is reported when the tracked shell leaves the world.
+        foreach(var shell in sim.Shells)
+        {
+            bool atTarget=sim.IsVisible(0,shell.To),atSource=sim.IsVisible(0,shell.From);
+            if((atTarget||atSource)&&heardShells.Add(shell))
+            {
+                if(atTarget)PlayCue(shell.CruiseMissile?"missile":"incoming",2);
+                else PlayCue(shell.CruiseMissile?"missile":"arty",0);
+            }
+            previousShells.Add(shell);
+        }
+        impactScratch.Clear();
+        foreach(var shell in previousShells)if(!sim.Shells.Contains(shell))impactScratch.Add(shell);
+        foreach(var shell in impactScratch)
+        {
+            previousShells.Remove(shell);
+            if(sim.Time>=shell.Impact-.1f&&sim.IsVisible(0,shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
+        }
+        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&(effect.SeenBy&1)!=0&&sim.IsVisible(0,effect.Position))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
         heardDestructions.IntersectWith(sim.Destructions);
         heardShots.IntersectWith(sim.Shots);heardShells.IntersectWith(sim.Shells);
     }
