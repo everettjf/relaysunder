@@ -65,9 +65,9 @@ environment line explains why:
 | 2 | held for the whole run | median 16.66, P95 18.53, max 33.31 ms, 0 over 33.3 ms | median 26.19, max 29.34 | median 26.90, max 27.38 |
 
 Run 1 also shifted its median from 16.66 ms to about 12.0 ms from frame ~10800 onward and lost
-about 200 MB of resident memory, while run 2 held 16.64–16.67 ms median and 18.53–18.89 ms P95
-in every one of its ten segments with focus, vsync `Enabled`, 60 Hz refresh and an unchanged
-fullscreen 3840 × 2160 window throughout. The 1.2 s stall and the regimen change in run 1 are
+about 200 MB of resident memory, while run 2 held a 16.66–16.67 ms complete-interval median and
+18.55–18.89 ms P95 in every one of its ten segments with focus, vsync `Enabled`, 60 Hz refresh
+and an unchanged fullscreen 3840 × 2160 window throughout. The 1.2 s stall and the regimen change in run 1 are
 therefore attributed to the lost-focus window and the operating system, not to game load — an
 inference from the recorded environment, not a profiler trace. Run 1 was not a benchmark of the
 game; it was a benchmark of a backgrounded window.
