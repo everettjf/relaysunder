@@ -174,6 +174,70 @@ questions at the end.
 - The twelve deterministic scripted matches do not exercise input and must stay byte-identical.
 - Native captures for HUD, tutorials and manual text after any text change; zero renderer errors.
 
+## Workstream C — Map pack (proposal)
+
+### What the map system already supports (verified in source)
+
+Six maps exist today: three with compact 24 × 20 legacy forms (v1/v2 saves) and 48 × 36 expanded
+forms, plus Frontier Expanse 96 × 72, Iron Corridor 80 × 60 and Tempest Coast 96 × 72. A map is pure
+data — `MapDefinition(Name, Description, Rocks[], Ore[], GroundA, GroundB, Water?, Width, Height,
+PlayerStart, EnemyStart, Relay)` — and almost everything else is already generic over `Maps.All`:
+
+- the setup menu, the map briefing and `BattlefieldPreview` draw straight from the definition, so a
+  new map previews itself;
+- `LargeMapTests` applies every map at index ≥ `LegacyCount` to the same invariants: at least 4800
+  cells, at least 60 tiles of core separation, legal starts and deposits, a ≥ 50-tile enemy
+  approach, relay and every deposit reachable, enemy core concealed, central resources supporting
+  forward construction, save/load geometry, ocean traversal and harvesters that actually collect;
+- `--map-briefing-render` and `--expanded-map-render` capture every map natively and assert the
+  opening / paid-base / overview / minimap / camera states;
+- the tutorial matrix runs `Maps.All.Length × 2` cases (currently 12);
+- `--routing-benchmark` and `--mining-benchmark` iterate every large map;
+- saves store a map index and validate it against `Maps.All.Length`, and indices ≥ `LegacyCount`
+  already require save version 3, so **appending new maps is save-compatible** as long as existing
+  indices never move.
+
+### The real gap is visual sameness, not capacity
+
+`DrawBattleTerrain` selects its tint from `sim.MapIndex == 1` alone, and the per-map `GroundA` /
+`GroundB` colours are stored but never read. An arctic map, a desert map and an island map would
+therefore render with the *same* ground and the same flat rocks. Adding maps without the per-map
+style slice of workstream A would give ten layouts that all look alike.
+
+### Proposed pack
+
+Adding four maps reaches ten; two more reach twelve. Each is chosen to exercise something the current
+six do not:
+
+| Map | Size | Idea | What it exercises |
+|---|---|---|---|
+| Arctic Circle | 96 × 72 | Land ring around a central frozen sea with two bridges | Naval control of the middle, bridge chokepoints |
+| Antarctic Shelf | 96 × 72 | Vast open ice plain, scattered outcrops, one coastal flank | Long armor flanks, minimal cover |
+| Emerald Archipelago | 96 × 72 | Five to seven islands with deposits split between them | Landings, with navy and air as primary arms |
+| Canyon Pass | 80 × 60 | Two parallel ridge walls with three gaps and central ore | Chokepoints, artillery and siege play |
+| Urban Ruins (optional) | 80 × 60 | Street grid of many small rock blocks | Cover-dense infantry and ambush play |
+| Twin Rivers (optional) | 96 × 72 | Two rivers with two bridges each | Split pushes and defended crossings |
+
+New maps are appended at indices 6+, keep `DefaultIndex = 3`, and need no legacy compact form.
+
+### Work needed
+
+1. **Per-map style slice of A/T1**: a `TerrainStyle` per map (rock, ash, ice, sand, urban) driving the
+   palette from `GroundA` / `GroundB`, plus a shoreline band, so the pack is visually distinct. This
+   is the smallest slice of the terrain plan that makes a map pack worth having.
+2. **Authoring helpers** in `Maps.cs` (rectangle, ring, corridor, island, mirror) so layouts are
+   readable and symmetric by construction instead of hand-written coordinate lists.
+3. **A new deterministic fairness audit** that every map must pass: mirror symmetry of rocks, water
+   and deposits; equal deposit count and distance per side; a minimum of free buildable tiles per
+   base; every deposit reachable from both bases; relay reachable; ocean connectivity and coastal
+   access on naval maps; no spawn inside rock or water.
+4. **Gates that already exist and will simply grow**: `LargeMapTests` invariants, briefing and
+   expanded-map native captures, the tutorial matrix (12 → 20 cases, or 24 at twelve maps),
+   `--routing-benchmark` cold/burst cost at each new size, and `--skirmish-benchmark` scripted
+   matches on the new maps to confirm they are playable and finish by core destruction.
+5. **Human balance is still yours**: symmetry and completion can be automated; whether a map is fun
+   and fairly balanced cannot.
+
 ## Supporting work
 
 - **Zoom UX.** Large maps open at 0.2× zoom and the wheel step is ×1.15, so reaching the 2.5×
