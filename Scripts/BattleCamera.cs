@@ -3,7 +3,7 @@ namespace SignalFront;
 public partial class Main
 {
     private float battleZoom=1;
-    private float DefaultBattleZoom=>sim.ExpandedMap?.2f:1;
+    private float DefaultBattleZoom=>sim.ExpandedMap?.35f:1;
     private Vector2 battleOffset;
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
@@ -30,7 +30,7 @@ public partial class Main
     }
     private void ZoomBattle(Vector2 point,bool closer)
     {
-        ZoomBattleBy(point,closer?1.15f:1/1.15f);
+        ZoomBattleBy(point,closer?1.3f:1/1.3f);
     }
     private void ZoomBattleBy(Vector2 point,float factor)
     {
@@ -81,6 +81,14 @@ public partial class Main
                 return true;
             }
             if(button.Position.X>=BattleRight||button.Position.Y<80||button.Position.Y>=BattleBottom)return false;
+            // Red Alert 2 scrolling: the right button orders on a click and scrolls on a drag. The
+            // press is recorded here and the order is issued on release only if the pointer never
+            // crossed the drag threshold.
+            if(button.ButtonIndex==MouseButton.Right)
+            {
+                if(button.Pressed){RightButtonPressed(button.Position);return false;}
+                return RightButtonReleased();
+            }
             if(button.ButtonIndex==MouseButton.Middle){panningBattle=button.Pressed;return true;}
             if(button.Pressed&&button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
             {
@@ -88,6 +96,8 @@ public partial class Main
                 return true;
             }
         }
+        if(input is InputEventMouseMotion rightMotion&&rightButtonHeld&&RightButtonMotion(rightMotion))
+        {mouse=rightMotion.Position;return true;}
         if(input is InputEventMouseMotion motion&&panningBattle)
         {battleOffset+=motion.Relative;ClampBattleCamera();mouse=motion.Position;return true;}
         return false;

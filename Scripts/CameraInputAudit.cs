@@ -60,6 +60,7 @@ public partial class Main
         _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false});
         _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=true});
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=false});
         if(Project(mapTarget).DistanceTo(battleCenter)>.01f||troop.Revision!=revision||sim.Units.Count!=unitCount||placing!=Kind.PowerPlant||!selected.Contains(troop.Id)||dragging)
             throw new Exception("Minimap navigation leaked an order, placement or selection input");
         placing=null;selected.Clear();battleOffset=Vector2.Zero;
@@ -114,6 +115,7 @@ public partial class Main
                 selected.Clear();selected.Add(tank.Id);
                 var targetRoof=UnitScreen(enemy)+new Vector2(0,-50)*zoom;
                 _UnhandledInput(new InputEventMouseButton{Position=targetRoof,ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=targetRoof,ButtonIndex=MouseButton.Right,Pressed=false});
                 if(tank.Target!=enemy.Id)throw new Exception("Right-click factory roof did not target enemy at zoom "+zoom);
             }
             GD.Print("BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels");

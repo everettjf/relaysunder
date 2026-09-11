@@ -232,6 +232,7 @@ public partial class Main : Node2D
         UpdateMusic(delta);
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAudio+=allocNow-allocMark;allocMark=allocNow;}
         UpdateCoreAlert();
+        TrackLastEvent();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
         UpdateEconomyUI();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
@@ -243,6 +244,7 @@ public partial class Main : Node2D
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
         if(airControlsFixture)hud.Text="DEV AIR CONTROLS / Manual fixture / AI disabled";
+        EdgeScroll((float)delta);
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessUi+=allocNow-allocMark;allocMark=allocNow;}
         QueueRedraw();
         if(profileAllocations){allocProcessOther+=GC.GetAllocatedBytesForCurrentThread()-allocMark;allocFrames++;}
@@ -270,17 +272,32 @@ public partial class Main : Node2D
         if(e is InputEventKey saveKey&&saveKey.Pressed&&!saveKey.Echo){if(saveKey.Keycode==Key.F5){QuickSave();return;}if(saveKey.Keycode==Key.F9){QuickLoad();return;}}
         if(!running||sim.Finished)return;
         if(CameraInput(e))return;
-        if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode is Key.Space or Key.Escape)
+        if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode==Key.Pause)
         {TogglePause();return;}
         if(SupportInput(e))return;
         if(!paused&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
-            if(k.Keycode==Key.Escape&&attackMove){attackMove=false;lastEvent="Attack-move cancelled.";return;}
-            if(k.Keycode==Key.Space||k.Keycode==Key.Escape){TogglePause();return;}
+            // Escape opens the battle menu, which suspends play exactly like the original; pause
+            // itself moved to the Pause key and Space became the jump-to-last-event key.
+            if(k.Keycode==Key.Escape)
+            {
+                if(attackMove){attackMove=false;lastEvent="Attack-move cancelled.";return;}
+                battleOptions.ShowPopup();return;
+            }
+            if(k.Keycode==Key.Pause){TogglePause();return;}
+            if(k.Keycode==Key.Space){JumpToLastEvent();return;}
             if(paused)return;
-            if(k.Keycode==Key.Tab)SelectAll();if(k.Keycode==Key.Q)Autonomy();if(k.Keycode==Key.H)Hold();if(k.Keycode==Key.A)attackMove=sim.Units.Any(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
-            if(k.Keycode>=Key.Key1&&k.Keycode<=Key.Key3)UseControlGroup((int)k.Keycode-(int)Key.Key1,k.CtrlPressed||k.MetaPressed,Time.GetTicksMsec());
+            if(k.Keycode==Key.Tab)SelectAll();
+            if(k.Keycode==Key.Q)Autonomy();
+            if(k.Keycode==Key.H)Hold();
+            if(k.Keycode==Key.S)StopOrder();
+            if(k.Keycode==Key.G)GuardOrder();
+            if(k.Keycode==Key.D)DeployOrder();
+            if(k.Keycode==Key.X)ScatterOrder();
+            if(k.Keycode==Key.A)attackMove=sim.Units.Any(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
+            if(k.Keycode>=Key.Key0&&k.Keycode<=Key.Key9)
+                UseControlGroup(k.Keycode==Key.Key0?9:(int)k.Keycode-(int)Key.Key1,k.CtrlPressed||k.MetaPressed,Time.GetTicksMsec());
         }
         if(paused)return;
         if(e is InputEventMouseMotion mm){mouse=mm.Position;}
@@ -296,13 +313,26 @@ public partial class Main : Node2D
                     var rect=new Rect2(dragStart,b.Position-dragStart).Abs();
                     var candidates=sim.Units.Where(u=>u.Team==0&&u.Alive);
                     if(rect.Size.Length()>8){foreach(var u in candidates.Where(u=>!u.Building&&rect.HasPoint(UnitScreen(u))))selected.Add(u.Id);}
-                    else {var hit=b.AltPressed?CycleBuildingPick(candidates,b.Position,previousSelection):PickBattleUnit(candidates,b.Position);if(hit!=null)selected.Add(hit.Id);}
+                    else
+                    {
+                        var hit=b.AltPressed?CycleBuildingPick(candidates,b.Position,previousSelection):PickBattleUnit(candidates,b.Position);
+                        if(hit!=null)selected.Add(hit.Id);
+                        // Red Alert 2: a double click selects every unit of that type on screen.
+                        ulong now=Time.GetTicksMsec();
+                        if(hit!=null&&!hit.Building&&hit.Id==lastLeftClickUnit&&now-lastLeftClickAt<=DoubleClickWindowMilliseconds&&hit.Team==0)
+                            SelectAllOfKind(hit);
+                        else if(now-lastLeftClickAt>DoubleClickWindowMilliseconds||hit?.Id!=lastLeftClickUnit)
+                        {lastLeftClickAt=now;lastLeftClickUnit=hit?.Id??-1;}
+                    }
                 }
             }
-            if(b.ButtonIndex==MouseButton.Right&&b.Pressed)
+            if(b.ButtonIndex==MouseButton.Right&&!b.Pressed)
             {
                 var p=Unproject(b.Position);
-                var target=PickBattleUnit(sim.Units.Where(u=>u.Team==1&&sim.CanSee(0,u)),b.Position);
+                // Ctrl forces fire on whatever is under the pointer, visible or not, and forces a
+                // plain move on empty ground, matching the original's force modifiers.
+                bool force=b.CtrlPressed||b.MetaPressed;
+                var target=PickBattleUnit(sim.Units.Where(u=>u.Team==1&&(force||sim.CanSee(0,u))),b.Position);
                 if(target==null&&!sim.InAirBounds(p))return;
                 var oreTarget=sim.Ores.Where(o=>sim.IsExplored(0,o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
                 var ordered=sim.Units.Where(u=>u.Alive&&!u.Building&&selected.Contains(u.Id)).ToArray();
@@ -310,7 +340,7 @@ public partial class Main : Node2D
                 var movers=ordered.Where(u=>!(relayClicked&&u.Kind is Kind.Infantry or Kind.Rocket)&&!(u.Kind==Kind.Harvester&&oreTarget!=null)).ToArray();
                 var formation=target==null?sim.FormationSlots(movers,p):new Dictionary<int,Vector2>();
                 bool miningCommand=false;int i=0;foreach(var u in ordered)
-                {if(u.Kind is Kind.Infantry or Kind.Rocket&&RelayHit(b.Position)){sim.Order(u,"capture",20000,sim.RelayPosition,"Player capture objective",true);i++;continue;}if(u.Kind==Kind.Harvester&&oreTarget!=null){miningCommand=true;if(sim.AssignMining(u,oreTarget.Id,out lastEvent))i++;continue;}if(target==null&&!formation.ContainsKey(u.Id))continue;var goal=target!=null?p:formation[u.Id];sim.Order(u,target!=null&&u.Armed?"attack":attackMove?"advance":"move",target?.Id??-1,target?.Position??goal,"Player objective / Q returns AI control",true);i++;}
+                {if(u.Kind is Kind.Infantry or Kind.Rocket&&RelayHit(b.Position)){sim.Order(u,"capture",20000,sim.RelayPosition,"Player capture objective",true);i++;continue;}if(u.Kind==Kind.Harvester&&oreTarget!=null){miningCommand=true;if(sim.AssignMining(u,oreTarget.Id,out lastEvent))i++;continue;}if(target==null&&!formation.ContainsKey(u.Id))continue;var goal=target!=null?p:formation[u.Id];sim.Order(u,target!=null&&u.Armed?"attack":attackMove&&!force?"advance":"move",target?.Id??-1,target?.Position??goal,"Player objective / Q returns AI control",true);i++;}
                 if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=target!=null||attackMove;commandFeedbackUntil=sim.Time+1;}
                 attackMove=false;if(!miningCommand)lastEvent=$"Orders sent to {i} units. Q restores AI control.";
             }

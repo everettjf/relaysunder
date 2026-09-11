@@ -210,6 +210,7 @@ public partial class Main
             if(!details.Text.Contains("Cruise missiles")||details.Text.Contains("set rally"))throw new Exception("Aegis selected panel shows wrong role");
             GD.Print("AEGIS_BUILD_OK: last build row visible, button placement and construction cost");
             AuditCameraOrders();
+            AuditRa2Controls();
             AuditRecruitmentStates();
             AuditProductionFeedback();
             AuditShellWarningVisibility();

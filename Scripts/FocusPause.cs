@@ -29,7 +29,7 @@ public partial class Main
         if(quitDialog.Visible)quitWasPaused=true;
         if(paused)return;
         paused=true;
-        lastEvent="Window lost focus. Press Space to resume.";
+        lastEvent="Window lost focus. Press Pause to resume.";
         GD.Print($"FOCUS_PAUSE at={sim.Time:F2}");
     }
     private void TeardownFocusPause()

@@ -515,20 +515,24 @@ public partial class Main
                 battleZoom=1.5f;battleOffset+=battleCenter-Project(new Vector2(9,10));sim.RefreshVision();
                 var goal=new Vector2(8,8);
                 _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=false});
                 if(commandFeedbackUntil<=sim.Time||commandFeedbackAttack||commandFeedbackPosition.DistanceTo(goal)>.01f||tank.Action!="move")throw new Exception("Move input did not confirm destination");
                 sim.Time+=.25f;await Capture("command-move");
                 var enemy=sim.Spawn(1,Kind.Infantry,new Vector2(9,10));sim.RefreshVision();
                 _UnhandledInput(new InputEventMouseButton{Position=UnitScreen(enemy),ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=UnitScreen(enemy),ButtonIndex=MouseButton.Right,Pressed=false});
                 if(!commandFeedbackAttack||commandFeedbackPosition!=enemy.Position||tank.Target!=enemy.Id)throw new Exception("Attack input did not confirm target");
                 sim.Time+=.25f;await Capture("command-attack");
                 float expiry=commandFeedbackUntil;selected.Clear();
                 _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=false});
                 if(commandFeedbackUntil!=expiry)throw new Exception("Empty selection generated command confirmation");
                 sim.Time=expiry+.1f;await Capture("command-expired");
                 var emptyOre=sim.Ores[0];emptyOre.Amount=0;
                 var miner=sim.Spawn(0,Kind.Harvester,emptyOre.Position+Vector2.Right);sim.RefreshVision();selected.Add(miner.Id);
                 battleOffset+=battleCenter-Project(emptyOre.Position);
                 _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=false});
                 if(commandFeedbackUntil!=expiry||miner.Action!="hold")throw new Exception("Rejected mining order generated a success confirmation");
                 GD.Print("COMMAND_FEEDBACK_OK actual move/attack input, empty-selection and depleted-mine rejection, expiry");QuitWithAudio();return;
             }
@@ -662,6 +666,7 @@ public partial class Main
                     battleOffset=battleCenter-Project(sim.RelayPosition);
                     var target=Project(sim.RelayPosition)+new Vector2(0,-33)*zoom;
                     _UnhandledInput(new InputEventMouseButton{Position=target,ButtonIndex=MouseButton.Right,Pressed=true});
+                    _UnhandledInput(new InputEventMouseButton{Position=target,ButtonIndex=MouseButton.Right,Pressed=false});
                     if(troop.Action!="capture"||troop.Source!="Player")throw new Exception("Relay emitter click missed capture order");
                 }
                 foreach(int owner in new[]{-1,0,1})
@@ -728,6 +733,7 @@ public partial class Main
                         if(selected.Count!=1||!selected.Contains(drone.Id))throw new Exception("Drone rotor click did not select its visible unit");
                         var destination=new Vector2(10,10);
                         _UnhandledInput(new InputEventMouseButton{Position=Project(destination),ButtonIndex=MouseButton.Right,Pressed=true});
+                        _UnhandledInput(new InputEventMouseButton{Position=Project(destination),ButtonIndex=MouseButton.Right,Pressed=false});
                         if(drone.Source!="Player"||drone.Action!="move"||drone.Goal.DistanceTo(destination)>.01f)
                             throw new Exception("Selected drone did not receive manual move at camera zoom");
                         Hold();

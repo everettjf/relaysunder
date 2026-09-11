@@ -18,10 +18,13 @@ Do not treat automated passing checks as proof that these remaining gates are co
 
 ## Terrain and input
 
-The battlefield currently renders as one continuous ground texture with flat obstacle paint: the
-simulation has only land, rock and water, and rocks are drawn as flat polygons. The input scheme
-also differs from Red Alert 2 — most visibly, the right button orders units but cannot scroll the
-view, and there is no edge scrolling. A two-workstream proposal (terrain presentation, and input
-aligned with Red Alert 2) is in [NEXT_STEP_PLAN.md](NEXT_STEP_PLAN.md), including the current
-bindings as verified in source, the proposed mappings and the open questions. It is a proposal; no
-part of it is implemented yet.
+The input scheme now follows Red Alert 2: the right button orders on a click and scrolls on a drag,
+the battlefield edge scrolls, Space jumps to the last event, Pause pauses, Escape opens the menu,
+S/G/D/X stop, guard, deploy and scatter, control groups run 0–9, a double click takes every unit of
+that type on screen and Ctrl/Cmd + right-click forces fire. See
+[NEXT_STEP_PLAN.md](NEXT_STEP_PLAN.md) for the verified detail.
+
+The battlefield still renders as one continuous ground texture with flat obstacle paint: the
+simulation has only land, rock and water, and rocks are drawn as flat polygons. The terrain half of
+that plan — ground identity, then obstacle volume and grounding, then terrain with tactical meaning
+— remains a proposal; no part of it is implemented yet.

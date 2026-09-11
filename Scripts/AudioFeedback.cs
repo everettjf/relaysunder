@@ -165,7 +165,7 @@ public partial class Main
         mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();UpdateMusic(0);};
         ButtonAt(box,"Test sound",new(340,248),new(200,32),()=>PlayCue("ready"));
         var focus=new CheckButton{Text="Pause when window loses focus",Position=new(30,292),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
-        focus.TooltipText="Pause local matches when switching apps. Resume manually with Space.";
+        focus.TooltipText="Pause local matches when switching apps. Resume manually with Pause.";
         focus.Toggled+=v=>pauseWhenUnfocused=v;
         displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,338),new(510,36),ToggleFullscreen);
         displayModeButton.TooltipText="Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.";

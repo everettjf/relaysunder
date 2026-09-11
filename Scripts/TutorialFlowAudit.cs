@@ -23,7 +23,7 @@ public partial class Main
                     if(tutorial.Stage!=stage)throw new Exception($"Training stalled: map={map}, faction={faction}, stage={tutorial.Stage}, expected={stage}, time={sim.Time}, credits={sim.Teams[0].Credits}");
                 }
                 void Focus(Vector2 point)=>CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=minimapOrigin+point*minimapCell});
-                void RightClick(Vector2 point){Focus(point);_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true,Position=Project(point)});}
+                void RightClick(Vector2 point){Focus(point);_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true,Position=Project(point)});_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=false,Position=Project(point)});}
                 void Build(Kind kind,int stage)
                 {
                     UpdateEconomyUI();buildModeButton.EmitSignal(Button.SignalName.Pressed);buildButtons[kind].EmitSignal(Button.SignalName.Pressed);

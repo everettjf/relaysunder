@@ -75,7 +75,7 @@ public partial class Main
         battleOptions.AboutToPopup+=()=>{dragging=false;panningBattle=false;};
         var popup=battleOptions.GetPopup();popup.AddThemeFontSizeOverride("font_size",13);
         popup.FocusExited+=()=>Callable.From(CheckBattleMenuFocus).CallDeferred();
-        popup.AddItem("Pause / resume   Space",0);popup.AddSeparator();
+        popup.AddItem("Pause / resume   Pause",0);popup.AddSeparator();
         popup.AddItem("Save game   F5",1);popup.AddItem("Load game   F9",2);popup.AddItem("Settings   F10",3);
         popup.AddSeparator();popup.AddItem("Main menu",4);popup.AddItem("Surrender",5);popup.AddItem("Quit game",6);
         popup.IdPressed+=id=>{switch(id){case 0:TogglePause();break;case 1:QuickSave();break;case 2:QuickLoad();break;case 3:ToggleAudioSettings();break;case 4:RequestMainMenu();break;case 5:if(running&&!sim.Finished)sim.Surrender(0);break;case 6:RequestQuit();break;}};

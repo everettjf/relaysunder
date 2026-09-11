@@ -19,12 +19,12 @@ public partial class Main
             DrawString(font,new Vector2(center.X-width*.5f,y),text,HorizontalAlignment.Left,-1,size,color);
         }
         CenterText("BATTLE PAUSED",center.Y-8,21,cyan);
-        CenterText("Space or Esc to resume",center.Y+19,12,muted);
+        CenterText("Pause to resume, or Esc for the menu",center.Y+19,12,muted);
     }
     private void AuditPauseInteraction()
     {
         paused=false;dragging=true;panningBattle=true;
-        _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
+        _UnhandledInput(new InputEventKey{Keycode=Key.Pause,Pressed=true});
         if(!paused||dragging||panningBattle)throw new Exception("Pause retained an active selection or camera drag");
         var troop=sim.Units.First(u=>u.Team==0&&u.Alive&&!u.Building);
         selected.Clear();selected.Add(troop.Id);UpdateEconomyUI();
@@ -43,7 +43,9 @@ public partial class Main
         if(PauseBounds.End!=new Vector2(BattleRight,BattleBottom))throw new Exception("Pause overlay does not cover the responsive battlefield");
         attackMove=true;
         _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
-        if(paused||!attackMove)throw new Exception("Escape failed to resume paused battle before cancelling a pending command");
+        if(!paused||attackMove)throw new Exception("Escape did not cancel a pending command without resuming the paused battle");
+        _UnhandledInput(new InputEventKey{Keycode=Key.Pause,Pressed=true});
+        if(paused)throw new Exception("Pause key failed to resume the paused battle");
         attackMove=false;UpdateEconomyUI();
         foreach(var button in new[]{aiControlButton,holdControlButton,unitAiLevelButton,retreatPolicyButton})
             if(button.Disabled)throw new Exception("Command controls did not re-enable after resume");

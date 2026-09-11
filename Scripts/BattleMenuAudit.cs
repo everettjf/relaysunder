@@ -39,7 +39,17 @@ public partial class Main
             if(paused)throw new Exception("Menu resume command failed");
             battleOptions.ShowPopup();pauseWhenUnfocused=true;PauseForLostFocus();popup.Hide();
             if(!paused)throw new Exception("Menu close cleared application focus pause");
-            GD.Print("BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss");
+            // Red Alert 2 alignment: Escape opens the suspending menu instead of toggling pause.
+            // Auto-pause on focus loss is disabled for this step so the popup's focus transition
+            // cannot pause the battle underneath the assertion.
+            paused=false;pauseWhenUnfocused=false;popup.Hide();
+            for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            for(int settle=0;settle<3&&!popup.Visible;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(!popup.Visible||!BattleSuspended||paused)throw new Exception("Escape did not open the suspending battle menu");
+            popup.Hide();_Process(.1);
+            if(BattleSuspended)throw new Exception("Escape menu close did not resume the battle");
+            GD.Print("BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss and Escape-to-menu");
         }
         finally{popup.Hide();sim=oldSim;model=oldModel;paused=false;pauseWhenUnfocused=oldFocus;UpdateEconomyUI();}
     }

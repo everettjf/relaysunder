@@ -130,7 +130,7 @@ Combat destruction now produces a short flash, shock ring, drifting smoke and de
 
 ### Controls
 
-Click selects a friendly unit/building. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks. A then right-click attack-moves. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 1–3 stores groups; 1–3 recalls. Space pauses. Esc cancels placement first, otherwise pauses.
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click forces fire. A then right-click attack-moves. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
 
 Player movement orders persist until arrival, and explicit attacks until the target dies; Hold persists until replaced or Q. Attack-move remains player-controlled until Q/another order. Units continue their jobs while model inference is pending.
 

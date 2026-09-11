@@ -102,13 +102,16 @@ public partial class Main
             var destination=new Vector2(6,9);
             var click=new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Right,Position=Project(destination)};
             _UnhandledInput(click);
+            _UnhandledInput(new InputEventMouseButton{Pressed=false,ButtonIndex=MouseButton.Right,Position=Project(destination)});
             if(barracks.Rally.DistanceTo(destination)>.01f)throw new Exception("Producer-only selection lost rally control");
             var rally=barracks.Rally;selected.Add(soldier.Id);
             _UnhandledInput(click);
+            _UnhandledInput(new InputEventMouseButton{Pressed=false,ButtonIndex=MouseButton.Right,Position=Project(destination)});
             if(soldier.Source!="Player"||soldier.Action!="move"||barracks.Rally!=rally)
                 throw new Exception("Mixed producer selection swallowed troop move order");
             _UnhandledInput(new InputEventKey{Pressed=true,Keycode=Key.A});
             _UnhandledInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Right,Position=Project(new(7,9))});
+            _UnhandledInput(new InputEventMouseButton{Pressed=false,ButtonIndex=MouseButton.Right,Position=Project(new(7,9))});
             if(soldier.Action!="advance"||attackMove||barracks.Rally!=rally)
                 throw new Exception("Mixed producer selection swallowed attack-move or changed rally");
             _UnhandledInput(new InputEventKey{Pressed=true,Keycode=Key.A});UpdateEconomyUI();

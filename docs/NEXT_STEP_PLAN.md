@@ -1,8 +1,8 @@
 # Next-step plan (proposal)
 
-Status: proposal for the next development step, not yet started. Nothing in this document has been
-implemented or measured. Two workstreams are covered: **A. terrain presentation** and
-**B. input scheme aligned with Red Alert 2**.
+Status: **workstream B (input) is implemented and verified**; workstream A (terrain) is still a
+proposal. Two workstreams are covered: **A. terrain presentation** and **B. input scheme aligned
+with Red Alert 2**.
 
 ## Workstream A — Terrain presentation
 
@@ -73,9 +73,37 @@ Only after T1 and T2 are accepted, and only with balance evidence:
   baseline for the twelve deterministic scripted matches (they will change by design), and human
   play for the balance gate.
 
-## Workstream B — Input scheme aligned with Red Alert 2
+## Workstream B — Input scheme aligned with Red Alert 2 (implemented)
 
-### What the current bindings actually are (verified in source)
+Implemented in `Scripts/Ra2Controls.cs`, `Scripts/ScatterOrders.cs` and the input handlers in
+`Main.cs` / `BattleCamera.cs`:
+
+- **Right drag scrolls.** The right press is recorded and the order is issued on release only if the
+  pointer never crossed a 4 px threshold, so click-to-order and drag-to-scroll share one button.
+  Middle-drag remains as a second binding.
+- **Edge scrolling** runs while the pointer rests against the battlefield edge, limited to the
+  battlefield rectangle, to a focused window and to a running, unsuspended battle.
+- **Space jumps to the last event** (the last witnessed destruction or own core under attack, falling
+  back to the home core); **Pause** toggles pause; **Escape** opens the suspending battle menu and
+  still cancels attack-move targeting first.
+- **S** stops (hold, player-locked), **G** guards (hold with local reactions still active), **D**
+  deploys siege crawlers and Atlas carriers only, **X** scatters to the nearby tile furthest from
+  visible enemies and incoming shells.
+- **Control groups extend to 0–9** (0 is the tenth group), **double-click selects every unit of that
+  type on screen**, and **Ctrl/Cmd + right-click forces fire** through fog and forces a plain move
+  on empty ground.
+- Zoom step raised from ×1.15 to ×1.3 and the large-map default from 0.2× to 0.35×.
+
+Verified by the existing suites plus a new `RA2_CONTROLS_OK` audit inside `--ui-layout-audit`, which
+drives the real handlers: a right press alone orders nothing, a release orders, a 40 px drag scrolls
+without ordering, a sub-threshold drag still orders, edge scrolling moves only along a battlefield
+edge and never while suspended or outside the battlefield, Space centres the last event, S/G/D/X
+produce their documented orders, Ctrl+0 stores and 0 recalls the tenth group, a double click takes
+all tanks on screen, and the Pause key pauses and resumes. 846 self-tests pass, the twelve
+deterministic scripted matches are byte-identical, the twelve guided-training cases and the native
+camera audits pass, and the audits that previously sent a bare right press now send a real click.
+
+### What the bindings were before this change (verified in source)
 
 | Input | Current behaviour |
 |---|---|
@@ -167,13 +195,15 @@ questions at the end.
    terrain rather than paint.
 4. **T3** stays its own milestone with balance evidence, not part of a visual pass.
 
-## Open questions
+## Decisions taken (confirmed with the user, all Red Alert 2 aligned)
 
-1. Right-drag pan: should ordering move to release (Red Alert 2 behaviour) or stay on press with the
-   drag cancelling it? Release is what makes the two gestures unambiguous.
-2. Edge scrolling: on by default, and at what speed? RA2-style speed or slower?
-3. Space: jump to the last event (RA2) or keep it as pause? If it becomes jump-to-event, pause moves
-   to `Pause/Break` and the Esc menu.
-4. Do you want `S` / `G` / `D` / `X` (stop, guard, deploy, scatter) added, or is `H` + `Q` enough?
-5. Attack-move: keep `A` + right click, or a different binding?
-6. Control groups: extend to 0–9 as proposed?
+1. Right-drag pan with **release-based ordering** — yes.
+2. Edge scrolling aligned with the original — on, battlefield only.
+3. **Space jumps to the last event**; pause moved to the **Pause** key; Escape opens the menu.
+4. **S / G / D / X** added.
+5. Attack-move stays **A + right click**.
+6. Control groups extended to **0–9**.
+
+Still open for a later pass: an in-game toggle and speed value for edge scrolling (it currently has
+a fixed speed and is always on while the battle is running and the window is focused), and whether
+the zoom default/step should be tuned further once you have played with 0.35× and ×1.3.

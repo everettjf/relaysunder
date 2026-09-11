@@ -61,7 +61,7 @@ public partial class Main
         {
             var data=SaveGame.ReadWithBackup(path,out bool recovered);
             ApplyLoadedGame(data);
-            if(recovered)lastEvent="Recovered the previous quicksave backup. Press Space to resume. The primary file was kept.";
+            if(recovered)lastEvent="Recovered the previous quicksave backup. Press Pause to resume. The primary file was kept.";
         }
         catch(Exception e)
         {
@@ -83,7 +83,7 @@ public partial class Main
         models.Select(savedModelIndex);
         selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;attackMove=false;dragging=false;accumulator=0;nextDecision=sim.Time;requests=0;ResetAiMetrics();
         targetingSupport=false;tutorial=null;drillMode=false;navalTraining=false;running=true;paused=true;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
-        status="Save loaded / waiting to resume";lastEvent=model==RulesOnlyModel?"Save loaded. Press Space to resume local rules.":"Save loaded. Press Space to resume; local AI reconnects on resume.";
+        status="Save loaded / waiting to resume";lastEvent=model==RulesOnlyModel?"Save loaded. Press Pause to resume local rules.":"Save loaded. Press Pause to resume; local AI reconnects on resume.";
         ResetBattleCamera();
     }
 

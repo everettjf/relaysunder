@@ -1,0 +1,131 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    // Verifies the Red Alert 2 style control changes through the real input handlers: a right click
+    // orders on release, a right drag scrolls without ordering, edge scrolling only acts along the
+    // battlefield edge, Space jumps to the last event, S/G/D/X behave as documented and the zero key
+    // reaches the tenth control group.
+    private void AuditRa2Controls()
+    {
+        var previousSim=sim;var previousSelected=selected.ToArray();float previousZoom=battleZoom;var previousOffset=battleOffset;
+        bool previousRunning=running,previousPaused=paused;
+        var previousEvent=lastEventPosition;
+        try
+        {
+            sim=new Simulation(expandedMap:false){ComputerEnabled=false};
+            sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.Spawn(0,Kind.Base,new(6,6));
+            var tank=sim.Spawn(0,Kind.Tank,new(8,8));
+            var mate=sim.Spawn(0,Kind.Tank,new(9,8));
+            var siege=sim.Spawn(0,Kind.Artillery,new(10,9));
+            var enemy=sim.Spawn(1,Kind.Tank,new(15,8));
+            sim.RefreshVision();
+            running=true;paused=false;battleZoom=1;battleOffset=Vector2.Zero;placing=null;
+            lastLeftClickUnit=-1;lastLeftClickAt=0;rightButtonHeld=false;rightButtonDragged=false;
+            selected.Clear();selected.Add(tank.Id);
+
+            // A plain right click orders once, on release.
+            var goal=new Vector2(11,9);
+            var point=Project(goal);
+            _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=true});
+            if(tank.Revision!=0)throw new Exception("Right press ordered before release");
+            _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=false});
+            if(tank.Revision==0||tank.Goal.DistanceTo(goal)>1.6f)throw new Exception("Right click release did not order");
+
+            // A right drag scrolls and must not order.
+            int revisions=tank.Revision;battleOffset=Vector2.Zero;
+            var start=new Vector2(700,400);
+            _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
+            _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
+            _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(40,0),ButtonIndex=MouseButton.Right,Pressed=false});
+            if(tank.Revision!=revisions)throw new Exception("Right drag issued an order");
+            if(MathF.Abs(battleOffset.X-40)>0.01f||MathF.Abs(battleOffset.Y)>0.01f)throw new Exception("Right drag did not scroll the view");
+
+            // A drag that returns inside the threshold still orders.
+            battleOffset=Vector2.Zero;revisions=tank.Revision;
+            _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
+            _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(2,0),Relative=new Vector2(2,0)});
+            _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(2,0),ButtonIndex=MouseButton.Right,Pressed=false});
+            if(tank.Revision==revisions)throw new Exception("A sub-threshold drag cancelled the order");
+
+            // Edge scrolling: only the battlefield edge moves the view, and never while suspended.
+            battleOffset=Vector2.Zero;
+            EdgeScrollAt(new Vector2(2,400),.5f);
+            if(battleOffset.X<=0||MathF.Abs(battleOffset.Y)>0.01f)throw new Exception("Left edge did not scroll left");
+            battleOffset=Vector2.Zero;
+            EdgeScrollAt(new Vector2(BattleRight-2,400),.5f);
+            if(battleOffset.X>=0)throw new Exception("Right edge did not scroll right");
+            battleOffset=Vector2.Zero;
+            EdgeScrollAt(new Vector2(400,400),.5f);
+            if(battleOffset!=Vector2.Zero)throw new Exception("Interior pointer scrolled the view");
+            battleOffset=Vector2.Zero;
+            EdgeScrollAt(new Vector2(2,400),.5f);
+            float scrolled=battleOffset.X;battleOffset=Vector2.Zero;paused=true;
+            EdgeScrollAt(new Vector2(2,400),.5f);
+            if(battleOffset!=Vector2.Zero)throw new Exception("Edge scrolling ignored suspension");
+            paused=false;
+            battleOffset=Vector2.Zero;
+            EdgeScrollAt(new Vector2(BattleRight+50,400),.5f);
+            if(battleOffset!=Vector2.Zero)throw new Exception("Edge scrolling acted outside the battlefield");
+            if(scrolled<=0)throw new Exception("Edge scrolling produced no movement");
+
+            // Space jumps to the last event.
+            lastEventPosition=new Vector2(sim.Width-4,sim.Height-4);
+            battleOffset=Vector2.Zero;
+            JumpToLastEvent();
+            if(Project(lastEventPosition!.Value).DistanceTo(battleCenter)>.02f)throw new Exception("Space did not centre the last event");
+
+            // Stop, guard and deploy differ where the engine can express the difference.
+            selected.Clear();selected.Add(tank.Id);selected.Add(siege.Id);
+            StopOrder();
+            if(tank.Action!="hold"||!float.IsPositiveInfinity(tank.LockUntil))throw new Exception("Stop did not hold the unit");
+            GuardOrder();
+            if(tank.Action!="hold"||tank.LockUntil!=0)throw new Exception("Guard did not hold without locking");
+            DeployOrder();
+            if(siege.Action!="hold"||siege.Path.Count!=0)throw new Exception("Deploy did not stop the siege crawler");
+
+            // Scatter moves a threatened unit a short distance and never crosses impassable ground.
+            foreach(var unit in sim.Units.Where(u=>!u.Building))unit.Path.Clear();
+            int scatterRevision=tank.Revision;
+            ScatterOrder();
+            if(tank.Revision==scatterRevision)throw new Exception("Scatter issued no order");
+            if(tank.Goal.DistanceTo(tank.Position)>3.1f)throw new Exception("Scatter moved further than its search radius");
+            if(!sim.Terrain(Simulation.Cell(tank.Goal)))throw new Exception("Scatter chose impassable ground");
+
+            // The zero key stores and recalls the tenth group.
+            selected.Clear();selected.Add(mate.Id);
+            _UnhandledInput(new InputEventKey{Keycode=Key.Key0,Pressed=true,MetaPressed=true});
+            if(!groups.TryGetValue(9,out var stored)||!stored.Contains(mate.Id))throw new Exception("Ctrl+0 did not store the tenth group");
+            selected.Clear();
+            _UnhandledInput(new InputEventKey{Keycode=Key.Key0,Pressed=true});
+            if(!selected.Contains(mate.Id))throw new Exception("0 did not recall the tenth group");
+
+            // A double click selects every unit of that kind on screen.
+            selected.Clear();
+            var clickPoint=UnitScreen(tank);
+            _UnhandledInput(new InputEventMouseButton{Position=clickPoint,ButtonIndex=MouseButton.Left,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=clickPoint,ButtonIndex=MouseButton.Left,Pressed=false});
+            _UnhandledInput(new InputEventMouseButton{Position=clickPoint,ButtonIndex=MouseButton.Left,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=clickPoint,ButtonIndex=MouseButton.Left,Pressed=false});
+            if(!selected.Contains(tank.Id)||!selected.Contains(mate.Id))throw new Exception("Double click did not select all tanks on screen");
+
+            // The Pause key takes over explicit pause. Escape opens the suspending battle menu; that
+            // path is asserted in AuditBattleMenu, which can wait for the deferred popup.
+            _UnhandledInput(new InputEventKey{Keycode=Key.Pause,Pressed=true});
+            if(!paused)throw new Exception("Pause key did not pause");
+            TogglePause();
+            if(paused)throw new Exception("Pause key did not resume");
+            GD.Print("RA2_CONTROLS_OK: right-click release ordering, right-drag scrolling, edge scrolling, last-event jump, stop/guard/deploy/scatter, tenth control group, double-click kind select and Pause key");
+        }
+        finally
+        {
+            battleOptions.GetPopup().Hide();
+            sim=previousSim;selected.Clear();foreach(int id in previousSelected)selected.Add(id);
+            battleZoom=previousZoom;battleOffset=previousOffset;running=previousRunning;paused=previousPaused;lastEventPosition=previousEvent;
+            placing=null;dragging=false;panningBattle=false;rightButtonHeld=false;rightButtonDragged=false;
+        }
+    }
+}
