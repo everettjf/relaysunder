@@ -1,0 +1,635 @@
+ERROR: Failed to open 'user://logs/godot2026-09-10T23.14.29.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=qwen2.5:7b tactical=True
+NATIVE_MATCH_BEGIN Frontier Expanse / Bastion / Standard / scripted combined-arms / real-time _Process / quiet live audio / model=qwen2.5:7b / no resets
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=True
+OLLAMA_APPLIED 3 latency=8.5 inputTokens=917 outputTokens=56 prefill=3.53s generation=2.03s total=3
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=9.6 schedulingAge=9.6 priority=21.6 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=9.6 schedulingAge=9.6 priority=21.6 trigger=Control delegated
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=9.6 schedulingAge=9.6 priority=9.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 3 latency=4.2 inputTokens=965 outputTokens=56 prefill=2.16s generation=2.02s total=6
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=25.1 schedulingAge=1.0 priority=1.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+OLLAMA_APPLIED 1 latency=3.1 inputTokens=716 outputTokens=25 prefill=2.24s generation=0.87s total=7
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=29.3 schedulingAge=29.2 priority=41.2 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=29.3 schedulingAge=29.2 priority=41.2 trigger=Control delegated
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=29.3 schedulingAge=2.2 priority=2.2 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=12.9 residentMB=210.6 audioFrames=28 requests=3 applied=7 failures=0 cancelled=0 inFlight=3 focused=True
+NATIVE_ECONOMY {"seconds":30.033218,"teams":[{"team":0,"Earned":320,"Credits":80,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"harvest","Cargo":80,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0}]},{"team":1,"Earned":320,"Credits":150,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.61405,"y":41.193363,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.21922,"y":40.84163,"Action":"harvest","Cargo":80,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=True
+OLLAMA_APPLIED 3 latency=4.4 inputTokens=987 outputTokens=57 prefill=2.28s generation=2.09s total=10
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=34.7 schedulingAge=25.1 priority=37.1 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=34.7 schedulingAge=25.1 priority=37.1 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=3.6 inputTokens=797 outputTokens=35 prefill=2.36s generation=1.24s total=12
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=39.4 schedulingAge=9.2 priority=9.2 trigger=Initial review
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=39.4 schedulingAge=3.1 priority=3.1 trigger=Initial review
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=3.3 inputTokens=819 outputTokens=37 prefill=1.95s generation=1.32s total=14
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=43.7 schedulingAge=1.3 priority=1.3 trigger=Initial review
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=2.2 inputTokens=698 outputTokens=20 prefill=1.47s generation=0.71s total=15
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=46.9 schedulingAge=1.6 priority=1.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=3.2 inputTokens=734 outputTokens=20 prefill=2.47s generation=0.70s total=16
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=52.2 schedulingAge=0.8 priority=0.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=23 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=2.2 inputTokens=711 outputTokens=20 prefill=1.48s generation=0.70s total=17
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=55.4 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=55.4 schedulingAge=26.2 priority=38.2 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=55.4 schedulingAge=1.0 priority=1.0 trigger=Initial review
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=55.4 schedulingAge=0.0 priority=0.0 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=17 cores=1500/1500 managedMB=11.1 residentMB=217.0 audioFrames=74 requests=9 applied=17 failures=0 cancelled=0 inFlight=4 focused=True
+NATIVE_ECONOMY {"seconds":60.03276,"teams":[{"team":0,"Earned":1280,"Credits":87,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"harvest","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":1280,"Credits":290,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.48612,"y":41.20076,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.0728,"y":40.819607,"Action":"harvest","Cargo":40,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=2 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=2 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=repair target=2 accepted=False
+NATIVE_SUPPORT_DECISION unit=25 action=repair target=2 accepted=False
+OLLAMA_REJECT unit=25 action=repair target=2 reason=Order revision changed
+OLLAMA_APPLIED 2 latency=6.2 inputTokens=1146 outputTokens=69 prefill=3.62s generation=2.51s total=19
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=62.6 schedulingAge=27.9 priority=39.9 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=62.6 schedulingAge=27.9 priority=39.9 trigger=Control delegated
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=62.6 schedulingAge=7.2 priority=7.2 trigger=Initial review
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=62.6 schedulingAge=5.1 priority=5.1 trigger=Initial review
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=5.6 inputTokens=1127 outputTokens=69 prefill=3.06s generation=2.51s total=23
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=69.3 schedulingAge=69.2 priority=69.2 trigger=Periodic review
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=69.3 schedulingAge=29.9 priority=41.9 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=69.3 schedulingAge=29.9 priority=41.9 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=69.3 schedulingAge=13.8 priority=13.8 trigger=Initial review
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=69.3 schedulingAge=5.8 priority=5.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 5 latency=8.2 inputTokens=1385 outputTokens=92 prefill=4.76s generation=3.38s total=28
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=78.5 schedulingAge=68.9 priority=68.9 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=78.5 schedulingAge=34.8 priority=46.8 trigger=Control delegated
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=78.5 schedulingAge=26.3 priority=38.3 trigger=Control delegated
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=78.5 schedulingAge=11.9 priority=11.9 trigger=Initial review
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=78.5 schedulingAge=7.9 priority=7.9 trigger=Initial review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=78.5 schedulingAge=5.8 priority=5.8 trigger=Initial review
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=9.0 inputTokens=1530 outputTokens=109 prefill=4.89s generation=4.03s total=34
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=88.5 schedulingAge=63.4 priority=63.4 trigger=Periodic review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=88.5 schedulingAge=25.8 priority=37.8 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=88.5 schedulingAge=25.8 priority=37.8 trigger=Control delegated
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=88.5 schedulingAge=25.8 priority=37.8 trigger=Control delegated
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=88.5 schedulingAge=25.8 priority=37.8 trigger=Control delegated
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=88.5 schedulingAge=6.7 priority=6.7 trigger=Initial review
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=88.5 schedulingAge=0.6 priority=0.6 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=26 cores=1500/1500 managedMB=5.6 residentMB=220.5 audioFrames=101 requests=13 applied=34 failures=0 cancelled=0 inFlight=7 focused=True
+NATIVE_ECONOMY {"seconds":90.0323,"teams":[{"team":0,"Earned":2240,"Credits":487,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.298729,"y":30.828724,"Action":"harvest","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.2,"y":30,"Action":"harvest","Cargo":80,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0}]},{"team":1,"Earned":2240,"Credits":600,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.86713,"y":40.832363,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.02683,"y":40.122505,"Action":"harvest","Cargo":0,"path":1},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=27 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=9.5 inputTokens=1694 outputTokens=125 prefill=4.82s generation=4.62s total=41
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=99.0 schedulingAge=69.7 priority=69.7 trigger=Periodic review
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=99.0 schedulingAge=52.0 priority=64.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=99.0 schedulingAge=43.5 priority=55.5 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=99.0 schedulingAge=43.5 priority=55.5 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=99.0 schedulingAge=29.7 priority=41.7 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=99.0 schedulingAge=29.7 priority=41.7 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=99.0 schedulingAge=29.7 priority=41.7 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=99.0 schedulingAge=29.7 priority=41.7 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=10.9 inputTokens=1893 outputTokens=143 prefill=5.51s generation=5.30s total=49
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=110.9 schedulingAge=32.4 priority=44.4 trigger=Control delegated
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=110.9 schedulingAge=32.4 priority=44.4 trigger=Control delegated
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=110.9 schedulingAge=32.4 priority=44.4 trigger=Control delegated
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=110.9 schedulingAge=32.4 priority=44.4 trigger=Control delegated
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=110.9 schedulingAge=32.4 priority=44.4 trigger=Control delegated
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=110.9 schedulingAge=22.4 priority=22.4 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=110.9 schedulingAge=22.4 priority=22.4 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=110.9 schedulingAge=22.4 priority=22.4 trigger=Relay ownership changed
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=36 cores=1500/1500 managedMB=9.0 residentMB=225.0 audioFrames=136 requests=15 applied=49 failures=0 cancelled=0 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":120.031845,"teams":[{"team":0,"Earned":3200,"Credits":247,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.553663,"y":30.471996,"Action":"harvest","Cargo":120,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.140218,"y":29.907343,"Action":"harvest","Cargo":120,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":40,"kind":"Refinery","Hp":550,"x":44,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.691285,"y":31.15819,"Action":"harvest","Cargo":80,"path":0},{"Id":48,"kind":"Harvester","Hp":180,"x":44.37163,"y":38.866467,"Action":"harvest","Cargo":40,"path":0}]},{"team":1,"Earned":3040,"Credits":380,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.80466,"y":40.82053,"Action":"harvest","Cargo":80,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.094124,"y":41.457855,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=23 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=29 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=31 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=5 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=6 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=26 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=26 action=hold target=-1 reason=Order revision changed
+OLLAMA_APPLIED 5 latency=10.8 inputTokens=1847 outputTokens=137 prefill=5.64s generation=5.08s total=54
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=122.7 schedulingAge=53.4 priority=53.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=122.7 schedulingAge=52.2 priority=52.2 trigger=Initial review
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=122.7 schedulingAge=50.1 priority=50.1 trigger=Initial review
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=122.7 schedulingAge=37.0 priority=37.0 trigger=Initial review
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=122.7 schedulingAge=23.7 priority=23.7 trigger=Mining access changed
+OLLAMA_REQUEST unit=42 kind=Tank team=0 at=122.7 schedulingAge=21.8 priority=21.8 trigger=Initial review
+OLLAMA_REQUEST unit=47 kind=Harvester team=0 at=122.7 schedulingAge=7.7 priority=7.7 trigger=Initial review
+OLLAMA_REQUEST unit=48 kind=Harvester team=0 at=122.7 schedulingAge=4.6 priority=4.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=32 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=47 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=48 action=harvest target=10002 accepted=True
+OLLAMA_APPLIED 8 latency=12.8 inputTokens=2011 outputTokens=158 prefill=6.76s generation=5.96s total=62
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=136.5 schedulingAge=48.0 priority=60.0 trigger=Control delegated
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=136.5 schedulingAge=48.0 priority=60.0 trigger=Control delegated
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=136.5 schedulingAge=48.0 priority=60.0 trigger=Control delegated
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=136.5 schedulingAge=45.7 priority=45.7 trigger=Initial review
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=136.5 schedulingAge=42.5 priority=42.5 trigger=Initial review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=136.5 schedulingAge=25.6 priority=37.6 trigger=Control delegated
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=136.5 schedulingAge=25.6 priority=37.6 trigger=Control delegated
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=136.5 schedulingAge=25.6 priority=37.6 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=27 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=37 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=12.2 inputTokens=1987 outputTokens=137 prefill=6.98s generation=5.15s total=70
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=149.6 schedulingAge=71.2 priority=71.2 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=149.6 schedulingAge=38.8 priority=50.8 trigger=Control delegated
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=149.6 schedulingAge=38.8 priority=50.8 trigger=Control delegated
+OLLAMA_REQUEST unit=29 kind=Rocket team=1 at=149.6 schedulingAge=38.8 priority=50.8 trigger=Control delegated
+OLLAMA_REQUEST unit=31 kind=Tank team=1 at=149.6 schedulingAge=38.8 priority=50.8 trigger=Control delegated
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=149.6 schedulingAge=38.8 priority=50.8 trigger=Control delegated
+OLLAMA_REQUEST unit=41 kind=Infantry team=1 at=149.6 schedulingAge=49.6 priority=49.6 trigger=Initial review
+OLLAMA_REQUEST unit=43 kind=Tank team=1 at=149.6 schedulingAge=45.7 priority=45.7 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=44 cores=1500/1500 managedMB=6.7 residentMB=226.8 audioFrames=163 requests=18 applied=70 failures=0 cancelled=0 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":150.00308,"teams":[{"team":0,"Earned":5280,"Credits":1237,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":120,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":40,"kind":"Refinery","Hp":550,"x":44,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":80,"path":0},{"Id":48,"kind":"Harvester","Hp":180,"x":44.37163,"y":38.866467,"Action":"harvest","Cargo":40,"path":0}]},{"team":1,"Earned":4000,"Credits":510,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.52799,"y":40.914864,"Action":"harvest","Cargo":40,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.22145,"y":40.83943,"Action":"harvest","Cargo":80,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=20 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=23 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=23 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=29 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=29 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=31 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=31 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=33 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=33 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=41 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=41 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=43 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=43 action=hold target=-1 reason=Order revision changed
+OLLAMA_APPLIED 1 latency=12.8 inputTokens=2073 outputTokens=143 prefill=7.39s generation=5.38s total=71
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=18 kind=Infantry team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=19 kind=Infantry team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=22 kind=Rocket team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=24 kind=Rocket team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=28 kind=Rocket team=0 at=163.5 schedulingAge=64.5 priority=76.5 trigger=Control delegated
+OLLAMA_REQUEST unit=30 kind=Tank team=0 at=163.5 schedulingAge=40.8 priority=52.8 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=3 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=18 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=19 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=22 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=24 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=28 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=30 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=12.1 inputTokens=2015 outputTokens=138 prefill=6.83s generation=5.21s total=79
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=176.6 schedulingAge=88.1 priority=88.1 trigger=Periodic review
+OLLAMA_REQUEST unit=44 kind=Infantry team=1 at=176.6 schedulingAge=70.5 priority=70.5 trigger=Initial review
+OLLAMA_REQUEST unit=46 kind=Infantry team=1 at=176.6 schedulingAge=64.4 priority=64.4 trigger=Initial review
+OLLAMA_REQUEST unit=49 kind=Tank team=1 at=176.6 schedulingAge=57.5 priority=57.5 trigger=Initial review
+OLLAMA_REQUEST unit=54 kind=Infantry team=1 at=176.6 schedulingAge=41.9 priority=41.9 trigger=Initial review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=176.6 schedulingAge=40.1 priority=40.1 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=176.6 schedulingAge=40.1 priority=40.1 trigger=Opening phase ended
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=176.6 schedulingAge=40.1 priority=40.1 trigger=Opening phase ended
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=55 cores=1500/1500 managedMB=11.9 residentMB=227.2 audioFrames=455 requests=20 applied=79 failures=0 cancelled=0 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":180.00949,"teams":[{"team":0,"Earned":7200,"Credits":2657,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":120,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":40,"kind":"Refinery","Hp":358,"x":44,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":120,"path":0},{"Id":48,"kind":"Harvester","Hp":180,"x":44.37163,"y":38.866467,"Action":"harvest","Cargo":80,"path":0}]},{"team":1,"Earned":4960,"Credits":550,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.38764,"y":40.022865,"Action":"harvest","Cargo":0,"path":3},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":399.9974,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.88644,"y":40.82528,"Action":"harvest","Cargo":40,"path":0},{"Id":16,"kind":"Factory","Hp":599.9974,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":299.999,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=44 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=44 action=advance target=-1 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=46 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=49 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=54 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=12.0 inputTokens=2120 outputTokens=142 prefill=6.53s generation=5.38s total=86
+OLLAMA_REQUEST unit=32 kind=Rocket team=0 at=189.6 schedulingAge=66.9 priority=78.9 trigger=Control delegated
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=189.6 schedulingAge=66.9 priority=78.9 trigger=Control delegated
+OLLAMA_REQUEST unit=42 kind=Tank team=0 at=189.6 schedulingAge=66.9 priority=78.9 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=189.6 schedulingAge=66.9 priority=66.9 trigger=Mining access changed
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=189.6 schedulingAge=66.9 priority=66.9 trigger=Mining access changed
+OLLAMA_REQUEST unit=47 kind=Harvester team=0 at=189.6 schedulingAge=66.9 priority=66.9 trigger=Mining access changed
+OLLAMA_REQUEST unit=55 kind=Artillery team=0 at=189.6 schedulingAge=50.3 priority=50.3 trigger=Initial review
+OLLAMA_REQUEST unit=62 kind=Artillery team=0 at=189.6 schedulingAge=32.3 priority=32.3 trigger=Initial review
+NATIVE_MODEL_ORDER unit=32 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=47 action=harvest target=10000 accepted=True
+NATIVE_MODEL_ORDER unit=55 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=62 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 8 latency=13.4 inputTokens=2139 outputTokens=153 prefill=7.54s generation=5.77s total=94
+OLLAMA_REQUEST unit=52 kind=Infantry team=1 at=203.9 schedulingAge=80.6 priority=92.6 trigger=Control delegated
+OLLAMA_REQUEST unit=27 kind=Infantry team=1 at=203.9 schedulingAge=67.4 priority=67.4 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=203.9 schedulingAge=67.4 priority=67.4 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=36 kind=Infantry team=1 at=203.9 schedulingAge=67.4 priority=67.4 trigger=Damage received
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=203.9 schedulingAge=67.4 priority=67.4 trigger=Damage received
+OLLAMA_REQUEST unit=39 kind=Infantry team=1 at=203.9 schedulingAge=67.4 priority=67.4 trigger=Relay ownership changed
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=203.9 schedulingAge=54.3 priority=54.3 trigger=Damage received
+OLLAMA_REQUEST unit=23 kind=Rocket team=1 at=203.9 schedulingAge=54.3 priority=54.3 trigger=Damage received
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=57 cores=1500/1500 managedMB=11.1 residentMB=187.1 audioFrames=1179 requests=22 applied=94 failures=0 cancelled=0 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":210.0159,"teams":[{"team":0,"Earned":8800,"Credits":3110,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":120,"path":0}]},{"team":1,"Earned":5760,"Credits":528,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":85.11053,"y":40.842735,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.56294,"y":40.827515,"Action":"harvest","Cargo":0,"path":2},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=52 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=52 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=27 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=27 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=36 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=36 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=37 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=39 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=39 action=advance target=-1 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=False
+OLLAMA_REJECT unit=20 action=retreat target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=23 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=23 action=advance target=-1 reason=Unit unavailable
+OLLAMA_APPLIED 2 latency=12.1 inputTokens=2051 outputTokens=140 prefill=6.73s generation=5.29s total=96
+OLLAMA_REQUEST unit=50 kind=Wisp team=0 at=217.0 schedulingAge=96.8 priority=96.8 trigger=Initial review
+OLLAMA_OBSOLETE_CANCELLED
+OLLAMA_REQUEST unit=58 kind=Wisp team=1 at=221.6 schedulingAge=74.2 priority=74.2 trigger=Initial review
+OLLAMA_REQUEST unit=61 kind=Wisp team=1 at=221.6 schedulingAge=65.2 priority=65.2 trigger=Initial review
+NATIVE_MODEL_ORDER unit=58 action=scout target=30000 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=scout target=30004 accepted=False
+OLLAMA_REJECT unit=61 action=scout target=30004 reason=Order revision changed
+OLLAMA_APPLIED 1 latency=5.7 inputTokens=1240 outputTokens=47 prefill=3.93s generation=1.72s total=97
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=228.3 schedulingAge=78.7 priority=78.7 trigger=Periodic review
+OLLAMA_REQUEST unit=43 kind=Tank team=1 at=228.3 schedulingAge=78.7 priority=78.7 trigger=Initial review
+OLLAMA_REQUEST unit=60 kind=Rocket team=1 at=228.3 schedulingAge=74.0 priority=74.0 trigger=Initial review
+OLLAMA_REQUEST unit=64 kind=Rocket team=1 at=228.3 schedulingAge=65.0 priority=65.0 trigger=Initial review
+OLLAMA_REQUEST unit=65 kind=Tank team=1 at=228.3 schedulingAge=64.0 priority=64.0 trigger=Initial review
+OLLAMA_REQUEST unit=5 kind=Infantry team=1 at=228.3 schedulingAge=51.7 priority=51.7 trigger=Damage received
+OLLAMA_REQUEST unit=6 kind=Infantry team=1 at=228.3 schedulingAge=51.7 priority=51.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=26 kind=Tank team=1 at=228.3 schedulingAge=51.7 priority=51.7 trigger=Damage received
+NATIVE_MATCH_SAMPLE game=240.0 wall=240.0 living=52 cores=1500/1500 managedMB=10.8 residentMB=186.4 audioFrames=2219 requests=25 applied=97 failures=0 cancelled=1 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":240.02231,"teams":[{"team":0,"Earned":8960,"Credits":2314,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":6560,"Credits":448,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.6524,"y":40.87895,"Action":"harvest","Cargo":80,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":342,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":85.27376,"y":41.201214,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=43 action=retreat target=-1 accepted=False
+OLLAMA_REJECT unit=43 action=retreat target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=60 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=64 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=65 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=5 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=6 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=26 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=13.0 inputTokens=2111 outputTokens=142 prefill=7.55s generation=5.39s total=104
+OLLAMA_REQUEST unit=59 kind=Tank team=1 at=242.3 schedulingAge=92.0 priority=92.0 trigger=Initial review
+OLLAMA_REQUEST unit=49 kind=Tank team=1 at=242.3 schedulingAge=65.7 priority=65.7 trigger=Damage received
+OLLAMA_REQUEST unit=54 kind=Infantry team=1 at=242.3 schedulingAge=65.7 priority=65.7 trigger=Damage received
+OLLAMA_REQUEST unit=70 kind=Infantry team=1 at=242.3 schedulingAge=63.9 priority=63.9 trigger=Initial review
+OLLAMA_REQUEST unit=71 kind=Tank team=1 at=242.3 schedulingAge=62.9 priority=62.9 trigger=Initial review
+OLLAMA_REQUEST unit=73 kind=Rocket team=1 at=242.3 schedulingAge=48.9 priority=48.9 trigger=Initial review
+OLLAMA_REQUEST unit=74 kind=Medic team=1 at=242.3 schedulingAge=47.9 priority=47.9 trigger=Initial review
+OLLAMA_REQUEST unit=76 kind=Infantry team=1 at=242.3 schedulingAge=42.9 priority=42.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=59 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=59 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=49 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=54 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=70 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=71 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=73 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=74 action=repair target=71 accepted=True
+NATIVE_SUPPORT_DECISION unit=74 action=repair target=71 accepted=True
+NATIVE_MODEL_ORDER unit=76 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=12.2 inputTokens=2021 outputTokens=140 prefill=6.82s generation=5.32s total=111
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=255.5 schedulingAge=105.9 priority=125.9 trigger=Damage received
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=255.5 schedulingAge=79.0 priority=79.0 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=255.5 schedulingAge=51.6 priority=71.6 trigger=Damage received
+OLLAMA_REQUEST unit=34 kind=Rocket team=1 at=255.5 schedulingAge=51.6 priority=51.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=37 kind=Artillery team=1 at=255.5 schedulingAge=51.6 priority=51.6 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=52 kind=Infantry team=1 at=255.5 schedulingAge=51.6 priority=51.6 trigger=Initial review
+OLLAMA_REQUEST unit=79 kind=Infantry team=1 at=255.5 schedulingAge=47.1 priority=47.1 trigger=Initial review
+OLLAMA_REQUEST unit=80 kind=Tank team=1 at=255.5 schedulingAge=46.2 priority=46.2 trigger=Initial review
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=34 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=34 action=advance target=-1 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=37 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=52 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=52 action=advance target=-1 reason=Unit unavailable
+NATIVE_MODEL_ORDER unit=79 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=80 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=13.3 inputTokens=2158 outputTokens=146 prefill=7.71s generation=5.57s total=117
+OLLAMA_REQUEST unit=53 kind=Hornet team=0 at=269.9 schedulingAge=135.6 priority=135.6 trigger=Initial review
+OLLAMA_REQUEST unit=82 kind=Hornet team=0 at=269.9 schedulingAge=51.6 priority=51.6 trigger=Initial review
+OLLAMA_REQUEST unit=90 kind=Hornet team=0 at=269.9 schedulingAge=39.6 priority=39.6 trigger=Initial review
+OLLAMA_REQUEST unit=93 kind=Hornet team=0 at=269.9 schedulingAge=27.6 priority=27.6 trigger=Initial review
+OLLAMA_REQUEST unit=96 kind=Hornet team=0 at=269.9 schedulingAge=15.6 priority=15.6 trigger=Initial review
+OLLAMA_REQUEST unit=102 kind=Hornet team=0 at=269.9 schedulingAge=3.6 priority=3.6 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=270.0 wall=270.0 living=50 cores=1500/1500 managedMB=7.4 residentMB=183.2 audioFrames=3256 requests=28 applied=117 failures=0 cancelled=1 inFlight=6 focused=True
+NATIVE_ECONOMY {"seconds":270.0223,"teams":[{"team":0,"Earned":8960,"Credits":1068.9949,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":522,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":7520,"Credits":695,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":84.864235,"y":40.786182,"Action":"harvest","Cargo":40,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.98974,"y":41.464428,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=53 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=82 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=90 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=93 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=96 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=102 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=10.1 inputTokens=1656 outputTokens=106 prefill=6.07s generation=4.01s total=123
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=281.1 schedulingAge=117.6 priority=117.6 trigger=Repair needs changed
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Mining access changed
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Mining access changed
+OLLAMA_REQUEST unit=35 kind=Tank team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=42 kind=Tank team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Control delegated
+OLLAMA_REQUEST unit=47 kind=Harvester team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Mining access changed
+OLLAMA_REQUEST unit=62 kind=Artillery team=0 at=281.1 schedulingAge=91.5 priority=91.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=105 kind=Infantry team=0 at=281.1 schedulingAge=6.6 priority=6.6 trigger=Initial review
+NATIVE_MODEL_ORDER unit=25 action=repair target=30 accepted=False
+NATIVE_SUPPORT_DECISION unit=25 action=repair target=30 accepted=False
+OLLAMA_REJECT unit=25 action=repair target=30 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10000 accepted=False
+OLLAMA_REJECT unit=4 action=harvest target=10000 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10000 accepted=False
+OLLAMA_REJECT unit=17 action=harvest target=10000 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=35 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=42 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=47 action=harvest target=10000 accepted=False
+OLLAMA_REJECT unit=47 action=harvest target=10000 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=62 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=105 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 4 latency=14.0 inputTokens=2126 outputTokens=155 prefill=7.93s generation=5.99s total=127
+OLLAMA_REQUEST unit=72 kind=Kestrel team=0 at=296.0 schedulingAge=107.7 priority=107.7 trigger=Initial review
+OLLAMA_REQUEST unit=78 kind=Kestrel team=0 at=296.0 schedulingAge=89.7 priority=89.7 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=300.0 wall=300.0 living=48 cores=1500/1500 managedMB=9.8 residentMB=189.8 audioFrames=4221 requests=30 applied=127 failures=0 cancelled=1 inFlight=2 focused=True
+NATIVE_ECONOMY {"seconds":300.01498,"teams":[{"team":0,"Earned":8960,"Credits":41.994873,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":546,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":8000,"Credits":106,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":69.94174,"y":32.00834,"Action":"harvest","Cargo":0,"path":19},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":114,"x":69.108154,"y":32.009182,"Action":"harvest","Cargo":0,"path":18},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0},{"Id":104,"kind":"Refinery","Hp":550,"x":49,"y":32,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=72 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=78 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=6.0 inputTokens=1290 outputTokens=37 prefill=4.59s generation=1.37s total=129
+OLLAMA_REQUEST unit=86 kind=Tank team=1 at=303.1 schedulingAge=78.7 priority=98.7 trigger=Initial review
+NATIVE_MODEL_ORDER unit=86 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=3.9 inputTokens=1114 outputTokens=20 prefill=3.18s generation=0.72s total=130
+OLLAMA_REQUEST unit=50 kind=Wisp team=0 at=308.0 schedulingAge=91.1 priority=91.1 trigger=Initial review
+NATIVE_MODEL_ORDER unit=50 action=scout target=30000 accepted=True
+OLLAMA_APPLIED 1 latency=5.0 inputTokens=1110 outputTokens=25 prefill=4.10s generation=0.91s total=131
+OLLAMA_REQUEST unit=58 kind=Wisp team=1 at=314.1 schedulingAge=92.5 priority=92.5 trigger=Periodic review
+OLLAMA_REQUEST unit=61 kind=Wisp team=1 at=314.1 schedulingAge=92.5 priority=92.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=58 action=scout target=30003 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=scout target=30002 accepted=False
+OLLAMA_REJECT unit=61 action=scout target=30002 reason=Order revision changed
+OLLAMA_APPLIED 1 latency=5.9 inputTokens=1223 outputTokens=47 prefill=4.07s generation=1.76s total=132
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=321.0 schedulingAge=92.7 priority=92.7 trigger=Mining access changed
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=321.0 schedulingAge=65.5 priority=65.5 trigger=Mining access changed
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=321.0 schedulingAge=65.5 priority=65.5 trigger=Periodic review
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=321.0 schedulingAge=65.5 priority=65.5 trigger=Periodic review
+OLLAMA_REQUEST unit=80 kind=Tank team=1 at=321.0 schedulingAge=65.5 priority=65.5 trigger=Damage received
+OLLAMA_REQUEST unit=100 kind=Medic team=1 at=321.0 schedulingAge=57.6 priority=57.6 trigger=Initial review
+NATIVE_MATCH_SAMPLE game=330.0 wall=330.0 living=38 cores=1500/1500 managedMB=10.0 residentMB=180.9 audioFrames=4876 requests=34 applied=132 failures=0 cancelled=1 inFlight=6 focused=True
+NATIVE_ECONOMY {"seconds":330.00766,"teams":[{"team":0,"Earned":8960,"Credits":11.994873,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":8320,"Credits":8,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":180,"x":50.64569,"y":32.00002,"Action":"harvest","Cargo":120,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":330,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":49.945705,"y":32.00002,"Action":"harvest","Cargo":120,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0},{"Id":104,"kind":"Refinery","Hp":550,"x":49,"y":32,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10003 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10003 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=33 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=80 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=100 action=repair target=80 accepted=True
+NATIVE_SUPPORT_DECISION unit=100 action=repair target=80 accepted=True
+OLLAMA_APPLIED 6 latency=11.4 inputTokens=1871 outputTokens=116 prefill=6.99s generation=4.42s total=138
+OLLAMA_REQUEST unit=60 kind=Rocket team=1 at=333.5 schedulingAge=105.2 priority=117.2 trigger=Control delegated
+OLLAMA_REQUEST unit=111 kind=Tank team=1 at=333.5 schedulingAge=49.0 priority=49.0 trigger=Initial review
+OLLAMA_REQUEST unit=114 kind=Rocket team=1 at=333.5 schedulingAge=40.8 priority=40.8 trigger=Initial review
+OLLAMA_REQUEST unit=115 kind=Tank team=1 at=333.5 schedulingAge=33.8 priority=33.8 trigger=Initial review
+OLLAMA_OBSOLETE_CANCELLED
+OLLAMA_REQUEST unit=99 kind=Kestrel team=1 at=340.8 schedulingAge=80.5 priority=80.5 trigger=Initial review
+NATIVE_MODEL_ORDER unit=99 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=3.6 inputTokens=1167 outputTokens=13 prefill=3.06s generation=0.45s total=139
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=345.5 schedulingAge=64.4 priority=64.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=345.5 schedulingAge=64.4 priority=64.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=345.5 schedulingAge=64.4 priority=64.4 trigger=Periodic review
+OLLAMA_REQUEST unit=47 kind=Harvester team=0 at=345.5 schedulingAge=64.4 priority=64.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=112 kind=Infantry team=0 at=345.5 schedulingAge=58.9 priority=58.9 trigger=Initial review
+OLLAMA_REQUEST unit=116 kind=Infantry team=0 at=345.5 schedulingAge=43.7 priority=43.7 trigger=Initial review
+OLLAMA_REQUEST unit=117 kind=Atlas team=0 at=345.5 schedulingAge=28.7 priority=28.7 trigger=Initial review
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10002 accepted=False
+OLLAMA_REJECT unit=4 action=harvest target=10002 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10003 accepted=False
+OLLAMA_REJECT unit=17 action=harvest target=10003 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=47 action=harvest target=10002 accepted=False
+OLLAMA_REJECT unit=47 action=harvest target=10002 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=112 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=116 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=117 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=117 action=hold target=-1 reason=Order revision changed
+OLLAMA_APPLIED 3 latency=12.5 inputTokens=2019 outputTokens=139 prefill=7.10s generation=5.34s total=142
+OLLAMA_REQUEST unit=72 kind=Kestrel team=0 at=359.0 schedulingAge=62.9 priority=74.9 trigger=Control delegated
+OLLAMA_REQUEST unit=78 kind=Kestrel team=0 at=359.0 schedulingAge=62.9 priority=74.9 trigger=Control delegated
+NATIVE_MATCH_SAMPLE game=360.0 wall=360.0 living=35 cores=1500/1500 managedMB=12.5 residentMB=182.3 audioFrames=5465 requests=38 applied=142 failures=0 cancelled=2 inFlight=2 focused=True
+NATIVE_ECONOMY {"seconds":360.00034,"teams":[{"team":0,"Earned":8960,"Credits":0,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":9280,"Credits":203,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":7,"kind":"Harvester","Hp":150,"x":50.193916,"y":32.82422,"Action":"retreat","Cargo":80,"path":1},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":330,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":50.427254,"y":33.38948,"Action":"harvest","Cargo":80,"path":39},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_TACTICAL_STATE {"cause":"late-match","seconds":360.00034,"relay":0,"ores":[{"Id":10000,"X":10,"Y":30,"Amount":0},{"Id":10001,"X":85,"Y":42,"Amount":0},{"Id":10002,"X":44,"Y":40,"Amount":6920},{"Id":10003,"X":51,"Y":32,"Amount":6560}],"units":[{"Id":0,"Team":0,"kind":"Base","Hp":1500,"MaxHp":1500,"x":10,"y":36,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":1,"Team":1,"kind":"Base","Hp":1500,"MaxHp":1500,"x":85,"y":36,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":36,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":4,"Team":0,"kind":"Harvester","Hp":180,"MaxHp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Source":"Ollama","Reason":"No known ore reachable / scout or clear a route","Target":10000,"Cargo":0,"Deployed":0,"goalX":10,"goalY":30,"path":0,"Revision":5,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":7,"Team":1,"kind":"Harvester","Hp":150,"MaxHp":180,"x":50.193916,"y":32.82422,"Action":"retreat","Source":"Rules","Reason":"Emergency: evade incoming artillery","Target":-1,"Cargo":80,"Deployed":0,"goalX":50,"goalY":33,"path":1,"Revision":7,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":8,"Team":0,"kind":"PowerPlant","Hp":350,"MaxHp":350,"x":10,"y":39,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":39,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":9,"Team":1,"kind":"Refinery","Hp":550,"MaxHp":550,"x":84,"y":39,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":84,"goalY":39,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":10,"Team":0,"kind":"Refinery","Hp":550,"MaxHp":550,"x":8,"y":30,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":8,"goalY":30,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":11,"Team":1,"kind":"PowerPlant","Hp":330,"MaxHp":350,"x":82,"y":36,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":82,"goalY":36,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":12,"Team":0,"kind":"Barracks","Hp":399.9974,"MaxHp":400,"x":7,"y":38,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":7,"goalY":38,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":13,"Team":1,"kind":"Barracks","Hp":400,"MaxHp":400,"x":85,"y":33,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":33,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":14,"Team":1,"kind":"Harvester","Hp":180,"MaxHp":180,"x":50.427254,"y":33.38948,"Action":"harvest","Source":"Economy","Reason":"Resume mining after reaching safety","Target":10003,"Cargo":80,"Deployed":0,"goalX":84,"goalY":39,"path":39,"Revision":8,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":15,"Team":0,"kind":"Factory","Hp":600,"MaxHp":600,"x":13,"y":38,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":13,"goalY":38,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":16,"Team":1,"kind":"Factory","Hp":600,"MaxHp":600,"x":82,"y":33,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":82,"goalY":33,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":17,"Team":0,"kind":"Harvester","Hp":180,"MaxHp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Source":"Ollama","Reason":"No known ore reachable / scout or clear a route","Target":10000,"Cargo":0,"Deployed":0,"goalX":10,"goalY":30,"path":0,"Revision":5,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":20,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":71.53812,"y":36.00049,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":61,"Revision":15,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":21,"Team":0,"kind":"PowerPlant","Hp":350,"MaxHp":350,"x":8,"y":41,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":8,"goalY":41,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":24,"Team":0,"kind":"Rocket","Hp":65,"MaxHp":65,"x":46.601837,"y":34.99998,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":36,"path":38,"Revision":15,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":25,"Team":0,"kind":"Medic","Hp":115,"MaxHp":115,"x":13.330995,"y":35.69646,"Action":"hold","Source":"Ollama","Reason":"Model-selected action","Target":-1,"Cargo":0,"Deployed":0,"goalX":13.330995,"goalY":35.69646,"path":0,"Revision":32,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":28,"Team":0,"kind":"Rocket","Hp":31,"MaxHp":65,"x":61.691727,"y":36.869682,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":36,"path":23,"Revision":15,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":32,"Team":0,"kind":"Rocket","Hp":31,"MaxHp":65,"x":62.309288,"y":37.199215,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":36,"path":23,"Revision":11,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":33,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":73.77568,"y":36.158978,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":63,"Revision":13,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":38,"Team":0,"kind":"DroneBay","Hp":420,"MaxHp":420,"x":12,"y":41,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":12,"goalY":41,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":42,"Team":0,"kind":"Tank","Hp":253,"MaxHp":253,"x":58.364677,"y":37.999687,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":0,"goalX":85,"goalY":36,"path":28,"Revision":10,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":45,"Team":1,"kind":"DroneBay","Hp":420,"MaxHp":420,"x":87,"y":38,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":87,"goalY":38,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":47,"Team":0,"kind":"Harvester","Hp":180,"MaxHp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Source":"Ollama","Reason":"No known ore reachable / scout or clear a route","Target":10000,"Cargo":0,"Deployed":0,"goalX":10,"goalY":30,"path":0,"Revision":3,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":50,"Team":0,"kind":"Wisp","Hp":70,"MaxHp":70,"x":47.48141,"y":36.163517,"Action":"scout","Source":"Ollama","Reason":"Model-selected action","Target":30000,"Cargo":0,"Deployed":0,"goalX":47.5,"goalY":36,"path":0,"Revision":13,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":51,"Team":1,"kind":"PowerPlant","Hp":350,"MaxHp":350,"x":88,"y":35,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":88,"goalY":35,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":58,"Team":1,"kind":"Wisp","Hp":70,"MaxHp":70,"x":28.858171,"y":50.35461,"Action":"scout","Source":"Ollama","Reason":"Model-selected action","Target":30003,"Cargo":0,"Deployed":0,"goalX":28.800001,"goalY":50.399998,"path":0,"Revision":9,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":60,"Team":1,"kind":"Rocket","Hp":65,"MaxHp":65,"x":73.50745,"y":35.659084,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":63,"Revision":15,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":61,"Team":1,"kind":"Wisp","Hp":70,"MaxHp":70,"x":67.16919,"y":39.171776,"Action":"scout","Source":"Rules","Reason":"Reconnaissance patrol: refresh sector visibility","Target":30004,"Cargo":0,"Deployed":0,"goalX":67.2,"goalY":21.6,"path":1,"Revision":13,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":62,"Team":0,"kind":"Artillery","Hp":149.5,"MaxHp":149.5,"x":45.0649,"y":37.000034,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":0.033333335,"goalX":85,"goalY":36,"path":40,"Revision":6,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":66,"Team":1,"kind":"Sentinel","Hp":300,"MaxHp":300,"x":82,"y":38,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":82,"goalY":38,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":72,"Team":0,"kind":"Kestrel","Hp":140,"MaxHp":140,"x":16.636297,"y":39.497173,"Action":"hold","Source":"Pending","Reason":"Local rules resumed after model standby","Target":-1,"Cargo":0,"Deployed":0,"goalX":16.636297,"goalY":39.497173,"path":0,"Revision":8,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":78,"Team":0,"kind":"Kestrel","Hp":140,"MaxHp":140,"x":15.961669,"y":39.310436,"Action":"hold","Source":"Pending","Reason":"Local rules resumed after model standby","Target":-1,"Cargo":0,"Deployed":0,"goalX":15.961669,"goalY":39.310436,"path":0,"Revision":8,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":86,"Team":1,"kind":"Tank","Hp":14,"MaxHp":220,"x":83.6504,"y":37.146927,"Action":"retreat","Source":"Rules","Reason":"Emergency: critical health under threat","Target":-1,"Cargo":0,"Deployed":0,"goalX":84,"goalY":38,"path":1,"Revision":5,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":91,"Team":1,"kind":"Aegis","Hp":299.9987,"MaxHp":300,"x":87,"y":33,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":87,"goalY":33,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":93,"Team":0,"kind":"Hornet","Hp":12.994872,"MaxHp":85,"x":12.075134,"y":40.995796,"Action":"retreat","Source":"Rules","Reason":"Service waiting for credits","Target":-1,"Cargo":0,"Deployed":0,"goalX":12,"goalY":41,"path":0,"Revision":4,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":99,"Team":1,"kind":"Kestrel","Hp":140,"MaxHp":140,"x":77.38592,"y":36.913246,"Action":"hold","Source":"Ollama","Reason":"Model-selected action","Target":-1,"Cargo":0,"Deployed":0,"goalX":77.38592,"goalY":36.913246,"path":0,"Revision":15,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":100,"Team":1,"kind":"Medic","Hp":22,"MaxHp":100,"x":68.31047,"y":35.787518,"Action":"repair","Source":"Rules","Reason":"Local support: repair nearby damaged ally","Target":120,"Cargo":0,"Deployed":0,"goalX":65.177345,"goalY":35.056957,"path":4,"Revision":13,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":103,"Team":1,"kind":"PowerPlant","Hp":350,"MaxHp":350,"x":90,"y":37,"Action":"hold","Source":"Pending","Reason":"Awaiting local AI orders","Target":-1,"Cargo":0,"Deployed":0,"goalX":90,"goalY":37,"path":0,"Revision":0,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":108,"Team":0,"kind":"Artillery","Hp":149.5,"MaxHp":149.5,"x":52.20253,"y":38.26299,"Action":"advance","Source":"Player","Reason":"Player benchmark combined-arms assault","Target":-1,"Cargo":0,"Deployed":3.0999985,"goalX":85,"goalY":36,"path":40,"Revision":5,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":109,"Team":0,"kind":"Infantry","Hp":75,"MaxHp":75,"x":47.81568,"y":36.000004,"Action":"capture","Source":"Player","Reason":"Player benchmark relay expansion","Target":20000,"Cargo":0,"Deployed":0,"goalX":47.5,"goalY":36,"path":0,"Revision":2,"LockUntil":"Infinity","visibleEnemies":[7,14,61,118,120]},{"Id":110,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":71.004974,"y":36.978176,"Action":"retreat","Source":"Rules","Reason":"Emergency: critical health under threat","Target":-1,"Cargo":0,"Deployed":0,"goalX":84,"goalY":38,"path":14,"Revision":7,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":112,"Team":0,"kind":"Infantry","Hp":75,"MaxHp":75,"x":8.444608,"y":37.689007,"Action":"hold","Source":"Ollama","Reason":"Model-selected action","Target":-1,"Cargo":0,"Deployed":0,"goalX":8.444608,"goalY":37.689007,"path":0,"Revision":2,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":116,"Team":0,"kind":"Infantry","Hp":75,"MaxHp":75,"x":8.976651,"y":38.143894,"Action":"hold","Source":"Ollama","Reason":"Model-selected action","Target":-1,"Cargo":0,"Deployed":0,"goalX":8.976651,"goalY":38.143894,"path":0,"Revision":2,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":117,"Team":0,"kind":"Atlas","Hp":207,"MaxHp":207,"x":29.930511,"y":38,"Action":"hold","Source":"Rules","Reason":"Missile battery: awaiting targets in range","Target":-1,"Cargo":0,"Deployed":0.5666667,"goalX":29.930511,"goalY":38,"path":0,"Revision":32,"LockUntil":0,"visibleEnemies":[7,14,61,118,120]},{"Id":118,"Team":1,"kind":"Rocket","Hp":65,"MaxHp":65,"x":65.865845,"y":34.985188,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":56,"Revision":2,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":120,"Team":1,"kind":"Tank","Hp":114,"MaxHp":220,"x":65.16989,"y":35.057735,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":55,"Revision":3,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":121,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":73.68975,"y":34.977173,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":64,"Revision":2,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":122,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":72.23809,"y":35.999035,"Action":"advance","Source":"Rules","Reason":"Standing mission: advance with ground strike group","Target":-1,"Cargo":0,"Deployed":0,"goalX":10,"goalY":36,"path":61,"Revision":2,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":123,"Team":1,"kind":"Tank","Hp":220,"MaxHp":220,"x":80.02235,"y":32.944675,"Action":"move","Source":"Rally","Reason":"Factory rally point","Target":-1,"Cargo":0,"Deployed":0,"goalX":80,"goalY":33,"path":0,"Revision":1,"LockUntil":0,"visibleEnemies":[28,32]},{"Id":124,"Team":1,"kind":"Infantry","Hp":75,"MaxHp":75,"x":83.01489,"y":33.038616,"Action":"move","Source":"Rally","Reason":"Factory rally point","Target":-1,"Cargo":0,"Deployed":0,"goalX":83,"goalY":33,"path":0,"Revision":1,"LockUntil":0,"visibleEnemies":[28,32]}]}
+NATIVE_MODEL_ORDER unit=72 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=78 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=4.9 inputTokens=1288 outputTokens=37 prefill=3.53s generation=1.36s total=144
+OLLAMA_REQUEST unit=86 kind=Tank team=1 at=364.9 schedulingAge=61.8 priority=81.8 trigger=Damage received
+OLLAMA_REQUEST unit=7 kind=Harvester team=1 at=364.9 schedulingAge=43.9 priority=63.9 trigger=Damage received
+NATIVE_MODEL_ORDER unit=86 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=7 action=harvest target=10003 accepted=False
+OLLAMA_REJECT unit=7 action=harvest target=10003 reason=Unit unavailable
+OLLAMA_APPLIED 1 latency=5.3 inputTokens=1284 outputTokens=42 prefill=3.73s generation=1.55s total=145
+OLLAMA_REQUEST unit=110 kind=Infantry team=1 at=371.3 schedulingAge=87.6 priority=99.6 trigger=Control delegated
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=371.3 schedulingAge=50.3 priority=70.3 trigger=Damage received
+OLLAMA_REQUEST unit=100 kind=Medic team=1 at=371.3 schedulingAge=50.3 priority=70.3 trigger=Damage received
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=371.3 schedulingAge=50.3 priority=50.3 trigger=Damage received
+OLLAMA_REQUEST unit=118 kind=Rocket team=1 at=371.3 schedulingAge=39.2 priority=39.2 trigger=Initial review
+OLLAMA_REQUEST unit=60 kind=Rocket team=1 at=371.3 schedulingAge=37.8 priority=37.8 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=121 kind=Infantry team=1 at=371.3 schedulingAge=27.0 priority=27.0 trigger=Initial review
+OLLAMA_REQUEST unit=123 kind=Tank team=1 at=371.3 schedulingAge=17.0 priority=17.0 trigger=Initial review
+NATIVE_MODEL_ORDER unit=110 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=110 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=33 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=33 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=100 action=hold target=-1 accepted=False
+NATIVE_SUPPORT_DECISION unit=100 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=100 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=False
+OLLAMA_REJECT unit=14 action=harvest target=10001 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=118 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=118 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=60 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=60 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=121 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=121 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=123 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=123 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 0 latency=13.2 inputTokens=2078 outputTokens=149 prefill=7.53s generation=5.64s total=145
+OLLAMA_REQUEST unit=50 kind=Wisp team=0 at=385.5 schedulingAge=77.4 priority=77.4 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=50 action=scout target=30001 accepted=True
+OLLAMA_APPLIED 1 latency=4.4 inputTokens=943 outputTokens=25 prefill=3.43s generation=0.89s total=146
+NATIVE_MATCH_SAMPLE game=390.0 wall=390.0 living=30 cores=1500/1500 managedMB=9.0 residentMB=188.1 audioFrames=6022 requests=42 applied=146 failures=0 cancelled=2 inFlight=0 focused=True
+NATIVE_ECONOMY {"seconds":390.02634,"teams":[{"team":0,"Earned":8960,"Credits":0,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":9280,"Credits":1,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":330,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":138,"x":80.25314,"y":33.04778,"Action":"harvest","Cargo":80,"path":9},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0}]}]}
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=390.9 schedulingAge=69.9 priority=81.9 trigger=Control delegated
+OLLAMA_REQUEST unit=120 kind=Tank team=1 at=390.9 schedulingAge=51.8 priority=63.8 trigger=Control delegated
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=390.9 schedulingAge=19.6 priority=39.6 trigger=Damage received
+OLLAMA_REQUEST unit=100 kind=Medic team=1 at=390.9 schedulingAge=19.6 priority=39.6 trigger=Damage received
+OLLAMA_REQUEST unit=124 kind=Infantry team=1 at=390.9 schedulingAge=34.5 priority=34.5 trigger=Initial review
+OLLAMA_REQUEST unit=125 kind=Infantry team=1 at=390.9 schedulingAge=28.4 priority=28.4 trigger=Initial review
+OLLAMA_REQUEST unit=126 kind=Medic team=1 at=390.9 schedulingAge=24.5 priority=24.5 trigger=Initial review
+OLLAMA_REQUEST unit=127 kind=Infantry team=1 at=390.9 schedulingAge=22.4 priority=22.4 trigger=Initial review
+NATIVE_MODEL_ORDER unit=20 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=20 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=120 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=120 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=100 action=repair target=20 accepted=False
+NATIVE_SUPPORT_DECISION unit=100 action=repair target=20 accepted=False
+OLLAMA_REJECT unit=100 action=repair target=20 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=124 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=125 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=126 action=repair target=124 accepted=False
+NATIVE_SUPPORT_DECISION unit=126 action=repair target=124 accepted=False
+OLLAMA_REJECT unit=126 action=repair target=124 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=127 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=127 action=advance target=-1 reason=Order revision changed
+OLLAMA_APPLIED 3 latency=13.2 inputTokens=2021 outputTokens=149 prefill=7.44s generation=5.65s total=149
+OLLAMA_REQUEST unit=58 kind=Wisp team=1 at=405.1 schedulingAge=90.9 priority=90.9 trigger=Periodic review
+OLLAMA_REQUEST unit=61 kind=Wisp team=1 at=405.1 schedulingAge=90.9 priority=90.9 trigger=Initial review
+NATIVE_MODEL_ORDER unit=58 action=scout target=30001 accepted=True
+NATIVE_MODEL_ORDER unit=61 action=scout target=30004 accepted=False
+OLLAMA_REJECT unit=61 action=scout target=30004 reason=Order revision changed
+OLLAMA_APPLIED 1 latency=6.2 inputTokens=1188 outputTokens=47 prefill=4.36s generation=1.72s total=150
+OLLAMA_REQUEST unit=99 kind=Kestrel team=1 at=412.3 schedulingAge=71.4 priority=83.4 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=99 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=3.5 inputTokens=1145 outputTokens=13 prefill=3.04s generation=0.44s total=151
+OLLAMA_REQUEST unit=25 kind=Medic team=0 at=416.9 schedulingAge=71.4 priority=83.4 trigger=Control delegated
+OLLAMA_REQUEST unit=112 kind=Infantry team=0 at=416.9 schedulingAge=71.4 priority=83.4 trigger=Control delegated
+OLLAMA_REQUEST unit=116 kind=Infantry team=0 at=416.9 schedulingAge=71.4 priority=83.4 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=416.9 schedulingAge=71.4 priority=71.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=17 kind=Harvester team=0 at=416.9 schedulingAge=71.4 priority=71.4 trigger=Mining access changed
+OLLAMA_REQUEST unit=47 kind=Harvester team=0 at=416.9 schedulingAge=71.4 priority=71.4 trigger=Mining access changed
+NATIVE_MATCH_SAMPLE game=420.0 wall=420.0 living=28 cores=1500/1500 managedMB=12.2 residentMB=182.4 audioFrames=6139 requests=45 applied=151 failures=0 cancelled=2 inFlight=6 focused=True
+NATIVE_ECONOMY {"seconds":420.019,"teams":[{"team":0,"Earned":8960,"Credits":0,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":15,"kind":"Factory","Hp":600,"x":13,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":9360,"Credits":0,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.44315,"y":36.879368,"Action":"harvest","Cargo":0,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=25 action=hold target=-1 accepted=True
+NATIVE_SUPPORT_DECISION unit=25 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=112 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=112 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=116 action=hold target=-1 accepted=False
+OLLAMA_REJECT unit=116 action=hold target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=4 action=harvest target=10002 accepted=False
+OLLAMA_REJECT unit=4 action=harvest target=10002 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=17 action=harvest target=10003 accepted=False
+OLLAMA_REJECT unit=17 action=harvest target=10003 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=47 action=harvest target=10000 accepted=False
+OLLAMA_REJECT unit=47 action=harvest target=10000 reason=Action violates unit or target rules
+OLLAMA_APPLIED 1 latency=9.9 inputTokens=1601 outputTokens=121 prefill=5.39s generation=4.52s total=152
+OLLAMA_REQUEST unit=72 kind=Kestrel team=0 at=427.8 schedulingAge=68.8 priority=80.8 trigger=Control delegated
+OLLAMA_REQUEST unit=78 kind=Kestrel team=0 at=427.8 schedulingAge=68.8 priority=80.8 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=72 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=78 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 2 latency=4.5 inputTokens=1194 outputTokens=37 prefill=3.12s generation=1.34s total=154
+OLLAMA_REQUEST unit=86 kind=Tank team=1 at=433.3 schedulingAge=68.4 priority=68.4 trigger=Periodic review
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=433.3 schedulingAge=62.1 priority=62.1 trigger=Mining access changed
+OLLAMA_REQUEST unit=60 kind=Rocket team=1 at=433.3 schedulingAge=62.1 priority=62.1 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=118 kind=Rocket team=1 at=433.3 schedulingAge=62.1 priority=62.1 trigger=Initial review
+OLLAMA_REQUEST unit=121 kind=Infantry team=1 at=433.3 schedulingAge=62.1 priority=62.1 trigger=Initial review
+OLLAMA_REQUEST unit=123 kind=Tank team=1 at=433.3 schedulingAge=62.1 priority=62.1 trigger=Initial review
+OLLAMA_REQUEST unit=124 kind=Infantry team=1 at=433.3 schedulingAge=42.5 priority=54.5 trigger=Control delegated
+OLLAMA_REQUEST unit=125 kind=Infantry team=1 at=433.3 schedulingAge=42.5 priority=54.5 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=86 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10002 accepted=False
+OLLAMA_REJECT unit=14 action=harvest target=10002 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=60 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=118 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=121 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=123 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=124 action=hold target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=125 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 7 latency=13.2 inputTokens=2093 outputTokens=150 prefill=7.52s generation=5.64s total=161
+OLLAMA_REQUEST unit=33 kind=Infantry team=1 at=447.6 schedulingAge=56.7 priority=76.7 trigger=Periodic review
+OLLAMA_REQUEST unit=20 kind=Infantry team=1 at=447.6 schedulingAge=56.7 priority=56.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=100 kind=Medic team=1 at=447.6 schedulingAge=56.7 priority=56.7 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=120 kind=Tank team=1 at=447.6 schedulingAge=56.7 priority=56.7 trigger=Initial review
+OLLAMA_REQUEST unit=126 kind=Medic team=1 at=447.6 schedulingAge=56.7 priority=56.7 trigger=Initial review
+OLLAMA_REQUEST unit=127 kind=Infantry team=1 at=447.6 schedulingAge=56.7 priority=56.7 trigger=Initial review
+OLLAMA_REQUEST unit=14 kind=Harvester team=1 at=447.6 schedulingAge=14.2 priority=14.2 trigger=Mining access changed
+OLLAMA_REQUEST unit=60 kind=Rocket team=1 at=447.6 schedulingAge=14.2 priority=14.2 trigger=Nearby threats changed
+NATIVE_MATCH_SAMPLE game=450.0 wall=450.0 living=26 cores=1500/1500 managedMB=12.4 residentMB=182.8 audioFrames=6520 requests=48 applied=161 failures=0 cancelled=2 inFlight=8 focused=True
+NATIVE_ECONOMY {"seconds":450.0117,"teams":[{"team":0,"Earned":8960,"Credits":0,"power":1,"units":[{"Id":0,"kind":"Base","Hp":1500,"x":10,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":4,"kind":"Harvester","Hp":180,"x":9.541381,"y":30.299814,"Action":"harvest","Cargo":0,"path":0},{"Id":8,"kind":"PowerPlant","Hp":350,"x":10,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":10,"kind":"Refinery","Hp":550,"x":8,"y":30,"Action":"hold","Cargo":0,"path":0},{"Id":12,"kind":"Barracks","Hp":399.9974,"x":7,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":17,"kind":"Harvester","Hp":180,"x":9.049285,"y":29.801987,"Action":"harvest","Cargo":0,"path":0},{"Id":21,"kind":"PowerPlant","Hp":350,"x":8,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":38,"kind":"DroneBay","Hp":420,"x":12,"y":41,"Action":"hold","Cargo":0,"path":0},{"Id":47,"kind":"Harvester","Hp":180,"x":9.269377,"y":30.944798,"Action":"harvest","Cargo":0,"path":0}]},{"team":1,"Earned":9360,"Credits":0,"power":1,"units":[{"Id":1,"kind":"Base","Hp":1500,"x":85,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":9,"kind":"Refinery","Hp":550,"x":84,"y":39,"Action":"hold","Cargo":0,"path":0},{"Id":11,"kind":"PowerPlant","Hp":350,"x":82,"y":36,"Action":"hold","Cargo":0,"path":0},{"Id":13,"kind":"Barracks","Hp":400,"x":85,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":14,"kind":"Harvester","Hp":180,"x":84.44315,"y":36.879368,"Action":"harvest","Cargo":0,"path":0},{"Id":16,"kind":"Factory","Hp":600,"x":82,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":45,"kind":"DroneBay","Hp":420,"x":87,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":51,"kind":"PowerPlant","Hp":350,"x":88,"y":35,"Action":"hold","Cargo":0,"path":0},{"Id":66,"kind":"Sentinel","Hp":300,"x":82,"y":38,"Action":"hold","Cargo":0,"path":0},{"Id":91,"kind":"Aegis","Hp":299.9987,"x":87,"y":33,"Action":"hold","Cargo":0,"path":0},{"Id":103,"kind":"PowerPlant","Hp":350,"x":90,"y":37,"Action":"hold","Cargo":0,"path":0}]}]}
+NATIVE_MODEL_ORDER unit=33 action=retreat target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=20 action=advance target=-1 accepted=False
+OLLAMA_REJECT unit=20 action=advance target=-1 reason=Order revision changed
+NATIVE_MODEL_ORDER unit=100 action=repair target=33 accepted=True
+NATIVE_SUPPORT_DECISION unit=100 action=repair target=33 accepted=True
+NATIVE_MODEL_ORDER unit=120 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=126 action=repair target=120 accepted=True
+NATIVE_SUPPORT_DECISION unit=126 action=repair target=120 accepted=True
+NATIVE_MODEL_ORDER unit=127 action=advance target=-1 accepted=True
+NATIVE_MODEL_ORDER unit=14 action=harvest target=10001 accepted=False
+OLLAMA_REJECT unit=14 action=harvest target=10001 reason=Action violates unit or target rules
+NATIVE_MODEL_ORDER unit=60 action=advance target=-1 accepted=True
+OLLAMA_APPLIED 6 latency=12.8 inputTokens=2110 outputTokens=152 prefill=7.04s generation=5.72s total=167
+OLLAMA_REQUEST unit=50 kind=Wisp team=0 at=461.4 schedulingAge=75.9 priority=75.9 trigger=Nearby threats changed
+NATIVE_MODEL_ORDER unit=50 action=scout target=30001 accepted=True
+OLLAMA_APPLIED 1 latency=4.3 inputTokens=914 outputTokens=25 prefill=3.30s generation=0.89s total=168
+OLLAMA_REQUEST unit=99 kind=Kestrel team=1 at=466.7 schedulingAge=54.5 priority=66.5 trigger=Control delegated
+NATIVE_MODEL_ORDER unit=99 action=hold target=-1 accepted=True
+OLLAMA_APPLIED 1 latency=3.7 inputTokens=1172 outputTokens=20 prefill=2.98s generation=0.71s total=169
+OLLAMA_REQUEST unit=58 kind=Wisp team=1 at=471.5 schedulingAge=66.5 priority=66.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=61 kind=Wisp team=1 at=471.5 schedulingAge=66.5 priority=66.5 trigger=Initial review
+MATCH_END winner=1 time=473.20602 decisions=169
+NATIVE_SUPPORT_RESULT decisions=14 applied=9 repairPulses=312; pulses include local-rule repairs
+NATIVE_SIEGE_LAUNCHES player=50 computer=15
+NATIVE_MATCH_AI model=qwen2.5:7b requests=51 applied=169 failures=0 cancelled=2 rejected=56
+NATIVE_MATCH_PACING all[n=26847 medianMs=16.65 p95Ms=34.19 maxMs=93.11] inferenceInFlight[n=23182 medianMs=16.64 p95Ms=35.15 maxMs=61.44] idle[n=3665 medianMs=16.66 p95Ms=16.89 maxMs=93.11]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps
+NATIVE_MATCH_CONCURRENCY requests=51 applied=169 failed=0 cancelled=2 rejected=56 pendingFrames=23182 maxInFlight=8 simSecondsDuringInference=411.61 wallSecondsDuringInference=412.05 inferenceRealTimeRatio=0.999; measured wall-delta simulation keeps advancing while inference is in flight, one request at a time by design
+NATIVE_MATCH_MODEL_LATENCY samples=49 medianS=8.18 p95S=13.35 maxS=13.98; last 49 completed requests
+NATIVE_MATCH_FOCUS frames=26847 focusedFrames=26847 focusedWallSeconds=473.2 wallSeconds=473.3; an unfocused window changes the pacing regime on this machine
+NATIVE_MATCH_MEMORY baselineResidentMB=210.62 peakSampledResidentMB=227.19 peakManagedMB=12.94; sparse 30-second samples, not a leak proof or peak GPU memory measurement
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=473.21 wallSeconds=473.34 frames=26847 medianMs=16.65 p95Ms=34.19 maxMs=93.11 peakLiving=57 peakNaval=0 sampledPeakManagedMB=12.9 audioFrames=7105 pixels=(3840, 2160)
+MATCH_START model=qwen2.5:7b tactical=True
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.1 schedulingAge=0.1 priority=12.1 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.1 schedulingAge=0.1 priority=0.1 trigger=Initial review
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

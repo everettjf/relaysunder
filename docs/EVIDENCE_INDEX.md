@@ -26,6 +26,8 @@
 
 - `docs/playtests/large-map-routing.md`: large-theater pathfinding validation, cold path and sustained movement cost, whole-army re-order bursts and the armed-unit control matrix.
 
+- `docs/playtests/model-concurrency.md`: two complete native live-model matches on Frontier Expanse with inference-in-flight pacing, real-time concurrency ratio, reply-application cost and memory.
+
 - `docs/playtests/tank-armor.md`: procedural tank armor, turret walls, close-view detail and native firing review.
 
 - `docs/playtests/debrief-summary.md`: current post-match comparison, native layouts and final extracted-package checks.

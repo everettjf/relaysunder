@@ -10,6 +10,8 @@ public partial class Main
 {
     private bool nativeMatchAudit;
     private int nativeSupportDecisions,nativeSupportApplied;
+    private int nativeApplyReplies;
+    private double nativeApplyMilliseconds,nativeApplyMaxMilliseconds;
     private void AuditSupportDecision(Decision decision,bool accepted)
     {
         if(nativeMatchAudit)GD.Print($"NATIVE_MODEL_ORDER unit={decision.Id} action={decision.Action} target={decision.Target} accepted={accepted}");
@@ -54,6 +56,14 @@ public partial class Main
             if(opening){battleZoom=DefaultBattleZoom;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(sim.Base(0).Position+new Vector2(3,0));selected.Clear();selected.Add(sim.Base(0).Id);}
             var world=sim;
             var frames=new List<double>();var timer=Stopwatch.StartNew();long previous=Stopwatch.GetTimestamp();
+            // Model concurrency accounting: pacing while a request is in flight versus idle, and
+            // the game time that still advances during inference. Window focus is recorded too,
+            // because an unfocused window changes the pacing regime on this machine.
+            var idleFrames=new List<double>();var inferenceFrames=new List<double>();
+            int pendingFrames=0,focusedFrames=0,maxBatchUnits=0;double inferenceWallSeconds=0,inferenceSimSeconds=0,focusedWallSeconds=0;
+            float previousSim=sim.Time;
+            long baselineResident=0,peakResident=0;
+            using var auditProcess=System.Diagnostics.Process.GetCurrentProcess();
             float commandAt=0,sampleAt=30,healsObservedAt=-1;int audioFrames=0,maxLiving=0,maxNaval=0,repairPulses=0;long peakManaged=0;
             var observedSiege=new HashSet<Shell>();var siegeLaunches=new int[2];
             void OpeningSnapshot(string name)
@@ -71,6 +81,8 @@ public partial class Main
             GD.Print($"NATIVE_MATCH_BEGIN {Maps.All[auditMap].Name} / {(Faction)(auditFaction+1)} / Standard / scripted {policy} / real-time _Process / quiet live audio / model={auditModel} / no resets");
             while(!sim.Finished)
             {
+                bool inferenceInFlight=pending is {IsCompleted:false};
+                maxBatchUnits=Math.Max(maxBatchUnits,inFlight.Length);
                 if(timer.Elapsed.TotalSeconds>1000||sim.Time>900){NativeTacticalSnapshot("timeout");throw new Exception("Native full-match timeout");}
                 if(sim!=world||BattleSuspended||!hybrid&&(pending!=null||requests!=0))throw new Exception("Native match interrupted or unexpected inference");
                 if(sim.Time>=commandAt)
@@ -78,7 +90,11 @@ public partial class Main
                     if(combined)CombinedArmsPlayer.Tick(sim,fortified);else SkirmishBenchmark.PlayerCommands(sim,false,false);commandAt=sim.Time+3;
                 }
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                long now=Stopwatch.GetTimestamp();frames.Add(Stopwatch.GetElapsedTime(previous,now).TotalMilliseconds);previous=now;
+                long now=Stopwatch.GetTimestamp();double interval=Stopwatch.GetElapsedTime(previous,now).TotalMilliseconds;frames.Add(interval);previous=now;
+                float advanced=sim.Time-previousSim;previousSim=sim.Time;
+                if(inferenceInFlight){pendingFrames++;inferenceFrames.Add(interval);inferenceWallSeconds+=interval/1000;inferenceSimSeconds+=advanced;}
+                else idleFrames.Add(interval);
+                if(GetWindow().HasFocus()){focusedFrames++;focusedWallSeconds+=interval/1000;}
                 if(voices.Any(v=>v.Playing))audioFrames++;
                 repairPulses+=sim.Shots.Count(s=>s.Heal&&s.At>healsObservedAt);healsObservedAt=sim.Time;
                 foreach(var shell in sim.Shells.Where(s=>!s.CruiseMissile))if(observedSiege.Add(shell))siegeLaunches[shell.Team]++;
@@ -92,7 +108,8 @@ public partial class Main
                 if(sim.Time>=sampleAt)
                 {
                     long memory=GC.GetTotalMemory(false);peakManaged=Math.Max(peakManaged,memory);
-                    GD.Print($"NATIVE_MATCH_SAMPLE game={sim.Time:F1} wall={timer.Elapsed.TotalSeconds:F1} living={sim.MobileCount(0)+sim.MobileCount(1)} cores={sim.Base(0).Hp:F0}/{sim.Base(1).Hp:F0} managedMB={memory/1048576.0:F1} audioFrames={audioFrames} requests={requests} applied={sim.Applied} failures={failedCalls} cancelled={cancelledObsoleteCalls} inFlight={inFlight.Length}");
+                    auditProcess.Refresh();long resident=auditProcess.WorkingSet64;if(baselineResident==0)baselineResident=resident;peakResident=Math.Max(peakResident,resident);
+                    GD.Print($"NATIVE_MATCH_SAMPLE game={sim.Time:F1} wall={timer.Elapsed.TotalSeconds:F1} living={sim.MobileCount(0)+sim.MobileCount(1)} cores={sim.Base(0).Hp:F0}/{sim.Base(1).Hp:F0} managedMB={memory/1048576.0:F1} residentMB={resident/1048576.0:F1} audioFrames={audioFrames} requests={requests} applied={sim.Applied} failures={failedCalls} cancelled={cancelledObsoleteCalls} inFlight={inFlight.Length} focused={GetWindow().HasFocus()}");
                     if(opening&&sampleAt>=90&&sampleAt<=240)OpeningSnapshot($"{sampleAt:F0}");
                     if(combined)
                     {
@@ -134,6 +151,20 @@ public partial class Main
             GD.Print($"NATIVE_SIEGE_LAUNCHES player={siegeLaunches[0]} computer={siegeLaunches[1]}");
             GD.Print($"NATIVE_MATCH_AI model={auditModel} requests={requests} applied={sim.Applied} failures={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders}");
             frames.Sort();
+            string Pace(List<double> values)
+            {
+                if(values.Count==0)return "n=0";
+                var sorted=values.ToArray();Array.Sort(sorted);
+                int paceMedian=(sorted.Length-1)/2,paceP95=(int)Math.Ceiling(sorted.Length*.95)-1;
+                return $"n={sorted.Length} medianMs={sorted[paceMedian]:F2} p95Ms={sorted[paceP95]:F2} maxMs={sorted[^1]:F2} over33={sorted.Count(v=>v>1000.0/30)} over50={sorted.Count(v=>v>50)}";
+            }
+            var latency=inferenceSamples.OrderBy(x=>x).ToArray();
+            GD.Print($"NATIVE_MATCH_PACING all[{Pace(frames)}] inferenceInFlight[{Pace(inferenceFrames)}] idle[{Pace(idleFrames)}]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps");
+            GD.Print($"NATIVE_MATCH_CONCURRENCY requests={requests} applied={sim.Applied} failed={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders} pendingFrames={pendingFrames} maxBatchUnits={maxBatchUnits} simSecondsDuringInference={inferenceSimSeconds:F2} wallSecondsDuringInference={inferenceWallSeconds:F2} inferenceRealTimeRatio={(inferenceWallSeconds<=0?0:inferenceSimSeconds/inferenceWallSeconds):F3}; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests");
+            GD.Print($"NATIVE_MATCH_MODEL_LATENCY samples={latency.Length} medianS={(latency.Length==0?0:latency[(latency.Length-1)/2]):F2} p95S={(latency.Length==0?0:latency[(int)Math.Ceiling(latency.Length*.95)-1]):F2} maxS={(latency.Length==0?0:latency[^1]):F2}; last {latency.Length} completed requests");
+            GD.Print($"NATIVE_MATCH_APPLY replies={nativeApplyReplies} totalMs={nativeApplyMilliseconds:F1} meanMs={(nativeApplyReplies==0?0:nativeApplyMilliseconds/nativeApplyReplies):F2} maxMs={nativeApplyMaxMilliseconds:F2}; time spent applying model decisions inside _Process, including the pathfinding their orders trigger");
+            GD.Print($"NATIVE_MATCH_FOCUS frames={frames.Count} focusedFrames={focusedFrames} focusedWallSeconds={focusedWallSeconds:F1} wallSeconds={timer.Elapsed.TotalSeconds:F1}; an unfocused window changes the pacing regime on this machine");
+            GD.Print($"NATIVE_MATCH_MEMORY baselineResidentMB={baselineResident/1048576.0:F2} peakSampledResidentMB={peakResident/1048576.0:F2} peakManagedMB={peakManaged/1048576.0:F2}; sparse 30-second samples, not a leak proof or peak GPU memory measurement");
             GD.Print($"NATIVE_MATCH_COMPLETE winner={sim.Winner} reason={sim.EndReason} gameSeconds={sim.Time:F2} wallSeconds={timer.Elapsed.TotalSeconds:F2} frames={frames.Count} medianMs={frames[frames.Count/2]:F2} p95Ms={frames[(int)(frames.Count*.95)]:F2} maxMs={frames[^1]:F2} peakLiving={maxLiving} peakNaval={maxNaval} sampledPeakManagedMB={peakManaged/1048576.0:F1} audioFrames={audioFrames} pixels={GetWindow().Size}");
             debriefReplay.EmitSignal(Button.SignalName.Pressed);
             await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
