@@ -61,3 +61,57 @@ stall and a shift to a ~12 ms pacing regime, which the new environment line attr
 window/OS state rather than game load. See `playtests/dense-endurance.md`. Large-theater
 pathfinding is measured separately in `playtests/large-map-routing.md`; this interval work does
 not close the stable-60-fps or model-concurrency gates.
+
+### Per-frame allocation by drawing phase
+
+The dense workload's main thread allocates about 136 KB per frame, which produces roughly one
+generation-0 collection per second. `--profile-allocations` splits that by phase and
+`--profile-unit-draw` splits the unit loop by unit kind, and a `--alloc-probe` micro-measurement
+settles which temporaries actually allocate. Measured on the native dense fixture, focused at
+60 Hz, 3840 × 2160, 1800 frames:
+
+| Phase | KB per frame before | after |
+|---|---:|---:|
+| `_Process`: simulation and AI | 37.7 | 37.7 |
+| `_Process`: UI updates | 35.6 | 35.9 |
+| `_Draw`: total | 73.5 | **32.4** |
+| `_Draw`: unit loop | 60.4 | **28.7** |
+| `_Draw`: fog and minimap | 1.6 | 1.6 |
+| **ordinary frame, total** | **136.3** | **106.0** |
+| generation-0 collections per 1800 frames | 28 | 22 |
+
+The probe found that `new Color("172b33")` and `new Color(r,g,b)` allocate **0 bytes**, while a
+six-element `Vector2` array costs **72 bytes** — so hex-parsed colours, of which the drawing code
+uses 167, were never the problem, and the inline vertex arrays were. Per-kind profiling then put
+almost all of the unit-loop allocation on one kind:
+
+| Kind | Bytes per instance before | after | KB per frame before | after |
+|---|---:|---:|---:|---:|
+| Tank | 2267 | **360** | 33.7 | **5.4** |
+| Tidebreaker | 672 | 384 | 7.9 | 4.5 |
+| Kestrel | 256 | 256 | 7.5 | 7.5 |
+| Sentinel | 328 | 328 | 4.0 | 4.0 |
+| Hornet | 112 | 112 | 2.3 | 2.3 |
+| Shipyard | 1536 | 1536 | 1.5 | 1.5 |
+
+Two changes were kept, both allocation-only: `DrawProjectedQuad` reuses its vertex and colour
+arrays instead of allocating two per call (a tank draws about fourteen projected faces per frame),
+and the tank's rail, deck and barrel polygons reuse instance vertex arrays instead of inline
+array literals.
+
+**Pixel identity is the bar for a drawing change, and it was checked.** Two runs of the same build
+produced byte-identical captures. Against the pre-change build, the three native captures
+(`camera-render-base`, `-zoom`, `-reset`, 3840 × 2160) are pixel-identical with these two changes.
+A third change — caching each hull face's `Geometry2D.TriangulatePolygon` result, worth another
+360 bytes per tank — was implemented and measured, then reverted: it left 289 pixels different in
+the zoom capture and 69 in the reset capture, because an oblique face can triangulate differently
+per projection. The project's precedent is pixel-identical drawing changes, so only 1.2 KB per tank
+of the 1.9 KB available was taken.
+
+The same focused run also closed the collection-attribution gap in
+`playtests/dense-endurance.md`: at 60 Hz, 22 of 1791 ordinary intervals contained a generation-0
+collection, their worst interval was 21.75 ms, and no ordinary interval reached 33.3 ms. Garbage
+collection remains a bounded ~1 ms-scale cost, not the frame tail.
+
+Evidence: `playtests/draw-alloc-final.log`, `playtests/draw-alloc-pixel.log` and
+`playtests/dense-endurance.md`.

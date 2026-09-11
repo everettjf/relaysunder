@@ -17,6 +17,23 @@ public static class RoutingBenchmark
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.Contains("--alloc-probe"))
+            {
+                // Per-draw temporaries are the suspected source of the drawing phase's
+                // allocation; measure the two candidates directly instead of guessing.
+                const int iterations=200000;
+                long before=GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<iterations;i++){var c=new Color("172b33");if(c.R<0)throw new Exception("unreachable colour");}
+                long colorBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+                before=GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<iterations;i++){var a=new Vector2[6];if(a.Length<0)throw new Exception("unreachable array");}
+                long arrayBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+                before=GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<iterations;i++){var c=new Color(0.1f,0.2f,0.3f);if(c.R<0)throw new Exception("unreachable float colour");}
+                long floatColorBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+                GD.Print($"ALLOC_PROBE iterations={iterations} hexColorStringBytesPerCall={colorBytes/(double)iterations:F3} floatColorBytesPerCall={floatColorBytes/(double)iterations:F3} vector2Array6BytesPerCall={arrayBytes/(double)iterations:F3}");
+                tree.Quit();return;
+            }
             int units=IntArg(args,"--routing-units=",48,1,48);
             int ticks=IntArg(args,"--routing-ticks=",1800,60,18000);
             int repathEvery=IntArg(args,"--routing-repath-every=",180,1,1800);

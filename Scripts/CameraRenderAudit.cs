@@ -7,11 +7,16 @@ namespace SignalFront;
 public partial class Main
 {
     private bool measureDrawSubmission;
+    // Main-thread allocation accounting by phase, enabled by --profile-allocations.
+    private bool profileAllocations;
+    private long allocProcessSim,allocProcessUi,allocProcessOther,allocDraw,allocFrames;
+    private long allocDrawUnits,allocDrawFog;
     private double drawSubmissionMilliseconds;
     private int drawSubmissionCount;
     private Vector4 drawPhaseMilliseconds;
     private bool profileUnitDrawing;
     private readonly System.Collections.Generic.Dictionary<Kind,(double Milliseconds,int Draws)> unitDrawTotals=new();
+    private readonly System.Collections.Generic.Dictionary<Kind,long> unitAllocTotals=new();
     private async Task AuditCameraRendering()
     {
         try
@@ -983,6 +988,7 @@ public partial class Main
                 GD.Print($"RENDER_ENVIRONMENT frame=begin {EnvironmentReport()}");
                 var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
                 measureDrawSubmission=true;
+                profileAllocations=OS.GetCmdlineUserArgs().Contains("--profile-allocations");
                 // Sample the live managed heap and resident process memory without forcing GC.
                 // Segment reports expose drift hidden by one aggregate percentile.
                 using var benchmarkProcess=System.Diagnostics.Process.GetCurrentProcess();
@@ -998,7 +1004,7 @@ public partial class Main
                 for(int i=-30;i<durations.Length;i++)
                 {
                     if(endurance&&i==0)MemorySample(0);
-                    if(i==0){unitDrawTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");}
+                    if(i==0){unitDrawTotals.Clear();unitAllocTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");allocProcessSim=allocProcessUi=allocProcessOther=allocDraw=allocDrawUnits=allocDrawFog=0;allocFrames=0;}
                     if(i>=0)
                     {
                         var scouts=sim.Units.Where(u=>u.Ready&&u.Kind==Kind.Wisp&&u.Source=="Rules"&&u.Action=="scout");
@@ -1073,6 +1079,11 @@ public partial class Main
                 profileUnitDrawing=false;
                 foreach(var pair in unitDrawTotals.OrderByDescending(p=>p.Value.Milliseconds))
                     GD.Print($"UNIT_DRAW_PROFILE kind={pair.Key} meanFrameMs={pair.Value.Milliseconds/samples:F4} meanInstanceUs={pair.Value.Milliseconds*1000/pair.Value.Draws:F2} meanVisible={pair.Value.Draws/(double)samples:F2}; CPU submission, excludes visibility/sorting and GPU time");
+                foreach(var pair in unitAllocTotals.OrderByDescending(p=>p.Value))
+                {
+                    unitDrawTotals.TryGetValue(pair.Key,out var draws);
+                    GD.Print($"UNIT_ALLOC_PROFILE kind={pair.Key} meanFrameKB={pair.Value/1024.0/samples:F2} meanInstanceBytes={(draws.Draws==0?0:pair.Value/(double)draws.Draws):F1}; main-thread allocation inside this kind's per-frame drawing");
+                }
                 GD.Print($"SCOUT_ROUTING_WORKLOAD activeFrames={scoutRouteFrames} maxWaypoints={maxScoutWaypoints}");
                 GD.Print($"RENDER_MIN_MOBILE {minMobile}");
                 var waterMeans=waterTotals/samples;
@@ -1117,6 +1128,11 @@ public partial class Main
                 double meanOrdinaryAllocatedKB=ordinaryIntervals.Count==0?0:ordinaryIntervals.Average(s=>frameAllocated[s.Frame])/1024.0;
                 double maxOrdinaryAllocatedKB=ordinaryIntervals.Count==0?0:ordinaryIntervals.Max(s=>frameAllocated[s.Frame])/1024.0;
                 GD.Print($"RENDER_GC_ATTRIBUTION ordinaryWithGen0[{IntervalSummary(collectedIntervals)}] ordinaryWithoutGen0[{IntervalSummary(uncollectedIntervals)}] meanOrdinaryAllocatedKB={meanOrdinaryAllocatedKB:F1} maxOrdinaryAllocatedKB={maxOrdinaryAllocatedKB:F1}; a collection is the generation-0 count changing inside the interval, allocations are this thread only");
+                if(profileAllocations)
+                {
+                    double perFrame=Math.Max(1,allocFrames);
+                    GD.Print($"RENDER_ALLOC_PHASE processSimKB={allocProcessSim/1024.0/perFrame:F1} processUiKB={allocProcessUi/1024.0/perFrame:F1} processOtherKB={allocProcessOther/1024.0/perFrame:F1} drawKB={allocDraw/1024.0/perFrame:F1} drawUnitsKB={allocDrawUnits/1024.0/perFrame:F1} drawFogKB={allocDrawFog/1024.0/perFrame:F1} processFrames={allocFrames}; main-thread allocation per frame by phase, engine-internal work excluded");
+                }
                 foreach(var hitch in ordinaryIntervals.Where(s=>s.Ms>1000.0/30).OrderByDescending(s=>s.Ms).Take(5))
                     GD.Print($"RENDER_HITCH frame={hitch.Frame} ms={hitch.Ms:F2}; ordinary frame with no fixture restore or report in this interval");
                 Array.Sort(completeIntervals);

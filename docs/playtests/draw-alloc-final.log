@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+UNIT_DRAW_PROFILE kind=Tank meanFrameMs=1.8112 meanInstanceUs=118.98 meanVisible=15.22; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Tidebreaker meanFrameMs=0.7681 meanInstanceUs=63.84 meanVisible=12.03; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Kestrel meanFrameMs=0.7130 meanInstanceUs=23.86 meanVisible=29.89; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Rocket meanFrameMs=0.5158 meanInstanceUs=33.17 meanVisible=15.55; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Sentinel meanFrameMs=0.4761 meanInstanceUs=38.32 meanVisible=12.43; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Shipyard meanFrameMs=0.1924 meanInstanceUs=192.39 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Hornet meanFrameMs=0.1830 meanInstanceUs=8.77 meanVisible=20.86; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Wisp meanFrameMs=0.1191 meanInstanceUs=7.62 meanVisible=15.62; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=PowerPlant meanFrameMs=0.0495 meanInstanceUs=8.25 meanVisible=6.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=DroneBay meanFrameMs=0.0083 meanInstanceUs=8.34 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Factory meanFrameMs=0.0081 meanInstanceUs=8.12 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Base meanFrameMs=0.0080 meanInstanceUs=8.02 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_ALLOC_PROFILE kind=Kestrel meanFrameKB=7.47 meanInstanceBytes=256.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Tank meanFrameKB=5.35 meanInstanceBytes=360.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Tidebreaker meanFrameKB=4.51 meanInstanceBytes=384.2; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Sentinel meanFrameKB=3.98 meanInstanceBytes=328.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Hornet meanFrameKB=2.28 meanInstanceBytes=112.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Shipyard meanFrameKB=1.50 meanInstanceBytes=1536.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Factory meanFrameKB=0.00 meanInstanceBytes=0.4; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Base meanFrameKB=0.00 meanInstanceBytes=0.2; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=PowerPlant meanFrameKB=0.00 meanInstanceBytes=0.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=DroneBay meanFrameKB=0.00 meanInstanceBytes=0.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Rocket meanFrameKB=0.00 meanInstanceBytes=0.0; main-thread allocation inside this kind's per-frame drawing
+UNIT_ALLOC_PROFILE kind=Wisp meanFrameKB=0.00 meanInstanceBytes=0.0; main-thread allocation inside this kind's per-frame drawing
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.015 shoreMs=0.013 rippleMs=0.037
+DRAW_PHASE_MEANS waterMs=0.073 unitsMs=5.004 effectsFogMs=0.844 labelsMs=0.247; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.696 p95Ms=8.113 maxMs=9.720; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=16.67 p95Ms=17.05 maxMs=21.95 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=16.45 p95Ms=18.64 maxMs=18.64 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=22 medianMs=16.67 p95Ms=21.73 maxMs=21.75 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1769 medianMs=16.67 p95Ms=17.02 maxMs=21.95 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=106.0 maxOrdinaryAllocatedKB=1495.5; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_ALLOC_PHASE processSimKB=37.7 processUiKB=35.9 processOtherKB=0.0 drawKB=32.4 drawUnitsKB=28.7 drawFogKB=1.6 processFrames=1800; main-thread allocation per frame by phase, engine-internal work excluded
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.67 p95Ms=17.05 maxMs=21.95 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.797 processP95Ms=4.945 simulationSeconds=30.01 audioActiveFrames=1682 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=16.66 p95Ms=17.03 maxMs=21.92 window=(3840, 2160) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

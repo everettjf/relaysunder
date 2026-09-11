@@ -197,6 +197,7 @@ public partial class Main : Node2D
     private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,"Holding player position",true);u.LockUntil=float.PositiveInfinity;}lastEvent="Holding position. Press Q to restore AI control.";}
     public override void _Process(double delta)
     {
+        long allocMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         if(running&&!BattleSuspended&&!sim.Finished)
         {
             accumulator+=MathF.Min((float)delta,.1f);while(accumulator>=1f/30){if(!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10))sim.TickHybridAi();sim.Tick(1f/30);accumulator-=1f/30;if(pauseOnDestruction&&sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&sim.IsVisible(0,e.Position))){paused=true;pauseOnDestruction=false;accumulator=0;break;}}
@@ -224,6 +225,7 @@ public partial class Main : Node2D
 
         }
             if(running&&sim.Finished&&!result.Visible){session.Cancel();ResetTrackedRequest();pending=null;status="Match complete";result.Visible=true;sidebar.Visible=false;UpdateDebrief();GD.Print($"MATCH_END winner={sim.Winner} time={sim.Time} decisions={sim.Applied}");}
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessSim+=allocNow-allocMark;allocMark=allocNow;}
         if(!sim.Finished)destructionAfterEnd=0;else if(running&&!paused)destructionAfterEnd+=MathF.Min((float)delta,.1f);
         selected.RemoveWhere(id=>sim.Get(id)==null);
         UpdateAudio();
@@ -236,7 +238,9 @@ public partial class Main : Node2D
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
         if(airControlsFixture)hud.Text="DEV AIR CONTROLS / Manual fixture / AI disabled";
+        if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessUi+=allocNow-allocMark;allocMark=allocNow;}
         QueueRedraw();
+        if(profileAllocations){allocProcessOther+=GC.GetAllocatedBytesForCurrentThread()-allocMark;allocFrames++;}
     }
     public override void _UnhandledInput(InputEvent e)
     {
@@ -319,6 +323,7 @@ public partial class Main : Node2D
         if(commandHub==null||groundTexture==null||photonTexture==null||fusionTexture==null||refineryTexture==null||factoryTexture==null||barracksTexture==null||droneBayTexture==null)return;
         if(!running&&menu.Visible){DrawMenuBackdrop();return;}
         long drawStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
+        long drawAllocatedBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         DrawTacticalBackdrop();
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin=ViewportOrigin();drawingBattle=true;
@@ -333,12 +338,14 @@ public partial class Main : Node2D
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         DrawEconomy();
         if(measureDrawSubmission)phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();
+        long allocUnitsBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         foreach(var u in sim.Units.OrderBy(u=>u.Airborne?1:0).ThenBy(u=>u.Position.X+u.Position.Y))
         {
             if(!sim.CanSee(0,u))continue;
             var p=UnitScreen(u);var color=u.Team==0?cyan:red;
             if(!u.Alive){Diamond(p,9,5,new Color("192b30"));DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
             long unitStarted=profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
+            long unitAllocatedBefore=profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
             if(u.Building&&BuildingLabelBounds(u.Kind) is var labelBounds&&labelBounds.HasArea())
                 buildingLabelObstacles.Add(new Rect2(CameraPoint(p+labelBounds.Position),labelBounds.Size*battleZoom));
             if(selected.Contains(u.Id))DrawSelectionMarker(u,p);
@@ -361,13 +368,16 @@ public partial class Main : Node2D
             {
                 double elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(unitStarted).TotalMilliseconds;
                 unitDrawTotals.TryGetValue(u.Kind,out var prior);unitDrawTotals[u.Kind]=(prior.Milliseconds+elapsed,prior.Draws+1);
+                unitAllocTotals.TryGetValue(u.Kind,out var priorAlloc);unitAllocTotals[u.Kind]=priorAlloc+GC.GetAllocatedBytesForCurrentThread()-unitAllocatedBefore;
             }
         }
-        if(measureDrawSubmission){drawPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
+        if(measureDrawSubmission){drawPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();allocDrawUnits+=GC.GetAllocatedBytesForCurrentThread()-allocUnitsBefore;}
         DrawWeaponFeedback();
 
         DrawDestructions();
+        long allocFogBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         DrawFogAndMinimap();
+        if(measureDrawSubmission)allocDrawFog+=GC.GetAllocatedBytesForCurrentThread()-allocFogBefore;
         DrawSelectedOrderPaths();
         DrawCommandFeedback();
         DrawRelay();
@@ -386,7 +396,7 @@ public partial class Main : Node2D
         if(dragging)DrawRect(new Rect2(dragStart,mouse-dragStart).Abs(),new Color(cyan,.65f),false,1);
         DrawPlacementHint();
         if(paused)DrawPauseOverlay();
-        if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;}
+        if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;allocDraw+=GC.GetAllocatedBytesForCurrentThread()-drawAllocatedBefore;}
     }
     public override void _ExitTree(){if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

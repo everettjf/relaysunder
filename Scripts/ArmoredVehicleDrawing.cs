@@ -11,6 +11,13 @@ public partial class Main
     private readonly Color[] tankHullColors=new Color[30];
     private readonly int[] tankHullIndices=new int[60];
     private readonly Vector2[] tankHullFace=new Vector2[6];
+    // Reused vertex scratch for the rail, deck and turret polygons; every draw call copies the
+    // points immediately, so one array per shape is enough.
+    private readonly Vector2[] tankTrackRail=new Vector2[4];
+    private readonly Vector2[] tankDeckRail=new Vector2[6];
+    private readonly Vector2[] tankBarrelRail=new Vector2[4];
+    private readonly Vector2[] tankTurretBase=new Vector2[6];
+    private readonly Vector2[] tankTurretTop=new Vector2[6];
     private void DrawBattleTank(Unit unit,Vector2 position,Color teamColor)
     {
         var forward=unit.Facing.Normalized();
@@ -27,7 +34,7 @@ public partial class Main
         {
             tankHullFace[0]=a;tankHullFace[1]=b;tankHullFace[2]=c;
             tankHullFace[3]=d;tankHullFace[4]=e;tankHullFace[5]=f;
-            int offset=hullFace++*6;
+            int slot=hullFace++;int offset=slot*6;
             for(int i=0;i<6;i++){tankHullVertices[offset+i]=tankHullFace[i];tankHullColors[offset+i]=color;}
             // Use the same polygon triangulation as standalone polygon drawing, including oblique pod side faces.
             foreach(int index in Geometry2D.TriangulatePolygon(tankHullFace))tankHullIndices[indexCount++]=offset+index;
@@ -45,9 +52,11 @@ public partial class Main
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices,tankHullVertices,tankHullColors);
         else if(indexCount>0)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices[..indexCount],tankHullVertices,tankHullColors);
-        DrawMultiline(new[]{P(-12,-9,6),P(3,-9,6),P(-12,9,6),P(3,9,6)},teamColor,2.5f,true);
+        tankTrackRail[0]=P(-12,-9,6);tankTrackRail[1]=P(3,-9,6);tankTrackRail[2]=P(-12,9,6);tankTrackRail[3]=P(3,9,6);
+        DrawMultiline(tankTrackRail,teamColor,2.5f,true);
         // Recessed rear cooling deck, raised faceted turret and a split rail barrel.
-        DrawMultiline(new[]{P(-12,-4,6),P(-7,-4,6),P(-12,0,6),P(-7,0,6),P(-12,4,6),P(-7,4,6)},new Color("273f49"),2,true);
+        tankDeckRail[0]=P(-12,-4,6);tankDeckRail[1]=P(-7,-4,6);tankDeckRail[2]=P(-12,0,6);tankDeckRail[3]=P(-7,0,6);tankDeckRail[4]=P(-12,4,6);tankDeckRail[5]=P(-7,4,6);
+        DrawMultiline(tankDeckRail,new Color("273f49"),2,true);
         if(battleZoom>=.7f)
         {
             // Armor islands and dark seams break up the toy-like flat roof.
@@ -66,8 +75,10 @@ public partial class Main
             for(int vent=0;vent<4;vent++)
                 DrawLine(P(-13+vent*1.3f,-4,6.2f),P(-13+vent*1.3f,4,6.2f),new Color("182d37"),.8f,true);
         }
-        DrawColoredPolygon(new[]{P(-7,-5,8),P(6,-5,8),P(10,0,8),P(6,5,8),P(-7,5,8),P(-10,0,8)},new Color("314b57"));
-        DrawColoredPolygon(new[]{P(-7,-5,11),P(5,-5,11),P(9,0,11),P(5,5,11),P(-7,5,11),P(-10,0,11)},new Color("b5beb6"));
+        tankTurretBase[0]=P(-7,-5,8);tankTurretBase[1]=P(6,-5,8);tankTurretBase[2]=P(10,0,8);tankTurretBase[3]=P(6,5,8);tankTurretBase[4]=P(-7,5,8);tankTurretBase[5]=P(-10,0,8);
+        DrawColoredPolygon(tankTurretBase,new Color("314b57"));
+        tankTurretTop[0]=P(-7,-5,11);tankTurretTop[1]=P(5,-5,11);tankTurretTop[2]=P(9,0,11);tankTurretTop[3]=P(5,5,11);tankTurretTop[4]=P(-7,5,11);tankTurretTop[5]=P(-10,0,11);
+        DrawColoredPolygon(tankTurretTop,new Color("b5beb6"));
         // Faceted turret walls retain volume when the view turns side-on.
         void TurretWall(float ax,float ay,float bx,float by)
         {
@@ -87,7 +98,8 @@ public partial class Main
         }
         DrawLine(P(-5,-3,12),P(-5,3,12),teamColor,3,true);
         DrawLine(P(4,0,11),position+TankMuzzleOffset(unit.Facing),new Color("243a46"),5,true);
-        DrawMultiline(new[]{P(9,-1.2f,12),P(24,-1.2f,12),P(9,1.2f,12),P(24,1.2f,12)},new Color("9cbbbe"),1.2f,true);
+        tankBarrelRail[0]=P(9,-1.2f,12);tankBarrelRail[1]=P(24,-1.2f,12);tankBarrelRail[2]=P(9,1.2f,12);tankBarrelRail[3]=P(24,1.2f,12);
+        DrawMultiline(tankBarrelRail,new Color("9cbbbe"),1.2f,true);
         DrawLine(P(22,-1.1f,12),P(22,1.1f,12),teamColor,2,true);
     }
 }
