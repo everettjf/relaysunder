@@ -276,7 +276,7 @@ public partial class Main
                     _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
                     if(mapBriefing.Visible||!menu.Visible||running)throw new Exception("Map briefing failed return to setup");
                 }
-                GD.Print("MAP_BRIEFING_OK six actual maps, native captures, modal input and return to setup");
+                GD.Print($"MAP_BRIEFING_OK {Maps.All.Length} actual maps, native captures, modal input and return to setup");
                 QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))
@@ -294,7 +294,7 @@ public partial class Main
                         sim.TickHybridAi();sim.Tick(1f/30);
                     }
                     ResetBattleCamera();
-                    if(Math.Abs(battleZoom-.2f)>.001f)throw new Exception("Default tile view is not half the previous 0.4 zoom");
+                    if(Math.Abs(battleZoom-DefaultBattleZoom)>.001f)throw new Exception("Expanded map did not reset to the default tile view");
                     await Capture($"expanded-{map}-base");
                     battleZoom=sim.Width>48?.4f:.75f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(sim.RelayPosition);
                     await Capture($"expanded-{map}-overview");

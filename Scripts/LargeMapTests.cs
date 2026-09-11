@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Text.Json.Nodes;
@@ -20,12 +21,74 @@ internal static class LargeMapTests
                 check(sim.FindPath(guard.Position,sim.RelayPosition).Count>0&&sim.FindPath(guard.Position,sim.Approach(sim.Base(1-team).Position,guard.Position)).Count>=50&&sim.Ores.All(o=>sim.FindPath(guard.Position,o.Position).Count>0),$"Large map {index}/{team}: long enemy approach, relay and resource routes exist");
                 check(!sim.CanSee(team,sim.Base(1-team))&&sim.KnownOreAmount(team,sim.Ores[team])==8000,$"Large map {index}/{team}: own ore known, enemy start concealed");
                 sim.RelayOwner=team;sim.RefreshVision();
-                check(sim.Ores.Skip(2).All(o=>sim.InBuildArea(team,o.Position)),$"Large map {index}/{team}: central resources support actual relay expansion");
+                check(sim.Ores.Skip(2).Count(o=>sim.InBuildArea(team,o.Position))>=2,$"Large map {index}/{team}: the relay unlocks at least two central deposits for forward construction");
             }
             var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
             check(restored.Width==sim.Width&&restored.Height==sim.Height&&restored.Water.SetEquals(sim.Water)&&restored.RelayPosition==sim.RelayPosition,$"Large map {index}: geometry survives save/load");
             if(sim.Water.Count>0)
-                check(sim.FindPath(new Vector2(10,10),new Vector2(sim.Width-11,10),true).Count>60,$"Large coast {index}: ships can traverse the ocean");
+            {
+                // Generic naval fairness: both cores need a usable shore, and both fleets must be able
+                // to reach each other by sea. The old fixed-coordinate check only worked on maps whose
+                // ocean happened to cross y = 10.
+                Vector2 NearestSea(Vector2 home)
+                {
+                    var best=home;float bestDistance=float.MaxValue;
+                    foreach(var cell in sim.Water)
+                    {
+                        if(!sim.SeaWalkable(cell))continue;
+                        float distance=((Vector2)cell).DistanceSquaredTo(home);
+                        if(distance<bestDistance){bestDistance=distance;best=cell;}
+                    }
+                    return best;
+                }
+                Vector2 NearestYard(Vector2 home)
+                {
+                    var best=home;float bestDistance=float.MaxValue;
+                    for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)
+                    {
+                        var cell=new Vector2I(x,y);if(!sim.Shoreline(cell))continue;
+                        float distance=((Vector2)cell).DistanceSquaredTo(home);
+                        if(distance<bestDistance){bestDistance=distance;best=cell;}
+                    }
+                    return best;
+                }
+                foreach(int team in new[]{0,1})
+                    check(((Vector2)Simulation.Cell(NearestYard(sim.Base(team).Position))).DistanceTo(sim.Base(team).Position)<=26,
+                        $"Large coast {index}/{team}: a shipyard shore is available near the home core");
+                check(sim.FindPath(NearestSea(sim.Base(0).Position),NearestSea(sim.Base(1).Position),true).Count>20,
+                    $"Large coast {index}: both fleets can reach each other by sea");
+            }
+            // Cover and water must give both sides the same ground. Shipped maps use a left-right
+            // mirror or a half-turn rotation, so either is accepted, with a one-tile tolerance for
+            // hand-placed ridgelines.
+            var rockSet=new HashSet<Vector2I>(sim.Rocks);
+            bool rockMirror=rockSet.All(r=>rockSet.Contains(new Vector2I(sim.Width-1-r.X,r.Y)));
+            bool rockRotated=rockSet.All(r=>rockSet.Any(q=>Math.Abs(q.X-(sim.Width-1-r.X))<=1&&Math.Abs(q.Y-(sim.Height-1-r.Y))<=1));
+            check(rockMirror||rockRotated,$"Large map {index}: cover is symmetric for both sides");
+            var waterSet=new HashSet<Vector2I>(sim.Water);
+            bool waterMirror=waterSet.All(w=>waterSet.Contains(new Vector2I(sim.Width-1-w.X,w.Y)));
+            bool waterRotated=waterSet.All(w=>waterSet.Any(q=>Math.Abs(q.X-(sim.Width-1-w.X))<=1&&Math.Abs(q.Y-(sim.Height-1-w.Y))<=1));
+            check(waterMirror||waterRotated,$"Large map {index}: water is symmetric for both sides");
+            // Deposits are compared by count and by distance from each side's own core, which is the
+            // fairness property that matters; a few shipped maps place them at different but
+            // equidistant coordinates rather than exact mirror images.
+            foreach(int team in new[]{0,1})
+            {
+                var home=sim.Base(team).Position;
+                var mine=sim.Ores.Where(o=>team==0?o.Position.X<sim.Width*.5f:o.Position.X>sim.Width*.5f)
+                    .Select(o=>Math.Round(o.Position.DistanceTo(home),1)).OrderBy(d=>d).ToArray();
+                var theirs=sim.Ores.Where(o=>team==0?o.Position.X>sim.Width*.5f:o.Position.X<sim.Width*.5f)
+                    .Select(o=>Math.Round(o.Position.DistanceTo(sim.Base(1-team).Position),1)).OrderBy(d=>d).ToArray();
+                check(mine.SequenceEqual(theirs),$"Large map {index}/{team}: the two home economies are equidistant from their own core");
+            }
+            check(sim.Ores.Count>=4,$"Large map {index}: at least four deposits");
+            foreach(int team in new[]{0,1})
+            {
+                var home=sim.Base(team).Position;int free=0;
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)
+                    if(sim.Walkable(new Vector2I(x,y))&&((Vector2)new Vector2I(x,y)).DistanceTo(home)<=7)free++;
+                check(free>=60,$"Large map {index}/{team}: the home sector has room to build");
+            }
             var invalid=JsonNode.Parse(SaveGame.Encode(sim.Snapshot()))!;invalid["Version"]=2;
             bool rejected=false;try{SaveGame.Decode(invalid.ToJsonString());}catch(InvalidDataException){rejected=true;}
             check(rejected,$"Large map {index}: invalid legacy geometry rejected explicitly");

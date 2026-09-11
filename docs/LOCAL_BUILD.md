@@ -8,7 +8,7 @@ The archive includes BUILD.json for the package identity and Licenses for depend
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
-For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Six maps are available; choose **Tidal Reach** or the larger **Tempest Coast** for naval combat. All game text is English.
+For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Ten maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. All game text is English.
 
 | Battlefield | Size | Layout |
 | --- | --- | --- |
@@ -18,6 +18,10 @@ For a regular match, choose a battlefield, faction and difficulty, then **Deploy
 | Frontier Expanse | 96 × 72 | Default large land map and distant bases |
 | Iron Corridor | 80 × 60 | Broad armored routes and ridge passages |
 | Tempest Coast | 96 × 72 | Large coastal theater and deep inland routes |
+| Glacier Strait | 96 × 72 | Frozen sea channel, two land bridges and a contested island |
+| Canyon Pass | 80 × 60 | Desert ridgelines with three crossings |
+| Bitumen Flats | 80 × 60 | Open oil plain, eight deposits and scattered pump clusters |
+| Ashfall Atoll | 96 × 72 | Volcanic crater island inside a landlocked sea |
 
 Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver ore before you receive credits. The central relay provides vision and permits forward construction after infantry captures it. Ground, air and sea units share a 64-unit cap, including queued production.
 
@@ -34,7 +38,7 @@ Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver 
 
 Choose **Preview map** in the setup screen to inspect starting cores, ore fields, ridges and sea lanes for the selected battlefield. Press Esc to return to setup. macOS Cmd+Q and window close ask before exiting, just like Quit game; Keep playing preserves the current pause state.
 
-The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. All six selectable maps now start at 0.4× zoom, with tiles half their previous displayed width and height. The HUD remains the same size. Scroll or + / - zooms; middle-drag or arrow keys pans; Home returns to your base at the default zoom. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
+The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. The three compact 48 × 36 maps open at 1.0× zoom and the large maps at 0.35×; the HUD keeps its own size. Wheel or + / - zooms, right-drag or middle-drag or the battlefield edge pans, arrow keys pan and Home returns to your base. Right-click orders units and holding it scrolls; Space jumps to the last event, Pause pauses and Esc opens the battle menu. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters, Ctrl/Cmd + right-click forces fire, Ctrl/Cmd + 0–9 stores groups and double-clicking a unit takes every unit of that type on screen. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
 
 ## Combined arms
 

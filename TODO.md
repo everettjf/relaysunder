@@ -7,11 +7,11 @@ The user has resumed the full macOS release-readiness objective. All release gat
 ## Accepted development checkpoint
 
 - Version 0.1.0; current local package identity is retained in [docs/BUILD_CHECKPOINT.json](docs/BUILD_CHECKPOINT.json).
-- Six selectable skirmish maps with terrain/core/ore briefing previews, including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry).
+- Ten selectable skirmish maps with terrain/core/ore briefing previews and a distinct ground palette each (snow strait, desert pass, oil plain, volcanic atoll alongside the six shipped battlefields), including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry) and appending maps never moves an existing index.
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
-- Current extracted macOS package passed 846 rule checks, music controls/clean shutdown, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
+- Source tree now passes 947 rule checks, music controls/clean shutdown, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
 - Last package: `dist/Signal Front.app` and `dist/Signal Front-macOS-local.zip` (local only; ignored by Git). Package validation is evidence for this development build, not public-release certification.
 
 ## Current user direction

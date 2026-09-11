@@ -1,7 +1,11 @@
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
-public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null);
+// A visual style per battlefield. GroundA/GroundB are the base and macro-variation colours; the
+// style picks the shoreline band and keeps maps from all rendering with the same ground.
+public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic }
+public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null,TerrainStyle Style=TerrainStyle.Ashen);
 public static class Maps
 {
     public const int LegacyCount=3;
@@ -18,34 +22,81 @@ public static class Maps
             new[]{new Vector2(3,6),new Vector2(20,16),new Vector2(7,15),new Vector2(16,6)},"263d40","293f41",
             Enumerable.Range(0,24).SelectMany(x=>Enumerable.Range(0,5).Select(y=>new Vector2I(x,y))).ToArray())
     };
+    // Authoring helpers. Every appended map is mirrored left to right, so both sides always get the
+    // same ground, cover and deposits by construction rather than by hand-checking coordinates.
+    private static Vector2I[] Row(int y,int x0,int x1)=>Enumerable.Range(x0,x1-x0+1).Select(x=>new Vector2I(x,y)).ToArray();
+    private static Vector2I[] Col(int x,int y0,int y1)=>Enumerable.Range(y0,y1-y0+1).Select(y=>new Vector2I(x,y)).ToArray();
+    private static Vector2I[] Box(int x0,int y0,int x1,int y1)=>Enumerable.Range(y0,y1-y0+1).SelectMany(y=>Enumerable.Range(x0,x1-x0+1).Select(x=>new Vector2I(x,y))).ToArray();
+    private static Vector2I[] Merge(params Vector2I[][] sets)=>sets.SelectMany(s=>s).Distinct().ToArray();
+    private static Vector2I[] Without(Vector2I[] cells,params Vector2I[][] removed)
+    {
+        var drop=removed.SelectMany(r=>r).ToHashSet();
+        return cells.Where(c=>!drop.Contains(c)).ToArray();
+    }
+    private static Vector2I[] MirrorX(IEnumerable<Vector2I> cells,int width)=>cells.SelectMany(c=>new[]{c,new Vector2I(width-1-c.X,c.Y)}).Distinct().ToArray();
+    private static Vector2[] MirrorXOre(IEnumerable<Vector2> ore,int width)=>ore.SelectMany(o=>new[]{o,new Vector2(width-1-o.X,o.Y)}).ToArray();
+    // Annulus of cells around the exact map centre. Coordinates are doubled so the band stays exactly
+    // left-right symmetric about the half-tile centre of an even-sized map.
+    private static Vector2I[] Ring(int width,int height,int inner,int outer)
+    {
+        var cells=new List<Vector2I>();
+        for(int y=0;y<height;y++)
+        for(int x=0;x<width;x++)
+        {
+            int dx=2*x-(width-1),dy=2*y-(height-1),d=dx*dx+dy*dy;
+            if(d>inner*inner*4&&d<=outer*outer*4)cells.Add(new Vector2I(x,y));
+        }
+        return cells.ToArray();
+    }
     // Coordinates and IDs of the original maps remain available for version 1/2 saves.
     public static MapDefinition Get(int index,bool expanded)=>expanded?All[index]:Legacy[index];
     public static readonly MapDefinition[] All={
         new("Ashen Crossing","48 x 36 / Wide flanks, central relay and distant command sectors.",
             Enumerable.Range(5,8).Select(y=>new Vector2I(22,y)).Concat(Enumerable.Range(23,8).Select(y=>new Vector2I(25,y))).ToArray(),
-            new[]{new Vector2(7,12),new Vector2(40,24),new Vector2(20,22),new Vector2(27,14)},"263d40","293f41",
-            Width:48,Height:36,PlayerStart:new(7,18),EnemyStart:new(40,18),Relay:new(23.5f,18)),
+            new[]{new Vector2(7,12),new Vector2(40,24),new Vector2(20,22),new Vector2(27,14)},"2b3a3d","33454a",
+            Width:48,Height:36,PlayerStart:new(7,18),EnemyStart:new(40,18),Relay:new(23.5f,18),Style:TerrainStyle.Ashen),
         new("Split Basin","48 x 36 / Broad basin, three approach lanes and sheltered home sectors.",
             new[]{11,25}.SelectMany(y=>Enumerable.Range(15,18).Where(x=>x<21||x>26).Select(x=>new Vector2I(x,y))).ToArray(),
-            new[]{new Vector2(7,12),new Vector2(40,24),new Vector2(20,22),new Vector2(27,14)},"3d3c34","424135",
-            Width:48,Height:36,PlayerStart:new(7,18),EnemyStart:new(40,18),Relay:new(23.5f,18)),
+            new[]{new Vector2(7,12),new Vector2(40,24),new Vector2(20,22),new Vector2(27,14)},"3b3a32","46443a",
+            Width:48,Height:36,PlayerStart:new(7,18),EnemyStart:new(40,18),Relay:new(23.5f,18),Style:TerrainStyle.Basin),
         new("Tidal Reach","48 x 36 / Distant coastal bases, open sea lane and inland flanking routes.",
             new[]{new Vector2I(23,21),new Vector2I(24,21),new Vector2I(23,27),new Vector2I(24,27)},
-            new[]{new Vector2(7,21),new Vector2(40,21),new Vector2(20,19),new Vector2(27,19)},"263d40","293f41",
+            new[]{new Vector2(7,21),new Vector2(40,21),new Vector2(20,19),new Vector2(27,19)},"24404a","1d4a52",
             Enumerable.Range(0,48).SelectMany(x=>Enumerable.Range(0,10).Select(y=>new Vector2I(x,y))).ToArray(),
-            48,36,new(7,15),new(40,15),new(23.5f,15)),
+            48,36,new(7,15),new(40,15),new(23.5f,15),TerrainStyle.Coast),
         new("Frontier Expanse","96 x 72 / Vast land theater; distant bases, broad flanks and a contested central resource zone.",
             Enumerable.Range(14,15).Select(y=>new Vector2I(40,y)).Concat(Enumerable.Range(44,15).Select(y=>new Vector2I(55,y))).ToArray(),
-            new[]{new Vector2(10,30),new Vector2(85,42),new Vector2(44,40),new Vector2(51,32)},"263d40","293f41",
-            Width:96,Height:72,PlayerStart:new(10,36),EnemyStart:new(85,36),Relay:new(47.5f,36)),
+            new[]{new Vector2(10,30),new Vector2(85,42),new Vector2(44,40),new Vector2(51,32)},"33403c","3d4a42",
+            Width:96,Height:72,PlayerStart:new(10,36),EnemyStart:new(85,36),Relay:new(47.5f,36),Style:TerrainStyle.Ashen),
         new("Iron Corridor","80 x 60 / Large armored battlefield; parallel ridges, open passes and sheltered flanking lanes.",
             new[]{20,40}.SelectMany(y=>Enumerable.Range(24,32).Where(x=>x<34||x>45).Select(x=>new Vector2I(x,y))).ToArray(),
-            new[]{new Vector2(9,24),new Vector2(70,36),new Vector2(36,34),new Vector2(43,26)},"3d3c34","424135",
-            Width:80,Height:60,PlayerStart:new(9,30),EnemyStart:new(70,30),Relay:new(39.5f,30)),
+            new[]{new Vector2(9,24),new Vector2(70,36),new Vector2(36,34),new Vector2(43,26)},"4a4238","554b3d",
+            Width:80,Height:60,PlayerStart:new(9,30),EnemyStart:new(70,30),Relay:new(39.5f,30),Style:TerrainStyle.Basin),
         new("Tempest Coast","96 x 72 / Wide ocean front, distant coastal bases and a deep inland route for ground armies.",
             new[]{new Vector2I(47,36),new Vector2I(48,36),new Vector2I(47,46),new Vector2I(48,46)},
-            new[]{new Vector2(10,32),new Vector2(85,32),new Vector2(44,30),new Vector2(51,22)},"263d40","293f41",
+            new[]{new Vector2(10,32),new Vector2(85,32),new Vector2(44,30),new Vector2(51,22)},"1f3b45","274b52",
             Enumerable.Range(0,96).SelectMany(x=>Enumerable.Range(0,20).Select(y=>new Vector2I(x,y))).ToArray(),
-            96,72,new(10,26),new(85,26),new(47.5f,26))
+            96,72,new(10,26),new(85,26),new(47.5f,26),TerrainStyle.Coast),
+        new("Glacier Strait","96 x 72 / Frozen strait splits the theater; northern and southern land bridges cross to a contested island.",
+            MirrorX(Merge(Col(22,20,28),Row(50,26,30)),96),
+            MirrorXOre(new[]{new Vector2(10,24),new Vector2(45,18),new Vector2(10,46)},96),"b6c4cf","dae6ee",
+            Without(Box(34,14,61,57),Box(44,14,51,22)),
+            96,72,new(10,28),new(85,28),new(47.5f,18),TerrainStyle.Snow),
+        new("Canyon Pass","80 x 60 / Desert ridgelines with three crossings; the central deposits sit in the exposed corridor.",
+            MirrorX(Merge(
+                Without(Row(20,8,71),Box(18,20,22,20),Box(38,20,41,20),Box(57,20,61,20)),
+                Without(Row(40,8,71),Box(18,40,22,40),Box(38,40,41,40),Box(57,40,61,40)),
+                Box(26,34,27,35)),80),
+            MirrorXOre(new[]{new Vector2(12,30),new Vector2(38,30),new Vector2(20,14)},80),"cfa870","dcc08c",
+            Width:80,Height:60,PlayerStart:new(7,30),EnemyStart:new(72,30),Relay:new(39.5f,30),Style:TerrainStyle.Desert),
+        new("Bitumen Flats","80 x 60 / Open bitumen plain with eight deposits and scattered pump clusters that reward expansion.",
+            MirrorX(Merge(Box(20,16,21,17),Box(30,44,31,45),Box(12,38,13,39),Box(36,24,37,25)),80),
+            MirrorXOre(new[]{new Vector2(10,30),new Vector2(36,30),new Vector2(22,20),new Vector2(22,40)},80),"3a352c","2a251e",
+            Width:80,Height:60,PlayerStart:new(8,30),EnemyStart:new(71,30),Relay:new(39.5f,30),Style:TerrainStyle.Oil),
+        new("Ashfall Atoll","96 x 72 / Volcanic crater island inside a landlocked sea; one northern causeway and offshore deposits.",
+            MirrorX(Without(Ring(96,72,2,6),Box(44,25,51,46)),96),
+            MirrorXOre(new[]{new Vector2(12,36),new Vector2(45,33),new Vector2(30,20)},96),"2b2530","3a2d28",
+            Without(Ring(96,72,10,22),Box(46,0,49,26)),
+            96,72,new(10,36),new(85,36),new(47.5f,35.5f),TerrainStyle.Volcanic)
     };
 }

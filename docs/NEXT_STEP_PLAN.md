@@ -1,8 +1,9 @@
-# Next-step plan (proposal)
+# Next-step plan
 
-Status: **workstream B (input) is implemented and verified**; workstream A (terrain) is still a
-proposal. Two workstreams are covered: **A. terrain presentation** and **B. input scheme aligned
-with Red Alert 2**.
+Status: **workstreams B (input) and C (map pack) are implemented and verified**; workstream A
+(terrain presentation) is implemented only as the per-map palette layer that the map pack needed —
+ground identity, obstacle volume and tactical terrain remain proposals. The workstreams are
+**A. terrain presentation**, **B. input scheme aligned with Red Alert 2** and **C. map pack**.
 
 ## Workstream A — Terrain presentation
 
@@ -174,7 +175,22 @@ questions at the end.
 - The twelve deterministic scripted matches do not exercise input and must stay byte-identical.
 - Native captures for HUD, tutorials and manual text after any text change; zero renderer errors.
 
-## Workstream C — Map pack (proposal)
+## Workstream C — Map pack (implemented)
+
+Ten maps now exist: the six shipped battlefields plus Glacier Strait (96 × 72 snow and frozen sea),
+Canyon Pass (80 × 60 desert ridgelines), Bitumen Flats (80 × 60 oil plain) and Ashfall Atoll
+(96 × 72 volcanic crater island). Each carries its own `TerrainStyle` and palette, so they no longer
+share one ground colour, and each is mirrored for both sides by construction through new authoring
+helpers (rows, columns, boxes, annuli, left-right mirroring).
+
+Verified: `LargeMapTests` now runs on seven large maps and grew from 846 to **947 passing checks**,
+adding per-map cover/water symmetry, home-economy parity, a minimum buildable home sector, a
+shipyard shore within reach of both cores and a sea route joining both fleets; the old fixed
+coordinate ocean check was replaced because it only worked on maps whose sea crossed y = 10. The
+relay-expansion check now requires the relay to unlock at least two central deposits, which lets the
+oil map carry additional remote fields. The routing benchmark validates 84–105 waypoint routes on
+each new map (cold 16.6–25.2 ms for 48 units, in line with the shipped large maps), and saves stay
+compatible because new indices are appended and existing ones never move.
 
 ### What the map system already supports (verified in source)
 
