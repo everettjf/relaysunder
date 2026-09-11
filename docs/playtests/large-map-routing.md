@@ -121,16 +121,48 @@ constant.
 - Run-to-run variance on this machine reached roughly 2× on the re-order bursts under
   background load; the tables above are single runs.
 
+## Fix: building occupancy is collected once per path request
+
+`Walkable()` tested `Terrain(p) && !Units.Any(u => u.Alive && u.Building && Cell(u.Position) == p)`,
+so every A* expansion scanned the whole unit list. Building occupancy cannot change during a
+single path request, so `FindPath` now collects the blocked cells once into a `HashSet` and
+probes it in O(1); the collection is built inside the call from the live unit list, so no
+invalidation or cross-call cache is involved and semantics are unchanged. The 846-check
+self-test suite, including the building-approach and expanded/large-map route checks, still
+passes.
+
+Same benchmark, same command, same 24-path warm-up, only `FindPath` swapped:
+
+| Theater | Layout | Cold all-48 before | Cold all-48 after | Re-order burst median before | after | Burst max before | after |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Frontier Expanse | open | 64.45 ms | 73.07 ms | 34.6 | 12.5 | 62.2 | 69.7 |
+| Frontier Expanse | developed | 184.94 ms | 77.28 ms | 97.7 | 13.8 | 157.4 | 43.0 |
+| Iron Corridor | open | 47.71 ms | 16.46 ms | 22.7 | 8.2 | 40.9 | 14.9 |
+| Iron Corridor | developed | 124.09 ms | 16.00 ms | 61.0 | 8.1 | 106.8 | 14.1 |
+| Tempest Coast | open | 79.63 ms | 31.95 ms | 36.7 | 14.7 | 74.7 | 29.8 |
+| Tempest Coast | developed | 200.02 ms | 30.09 ms | 103.9 | 15.8 | 184.7 | 28.0 |
+
+The whole-army long-range re-order dropped from 23–104 ms to 8–16 ms median, and a developed map
+is no longer more expensive than an open one (before: 2.5–2.9×; after: 0.94–1.06×). Steady
+movement is unaffected (tick median 0.095–0.241 ms, as before), and the allocation rate fell
+from 147–155 KB to 91–103 KB per tick on Frontier Expanse. Frontier Expanse cold orders were
+unchanged within run-to-run variance (64.45 ms before; 72.4–74.8 ms across three after runs), so
+that map's dominant path cost is something other than the building scan and is not yet
+identified. A whole-army order on Frontier Expanse and Tempest Coast still costs more than one
+16.67 ms frame even after the fix.
+
 ## Next
 
-- Make building occupancy an O(1) lookup instead of a per-candidate scan so a whole-army order
-  does not scale with structure count, then re-measure with the same commands.
+- Identify what dominates Frontier Expanse cold paths now that the building scan is gone; the
+  remaining cost is not yet attributed and no CPU profiler has been used.
 - Re-order the target-acquisition predicate so cheap range checks short-circuit before vision
   and weapon-line geometry, then confirm with the armed/unarmed control.
-- Confirm both changes with a native in-match measurement, not this headless benchmark alone.
+- Confirm the routing fix with a native in-match measurement, not this headless benchmark alone.
 
 Raw evidence: `playtests/large-map-routing.log` (open theaters),
 `playtests/large-map-routing-developed.log` (developed theaters) and
-`playtests/large-map-routing-controls.log` (idle/armed/unarmed controls). Each run exited
-cleanly with `ROUTING_BENCHMARK_OK`. No gameplay, art, saved user state or distribution
+`playtests/large-map-routing-controls.log` (idle/armed/unarmed controls) for the pre-fix
+measurements; `playtests/large-map-routing-before*.log` and
+`playtests/large-map-routing-after*.log` for the same-build before/after comparison. Each run
+exited cleanly with `ROUTING_BENCHMARK_OK`. No gameplay, art, saved user state or distribution
 package changed during this diagnostic pass.

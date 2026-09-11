@@ -97,8 +97,9 @@ public static class RoutingBenchmark
             outbound[i]=reachable[(int)((long)i*reachable.Count/count)];
             inbound[i]=reachable[(int)(((long)i*reachable.Count/count+reachable.Count/2)%reachable.Count)];
         }
-        // Warm up A* and the pathfinding collections so the cold sample is not JIT-inflated.
-        sim.Order(units[0],"move",-1,outbound[0],"Routing warm-up",true);
+        // Warm up A* and the pathfinding collections so the cold sample is not inflated by
+        // first-use JIT and tiered recompilation of the search code.
+        for(int i=0;i<Math.Min(count,24);i++)sim.Order(units[i],"move",-1,outbound[i],"Routing warm-up",true);
         var coldCosts=new double[count];
         long coldStart=Stopwatch.GetTimestamp();
         long coldAllocated=GC.GetAllocatedBytesForCurrentThread();

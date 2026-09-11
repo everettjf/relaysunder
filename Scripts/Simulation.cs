@@ -117,7 +117,16 @@ public sealed partial class Simulation
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
-        bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Walkable(p));
+        // Building occupancy cannot change during one path request. Scanning every unit for
+        // every A* expansion made a whole-army long-range order cost tens of milliseconds,
+        // so the blocked cells are collected once per request and then probed in O(1).
+        HashSet<Vector2I>? buildingCells=null;
+        bool Occupied(Vector2I p)
+        {
+            if(buildingCells==null){buildingCells=new HashSet<Vector2I>();foreach(var u in Units)if(u.Alive&&u.Building)buildingCells.Add(Cell(u.Position));}
+            return buildingCells.Contains(p);
+        }
+        bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
         if(!CanEnter(end))return result;
         var queue=new PriorityQueue<Vector2I,float>();var cost=new Dictionary<Vector2I,float>{{start,0}};var prev=new Dictionary<Vector2I,Vector2I>();queue.Enqueue(start,0);
         while(queue.TryDequeue(out var p,out _))
