@@ -662,16 +662,18 @@ start button, a drills row (Artillery, Naval, Load) and guided training in one 7
 it had no visible way to leave the game at all, so quitting depended on knowing Cmd+Q or closing the
 window.
 
-It is now two pages. **QUICK START**, which is the default and also the page the game returns to when
-a match is left, holds only the decisions that change an ordinary skirmish: battlefield, faction,
-opponent pressure, unit-AI level, the optional model choice, guided training, Continue and the large
-**START SKIRMISH** button. A summary line directly under that button names the map, the opponent and
-whether the selected mode needs a model, so nobody has to remember what the second page says.
-**MODEL & ADVANCED** folds away local-model refresh, the model API settings, the request gap slider,
-the artillery and naval drills and the AI monitor. **Settings [F10]**, **Field manual [F1]** and the
-new **Quit game (Cmd+Q)** button stay visible on both pages; the quit button opens the same
-confirmation dialog that Cmd+Q and the window close button already used. Page tabs, the start button
-and the utility row never move, so switching pages cannot hide the primary action.
+It is now one panel docked to the right edge — the menu art (carrier, jets, armour) stays visible
+instead of being covered by a centred box — with two pages inside it. The first page holds only the
+decisions that change an ordinary skirmish: battlefield with **Preview map**, opponent pressure,
+guided training, Continue and the large **START SKIRMISH** button. Faction, unit-AI level, the optional
+local model (selector, refresh, API settings, request gap) and the training drills with the AI monitor
+moved to the second page. The summary line under the start button names the map, faction, opponent and
+AI mode that the button will launch plus the first three buildings to place, so nothing on the hidden
+page is a surprise. **Advanced settings >** in the panel corner switches pages and becomes
+**< Quick start**; **Settings [F10]**, **Field manual [F1]** and the **Quit game (Cmd+Q)** button stay
+visible on both pages, and the quit button opens the same confirmation dialog that Cmd+Q and the window
+close button already used. The start button, its summary line and the utility row live outside both
+pages, so switching pages cannot move or hide the primary action.
 
 Verification: 949 self-tests still pass. `--ui-layout-audit` prints `MAIN_MENU_OK quickPageControls=8
 advancedPageControls=5 quit=visible` after asserting that every interactive control sits inside the

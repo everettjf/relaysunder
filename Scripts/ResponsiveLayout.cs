@@ -17,7 +17,7 @@ public partial class Main
         if(fieldManualButton!=null){fieldManualButton.Position=new(BattleRight-170,98);fieldManualButton.Size=new(150,30);}
         if(aiStatusButton!=null){aiStatusButton.Position=new(BattleRight-354,98);aiStatusButton.Size=new(170,30);}
         if(aiPanel!=null)aiPanel.Position=(size-aiPanel.Size)*.5f;
-        if(menu!=null)menu.Position=(size-menu.Size)*.5f;
+        if(menu!=null){menu.Size=new(MenuWidth,MenuHeight);PlaceMenu();}
         if(result!=null)result.Position=(size-result.Size)*.5f;
         if(debriefShade!=null){debriefShade.Size=size;debriefShade.Visible=result?.Visible==true;}
         foreach(var overlay in new[]{audioSettings,fieldManual,mapBriefing})

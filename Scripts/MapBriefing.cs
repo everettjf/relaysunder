@@ -7,8 +7,6 @@ public partial class Main
     private BattlefieldPreview briefingPreview=null!;
     private void SetupMapBriefing()
     {
-        ButtonAt(menuQuickPage,"Preview map",new(524,MenuPageTop+22),new(186,34),ShowMapBriefing)
-            .TooltipText="Open the battlefield briefing: starting cores, ore, ridges and sea lanes.";
         mapBriefing=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.82f),Visible=false};ui.AddChild(mapBriefing);
         var box=Panel(mapBriefing,Vector2.Zero,new(700,600),ink);
         briefingTitle=LabelAt(box,"",new(28,20),new(644,38),26);

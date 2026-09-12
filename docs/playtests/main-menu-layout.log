@@ -1,2 +1,2 @@
-MAIN_MENU_OK quickPageControls=8 advancedPageControls=5 quit=visible
+MAIN_MENU_OK quickPageControls=5 advancedPageControls=8 panel=(840, 210) quit=visible
 UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states
