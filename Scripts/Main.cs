@@ -353,6 +353,13 @@ public partial class Main : Node2D
         {
             if(e is InputEventKey replayKey&&replayKey.Pressed&&!replayKey.Echo)
             {
+                // While the recorded-order list is open the arrows and Enter belong to the list, so a
+                // viewer can walk the decisions without the view jumping between them.
+                if(replayOrdersVisible&&replayKey.Keycode!=Key.L&&ReplayOrdersKey(replayKey.Keycode))
+                {
+                    GetViewport().SetInputAsHandled();
+                    return;
+                }
                 int step=replayKey.ShiftPressed?30*30:5*30;
                 switch(replayKey.Keycode)
                 {

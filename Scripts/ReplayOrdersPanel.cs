@@ -13,10 +13,20 @@ public partial class Main
     private Control replayOrdersPanel=null!,replayOrdersList=null!;
     private ScrollContainer replayOrdersScroll=null!;
     private readonly List<Button> replayOrderRows=new();
-    private Label replayOrdersSummary=null!;
+    private readonly List<ReplayEntry> replayOrderEntries=new();
+    private Label replayOrdersSummary=null!,replayOrdersFilter=null!;
     private bool replayOrdersVisible;
-    private int replayOrdersHighlight=-1;
+    private int replayOrdersHighlight=-1,replayOrdersSelected=-1,replayOrdersFilterIndex,replayOrdersUnitIndex;
     private const int ReplayOrderRowHeight=22;
+    // Action filters for the list, so a long recording can be narrowed to the decisions of one kind.
+    private static readonly (string Name,Func<ReplayEntry,bool> Match)[] ReplayOrderFilters=
+    {
+        ("all",_=>true),
+        ("move",entry=>entry.Action=="move"),
+        ("attack",entry=>entry.Action is "attack" or "advance"),
+        ("build",entry=>entry.Action.StartsWith("build:",StringComparison.Ordinal)||entry.Action.StartsWith("enqueue:",StringComparison.Ordinal)),
+        ("orders",entry=>entry.Action is "hold" or "capture" or "repair" or "retreat" or "scout"),
+    };
 
     private void SetupReplayOrdersPanel()
     {
@@ -29,6 +39,7 @@ public partial class Main
         box.AddChild(replayOrdersScroll);
         replayOrdersList=new Control{CustomMinimumSize=new(510,0)};
         replayOrdersScroll.AddChild(replayOrdersList);
+        replayOrdersFilter=MenuLabel(box,"",new(16,44),new(520,14),10,cyan);
         ButtonAt(box,"Close  [L]",new(420,384),new(124,26),()=>{replayOrdersVisible=false;replayOrdersPanel.Visible=false;});
     }
     private void ToggleReplayOrders()
@@ -42,40 +53,100 @@ public partial class Main
     {
         if(replaySession==null)return;
         foreach(var row in replayOrderRows)row.QueueFree();
-        replayOrderRows.Clear();
-        var entries=replaySession.Log.Entries;
-        replayOrdersList.CustomMinimumSize=new Vector2(510,Math.Max(1,entries.Count*ReplayOrderRowHeight));
-        for(int index=0;index<entries.Count;index++)
+        replayOrderRows.Clear();replayOrderEntries.Clear();
+        var all=replaySession.Log.Entries;
+        var filter=ReplayOrderFilters[Math.Clamp(replayOrdersFilterIndex,0,ReplayOrderFilters.Length-1)];
+        string? unit=null;
+        var units=all.Select(entry=>entry.UnitId).Distinct().OrderBy(id=>id).ToArray();
+        if(replayOrdersUnitIndex>0&&replayOrdersUnitIndex<=units.Length)unit=units[replayOrdersUnitIndex-1].ToString();
+        foreach(var entry in all)
+        {
+            if(!filter.Match(entry))continue;
+            if(unit!=null&&entry.UnitId.ToString()!=unit)continue;
+            replayOrderEntries.Add(entry);
+        }
+        replayOrdersList.CustomMinimumSize=new Vector2(510,Math.Max(1,replayOrderEntries.Count*ReplayOrderRowHeight));
+        for(int index=0;index<replayOrderEntries.Count;index++)
         {
             int captured=index;
-            var entry=entries[index];
-            var button=ButtonAt(replayOrdersList,"",new(0,index*ReplayOrderRowHeight),new(506,20),()=>SeekReplay(entry.Tick,$"Order {captured+1}"));
+            var entry=replayOrderEntries[index];
+            var button=ButtonAt(replayOrdersList,"",new(0,index*ReplayOrderRowHeight),new(506,20),()=>{
+                replayOrdersSelected=captured;SeekReplay(entry.Tick,$"Order {captured+1} of {replayOrderEntries.Count}");
+                UpdateReplayOrdersHighlight();
+            });
             button.Alignment=HorizontalAlignment.Left;
             button.AddThemeFontSizeOverride("font_size",11);
             button.Text=$"{TimeText(entry.Tick)}  {entry.Action}{(entry.Queued?" (queued)":"")}  unit {entry.UnitId}  →  ({entry.GoalX:F0},{entry.GoalY:F0})";
             replayOrderRows.Add(button);
         }
-        replayOrdersHighlight=-1;
-        replayOrdersSummary.Text=entries.Count==0?"This recording contains no external orders.":$"{entries.Count} recorded orders / {TimeText(replaySession.DurationTicks)} / click one to seek there";
+        replayOrdersHighlight=-1;replayOrdersSelected=-1;
+        replayOrdersFilter.Text=$"filter: {filter.Name} / unit: {(unit??"all")} / {replayOrderEntries.Count} of {all.Count} orders shown  (F cycles the kind, U the unit, arrows select, Enter jumps)";
+        replayOrdersSummary.Text=all.Count==0?"This recording contains no external orders.":$"{all.Count} recorded orders / {TimeText(replaySession.DurationTicks)} / click a row or press Enter to seek there";
+        if(replayOrderEntries.Count>0)
+        {
+            int nearest=NearestVisibleOrderIndex(replaySession.Sim.TickIndex);
+            replayOrdersSelected=nearest;UpdateReplayOrdersHighlight();
+        }
+    }
+    private int NearestVisibleOrderIndex(int tick)
+    {
+        int nearest=0,bestDistance=int.MaxValue;
+        for(int index=0;index<replayOrderEntries.Count;index++)
+        {
+            int distance=Math.Abs(replayOrderEntries[index].Tick-tick);
+            if(distance<bestDistance){bestDistance=distance;nearest=index;}
+        }
+        return nearest;
+    }
+    // Keyboard navigation and filtering while the list is open. Returns true when the key was consumed.
+    private bool ReplayOrdersKey(Key key)
+    {
+        switch(key)
+        {
+            case Key.Up:
+                if(replayOrdersSelected>0){replayOrdersSelected--;PaintReplayOrderRows();}
+                return true;
+            case Key.Down:
+                if(replayOrdersSelected>=0&&replayOrdersSelected<replayOrderEntries.Count-1){replayOrdersSelected++;PaintReplayOrderRows();}
+                return true;
+            case Key.Enter:
+            case Key.KpEnter:
+                if(replayOrdersSelected>=0&&replayOrdersSelected<replayOrderEntries.Count)
+                    SeekReplay(replayOrderEntries[replayOrdersSelected].Tick,$"Order {replayOrdersSelected+1} of {replayOrderEntries.Count}");
+                return true;
+            case Key.F:
+                replayOrdersFilterIndex=(replayOrdersFilterIndex+1)%ReplayOrderFilters.Length;BuildReplayOrderRows();
+                return true;
+            case Key.U:
+                var units=replaySession?.Log.Entries.Select(entry=>entry.UnitId).Distinct().Count()??0;
+                replayOrdersUnitIndex=units==0?0:(replayOrdersUnitIndex+1)%(units+1);BuildReplayOrderRows();
+                return true;
+            default:
+                return false;
+        }
+    }
+    private void PaintReplayOrderRows()
+    {
+        for(int index=0;index<replayOrderRows.Count;index++)
+            replayOrderRows[index].Modulate=index==replayOrdersSelected?new Color(1.35f,1.35f,1.35f)
+                :index==replayOrdersHighlight?new Color(1.12f,1.12f,1.12f):Colors.White;
+        if(replayOrdersSelected>=0&&replayOrdersSelected<replayOrderRows.Count)
+            ScrollReplayOrderRowIntoView(replayOrdersSelected);
+    }
+    private void ScrollReplayOrderRowIntoView(int index)
+    {
+        float top=index*ReplayOrderRowHeight;
+        replayOrdersScroll.ScrollVertical=(int)Math.Max(0,top-replayOrdersScroll.Size.Y*.5f+ReplayOrderRowHeight*.5f);
     }
     // Called from the playback loop: highlight the row nearest the playhead and keep it visible.
     private void UpdateReplayOrdersHighlight()
     {
         if(!replayOrdersVisible||replaySession==null||replayOrderRows.Count==0)return;
-        var entries=replaySession.Log.Entries;
         int playhead=replayScrubbing?replayScrubTick:replaySession.Sim.TickIndex;
-        int nearest=0,bestDistance=int.MaxValue;
-        for(int index=0;index<entries.Count;index++)
-        {
-            int distance=Math.Abs(entries[index].Tick-playhead);
-            if(distance<bestDistance){bestDistance=distance;nearest=index;}
-        }
+        int nearest=NearestVisibleOrderIndex(playhead);
         if(nearest==replayOrdersHighlight)return;
-        if(replayOrdersHighlight>=0&&replayOrdersHighlight<replayOrderRows.Count)
-            replayOrderRows[replayOrdersHighlight].Modulate=Colors.White;
         replayOrdersHighlight=nearest;
-        replayOrderRows[nearest].Modulate=new Color(1.35f,1.35f,1.35f);
-        float top=nearest*ReplayOrderRowHeight;
-        replayOrdersScroll.ScrollVertical=(int)Math.Max(0,top-replayOrdersScroll.Size.Y*.5f+ReplayOrderRowHeight*.5f);
+        PaintReplayOrderRows();
+        if(replayOrdersSelected<0)ScrollReplayOrderRowIntoView(nearest);
     }
 }

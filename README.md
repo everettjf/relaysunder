@@ -126,7 +126,9 @@ six-second fixture still has usable levels and an hour-long match gains half-min
 strip under the track shows the whole recording with a bracket around the visible window. `L` opens the list of
 recorded orders — time, action, unit and destination per row — where clicking a row seeks to that order and
 the row nearest the playhead stays highlighted, so finding a moment in a long match does not depend on
-reading marks on the timeline. Seeking replays the recording to that point rather than
+reading marks on the timeline. Inside that list `F` cycles the kind of order (move, attack, build and
+recruit, other orders), `U` cycles by unit, the up and down keys select a row and Enter jumps to it, with the
+selection and the playhead highlight kept visually distinct. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

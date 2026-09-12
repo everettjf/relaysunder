@@ -131,6 +131,44 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
             UpdateReplayOrdersHighlight();
             if(replayOrdersHighlight!=0)throw new Exception($"The order list did not track the playhead back to the first order (highlight {replayOrdersHighlight})");
+            // Filtering: F cycles the kind and U the unit, and the row count has to follow.
+            var allOrders=replaySession.Log.Entries;
+            for(int step=1;step<ReplayOrderFilters.Length;step++)
+            {
+                _UnhandledInput(new InputEventKey{Keycode=Key.F,Pressed=true});
+                var (filterName,match)=ReplayOrderFilters[replayOrdersFilterIndex];
+                int expectedRows=allOrders.Count(match);
+                if(replayOrderRows.Count!=expectedRows||replayOrderEntries.Count!=expectedRows)
+                    throw new Exception($"Filter '{filterName}' listed {replayOrderRows.Count} rows, expected {expectedRows}");
+                if(!replayOrdersFilter.Text.Contains(filterName))
+                    throw new Exception($"The order list does not name its filter: {replayOrdersFilter.Text}");
+            }
+            _UnhandledInput(new InputEventKey{Keycode=Key.F,Pressed=true});
+            if(replayOrdersFilterIndex!=0||replayOrderRows.Count!=allOrders.Count)
+                throw new Exception("Cycling the filter did not return to every order");
+            int unitCount=allOrders.Select(entry=>entry.UnitId).Distinct().Count();
+            if(unitCount>1)
+            {
+                _UnhandledInput(new InputEventKey{Keycode=Key.U,Pressed=true});
+                int firstUnit=allOrders.Select(entry=>entry.UnitId).Distinct().OrderBy(id=>id).First();
+                int expectedUnitRows=allOrders.Count(entry=>entry.UnitId==firstUnit);
+                if(replayOrderRows.Count!=expectedUnitRows)
+                    throw new Exception($"Unit filter listed {replayOrderRows.Count} rows for unit {firstUnit}, expected {expectedUnitRows}");
+                for(int step=0;step<unitCount;step++)_UnhandledInput(new InputEventKey{Keycode=Key.U,Pressed=true});
+                if(replayOrdersUnitIndex!=0||replayOrderRows.Count!=allOrders.Count)
+                    throw new Exception("Cycling the unit filter did not return to every order");
+            }
+            // Keyboard navigation: Down selects the next row and Enter jumps to it, without the arrows
+            // seeking the view instead.
+            _UnhandledInput(new InputEventKey{Keycode=Key.Down,Pressed=true});
+            if(replayOrdersSelected!=1)throw new Exception($"Down did not select the second order row (selected {replayOrdersSelected})");
+            int selectedTick=replayOrderEntries[replayOrdersSelected].Tick;
+            _UnhandledInput(new InputEventKey{Keycode=Key.Enter,Pressed=true});
+            if(Math.Abs(replaySession.Sim.TickIndex-selectedTick)>1)
+                throw new Exception($"Enter did not seek to the selected order ({replaySession.Sim.TickIndex} instead of {selectedTick})");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Up,Pressed=true});
+            if(replayOrdersSelected!=0)throw new Exception($"Up did not move the selection back (selected {replayOrdersSelected})");
+            if(!replaySession.Verified)throw new Exception("Seeking from the order list reported a hash mismatch: "+replaySession.Status);
             _UnhandledInput(new InputEventKey{Keycode=Key.L,Pressed=true});
             if(replayOrdersVisible||replayOrdersPanel.Visible)throw new Exception("L did not close the recorded-order list");
             // A click away from the timeline must not seek.
@@ -165,7 +203,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom/orders");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom/orders/filter");
         }
         finally
         {

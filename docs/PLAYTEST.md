@@ -1177,3 +1177,22 @@ distinguish the cases it claimed to test.
 
 `REPLAY_PLAYBACK_OK` now ends with `.../autosave/seek/scrub/zoom/orders`; `TESTS_OK 1012`, `UI_LAYOUT_OK`
 and `RESIZE_LAYOUT_OK` remain green, and a freshly exported package verifies end to end again.
+
+## Filtering and keyboard navigation in the recorded-order list
+
+The list grew the two things that make a long recording navigable rather than merely readable. `F` cycles
+the kind of order (all, move, attack/advance, build and recruit, other standing orders) and `U` cycles by
+unit, with the summary line naming both filters and the row count (`filter: move / unit: 37 / 4 of 47
+orders shown`). The up and down keys move a selection, Enter seeks to it, and the selection and the
+playhead highlight are drawn at different strengths so a viewer can tell "where the recording is" from
+"where I am looking". While the list is open the arrows belong to the list instead of seeking the view,
+which is the one place the two meanings of the arrow keys would otherwise collide.
+
+Verification extends `REPLAY_PLAYBACK_OK` to `.../autosave/seek/scrub/zoom/orders/filter`: every filter
+cycle is checked against the row count computed from the recording itself (and the filter's own name in the
+summary), cycling all the way round returns to every order, the unit filter lists exactly the rows of the
+unit it names and cycling it returns to all, Down selects the second row and Enter lands within one tick of
+that order, Up moves the selection back, and the hash comparison stays verified through all of it.
+
+`TESTS_OK 1012`, `UI_LAYOUT_OK` and `RESIZE_LAYOUT_OK` remain green, and a freshly exported package
+verifies end to end again.
