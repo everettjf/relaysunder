@@ -57,7 +57,7 @@ repository entirely.
 
 | Subsystem | Source of the idea | Implemented in |
 |---|---|---|
-| _(nothing re-derived yet)_ | | |
+| Cell terrain height and sloped cliff feet | Our own map-data design; the RA2-family engine generation was confirmed by reading OpenRA's *Tiberian Sun* mod metadata (`MaximumTerrainHeight`, sub-cell offsets) — no code was taken | `Scripts/BattleTerrain.cs` (`BuildTerrainHeight`, `DrawTerrainRamps`), `docs/NEXT_STEP_PLAN.md` phase T2.5 |
 
 Chosen sources for the planned items, so that none of them depends on a single implementation: terrain
 height and ramps (our own map-data design, described in `docs/OPENRA_REFERENCE.md`), hierarchical

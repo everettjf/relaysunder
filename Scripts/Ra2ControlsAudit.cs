@@ -24,6 +24,8 @@ public partial class Main
             var enemy=sim.Spawn(1,Kind.Tank,new(15,8));
             sim.RefreshVision();
             running=true;paused=false;battleZoom=1;battleOffset=Vector2.Zero;placing=null;
+            // Edge scrolling is gated on window focus, and a capture or another window can take it.
+            GetWindow().GrabFocus();
             lastLeftClickUnit=-1;lastLeftClickAt=0;rightButtonHeld=false;rightButtonDragged=false;
             selected.Clear();selected.Add(tank.Id);
 
@@ -112,13 +114,28 @@ public partial class Main
             _UnhandledInput(new InputEventMouseButton{Position=clickPoint,ButtonIndex=MouseButton.Left,Pressed=false});
             if(!selected.Contains(tank.Id)||!selected.Contains(mate.Id))throw new Exception("Double click did not select all tanks on screen");
 
+            // Shift + right click queues behind the current order instead of replacing it, and a plain
+            // right click drops the queued plan again.
+            selected.Clear();selected.Add(tank.Id);tank.Orders.Clear();
+            var firstLeg=Project(new Vector2(11,9));
+            _UnhandledInput(new InputEventMouseButton{Position=firstLeg,ButtonIndex=MouseButton.Right,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=firstLeg,ButtonIndex=MouseButton.Right,Pressed=false});
+            var secondLeg=Project(new Vector2(13,9));
+            _UnhandledInput(new InputEventMouseButton{Position=secondLeg,ButtonIndex=MouseButton.Right,Pressed=true,ShiftPressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=secondLeg,ButtonIndex=MouseButton.Right,Pressed=false,ShiftPressed=true});
+            if(tank.Orders.Count!=1)throw new Exception("Shift + right click did not queue an order");
+            if(tank.Goal.DistanceTo(new Vector2(11,9))>1.6f)throw new Exception("Shift + right click replaced the running order");
+            _UnhandledInput(new InputEventMouseButton{Position=secondLeg,ButtonIndex=MouseButton.Right,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=secondLeg,ButtonIndex=MouseButton.Right,Pressed=false});
+            if(tank.Orders.Count!=0)throw new Exception("A plain right click did not clear the queued plan");
+
             // The Pause key takes over explicit pause. Escape opens the suspending battle menu; that
             // path is asserted in AuditBattleMenu, which can wait for the deferred popup.
             _UnhandledInput(new InputEventKey{Keycode=Key.Pause,Pressed=true});
             if(!paused)throw new Exception("Pause key did not pause");
             TogglePause();
             if(paused)throw new Exception("Pause key did not resume");
-            GD.Print("RA2_CONTROLS_OK: right-click release ordering, right-drag scrolling, edge scrolling, last-event jump, stop/guard/deploy/scatter, tenth control group, double-click kind select and Pause key");
+            GD.Print("RA2_CONTROLS_OK: right-click release ordering, right-drag scrolling, edge scrolling, last-event jump, stop/guard/deploy/scatter, tenth control group, double-click kind select, shift-queued orders and Pause key");
         }
         finally
         {

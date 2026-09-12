@@ -168,7 +168,7 @@ public partial class Main : Node2D
     private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent="Battle resumed.";}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
-    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
+    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Orders.Clear();u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
     private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,"Holding player position",true);u.LockUntil=float.PositiveInfinity;}lastEvent="Holding position. Press Q to restore AI control.";}
     public override void _Process(double delta)
     {
@@ -307,6 +307,10 @@ public partial class Main : Node2D
                 // Ctrl forces fire on whatever is under the pointer, visible or not, and forces a
                 // plain move on empty ground, matching the original's force modifiers.
                 bool force=b.CtrlPressed||b.MetaPressed;
+                // Shift-queued orders: the unit finishes what it is doing, then works through the queue.
+                // Relay capture and mining assignments stay direct orders because they are loops, not
+                // steps the unit can finish.
+                bool queue=b.ShiftPressed;
                 var target=PickBattleUnit(sim.Units.Where(u=>u.Team==1&&(force||sim.CanSee(0,u))),b.Position);
                 if(target==null&&!sim.InAirBounds(p))return;
                 var oreTarget=sim.Ores.Where(o=>sim.IsExplored(0,o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
@@ -315,9 +319,9 @@ public partial class Main : Node2D
                 var movers=ordered.Where(u=>!(relayClicked&&u.Kind is Kind.Infantry or Kind.Rocket)&&!(u.Kind==Kind.Harvester&&oreTarget!=null)).ToArray();
                 var formation=target==null?sim.FormationSlots(movers,p):new Dictionary<int,Vector2>();
                 bool miningCommand=false;int i=0;foreach(var u in ordered)
-                {if(u.Kind is Kind.Infantry or Kind.Rocket&&RelayHit(b.Position)){sim.Order(u,"capture",20000,sim.RelayPosition,"Player capture objective",true);i++;continue;}if(u.Kind==Kind.Harvester&&oreTarget!=null){miningCommand=true;if(sim.AssignMining(u,oreTarget.Id,out lastEvent))i++;continue;}if(target==null&&!formation.ContainsKey(u.Id))continue;var goal=target!=null?p:formation[u.Id];sim.Order(u,target!=null&&u.Armed?"attack":attackMove&&!force?"advance":"move",target?.Id??-1,target?.Position??goal,"Player objective / Q returns AI control",true);i++;}
+                {if(!queue&&u.Kind is Kind.Infantry or Kind.Rocket&&RelayHit(b.Position)){sim.Order(u,"capture",20000,sim.RelayPosition,"Player capture objective",true);i++;continue;}if(!queue&&u.Kind==Kind.Harvester&&oreTarget!=null){miningCommand=true;if(sim.AssignMining(u,oreTarget.Id,out lastEvent))i++;continue;}if(target==null&&!formation.ContainsKey(u.Id))continue;var goal=target!=null?p:formation[u.Id];sim.Order(u,target!=null&&u.Armed?"attack":attackMove&&!force?"advance":"move",target?.Id??-1,target?.Position??goal,queue?"Queued player order":"Player objective / Q returns AI control",true,queue);i++;}
                 if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=target!=null||attackMove;commandFeedbackUntil=sim.Time+1;}
-                attackMove=false;if(!miningCommand)lastEvent=$"Orders sent to {i} units. Q restores AI control.";
+                attackMove=false;if(!miningCommand)lastEvent=queue?$"{i} orders queued. They run in order as each finishes.":$"Orders sent to {i} units. Q restores AI control.";
             }
         }
     }

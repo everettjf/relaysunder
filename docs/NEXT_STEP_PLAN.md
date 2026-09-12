@@ -100,12 +100,41 @@ in T1 and T2:
   to the plateau's top edge and keep the rest, and the soldier in front must be pixel-identical.
   Log: `TERRAIN_OCCLUSION_OK behind=…/… front=0`. `--ui-layout-audit` prints `TERRAIN_GEOMETRY_OK`.
 
+## Phase T2.5 (landed) — Cell height and scree ramps (still presentation only)
+
+- **Per-cell ground height.** A height field is derived once per map from the rock set: a rock cell with
+  at least two rock neighbours stands at level 2, everything else in a rock mass at level 1, land and
+  water at 0. The shipped maps build obstacles as one- and two-cell walls and ridges, so a stricter
+  "surrounded on all four sides" rule would never fire; this one gives a long ridge a raised spine and a
+  lone outcrop a flat cap. Measured over the ten maps: 96 merged plateau runs (60 rim cells at level 1,
+  250 interior cells at level 2), where the uniform raise previously produced 44 flat runs.
+- **Cliff depth follows height.** The three-step shaded wall now spans one or two levels, so a raised
+  spine reads as a taller cliff than the rim beside it, and the cast shadow is drawn from the top face
+  at its own height.
+- **Scree ramps.** Walkable land at the foot of a cliff whose rock run is at least three cells long gets
+  a sloped face: the cell footprint with the corners that touch the cliff raised to the rim height. 56
+  such cells exist across the ten maps. They are ground paint drawn under the plateau bodies, and they
+  are on **land**, which the simulation already treats as walkable — so nothing claims a unit can climb
+  a rock cell it still cannot enter.
+- **No simulation change.** `Simulation` is untouched: no rule, path, cost, sight radius or balance
+  value reads the height field. 949 self-tests and the byte-identical scripted matches are the gate, and
+  a new audit asserts the field is a pure function of the rock set (every rock cell carries level 1 or 2,
+  each merged run carries the height of the level it was merged from, every ramp is land under a long
+  cliff, ramps are unique and capped, and a rebuild reproduces the same field and ramp list).
+- Verify: `--ui-layout-audit` prints `TERRAIN_GEOMETRY_OK 10 maps, 96 merged plateau runs (60 rim cells,
+  250 interior cells), 56 scree ramps and 176 road segments on land`; `--terrain-audit` keeps the
+  occlusion pixel test (`TERRAIN_OCCLUSION_OK behind=2775/5740 front=0`) and adds a two-level review
+  fixture (`TERRAIN_HEIGHT_OK raisedRuns=2 runs=4 ramps=22`, capture `terrain-height-levels.png`).
+
 ## Phase T3 — Terrain with tactical meaning (simulation change, later)
 
-Only after T1 and T2 are accepted, and only with balance evidence:
+Only after the presentation slices are accepted, and only with balance evidence. The landed height model
+is the data the simulation would read first:
 
-- ridges and plateaus as authored map data (impassable, with ramps), roads (movement speed),
-  forest or cover (partial line of sight), high ground (vision or range).
+- make the derived height field authoritative: a step between cells of different height becomes
+  impassable except through a ramp cell, which turns the scree slopes above into real ramps and makes
+  cliffs tactically meaningful;
+- roads (movement speed), forest or cover (partial line of sight), high ground (vision or range).
 - Each of these is a simulation change: new rule tests, a re-run of the routing benchmark, a new
   baseline for the twelve deterministic scripted matches (they will change by design), and human
   play for the balance gate.

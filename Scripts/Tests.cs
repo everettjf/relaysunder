@@ -61,6 +61,7 @@ public static class Tests
             await ModelProviderTests.Run(Check);
             ArtilleryTargetingTests.Run(Check);
             RepairStandingOrdersTests.Run(Check);
+            QueueOrderTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

@@ -178,3 +178,14 @@ plateau runs and 6–76 shoreline runs per map.
 Evidence: `playtests/terrain-perf.log` for the timing sample and `playtests/terrain-occlusion.log`
 for the ordering fixture. Running the audits with `--capture-dir` writes the ten-map captures and the
 two occlusion frames under `.build-cache/`; those images are regenerated rather than committed.
+
+## Cell-height terrain cost
+
+Same dense native fixture as above (`--camera-render-audit --native-resolution --render-performance`,
+focused 4K, 180 samples), re-measured after terrain gained a per-cell height field and scree ramps. The
+fixture map now submits 6 merged plateau runs (2 of them raised to level 2) and 4 scree cells instead of
+the previous flat runs: `Main._Draw` callback median **4.193 ms** / P95 **4.900 ms** / maximum 8.998 ms,
+against 4.151 / 4.615 / 6.511 ms before the change. Ordinary frame interval median **16.68 ms**, P95
+**16.86 ms**, maximum **17.10 ms**, with **zero** intervals above 33.3 ms — the sample remains vsync-bound,
+so the extra ~0.04 ms of median submission is not visible in frame pacing. Evidence:
+`playtests/height-perf.log`.

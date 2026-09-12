@@ -725,3 +725,56 @@ the home entry and description updated (`MAP_PICKER_OK`). 949 self-tests, `UI_LA
 writes to), `CAMERA_RENDER_OK` and `MENU_RENDER_OK` were re-run after the change. Still open: hovering a
 list row does not preview it (only clicking does), and the preview does not show fog, ore amounts or
 the minimap boundary.
+
+## Cell terrain height and scree ramps (presentation only)
+
+The plateau pass raised every rock run by the same 12 px, so a wide mass, a long ridge and a lone outcrop
+all read as the same flat slab. Terrain now carries a **per-cell height field** derived once per map from
+the rock set: a rock cell with at least two rock neighbours stands at level 2, the rest of a mass at
+level 1, land and water at 0. The shipped maps build cover as one- and two-cell walls and ridges, which is
+why the stricter "surrounded on all four sides" rule produced zero interior cells when it was measured
+(310 rim cells, 0 interior): the wall-aware rule gives a long ridge a raised spine and leaves ends,
+corners and lone pillars as a low cap. Across the ten maps this turns 44 flat runs into 96 merged runs —
+60 rim cells at level 1 and 250 interior cells at level 2 — and the three-step shaded wall, its cast
+shadow and the rim highlight all follow the cell height instead of a constant.
+
+Walkable land at the foot of a cliff whose rock run is at least three cells long also gets a **scree
+face**: the cell's own footprint with the corners that touch the cliff raised to the rim height, drawn as
+ground paint in the rock side colour under the plateau bodies. 56 such cells exist across the ten maps.
+They sit on cells the simulation already treats as walkable land, so nothing in the picture claims a unit
+can climb a rock cell it still cannot enter.
+
+**No simulation line changed.** `Simulation` does not read the height field: no rule, path, cost, sight
+radius or balance value touches it. Verification: `TESTS_OK 949` unchanged; `--ui-layout-audit` prints
+`TERRAIN_GEOMETRY_OK 10 maps, 96 merged plateau runs (60 rim cells, 250 interior cells), 56 scree ramps
+and 176 road segments on land`, where the extractor asserts that every rock cell carries level 1 or 2,
+each merged run carries the height of the level it was merged from, every scree cell is walkable land at
+the foot of a long cliff, ramps are unique and capped, and rebuilding the cache reproduces the same field
+and ramp list; `--terrain-audit` keeps the occlusion pixel fixture (`TERRAIN_OCCLUSION_OK
+behind=2775/5740 front=0`) and adds a two-level review capture (`TERRAIN_HEIGHT_OK raisedRuns=2 runs=4
+ramps=22`, `terrain-height-levels.png`). Ten native opening/base/overview captures were re-rendered
+(`EXPANDED_MAP_RENDER_OK 10 maps`). The edge-scroll step of the RA2 audit now grabs window focus before
+asserting, because it is gated on focus and had begun failing when a capture took it.
+
+Still open: heights are derived rather than authored, so the simulation cannot yet treat a cliff as
+impassable or a scree cell as a real ramp; that is phase T3 and needs a new scripted-match baseline.
+
+## Shift-queued player orders
+
+Red Alert 2 lets a player extend a unit's plan with shift-clicks; this project issued one order at a time
+and discarded the previous one. Units now hold a bounded queue of up to eight player orders
+(`Unit.Orders`, part of the saved state). Shift + right-click appends behind whatever the unit is doing,
+and each queued order starts as the previous one finishes; a plain right-click replaces the whole plan, Q
+clears it with the rest of the plan, and the selected unit draws the queued goals as a fainter chain so
+the route is visible. Completing the final queued order releases the player lock exactly like a single
+finished order, so local AI may resume instead of the unit standing locked forever. An unreachable queued
+leg is skipped rather than wedging the plan, which is what the existing completion check already did for
+a single order. Relay capture and mining assignments stay direct orders because they are loops rather than
+steps a unit can finish; shift-clicking those issues a plain move instead.
+
+Verification: eleven new rule checks bring the suite to `TESTS_OK 960`, covering ordering, the idle-unit
+case, the cap, replacement by a plain order, the unreachable leg, and a save/restore that still executes
+the queued plan. `RA2_CONTROLS_OK` now drives a real shift-click through the input handlers and asserts
+that it queues behind the running order and that a plain click clears the queue. The manual, README and
+sidebar hint were updated in the same pass. Still open: no waypoint markers on the minimap, no queue
+reordering, and queued orders do not survive a unit being re-tasked by the model.

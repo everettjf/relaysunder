@@ -27,6 +27,9 @@ public sealed class Unit
     public string Action = "hold", Reason = "Awaiting local AI orders", Source = "Pending";
     public List<Vector2> Path = new();
     public List<Production> Queue = new();
+    // Shift-queued player orders, executed in order as each one finishes. Bounded, saved with the unit,
+    // and only ever written by the player: local AI and model orders replace the current action instead.
+    public List<QueuedOrder> Orders = new();
     public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard;
     public CombatLayer Layer => Content.Get(Kind).Layer;
     public bool Seaborne => Kind==Kind.Tidebreaker;
@@ -41,6 +44,7 @@ public sealed class Unit
     public string Name => Factions.UnitName(Kind,Faction);
 }
 public sealed class Production(Kind kind) { public Kind Kind = kind; public float Remaining = Content.Get(kind).Seconds; }
+public sealed class QueuedOrder(string action,int target,Vector2 goal) { public string Action = action; public int Target = target; public Vector2 Goal = goal; }
 public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
 public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
 public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null);
@@ -189,12 +193,35 @@ public sealed partial class Simulation
     }
     private void Destination(Unit u,Vector2 goal)
     {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):FindPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
-    public void Order(Unit u,string action,int target,Vector2 goal,string reason,bool manual=false)
+    public const int MaxQueuedOrders=8;
+    public void Order(Unit u,string action,int target,Vector2 goal,string reason,bool manual=false,bool queue=false)
     {
+        // A player order always replaces the plan, so a plain right-click drops anything still queued.
+        // Shift-queued orders are appended instead and start when the current player order finishes.
+        if(manual&&!queue)u.Orders.Clear();
+        if(queue)
+        {
+            if(u.Orders.Count<MaxQueuedOrders)u.Orders.Add(new QueuedOrder(action,target,goal));
+            if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
+            // Nothing is running, so the first queued order becomes the current one immediately.
+            if(u.Path.Count==0&&u.Action=="hold")StartQueuedOrder(u);
+            return;
+        }
         u.ResumeGroundAdvance=false;
         u.Revision++;u.Action=action;u.Target=target;u.Reason=reason;u.Source=manual?"Player":"Ollama";Destination(u,goal);
         if(action=="hold"){u.Goal=u.Position;u.Path.Clear();}
         if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
+    }
+    // Pop the next queued order and run it as a player order. Returns false when nothing was queued.
+    private bool StartQueuedOrder(Unit u)
+    {
+        if(u.Orders.Count==0)return false;
+        var next=u.Orders[0];u.Orders.RemoveAt(0);
+        u.Revision++;u.Action=next.Action;u.Target=next.Target;u.Reason="Queued player order";u.Source="Player";
+        u.ResumeGroundAdvance=false;u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;
+        Destination(u,next.Goal);
+        if(next.Action=="hold"){u.Goal=u.Position;u.Path.Clear();}
+        return true;
     }
     public bool Apply(int id,int revision,string action,int target,string reason,bool tactical)=>Apply(id,revision,action,target,reason,tactical,out _);
     public bool Apply(int id,int revision,string action,int target,string reason,bool tactical,out string rejection)
@@ -492,7 +519,10 @@ public sealed partial class Simulation
                 if(u.Position.DistanceTo(u.Path[0])<waypointTolerance)u.Path.RemoveAt(0);
             }
             if(float.IsPositiveInfinity(u.LockUntil)&&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
-            {u.LockUntil=0;u.Action="hold";u.Reason="Player objective complete";u.Revision++;}
+            {
+                // A queued plan continues from here; without one the unit stops and stays player-locked.
+                if(!StartQueuedOrder(u)){u.LockUntil=0;u.Action="hold";u.Reason="Player objective complete";u.Revision++;}
+            }
         }
         ResolveCrowding(dt);
         if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason="Command core destroyed";}

@@ -132,7 +132,7 @@ Combat destruction now produces a short flash, shock ring, drifting smoke and de
 
 ### Controls
 
-Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click forces fire. A then right-click attack-moves. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click forces fire. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
 
 Player movement orders persist until arrival, and explicit attacks until the target dies; Hold persists until replaced or Q. Attack-move remains player-controlled until Q/another order. Units continue their jobs while model inference is pending.
 
@@ -241,6 +241,11 @@ Click the tactical minimap to center the battlefield on that location; the small
 A completed vehicle factory unlocks the Photon array: $420, 18 seconds, 420 HP, 50 power demand. Scroll the BUILD list to find it. It requires full power, charges a ground-target beam for one second, then deals 80 damage to armor/buildings or 30 to infantry before 2.8 seconds of recovery. Blackout, insufficient power, or loss of target interrupts charge. Air units and longer-range siege are its intended counters. Up to two ready allied arrays within 4 tiles and with a clear link can contribute +50% damage each. Contributors enter cooldown and cannot also fire their own shot.
 
 ## Assets, provenance and trade marks
+
+Terrain has cell height: a height field derived from each map's rock set raises the spine of a ridge one
+level above its rim, deepens the cliff wall to match and draws sloped scree at the foot of long cliffs.
+It is presentation only — the simulation still knows land, rock and water — so paths, costs and balance
+are unaffected. See `docs/NEXT_STEP_PLAN.md` phase T2.5.
 
 All artwork, audio and map data in this project were created for it: raster textures by image generation
 with retained prompts, units and effects by procedural C# drawing, sound and music by runtime synthesis,

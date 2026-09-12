@@ -14,7 +14,7 @@ public partial class Main
         var previousSim=sim;
         try
         {
-            int mesas=0,roadSegments=0;
+            int mesas=0,roadSegments=0,rampsTotal=0,levelOne=0,levelTwo=0;
             for(int index=0;index<Maps.All.Length;index++)
             {
                 sim=new Simulation(index){ComputerEnabled=false};
@@ -35,6 +35,43 @@ public partial class Main
                 mesas+=mesaRuns.Length;
                 if(covered.Count!=sim.Rocks.Count||covered.Any(pair=>pair.Value!=1||!sim.Rocks.Contains(pair.Key)))
                     throw new Exception($"Plateau runs do not cover the rock set exactly on map {index}");
+                // Height is presentation-only, so it must stay a pure function of the rock set: every
+                // rock cell carries level 1 or 2, runs carry the height of the level they were merged
+                // from, and every scree ramp is walkable land under a long cliff.
+                int level1=0,level2=0,high=0;
+                foreach(var rock in sim.Rocks)
+                {
+                    byte level=HeightAt(rock.X,rock.Y);
+                    if(level==1)level1++;else if(level==2)level2++;
+                    else throw new Exception($"Rock cell has no terrain height on map {index}: {rock}");
+                }
+                for(int run=0;run<mesaRuns.Length;run++)
+                {
+                    float expected=(HeightAt(Mathf.RoundToInt(mesaRuns[run][0].X+.5f),Mathf.RoundToInt(mesaRuns[run][0].Y+.5f)))*MesaStep;
+                    if(Math.Abs(mesaRunHeight[run]-expected)>.01f)throw new Exception("Plateau run height does not match its cells");
+                    if(mesaRunHeight[run]>MesaStep)high++;
+                }
+                if(level2>0&&high==0)throw new Exception($"Interior rock did not raise any run on map {index}");
+                var seenRamps=new HashSet<Vector2I>();
+                foreach(var ramp in terrainRamps)
+                {
+                    if(!seenRamps.Add(ramp))throw new Exception($"Duplicate scree ramp on map {index}");
+                    if(!sim.Terrain(ramp))throw new Exception($"Scree ramp is not walkable land at {ramp}");
+                    bool cliff=false;
+                    foreach(var direction in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right})
+                    {
+                        var next=ramp+direction;
+                        if(HeightAt(next.X,next.Y)>=1&&RockRunLength(next,direction)>=3){cliff=true;break;}
+                    }
+                    if(!cliff)throw new Exception($"Scree ramp at {ramp} is not at the foot of a long cliff");
+                }
+                if(terrainRamps.Count>MaxRamps)throw new Exception("Ramp layer exceeded its cap");
+                // Rebuilding the cache must produce the same height field and ramps.
+                var levels=terrainLevel.ToArray();var ramps=terrainRamps.ToArray();
+                terrainStyleWorld=null;terrainRockCount=-1;RefreshTerrainStyle();
+                if(!levels.SequenceEqual(terrainLevel)||!ramps.SequenceEqual(terrainRamps))
+                    throw new Exception($"Terrain height is not deterministic on map {index}");
+                rampsTotal+=terrainRamps.Count;levelOne+=level1;levelTwo+=level2;
                 foreach(var road in roads)
                 {
                     if(road.Length<2)throw new Exception("Road has fewer than two points");
@@ -52,7 +89,7 @@ public partial class Main
                 if(decals.Length>=40&&(north<decals.Length*.25f||north>decals.Length*.75f))
                     throw new Exception($"Decals are not spread across map {index} (north={north}/{decals.Length})");
             }
-            GD.Print($"TERRAIN_GEOMETRY_OK {Maps.All.Length} maps, {mesas} merged plateau runs and {roadSegments} road segments on land");
+            GD.Print($"TERRAIN_GEOMETRY_OK {Maps.All.Length} maps, {mesas} merged plateau runs ({levelOne} rim cells, {levelTwo} interior cells), {rampsTotal} scree ramps and {roadSegments} road segments on land");
         }
         finally{sim=previousSim;terrainStyleWorld=null;terrainRockCount=-1;}
     }
@@ -70,10 +107,47 @@ public partial class Main
         try
         {
             await AuditTerrainOcclusion();
-            GD.Print("TERRAIN_RENDER_OK plateau occlusion and front-unit ordering verified with real pixels");
+            await AuditTerrainHeightCapture();
+            GD.Print("TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels");
         }
         catch(Exception e){GD.PrintErr("TERRAIN_RENDER_FAILED "+e);QuitWithAudio();return;}
         QuitWithAudio();
+    }
+    // Review fixture for the height model: a wide mass with a raised spine beside a one-cell wall, so a
+    // capture shows a two-level plateau, its cliff depth and the scree slopes at its foot.
+    private async Task AuditTerrainHeightCapture()
+    {
+        var previousSim=sim;
+        var previousOffset=battleOffset;float previousZoom=battleZoom;
+        bool previousRunning=running,previousPaused=paused;
+        try
+        {
+            sim=new Simulation(expandedMap:false){ComputerEnabled=false};
+            sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.Spawn(0,Kind.Base,new(3,3));
+            for(int x=6;x<=10;x++)for(int y=6;y<=10;y++)sim.Rocks.Add(new Vector2I(x,y));
+            for(int y=6;y<=12;y++)sim.Rocks.Add(new Vector2I(13,y));
+            sim.RefreshVision();
+            running=true;paused=false;selected.Clear();placing=null;
+            menu.Visible=false;sidebar.Visible=true;pauseWhenUnfocused=false;
+            battleOffset=Vector2.Zero;battleZoom=1;
+            var target=Project(new Vector2(9,9));
+            battleZoom=1.2f;battleOffset=battleCenter-target*battleZoom;
+            terrainStyleWorld=null;terrainRockCount=-1;
+            GetWindow().GrabFocus();
+            using var frame=await TerrainShot();
+            SaveTerrainShot(frame,"terrain-height-levels");
+            int raised=0;foreach(float height in mesaRunHeight)if(height>MesaStep)raised++;
+            if(raised==0||terrainRamps.Count==0)
+                throw new Exception("Height fixture produced no raised spine or scree ramps");
+            GD.Print($"TERRAIN_HEIGHT_OK raisedRuns={raised} runs={mesaRuns.Length} ramps={terrainRamps.Count}");
+        }
+        finally
+        {
+            sim=previousSim;battleOffset=previousOffset;battleZoom=previousZoom;
+            running=previousRunning;paused=previousPaused;
+            terrainStyleWorld=null;terrainRockCount=-1;
+        }
     }
     private async Task AuditTerrainOcclusion()
     {

@@ -15,10 +15,16 @@ public partial class Main
     private static readonly Vector2[] TerrainQuad=new Vector2[4];
     private static readonly Vector2[] MesaTop=new Vector2[4];
     // Obstacles read as plateaus: a raised top face, three shaded side steps and a cast shadow along
-    // a fixed light vector. 12 px keeps the raised silhouette inside one dimetric tile step (21 px
-    // across, 12 px down), so a unit standing beside a mesa keeps its own pixels.
-    private const float MesaHeight=12f;
+    // a fixed light vector. One height level is 12 px, which keeps the raised silhouette inside one
+    // dimetric tile step (21 px across, 12 px down), so a unit standing beside a mesa keeps its pixels.
+    //
+    // Terrain height is presentation only. A per-cell level derived from the rock set drives the top
+    // face, the cliff wall depth and the scree slopes at the foot of long cliffs; the simulation still
+    // knows only land, rock and water, so no rule, path, cost or balance value can change here.
+    private const float MesaStep=12f;
+    private const int MaxRamps=64;
     private static readonly Vector2 MesaShadowStep=new(7,6),MesaShadowSoftStep=new(4,3.5f);
+    private static readonly float[] RampCorners=new float[4];
     private const int MaxDecals=280,MaxSpeckle=900;
     // Fine speckle only appears once the view is close enough that a sub-tile mark cannot shimmer.
     private const float SpeckleZoom=1.2f;
@@ -26,6 +32,9 @@ public partial class Main
     private int terrainRockCount=-1;
     private Vector2[][] shorelineRuns=Array.Empty<Vector2[]>();
     private Vector2[][] mesaRuns=Array.Empty<Vector2[]>();
+    private float[] mesaRunHeight=Array.Empty<float>();
+    private byte[] terrainLevel=Array.Empty<byte>();
+    private readonly List<Vector2I> terrainRamps=new();
     private int[] mesaOrder=Array.Empty<int>();
     private float[] mesaKeys=Array.Empty<float>();
     private Vector2[][] roads=Array.Empty<Vector2[]>();
@@ -56,7 +65,16 @@ public partial class Main
         // Shore bands are cached: water never changes during a match, and rows of touching land are
         // merged vertically so a straight coast costs one polygon instead of one per row.
         shorelineRuns=MergeRuns(ShoreCell);
-        mesaRuns=MergeRuns((x,y)=>sim.Rocks.Contains(new Vector2I(x,y)));
+        BuildTerrainHeight();
+        // One merged run per height level, so every run has a single top face height.
+        var runs=new List<Vector2[]>();var heights=new List<float>();
+        for(byte level=2;level>=1;level--)
+        {
+            int before=runs.Count;
+            foreach(var run in MergeRuns((x,y)=>HeightAt(x,y)==level))runs.Add(run);
+            for(int i=before;i<runs.Count;i++)heights.Add(level*MesaStep);
+        }
+        mesaRuns=runs.ToArray();mesaRunHeight=heights.ToArray();
         mesaKeys=new float[mesaRuns.Length];mesaOrder=new int[mesaRuns.Length];
         for(int i=0;i<mesaRuns.Length;i++)
         {
@@ -68,7 +86,87 @@ public partial class Main
         Array.Sort(mesaOrder,(a,b)=>mesaKeys[a].CompareTo(mesaKeys[b]));
         roads=BuildRoads();
         decals=BuildDecals();
-        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} roads={roads.Length} decals={decals.Length} base={map.GroundA}");
+        int high=0;foreach(float height in mesaRunHeight)if(height>MesaStep)high++;
+        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} highRuns={high} ramps={terrainRamps.Count} roads={roads.Length} decals={decals.Length} base={map.GroundA}");
+    }
+    // Per-cell ground height. Rock that is surrounded on all four sides by more rock stands one level
+    // higher than the rim of the same mass, so a wide obstacle reads as a stepped plateau instead of a
+    // slab; walkable land at the foot of a long cliff gets a sloped scree face drawn over it.
+    private void BuildTerrainHeight()
+    {
+        int cells=sim.Width*sim.Height;
+        if(terrainLevel.Length!=cells)terrainLevel=new byte[cells];else System.Array.Clear(terrainLevel);
+        foreach(var rock in sim.Rocks)
+        {
+            if(rock.X<0||rock.Y<0||rock.X>=sim.Width||rock.Y>=sim.Height)continue;
+            // The shipped maps build obstacles as one- and two-cell walls and ridges, so "surrounded on
+            // all four sides" would never trigger: the body of a mass is any cell with at least two rock
+            // neighbours. Ends, corners of an L and lone pillars stay at the low level, which is what
+            // gives a ridge a raised spine and a lone outcrop a flat cap.
+            int neighbours=0;
+            foreach(var direction in ShoreDirections)if(sim.Rocks.Contains(rock+direction))neighbours++;
+            terrainLevel[rock.Y*sim.Width+rock.X]=(byte)(neighbours>=2?2:1);
+        }
+        terrainRamps.Clear();
+        for(int y=0;y<sim.Height&&terrainRamps.Count<MaxRamps;y++)
+        for(int x=0;x<sim.Width&&terrainRamps.Count<MaxRamps;x++)
+        {
+            var cell=new Vector2I(x,y);
+            if(!sim.Terrain(cell))continue;
+            foreach(var direction in ShoreDirections)
+            {
+                var next=cell+direction;
+                byte level=HeightAt(next.X,next.Y);
+                if(level==0)continue;
+                if(RockRunLength(next,direction)<3)continue;
+                terrainRamps.Add(cell);break;
+            }
+        }
+    }
+    private byte HeightAt(int x,int y)=>x<0||y<0||x>=sim.Width||y>=sim.Height?(byte)0:terrainLevel[y*sim.Width+x];
+    private int RockRunLength(Vector2I cell,Vector2I direction)
+    {
+        int length=0;var cursor=cell;
+        while(cursor.X>=0&&cursor.Y>=0&&cursor.X<sim.Width&&cursor.Y<sim.Height&&sim.Rocks.Contains(cursor))
+        {length++;cursor+=direction;}
+        return length;
+    }
+    // A slope at the foot of a cliff: the cell's footprint with the corners that touch the cliff raised
+    // to its rim height. Purely ground paint, drawn before the plateau bodies that overlap it.
+    private void DrawTerrainRamps()
+    {
+        if(terrainRamps.Count==0)return;
+        var scree=new Color(terrainRockSide.Lightened(.04f),.95f);
+        foreach(var cell in terrainRamps)
+        {
+            var centre=Project((Vector2)cell);
+            if(centre.X<terrainView.Position.X-64||centre.X>terrainView.End.X+64
+                ||centre.Y<terrainView.Position.Y-64||centre.Y>terrainView.End.Y+64)continue;
+            float raise=0;
+            for(int corner=0;corner<4;corner++)RampCorners[corner]=0;
+            void Raise(int a,int b,float height)
+            {
+                RampCorners[a]=Math.Max(RampCorners[a],height);RampCorners[b]=Math.Max(RampCorners[b],height);
+                raise=Math.Max(raise,height);
+            }
+            foreach(var direction in ShoreDirections)
+            {
+                byte level=HeightAt(cell.X+direction.X,cell.Y+direction.Y);
+                if(level==0)continue;
+                if(direction==Vector2I.Up)Raise(0,1,level*MesaStep);
+                else if(direction==Vector2I.Right)Raise(1,2,level*MesaStep);
+                else if(direction==Vector2I.Down)Raise(2,3,level*MesaStep);
+                else Raise(0,3,level*MesaStep);
+            }
+            if(raise<=0)continue;
+            TerrainQuad[0]=Project(new Vector2(cell.X-.5f,cell.Y-.5f))-new Vector2(0,RampCorners[0]);
+            TerrainQuad[1]=Project(new Vector2(cell.X+.5f,cell.Y-.5f))-new Vector2(0,RampCorners[1]);
+            TerrainQuad[2]=Project(new Vector2(cell.X+.5f,cell.Y+.5f))-new Vector2(0,RampCorners[2]);
+            TerrainQuad[3]=Project(new Vector2(cell.X-.5f,cell.Y+.5f))-new Vector2(0,RampCorners[3]);
+            DrawColoredPolygon(TerrainQuad,scree);
+            DrawLine(TerrainQuad[0],TerrainQuad[1],terrainRockRim,1.5f,true);
+            DrawLine(TerrainQuad[0],TerrainQuad[3],terrainRockRim,1,true);
+        }
     }
     private Vector2[][] MergeRuns(Func<int,int,bool> cell)
     {
@@ -153,6 +251,7 @@ public partial class Main
                 DrawColoredPolygon(TerrainQuad,shore);
             }
         }
+        DrawTerrainRamps();
         // Shadows belong to the ground layer. Bodies are submitted inside the unit pass, in depth
         // order with the units themselves, so a structure behind a plateau is partly hidden by it and
         // a unit in front of the same plateau keeps drawing on top.
@@ -160,19 +259,19 @@ public partial class Main
         mesaFlush=0;
     }
     // A run is drawn when its raised silhouette plus its cast shadow can reach the viewport.
-    private bool ProjectRun(Vector2[] run)
+    private bool ProjectRun(Vector2[] run,float height)
     {
-        for(int i=0;i<4;i++)MesaTop[i]=Project(run[i])-new Vector2(0,MesaHeight);
+        for(int i=0;i<4;i++)MesaTop[i]=Project(run[i])-new Vector2(0,height);
         float minX=MathF.Min(MathF.Min(MesaTop[0].X,MesaTop[1].X),MathF.Min(MesaTop[2].X,MesaTop[3].X));
         float maxX=MathF.Max(MathF.Max(MesaTop[0].X,MesaTop[1].X),MathF.Max(MesaTop[2].X,MesaTop[3].X));
         float minY=MathF.Min(MathF.Min(MesaTop[0].Y,MesaTop[1].Y),MathF.Min(MesaTop[2].Y,MesaTop[3].Y));
         float maxY=MathF.Max(MathF.Max(MesaTop[0].Y,MesaTop[1].Y),MathF.Max(MesaTop[2].Y,MesaTop[3].Y));
         return maxX+MesaShadowStep.X>=terrainView.Position.X&&minX-MesaShadowStep.X<=terrainView.End.X
-            &&maxY+MesaShadowStep.Y>=terrainView.Position.Y&&minY-MesaShadowStep.Y-MesaHeight<=terrainView.End.Y;
+            &&maxY+MesaShadowStep.Y>=terrainView.Position.Y&&minY-MesaShadowStep.Y-height<=terrainView.End.Y;
     }
     private void DrawMesaShadow(int index)
     {
-        if(!ProjectRun(mesaRuns[index]))return;
+        if(!ProjectRun(mesaRuns[index],mesaRunHeight[index]))return;
         // Two offset copies give a penumbra without a blurred texture.
         for(int pass=0;pass<2;pass++)
         {
@@ -183,11 +282,13 @@ public partial class Main
     }
     private void DrawMesaBody(int index)
     {
-        if(!ProjectRun(mesaRuns[index]))return;
-        // Ground footprint, a middle step and the raised top face read as a shaded wall.
-        for(int i=0;i<4;i++){TerrainQuad[i]=MesaTop[i]+new Vector2(0,MesaHeight);}
+        float height=mesaRunHeight[index];
+        if(!ProjectRun(mesaRuns[index],height))return;
+        // Ground footprint, a middle step and the raised top face read as a shaded wall whose depth
+        // follows the cell height, so a two-level plateau shows a taller cliff than a one-level ridge.
+        for(int i=0;i<4;i++){TerrainQuad[i]=MesaTop[i]+new Vector2(0,height);}
         DrawColoredPolygon(TerrainQuad,terrainRockSide.Darkened(.28f));
-        for(int i=0;i<4;i++)TerrainQuad[i]=MesaTop[i]+new Vector2(0,MesaHeight*.5f);
+        for(int i=0;i<4;i++)TerrainQuad[i]=MesaTop[i]+new Vector2(0,height*.5f);
         DrawColoredPolygon(TerrainQuad,terrainRockSide);
         DrawColoredPolygon(MesaTop,terrainRockTop);
         // The two edges facing the light keep a bright rim.
