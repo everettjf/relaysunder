@@ -17,6 +17,7 @@ public partial class Main
                 throw new Exception("High-resolution display defaults missing");
             GD.Print("DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000");
             running=true;menu.Visible=false;sidebar.Visible=true;UpdateEconomyUI();
+            await AuditResizeLayout();
             AuditPauseInteraction();
             AuditEconomyGuidance();
             AuditSaveEntry();

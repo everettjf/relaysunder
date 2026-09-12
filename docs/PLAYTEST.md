@@ -1049,3 +1049,36 @@ Two smaller notes from the same exercise: the verifier passes absolute capture d
 `--capture-dir` resolves against the packaged app's own working directory rather than the shell's, which
 is why a manual reproduction with a relative path produced no files), and the `sandbox_extension_issue_file_to_process`
 line macOS prints for the extracted app is harmless — the audits in the same run passed before and after it.
+
+## The battle layout verified across window aspect ratios
+
+Window sizing was the one player-facing dimension nothing checked: the audits all ran at whatever size the
+developer's window happened to have, and a hard-coded screen point from exactly that assumption had already
+broken the packaged verification once. `AuditResizeLayout` now sweeps the window through five sizes at
+different aspect ratios and checks every player-facing panel against the content rectangle: the sidebar,
+bottom HUD, resource strip, build and train tabs, queue readout, selection caption and help, the army
+control row and the three policy buttons, plus the map picker and replay browser overlays at the smallest
+size.
+
+Writing it produced two findings worth keeping:
+
+- **A resize sweep that only sets the window size would be vacuous.** The project stretches with
+  `canvas_items` and `expand`, so the layout lives in *content* coordinates and the content size only
+  changes when the window's aspect ratio differs from the 16:10 base. The first version asserted the
+  viewport against the requested window size and "passed" while the viewport never changed; it now asserts
+  the window really resized, that the content area did not collapse, and that the sweep produced at least
+  three **distinct content sizes** — otherwise the check fails as meaningless.
+- **The game also starts fullscreen** (`display/window/size/mode=3`), and macOS needs real time to leave
+  the fullscreen space, so the audit enters windowed mode with a timer-backed retry before asserting
+  anything.
+
+Measured sweep, with panels and mouse-to-world click mapping verified at each step:
+
+```
+RESIZE_LAYOUT_OK 5 window sizes (1920x1080->1706x960, 2560x1080->2275x960, 1600x1200->1536x1152,
+  1280x1024->1536x1228, 1024x768->1536x1152), sidebar/HUD/controls inside the window, battlefield
+  and click mapping intact
+```
+
+So the layout holds at ultra-wide (2275 px of content width) and at tall 4:3 windows (1536 x 1228), and a
+right click still reaches the unit afterwards. `UI_LAYOUT_OK` and `TESTS_OK 1007` remain green.
