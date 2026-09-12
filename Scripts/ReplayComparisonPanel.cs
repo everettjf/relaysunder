@@ -37,25 +37,25 @@ public partial class Main
         {
             var files=new DirectoryInfo(ReplayIO.Directory).GetFiles("*.json")
                 .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
-            if(files.Length<2){lastEvent="Two recordings are needed for a comparison.";return;}
+            if(files.Length<2){lastEvent=Loc.T("Two recordings are needed for a comparison.");return;}
             var newer=ReplayIO.Load(files[0].FullName);var older=ReplayIO.Load(files[1].FullName);
             var comparison=ReplayComparison.Build(older,newer,files[1].FullName,files[0].FullName);
             string path=ReplayComparisonIO.Write(comparison);
             replayComparison=comparison;
             replayComparisonText.Text=comparison.Summary();
-            replayComparisonPath.Text=$"report: {path}";
+            replayComparisonPath.Text=Loc.F("report: {0}",path);
             replayComparisonVisible=true;replayComparisonPanel.Visible=true;
             ApplyResponsiveLayout();
             lastEvent=comparison.OneLine();
             GD.Print($"REPLAY_COMPARISON path={path} {comparison.OneLine()}");
         }
-        catch(Exception error){lastEvent="Comparison failed: "+error.Message;GD.PrintErr(error);}
+        catch(Exception error){lastEvent=Loc.F("Comparison failed: {0}",error.Message);GD.PrintErr(error);}
     }
     private void CopyReplayComparison()
     {
-        if(replayComparison==null){lastEvent="No comparison is open.";return;}
+        if(replayComparison==null){lastEvent=Loc.T("No comparison is open.");return;}
         DisplayServer.ClipboardSet(replayComparison.Summary());
-        lastEvent="Comparison copied to the clipboard.";
+        lastEvent=Loc.T("Comparison copied to the clipboard.");
     }
     private void ToggleReplayComparison()
     {

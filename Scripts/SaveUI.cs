@@ -13,16 +13,16 @@ public partial class Main
         {
             var save=SaveGame.ReadWithBackup(path,out bool recovered);
             loadMenuButton.Disabled=false;
-            loadMenuButton.Text=$"{(recovered?"Recover backup":"Continue")} / {(int)save.Time/60:00}:{(int)save.Time%60:00}";
+            loadMenuButton.Text=Loc.F("{0} / {1}",Loc.T(recovered?"Recover backup":"Continue"),$"{(int)save.Time/60:00}:{(int)save.Time%60:00}");
             loadMenuButton.TooltipText=$"{Maps.DisplayName(save.MapIndex)} / {Difficulties.Get(save.Difficulty).Name}\n"+
-                $"Credits ${(int)save.Teams[0].Credits} / {(save.Model==RulesOnlyModel?"Local rules":"Hybrid AI")}\n"+
-                (recovered?"The main save is unavailable. Load the previous backup; the primary file is kept.":"Load your saved skirmish. The battle starts paused.");
+                Loc.F("Credits ${0} / {1}\n",(int)save.Teams[0].Credits,Loc.T(save.Model==RulesOnlyModel?"Local rules":"Hybrid AI"))+
+                Loc.T(recovered?"The main save is unavailable. Load the previous backup; the primary file is kept.":"Load your saved skirmish. The battle starts paused.");
         }
         catch(Exception e)
         {
             bool absent=e is FileNotFoundException or DirectoryNotFoundException;
-            loadMenuButton.Disabled=true;loadMenuButton.Text=absent?"No saved skirmish":"Save unavailable";
-            loadMenuButton.TooltipText=absent?"Press F5 during a skirmish to save. Training cannot be saved.":"The save and its backup could not be read. F9 retries loading and reports the problem.";
+            loadMenuButton.Disabled=true;loadMenuButton.Text=Loc.T(absent?"No saved skirmish":"Save unavailable");
+            loadMenuButton.TooltipText=Loc.T(absent?"Press F5 during a skirmish to save. Training cannot be saved.":"The save and its backup could not be read. F9 retries loading and reports the problem.");
         }
     }
     private void AuditSaveEntry()
@@ -50,18 +50,18 @@ public partial class Main
     private string SavePath=>ProjectSettings.GlobalizePath("user://saves/quicksave.json");
     private void QuickSave()
     {
-        if(nativeMatchAudit||!running||sim.Finished||airControlsFixture||drillMode||navalTraining||tutorial!=null){lastEvent="Save is available during an active skirmish.";return;}
-        try{SaveGame.WriteAtomic(SavePath,sim.Snapshot(model,tactical,decisionInterval));lastEvent="Game saved. F9 loads your save.";}
-        catch(Exception e){lastEvent="Could not save the game. Check available disk space.";GD.PrintErr("SAVE_FAILED "+e.Message);}
+        if(nativeMatchAudit||!running||sim.Finished||airControlsFixture||drillMode||navalTraining||tutorial!=null){lastEvent=Loc.T("Save is available during an active skirmish.");return;}
+        try{SaveGame.WriteAtomic(SavePath,sim.Snapshot(model,tactical,decisionInterval));lastEvent=Loc.T("Game saved. F9 loads your save.");}
+        catch(Exception e){lastEvent=Loc.T("Could not save the game. Check available disk space.");GD.PrintErr("SAVE_FAILED "+e.Message);}
     }
-    private void QuickLoad(){if(nativeMatchAudit){lastEvent="Save/load disabled during automated match audit.";return;}LoadSavedGame(SavePath);}
+    private void QuickLoad(){if(nativeMatchAudit){lastEvent=Loc.T("Save/load disabled during automated match audit.");return;}LoadSavedGame(SavePath);}
     private void LoadSavedGame(string path)
     {
         try
         {
             var data=SaveGame.ReadWithBackup(path,out bool recovered);
             ApplyLoadedGame(data);
-            if(recovered)lastEvent="Recovered the previous quicksave backup. Press Pause to resume. The primary file was kept.";
+            if(recovered)lastEvent=Loc.T("Recovered the previous quicksave backup. Press Pause to resume. The primary file was kept.");
         }
         catch(Exception e)
         {
@@ -83,7 +83,7 @@ public partial class Main
         models.Select(savedModelIndex);
         selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;attackMove=false;dragging=false;accumulator=0;nextDecision=sim.Time;requests=0;ResetAiMetrics();
         targetingSupport=false;tutorial=null;drillMode=false;navalTraining=false;running=true;paused=true;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
-        status="Save loaded / waiting to resume";lastEvent=model==RulesOnlyModel?"Save loaded. Press Pause to resume local rules.":"Save loaded. Press Pause to resume; local AI reconnects on resume.";
+        status=Loc.T("Save loaded / waiting to resume");lastEvent=Loc.T(model==RulesOnlyModel?"Save loaded. Press Pause to resume local rules.":"Save loaded. Press Pause to resume; local AI reconnects on resume.");
         ResetBattleCamera();
     }
 

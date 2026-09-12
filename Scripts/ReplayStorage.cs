@@ -62,7 +62,8 @@ public static class ReplayStorage
         config.Save(PolicyPath);
     }
     public static string Describe(Policy policy)
-        =>$"keep {policy.KeepReplays} recordings, {policy.KeepSidecars} of each report kind and {policy.KeepBenchmark} benchmark files"+(policy.MaxBytes>0?$", at most {policy.MaxBytes/1048576.0:F0} MB":", no size limit");
+        =>Loc.F("keep {0} recordings, {1} of each report kind and {2} benchmark files",policy.KeepReplays,policy.KeepSidecars,policy.KeepBenchmark)
+        +(policy.MaxBytes>0?Loc.F(", at most {0:F0} MB",policy.MaxBytes/1048576.0):Loc.T(", no size limit"));
     // What a cleanup would remove, without removing anything: "clean up" should never be a surprise.
     public static PruneResult Preview(string directory,int keepNewest=0,long maxBytes=0)
     {
@@ -115,10 +116,10 @@ public static class ReplayStorage
         string Part(string label,string directory)
         {
             var (files,bytes)=Usage(directory);
-            return $"{label} {files} ({bytes/1048576.0:F1} MB)";
+            return Loc.F("{0} {1} ({2:F1} MB)",Loc.T(label),files,bytes/1048576.0);
         }
         var preview=PreviewUserFolders();
-        string next=preview.Deleted==0?"next cleanup removes nothing":$"next cleanup removes {preview.Deleted} file(s), freeing {preview.FreedBytes/1048576.0:F1} MB";
+        string next=preview.Deleted==0?Loc.T("next cleanup removes nothing"):Loc.F("next cleanup removes {0} file(s), freeing {1:F1} MB",preview.Deleted,preview.FreedBytes/1048576.0);
         return $"{Part("recordings",ReplayIO.Directory)} / {Part("diagnostics",ReplayDiagnostics.Directory)} / {Part("diffs",ReplayDiffIO.Directory)} / {Part("comparisons",ReplayComparisonIO.Directory)} / {Describe(policy)} / {next}";
     }
     public static object FolderUsage(string directory)
@@ -158,8 +159,8 @@ public static class ReplayStorage
             replays.RemainingBytes+diagnostics.RemainingBytes+diffs.RemainingBytes+comparisons.RemainingBytes);
     }
     public static string Describe(PruneResult result)
-        =>result.Deleted==0?$"nothing to prune ({result.RemainingBytes/1048576.0:F1} MB kept)"
-        :$"pruned {result.Deleted} file(s), freed {result.FreedBytes/1048576.0:F1} MB, {result.RemainingBytes/1048576.0:F1} MB kept";
+        =>result.Deleted==0?Loc.F("nothing to prune ({0:F1} MB kept)",result.RemainingBytes/1048576.0)
+        :Loc.F("pruned {0} file(s), freed {1:F1} MB, {2:F1} MB kept",result.Deleted,result.FreedBytes/1048576.0,result.RemainingBytes/1048576.0);
     // `--prune-recordings=<dir>[,keep[,maxMB]]` for the shell; the benchmark uses the same helper.
     public static int Run(Action<string> report,Action<string> fail)
     {

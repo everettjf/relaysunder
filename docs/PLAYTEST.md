@@ -1855,3 +1855,12 @@ stays covered.
 The same pass translated the AI monitor (status button, report body, request timing), the debrief (outcome,
 time/units/credits line and the comparison line) and fixed two templates whose placeholders did not match the
 code, which the stale-key check in `tools/verify_locale.py` caught.
+
+**Panels translated.** The same coverage pass translated the replay browser (retention and size options, the
+empty-list line, export and delete results), its storage usage lines, the diagnostics, diff, comparison and
+recorded-orders panels, and the save panel (preview tooltip, unavailable and recovery text, quicksave
+confirmations). The table is 622 entries and `tools/verify_locale.py` reports 92 literals left, down from 205.
+Two details worth keeping: a joined sentence must be translated where it is *composed* rather than looked up
+again at the call site, which is what produced a Chinese-string-not-found entry until the extra `Loc.T` was
+removed; and the coverage check now accepts full-width punctuation as translated, so a layout template with a
+Chinese bracket and a "MB" unit counts as localised while pasted English still does not.

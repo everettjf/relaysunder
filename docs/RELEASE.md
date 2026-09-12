@@ -32,8 +32,9 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   tutorial, opens the debrief, and selects one of every kind in both catalogs, so any lookup that falls back
   fails the audit. Widening it found a real crash: the artillery drill built its fixture with
   `expandedMap: false` from the selected map index, which threw on any of the large battlefields; the drill now
-  forces a legacy map and the audit starts it with the largest map selected. The table is 551 entries and the
-  AI monitor plus the debrief lines are now translated.
+  forces a legacy map and the audit starts it with the largest map selected. The table is 622 entries: the
+  AI monitor, the debrief, the replay browser and its four panels and the save panel are translated, and 92
+  literals remain (mostly the longer event-feed sentences).
 - **Bilingual interface**: English and Simplified Chinese, switchable live from the F10 settings row and
   remembered in `settings.cfg`. `--locale-audit` presses the language control, proves all 110 bound controls
   return to English byte for byte and back, requires the menu, briefing, settings and manual chrome to be fully

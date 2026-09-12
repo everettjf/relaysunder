@@ -57,7 +57,10 @@ if duplicates:
     raise SystemExit('Duplicate translation keys: ' + ', '.join(sorted(set(duplicates))[:5]))
 
 def has_chinese(text):
-    return any('\u3400' <= ch <= '\u9fff' or '\uf900' <= ch <= '\ufaff' for ch in text)
+    # Ideographs, CJK punctuation and full-width forms all count as translated: a layout template with a
+    # full-width bracket and a unit in it is localised even though it carries no ideograph.
+    return any('\u3400' <= ch <= '\u9fff' or '\uf900' <= ch <= '\ufaff'
+               or '\u3000' <= ch <= '\u303f' or '\uff00' <= ch <= '\uffef' for ch in text)
 
 
 problem = [key for key, value in table.items() if not value.strip()]

@@ -50,11 +50,11 @@ public partial class Main
         // Retention is editable here rather than only in the config file; a change is written immediately and
         // the usage line (including what the next cleanup would remove) refreshes with it.
         replayKeepOption=new OptionButton{Position=new(280,474),Size=new(120,26)};
-        foreach(var keep in new[]{20,50,100,200,500})replayKeepOption.AddItem($"keep {keep}");
+        foreach(var keep in new[]{20,50,100,200,500})replayKeepOption.AddItem(Loc.F("keep {0}",keep));
         replayKeepOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {KeepReplays=new[]{20,50,100,200,500}[index]});ShowReplayBrowser();};
         replayBrowserBox.AddChild(replayKeepOption);
         replayLimitOption=new OptionButton{Position=new(408,474),Size=new(150,26)};
-        foreach(var limit in new[]{0,250,1000,4000})replayLimitOption.AddItem(limit==0?"no size limit":$"limit {limit} MB");
+        foreach(var limit in new[]{0,250,1000,4000})replayLimitOption.AddItem(limit==0?Loc.T("no size limit"):Loc.F("limit {0} MB",limit));
         replayLimitOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {MaxBytes=new long[]{0,250,1000,4000}[index]*1048576L});ShowReplayBrowser();};
         replayBrowserBox.AddChild(replayLimitOption);
         ButtonAt(replayBrowserBox,"Close  [Esc]",new(648,510),new(204,30),()=>{replayBrowser.Visible=false;});
@@ -93,12 +93,12 @@ public partial class Main
             else
             {
                 ReplayRowLabels[index]="";
-                replayRows[index].Text=index==0&&replayEntries.Count==0?"No recordings yet. Press F6 during a match to record one.":"";
+                replayRows[index].Text=index==0&&replayEntries.Count==0?Loc.T("No recordings yet. Press F6 during a match to record one."):"";
                 replayRows[index].Visible=index==0||index<replayEntries.Count;
                 replayRows[index].Disabled=true;
             }
         }
-        replaySummary.Text=(replayEntries.Count==0?"Recordings are written next to your settings. ":$"{replayEntries.Count} recording(s) shown. ")+ReplayStorage.UsageLine();
+        replaySummary.Text=(replayEntries.Count==0?Loc.T("Recordings are written next to your settings. "):Loc.F("{0} recording(s) shown. ",replayEntries.Count))+ReplayStorage.UsageLine();
         var policy=ReplayStorage.LoadPolicy();
         int keepIndex=System.Array.IndexOf(new[]{20,50,100,200,500},policy.KeepReplays);
         replayKeepOption.Selected=keepIndex<0?1:keepIndex;
@@ -132,7 +132,7 @@ public partial class Main
     // reported as damaged instead of being silently replayed as a different match.
     private string? ExportSelectedReplay()
     {
-        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return null;}
+        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text=Loc.T("Select a recording first.");return null;}
         var entry=replayEntries[replaySelected];
         try
         {
@@ -142,8 +142,8 @@ public partial class Main
             string target=System.IO.Path.Combine(desktop,name);
             System.IO.File.Copy(entry.Path,target,true);
             string sha=ReplayIO.FileSha256(target);
-            replaySummary.Text=$"Exported to {target}";
-            lastEvent=$"Replay exported to Desktop/Signal Front replays ({System.IO.Path.GetFileName(target)}, sha256 {sha[..12]}…).";
+            replaySummary.Text=Loc.F("Exported to {0}",target);
+            lastEvent=Loc.F("Replay exported to Desktop/Signal Front replays ({0}, sha256 {1}...).",System.IO.Path.GetFileName(target),sha[..12]);
             GD.Print($"REPLAY_EXPORTED path={target} sha256={sha} entries={entry.Log.Entries.Count} digestOk={entry.Log.DigestOk}");
             // Opening the folder is for players; the audits must not spawn Finder windows.
             if(OS.GetCmdlineUserArgs().Length==0)OS.ShellOpen("file://"+Uri.EscapeDataString(desktop));
@@ -153,33 +153,33 @@ public partial class Main
     }
     private void CopySelectedReplayDetails()
     {
-        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return;}
+        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text=Loc.T("Select a recording first.");return;}
         var entry=replayEntries[replaySelected];
         var log=entry.Log;
         string line=$"Signal Front replay: {Maps.DisplayName(Math.Clamp(log.MapIndex,0,Maps.All.Length-1))}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
         DisplayServer.ClipboardSet(line+" / file sha256 "+ReplayIO.FileSha256(entry.Path));
-        replaySummary.Text="Details copied to the clipboard.";
-        lastEvent="Replay details copied to the clipboard.";
+        replaySummary.Text=Loc.T("Details copied to the clipboard.");
+        lastEvent=Loc.T("Replay details copied to the clipboard.");
     }
     private void PruneReplayFolders()
     {
         var result=ReplayStorage.PruneUserFolders();
         replaySummary.Text=ReplayStorage.Describe(result)+" / "+ReplayStorage.UsageLine();
-        lastEvent="Replay storage: "+ReplayStorage.Describe(result);
+        lastEvent=Loc.T("Replay storage: ")+ReplayStorage.Describe(result);
         GD.Print($"REPLAY_PRUNE {ReplayStorage.Describe(result)}");
         ShowReplayBrowser();
     }
     private void DeleteSelectedReplay()
     {
-        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return;}
+        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text=Loc.T("Select a recording first.");return;}
         var entry=replayEntries[replaySelected];
         try
         {
             File.Delete(entry.Path);
-            replaySummary.Text=$"Deleted {Path.GetFileName(entry.Path)}";
+            replaySummary.Text=Loc.F("Deleted {0}",Path.GetFileName(entry.Path));
             GD.Print($"REPLAY_DELETED path={entry.Path}");
             ShowReplayBrowser();
         }
-        catch(Exception error){replaySummary.Text="Could not delete: "+error.Message;}
+        catch(Exception error){replaySummary.Text=Loc.F("Could not delete: {0}",error.Message);}
     }
 }

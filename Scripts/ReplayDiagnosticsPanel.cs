@@ -41,15 +41,15 @@ public partial class Main
         path??=ReplayDiagnosticsReader.Newest();
         if(path==null||!File.Exists(path))
         {
-            lastEvent="No replay diagnostics have been written yet. Press D during playback to write one.";
+            lastEvent=Loc.T("No replay diagnostics have been written yet. Press D during playback to write one.");
             return;
         }
         try
         {
             var bundle=ReplayDiagnosticsReader.Load(path);
             replayDiagnosticsBundle=bundle;replayDiagnosticsPath=path;
-            replayDiagnosticsTitle.Text=$"REPLAY DIAGNOSTICS / {bundle.Map.ToUpperInvariant()}";
-            replayDiagnosticsSummary.Text=$"{bundle.Summary()}\nreason: {bundle.Reason} / written {bundle.GeneratedUtc} / file {Path.GetFileName(path)}";
+            replayDiagnosticsTitle.Text=Loc.F("REPLAY DIAGNOSTICS / {0}",bundle.Map.ToUpperInvariant());
+            replayDiagnosticsSummary.Text=Loc.F("{0}\nreason: {1} / written {2} / file {3}",bundle.Summary(),bundle.Reason,bundle.GeneratedUtc,Path.GetFileName(path));
             replayDiagnosticsKey.Text=$"diverged at {ReplayDiagnosticsBundle.TimeText(bundle.DivergentTick)} — expected {bundle.ExpectedHash[..Math.Min(16,bundle.ExpectedHash.Length)]} actual {bundle.ActualHash[..Math.Min(16,bundle.ActualHash.Length)]}{bundle.DivergenceContext}";
             foreach(var row in replayDiagnosticsList.GetChildren().OfType<Button>())row.QueueFree();
             float y=0;
@@ -86,9 +86,9 @@ public partial class Main
     }
     private void CopyReplayDiagnosticsSummary()
     {
-        if(replayDiagnosticsBundle==null){lastEvent="No diagnostics bundle is open.";return;}
+        if(replayDiagnosticsBundle==null){lastEvent=Loc.T("No diagnostics bundle is open.");return;}
         string line=ReplayDiagnosticsReader.Summary(replayDiagnosticsBundle);
         DisplayServer.ClipboardSet(line+(replayDiagnosticsPath.Length>0?" / file "+Path.GetFileName(replayDiagnosticsPath):""));
-        lastEvent="Diagnostics summary copied to the clipboard.";
+        lastEvent=Loc.T("Diagnostics summary copied to the clipboard.");
     }
 }

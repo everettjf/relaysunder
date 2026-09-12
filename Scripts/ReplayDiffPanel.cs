@@ -44,13 +44,13 @@ public partial class Main
             if(olderPath!=null&&newerPath!=null)
             {
                 olderFile=new FileInfo(olderPath);newerFile=new FileInfo(newerPath);
-                if(!olderFile.Exists||!newerFile.Exists){lastEvent="Those recordings are no longer on disk.";return;}
+                if(!olderFile.Exists||!newerFile.Exists){lastEvent=Loc.T("Those recordings are no longer on disk.");return;}
             }
             else
             {
                 var files=new DirectoryInfo(ReplayIO.Directory).GetFiles("*.json")
                     .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
-                if(files.Length<2){lastEvent="Two recordings are needed for a diff.";return;}
+                if(files.Length<2){lastEvent=Loc.T("Two recordings are needed for a diff.");return;}
                 newerFile=files[0];olderFile=files[1];
             }
             var newer=ReplayIO.Load(newerFile.FullName);var older=ReplayIO.Load(olderFile.FullName);
@@ -76,16 +76,16 @@ public partial class Main
                 :"these recordings agree on every sample";
             replayDiffVisible=true;replayDiffPanel.Visible=true;
             ApplyResponsiveLayout();
-            lastEvent=diff.Identical?"The two newest recordings are identical.":"Recordings differ: "+diff.Summary();
+            lastEvent=diff.Identical?Loc.T("The two newest recordings are identical."):Loc.T("Recordings differ: ")+diff.Summary();
             GD.Print($"REPLAY_DIFF_SHOWN identical={diff.Identical} firstDifference={diff.FirstDifferentTick}");
         }
-        catch(Exception error){lastEvent="Diff failed: "+error.Message;GD.PrintErr(error);}
+        catch(Exception error){lastEvent=Loc.F("Diff failed: {0}",error.Message);GD.PrintErr(error);}
     }
     // Jumping starts the newer recording if playback is not running and seeks to the first difference.
     private void JumpToReplayDivergence()
     {
-        if(replayDiff==null){lastEvent="No diff is open.";return;}
-        if(replayDiff.FirstDifferentTick<0){lastEvent="These recordings agree on every sample, so there is nothing to jump to.";return;}
+        if(replayDiff==null){lastEvent=Loc.T("No diff is open.");return;}
+        if(replayDiff.FirstDifferentTick<0){lastEvent=Loc.T("These recordings agree on every sample, so there is nothing to jump to.");return;}
         try
         {
             if(replaySession==null)
@@ -93,7 +93,7 @@ public partial class Main
                 var log=ReplayIO.Load(replayDiffNewer);
                 StartReplayPlayback(replayDiffNewer,log);
             }
-            if(replaySession==null){lastEvent="Could not start the recording.";return;}
+            if(replaySession==null){lastEvent=Loc.T("Could not start the recording.");return;}
             SeekReplay(replayDiff.FirstDifferentTick,"Jump to the first difference");
             replayDiffVisible=false;replayDiffPanel.Visible=false;
         }
@@ -101,9 +101,9 @@ public partial class Main
     }
     private void CopyReplayDiffSummary()
     {
-        if(replayDiff==null){lastEvent="No diff is open.";return;}
+        if(replayDiff==null){lastEvent=Loc.T("No diff is open.");return;}
         DisplayServer.ClipboardSet(replayDiff.Summary());
-        lastEvent="Diff summary copied to the clipboard.";
+        lastEvent=Loc.T("Diff summary copied to the clipboard.");
     }
     private void ToggleReplayDiff()
     {

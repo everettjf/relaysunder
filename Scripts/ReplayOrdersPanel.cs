@@ -76,12 +76,12 @@ public partial class Main
             });
             button.Alignment=HorizontalAlignment.Left;
             button.AddThemeFontSizeOverride("font_size",11);
-            button.Text=$"{TimeText(entry.Tick)}  {entry.Action}{(entry.Queued?" (queued)":"")}  unit {entry.UnitId}  →  ({entry.GoalX:F0},{entry.GoalY:F0})";
+            button.Text=Loc.F("{0}  {1}{2}  unit {3}  →  ({4:F0},{5:F0})",TimeText(entry.Tick),entry.Action,Loc.T(entry.Queued?" (queued)":""),entry.UnitId,entry.GoalX,entry.GoalY);
             replayOrderRows.Add(button);
         }
         replayOrdersHighlight=-1;replayOrdersSelected=-1;
-        replayOrdersFilter.Text=$"filter: {filter.Name} / unit: {(unit??"all")} / {replayOrderEntries.Count} of {all.Count} orders shown  (F cycles the kind, U the unit, arrows select, Enter jumps)";
-        replayOrdersSummary.Text=all.Count==0?"This recording contains no external orders.":$"{all.Count} recorded orders / {TimeText(replaySession.DurationTicks)} / click a row or press Enter to seek there";
+        replayOrdersFilter.Text=Loc.F("filter: {0} / unit: {1} / {2} of {3} orders shown  (F cycles the kind, U the unit, arrows select, Enter jumps)",Loc.T(filter.Name),unit?.ToString()??Loc.T("all"),replayOrderEntries.Count,all.Count);
+        replayOrdersSummary.Text=all.Count==0?Loc.T("This recording contains no external orders."):Loc.F("{0} recorded orders / {1} / click a row or press Enter to seek there",all.Count,TimeText(replaySession.DurationTicks));
         if(replayOrderEntries.Count>0)
         {
             int nearest=NearestVisibleOrderIndex(replaySession.Sim.TickIndex);

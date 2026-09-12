@@ -37,8 +37,10 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 
 ## Written down at the phase-1 wrap-up (unfinished)
 
-- [ ] In-match template translation: **139 English strings** remain (down from 205), mostly the replay
-  browser's list lines, the save panel's status text and the longer event-feed sentences in `Main.cs`.
+- [ ] In-match template translation: **92 English strings** remain (down from 205). The replay browser, all
+  four replay panels, the save panel, the AI monitor and the debrief are done; what is left is mostly the
+  longer event-feed and replay-status sentences in `Main.cs` (40) and the per-unit detail strings in
+  `EconomyUI.cs` (17).
   `python3 tools/verify_locale.py --show 60` lists them. The runtime gate is `--locale-audit`, which now opens
   every overlay, both drills and one of every content kind and fails on any lookup that falls back; the
   literal counter is a worklist rather than a gate, because it cannot tell an interpolated fragment from a
