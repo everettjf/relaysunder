@@ -5,6 +5,39 @@ Assessment for **Signal Front / RA7** of the OpenRA codebase
 `{DEV_VERSION}`). The checkout used for this review was a sparse clone of `OpenRA.Game` and
 `OpenRA.Mods.Common` kept outside the repository, under `.build-cache/openra` (git-ignored).
 
+## Decision (recorded 2026-09): closed source, ideas only, our own assets
+
+The project stays **unlicensed / all rights reserved** and keeps using its own generated artwork, audio
+and map data. OpenRA is treated as a **design reference only**: nothing is copied, and every re-derived
+subsystem is implemented from the design (preferably from the original paper or specification) in this
+project's own structure, naming and style, with the influence recorded in `THIRD_PARTY.md` and in the
+commit message.
+
+Why this way round:
+
+- **The five items below do not need their code.** Terrain height and ramps is a small data-model change
+  (a per-cell height array plus a ramp cell type and one walkability rule). A bounded order queue, a
+  replay log with a periodic sync hash, and the bot ideas are similarly small. HPA* is a published
+  algorithm (Botea et al., 2004) that can be implemented from the paper. None of it requires reading
+  their source to the point where copying becomes tempting.
+- **GPLv3's cost is strategic, not technical.** Every distributed binary would have to ship the complete
+  corresponding source and permit redistribution, and any later contribution would stay GPL. That is a
+  fine choice for an open project and a poor fit for a commercial Steam product that may want paid or
+  private builds later.
+- **Relicensing is one-way once shipped.** A GPL build that has been distributed cannot be taken back.
+  Doing it before any code actually needs porting buys nothing.
+- **The asset question is the same either way.** OpenRA's own legal page states that the engine is GPLv3
+  but "the original game assets are not covered by this license and remain property of Electronic Arts
+  Inc.", and the packages they ship are based on the **Tiberian Dawn and Red Alert 1 freeware releases**.
+  Red Alert 2 was never freeware and OpenRA contains no RA2 assets, so "use OpenRA's resources" was never
+  an available option for this project.
+
+The full relicensing work (GPLv3 `LICENSE`, SPDX headers on all 194 script files, shipped notices,
+package metadata with a source-availability field) is preserved on the local branch
+`license-gplv3-proposal` at commit `e3af8ec`, unmerged. It can be merged in one command if the decision
+ever changes — for example if we decide to adopt OpenRA's trait/activity architecture wholesale instead
+of writing our own, or to publish the project as an open-source community game.
+
 ## Verdict in one paragraph
 
 OpenRA is the single most useful *design* reference available for this project, and its engine is
@@ -32,9 +65,9 @@ decomposition.
 - Scale reference: `OpenRA.Game` ≈ 44k lines, `OpenRA.Mods.Common` ≈ 159k lines, 501 trait files,
   29 activities, 13 bot modules.
 
-If the project is ever relicensed to GPLv3, the calculus changes completely: directly porting modules
-(with attribution) becomes legal and would be the fastest route to several features. That is a product
-decision, not a technical one, and it is recorded here as an open question rather than assumed.
+Because the project stays closed, code cannot be ported: the plan for each item is a re-derivation from
+the design, and for anything with an academic or standards origin (HPA* in particular) the original paper
+is the source we implement from, not their code.
 
 ## What we should take, in priority order
 
@@ -141,7 +174,7 @@ attacking → regrouping), both of which would strengthen the rules-only opponen
 | Custom renderer and widget toolkit (`OpenRA.Game/Graphics`, `Mods.Common/Widgets`) | We are on Godot; our depth interleaving already reproduces the part that matters (`ZOffset`-style ordering). |
 | MiniYaml rules and lint pipeline | Only worth it if we want player modding and data-driven balance with a lint gate. Our `Content.cs` table plus rule checks cover today's needs. |
 | Map generator / Lua mission scripting | Interesting for procedural skirmish maps and mission scripting later; our tutorials are C# and audited, so this is a "someday" item. |
-| Any code block, wholesale or partial | GPLv3. See above. |
+| Any code block, comment or identifier, wholesale or partial | GPLv3, and we are staying closed: copying would relicense the whole game and force source publication. |
 
 ## Provenance rule for this repository
 
@@ -155,8 +188,8 @@ attacking → regrouping), both of which would strengthen the rules-only opponen
 
 ## Open questions for the project owner
 
-1. **License direction.** Stay closed (ideas only) or relicense to GPLv3 and port code directly with
-   attribution? This decides the answer for everything above.
+1. **License direction — decided:** stay closed; ideas only, own assets, clean-room re-derivation. See
+   the decision section at the top.
 2. **First slice.** Terrain height/ramps (presentation-only first, or simulation-affecting cliffs
    immediately), or shift-queued orders, or replays?
 3. **Benchmark policy.** If cliffs become impassable, the twelve scripted matches change by design; do

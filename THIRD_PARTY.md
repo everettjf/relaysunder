@@ -1,0 +1,58 @@
+# Third-party notices and influences
+
+This file records what the project depends on, what informed its design, and what it deliberately does
+**not** contain. It is shipped with every packaged build.
+
+## Bundled with every build
+
+| Component | Version | License | What we do |
+|---|---|---|---|
+| [Godot Engine](https://github.com/godotengine/godot) (.NET) | 4.7.2 | MIT | The packager copies the MIT notice and copyright into `Licenses/` (`Godot-LICENSE.txt`, `Godot-COPYRIGHT.txt`). |
+| [.NET runtime](https://github.com/dotnet/runtime) | 8.0.25 (arm64 and x86_64) | MIT | The packager copies each bundled runtime's own `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT`. |
+| Godot.NET.Sdk / .NET SDK | build-time only | MIT | Not redistributed; notices kept anyway. |
+
+There are no NuGet runtime dependencies: `RA7.csproj` references only `Godot.NET.Sdk`. A package added
+later must be listed here, with its license, before it is merged.
+
+## No Command & Conquer assets, and no affiliation
+
+No Command & Conquer or Red Alert asset, artwork, brand, audio file, map or game data is included in
+this project. All terrain, buildings, units, effects, audio and map data were created for this project
+(generated raster textures with retained prompts, procedural C# drawing, synthesized audio, hand-authored
+maps); see `docs/licenses/PROJECT_ASSETS.md` and `ASSET_INVENTORY.json`.
+
+Command & Conquer™ and Command & Conquer: Red Alert™ are trademarks or registered trademarks of
+Electronic Arts Inc. This is an independent work: it is not affiliated with, endorsed by or supported by
+Electronic Arts Inc.
+
+## Influences: ideas only, no code
+
+The projects below were read for design. **No source code, data or asset from any of them is included**,
+and none may be copied in without an explicit licensing decision recorded here first.
+
+| Project | License | What we took from it |
+|---|---|---|
+| [OpenRA](https://github.com/OpenRA/OpenRA) | GPLv3 | Reviewed only; see `docs/OPENRA_REFERENCE.md` for the subsystem-by-subsystem assessment (terrain height and ramps, hierarchical pathfinding, order queues, replays with sync hashes, bot decomposition). |
+| [Chrono Divide](https://chronodivide.com) | Proprietary, unlicensed | Player-facing behaviour and interface conventions of Red Alert 2 in a browser; nothing was read from its code. |
+
+### Clean-room rule
+
+Reading GPL code for ideas is fine; copying its expression is not. When implementing something inspired
+by one of these projects:
+
+1. read the design — or better, the original paper or specification the design comes from;
+2. close the file and implement it in this project's own structure, naming and style;
+3. do not copy comments, identifiers or code blocks;
+4. record the influence here and in the commit message, naming the subsystem, so provenance is never a
+   surprise later.
+
+### Influence register
+
+| Subsystem | Source of the idea | Implemented in |
+|---|---|---|
+| _(nothing re-derived yet)_ | | |
+
+Chosen sources for the planned items, so that none of them depends on a single implementation: terrain
+height and ramps (our own map-data design, described in `docs/OPENRA_REFERENCE.md`), hierarchical
+pathfinding (HPA*, Botea et al., 2004 — a published algorithm), determinism hashes and replays (standard
+lockstep design), and order queues (a bounded per-unit list).

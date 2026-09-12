@@ -239,3 +239,18 @@ Click the tactical minimap to center the battlefield on that location; the small
 ### Photon array
 
 A completed vehicle factory unlocks the Photon array: $420, 18 seconds, 420 HP, 50 power demand. Scroll the BUILD list to find it. It requires full power, charges a ground-target beam for one second, then deals 80 damage to armor/buildings or 30 to infantry before 2.8 seconds of recovery. Blackout, insufficient power, or loss of target interrupts charge. Air units and longer-range siege are its intended counters. Up to two ready allied arrays within 4 tiles and with a clear link can contribute +50% damage each. Contributors enter cooldown and cannot also fire their own shot.
+
+## Assets, provenance and trade marks
+
+All artwork, audio and map data in this project were created for it: raster textures by image generation
+with retained prompts, units and effects by procedural C# drawing, sound and music by runtime synthesis,
+and hand-authored map data. `docs/licenses/PROJECT_ASSETS.md` and `ASSET_INVENTORY.json` record the
+per-asset provenance, and `THIRD_PARTY.md` lists the engine and runtime notices plus the reference
+projects that informed the design without contributing any code.
+
+No Command & Conquer or Red Alert asset, brand or audio file is included. Command & Conquer™ and
+Command & Conquer: Red Alert™ are trademarks or registered trademarks of Electronic Arts Inc.; this is an
+independent project that is not affiliated with, endorsed by or supported by Electronic Arts Inc.
+
+The repository is **not** currently licensed for reuse: the copyright holder retains all rights. If that
+changes, the license will be stated here and in a `LICENSE` file.

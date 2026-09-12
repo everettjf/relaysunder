@@ -40,7 +40,7 @@ with zipfile.ZipFile(archive) as package:
 with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     subprocess.run(['/usr/bin/ditto', '-x', '-k', str(archive), temporary], check=True)
     stage = pathlib.Path(temporary) / 'SignalFrontLocal'
-    for name in ('READ_ME.md', 'BUILD.json', 'Licenses/Godot-LICENSE.txt',
+    for name in ('READ_ME.md', 'BUILD.json', 'THIRD_PARTY.md', 'Licenses/Godot-LICENSE.txt',
                  'Licenses/Godot-COPYRIGHT.txt',
                  'Licenses/dotnet-arm64-LICENSE.TXT', 'Licenses/dotnet-x86_64-LICENSE.TXT',
                  'Licenses/dotnet-arm64-THIRD-PARTY-NOTICES.TXT', 'Licenses/dotnet-x86_64-THIRD-PARTY-NOTICES.TXT',
@@ -52,6 +52,8 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     for name in ('PROJECT_ASSETS.md', 'ASSET_INVENTORY.json'):
         if (stage / 'Licenses' / name).read_bytes() != (root / 'docs/licenses' / name).read_bytes():
             raise SystemExit(f'Archive contains stale project asset records: {name}')
+    if (stage / 'THIRD_PARTY.md').read_bytes() != (root / 'THIRD_PARTY.md').read_bytes():
+        raise SystemExit('Archive contains stale third-party notices')
     app = stage / 'Signal Front.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())

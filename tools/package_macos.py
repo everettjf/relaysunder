@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     shutil.copy(root / 'docs/LOCAL_BUILD.md', stage / 'READ_ME.md')
     notices = stage / 'Licenses'
     shutil.copytree(root / 'docs/licenses', notices)
+    shutil.copy(root / 'THIRD_PARTY.md', stage / 'THIRD_PARTY.md')
     versions = {}
     for architecture in ('arm64', 'x86_64'):
         runtime = app / f'Contents/Resources/data_RA7_macos_{architecture}/RA7.runtimeconfig.json'
