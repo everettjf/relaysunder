@@ -182,19 +182,25 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             for frame in ('rotation-zero.png', 'rotation-diagonal.png'):
                 shutil.copyfile(rotation_captures / frame, root / f'.build-cache/archive-{mode}-{frame}')
             print(f'ARCHIVE_ROTATION_OK: {mode} rendering, 15 roles, two teams, 360 headings and 240 critical views')
-        briefing_captures = captures / 'briefing'
-        briefing_result = run_game([*launch,
-                                          '--', '--camera-render-audit', '--map-briefing-render',
-                                          '--native-resolution', f'--capture-dir={briefing_captures}'],
-                                         cwd=temporary, capture_output=True, text=True, timeout=900)
-        briefing_output = briefing_result.stdout + briefing_result.stderr
-        (root / '.build-cache/archive-map-briefing.log').write_text(briefing_output)
-        if (briefing_result.returncode or 'MAP_BRIEFING_OK six actual maps' not in briefing_output or
-                any(marker in briefing_output for marker in ('ERROR:', 'SCRIPT ERROR:', 'ObjectDB instances were leaked'))):
-            raise SystemExit(f'Native map briefing failed: {briefing_output[-4000:]}')
-        for index in range(6):
-            shutil.copyfile(briefing_captures / f'map-briefing-{index}.png', root / f'.build-cache/archive-map-briefing-{index}.png')
-        print('ARCHIVE_MAP_BRIEFING_OK: six actual map previews, native rendering and modal input')
+        # The map preview audit is the current equivalent of the removed "map briefing" render pass: it
+        # opens the picker over the home screen for every battlefield and captures each preview.
+        picker_captures = captures / 'picker'
+        picker_result = run_game([*launch,
+                                        '--', '--camera-render-audit', '--map-picker-render',
+                                        '--native-resolution', f'--capture-dir={picker_captures}'],
+                                       cwd=temporary, capture_output=True, text=True, timeout=900)
+        picker_output = picker_result.stdout + picker_result.stderr
+        (root / '.build-cache/archive-map-picker.log').write_text(picker_output)
+        picker_marker = re.search(r'^MAP_PICKER_OK (\d+) actual maps', picker_output, re.MULTILINE)
+        expected_previews = int(picker_marker.group(1)) if picker_marker else 0
+        captured = sorted(picker_captures.glob('map-picker-*.png')) if picker_captures.is_dir() else []
+        if (picker_result.returncode or picker_marker is None or expected_previews < 6 or
+                len(captured) != expected_previews or
+                any(marker in picker_output for marker in ('ERROR:', 'SCRIPT ERROR:', 'ObjectDB instances were leaked'))):
+            raise SystemExit(f'Native map preview audit failed: {picker_output[-4000:]}')
+        for index, image in enumerate(captured):
+            shutil.copyfile(image, root / f'.build-cache/archive-map-picker-{index}.png')
+        print(f'ARCHIVE_MAP_PICKER_OK: {expected_previews} battlefield previews, native rendering, confirm applies and cancel closes')
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
 
 print('ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks')

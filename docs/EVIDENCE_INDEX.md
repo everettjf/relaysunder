@@ -22,6 +22,14 @@
 
 ## Latest release-work evidence
 
+- `docs/playtests/macos-archive-verification.log`: the freshly exported package verified from inside its own archive — `TESTS_OK 1007`, UI/music/quit audits, all twenty training cases, the naval training lifecycle and `ARCHIVE_OK`, plus the four documented signing gates the preflight still reports.
+- `docs/playtests/release-asset-gates.log`: sprite and asset-inventory gates after the drone bay corner alpha was cleared, with the macOS preflight output.
+- `docs/playtests/native-match-rules-slow-frames.log`, `docs/playtests/native-match-hybrid-qwen25-7b.log`: 4K native full matches with per-frame attribution — the only rules-only frame over budget is the first one (41.39 ms, no collection), and the hybrid tail is explained by local inference in flight.
+- `docs/playtests/routing-flat-at-cap.log`, `docs/playtests/routing-hierarchical-fixed.log`, `docs/playtests/routing-burst-smoothed-at-cap.log`, `docs/playtests/routing-repeat.log`: pathfinding at the 64-unit cap, the corrected hierarchical measurement and the burst smoothing.
+- `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
+- `docs/playtests/replay-file.log`, `docs/playtests/replay-playback-ui.log`, `docs/playtests/replay-benchmark.log`: replay file verification, the in-game record/playback/browser/autosave audit, and the benchmark recordings.
+- `docs/playtests/final-sector-sweep.log`, `docs/playtests/gap-sweep.log`: terrain, camera, menu, tutorial-flow, expanded-map and routing sweeps.
+
 - `docs/playtests/dense-endurance.md`: packaged dense-army baseline, five-minute source-native runtime/memory evidence, complete frame-interval attribution with the focused-window rerun, and the native confirmation of the three simulation fixes.
 
 - `docs/playtests/large-map-routing.md`: large-theater pathfinding validation, cold path and sustained movement cost, whole-army re-order bursts and the armed-unit control matrix.

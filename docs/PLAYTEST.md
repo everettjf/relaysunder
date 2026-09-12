@@ -1031,3 +1031,21 @@ With those fixed, the packaged app passes its own suite, the UI/music/quit audit
 cases and the naval training lifecycle (`NAVAL_TRAINING_OK`, `NAVAL_GRADUATION_OK`,
 `NAVAL_TRAINING_LIFECYCLE_OK`) from inside the extracted archive. Evidence:
 `playtests/macos-archive-verification.log`.
+
+## The native branch of the archive verification, and one more stale expectation
+
+`tools/verify_macos_archive.py --native` covers the render captures the plain run skips. Its first pass
+reached `ARCHIVE_NATIVE_DRONE_OK` (cached drone bodies, three zoom levels, max-zoom capture, signature
+intact), `ARCHIVE_NATIVE_DIRECT_OK` (uncached bodies) and `ARCHIVE_ROTATION_OK` in both modes (15 roles,
+two teams, 360 headings and 240 critical views) and then failed on its last step: it asked for
+`--map-briefing-render` and expected `MAP_BRIEFING_OK six actual maps`, but that audit no longer exists in
+the source — the map preview it used to check is now the list-driven map picker, which reports
+`MAP_PICKER_OK <n> actual maps`. The step now runs `--map-picker-render`, reads the battlefield count from
+that marker instead of hard-coding six, and requires one captured preview per battlefield, so it cannot go
+stale the same way again. Running the packaged app's picker audit directly confirms the current marker:
+`MAP_PICKER_OK 10 actual maps, list-driven preview, confirm applies and cancel closes`.
+
+Two smaller notes from the same exercise: the verifier passes absolute capture directories (a relative
+`--capture-dir` resolves against the packaged app's own working directory rather than the shell's, which
+is why a manual reproduction with a relative path produced no files), and the `sandbox_extension_issue_file_to_process`
+line macOS prints for the extracted app is harmless — the audits in the same run passed before and after it.

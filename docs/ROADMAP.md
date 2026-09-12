@@ -4,7 +4,21 @@ Development has resumed toward full macOS release acceptance from the playable 0
 
 ## Implemented foundation
 
-Godot .NET / C#, macOS first, English UI. Paid economy and production, ten selectable maps with distinct ground palettes (including large 96 × 72 battlefields), two initial faction variants, ground/air/naval combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest source tree passes 947 rule checks plus music/UI/tutorial/naval validation.
+Godot .NET / C#, macOS first, English UI. Paid economy and production, ten selectable maps with distinct
+ground palettes (including large 96 × 72 battlefields), two initial faction variants, ground/air/naval
+combat, conventional missiles and support powers, configurable individual rules plus optional Ollama or
+OpenAI-compatible API, tutorials, safe saves and standalone Mac packaging are implemented. The latest
+source tree passes **1007 rule checks** plus music/UI/tutorial/naval validation, and the packaged macOS
+appication passes the same suite from inside its verified archive (`ARCHIVE_OK`).
+
+Since the 0.1.0 checkpoint the source tree also gained: cell-height terrain (visual plateaus, merged
+ridges and sloped scree) and, as a rule, map-authored elevation with ramps — `MapDefinition.Plateaus` and
+`Ramps`, one-level steps only through a ramp, a tile of extra sight from high ground — with all ten
+shipped battlefields left flat so their balance is untouched; Red Alert 2 style shift-queued orders;
+deterministic replays recorded with F6, played back and browsed with F7, whose world-state hash is checked
+every thirty ticks, saved automatically when a match ends or the player leaves, and verifiable headlessly
+with `--replay-verify=<file>`; and whole-army pathfinding paced through a per-tick budget that cut the
+worst step from 33.7 ms (101% of a 30 Hz step) to 5.9–11.6 ms. Local checkpoint tag: `v0.1.0-local.2`.
 
 ## Next development order
 
