@@ -1,9 +1,9 @@
-RELEASE_SWEEP_START 2026-09-12T12:52:44+00:00
-GATE PASS asset inventory    0.1s  ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal clearance
+RELEASE_SWEEP_START 2026-09-12T16:14:52+00:00
+GATE PASS asset inventory    0.0s  ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal clearance
 --- asset inventory output (1 lines)
     ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal clearance
 --- end asset inventory
-GATE PASS sprite assets    0.3s  
+GATE PASS sprite assets    0.2s  
 --- sprite assets output (8 lines)
     PASS /Users/eevv/github/game/ra7/Assets/Buildings/barracks-v1.png: high-resolution PNG with transparent border
     PASS /Users/eevv/github/game/ra7/Assets/Buildings/command-hub-v1.png: high-resolution PNG with transparent border
@@ -19,12 +19,12 @@ GATE PASS documentation    0.2s  DOCS_OK: every documented tool path exists and 
     DOC_CHECK paths=104 flags=171 documents=25
     DOCS_OK: every documented tool path exists and every documented flag is handled in the source
 --- end documentation
-GATE PASS flag index    0.1s  FLAG_INDEX_OK 183 flags documented in docs/DEVELOPER_FLAGS.md
+GATE PASS flag index    0.0s  FLAG_INDEX_OK 183 flags documented in docs/DEVELOPER_FLAGS.md
 --- flag index output (1 lines)
     FLAG_INDEX_OK 183 flags documented in docs/DEVELOPER_FLAGS.md
 --- end flag index
-GATE PASS rule suite   28.8s  TESTS_OK 1044
---- rule suite output (1071 lines)
+GATE PASS rule suite   28.5s  TESTS_OK 1077
+--- rule suite output (1104 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     
     PASS Photon beams select distinct audio
@@ -469,7 +469,7 @@ GATE PASS rule suite   28.8s  TESTS_OK 1044
     PASS replay file: an altered recording is reported as damaged rather than replayed as a match
     PASS replay file: a recording's file checksum can be reported for sharing
     PASS replay file: a divergent replay reports the order that preceded the split (after 00:04 move unit 2 -> (14,12))
-    PASS replay file: a diverging replay writes a diagnostics bundle (20260912-055301-divergence-tick150.json)
+    PASS replay file: a diverging replay writes a diagnostics bundle (20260912-091509-divergence-tick150.json)
     PASS replay file: the bundle names the divergent tick and both hashes
     PASS replay file: the bundle lists the recorded orders around the split
     PASS replay file: the bundle snapshots both teams and the living units
@@ -523,6 +523,21 @@ GATE PASS rule suite   28.8s  TESTS_OK 1044
     PASS replay storage: the retention policy round-trips through its config file (keep 7 recordings, 3 of each report kind and 9 benchmark files, at most 64 MB)
     PASS replay storage: restoring the policy writes it back unchanged
     PASS replay storage: usage reports the file count and size of a folder
+    PASS plateau authoring: at least one shipped map carries authored elevation
+    PASS plateau authoring Mesa Shelf: the map has high ground the rules can see (196 cells at level 2+)
+    PASS plateau authoring Mesa Shelf: elevation covers walkable land only, never rock or water
+    PASS plateau authoring Mesa Shelf: every ramp cell sits on a height boundary rather than in flat ground
+    PASS plateau authoring Mesa Shelf: every ramp cell is raised, so a flagged flat cell cannot pass as a ramp
+    PASS plateau authoring Mesa Shelf: every ramp cell sits on a height boundary rather than in flat ground
+    PASS plateau authoring Mesa Shelf/team 0: the relay is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 0: the enemy base is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 0: every deposit is reachable, including ore on the mesa
+    PASS plateau authoring Mesa Shelf/team 1: the relay is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 1: the enemy base is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 1: every deposit is reachable, including ore on the mesa
+    PASS plateau authoring Mesa Shelf: every high cell is reachable on foot through the ramps
+    PASS plateau authoring Mesa Shelf: the map defines exactly the 4 deposits the simulation uses (found 4)
+    PASS plateau authoring Mesa Shelf: a restored world derives the same elevation from the map
     PASS shell evasion: tactical unit reacts to visible impact
     PASS shell evasion: basic level and manual control are respected
     PASS shell evasion: stale reply cannot cancel dodge
@@ -738,6 +753,24 @@ GATE PASS rule suite   28.8s  TESTS_OK 1044
     PASS Large map 9/1: the home sector has room to build
     PASS Large map 9: invalid legacy geometry rejected explicitly
     PASS Large map 9: both starting harvesters actually reach and collect ore
+    PASS Large map 10: at least 4800 cells and 60-tile base separation
+    PASS Large map 10: starts and ore on usable land
+    PASS Large map 10/0: long enemy approach, relay and resource routes exist
+    PASS Large map 10/0: own ore known, enemy start concealed
+    PASS Large map 10/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 10/1: long enemy approach, relay and resource routes exist
+    PASS Large map 10/1: own ore known, enemy start concealed
+    PASS Large map 10/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 10: geometry survives save/load
+    PASS Large map 10: cover is symmetric for both sides
+    PASS Large map 10: water is symmetric for both sides
+    PASS Large map 10/0: the two home economies are equidistant from their own core
+    PASS Large map 10/1: the two home economies are equidistant from their own core
+    PASS Large map 10: at least four deposits
+    PASS Large map 10/0: the home sector has room to build
+    PASS Large map 10/1: the home sector has room to build
+    PASS Large map 10: invalid legacy geometry rejected explicitly
+    PASS Large map 10: both starting harvesters actually reach and collect ore
     PASS Medical recovery fixture reproduces unattainable naval saving target
     PASS Wounded army gets an ordinarily paid repair rover before optional naval savings
     PASS Queued repair rover prevents duplicate medical procurement
@@ -1095,14 +1128,14 @@ GATE PASS rule suite   28.8s  TESTS_OK 1044
     PASS malformed compact contract rejected
     PASS malformed compact contract rejected
     PASS malformed compact contract rejected
-    TESTS_OK 1044
+    TESTS_OK 1077
 --- end rule suite
-GATE PASS replay benchmark    4.8s  REPLAY_BENCHMARK_OK
+GATE PASS replay benchmark    4.7s  REPLAY_BENCHMARK_OK
 --- replay benchmark output (12 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     
     REPLAY_map3: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
-    REPLAY_FILE_WRITTEN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055315-Frontier-Expanse.json entries=47 hashes=90
+    REPLAY_FILE_WRITTEN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091523-Frontier-Expanse.json entries=47 hashes=90
     REPLAY_3_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=2da05808bdc09b33 actual=c842c7af16d6e15f after 00:01 move unit 2 -> (14,36)
     REPLAY_map7: entries=55 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=55
     REPLAY_7_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=9ad184908cf4f3c3 actual=940e3aa632051bb7 after 00:01 move unit 2 -> (11,30)
@@ -1112,8 +1145,8 @@ GATE PASS replay benchmark    4.8s  REPLAY_BENCHMARK_OK
     WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
        at: cleanup (core/object/object.cpp:2536)
 --- end replay benchmark
-GATE PASS ui layout audit    4.9s  UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual
---- ui layout audit output (118 lines)
+GATE PASS ui layout audit    3.8s  UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual
+--- ui layout audit output (120 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
     
@@ -1188,22 +1221,24 @@ GATE PASS ui layout audit    4.9s  UI_LAYOUT_OK: build/recruit/sidebar bounds an
     TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
     TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
     TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
-    TERRAIN_GEOMETRY_OK 10 maps, 96 merged plateau runs (60 rim cells, 250 interior cells), 56 scree ramps and 176 road segments on land
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    TERRAIN_GEOMETRY_OK 11 maps, 116 merged plateau runs (60 rim cells, 310 interior cells), 118 scree ramps and 184 road segments on land
     MAIN_MENU_OK quickPageControls=4 advancedPageControls=8 panel=(1060, 156) size=(440, 648) quit=visible
     TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
     MATCH_START model=Rules only (no model) tactical=True
-    REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055322-Ashen-Crossing.json entries=3 hashes=10
-    REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055322-Ashen-Crossing.json.fixture.json entries=3 hashes=10
-    REPLAY_DIAGNOSTICS_SHOWN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diagnostics/20260912-055323-divergence-tick-1.json divergentTick=-1 units=9
-    REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260912-055323-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
+    REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091529-Ashen-Crossing.json entries=3 hashes=10
+    REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091529-Ashen-Crossing.json.fixture.json entries=3 hashes=10
+    REPLAY_DIAGNOSTICS_SHOWN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diagnostics/20260912-091529-divergence-tick-1.json divergentTick=-1 units=9
+    REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260912-091529-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
     REPLAY_DIFF_SHOWN identical=False firstDifference=120
     REPLAY_DIFF_SHOWN identical=True firstDifference=-1
-    REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055323-Ashen-Crossing.json entries=3 hashes=10
-    REPLAY_EXPORTED path=/Users/eevv/Desktop/Signal Front replays/Ashen-Crossing-20260912-055322-Ashen-Crossing.json.fixture.json sha256=fab147ce941f3f6cf91bdc9fb1e72137315d6507d2ba9aceeb55fc142ac458fe entries=3 digestOk=True
-    REPLAY_DELETED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055322-Ashen-Crossing.json.fixture.json
+    REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091529-Ashen-Crossing-2.json entries=3 hashes=10
+    REPLAY_EXPORTED path=/Users/eevv/Desktop/Signal Front replays/Ashen-Crossing-20260912-091529-Ashen-Crossing.json.fixture.json sha256=b45cd9937b5b5db72d94d6e167709bbd0bc7c77a03d282d064376efbb617f067 entries=3 digestOk=True
+    REPLAY_DELETED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091529-Ashen-Crossing.json.fixture.json
     TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
     MATCH_START model=Rules only (no model) tactical=True
-    REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-055323-Ashen-Crossing.json entries=1 hashes=4
+    REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260912-091530-Ashen-Crossing.json entries=1 hashes=4
     REPLAY_PLAYBACK_OK inputs=3 hashes=10 ticks=300 recorded-map=Ashen Crossing browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison/diff/storage
     OLLAMA_ERROR Simulated connection failure
     OLLAMA_ERROR Simulated connection failure
@@ -1233,7 +1268,7 @@ GATE PASS ui layout audit    4.9s  UI_LAYOUT_OK: build/recruit/sidebar bounds an
     UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states
     Resize audit could not restore the window: (1706, 960) instead of (3840, 2160)
 --- end ui layout audit
-GATE PASS terrain audit    2.9s  TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
+GATE PASS terrain audit    2.8s  TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
 --- terrain audit output (14 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
@@ -1250,7 +1285,7 @@ GATE PASS terrain audit    2.9s  TERRAIN_RENDER_OK plateau occlusion, front-unit
     TERRAIN_HEIGHT_OK raisedRuns=2 runs=4 ramps=22
     TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
 --- end terrain audit
-GATE PASS camera render audit    4.0s  CAMERA_RENDER_OK
+GATE PASS camera render audit    3.8s  CAMERA_RENDER_OK
 --- camera render audit output (11 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
@@ -1264,8 +1299,8 @@ GATE PASS camera render audit    4.0s  CAMERA_RENDER_OK
     CAMERA_FRAME camera-render-reset zoom=1.000 size=(1280, 800)
     CAMERA_RENDER_OK
 --- end camera render audit
-GATE PASS tutorial flow audit   81.7s  TUTORIAL_FLOW_OK: 20 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid co
---- tutorial flow audit output (126 lines)
+GATE PASS tutorial flow audit   89.7s  TUTORIAL_FLOW_OK: 22 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid co
+--- tutorial flow audit output (138 lines)
     Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
     Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
     
@@ -1389,7 +1424,19 @@ GATE PASS tutorial flow audit   81.7s  TUTORIAL_FLOW_OK: 20 map/faction cases, o
     TUTORIAL_FLOW_CASE_OK map=9 faction=Veil time=120.8 earned=1280 spent=1410 stages=11
     TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
     MATCH_START model=Rules only (no model) tactical=True
-    TUTORIAL_FLOW_OK: 20 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=94.56557 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=10 faction=Bastion time=94.6 earned=1280 spent=1410 stages=11
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=91.89894 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=10 faction=Veil time=91.9 earned=1280 spent=1410 stages=11
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    TUTORIAL_FLOW_OK: 22 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation
     WINDOW_FOCUS_LOST running=False enabled=False at=0.00
     DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
 --- end tutorial flow audit
@@ -1426,18 +1473,18 @@ GATE PASS quit flow audit    0.9s
     
     QUIT_CONFIRM_SENT
 --- end quit flow audit
-GATE PASS packaged archive   87.0s  ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
+GATE PASS packaged archive   93.3s  ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
 --- packaged archive output (8 lines)
     ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
-    TESTS_OK 1044
+    TESTS_OK 1077
     ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
     ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
     ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
-    ARCHIVE_TRAINING_OK: all 20 map/faction cases complete paid economy and command tutorial
+    ARCHIVE_TRAINING_OK: all 22 map/faction cases complete paid economy and command tutorial
     ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation
     ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
 --- end packaged archive
-GATE PASS determinism 83 scripted result lines byte-identical
+GATE PASS determinism 91 scripted result lines byte-identical
 RELEASE_SWEEP_OK 15/15 gates
 RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel execution, native Windows execution and Steam need credentials or hardware outside this repository (docs/SIGNING.md); human acceptance of feel, balance and art is not automatable.
-EXIT=0
+sweep=0

@@ -12,6 +12,7 @@ internal static class TerrainPalette
         TerrainStyle.Volcanic=>new Color("241b1d"),
         TerrainStyle.Coast=>new Color("b6c4a2"),
         TerrainStyle.Basin=>new Color("9aa27f"),
+        TerrainStyle.Highland=>new Color("b8a882"),
         _=>new Color("8c9a92")
     };
     internal static Color Band(TerrainStyle style)=>style switch
@@ -22,6 +23,7 @@ internal static class TerrainPalette
         TerrainStyle.Volcanic=>new Color("4a332c"),
         TerrainStyle.Coast=>new Color("2b5560"),
         TerrainStyle.Basin=>new Color("585444"),
+        TerrainStyle.Highland=>new Color("6b5f45"),
         _=>new Color("3c4b4f")
     };
     internal static Color Rock(TerrainStyle style)=>style switch
@@ -32,6 +34,7 @@ internal static class TerrainPalette
         TerrainStyle.Volcanic=>new Color("4e3c39"),
         TerrainStyle.Coast=>new Color("63736a"),
         TerrainStyle.Basin=>new Color("5f6555"),
+        TerrainStyle.Highland=>new Color("8a7857"),
         _=>new Color("526667")
     };
     // Water is darker and cooler than land on every map, with a lighter shelf near the coast.

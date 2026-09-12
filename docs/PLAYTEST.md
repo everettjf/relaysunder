@@ -1718,3 +1718,50 @@ RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine in
 
 Both runs are kept: `playtests/release-sweep-caught-stale-archive.log` (the failure that found the staleness)
 and `playtests/release-sweep.log` (the clean 15/15 sweep at this commit).
+
+## The eleventh map: Mesa Shelf, the first battlefield with authored elevation
+
+The T3 mechanism had no content: every shipped battlefield was flat, so "the ramps are the only way up" was a
+statement about a test fixture rather than about a map. **Mesa Shelf** (80 × 60, `Highland`) is the first map
+that uses it. Each side gets a mirrored mesa — 12 × 8 cells at level 2 — with two two-cell staircases (a ramp
+cell at level 1 beside one at level 2), so the top can be reached from either side but nowhere else, and the
+high ground overlooks the middle. Four deposits, the same number every map has: each team's own beside its
+start and a central pair inside the relay's forward construction radius. Rocks, mesas and staircases are all
+built by the same mirroring helpers, so both sides get identical ground by construction.
+
+What the checks say, and what they caught:
+
+- `TESTS_OK 1077` (up from 1044): fifteen authoring checks plus the eighteen large-map invariants for the new
+  map. The authoring checks assert that elevation covers walkable land only, that every ramp cell sits on a
+  height boundary **and is raised** (a ramp cell is only *flagged*; its level has to come from the elevation
+  data, and a flagged flat cell joins nothing), that the relay, the enemy base and every deposit are reachable
+  through the ramps for both teams, that **every high cell is reachable on foot**, that a restored world
+  derives the same elevation, and that a map may not define more deposits than the simulation uses.
+- Two real map-authoring traps were found and are now guarded: a flagged ramp cell with no elevation is dead
+  geometry, and the simulation fills exactly **four** deposit slots from the map, so extra entries would
+  silently never appear in play.
+- `--terrain-audit` had to learn the same lesson as in T3: it asserted that the raised runs cover the rock set
+  exactly, which an authored mesa legitimately breaks. It now accepts rock plus authored elevation:
+  `TERRAIN_GEOMETRY_OK 11 maps, 116 merged plateau runs (60 rim cells, 310 interior cells), 118 scree ramps
+  and 184 road segments on land`.
+- The map picker's briefing drew only rock ridges, so the new mesa was invisible in the briefing. It now draws
+  authored high ground too (`MAP_PICKER_OK 11 actual maps`, capture `map-picker-10.png`), which is what a
+  player chooses a map by.
+
+**The baseline consequence, measured rather than assumed.** The scripted benchmark runs 22 matches now
+(eleven maps × two factions) and the ten existing maps are untouched:
+
+```
+pair_diff_lines=0                     two consecutive runs byte-identical
+matches=22                            up from 20
+vs_baseline_diff_lines=9              only additions
+removed_result_lines=0                no existing match changed
+Mesa Shelf Bastion: winner=1 at 339s  policy=baseline
+Mesa Shelf Veil:    winner=1 at 264s  policy=baseline
+```
+
+So adding the map extended the baseline without moving a single existing result, which is the property worth
+having. **Its balance is not tuned**: the scripted player loses both matches on it, and whether the mesa is a
+good position, too central, or simply unfamiliar to the scripted policy is a play question for the owner. The
+new baseline is committed as `playtests/skirmish-baseline-eleven-maps.log` and the evidence for all of the
+above is `playtests/eleventh-map.log`.

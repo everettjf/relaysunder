@@ -156,6 +156,8 @@ The height field that T1/T2 introduced for drawing is now part of the rules, and
   map definition's plateaus and ramps reaching the rules. Evidence: `TESTS_OK 995`, `TERRAIN_GEOMETRY_OK`,
   `TERRAIN_RENDER_OK`, `UI_LAYOUT_OK`.
 
+Authoring has started: **Mesa Shelf** is the first shipped map with two mirrored mesas and ramp-only access, verified by fifteen authoring checks plus the large-map invariants, with the scripted baseline extended to 22 matches and no existing result changed. Its balance is untuned (the scripted player loses both new matches), which is exactly the play question the paragraph below reserves for the owner.
+
 What is left, and why it is the owner's call: **authoring** elevation on real battlefields and the
 **balance evidence** that T3 was always gated on. A plateau changes how a map plays — where armies meet,
 how artillery is screened, which approach is cheap — so adding them to the ten shipped maps is a design

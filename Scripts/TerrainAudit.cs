@@ -33,8 +33,12 @@ public partial class Main
                     }
                 }
                 mesas+=mesaRuns.Length;
-                if(covered.Count!=sim.Rocks.Count||covered.Any(pair=>pair.Value!=1||!sim.Rocks.Contains(pair.Key)))
-                    throw new Exception($"Plateau runs do not cover the rock set exactly on map {index}");
+                // The raised runs cover the rock set exactly, and — on a map that authors its own elevation —
+                // also the authored high ground, because the renderer takes the higher of the two levels.
+                var raised=sim.Rocks.Concat(Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height)
+                    .Select(y=>new Vector2I(x,y))).Where(cell=>sim.ElevationAt(cell)>=1)).ToHashSet();
+                if(covered.Count!=raised.Count||covered.Any(pair=>pair.Value!=1||!raised.Contains(pair.Key)))
+                    throw new Exception($"Plateau runs do not cover the rock set and authored elevation exactly on map {index}");
                 // Height is presentation-only, so it must stay a pure function of the rock set: every
                 // rock cell carries level 1 or 2, runs carry the height of the level they were merged
                 // from, and every scree ramp is walkable land under a long cliff.

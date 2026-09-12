@@ -28,6 +28,7 @@ Six battlefields are selectable before deployment. Frontier Expanse is the defau
 | Frontier Expanse | 96 × 72 | 75 tiles | Vast land theater and central expansions |
 | Iron Corridor | 80 × 60 | 61 tiles | Large armored battlefield and ridge passes |
 | Tempest Coast | 96 × 72 | 75 tiles | Wide ocean front and deep inland flanks |
+| Mesa Shelf | 80 × 60 | 63 tiles | Two mirrored mesas with ramp-only access; the high ground overlooks the middle |
 
 The default world zoom is 0.8 instead of 1.6: tiles and units occupy half the previous screen dimensions, revealing roughly four times the area. UI size is unchanged. Wheel/pinch or +/- adjusts zoom from 0.4 to 2.5; Home returns to the home sector at the new default. Click the minimap to navigate long distances.
 
@@ -225,7 +226,7 @@ Tests cover construction, prerequisites, occupancy, finite mining, deposits, que
 
 ## Scope and implementation
 
-Current milestone: **B — tactical skirmish, in progress**. Independent fog, an informational minimap, scouting memory and rock-blocked line of fire are implemented. Two selectable faction variants and ten selectable maps, each with its own ground palette; full faction matchup balance remains unverified. Rocket teams and siege crawlers are available. Versioned quicksave/load is implemented. Original synthesized effects and persistent audio settings are implemented. No tech center or Steam integration yet; the original ambient/combat score is implemented. A Windows cross-export exists, but native Windows validation is deferred while macOS is prioritized. Buildings have single-cell navigation footprints with spacing checks; movement separation is basic. Hidden enemy buildings do not yet have last-seen silhouettes.
+Current milestone: **B — tactical skirmish, in progress**. Independent fog, an informational minimap, scouting memory and rock-blocked line of fire are implemented. Two selectable faction variants and eleven selectable maps, each with its own ground palette; full faction matchup balance remains unverified. Rocket teams and siege crawlers are available. Versioned quicksave/load is implemented. Original synthesized effects and persistent audio settings are implemented. No tech center or Steam integration yet; the original ambient/combat score is implemented. A Windows cross-export exists, but native Windows validation is deferred while macOS is prioritized. Buildings have single-cell navigation footprints with spacing checks; movement separation is basic. Hidden enemy buildings do not yet have last-seen silhouettes.
 
 `Scripts/Content.cs` defines current costs and stats; `Combat.cs` defines weapon damage, reload and role descriptions; `Simulation.cs` owns economy/combat/rules; `EconomyUI.cs` owns build/recruit UI and structure drawing; `Main.cs` owns session/input/rendering; `OllamaBrain.cs` handles local model snapshots/requests; `Vision.cs` owns visibility, remembered ore intelligence and the minimap. Further decomposition and data Resources are planned.
 

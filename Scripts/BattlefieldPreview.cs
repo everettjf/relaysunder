@@ -9,6 +9,9 @@ public partial class BattlefieldPreview : Control
     public MapDefinition? Map {get;set;}
     private readonly List<(Vector2I Tile,int Run)> ridgeRows=new();
     private HashSet<Vector2I> rockSet=new();
+    // Raised ground for the briefing: rock ridges plus any elevation the map authors, because a mesa is
+    // high ground a player has to plan around even though it is walkable.
+    private HashSet<Vector2I> raisedSet=new();
     private MapDefinition? rockSetMap;
     private static readonly Vector2I[] Neighbours={Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right};
     public override void _Draw()
@@ -20,7 +23,15 @@ public partial class BattlefieldPreview : Control
         var band=TerrainPalette.Band(style);
         var rock=TerrainPalette.Rock(style);
         var (deep,shelf)=TerrainPalette.Water(style);
-        if(rockSetMap!=map){rockSetMap=map;rockSet=new HashSet<Vector2I>(map.Rocks);}
+        if(rockSetMap!=map)
+        {
+            rockSetMap=map;rockSet=new HashSet<Vector2I>(map.Rocks);
+            raisedSet=new HashSet<Vector2I>(map.Rocks);
+            foreach(var plateau in map.Plateaus??System.Array.Empty<Plateau>())
+                for(int x=plateau.X;x<plateau.X+plateau.Width;x++)
+                for(int y=plateau.Y;y<plateau.Y+plateau.Height;y++)
+                    raisedSet.Add(new Vector2I(x,y));
+        }
         float cell=Mathf.Min((Size.X-28)/map.Width,(Size.Y-28)/map.Height);
         var dimensions=new Vector2(map.Width,map.Height)*cell;
         var origin=(Size-dimensions)*.5f;
@@ -53,8 +64,8 @@ public partial class BattlefieldPreview : Control
             int x=0;
             while(x<map.Width)
             {
-                if(!rockSet.Contains(new Vector2I(x,y))){x++;continue;}
-                int start=x;while(x<map.Width&&rockSet.Contains(new Vector2I(x,y)))x++;
+                if(!raisedSet.Contains(new Vector2I(x,y))){x++;continue;}
+                int start=x;while(x<map.Width&&raisedSet.Contains(new Vector2I(x,y)))x++;
                 ridgeRows.Add((new Vector2I(start,y),x-start));
             }
         }

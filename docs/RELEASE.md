@@ -17,6 +17,11 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 - Windows package: re-exported this session and structurally verified (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only, unsigned, native execution untested. `dist/windows/` must exist before exporting; the exporter does not create it.
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
 - Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
+- **Eleven battlefields**: Mesa Shelf (80 × 60, `Highland`) is the first shipped map with authored elevation —
+  two mirrored level-2 mesas with two-cell ramp staircases, four deposits, mirrored rock cover. `TESTS_OK 1077`
+  (fifteen authoring checks plus the large-map invariants), `TERRAIN_GEOMETRY_OK 11 maps`, `MAP_PICKER_OK 11
+  actual maps`, and the scripted baseline extended to 22 matches with **no existing result changed**
+  (`removed_result_lines=0`). Its balance is untuned: the scripted player loses both new matches.
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
 - **One sweep, one answer**: `tools/verify_release.py --determinism` runs every gate in order — asset
   inventory, sprite assets, documentation, flag index, `TESTS_OK 1044`, replay benchmark, UI layout, terrain,

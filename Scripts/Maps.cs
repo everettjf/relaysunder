@@ -4,7 +4,7 @@ using System.Linq;
 namespace SignalFront;
 // A visual style per battlefield. GroundA/GroundB are the base and macro-variation colours; the
 // style picks the shoreline band and keeps maps from all rendering with the same ground.
-public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic }
+public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic, Highland }
 // Authored elevation: a rectangular plateau of walkable high ground, and ramp cells that connect one
 // level to the next. Terrain height is walkable terrain, not an obstacle: rocks stay impassable and a
 // level step anywhere else is refused unless a ramp cell joins the two heights.
@@ -40,6 +40,12 @@ public static class Maps
     }
     private static Vector2I[] MirrorX(IEnumerable<Vector2I> cells,int width)=>cells.SelectMany(c=>new[]{c,new Vector2I(width-1-c.X,c.Y)}).Distinct().ToArray();
     private static Vector2[] MirrorXOre(IEnumerable<Vector2> ore,int width)=>ore.SelectMany(o=>new[]{o,new Vector2(width-1-o.X,o.Y)}).ToArray();
+    // Authored elevation mirrors like everything else, so both sides get the same high ground by
+    // construction: a plateau's mirrored left edge is width - x - width, and a ramp's is width - 1 - x.
+    private static Plateau[] MirrorPlateaus(IEnumerable<Plateau> plateaus,int width)
+        =>plateaus.SelectMany(p=>new[]{p,new Plateau(width-p.X-p.Width,p.Y,p.Width,p.Height,p.Level)}).ToArray();
+    private static Vector2I[] MirrorXRamps(IEnumerable<Vector2I> ramps,int width)
+        =>ramps.SelectMany(r=>new[]{r,new Vector2I(width-1-r.X,r.Y)}).Distinct().ToArray();
     // Annulus of cells around the exact map centre. Coordinates are doubled so the band stays exactly
     // left-right symmetric about the half-tile centre of an even-sized map.
     private static Vector2I[] Ring(int width,int height,int inner,int outer)
@@ -102,6 +108,25 @@ public static class Maps
             MirrorX(Without(Ring(96,72,2,6),Box(44,25,51,46)),96),
             MirrorXOre(new[]{new Vector2(12,36),new Vector2(45,33),new Vector2(30,20)},96),"2b2530","3a2d28",
             Without(Ring(96,72,10,22),Box(46,0,49,26)),
-            96,72,new(10,36),new(85,36),new(47.5f,35.5f),TerrainStyle.Volcanic)
+            96,72,new(10,36),new(85,36),new(47.5f,35.5f),TerrainStyle.Volcanic),
+        new("Mesa Shelf","80 x 60 / A mesa commands each flank and overlooks the middle; the ramps are the only way up.",
+            MirrorX(Merge(Box(14,12,16,13),Box(24,44,26,45),Box(30,22,31,24),Box(12,36,13,38),Box(33,50,34,52)),80),
+            // The simulation uses exactly four deposits: the first two are each team's own (beside its start,
+            // so the opening harvester sees its own ore) and the second pair sits inside the relay's forward
+            // construction radius, which is what capturing the middle unlocks.
+            MirrorXOre(new[]{new Vector2(6,30),new Vector2(36,28)},80),
+            "4a4436","564e3e",
+            Width:80,Height:60,PlayerStart:new(8,30),EnemyStart:new(71,30),Relay:new(39.5f,30),Style:TerrainStyle.Highland,
+            // A level-2 mesa at x16..27 y20..27 with two staircases: a ramp cell at level 1 then one at level
+            // 2 joins the plain to the top from either side, and the mirror gives the other side the same.
+            // A ramp cell is only *flagged* as a ramp, so its level has to come from the elevation data as
+            // well - a flagged flat cell joins nothing, which the authoring checks reject.
+            Plateaus:MirrorPlateaus(new[]
+            {
+                new Plateau(16,20,12,8,2),
+                new Plateau(14,24,1,1,1),new Plateau(15,24,1,1,2),
+                new Plateau(28,24,1,1,2),new Plateau(29,24,1,1,1),
+            },80),
+            Ramps:MirrorXRamps(new[]{new Vector2I(14,24),new Vector2I(15,24),new Vector2I(28,24),new Vector2I(29,24)},80))
     };
 }

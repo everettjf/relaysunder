@@ -60,7 +60,7 @@ reports `bundle_signature_valid` true and the four signing/notarization gates fa
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
-For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Ten maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. All game text is English.
+For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Eleven maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. All game text is English.
 
 | Battlefield | Size | Layout |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ For a regular match, choose a battlefield, faction and difficulty, then **Deploy
 | Canyon Pass | 80 × 60 | Desert ridgelines with three crossings |
 | Bitumen Flats | 80 × 60 | Open oil plain, eight deposits and scattered pump clusters |
 | Ashfall Atoll | 96 × 72 | Volcanic crater island inside a landlocked sea |
+| Mesa Shelf | 80 × 60 | Two mirrored mesas with ramp-only access; the high ground overlooks the middle |
 
 Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver ore before you receive credits. The central relay provides vision and permits forward construction after infantry captures it. Ground, air and sea units share a 64-unit cap, including queued production.
 
