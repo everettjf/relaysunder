@@ -1082,3 +1082,9 @@ RESIZE_LAYOUT_OK 5 window sizes (1920x1080->1706x960, 2560x1080->2275x960, 1600x
 
 So the layout holds at ultra-wide (2275 px of content width) and at tall 4:3 windows (1536 x 1228), and a
 right click still reaches the unit afterwards. `UI_LAYOUT_OK` and `TESTS_OK 1007` remain green.
+
+The sweep also had to learn about headless runs: the packaged archive verification drives
+`--ui-layout-audit` headless, where the window cannot leave `Minimized` and sizes do not apply, so those
+runs verify the panels and the click mapping at the single content size they have (and print
+`RESIZE_LAYOUT_OK headless single size (64x64->1536x1536)`) instead of pretending to sweep. The windowed
+path keeps the full aspect-ratio sweep.

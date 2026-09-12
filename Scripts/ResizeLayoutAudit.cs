@@ -13,6 +13,10 @@ public partial class Main
     {
         var window=GetWindow();
         var previousSize=window.Size;var previousMode=window.Mode;
+        // Headless runs (the packaged archive verification) have no real window: the mode cannot leave
+        // Minimized and sizes do not apply, so those runs verify the panels and the click mapping at the
+        // single content size they do have instead of pretending to sweep.
+        bool headless=DisplayServer.GetName()=="headless";
         // The project stretches with canvas_items/expand, so the layout lives in *content* coordinates and
         // the content size only changes when the window's aspect ratio differs from the 16:10 base. The
         // sweep therefore spans aspect ratios rather than pixel sizes: 16:9, ultra-wide 21:9, 4:3, 5:4 and a
@@ -23,18 +27,21 @@ public partial class Main
             // The game starts fullscreen (project setting mode=3) and macOS needs real time to leave the
             // fullscreen space, so windowed mode is established with a timer-backed retry before any size
             // is asserted.
-            for(int attempt=0;attempt<5&&window.Mode!=Window.ModeEnum.Windowed;attempt++)
+            if(!headless)
             {
-                window.Mode=Window.ModeEnum.Windowed;
-                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                for(int attempt=0;attempt<5&&window.Mode!=Window.ModeEnum.Windowed;attempt++)
+                {
+                    window.Mode=Window.ModeEnum.Windowed;
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                }
+                if(window.Mode!=Window.ModeEnum.Windowed)
+                    throw new Exception($"Resize audit could not leave fullscreen mode (mode={window.Mode})");
             }
-            if(window.Mode!=Window.ModeEnum.Windowed)
-                throw new Exception($"Resize audit could not leave fullscreen mode (mode={window.Mode})");
             running=true;paused=false;menu.Visible=false;sidebar.Visible=true;result.Visible=false;
             var applied=new System.Collections.Generic.List<string>();
-            foreach(var size in sizes)
+            foreach(var size in headless?new[]{window.Size}:sizes)
             {
-                window.Size=size;
+                if(!headless)window.Size=size;
                 // A resize only lands after real frames, and the viewport follows it in canvas_items
                 // stretch mode. Asserting against an unchanged ScreenSize would make this sweep vacuous.
                 for(int settle=0;settle<6;settle++)
@@ -42,7 +49,7 @@ public partial class Main
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                     ApplyResponsiveLayout();UpdateEconomyUI();_Process(0);
                 }
-                if(Math.Abs(window.Size.X-size.X)>2||Math.Abs(window.Size.Y-size.Y)>2)
+                if(!headless&&(Math.Abs(window.Size.X-size.X)>2||Math.Abs(window.Size.Y-size.Y)>2))
                     throw new Exception($"Window refused to resize to {size}; it is {window.Size} in mode {window.Mode}");
                 if(ScreenSize.X<640||ScreenSize.Y<400)
                     throw new Exception($"Content area collapsed to {ScreenSize} for a {size} window");
@@ -86,26 +93,26 @@ public partial class Main
             }
             // A sweep that never changes the content size would prove nothing.
             var contentSizes=applied.Select(entry=>entry[(entry.IndexOf("->",System.StringComparison.Ordinal)+2)..]).Distinct().Count();
-            if(contentSizes<3)
+            if(!headless&&contentSizes<3)
                 throw new Exception($"Window sweep produced only {contentSizes} distinct content sizes: {string.Join(", ",applied)}");
             // Overlays opened at the smallest size must fit too.
-            window.Size=sizes[0];
+            if(!headless)window.Size=sizes[0];
             for(int settle=0;settle<6;settle++){await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);ApplyResponsiveLayout();_Process(0);}
             bool previousPaused=paused;
             ShowMapPicker();
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(mapPicker.GetChildren().OfType<Control>().First().GetGlobalRect()))
-                throw new Exception($"At {sizes[0].X}x{sizes[0].Y} the map picker leaves the window");
+                throw new Exception($"The map picker leaves the content area at {ScreenSize}");
             MapPickerCancel();
             ShowReplayBrowser();
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayBrowser.GetChildren().OfType<Control>().First().GetGlobalRect()))
-                throw new Exception($"At {sizes[0].X}x{sizes[0].Y} the replay browser leaves the window");
+                throw new Exception($"The replay browser leaves the content area at {ScreenSize}");
             replayBrowser.Visible=false;
             paused=previousPaused;
-            GD.Print($"RESIZE_LAYOUT_OK {applied.Count} window sizes ({string.Join(", ",applied)}), sidebar/HUD/controls inside the window, battlefield and click mapping intact");
+            GD.Print($"RESIZE_LAYOUT_OK {(headless?"headless single size":"window sizes")} ({string.Join(", ",applied)}), sidebar/HUD/controls inside the window, battlefield and click mapping intact");
         }
         finally
         {
-            window.Size=previousSize;window.Mode=previousMode;
+            if(!headless){window.Size=previousSize;window.Mode=previousMode;}
             for(int settle=0;settle<6;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             ApplyResponsiveLayout();
             if(Math.Abs(ScreenSize.X-previousSize.X)>2||Math.Abs(ScreenSize.Y-previousSize.Y)>2)
