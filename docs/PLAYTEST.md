@@ -1576,3 +1576,25 @@ Developer audits neither read nor write the player's session file (they run with
 test run cannot depend on or disturb the player's own setup; the audit instead points `SessionPath` at a
 fixture file to exercise the real save/load code, and asserts the round-trip and both states of the tip.
 `MAIN_MENU_OK`, `UI_LAYOUT_OK` and `TESTS_OK 1044` remain green, and the packaged verification passes.
+
+## The Windows package refreshed from this session's source
+
+`dist/` held a Windows archive built on 2026-09-09, before every change in this session — terrain height,
+shift-queued orders, replays, pathfinding pacing, the replay panels and the manual's review page all postdate
+it. It has been re-exported from the current tree (`godot --headless --path . --export-release "Windows Local
+Test" …`), repackaged and re-verified:
+
+```
+WINDOWS_PACKAGE_STRUCTURE_OK: x64 PE, game data, .NET 8.0.25, notices, ZIP CRC and SHA256; native Windows execution NOT tested
+WINDOWS_ARCHIVE_OK: independent extraction, checksum, CRC, safe members, x64 PE, runtime metadata and notices; Windows execution NOT tested
+```
+
+The archive is 91.5 MB, unsigned, and `dist/windows/BUILD.json` records `version 0.1.0`, `signing unsigned`,
+`status cross-exported development build; Windows runtime unverified` — the same honest status as before, now
+describing the current build rather than a three-day-old one. One operational detail worth writing down: the
+exporter does **not** create the output directory, so `dist/windows/` must exist before the export or it fails
+with `Prepare Template: The given export path doesn't exist`.
+
+`docs/RELEASE.md` also gained a "Where this build stands" table at the top: what is verified (with the audit
+names and the `ARCHIVE_OK` archive verification) next to each open gate and who can close it, so the four
+signing/platform gates are readable without reconstructing them from three hundred lines of history.

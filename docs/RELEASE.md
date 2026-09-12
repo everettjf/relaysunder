@@ -2,6 +2,34 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## Where this build stands
+
+**Verified here, with evidence in this file and `playtests/`**
+
+- Source and packaged builds: `TESTS_OK 1044`, plus UI, music, quit, tutorial (twenty map/faction cases),
+  naval training, terrain, camera, replay and routing audits. The packaged macOS app runs its own suite from
+  inside its verified archive (`ARCHIVE_OK`).
+- macOS package: re-exported and repackaged this session — universal `arm64` + `x86_64`, .NET 8.0.25 runtimes
+  bundled, ad-hoc signed, archive checksummed and independently extracted.
+- Windows package: re-exported this session and structurally verified (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only, unsigned, native execution untested. `dist/windows/` must exist before exporting; the exporter does not create it.
+  (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
+- Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
+  matches are unchanged against the recorded baseline (`--skirmish-compare ... same 20`).
+
+**Open, and why it is not done here**
+
+| Gate | What is missing | Who can close it |
+| --- | --- | --- |
+| Developer ID signature | A certificate and notary profile | Account holder — runbook in `docs/SIGNING.md` |
+| Notarization | `notarytool` submission and stapling | Account holder — `tools/sign_and_notarize_macos.py` |
+| Clean-machine install | A second Mac that has never run the app | Account holder |
+| Intel execution | An Intel Mac or Rosetta run | Account holder |
+| Native Windows execution | A Windows machine | Account holder |
+| Steam | A depot and wrapper | Account holder |
+| Human acceptance | Feel, balance, art/audio mix | Account holder |
+
+Everything below this section is the historical record, newest first.
+
 ## Current acceptance status
 
 The user has resumed the full macOS release-readiness objective. Remaining release gates are active; provider support and the preceding checkpoint do not establish whole-game acceptance. See [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md). This handoff is not public-release acceptance.
