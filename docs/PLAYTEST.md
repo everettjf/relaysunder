@@ -928,3 +928,50 @@ step legal; a two-level step beside a ramp is still refused; a ramp beside a cli
 ground sees further (97 → 137 visible cells); fixture-injected elevation does not travel through a save
 while a map's own elevation does; and a map definition's plateaus and ramps reach the rules. `UI_LAYOUT_OK`,
 `TERRAIN_GEOMETRY_OK` and `TERRAIN_RENDER_OK` were re-run, and the shipped-map numbers are unchanged.
+
+## The hierarchical pathfinder had two real bugs, and is now covered
+
+Adding checks for the hierarchical search — which is off by default and was therefore never exercised —
+found two defects that had also corrupted the measurement used to justify switching it off. Entrance
+sampling kept only one side of a cluster boundary, so the two cells of a crossing were not both entrances
+and many clusters ended up with none at all; the abstract graph was disconnected and the search failed.
+And the start cell was missing from the abstract chain, so the start-to-entrance segment was never
+stitched and the route validator rejected every route as a jump. Both are visible in the first numbers as
+a fallback on every query: the search ran, paid for itself and was thrown away.
+
+With both fixed, twelve checks pin the path down: a long cross-map order is served hierarchically; its
+route is walkable, adjacent, height-legal and ends on the destination; it is never shorter than the
+optimal flat route and stays within half again of its length; the same query returns the same route; a
+wall of buildings is routed around and never crossed; a plateau is crossed only at its ramp; a short hop
+uses the flat search; and an explicit exclusion keeps using the flat search too.
+
+The corrected measurement still says the flat search wins on these maps — for the right reason this time.
+A 64-unit cold drain costs **50–130 ms** hierarchically against **12–32 ms** flat, and the worst sustained
+tick on the largest map is **23.8 ms** against 7.5 ms, because on mostly-open ground nearly every cluster
+boundary is an entrance and one cross-map order then needs thousands of cached local edge routes (2123)
+against the flat search's 1621 expansions. It therefore stays off by default, and it is now a tested,
+switchable alternative rather than code that could rot silently. `TESTS_OK 1007`.
+
+## Where the slow frames actually come from
+
+The previous native full match reported two frames over 33.3 ms with a 56 ms maximum and no way to say
+what they were. The audit now keeps the slowest frames with the collection count observed inside each one
+and how many units were alive, which settles it:
+
+- **Rules-only match, 4K native:** 12893 frames, 100% focused, median 16.67 ms, P95 16.82 ms, max 41.39 ms.
+  The only frame over the threshold is **frame 1** (41.39 ms, 9 units alive, **zero generation-0 collections
+  inside it**) — the first frame after the match starts, which is asset and pipeline warm-up rather than a
+  gameplay stall. No later frame exceeded the budget at all.
+- **Hybrid match with `qwen2.5:7b`, 4K native:** 19998 frames, 100% focused, median 16.67 ms, P95 32.07 ms,
+  max 89.29 ms, winner=0 at 358.17 simulated seconds, and the debrief replay before starting the next match
+  verified. Splitting the frames by whether a model request was in flight explains the tail completely:
+  frames **with** inference in flight are `n=17100, P95 33.53 ms, max 58.11 ms, 876 over budget`, while
+  **idle** frames are `n=2898, P95 17.14 ms, max 89.29 ms, 1 over budget` — that one being the same startup
+  frame. The process itself used `11.185 ms` of CPU per frame against a 16.67 ms frame, so the slow frames
+  wait outside the game's own work: they coincide with local inference competing for the machine
+  (`MODEL_LATENCY medianS=6.72 p95S=14.53 maxS=15.30`, `inferenceRealTimeRatio=0.999`, 40 requests, 112
+  orders applied, 46 rejected by validation, 0 failures).
+
+So the game holds its 30 Hz cadence; the hybrid tail is the cost of running a 7B model on the same Mac that
+is rendering a 4K match. Evidence: `playtests/native-match-rules-slow-frames.log`,
+`playtests/native-match-hybrid-qwen25-7b.log`.

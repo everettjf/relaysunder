@@ -1,0 +1,6 @@
+After auditing and fixing the hierarchical pathfinder (off by default) and adding its checks.
+The flat search is the default, so the scripted matches should be unchanged from both the previous
+commit and a second run of this build.
+
+pair_diff_lines=       0
+vs_last_commit_diff_lines=       0

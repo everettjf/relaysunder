@@ -190,17 +190,28 @@ orders use it behind `Simulation.HierarchicalPaths`; short hops, sea movement an
 keep the flat search.
 
 What it measured, and why it is off by default. Per order the hierarchical search matches the flat one
-(0.24-0.63 ms median) but costs **1.5-3x more per whole-army burst** (22.8-48.4 ms against 9.0-33.7 ms
-on the same fixture, allocation 2.5-3.3 KB against 2.3 KB per order). These maps are mostly open: nearly
-every cluster boundary is an entrance, so building and looking up the abstract edges costs more than the
-expansions the abstraction saves. It is correct — the benchmark validates every route's walkability, step
-adjacency and endpoints, and no fallback occurred in the recorded runs — but it is not the right lever
-here. `--routing-hierarchical` selects it for measurement; evidence in
-`playtests/routing-flat-at-cap.log` and `playtests/routing-hierarchical-at-cap.log`.
+but the whole-army burst costs far more: with the implementation corrected (see below) the cold drain for
+64 units is **50–130 ms** against **12–32 ms** flat, and the worst sustained tick on the largest map is
+**23.8 ms** against 7.5 ms. These maps are mostly open, so nearly every cluster boundary is an entrance,
+and the abstract search then needs thousands of cached local edge routes per query — 2123 for one
+cross-map order — which costs more than the 1621 expansions the flat search performs. It is not the right
+lever here, so it stays off by default; `--routing-hierarchical` selects it for measurement. Evidence:
+`playtests/routing-flat-at-cap.log`, `playtests/routing-hierarchical-fixed.log`.
 
-What did land from the same measurements: the flat search now reuses one priority queue instead of
-allocating one per path, which keeps the heap implementation and insertion order identical — so routes are
-unchanged — while cutting allocation from 14 KB to 2.3 KB per order.
+Two real bugs the checks found, and why the search is now covered by the suite. The first measurement of
+the hierarchical search was taken while it was **falling back to the flat search on every query** — it
+paid for the abstract search and then discarded the result, which is part of why the first numbers looked
+so bad. Adding `HierarchicalPathTests` exposed two defects: entrance sampling kept only one side of a
+cluster boundary, so many clusters had no entrances at all and the abstract graph was disconnected, and
+the start cell was missing from the abstract chain, so the start-to-entrance segment was never stitched
+and the route validator rejected every route as a jump. Both are fixed, and twelve checks now pin the
+path down: a long order is served hierarchically, the route is walkable, adjacent, height-legal and ends
+on the destination, it is never shorter than the optimal flat route and stays within half again of its
+length, the same query returns the same route, a building wall is routed around and never crossed, a
+plateau is crossed only at its ramp, short hops keep using the flat search, and an explicit exclusion
+keeps using the flat search too. It is therefore a tested, switchable alternative rather than dead code
+that could rot until someone measured it again — with the corrected numbers showing it is still the wrong
+choice on this map style.
 
 # Burst smoothing (landed)
 

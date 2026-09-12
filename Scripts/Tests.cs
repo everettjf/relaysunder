@@ -66,6 +66,7 @@ public static class Tests
             PathBurstTests.Run(Check);
             ReplayFileTests.Run(Check);
             PlateauTests.Run(Check);
+            HierarchicalPathTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

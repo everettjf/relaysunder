@@ -50,11 +50,14 @@ public sealed partial class Simulation
     private readonly PriorityQueue<int,float> hpaQueue=new();
     private readonly List<int> hpaSegment=new();
     private int[] hpaBfsQueue=Array.Empty<int>();
+    private bool[] hpaKeep=Array.Empty<bool>();
     private long hpaStatsSearches,hpaStatsLocal,hpaStatsAbstract,hpaStatsFallbacks;
     public long HpaSearches=>hpaStatsSearches;
     public long HpaAbstractExpansions=>hpaStatsAbstract;
     public long HpaLocalSearches=>hpaStatsLocal;
     public long HpaFallbacks=>hpaStatsFallbacks;
+    // Why the last hierarchical query gave up, for the diagnostics and the checks.
+    public string HpaLastFallback="";
 
     private int HpaCluster(int cellIndex)=>((cellIndex/Width)/HpaClusterSize)*hpaClusterColumns+(cellIndex%Width)/HpaClusterSize;
     private float HpaHeuristic(int index,int goalIndex)
@@ -75,25 +78,44 @@ public sealed partial class Simulation
             for(int i=0;i<clusters;i++)hpaEntrances[i]=new List<int>();
         }
         else foreach(var list in hpaEntrances)list.Clear();
+        int cells=Width*Height;
+        if(hpaKeep.Length<cells)hpaKeep=new bool[cells];
+        System.Array.Clear(hpaKeep);
+        // A boundary crossing must be an entrance for both clusters, so entrance cells are decided first
+        // and each kept cell then contributes itself and its cross-boundary neighbours. Sampling only one
+        // side leaves the abstract graph disconnected, which the hierarchical checks caught.
         for(int y=0;y<Height;y++)
         for(int x=0;x<Width;x++)
         {
             var cell=new Vector2I(x,y);
             if(!Terrain(cell))continue;
-            int cluster=(y/HpaClusterSize)*hpaClusterColumns+x/HpaClusterSize;
-            bool boundary=false,post=false;
+            bool post=false,vertical=false,horizontal=false;
             foreach(var direction in PathDirections)
             {
                 var next=cell+direction;
                 if(next.X<0||next.Y<0||next.X>=Width||next.Y>=Height)continue;
                 if(!Terrain(next)){post=true;continue;}
-                if(next.X/HpaClusterSize!=x/HpaClusterSize||next.Y/HpaClusterSize!=y/HpaClusterSize)boundary=true;
+                if(next.X/HpaClusterSize==x/HpaClusterSize&&next.Y/HpaClusterSize==y/HpaClusterSize)continue;
+                if(direction.X!=0)vertical=true;else horizontal=true;
             }
-            if(!boundary)continue;
-            if(!post&&(x%HpaEntranceSpacing!=0||y%HpaEntranceSpacing!=0))continue;
-            hpaEntrances[cluster].Add(y*Width+x);
+            if(!post&&!(vertical&&y%HpaEntranceSpacing==0)&&!(horizontal&&x%HpaEntranceSpacing==0))continue;
+            hpaKeep[y*Width+x]=true;
         }
-        int cells=Width*Height;
+        for(int y=0;y<Height;y++)
+        for(int x=0;x<Width;x++)
+        {
+            if(!hpaKeep[y*Width+x])continue;
+            var cell=new Vector2I(x,y);
+            hpaEntrances[y/HpaClusterSize*hpaClusterColumns+x/HpaClusterSize].Add(y*Width+x);
+            foreach(var direction in PathDirections)
+            {
+                var next=cell+direction;
+                if(next.X<0||next.Y<0||next.X>=Width||next.Y>=Height)continue;
+                if(!hpaKeep[next.Y*Width+next.X])continue;
+                if(next.X/HpaClusterSize==x/HpaClusterSize&&next.Y/HpaClusterSize==y/HpaClusterSize)continue;
+                hpaEntrances[next.Y/HpaClusterSize*hpaClusterColumns+next.X/HpaClusterSize].Add(next.Y*Width+next.X);
+            }
+        }
         if(hpaCost.Length<cells){hpaCost=new float[cells];hpaPrevious=new int[cells];hpaStamp=new int[cells];}
         hpaTerrainEpoch=Rocks.Count;
         hpaEdgeStamp=int.MinValue;
@@ -129,21 +151,25 @@ public sealed partial class Simulation
             var cell=Cell(unit.Position);
             if(cell.X>=0&&cell.Y>=0&&cell.X<Width&&cell.Y<Height)pathBlockedStamp[cell.Y*Width+cell.X]=hpaBlockerStamp;
         }
-        if(!HpaEnterable(end)||!HpaEnterable(start))return FindPath(from,to,false,null);
+        if(!HpaEnterable(end)||!HpaEnterable(start)){HpaLastFallback="endpoint-blocked";return FindPath(from,to,false,null);}
         int startIndex=start.Y*Width+start.X,endIndex=end.Y*Width+end.X;
         int startCluster=HpaCluster(startIndex),endCluster=HpaCluster(endIndex);
         int stamp=BlockerStamp();
         if(stamp!=hpaEdgeStamp){hpaEdgeCosts.Clear();hpaEdgePaths.Clear();hpaEdgeStamp=stamp;}
-        if(startCluster==endCluster||hpaEntrances[startCluster].Count==0||hpaEntrances[endCluster].Count==0)
-            return FindPath(from,to,false,null);
+        if(startCluster==endCluster){HpaLastFallback="same-cluster";return FindPath(from,to,false,null);}
+        if(hpaEntrances[startCluster].Count==0||hpaEntrances[endCluster].Count==0){HpaLastFallback="no-entrances";return FindPath(from,to,false,null);}
         hpaStatsSearches++;
         int visit=++hpaVisit;
         hpaQueue.Clear();
+        // The start cell is a real node of the abstract search so the backward walk from the goal ends on
+        // it: without this the chain began at the first entrance and the start-to-entrance segment was
+        // never stitched, which the route validation caught as a jump.
+        hpaStamp[startIndex]=visit;hpaCost[startIndex]=0;hpaPrevious[startIndex]=-1;
         foreach(int entrance in hpaEntrances[startCluster])
         {
             if(!HpaEnterable(new Vector2I(entrance%Width,entrance/Width)))continue;
             if(!LocalRoute(startIndex,entrance,out float cost,hpaSegment))continue;
-            HpaRelax(entrance,cost,-1,visit,endIndex);
+            HpaRelax(entrance,cost,startIndex,visit,endIndex);
         }
         bool found=false;
         while(hpaQueue.TryDequeue(out var index,out _))
@@ -176,7 +202,7 @@ public sealed partial class Simulation
         }
         if(!found||hpaStamp[endIndex]!=visit)
         {
-            hpaStatsFallbacks++;
+            hpaStatsFallbacks++;HpaLastFallback="abstract-search-failed";
             return FindPath(from,to,false,null);
         }
         var chain=new List<int>();
@@ -193,7 +219,7 @@ public sealed partial class Simulation
             }
             if(!LocalRoute(a,b,out _,hpaSegment))
             {
-                hpaStatsFallbacks++;
+                hpaStatsFallbacks++;HpaLastFallback=$"stitch-failed {a}->{b}";
                 return FindPath(from,to,false,null);
             }
             foreach(int index in hpaSegment)result.Add(new Vector2(index%Width,index/Width));
@@ -202,6 +228,7 @@ public sealed partial class Simulation
         if(!hierarchical)
         {
             hpaStatsFallbacks++;
+            if(HpaLastFallback.Length==0)HpaLastFallback="validation-failed";
             return FindPath(from,to,false,null);
         }
         return result;
@@ -228,10 +255,11 @@ public sealed partial class Simulation
         foreach(var waypoint in path)
         {
             var cell=Cell(waypoint);
-            if(!Terrain(cell))return false;
-            if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1)return false;
+            if(!Terrain(cell)){HpaLastFallback=$"route leaves terrain at {cell}";return false;}
+            if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1){HpaLastFallback=$"route jumps {previous}->{cell}";return false;}
             previous=cell;
         }
+        if(previous!=end)HpaLastFallback=$"route ends at {previous} instead of {end}";
         return previous==end;
     }
     // Cached local route between two cells of the same cluster. A pair that has no route inside its own
