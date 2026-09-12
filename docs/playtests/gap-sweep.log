@@ -1,0 +1,234 @@
+=== tutorial flow ===
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=88.398994 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Bastion time=88.4 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=87.099014 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Veil time=87.1 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=88.398994 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Bastion time=88.4 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=87.099014 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Veil time=87.1 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=85.232376 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Bastion time=85.2 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=83.932396 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Veil time=83.9 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=103.632095 decisions=0
+TUTORIAL_FLOW_CASE_OK map=3 faction=Bastion time=103.6 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=100.332146 decisions=0
+TUTORIAL_FLOW_CASE_OK map=3 faction=Veil time=100.3 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=98.63217 decisions=0
+TUTORIAL_FLOW_CASE_OK map=4 faction=Bastion time=98.6 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=95.99888 decisions=0
+TUTORIAL_FLOW_CASE_OK map=4 faction=Veil time=96.0 earned=640 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=100.23215 decisions=0
+TUTORIAL_FLOW_CASE_OK map=5 faction=Bastion time=100.2 earned=1120 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=96.96553 decisions=0
+TUTORIAL_FLOW_CASE_OK map=5 faction=Veil time=97.0 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=111.59864 decisions=0
+TUTORIAL_FLOW_CASE_OK map=6 faction=Bastion time=111.6 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=107.06538 decisions=0
+TUTORIAL_FLOW_CASE_OK map=6 faction=Veil time=107.1 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=98.665504 decisions=0
+TUTORIAL_FLOW_CASE_OK map=7 faction=Bastion time=98.7 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=95.89888 decisions=0
+TUTORIAL_FLOW_CASE_OK map=7 faction=Veil time=95.9 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=97.132195 decisions=0
+TUTORIAL_FLOW_CASE_OK map=8 faction=Bastion time=97.1 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=94.46557 decisions=0
+TUTORIAL_FLOW_CASE_OK map=8 faction=Veil time=94.5 earned=960 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=127.3984 decisions=0
+TUTORIAL_FLOW_CASE_OK map=9 faction=Bastion time=127.4 earned=1440 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=120.83183 decisions=0
+TUTORIAL_FLOW_CASE_OK map=9 faction=Veil time=120.8 earned=1280 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+TUTORIAL_FLOW_OK: 20 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+=== expanded map render ===
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+EXPANDED_VIEW expanded-0-opening center=(10, 18) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-0-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-0-base center=(10, 18) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-0-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-0-overview center=(23.5, 18) coreScreen=(358.125, 309.5)
+CAMERA_FRAME expanded-0-overview zoom=0.750 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+EXPANDED_VIEW expanded-1-opening center=(10, 18) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-1-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-1-base center=(10, 18) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-1-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-1-overview center=(23.5, 18) coreScreen=(358.125, 309.5)
+CAMERA_FRAME expanded-1-overview zoom=0.750 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+EXPANDED_VIEW expanded-2-opening center=(10, 15) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-2-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-2-base center=(10, 15) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-2-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-2-overview center=(23.5, 15) coreScreen=(358.125, 309.5)
+CAMERA_FRAME expanded-2-overview zoom=0.750 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+EXPANDED_VIEW expanded-3-opening center=(13, 36) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-3-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-3-base center=(13, 36) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-3-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-3-overview center=(47.5, 36) coreScreen=(302.99997, 278)
+CAMERA_FRAME expanded-3-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+EXPANDED_VIEW expanded-4-opening center=(12, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-4-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-4-base center=(12, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-4-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-4-overview center=(39.5, 30) coreScreen=(361.8, 311.6)
+CAMERA_FRAME expanded-4-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+EXPANDED_VIEW expanded-5-opening center=(13, 26) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-5-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-5-base center=(13, 26) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-5-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-5-overview center=(47.5, 26) coreScreen=(303, 278)
+CAMERA_FRAME expanded-5-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+EXPANDED_VIEW expanded-6-opening center=(13, 28) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-6-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-6-base center=(13, 28) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-6-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-6-overview center=(47.5, 18) coreScreen=(219, 326)
+CAMERA_FRAME expanded-6-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+EXPANDED_VIEW expanded-7-opening center=(10, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-7-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-7-base center=(10, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-7-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-7-overview center=(39.5, 30) coreScreen=(345, 302)
+CAMERA_FRAME expanded-7-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+EXPANDED_VIEW expanded-8-opening center=(11, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-8-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-8-base center=(11, 30) coreScreen=(543.83997, 415.62286)
+CAMERA_FRAME expanded-8-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-8-overview center=(39.5, 30) coreScreen=(353.4, 306.80002)
+CAMERA_FRAME expanded-8-overview zoom=0.400 size=(1280, 800)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+EXPANDED_VIEW expanded-9-opening center=(13, 36) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-9-opening zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-9-base center=(13, 36) coreScreen=(543.84, 415.62286)
+CAMERA_FRAME expanded-9-base zoom=1.177 size=(1280, 800)
+EXPANDED_VIEW expanded-9-overview center=(47.5, 35.5) coreScreen=(298.8, 280.4)
+CAMERA_FRAME expanded-9-overview zoom=0.400 size=(1280, 800)
+EXPANDED_MAP_RENDER_OK 10 maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp
+=== native match ===
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_BEGIN Ashen Crossing / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / model=Rules only (no model) / no resets
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+NATIVE_MATCH_CPU game=30.0 windowCores=0.490 averageCores=0.490; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=9.0 residentMB=417.7 audioFrames=28 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=60.0 windowCores=0.468 averageCores=0.479; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=16 cores=1500/1500 managedMB=11.8 residentMB=418.6 audioFrames=74 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=90.0 windowCores=0.481 averageCores=0.480; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=27 cores=1500/1500 managedMB=7.6 residentMB=419.8 audioFrames=102 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=120.0 windowCores=0.515 averageCores=0.488; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=41 cores=1500/1500 managedMB=4.5 residentMB=421.0 audioFrames=130 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=130.83
+NATIVE_MATCH_CPU game=150.0 windowCores=0.845 averageCores=0.561; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.8 living=52 cores=1500/1500 managedMB=9.2 residentMB=276.6 audioFrames=172 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+NATIVE_MATCH_CPU game=180.0 windowCores=1.048 averageCores=0.642; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.8 living=31 cores=1500/1500 managedMB=8.9 residentMB=285.9 audioFrames=2006 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+NATIVE_MATCH_CPU game=210.0 windowCores=1.041 averageCores=0.699; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.8 living=28 cores=615/1500 managedMB=5.8 residentMB=286.0 audioFrames=5300 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+MATCH_END winner=1 time=214.91695 decisions=0
+NATIVE_SUPPORT_RESULT decisions=0 applied=0 repairPulses=63; pulses include local-rule repairs
+NATIVE_SIEGE_LAUNCHES player=3 computer=11
+NATIVE_MATCH_AI model=Rules only (no model) requests=0 applied=0 failures=0 cancelled=0 rejected=0
+NATIVE_MATCH_PACING all[n=17370 medianMs=10.61 p95Ms=16.76 maxMs=1072.79 over33=5 over50=1] inferenceInFlight[n=0] idle[n=17370 medianMs=10.61 p95Ms=16.76 maxMs=1072.79 over33=5 over50=1]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps
+NATIVE_MATCH_CONCURRENCY requests=0 applied=0 failed=0 cancelled=0 rejected=0 pendingFrames=0 maxBatchUnits=0 simSecondsDuringInference=0.00 wallSecondsDuringInference=0.00 inferenceRealTimeRatio=0.000; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests
+NATIVE_MATCH_MODEL_LATENCY samples=0 medianS=0.00 p95S=0.00 maxS=0.00; last 0 completed requests
+NATIVE_MATCH_APPLY replies=0 totalMs=0.0 meanMs=0.00 maxMs=0.00; time spent applying model decisions inside _Process, including the pathfinding their orders trigger
+NATIVE_MATCH_CPU_SUMMARY cpuSeconds=152.40 wallSeconds=215.73 averageCores=0.706 cpuMsPerFrame=8.774; whole process CPU, so a low value beside slow frames means the frame waited outside the game's own CPU work
+NATIVE_MATCH_FOCUS frames=17370 focusedFrames=7848 focusedWallSeconds=130.9 wallSeconds=215.7; an unfocused window changes the pacing regime on this machine
+NATIVE_MATCH_MEMORY baselineResidentMB=417.70 peakSampledResidentMB=421.02 peakManagedMB=11.76; sparse 30-second samples, not a leak proof or peak GPU memory measurement
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=214.92 wallSeconds=215.73 frames=17370 medianMs=10.61 p95Ms=16.76 maxMs=1072.79 peakLiving=56 peakNaval=0 sampledPeakManagedMB=11.8 audioFrames=5935 pixels=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button
+=== routing at cap ===
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"ROUTING_COLD","map":"Frontier Expanse","mapIndex":3,"width":96,"height":72,"playableCells":6882,"buildings":2,"units":64,"totalMs":35.78,"orderMs":2.796,"drainTicks":8,"drainMs":32.984,"worstDrainTickMs":12.013,"medianMs":0,"p95Ms":0.433,"maxMs":0.568,"minWaypoints":78,"maxWaypoints":103,"medianExpansions":823,"maxExpansions":1079,"searchesPerOrder":0.09,"allocatedBytes":256376,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Frontier Expanse","mapIndex":3,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.34,"repathMaxMs":3.876,"tickMedianMs":0.161,"tickP95Ms":4.16,"tickMaxMs":7.33,"combinedP95Ms":4.172,"combinedMaxMs":8.342,"allocatedBytesPerTick":22628,"longestRouteWaypoints":103,"burstAllocatedKB":132,"worstBurstMs":3.876,"worstBurstAllocatedKB":18,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":57.8,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Iron Corridor","mapIndex":4,"width":80,"height":60,"playableCells":4760,"buildings":2,"units":64,"totalMs":24.985,"orderMs":1.043,"drainTicks":8,"drainMs":23.942,"worstDrainTickMs":6.377,"medianMs":0,"p95Ms":0.163,"maxMs":0.225,"minWaypoints":64,"maxWaypoints":88,"medianExpansions":929,"maxExpansions":929,"searchesPerOrder":0.09,"allocatedBytes":255704,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Iron Corridor","mapIndex":4,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.003,"repathMaxMs":1.581,"tickMedianMs":0.159,"tickP95Ms":3.887,"tickMaxMs":6.918,"combinedP95Ms":3.897,"combinedMaxMs":6.918,"allocatedBytesPerTick":23133,"longestRouteWaypoints":88,"burstAllocatedKB":122,"worstBurstMs":1.581,"worstBurstAllocatedKB":17,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":56.98,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Tempest Coast","mapIndex":5,"width":96,"height":72,"playableCells":4988,"buildings":2,"units":64,"totalMs":20.199,"orderMs":1.966,"drainTicks":8,"drainMs":18.233,"worstDrainTickMs":6.672,"medianMs":0,"p95Ms":0.266,"maxMs":0.498,"minWaypoints":83,"maxWaypoints":109,"medianExpansions":750,"maxExpansions":1954,"searchesPerOrder":0.09,"allocatedBytes":256576,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Tempest Coast","mapIndex":5,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.713,"repathMaxMs":2.813,"tickMedianMs":0.164,"tickP95Ms":4.002,"tickMaxMs":4.397,"combinedP95Ms":4.003,"combinedMaxMs":6.763,"allocatedBytesPerTick":23462,"longestRouteWaypoints":109,"burstAllocatedKB":121,"worstBurstMs":2.813,"worstBurstAllocatedKB":18,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":54.09,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Glacier Strait","mapIndex":6,"width":96,"height":72,"playableCells":5724,"buildings":2,"units":64,"totalMs":17.047,"orderMs":1.791,"drainTicks":8,"drainMs":15.256,"worstDrainTickMs":6.126,"medianMs":0,"p95Ms":0.304,"maxMs":0.339,"minWaypoints":80,"maxWaypoints":107,"medianExpansions":1157,"maxExpansions":1299,"searchesPerOrder":0.09,"allocatedBytes":256224,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Glacier Strait","mapIndex":6,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.038,"repathMaxMs":2.174,"tickMedianMs":0.18,"tickP95Ms":4.132,"tickMaxMs":5.126,"combinedP95Ms":4.132,"combinedMaxMs":6.34,"allocatedBytesPerTick":28315,"longestRouteWaypoints":107,"burstAllocatedKB":126,"worstBurstMs":2.174,"worstBurstAllocatedKB":18,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":53.75,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Canyon Pass","mapIndex":7,"width":80,"height":60,"playableCells":4692,"buildings":2,"units":64,"totalMs":12.282,"orderMs":0.804,"drainTicks":8,"drainMs":11.478,"worstDrainTickMs":5.612,"medianMs":0,"p95Ms":0.109,"maxMs":0.179,"minWaypoints":64,"maxWaypoints":88,"medianExpansions":352,"maxExpansions":750,"searchesPerOrder":0.09,"allocatedBytes":261512,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Canyon Pass","mapIndex":7,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":0.895,"repathMaxMs":1.254,"tickMedianMs":0.158,"tickP95Ms":3.851,"tickMaxMs":4.467,"combinedP95Ms":3.856,"combinedMaxMs":4.828,"allocatedBytesPerTick":22879,"longestRouteWaypoints":88,"burstAllocatedKB":125,"worstBurstMs":1.254,"worstBurstAllocatedKB":17,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":56.01,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Bitumen Flats","mapIndex":8,"width":80,"height":60,"playableCells":4768,"buildings":2,"units":64,"totalMs":14.21,"orderMs":1.308,"drainTicks":8,"drainMs":12.901,"worstDrainTickMs":6.009,"medianMs":0,"p95Ms":0.178,"maxMs":0.363,"minWaypoints":64,"maxWaypoints":88,"medianExpansions":1489,"maxExpansions":1489,"searchesPerOrder":0.09,"allocatedBytes":255880,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Bitumen Flats","mapIndex":8,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.059,"repathMaxMs":1.771,"tickMedianMs":0.162,"tickP95Ms":4.196,"tickMaxMs":4.687,"combinedP95Ms":4.197,"combinedMaxMs":5.579,"allocatedBytesPerTick":23023,"longestRouteWaypoints":88,"burstAllocatedKB":122,"worstBurstMs":1.771,"worstBurstAllocatedKB":17,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":56.97,"alive":64,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Ashfall Atoll","mapIndex":9,"width":96,"height":72,"playableCells":5724,"buildings":2,"units":64,"totalMs":15.964,"orderMs":1.427,"drainTicks":8,"drainMs":14.537,"worstDrainTickMs":5.849,"medianMs":0,"p95Ms":0.221,"maxMs":0.274,"minWaypoints":82,"maxWaypoints":103,"medianExpansions":802,"maxExpansions":1053,"searchesPerOrder":0.09,"allocatedBytes":256224,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Ashfall Atoll","mapIndex":9,"units":64,"ticks":1800,"simulationSeconds":60,"repaths":576,"repathBursts":9,"repathMedianMs":1.051,"repathMaxMs":1.846,"tickMedianMs":0.171,"tickP95Ms":4.135,"tickMaxMs":22.79,"combinedP95Ms":4.135,"combinedMaxMs":22.79,"allocatedBytesPerTick":24455,"longestRouteWaypoints":103,"burstAllocatedKB":133,"worstBurstMs":1.846,"worstBurstAllocatedKB":18,"worstBurstCollections":0,"burstGen0":0,"burstGen1":0,"burstGen2":0,"furthestTravelledTiles":54.1,"alive":64,"renderingMeasured":false}
+ROUTING_BENCHMARK_OK: validated long-distance routes on every large theater, no rendering and no model
+DONE

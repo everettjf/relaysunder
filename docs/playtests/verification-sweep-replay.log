@@ -1,0 +1,8 @@
+Verification sweep after burst smoothing and the replay feature.
+Native match audit: the window lost focus during the run (WINDOW_FOCUS_LOST at t=130.83) and the
+sample was stopped by the harness timeout at 210 simulated seconds, so this sweep does not re-establish
+a completed native full match; the focused runs recorded in the earlier playtest logs remain the evidence
+for that, and this run is retained for its CPU/memory samples only.
+
+pair_diff_lines=       0
+vs_last_commit_diff_lines=       0
