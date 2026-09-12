@@ -170,8 +170,9 @@ public sealed partial class Simulation
     }
     private void TickComputerChronoField()
     {
-        if(ComputerChronoTarget(1) is { } chronoTarget)CastChrono(1,chronoTarget,out _);
-        if(ComputerFieldTarget(1) is { } fieldTarget)CastField(1,fieldTarget,out _);
+        // Veil owns the chrono chamber, Bastion the field emitter.
+        if(Teams[1].Faction==Faction.Veil&&ComputerChronoTarget(1) is { } chronoTarget)CastChrono(1,chronoTarget,out _);
+        if(Teams[1].Faction==Faction.Bastion&&ComputerFieldTarget(1) is { } fieldTarget)CastField(1,fieldTarget,out _);
     }
     // Advances the clock like Tick does, so a fixture can watch a two-second telegraph without running the
     // whole simulation.

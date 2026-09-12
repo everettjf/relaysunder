@@ -38,6 +38,16 @@ public partial class Main
             if(!buildButtons.ContainsKey(Kind.StormConduit))
                 throw new Exception("The storm conduit is not in the build catalog");
             sim.Teams[0].Credits=8000;
+            // Faction ownership: each side owns two of the four superweapons and is refused the other two.
+            int Units(Kind kind)=>sim.Units.Count(u=>u.Team==0&&u.Kind==kind);
+            var ownFaction=sim.Teams[0].Faction;
+            bool bastion=ownFaction==Faction.Bastion;
+            string ownGate=sim.BuildRequirement(0,bastion?Kind.StormConduit:Kind.MissileSilo);
+            string foreignGate=sim.BuildRequirement(0,bastion?Kind.MissileSilo:Kind.StormConduit);
+            if(ownGate=="Bastion technology only."||ownGate=="Veil technology only.")
+                throw new Exception($"The {ownFaction} player was refused its own superweapon: {ownGate}");
+            if(foreignGate!=(bastion?"Veil technology only.":"Bastion technology only."))
+                throw new Exception($"The {ownFaction} player was not refused the other faction's superweapon: {foreignGate}");
             // The gate is proven the way a player meets it: refused, then opened by the building it names.
             string gate=sim.BuildRequirement(0,Kind.StormConduit);
             if(gate!="Requires completed vehicle factory.")
@@ -49,6 +59,14 @@ public partial class Main
             Unit Construct(Kind kind,bool complete=true)
             {
                 var requirement=sim.BuildRequirement(0,kind);
+                // Faction technology is asserted separately below, so a foreign superweapon is placed directly
+                // here: the audit is about what the power does, not about how its building was paid for.
+                if(requirement=="Bastion technology only."||requirement=="Veil technology only.")
+                {
+                    var placed=sim.Spawn(0,kind,sim.Base(0).Position+new Vector2(2+Units(kind),4));
+                    placed.Construction=0;placed.Hp=placed.MaxHp;placed.Revision++;
+                    return placed;
+                }
                 if(requirement!=""&&requirement!="Insufficient credits.")
                     throw new Exception($"The audit cannot reach the {kind} stage: {requirement}");
                 foreach(var site in sites)
@@ -142,7 +160,14 @@ public partial class Main
             sim.RefreshVision();
             sim.RefreshVision();
             sim.TickComputerStormForTest();
-            if(!sim.Storms.Any(storm=>storm.Team==1))throw new Exception("The computer did not call its charged storm");
+            // The computer only uses the technology its own faction owns: a Bastion computer calls the storm it
+            // charged, a Veil one refuses to touch a Bastion superweapon even with the building handed to it.
+            if(sim.Teams[1].Faction==Faction.Bastion)
+            {
+                if(!sim.Storms.Any(storm=>storm.Team==1))throw new Exception("The computer did not call its charged storm");
+            }
+            else if(sim.Storms.Any(storm=>storm.Team==1))
+                throw new Exception("A Veil computer called a Bastion superweapon");
             UpdateEconomyUI();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
 

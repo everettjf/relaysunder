@@ -180,6 +180,8 @@ public partial class Main
                 ("LOW POWER / 35% speed",new CatalogStatus("LOW POWER / 35% speed",none)),
                 ("Queue full (5).",new CatalogStatus("Queue full (5).",none)),
                 ("Need $550 more",new CatalogStatus("Need ${0} more",new object[]{550})),
+                ("Bastion technology only.",new CatalogStatus("Bastion technology only.",none)),
+                ("Veil technology only.",new CatalogStatus("Veil technology only.",none)),
             })
             {
                 SetCatalogContent(statusCard,"Power plant",150,status,true);

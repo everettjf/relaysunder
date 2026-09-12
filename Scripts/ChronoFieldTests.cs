@@ -21,6 +21,26 @@ public static class ChronoFieldTests
     }
     public static void Run(Action<bool,string> check)
     {
+        // 0. Faction ownership: each side owns two superweapons and is refused the other two, first thing,
+        //    before credits or prerequisites are mentioned.
+        var bastion=new Simulation{ComputerEnabled=false};bastion.Teams[0].Faction=Faction.Bastion;bastion.Teams[0].Credits=9000;
+        var veil=new Simulation{ComputerEnabled=false};veil.Teams[0].Faction=Faction.Veil;veil.Teams[0].Credits=9000;
+        check(bastion.BuildRequirement(0,Kind.StormConduit)!="Bastion technology only."&&
+            bastion.BuildRequirement(0,Kind.FieldEmitter)!="Bastion technology only.",
+            "superweapon powers: Bastion may build the storm and the dome");
+        check(bastion.BuildRequirement(0,Kind.MissileSilo)=="Veil technology only."&&
+            bastion.BuildRequirement(0,Kind.ChronoChamber)=="Veil technology only.",
+            "superweapon powers: Bastion is refused the warhead and the chrono chamber before any other reason");
+        check(veil.BuildRequirement(0,Kind.MissileSilo)!="Veil technology only."&&
+            veil.BuildRequirement(0,Kind.ChronoChamber)!="Veil technology only.",
+            "superweapon powers: Veil may build the warhead and the chrono chamber");
+        check(veil.BuildRequirement(0,Kind.StormConduit)=="Bastion technology only."&&
+            veil.BuildRequirement(0,Kind.FieldEmitter)=="Bastion technology only.",
+            "superweapon powers: Veil is refused the storm and the dome");
+        int Owned(Faction faction)=>Content.Buildings.Count(kind=>Content.Get(kind).Owner==faction);
+        check(Owned(Faction.Bastion)==2&&Owned(Faction.Veil)==2,
+            "superweapon powers: each faction owns exactly two superweapon buildings");
+
         // 1. Both buildings are gated, catalogued and power-hungry.
         var gate=new Simulation{ComputerEnabled=false};gate.Teams[0].Credits=9000;
         gate.Spawn(0,Kind.PowerPlant,new(4,10));gate.Spawn(0,Kind.Refinery,new(6,10));
@@ -132,6 +152,7 @@ public static class ChronoFieldTests
         sim=new Simulation{ComputerEnabled=false};
         for(int i=0;i<5;i++)sim.Spawn(1,Kind.PowerPlant,new(4,10+i*2));
         sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Factory,new(8,10));
+        sim.Teams[1].Faction=Faction.Veil;
         var aiChamber=sim.Spawn(1,Kind.ChronoChamber,new(6,14));aiChamber.Construction=0;
         var aiEmitter=sim.Spawn(1,Kind.FieldEmitter,new(10,14));aiEmitter.Construction=0;
         sim.Time=60;

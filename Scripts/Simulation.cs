@@ -423,6 +423,13 @@ public sealed partial class Simulation
     public string BuildRequirement(int team,Kind kind)
     {
         if(!Content.Buildings.Contains(kind))return "Not a buildable structure.";
+        // Faction technology is answered first: telling a player they need a factory for a building they may
+        // never own would be a lie, and the computer reads the two stable keys rather than parsing a sentence.
+        // Only the two playable factions have a tech tree; the independent faction used by fixtures and
+        // scenarios owns nothing and may therefore build anything.
+        if(Content.Get(kind).Owner is { } owner&&Teams[team].Faction is Faction.Bastion or Faction.Veil
+            &&owner!=Teams[team].Faction)
+            return owner==Faction.Bastion?"Bastion technology only.":"Veil technology only.";
         if(Finished||!Base(team).Alive)return "No command core.";
         if(Teams[team].Credits<Content.Get(kind).Cost)return "Insufficient credits.";
         if(kind is Kind.DroneBay or Kind.Sentinel&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
@@ -566,9 +573,21 @@ public sealed partial class Simulation
         if(need==null&&!recovering)need=PlannedPhotonDefense(team);
         // A mature economy adds the superweapon: one conduit, funded with a margin so the charge is not the
         // only thing the computer owns.
-        if(need==null&&!recovering&&Time>420&&CountWithQueues(team,Kind.Harvester)>=2&&
+        // Superweapons are faction technology, so the computer asks for the ones it can actually build; a
+        // refusal from BuildRequirement would otherwise leave it retrying a building it may never own.
+        bool ownsBastion=Teams[team].Faction==Faction.Bastion;
+        if(need==null&&!recovering&&Time>420&&CountWithQueues(team,Kind.Harvester)>=2&&ownsBastion&&
             Teams[team].Credits>=Content.Get(Kind.StormConduit).Cost+400&&
             !Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.StormConduit))need=Kind.StormConduit;
+        if(need==null&&!recovering&&Time>420&&CountWithQueues(team,Kind.Harvester)>=2&&!ownsBastion&&
+            Teams[team].Credits>=Content.Get(Kind.MissileSilo).Cost+400&&
+            !Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.MissileSilo))need=Kind.MissileSilo;
+        if(need==null&&!recovering&&Time>480&&CountWithQueues(team,Kind.Harvester)>=2&&ownsBastion&&
+            Teams[team].Credits>=Content.Get(Kind.FieldEmitter).Cost+400&&
+            !Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.FieldEmitter))need=Kind.FieldEmitter;
+        if(need==null&&!recovering&&Time>480&&CountWithQueues(team,Kind.Harvester)>=2&&!ownsBastion&&
+            Teams[team].Credits>=Content.Get(Kind.ChronoChamber).Cost+400&&
+            !Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.ChronoChamber))need=Kind.ChronoChamber;
         int airDefenseReserve=0;
         if(need!=null)
         {

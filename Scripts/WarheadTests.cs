@@ -113,6 +113,7 @@ public static class WarheadTests
         sim=new Simulation{ComputerEnabled=false};
         for(int i=0;i<3;i++)sim.Spawn(1,Kind.PowerPlant,new(4,10+i*2));
         sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Factory,new(8,10));
+        sim.Teams[1].Faction=Faction.Veil;
         var aiSilo=sim.Spawn(1,Kind.MissileSilo,new(6,14));aiSilo.Construction=0;
         sim.Teams[1].NukeCharge=Simulation.NukeChargeSeconds;sim.Time=60;sim.Teams[1].NukeChargedAt=sim.Time;
         check(sim.ComputerWarheadTarget(1)==null,"warhead: the computer waits after the charge completes");

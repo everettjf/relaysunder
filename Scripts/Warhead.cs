@@ -103,6 +103,8 @@ public sealed partial class Simulation
     }
     private void TickComputerWarhead()
     {
+        // The warhead is Veil technology.
+        if(Teams[1].Faction!=Faction.Veil)return;
         if(ComputerWarheadTarget(1) is not { } target)return;
         CastWarhead(1,target,out _);
     }

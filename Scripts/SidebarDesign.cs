@@ -67,6 +67,8 @@ public partial class Main
         string? shortForm=status.Key switch
         {
             "Requires completed vehicle factory."=>"Needs Factory",
+            "Bastion technology only."=>"Needs Bastion tech",
+            "Veil technology only."=>"Needs Veil tech",
             "Requires completed barracks."=>"Needs Barracks",
             "This map has no navigable sea."=>"No sea on this map",
             "Unit cap includes queued units"=>"Unit cap reached",

@@ -257,6 +257,14 @@ in which friendly units and buildings take no damage at all - from shells, a sto
 **Missile Silo**'s warhead is described above. Charges are owned by their buildings: a blackout pauses them and
 losing the building loses the charge, which is the counter every time.
 
+### Faction superweapons
+
+The four superweapons are faction technology rather than shared content: **Bastion Union** builds the storm
+conduit (lightning storm) and the field emitter (a damage-proof dome), **Veil Directorate** builds the missile
+silo (an interceptable tactical warhead) and the chrono chamber (a marked teleport). The catalog shows the
+other side's building as a disabled card that says why, and the computer opponent only builds and only fires
+what its own faction owns - so which superweapon you face tells you which faction you are facing.
+
 ### Strike aircraft
 
 The drone bay also builds two aircraft the Hornet cannot replace. The **Skyhammer** (400 credits, needs a

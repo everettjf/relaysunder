@@ -41,10 +41,10 @@ public static class Combat
         Kind.Harvester=>"Economy / carries 160 credits",
         Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Aegis fire tear it apart, so scout first.",
         Kind.Marauder=>"Gunship / sustained anti-vehicle and anti-infantry fire / no minimum range / cannot fight air\nNeeds a barracks as well as a drone bay. Kestrels and Sentinel arrays are its counter.",
-        Kind.StormConduit=>"Superweapon building / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
-        Kind.MissileSilo=>"Superweapon building / charges for seven minutes / launches an interceptable tactical warhead\nThe missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
-        Kind.ChronoChamber=>"Superweapon building / charges for four minutes / shifts the six nearest ground units to marked terrain\nThe arrival point and every traveller are marked for two seconds first. Destroy the chamber or cut its power to stop the charge.",
-        Kind.FieldEmitter=>"Superweapon building / charges for three minutes / raises a damage-proof dome over four tiles\nFriendly units and buildings inside take no damage for twelve seconds. Destroy the emitter or attack elsewhere.",
+        Kind.StormConduit=>"Bastion superweapon / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory and is Bastion technology only. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
+        Kind.MissileSilo=>"Veil superweapon / charges for seven minutes / launches an interceptable tactical warhead\nNeeds a vehicle factory and is Veil technology only. The missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
+        Kind.ChronoChamber=>"Veil superweapon / charges for four minutes / shifts the six nearest ground units to marked terrain\nVeil technology only. The arrival point and every traveller are marked for two seconds first. Destroy the chamber or cut its power to stop the charge.",
+        Kind.FieldEmitter=>"Bastion superweapon / charges for three minutes / raises a damage-proof dome over four tiles\nBastion technology only. Friendly units and buildings inside take no damage for twelve seconds. Destroy the emitter or attack elsewhere.",
         _=>""
     });
 }

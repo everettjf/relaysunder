@@ -1,6 +1,6 @@
 Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 
-LOCALE_LOADED keys=523 source=res://localization/zh_Hans.json
+LOCALE_LOADED keys=675 source=res://localization/zh_Hans.json
 LOCALE_FONT_OK bundled CJK face is the default font
 LOCALE_SETTING language=en saved=en
 TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c

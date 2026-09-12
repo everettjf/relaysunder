@@ -47,12 +47,19 @@ Engine work:
 Four powers, two per faction, so the factions differ in *what they can do* rather than only in numbers. Each
 is unlocked by a building, charged by a timer, aimed by hand (and by the computer), and countered.
 
-| Power | Building (cost / build / power) | Charge | Effect | Counter |
+Four powers, two per faction, and the ownership is enforced rather than implied: `Content.Definition` carries
+an `Owner`, `BuildRequirement` answers the refusal before it mentions credits or prerequisites (a player who
+can never own a building should not be told to finish a factory first), the catalog shows the other side's
+superweapon as a disabled card with the reason, and the computer only asks for the technology its own faction
+owns. The two playable factions each own exactly two; the independent faction used by fixtures and scenarios
+owns none and may build anything.
+
+| Power | Owner | Building (cost / build / power) | Charge | Effect | Counter |
 | --- | --- | --- | --- | --- |
-| **Lightning storm** — *Storm Conduit* (Bastion) | 1200 / 40 s / −150 | 5 min | After a 3 s build-up over a marked area (radius 6), repeated strikes for 6 s: 120 damage per pulse to ground units, 60 to buildings, air unaffected; power in the area is knocked out for 8 s | Kill the conduit, spread out, blackout its power, or stay mobile: the strikes follow the marker |
-| **Tactical warhead** — *Missile Silo* (Veil) | 1400 / 45 s / −175 | 7 min | A missile rises, is visible to both sides for 8 s with a siren, then detonates: 600 damage at the centre falling to 120 at radius 7 to everything (air takes half), leaving radiation for 15 s | Aegis and Sentinel can shoot the missile down (`CombatLayer.Missile`), power denial, or killing the silo before launch |
-| **Chrono shift** — *Chrono Chamber* (Veil) | 1000 / 35 s / −125 | 4 min | Teleports up to six of your ground units to a targeted cell after a 2 s build-up; arrivals are briefly stunned | Kill the chamber, or defend the obvious targets; the arrival point is marked during the build-up |
-| **Aegis field** — *Field Emitter* (Bastion) | 900 / 30 s / −100 | 3 min | A dome over a 4-tile radius for 12 s: friendly units and buildings inside take no damage | Wait it out, attack elsewhere, or destroy the emitter; it covers a small area only |
+| **Lightning storm** — *Storm Conduit* | Bastion | 1200 / 40 s / −150 | 5 min | After a 3 s build-up over a marked area (radius 6), repeated strikes for 6 s: 120 damage per pulse to ground units, 60 to buildings, air unaffected; power in the area is knocked out for 8 s | Kill the conduit, spread out, blackout its power, or stay mobile: the strikes follow the marker |
+| **Tactical warhead** — *Missile Silo* | Veil | 1400 / 45 s / −175 | 7 min | A missile rises, is visible to both sides for 8 s with a siren, then detonates: 600 damage at the centre falling to 120 at radius 7 to everything (air takes half), leaving radiation for 15 s | Aegis and Sentinel can shoot the missile down (`CombatLayer.Missile`), power denial, or killing the silo before launch |
+| **Chrono shift** — *Chrono Chamber* | Veil | 1000 / 35 s / −125 | 4 min | Teleports up to six of your ground units to a targeted cell after a 2 s build-up; arrivals are briefly stunned | Kill the chamber, or defend the obvious targets; the arrival point is marked during the build-up |
+| **Aegis field** — *Field Emitter* | Bastion | 900 / 30 s / −100 | 3 min | A dome over a 4-tile radius for 12 s: friendly units and buildings inside take no damage | Wait it out, attack elsewhere, or destroy the emitter; it covers a small area only |
 
 Shared engine work, all of which the codebase already hints at:
 

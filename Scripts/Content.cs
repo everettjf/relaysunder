@@ -3,7 +3,7 @@ namespace SignalFront;
 [System.Flags]
 public enum CombatLayer { None=0, Ground=1, Air=2, Missile=4 }
 public sealed record Definition(string Name, int Cost, float Seconds, float Health, int Power = 0, Kind? Producer = null,
-    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None,Kind? Prereq=null);
+    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None,Kind? Prereq=null,Faction? Owner=null);
 public static class Content
 {
     // 40-credit batches: close-refinery income is bounded near $1,000/min per miner.
@@ -36,12 +36,14 @@ public static class Content
         [Kind.Skyhammer] = new("Skyhammer strike fighter", 400, 22, 120, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Factory),
         [Kind.Marauder] = new("Marauder gunship", 340, 18, 160, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Barracks),
         // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
-        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory),
+        // Superweapons are faction technology: Bastion fields the storm and the dome, Veil the warhead and
+        // the chrono chamber, so the two sides differ in what they can do rather than only in numbers.
+        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory, Owner: Faction.Bastion),
         // Superweapon: the warhead, its flight and its radiation live in Scripts/Warhead.cs.
-        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory),
+        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory, Owner: Faction.Veil),
         // Superweapons: chrono shift and the Aegis field live in Scripts/SuperweaponPowers.cs.
-        [Kind.ChronoChamber] = new("Chrono chamber", 1000, 35, 650, -125, Prereq: Kind.Factory),
-        [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory)
+        [Kind.ChronoChamber] = new("Chrono chamber", 1000, 35, 650, -125, Prereq: Kind.Factory, Owner: Faction.Veil),
+        [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
     };
     public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter };
     public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder };

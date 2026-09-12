@@ -57,9 +57,10 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
   two-second marked build-up, stunned arrivals) and the Aegis field (Field Emitter, three-minute charge,
   four-tile damage-proof dome for twelve seconds). 45 rule checks (`TESTS_OK 1216`); `--superweapon-audit`
   now plays all four powers.
-- [ ] Faction assignment: the plan gives the conduit to Bastion and the silo to Veil; both are currently
-  buildable by both factions, which is deliberate for this pass. A `Definition` faction field (or a catalog
-  filter) would restore the asymmetry.
+- [x] Faction assignment: `Definition.Owner` gives the storm conduit and the field emitter to Bastion and the
+  missile silo and the chrono chamber to Veil. The refusal is answered before credits or prerequisites, the
+  catalog shows the other side's superweapon as a disabled card with the reason, the computer only builds and
+  only casts the technology it owns, and the rule suite asserts that each faction owns exactly two.
 - [x] Phase 3: the Skyhammer strike fighter (bomb pass with a minimum range and a 14 s reload, 1.6x Hornet
   speed) and the Marauder gunship (slow, tough, 0.55 s bursts, no minimum range), with two extra tech gates,
   computer use, procedural art and 26 rule checks plus `--strike-air-audit`. `--rotation-render-audit` derives

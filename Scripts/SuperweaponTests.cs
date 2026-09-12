@@ -116,6 +116,8 @@ public static class SuperweaponTests
 
         // 6. The computer uses it, and it waits for a cluster rather than firing at nothing.
         sim=new Simulation{ComputerEnabled=false};
+        // The storm is Bastion technology, so the computer under test is Bastion.
+        sim.Teams[1].Faction=Faction.Bastion;
         sim.Spawn(1,Kind.PowerPlant,new(4,10));sim.Spawn(1,Kind.PowerPlant,new(4,12));sim.Spawn(1,Kind.PowerPlant,new(4,14));sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Factory,new(8,10));
         var aiConduit=sim.Spawn(1,Kind.StormConduit,new(6,14));sim.Teams[1].StormCharge=Simulation.StormChargeSeconds;
         // The clock is moved forward first: a charge cannot complete at t=0, so "completed ten seconds ago"

@@ -118,11 +118,10 @@ public sealed partial class Simulation
     internal void TickStormChargeForTest(float dt)=>TickStormCharge(dt);
     private void TickComputerStorm()
     {
-        for(int team=1;team<2;team++)
-        {
-            if(ComputerStormTarget(team) is not { } target)continue;
-            CastStorm(team,target,out _);
-        }
+        // The storm is Bastion technology; a Veil computer never has the conduit to charge.
+        if(Teams[1].Faction!=Faction.Bastion)return;
+        if(ComputerStormTarget(1) is not { } target)return;
+        CastStorm(1,target,out _);
     }
 }
 public partial class Main
