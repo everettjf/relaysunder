@@ -9,6 +9,8 @@ public sealed partial class Simulation
     internal void ApplyDamage(Unit unit,float amount)
     {
         if(!unit.Alive||amount<=0)return;
+        // A friendly Aegis dome makes everything inside it immune, whatever the source.
+        if(Fielded(unit))return;
         unit.Hp-=amount;
         if(unit.Alive)return;
         int seen=(CanSee(0,unit)?1:0)|(CanSee(1,unit)?2:0);

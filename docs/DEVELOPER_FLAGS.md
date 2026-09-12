@@ -151,7 +151,7 @@ Flags: 186.
 | `--report` | `tools/check_macos_release.py` | not described in prose yet |
 | `--require-flag-index` | `tools/verify_release.py` | not described in prose yet |
 | `--root` | `tools/verify_release.py` | not described in prose yet |
-| `--rotation-render-audit` | `Scripts/CameraRenderAudit.cs` | art and --rotation-render-audit coverage. Phase 4: Lifter cargo transport, then Condor bomber. |
+| `--rotation-render-audit` | `Scripts/CameraRenderAudit.cs` | (loiter), with art and --rotation-render-audit coverage. Phase 4: Lifter cargo transport, then the Condor |
 | `--routing-benchmark` | `Scripts/Main.cs` | [ ] Measure sustained native frame pacing and memory with dense mixed armies, audio and optional model inference. A five-minute native 4K offline dense fixture now completes 18,000… |
 | `--routing-hierarchical` | `Scripts/RoutingBenchmark.cs` | lever here, so it stays off by default; --routing-hierarchical selects it for measurement. Evidence: |
 | `--routing-hostile-buildings` | `Scripts/RoutingBenchmark.cs` | not described in prose yet |

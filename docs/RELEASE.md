@@ -13,8 +13,15 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   warhead launches a real missile that flies for eight seconds, is visible to both sides and can be shot down
   by Aegis or Sentinel fire; if it lands it does 600 damage at the centre falling to 120 at seven tiles,
   halves it for aircraft, damages everyone including the launcher's own units, and leaves radiation for 15 s.
-  39 rule checks bring the suite to `TESTS_OK 1171`, and `--superweapon-audit` now plays both powers -
+  39 rule checks bring the suite to `TESTS_OK 1216`, and `--superweapon-audit` now plays both powers -
   including a real interception by the opposing team - inside the sweep and the packaged archive.
+- **Four superweapons**: the Storm Conduit (lightning storm), the Missile Silo (interceptable tactical
+  warhead), the Chrono Chamber (six nearest ground units shifted after a two-second marked build-up) and the
+  Field Emitter (a four-tile dome of total immunity for 12 s, which is the one place `ApplyDamage` refuses to
+  apply). Each has an unlock building, a charge owned by that building and paused by a blackout, a targeting
+  mode with a key and a button, a telegraph, a counter and computer use. 45 more rule checks bring the suite
+  to `TESTS_OK 1216`, and `--superweapon-audit` plays all four through the real interface inside the sweep and
+  the packaged archive.
 - **Bilingual interface**: English and Simplified Chinese, switchable live from the F10 settings row and
   remembered in `settings.cfg`. `--locale-audit` presses the language control, proves all 110 bound controls
   return to English byte for byte and back, requires the menu, briefing, settings and manual chrome to be fully

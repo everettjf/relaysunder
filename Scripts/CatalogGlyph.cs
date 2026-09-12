@@ -45,6 +45,17 @@ public partial class CatalogGlyph : Control
                 DrawRect(new Rect2(14,8,6,10),color);
                 if(Kind!=Kind.Wisp){Line(14,8,14,1);Line(20,8,20,1);}
                 break;
+            case Kind.ChronoChamber:
+                // A ring over a base plate with a rising column of marks: teleport, at catalog size.
+                DrawArc(new(17,20),11,0,Mathf.Tau,24,color,2,true);
+                DrawArc(new(17,20),5,0,Mathf.Tau,20,color,1.5f,true);
+                Line(17,9,17,1);Line(13,5,17,1);Line(21,5,17,1);
+                break;
+            case Kind.FieldEmitter:
+                // A dome with spokes over a small base.
+                DrawArc(new(17,22),12,Mathf.Pi,Mathf.Tau,24,color,2,true);
+                Line(5,22,29,22);Line(17,10,17,24);Line(9,13,17,24);Line(25,13,17,24);
+                break;
             case Kind.MissileSilo:
                 // Blast doors, a rail and a nose cone: a silo at catalog size.
                 Line(4,24,30,24,2);Line(4,24,4,14);Line(30,24,30,14);

@@ -98,6 +98,7 @@ public partial class Main : Node2D
         SetupEconomyUI();
         SetupStormButton();
         SetupWarheadButton();
+        SetupChronoFieldButtons();
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
@@ -368,6 +369,7 @@ public partial class Main : Node2D
         UpdateSupportUI();
         UpdateStormButton();
         UpdateWarheadButton();
+        UpdateChronoFieldButtons();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
@@ -526,6 +528,7 @@ public partial class Main : Node2D
         if(SupportInput(e))return;
         if(StormInput(e))return;
         if(WarheadInput(e))return;
+        if(ChronoFieldInput(e))return;
         if(!paused&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
@@ -847,6 +850,7 @@ public partial class Main : Node2D
         DrawSupport();
         DrawStorms();
         DrawWarheads();
+        DrawChronoField();
         DrawHealthOverlays();
         if(measureDrawSubmission){drawPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         DrawWorldLabels();

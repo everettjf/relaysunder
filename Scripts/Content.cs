@@ -35,9 +35,12 @@ public static class Content
         // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
         [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory),
         // Superweapon: the warhead, its flight and its radiation live in Scripts/Warhead.cs.
-        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory)
+        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory),
+        // Superweapons: chrono shift and the Aegis field live in Scripts/SuperweaponPowers.cs.
+        [Kind.ChronoChamber] = new("Chrono chamber", 1000, 35, 650, -125, Prereq: Kind.Factory),
+        [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory)
     };
-    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo };
+    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter };
     public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker };
     public static Definition Get(Kind k) => Definitions[k];
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change

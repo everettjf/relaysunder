@@ -248,6 +248,15 @@ falling to 120 at seven tiles, halves it for aircraft, damages everyone inside -
 and leaves radiation for fifteen seconds. `--superweapon-audit` plays both superweapons through the real
 interface and fails on the first disagreement;
 
+### The other three superweapons
+
+The **Chrono Chamber** (1000 credits, four-minute charge) shifts the six nearest ground units to marked
+terrain: the arrival point and every traveller are ringed for two seconds first, and arrivals are briefly
+stunned. The **Field Emitter** (900 credits, three-minute charge) raises a four-tile dome for twelve seconds
+in which friendly units and buildings take no damage at all - from shells, a storm or a warhead. The
+**Missile Silo**'s warhead is described above. Charges are owned by their buildings: a blackout pauses them and
+losing the building loses the charge, which is the counter every time.
+
 ## Verification
 
 ```sh

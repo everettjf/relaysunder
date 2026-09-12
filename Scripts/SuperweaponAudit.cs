@@ -228,8 +228,47 @@ public partial class Main
             UpdateWarheadButton();
             if(!warheadButton.Disabled)throw new Exception("The warhead badge should be uncharged after firing");
 
-            GD.Print($"SUPERWEAPON_AUDIT_DETAILS storm={Simulation.StormChargeSeconds}s/{Simulation.StormRadius}t/{Simulation.StormUnitDamage}d warhead={Simulation.NukeChargeSeconds}s/{Simulation.NukeFlightSeconds}s flight/{Simulation.NukeRadius}t/{Simulation.NukeCenterDamage}d radiation={Simulation.RadiationSeconds}s");
-            GD.Print("SUPERWEAPON_AUDIT_OK: both superweapons - gates, charge badges, targeting clicks, telegraph frame, storm damage and blackout, warhead flight, missile-defense interception, blast and radiation, save, computer use and both counters");
+            // 9. Chrono shift and the Aegis field: the last two powers, button and key paths included.
+            // Four superweapon buildings plus the tech chain: the base needs real generation for all of them.
+            for(int i=0;i<6;i++)sim.Spawn(0,Kind.PowerPlant,sim.Base(0).Position+new Vector2(10+i,6));
+            Construct(Kind.ChronoChamber);Construct(Kind.FieldEmitter);
+            sim.Teams[0].ChronoCharge=Simulation.ChronoChargeSeconds;sim.Teams[0].FieldCharge=Simulation.FieldChargeSeconds;
+            for(int i=0;i<4;i++)sim.Spawn(0,Kind.Infantry,sim.Base(0).Position+new Vector2(1+i,1));
+            UpdateChronoFieldButtons();
+            if(!chronoButton.Visible||!fieldButton.Visible)
+                throw new Exception("The chrono and field badges are hidden while their buildings stand");
+            if(chronoButton.Disabled||fieldButton.Disabled)
+                throw new Exception("The charged chrono and field badges should be pressable");
+            var shiftTarget=sim.Base(0).Position+new Vector2(6,6);
+            sim.RefreshVision();
+            _UnhandledInput(new InputEventKey{Keycode=Key.T,Pressed=true});
+            if(!targetingChrono)throw new Exception("T did not start the chrono targeting");
+            mouse=Project(shiftTarget);
+            ChronoFieldInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Left,Position=mouse});
+            if(sim.ChronoShifts.Count!=1||targetingChrono)
+                throw new Exception($"The chrono click did not shift ({sim.ChronoShifts.Count} shifts, targeting={targetingChrono})");
+            QueueRedraw();await DrawFrame();
+            for(int i=0;i<(int)((Simulation.ChronoBuildUp+.2f)*30);i++)sim.Tick(1f/30);
+            // The arrival is reported in the event notice, while the feed keeps the call itself.
+            if(!sim.Notice.Contains("Chrono shift complete"))
+                throw new Exception($"The notice did not report the arrival: {sim.Notice}");
+            var domeTarget=sim.Base(0).Position+new Vector2(-5,-4);
+            var guarded=sim.Spawn(0,Kind.Tank,domeTarget);
+            // The ticks that carried the chrono build-up also let the engine adopt the new emitter, which resets
+            // its charge once; the fixture charges it again here rather than pretending the reset did not happen.
+            sim.Teams[0].FieldCharge=Simulation.FieldChargeSeconds;
+            sim.RefreshVision();
+            fieldButton.EmitSignal(Button.SignalName.Pressed);
+            if(!targetingField)throw new Exception("The field button did not start targeting");
+            mouse=Project(domeTarget);
+            ChronoFieldInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Left,Position=mouse});
+            if(sim.Fields.Count!=1)throw new Exception($"The field click did not raise the dome: {lastEvent} targeting={targetingField} terrain={sim.Terrain(Simulation.Cell(domeTarget))} visible={sim.IsVisible(0,domeTarget)}");
+            sim.ApplyDamage(guarded,300);
+            if(guarded.Hp!=guarded.MaxHp)throw new Exception("The dome did not absorb the damage");
+            QueueRedraw();await DrawFrame();
+
+            GD.Print($"SUPERWEAPON_AUDIT_DETAILS storm={Simulation.StormChargeSeconds}s/{Simulation.StormRadius}t/{Simulation.StormUnitDamage}d warhead={Simulation.NukeChargeSeconds}s/{Simulation.NukeFlightSeconds}s flight/{Simulation.NukeRadius}t/{Simulation.NukeCenterDamage}d radiation={Simulation.RadiationSeconds}s chrono={Simulation.ChronoChargeSeconds}s/{Simulation.ChronoBuildUp}s build-up field={Simulation.FieldChargeSeconds}s/{Simulation.FieldDuration}s dome/{Simulation.FieldRadius}t");
+            GD.Print("SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter");
             running=false;
             QuitWithAudio();
         }

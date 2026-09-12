@@ -196,6 +196,16 @@ public static class ReplayRunner
             sim.CastWarhead(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
             return;
         }
+        if(entry.Action.StartsWith("chrono:",StringComparison.Ordinal))
+        {
+            sim.CastChrono(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
+        if(entry.Action.StartsWith("field:",StringComparison.Ordinal))
+        {
+            sim.CastField(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
         if(entry.Action.StartsWith("enqueue:",StringComparison.Ordinal))
         {
             sim.Enqueue(entry.UnitId,(Kind)int.Parse(entry.Action["enqueue:".Length..]),entry.Target,out _);

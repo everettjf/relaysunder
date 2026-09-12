@@ -48,14 +48,16 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
   charge, eight-second visible and interceptable flight, 600-to-120 blast over seven tiles with the air
   factor, fifteen seconds of radiation, computer use, replay recording). 39 rule checks (`TESTS_OK 1171`)
   and the warhead half of `--superweapon-audit`.
-- [ ] Superweapon phase 2b: chrono shift (Chrono Chamber) and the Aegis field (Field Emitter), reusing the
-  charge, targeting and telegraph code the storm and warhead established, each with rule checks and audit
-  coverage.
+- [x] Superweapon phase 2b: the chrono shift (Chrono Chamber, four-minute charge, six nearest ground units,
+  two-second marked build-up, stunned arrivals) and the Aegis field (Field Emitter, three-minute charge,
+  four-tile damage-proof dome for twelve seconds). 45 rule checks (`TESTS_OK 1216`); `--superweapon-audit`
+  now plays all four powers.
 - [ ] Faction assignment: the plan gives the conduit to Bastion and the silo to Veil; both are currently
   buildable by both factions, which is deliberate for this pass. A `Definition` faction field (or a catalog
   filter) would restore the asymmetry.
-- [ ] Phase 3: Skyhammer strike fighter (pass attack, `Prereq: Factory`) and Marauder gunship (loiter), with
-  art and `--rotation-render-audit` coverage. Phase 4: Lifter cargo transport, then Condor bomber.
+- [ ] Phase 3 (next): Skyhammer strike fighter (pass attack, `Prereq: Factory`) and Marauder gunship
+  (loiter), with art and `--rotation-render-audit` coverage. Phase 4: Lifter cargo transport, then the Condor
+  bomber as the warhead's alternative delivery platform.
 - [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first
   passes, and the scripted baseline has not been re-measured with the conduit in the computer's build plan.
 - [ ] Re-run `python3 tools/verify_release.py --determinism` **with a display** before calling a build

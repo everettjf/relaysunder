@@ -106,14 +106,34 @@ measured against a ground unit at the same distance, friendly fire, radiation ov
 computer's policy, save/load of a missile in flight, and the replay input) plus the warhead half of
 `--superweapon-audit`.
 
+## Phase 2 as built: the chrono shift and the Aegis field
+
+| Piece | Where | What it does |
+|---|---|---|
+| Chrono Chamber | `Kind.ChronoChamber`, 1000 credits, 35 s, −125 power, 650 HP, `Prereq: Kind.Factory` | Four-minute charge. |
+| Shift rule | `ChronoMovers` | The six closest friendly **ground** units to the marked point inside 24 tiles travel. The rule picks them rather than the player's selection, so a replay reproduces exactly and the computer can use the power with the same code. |
+| Telegraph | `ChronoShift`, `DrawChronoField` | Two seconds in which the arrival point and **every traveller** are ringed and joined to it by a line, so the defender can see who is coming and where. |
+| Arrival | `TickChronoShifts` | Travellers land spread around the point and are stunned for 1.5 s. Killing the chamber cancels the shift. |
+| Field Emitter | `Kind.FieldEmitter`, 900 credits, 30 s, −100 power, 600 HP, `Prereq: Kind.Factory` | Three-minute charge. |
+| Dome | `FieldZone`, `Fielded`, `ApplyDamage` | Four-tile dome for 12 s. `ApplyDamage` is the single hook every damage source goes through, so the dome absorbs shells, the storm, a warhead blast and radiation alike. It protects the enemy's own dome contents, not yours. |
+| Its own nuance | `Fielded` | A dome raised over its own emitter protects the emitter, so the counter is to wait it out, attack elsewhere, or place the dome away from the emitter and kill that. Both halves are asserted in the rules. |
+| Computer use | `ComputerChronoTarget`, `ComputerFieldTarget` | The field goes up over a threatened cluster (score ≥ 6: defenders×1.5 + attackers); the shift is used as a retreat when at least three of its units are below half health, landing them part-way home. |
+| Recording | `ReplayEntry "chrono:"` / `"field:"` | Both casts are recorded with their exact targets and re-applied on playback. |
+
+Evidence: 45 rule checks in `Scripts/ChronoFieldTests.cs` (gates, catalog, charge ownership, blackout, building
+loss, who travels and who does not, the telegraph, arrival spread and stun, dome immunity for units and
+buildings, no protection for the enemy, a dome absorbing a warhead blast, expiry, the emitter interaction,
+the computer policies, save/load of a dome and a shift in flight, and both replay inputs) plus the
+chrono/field half of `--superweapon-audit`.
+
 ## Phases
 
 1. **Prerequisite field + one power end to end — landed.** See "Phase 1 as built" below. The `Prereq`
    field is in `Content.Definition` (enforced in `BuildRequirement` and `RecruitmentRequirement`), and the
    lightning storm runs from the build catalog through the charge badge, the targeting click, the telegraph,
    the damage, the blackout, the computer's own use and the counter.
-2. **The other powers.** The **tactical warhead landed** (see "Phase 2 as built: the warhead" below);
-   chrono shift and the Aegis field remain, and share the same charge/targeting/telegraph code.
+2. **The other powers — landed.** The tactical warhead, the chrono shift and the Aegis field are built on the
+   same charge/targeting/telegraph spine as the storm (see the two "as built" sections below).
 3. **Aircraft: strike fighter and gunship.** Prerequisite gate, pass-attack for the fighter, loiter for the
    gunship, AI usage, art, render-audit coverage.
 4. **Transport and strategic bomber.** Cargo loading/unloading, then the bomber as the warhead's alternative

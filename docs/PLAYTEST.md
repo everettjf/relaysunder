@@ -1819,3 +1819,13 @@ diverged.
 `StormInput` is consulted before the order keys, so `G` never reached `GuardOrder`. The audit now presses the
 real keys - `G` must still guard, `V` and `N` must start their superweapon targeting, Esc must cancel - which
 is the kind of thing a button-only test cannot see.
+
+**The last two powers.** `--superweapon-audit` now ends with the chrono shift and the Aegis field, and its
+details line reads
+`storm=300s/6t/120d warhead=420s/8s flight/7t/600d radiation=15s chrono=240s/2s build-up field=180s/12s dome/4t`.
+It presses `T` and clicks, checks the shift is telegraphed before it lands, waits for the arrival notice,
+then raises a dome with the button, absorbs 300 damage on a tank inside it and draws the dome for a frame.
+Two rules are worth remembering because they are interactions rather than stats: a dome raised over its own
+emitter protects the emitter (so the counter is to wait it out, attack elsewhere, or place the dome away from
+the emitter and kill that), and the chrono shift picks its travellers by distance instead of by the player's
+selection, which is what keeps replays exact and lets the computer use the same power with the same code.

@@ -24,6 +24,9 @@ public partial class Main
         Kind.StormConduit=>(null,new(-34,-82,68,96)),
         // Procedural missile silo: a low blast door with a raised launch rail, drawn in Warhead.cs.
         Kind.MissileSilo=>(null,new(-40,-58,80,76)),
+        // Procedural chrono chamber and field emitter, drawn in SuperweaponPowers.cs.
+        Kind.ChronoChamber=>(null,new(-36,-64,72,84)),
+        Kind.FieldEmitter=>(null,new(-30,-70,60,88)),
         _=>(null,default)
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind)

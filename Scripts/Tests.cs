@@ -73,6 +73,7 @@ public static class Tests
             LocalizationTests.Run(Check);
             SuperweaponTests.Run(Check);
             WarheadTests.Run(Check);
+            ChronoFieldTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);
