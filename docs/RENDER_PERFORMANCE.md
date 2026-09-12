@@ -189,3 +189,14 @@ against 4.151 / 4.615 / 6.511 ms before the change. Ordinary frame interval medi
 **16.86 ms**, maximum **17.10 ms**, with **zero** intervals above 33.3 ms — the sample remains vsync-bound,
 so the extra ~0.04 ms of median submission is not visible in frame pacing. Evidence:
 `playtests/height-perf.log`.
+
+## Pathfinding at the unit cap
+
+`--routing-benchmark --routing-units=64` (the game's per-team mobile cap) measures whole-army long-range
+re-orders on every large theater. Per path the search is cheap — cold median 0.15–0.52 ms, maximum
+0.85 ms, 88–109 waypoints, 0.7–1.1 MB allocated across all 64 paths — but the burst of sixty-four
+searches inside one tick costs **33.25 ms on Frontier Expanse (96 x 72)**, which is 99.8% of a 30 Hz
+step, and that map's tick P95 is another 4.12 ms. Every other map stays between 8.8 and 20.1 ms. The
+conclusion is that the search itself is not the problem; the same-tick burst is. See
+`docs/NEXT_STEP_PLAN.md` workstream D for the two fixes (hierarchical A* and burst smoothing) and for the
+new-baseline consequence. Evidence: `playtests/routing-at-unit-cap.log`.
