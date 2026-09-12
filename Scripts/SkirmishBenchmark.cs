@@ -142,7 +142,7 @@ public static class SkirmishBenchmark
                 need==Kind.Sentinel?home+new Vector2(2,0):home+new Vector2(0,2);
             var sites=from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height)
                       let p=new Vector2(x,y) orderby p.DistanceSquaredTo(anchor) select p;
-            foreach(var p in sites)if(sim.Build(team,need.Value,p,out _)){need=null;break;}
+            foreach(var p in sites)if(sim.Build(team,need.Value,p,out _,external:true)){need=null;break;}
         }
         int reserve=need.HasValue?Content.Get(need.Value).Cost:0;
         bool missilePlan=siege&&sim.Time>=180&&sim.Has(team,Kind.Factory)&&Count(Kind.Harvester)>=2&&Count(Kind.Atlas)==0&&
@@ -162,7 +162,7 @@ public static class SkirmishBenchmark
             if(recruit!=null)
             {
                 if(recruit!=Kind.Harvester&&sim.Teams[team].Credits<Content.Get(recruit.Value).Cost+(recruit is Kind.Atlas or Kind.Wisp?(need.HasValue?Content.Get(need.Value).Cost:0):reserve))continue;
-                sim.Enqueue(team,recruit.Value,producer.Id,out _);
+                sim.Enqueue(team,recruit.Value,producer.Id,out _,external:true);
             }
         }
         if(defend&&DefendPlayerBase(sim))return;

@@ -106,6 +106,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--quit-flow-audit"))
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);ReplayBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}

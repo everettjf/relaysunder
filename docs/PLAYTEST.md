@@ -778,3 +778,36 @@ the queued plan. `RA2_CONTROLS_OK` now drives a real shift-click through the inp
 that it queues behind the running order and that a plain click clears the queue. The manual, README and
 sidebar hint were updated in the same pass. Still open: no waypoint markers on the minimap, no queue
 reordering, and queued orders do not survive a unit being re-tasked by the model.
+
+## Replay log, world hash and divergence reporting
+
+Every match run in this project is deterministic — two consecutive `--skirmish-benchmark` runs are
+byte-identical — but nothing turned a difference into a location, so "these two runs disagree" meant
+diffing whole result files and guessing. The simulation now exposes a **stable world hash**
+(`Simulation.WorldHash()`: tick, relay state, credits and production totals, ore amounts, then every
+unit's id, kind, team, position, goal, health, construction, cooldown, deployment, cargo, target,
+action, first path waypoint and queue depth, then shells) and a **replay log** of every input that comes
+from outside the simulation: player orders, model decisions, scripted-player orders, external
+recruitment (`Enqueue(..., external: true)`) and external construction
+(`Build(..., external: true)`). Rule-AI behaviour is deliberately *not* recorded: it runs inside
+`Tick`/`TickHybridAi` and is re-derived by re-simulating, which is what keeps the log small. Scheduling
+bookkeeping (revisions, request ages, decision counters) is deliberately excluded from the hash so
+harmless timing differences cannot be reported as divergence, and the tick index is derived from the
+clock rather than stored, so a restored world hashes exactly like the live one.
+
+`ReplayRunner` records a match, replays it against a freshly built world, and compares the hash stream
+every 30 ticks. Verified two ways. First, in the rule suite: equal worlds hash equally, a restored world
+hashes like the live one, a moved unit changes the hash and undoing the move restores it; a 45-second
+scripted fixture records 18 external inputs and replays to `REPLAY_MATCH_OK ticks=1350 hashes=45
+appliedOrders=18`, and dropping the first recorded input is reported as
+`REPLAY_DIVERGED tick=60 expected=… actual=…` — the first hash sample after the dropped build, which is
+the behaviour the tool exists for. Second, `--replay-benchmark` does the same on three real maps with the
+scripted combined-arms player for 90 seconds each (`REPLAY_MAP_OK` 55, 47 and 45 inputs, 90 hash samples
+each) and asserts that each deliberately broken replay diverges; the run ends with
+`REPLAY_BENCHMARK_OK`. Evidence: `playtests/replay-benchmark.log`, `TESTS_OK 967`.
+
+Still open: the log is in-memory for audits and is not yet written to disk or replayed through the UI,
+so an interactive match cannot be replayed from a file yet, and a model decision is recorded as the
+order it produced rather than as the raw reply. Wiring the log into the quicksave path (and a
+`--replay-verify <file>` command) is the next step if replays are wanted as a player-facing feature
+rather than as the AI-tuning tool they are today.

@@ -45,6 +45,8 @@ public sealed class Unit
 }
 public sealed class Production(Kind kind) { public Kind Kind = kind; public float Remaining = Content.Get(kind).Seconds; }
 public sealed class QueuedOrder(string action,int target,Vector2 goal) { public string Action = action; public int Target = target; public Vector2 Goal = goal; }
+// One external input, stamped with the tick it arrived on and enough information to replay it.
+public sealed record ReplayEntry(int Tick,int UnitId,string Action,int Target,float GoalX,float GoalY,string Reason,bool Queued);
 public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
 public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
 public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null);
@@ -194,6 +196,49 @@ public sealed partial class Simulation
     private void Destination(Unit u,Vector2 goal)
     {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):FindPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
     public const int MaxQueuedOrders=8;
+    // Replay support: the simulation is deterministic, so the only inputs that have to be replayed are
+    // the ones that come from outside it. Player orders and model or scripted-player decisions are
+    // recorded with the tick they arrived on; the rules AI runs inside Tick and is reproduced by
+    // re-simulating rather than by recording.
+    public bool Recording;
+    public readonly List<ReplayEntry> Replay=new();
+    // Derived from the clock rather than stored, so a restored world reports the same tick as the one
+    // that was saved without needing extra serialisation.
+    public int TickIndex=>(int)MathF.Round(Time*30f);
+    private void RecordReplay(Unit u,string action,int target,Vector2 goal,string reason,bool queued)
+    {
+        if(!Recording)return;
+        Replay.Add(new ReplayEntry(TickIndex,u.Id,action,target,goal.X,goal.Y,reason.Length>70?reason[..70]:reason,queued));
+    }
+    // A stable hash of everything a replay must reproduce. Scheduling bookkeeping (revisions, request
+    // ages, decision counters) is deliberately excluded: it does not affect the simulated world and
+    // would turn harmless timing differences into false divergence reports.
+    public ulong WorldHash()
+    {
+        ulong hash=14695981039346656037UL;
+        void Mix(long value){unchecked{hash^=(ulong)value;hash*=1099511628211UL;}}
+        void MixText(string text){foreach(char c in text)Mix(c);Mix(0);}
+        Mix(TickIndex);Mix(RelayOwner);Mix((long)MathF.Round(RelayProgress*1000));
+        Mix((long)MathF.Round(Teams[0].Credits));Mix((long)MathF.Round(Teams[1].Credits));
+        Mix(Teams[0].Earned);Mix(Teams[1].Earned);Mix(Teams[0].Produced);Mix(Teams[1].Produced);
+        foreach(var ore in Ores.OrderBy(o=>o.Id)){Mix(ore.Id);Mix(ore.Amount);}
+        foreach(var unit in Units.OrderBy(u=>u.Id))
+        {
+            Mix(unit.Id);Mix((int)unit.Kind);Mix(unit.Team);Mix(unit.Alive?1:0);Mix(unit.Building?1:0);
+            Mix((long)MathF.Round(unit.Position.X*1000));Mix((long)MathF.Round(unit.Position.Y*1000));
+            Mix((long)MathF.Round(unit.Goal.X*1000));Mix((long)MathF.Round(unit.Goal.Y*1000));
+            Mix((long)MathF.Round(unit.Hp*100));Mix((long)MathF.Round(unit.Construction*100));
+            Mix((long)MathF.Round(unit.Cooldown*100));Mix((long)MathF.Round(unit.Deployed*100));
+            Mix((long)MathF.Round(unit.DisabledUntil*100));Mix(unit.Cargo);Mix(unit.Target);
+            MixText(unit.Action);Mix(unit.Path.Count);
+            if(unit.Path.Count>0){Mix((long)MathF.Round(unit.Path[0].X*1000));Mix((long)MathF.Round(unit.Path[0].Y*1000));}
+            Mix(unit.Queue.Count);Mix(unit.Orders.Count);
+            if(unit.Orders.Count>0)MixText(unit.Orders[0].Action);
+        }
+        foreach(var shell in Shells){Mix(shell.Team);Mix((long)MathF.Round(shell.Impact*1000));
+            Mix((long)MathF.Round(shell.To.X*1000));Mix((long)MathF.Round(shell.To.Y*1000));}
+        return hash;
+    }
     public void Order(Unit u,string action,int target,Vector2 goal,string reason,bool manual=false,bool queue=false)
     {
         // A player order always replaces the plan, so a plain right-click drops anything still queued.
@@ -201,12 +246,14 @@ public sealed partial class Simulation
         if(manual&&!queue)u.Orders.Clear();
         if(queue)
         {
-            if(u.Orders.Count<MaxQueuedOrders)u.Orders.Add(new QueuedOrder(action,target,goal));
+            RecordReplay(u,action,target,goal,reason,true);
+        if(u.Orders.Count<MaxQueuedOrders)u.Orders.Add(new QueuedOrder(action,target,goal));
             if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
             // Nothing is running, so the first queued order becomes the current one immediately.
             if(u.Path.Count==0&&u.Action=="hold")StartQueuedOrder(u);
             return;
         }
+        if(manual)RecordReplay(u,action,target,goal,reason,false);
         u.ResumeGroundAdvance=false;
         u.Revision++;u.Action=action;u.Target=target;u.Reason=reason;u.Source=manual?"Player":"Ollama";Destination(u,goal);
         if(action=="hold"){u.Goal=u.Position;u.Path.Clear();}
@@ -252,7 +299,7 @@ public sealed partial class Simulation
             case "hold":break;
             default:return false;
         }
-        rejection="";Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
+        rejection="";RecordReplay(u,action,target,goal,reason,false);Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
     }
     public string BuildRequirement(int team,Kind kind)
     {
@@ -283,9 +330,12 @@ public sealed partial class Simulation
         if(Ores.Any(o=>o.Position.DistanceTo(p)<1.8f))return "Too close to ore.";
         return "";
     }
-    public bool Build(int team,Kind kind,Vector2 p,out string message)
+    public bool Build(int team,Kind kind,Vector2 p,out string message,bool external=false)
     {
         p=Cell(p);message=CanBuild(team,kind,p);if(message!="")return false;
+        // Construction started by a scripted or model player is an external input; the rules AI builds
+        // inside Tick and is re-derived on replay.
+        if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"build:{(int)kind}",0,p.X,p.Y,"Build",false));
         var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
         var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
         foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
@@ -306,9 +356,12 @@ public sealed partial class Simulation
         if(Teams[team].Credits<def.Cost)return "Insufficient credits.";
         return "";
     }
-    public bool Enqueue(int team,Kind kind,int producerId,out string message)
+    public bool Enqueue(int team,Kind kind,int producerId,out string message,bool external=false)
     {
         message=RecruitmentRequirement(team,kind,producerId);if(message!="")return false;
+        // A scripted or model-driven player recruits from outside the simulation, so the replay log has
+        // to carry it exactly like an order; the rules AI recruits inside Tick and is re-derived.
+        if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"enqueue:{(int)kind}",producerId,0,0,"Recruit",false));
         var def=Content.Get(kind);var producer=Get(producerId)!;
         Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;producer.Queue.Add(new(kind));message=$"Queued {def.Name}.";return true;
     }

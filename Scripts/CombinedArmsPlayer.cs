@@ -51,7 +51,7 @@ internal static class CombinedArmsPlayer
                 legal=legal.OrderByDescending(p=>sim.DefenseCoverage(team,Kind.Turret,p).Count(c=>c.Clear&&approach.Contains(c.Cell))*20-p.DistanceSquaredTo(anchor)).ToArray();
             }
             if(legal.Length==0)need=null;
-            else if(sim.Build(team,need.Value,legal[0],out _))need=null;
+            else if(sim.Build(team,need.Value,legal[0],out _,external:true))need=null;
         }
         int reserve=need.HasValue?Content.Get(need.Value).Cost:0;
         bool missile=sim.Time>=180&&Count(Kind.Atlas)==0&&sim.Has(team,Kind.Factory)&&
@@ -76,7 +76,7 @@ internal static class CombinedArmsPlayer
                 _=>null
             };
             if(recruit.HasValue&&sim.Teams[team].Credits>=Content.Get(recruit.Value).Cost+
-                (recruit is Kind.Harvester or Kind.Atlas?0:reserve))sim.Enqueue(team,recruit.Value,producer.Id,out _);
+                (recruit is Kind.Harvester or Kind.Atlas?0:reserve))sim.Enqueue(team,recruit.Value,producer.Id,out _,external:true);
         }
         // Send one rifle squad to the actual public relay objective; the normal capture
         // rules still require proximity, survival and eight uncontested seconds.

@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+REPLAY_map3: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
+REPLAY_3_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=2da05808bdc09b33 actual=c842c7af16d6e15f appliedOrders=0
+REPLAY_map7: entries=55 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=55
+REPLAY_7_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=9ad184908cf4f3c3 actual=940e3aa632051bb7 appliedOrders=0
+REPLAY_map9: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
+REPLAY_9_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=c1975a967ed194e5 actual=96ac4e2b83519ed9 appliedOrders=0
+REPLAY_BENCHMARK_OK
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
