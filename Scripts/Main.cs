@@ -103,6 +103,7 @@ public partial class Main : Node2D
         SetupAudioSettings();
         SetupFieldManual();
         SetupMapPicker();
+        SetupReplayBrowser();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -212,15 +213,16 @@ public partial class Main : Node2D
         catch(Exception error){lastEvent="Replay could not be saved: "+error.Message;GD.PrintErr(error);}
         replayHashes.Clear();replayStartSnapshot=null;
     }
-    // F7 plays the newest recording back through the live renderer.
+    // F7 opens the replay browser; a chosen recording plays back through the live renderer.
     private void ToggleReplayPlayback()
     {
         if(replaySession!=null){StopReplayPlayback();return;}
-        var path=ReplayIO.Newest();
-        if(path==null){lastEvent="No replay has been recorded yet. Press F6 during a match.";return;}
+        ShowReplayBrowser();
+    }
+    private void StartReplayPlayback(string path,ReplayLog log)
+    {
         try
         {
-            var log=ReplayIO.Load(path);
             replaySession=new ReplaySession(log);
             sim=replaySession.Sim;selected.Clear();groups.Clear();placing=null;pending=null;session.Cancel();
             running=true;paused=false;replayPaused=false;replaySpeed=1;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
@@ -350,6 +352,18 @@ public partial class Main : Node2D
         if(mapPicker.Visible)
         {
             if(e is InputEventKey pickerKey&&pickerKey.Pressed&&pickerKey.Keycode==Key.Escape)MapPickerCancel();
+            return;
+        }
+        if(replayBrowser.Visible)
+        {
+            if(e is InputEventKey browserKey&&browserKey.Pressed&&!browserKey.Echo)
+            {
+                if(browserKey.Keycode==Key.Escape){replayBrowser.Visible=false;return;}
+                if(browserKey.Keycode==Key.Delete){DeleteSelectedReplay();return;}
+                if(browserKey.Keycode==Key.Up)SelectReplayRow(replaySelected-1);
+                if(browserKey.Keycode==Key.Down)SelectReplayRow(replaySelected+1);
+                if(browserKey.Keycode==Key.Enter||browserKey.Keycode==Key.KpEnter)PlayReplayAt(replaySelected);
+            }
             return;
         }
         if(e is InputEventKey manualKey&&manualKey.Pressed&&!manualKey.Echo&&(manualKey.Keycode==Key.F1||(fieldManual.Visible&&manualKey.Keycode==Key.Escape))){ToggleFieldManual();return;}

@@ -114,8 +114,9 @@ Right-clicking the relay with rifle squads or rocket teams creates a persistent 
 
 **F6 records a replay** of the current match — the starting world, every order you or the model issue, and a
 world-state hash every thirty ticks — and writes it to the player data directory when you press F6 again.
-**F7 plays the most recent recording back** through the normal renderer: Space pauses, 1–4 select 1×/2×/4×/8×,
-and Escape returns to the menu. Playback re-simulates the match from the recording and compares every hash
+**F7 opens the replay list**, which shows each recording's map, time, input count and hash-sample count;
+choosing one plays it through the normal renderer, Delete removes it, Space pauses, 1–4 select 1×/2×/4×/8×,
+and Escape leaves playback or closes the list. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;
 `--replay-verify=<file>` performs the same check headlessly. Because the simulation is deterministic, a
 replay is orders plus a seed rather than a video, and the file stays a few kilobytes.

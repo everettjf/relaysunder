@@ -205,6 +205,8 @@ public static class RoutingBenchmark
             throw new Exception($"{map.Name}: army state became invalid during sustained routing");
         double travelled=units.Select((u,i)=>u.Position.DistanceTo(starts[i])).Max();
         if(!idle&&travelled<10)throw new Exception($"{map.Name}: army moved only {travelled:F2} tiles; long-distance workload did not run");
+        int worstTickIndex=0;
+        for(int i=1;i<tickCosts.Length;i++)if(tickCosts[i]>tickCosts[worstTickIndex])worstTickIndex=i;
         int worstBurst=0;
         for(int i=1;i<repathBursts.Count;i++)if(repathBursts[i]>repathBursts[worstBurst])worstBurst=i;
         double worstBurstMs=repathBursts.Count==0?0:repathBursts[worstBurst];
@@ -218,12 +220,16 @@ public static class RoutingBenchmark
         GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_COLD",map=map.Name,mapIndex=index,width=sim.Width,height=sim.Height,
             playableCells=Enumerable.Range(0,sim.Width).Sum(x=>Enumerable.Range(0,sim.Height).Count(y=>sim.Terrain(new Vector2I(x,y)))),
             buildings=sim.Units.Count(u=>u.Building),units=count,totalMs=Math.Round(coldTotal,3),orderMs=Math.Round(orderTotal,3),
-            drainTicks,drainMs=Math.Round(drainTotal,3),worstDrainTickMs=Math.Round(worstDrainTick,3),medianMs=Math.Round(coldCosts[coldMedian],3),
-            p95Ms=Math.Round(coldCosts[coldP95],3),maxMs=Math.Round(coldCosts[^1],3),minWaypoints=minWaypoints,maxWaypoints=maxWaypoints,
+            drainTicks,drainMs=Math.Round(drainTotal,3),worstDrainTickMs=Math.Round(worstDrainTick,3),
+            // Only the orders served immediately cost anything inside the issuing call; the rest are
+            // served from the per-tick budget, so the synchronous median is legitimately near zero and
+            // worstDrainTickMs is the number that a 30 Hz step has to absorb.
+            syncOrderMedianMs=Math.Round(coldCosts[coldMedian],3),syncOrderMaxMs=Math.Round(coldCosts[^1],3),
+            minWaypoints=minWaypoints,maxWaypoints=maxWaypoints,
             medianExpansions=coldExpansions[(count-1)/2],maxExpansions=coldExpansions.Max(),searchesPerOrder=Math.Round((double)coldSearches/count,2),
             allocatedBytes=coldAllocated,renderingMeasured=false}));
         GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_SUSTAINED",map=map.Name,mapIndex=index,units=count,ticks,simulationSeconds=Math.Round(ticks/30.0,2),
-            repaths,repathBursts=repathBursts.Count,repathMedianMs=repathBursts.Count==0?0:Math.Round(repathBursts[repathBursts.Count/2],3),repathMaxMs=repathBursts.Count==0?0:Math.Round(repathBursts[^1],3),
+            repaths,worstTickAt=worstTickIndex,repathBursts=repathBursts.Count,repathMedianMs=repathBursts.Count==0?0:Math.Round(repathBursts[repathBursts.Count/2],3),repathMaxMs=repathBursts.Count==0?0:Math.Round(repathBursts[^1],3),
             tickMedianMs=Math.Round(tickCosts[median],3),tickP95Ms=Math.Round(tickCosts[p95],3),tickMaxMs=Math.Round(tickCosts[^1],3),
             combinedP95Ms=Math.Round(combinedCosts[p95],3),combinedMaxMs=Math.Round(combinedCosts[^1],3),
             allocatedBytesPerTick=(long)(sustainedAllocated/(double)ticks),longestRouteWaypoints=longestRoute,

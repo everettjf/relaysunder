@@ -32,9 +32,15 @@ public partial class Main
             if(path==null||!File.Exists(path))throw new Exception("Stopping the recording wrote no replay file");
             var log=ReplayIO.Load(path);
             if(log.Entries.Count!=sim.Replay.Count&&log.Entries.Count==0)throw new Exception("Saved replay lost its inputs");
-            // Play it back through the live loop.
+            // F7 opens the browser; the first row is the recording that was just written.
             _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
-            if(replaySession==null)throw new Exception("F7 did not start replay playback");
+            if(!replayBrowser.Visible)throw new Exception("F7 did not open the replay browser");
+            if(replayEntries.Count==0||replaySelected!=0)throw new Exception("Replay browser listed no recording");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Down,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Up,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Enter,Pressed=true});
+            if(replayBrowser.Visible)throw new Exception("Choosing a recording left the browser open");
+            if(replaySession==null)throw new Exception("Choosing a recording did not start playback");
             for(int i=0;i<400&&!replaySession.Finished;i++)_Process(1f/30);
             if(!replaySession.Verified)throw new Exception("Replay playback diverged from the recording: "+replaySession.Status);
             if(!replaySession.Finished)throw new Exception("Replay playback did not reach the end of the recording");
@@ -42,8 +48,15 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.Key4,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
             if(replaySession!=null||!menu.Visible)throw new Exception("Escape did not leave replay playback");
-            try{File.Delete(path);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name}");
+            // The browser can delete a recording, and the list refreshes afterwards.
+            _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
+            if(!replayBrowser.Visible)throw new Exception("F7 did not reopen the replay browser");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Delete,Pressed=true});
+            if(File.Exists(path))throw new Exception("Delete in the replay browser left the file on disk");
+            if(replayEntries.Any(entry=>entry.Path==path))throw new Exception("Deleted recording stayed in the list");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            if(replayBrowser.Visible)throw new Exception("Escape did not close the replay browser");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete");
         }
         finally
         {

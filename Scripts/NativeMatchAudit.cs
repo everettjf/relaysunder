@@ -106,8 +106,13 @@ public partial class Main
             }
             bool coreHitRecorded=false;
             GD.Print($"NATIVE_MATCH_BEGIN {Maps.All[auditMap].Name} / {(Faction)(auditFaction+1)} / Standard / scripted {policy} / real-time _Process / quiet live audio / model={auditModel} / no resets");
+            // This audit measures frame pacing, which Godot throttles when the window is not focused, so it
+            // keeps focus itself instead of depending on the terminal that launched it.
+            GetWindow().GrabFocus();
+            double nextFocusAt=0;
             while(!sim.Finished)
             {
+                if(sim.Time>=nextFocusAt){nextFocusAt=sim.Time+5;GetWindow().GrabFocus();}
                 bool inferenceInFlight=pending is {IsCompleted:false};
                 maxBatchUnits=Math.Max(maxBatchUnits,inFlight.Length);
                 if(timer.Elapsed.TotalSeconds>1000||sim.Time>900){NativeTacticalSnapshot("timeout");ReportTelemetry();throw new Exception("Native full-match timeout");}

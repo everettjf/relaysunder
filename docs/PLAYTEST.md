@@ -875,3 +875,29 @@ Evidence: `playtests/replay-file.log`, `playtests/replay-playback-ui.log`.
 Still open: there is no replay browser (F7 always takes the newest file), no way to name, share or delete a
 recording from inside the game, a diverged replay only reports the first differing tick in the event feed,
 and playback always runs at the recorded rule-layer setting rather than letting the viewer switch it.
+
+## Replay browser, and the pathfinding outlier re-measured
+
+F7 used to take the newest recording blindly. It now opens a **replay list**: every file in the replay
+directory is listed newest first with its map, local recording time, input count and hash-sample count;
+arrow keys move the highlight, Enter or a click plays it, Delete removes it from disk, and Escape closes
+the list. An unreadable file is skipped instead of breaking the browser, and the list refreshes after a
+deletion. `REPLAY_PLAYBACK_OK` was extended to drive the browser through the real keys — F7 opens it, the
+newly written recording is listed and selected, Down/Up move the highlight, Enter starts playback, Escape
+leaves it — and then to delete that recording through the browser and assert both the file and the list
+entry are gone.
+
+The 17.6 ms sustained-tick outlier reported on Tempest Coast in the earlier burst-smoothing measurement
+**did not reproduce**. The routing benchmark now records which tick the worst sustained tick happened on,
+and two clean repetitions (14 map-runs at the 64-unit cap) report a **worst sustained tick of 7.2 ms** over
+tick indices 20–1556 and a **worst cold drain tick of 11.9 ms**, with no systematic first-burst pattern and
+nothing near 17.6 ms, so the earlier sample is attributed to concurrent load (several audits were running
+on the same machine during that measurement) rather than to a warm-up cost in the planner. The benchmark
+now also reports which tick the worst sustained tick happened on, and the cold metric separates the
+synchronously served orders from the deferred ones so a near-zero median cannot be misread as free work.
+Repeated clean runs are recorded in `playtests/routing-repeat.log`.
+
+The native full-match audit also had a real gap: in the earlier sweep the window lost focus and the run was
+stopped by the harness timeout at 210 simulated seconds. The audit now takes focus itself at the start and
+re-asserts it every five simulated seconds, and the re-run recorded `focused=True` in its samples; the
+result is in `playtests/native-match-focused.log`.
