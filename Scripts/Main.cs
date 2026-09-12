@@ -126,6 +126,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--skirmish-compare=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(SkirmishCompare.Run(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--replay-diff=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(ReplayDiffIO.Run(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--prune-recordings=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(ReplayStorage.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Contains("--replay-storage")){SetProcess(false);GetTree().Quit(ReplayStorage.RunStorage(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--replay-verify=",StringComparison.Ordinal)) is { } replayVerifyArg)
         {
             SetProcess(false);

@@ -87,7 +87,7 @@ public partial class Main
                 replayRows[index].Disabled=true;
             }
         }
-        replaySummary.Text=replayEntries.Count==0?"Recordings are written next to your settings.":$"{replayEntries.Count} recording(s) in {ReplayIO.Directory}";
+        replaySummary.Text=(replayEntries.Count==0?"Recordings are written next to your settings. ":$"{replayEntries.Count} recording(s) in {ReplayIO.Directory}. ")+ReplayStorage.UsageLine();
         replayBrowser.Visible=true;replayBrowser.MoveToFront();ApplyResponsiveLayout();
         UpdateReplaySelection();
     }
@@ -148,7 +148,7 @@ public partial class Main
     private void PruneReplayFolders()
     {
         var result=ReplayStorage.PruneUserFolders();
-        replaySummary.Text=ReplayStorage.Describe(result);
+        replaySummary.Text=ReplayStorage.Describe(result)+" / "+ReplayStorage.UsageLine();
         lastEvent="Replay storage: "+ReplayStorage.Describe(result);
         GD.Print($"REPLAY_PRUNE {ReplayStorage.Describe(result)}");
         ShowReplayBrowser();

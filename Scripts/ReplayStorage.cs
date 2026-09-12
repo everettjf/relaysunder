@@ -33,9 +33,68 @@ public static class ReplayStorage
         }
         return new PruneResult(deleted,freed,total);
     }
-    public static PruneResult PruneUserFolders(int keepReplays=50,int keepSidecars=20)
+    // The retention policy lives in a small config file so it can be changed without a rebuild; the defaults
+    // keep 50 recordings and 20 of each kind of side-car report.
+    private const string PolicyPath="user://replay-storage.cfg";
+    public readonly record struct Policy(int KeepReplays,int KeepSidecars,long MaxBytes);
+    public static Policy LoadPolicy()
     {
-        var replays=Prune(ReplayIO.Directory,keepReplays);
+        var policy=new Policy(50,20,0);
+        try
+        {
+            var config=new ConfigFile();
+            if(config.Load(PolicyPath)!=Error.Ok)return policy;
+            return new Policy(
+                Math.Max(1,config.GetValue("storage","keep_replays",policy.KeepReplays).AsInt32()),
+                Math.Max(1,config.GetValue("storage","keep_sidecars",policy.KeepSidecars).AsInt32()),
+                Math.Max(0,config.GetValue("storage","max_megabytes",0).AsInt64())*1048576L);
+        }
+        catch(Exception){return policy;}
+    }
+    public static void SavePolicy(Policy policy)
+    {
+        var config=new ConfigFile();
+        config.SetValue("storage","keep_replays",policy.KeepReplays);
+        config.SetValue("storage","keep_sidecars",policy.KeepSidecars);
+        config.SetValue("storage","max_megabytes",policy.MaxBytes/1048576L);
+        config.Save(PolicyPath);
+    }
+    public static string Describe(Policy policy)
+        =>$"keep {policy.KeepReplays} recordings and {policy.KeepSidecars} of each report kind"+(policy.MaxBytes>0?$", at most {policy.MaxBytes/1048576.0:F0} MB":", no size limit");
+    // Where the space went, for the replay list and for `--replay-storage`.
+    public static (int Files,long Bytes) Usage(string directory)
+    {
+        if(!Directory.Exists(directory))return (0,0);
+        var files=new DirectoryInfo(directory).GetFiles("*",SearchOption.AllDirectories);
+        return (files.Length,files.Sum(file=>file.Length));
+    }
+    public static string UsageLine()
+    {
+        var policy=LoadPolicy();
+        string Part(string label,string directory)
+        {
+            var (files,bytes)=Usage(directory);
+            return $"{label} {files} ({bytes/1048576.0:F1} MB)";
+        }
+        return $"{Part("recordings",ReplayIO.Directory)} / {Part("diagnostics",ReplayDiagnostics.Directory)} / {Part("diffs",ReplayDiffIO.Directory)} / {Part("comparisons",ReplayComparisonIO.Directory)} / {Describe(policy)}";
+    }
+    public static int RunStorage(Action<string> report,Action<string> fail)
+    {
+        try
+        {
+            var policy=LoadPolicy();
+            report($"REPLAY_STORAGE {UsageLine()}");
+            report($"REPLAY_STORAGE_POLICY {Describe(policy)}");
+            return 0;
+        }
+        catch(Exception error){fail("REPLAY_STORAGE_FAILED "+error.Message);return 1;}
+    }
+    public static PruneResult PruneUserFolders(int keepReplays=0,int keepSidecars=0)
+    {
+        var policy=LoadPolicy();
+        if(keepReplays<=0)keepReplays=policy.KeepReplays;
+        if(keepSidecars<=0)keepSidecars=policy.KeepSidecars;
+        var replays=Prune(ReplayIO.Directory,keepReplays,policy.MaxBytes);
         var diagnostics=Prune(ReplayDiagnostics.Directory,keepSidecars);
         var diffs=Prune(ReplayDiffIO.Directory,keepSidecars);
         var comparisons=Prune(ReplayComparisonIO.Directory,keepSidecars);

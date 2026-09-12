@@ -1437,3 +1437,24 @@ A third environment-dependent flaw in the same audit surfaced only in the **pack
 this session that running the audit inside the extracted archive found something the source run did not. The
 fixture now stays in memory instead of being re-read from disk, so the audit no longer depends on which file
 happened to be newest.
+
+## Retention policy, usage reporting, and the sample diff inside the comparison
+
+Where recordings go and how long they are kept is now visible and configurable rather than implicit.
+`--replay-storage` prints, and the replay list's summary line shows, what each folder holds:
+`recordings 30 (1.5 MB) / diagnostics 3 / diffs 5 / comparisons 4 / keep 50 recordings and 20 of each report
+kind`. The policy lives in `user://replay-storage.cfg` (`keep_replays`, `keep_sidecars`, `max_megabytes`) so
+it can be changed without a rebuild, `--prune-recordings=<dir>[,keep[,maxMB]]` applies it to any folder, and
+the **Clean up old files** button applies it to the user folders. Measured: pruning a benchmark recording
+directory to two files reported `pruned 18 file(s), freed 2.8 MB, 0.4 MB kept`.
+
+The replay comparison also reports the tick-level verdict for the pair it compared — `sample diff: identical
+for 10 samples (00:10)`, or the first differing tick when there is one — so the one-line comparison answer
+now covers *whether the runs were the same*, not only how they differed in orders and outcome.
+
+Verification: three new rule checks bring the suite to `TESTS_OK 1042` — the retention policy round-trips
+through its config file (including the megabyte budget), restoring a policy writes it back unchanged, and
+usage reports a folder's file count and size. One fixture defect was caught by the check itself: the test
+passed `64` to a byte-valued field where it meant 64 MB, so the round-trip reported "no size limit"; the
+fixture now passes bytes. `UI_LAYOUT_OK` and `REPLAY_PLAYBACK_OK` remain green and the exported package
+verifies end to end. Evidence: `playtests/replay-storage.log`.

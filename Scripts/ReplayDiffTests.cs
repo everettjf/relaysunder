@@ -49,6 +49,17 @@ public static class ReplayDiffTests
         var budget=ReplayStorage.Prune(directory,maxBytes:1500);
         check(budget.Deleted>0&&budget.RemainingBytes<=1500,
             $"replay storage: pruning respects a size budget ({ReplayStorage.Describe(budget)})");
+        // The retention policy is read from a config file, so it can be changed without a rebuild.
+        var previous=ReplayStorage.LoadPolicy();
+        ReplayStorage.SavePolicy(new ReplayStorage.Policy(7,3,64*1048576L));
+        var loaded=ReplayStorage.LoadPolicy();
+        check(loaded.KeepReplays==7&&loaded.KeepSidecars==3&&loaded.MaxBytes==64*1048576L,
+            "replay storage: the retention policy round-trips through its config file ("+ReplayStorage.Describe(loaded)+")");
+        ReplayStorage.SavePolicy(previous);
+        check(ReplayStorage.LoadPolicy().KeepReplays==previous.KeepReplays,
+            "replay storage: restoring the policy writes it back unchanged");
+        var (usageFiles,usageBytes)=ReplayStorage.Usage(directory);
+        check(usageFiles>0&&usageBytes>0,"replay storage: usage reports the file count and size of a folder");
         foreach(var path in Directory.GetFiles(directory))try{File.Delete(path);}catch(Exception){}
         try{Directory.Delete(directory);}catch(Exception){}
     }

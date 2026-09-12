@@ -22,6 +22,9 @@ public sealed class ReplayComparison
     public int[] OrdersPerMinuteA=Array.Empty<int>(),OrdersPerMinuteB=Array.Empty<int>();
     public Dictionary<string,int> ActionMixA=new(),ActionMixB=new();
     public string[] Notes=Array.Empty<string>();
+    // The tick-level answer for the same pair: identical for the whole recording, or the first sample that
+    // differed. Two runs of the same match from different builds are what this is for.
+    public string DiffSummary="";
 
     public static string Outcome(ReplayLog log)
     {
@@ -54,6 +57,7 @@ public sealed class ReplayComparison
         // The buckets need the spans, which are only known once the object exists.
         comparison.OrdersPerMinuteA=PerMinute(a,Math.Max(1,(int)Math.Ceiling(Seconds(comparison.TicksA)/60.0)));
         comparison.OrdersPerMinuteB=PerMinute(b,Math.Max(1,(int)Math.Ceiling(Seconds(comparison.TicksB)/60.0)));
+        comparison.DiffSummary=ReplayDiff.Build(a,b,pathA,pathB).Summary();
         var notes=new List<string>();
         if(comparison.MapA!=comparison.MapB)notes.Add($"different maps: {comparison.MapA} vs {comparison.MapB}");
         if(comparison.FactionsA!=comparison.FactionsB)notes.Add($"different factions: {comparison.FactionsA} vs {comparison.FactionsB}");
@@ -116,11 +120,12 @@ public sealed class ReplayComparison
             $"A: {MapA} / {FactionsA} / model {ModelA} / {Time(TicksA)} / {InputsA} orders / {OutcomeA}",
             $"B: {MapB} / {FactionsB} / model {ModelB} / {Time(TicksB)} / {InputsB} orders / {OutcomeB}",
             $"orders per minute A {string.Join(",",OrdersPerMinuteA)}  B {string.Join(",",OrdersPerMinuteB)}",
+            "sample diff: "+DiffSummary,
         };
         lines.AddRange(Notes.Select(note=>"note: "+note));
         return string.Join("\n",lines);
     }
-    public string OneLine()=>$"{MapA}: {InputsA} orders, {OutcomeA} -> {InputsB} orders, {OutcomeB}"+(Notes.Length==0?" (no differences)":" ("+Notes.Length+" difference(s))");
+    public string OneLine()=>$"{MapA}: {InputsA} orders, {OutcomeA} -> {InputsB} orders, {OutcomeB} / {DiffSummary}"+(Notes.Length==0?"":" ("+Notes.Length+" note(s))");
 }
 public static class ReplayComparisonIO
 {
