@@ -45,46 +45,14 @@ public partial class Main
         {Position=position;Size=size;Lift=lift;Alpha=alpha;Kind=kind;}
     }
 
-    private static Color ShoreColor(TerrainStyle style)=>style switch
-    {
-        TerrainStyle.Snow=>new Color("cfe0ec"),
-        TerrainStyle.Desert=>new Color("d9bd85"),
-        TerrainStyle.Oil=>new Color("5c4c3c"),
-        TerrainStyle.Volcanic=>new Color("241b1d"),
-        TerrainStyle.Coast=>new Color("b6c4a2"),
-        TerrainStyle.Basin=>new Color("9aa27f"),
-        _=>new Color("8c9a92")
-    };
-    private static Color BandColor(TerrainStyle style)=>style switch
-    {
-        TerrainStyle.Snow=>new Color("9fb4c6"),
-        TerrainStyle.Desert=>new Color("9c7a4c"),
-        TerrainStyle.Oil=>new Color("514434"),
-        TerrainStyle.Volcanic=>new Color("4a332c"),
-        TerrainStyle.Coast=>new Color("2b5560"),
-        TerrainStyle.Basin=>new Color("585444"),
-        _=>new Color("3c4b4f")
-    };
-    // Rock keeps the same silhouette on every map but takes the map's own material colour.
-    private static Color RockColor(TerrainStyle style)=>style switch
-    {
-        TerrainStyle.Snow=>new Color("93a3b0"),
-        TerrainStyle.Desert=>new Color("8f7455"),
-        TerrainStyle.Oil=>new Color("6d5c4a"),
-        TerrainStyle.Volcanic=>new Color("4e3c39"),
-        TerrainStyle.Coast=>new Color("63736a"),
-        TerrainStyle.Basin=>new Color("5f6555"),
-        _=>new Color("526667")
-    };
-
     private void RefreshTerrainStyle()
     {
         // Rocks are editable in diagnostic fixtures, so a changed rock count rebuilds the mesas.
         if(terrainStyleWorld==sim&&terrainRockCount==sim.Rocks.Count)return;
         terrainStyleWorld=sim;terrainRockCount=sim.Rocks.Count;
         var map=sim.Map;
-        terrainBase=new Color(map.GroundA);terrainBand=BandColor(map.Style);terrainShore=ShoreColor(map.Style);
-        terrainRockTop=RockColor(map.Style);terrainRockSide=terrainRockTop.Darkened(.5f);terrainRockRim=terrainRockTop.Lightened(.22f);
+        terrainBase=new Color(map.GroundA);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
+        terrainRockTop=TerrainPalette.Rock(map.Style);terrainRockSide=terrainRockTop.Darkened(.5f);terrainRockRim=terrainRockTop.Lightened(.22f);
         // Shore bands are cached: water never changes during a match, and rows of touching land are
         // merged vertically so a straight coast costs one polygon instead of one per row.
         shorelineRuns=MergeRuns(ShoreCell);

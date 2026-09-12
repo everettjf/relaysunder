@@ -13,7 +13,8 @@ public partial class Main
 {
     private Control menuQuickPage=null!,menuAdvancedPage=null!;
     private Button pageSwitchButton=null!,quitMenuButton=null!;
-    private Label menuStartHint=null!;
+    private Label menuStartHint=null!,mapHint=null!;
+    private Button mapEntryButton=null!;
     private bool menuAdvancedTab;
     // One narrow column, two thirds of the earlier panel width, docked to the right edge. Everything
     // is a single vertical stack; only the small paired rows share a line.
@@ -41,6 +42,7 @@ public partial class Main
         quitMenuButton.TooltipText="Close Signal Front (Cmd+Q). You will be asked to confirm; cancelling returns here.";
         ButtonAt(menu,"Settings [F10]",new(MenuPad,598),new(MenuHalfButton,26),ToggleAudioSettings).TooltipText="Sound, music, mute and pause-on-focus-loss.";
         ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,598),new(MenuHalfButton,26),ToggleFieldManual).TooltipText="Controls, economy, capture, air, sea, missiles and unit AI.";
+        SyncMapEntry();
         RefreshSaveEntry();
         SelectMenuTab(false);
     }
@@ -69,24 +71,24 @@ public partial class Main
     private void BuildQuickPage()
     {
         MenuLabel(menuQuickPage,"BATTLEFIELD",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
-        mapChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+22),Size=new(MenuContentWidth,34)};
+        // One entry: the current map, and a page to choose another one.
+        mapEntryButton=ButtonAt(menuQuickPage,"",new(MenuPad,MenuPageTop+22),new(MenuContentWidth,34),ShowMapPicker);
+        mapEntryButton.AddThemeFontSizeOverride("font_size",12);
+        mapChoice=new OptionButton{Position=new(-600,0),Size=new(MenuContentWidth,34),Visible=false};
         foreach(var map in Maps.All)mapChoice.AddItem($"{map.Name}  /  {map.Width} x {map.Height}");
         mapChoice.Select(Maps.DefaultIndex);menuQuickPage.AddChild(mapChoice);
-        mapChoice.TooltipText="Ten battlefields from 48 x 36 to 96 x 72 tiles.";
-        ButtonAt(menuQuickPage,"Preview map",new(MenuPad,MenuPageTop+62),new(MenuContentWidth,30),ShowMapBriefing)
-            .TooltipText="Open the battlefield briefing: starting cores, ore, ridges and sea lanes.";
-        var mapHint=MenuLabel(menuQuickPage,Maps.All[mapChoice.Selected].Description,new(MenuPad,MenuPageTop+100),new(MenuContentWidth,34),11,muted);
-        mapChoice.ItemSelected+=i=>{mapHint.Text=Maps.All[(int)i].Description;UpdateMenuStartHint();};
-        MenuLabel(menuQuickPage,"OPPONENT",new(MenuPad,MenuPageTop+142),new(MenuContentWidth,18),12,muted);
-        difficultyChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+164),Size=new(MenuContentWidth,34)};
+        mapHint=MenuLabel(menuQuickPage,Maps.All[mapChoice.Selected].Description,new(MenuPad,MenuPageTop+62),new(MenuContentWidth,34),11,muted);
+        mapChoice.ItemSelected+=_=>{SyncMapEntry();UpdateMenuStartHint();};
+        MenuLabel(menuQuickPage,"OPPONENT",new(MenuPad,MenuPageTop+104),new(MenuContentWidth,18),12,muted);
+        difficultyChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+126),Size=new(MenuContentWidth,34)};
         foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())difficultyChoice.AddItem(Difficulties.Get(difficulty).Name);
         menuQuickPage.AddChild(difficultyChoice);
         void DescribeDifficulty()=>difficultyChoice.TooltipText=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Description+" Same prices, income, health, vision and unit AI rules.";
         difficultyChoice.ItemSelected+=_=>{DescribeDifficulty();UpdateMenuStartHint();};DescribeDifficulty();
-        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+232),new(MenuContentWidth,34),StartTutorial)
+        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+194),new(MenuContentWidth,34),StartTutorial)
             .TooltipText="Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.";
-        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+276),new(MenuContentWidth,34),QuickLoad);
-        MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+318),new(MenuContentWidth,16),11,muted);
+        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+238),new(MenuContentWidth,34),QuickLoad);
+        MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+280),new(MenuContentWidth,16),11,muted);
     }
     // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.
     private void BuildAdvancedPage()

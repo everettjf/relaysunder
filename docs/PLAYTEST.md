@@ -692,3 +692,36 @@ screen; captures are written under the requested `--capture-dir`. `--quit-flow-a
 the new page nesting, and the camera/UI audits were re-run after the change. Subjective judgement of
 the new hierarchy is yours; the remaining open items are a dedicated in-game tutorial for the advanced
 model settings and a keyboard/gamepad-only navigation path through the pages.
+
+## Battlefield selection is a page, and the preview is real terrain
+
+The old setup screen chose the map from a small dropdown and offered a "Preview map" button that
+opened a 644 x 326 block diagram: flat coloured rectangles for water, ridges and ore, with the legend
+carrying all the meaning. It was the weakest screen in the game, and the choice happened before the
+picture.
+
+Selection is now a page of its own. The home screen keeps **one battlefield entry** (the current map
+and its size, plus "change"), and opening it shows a full-width page: the ten battlefields as a list on
+the left with the current one highlighted, and a large preview on the right that follows the selection
+immediately. Under the preview sit the map name, its description, and true statistics read from the map
+definition: size, core separation, number of ore fields, water tiles or landlocked, terrain style and
+ridge-cover tiles. **DEPLOY ON THIS MAP** applies the choice and returns to the home screen; **Cancel**
+or Escape leaves the previous map untouched. Browsing the list never changes the match — the render
+audit asserts exactly that.
+
+The preview itself was rewritten to draw the battlefield rather than to diagram it: the map's own
+ground colour and style palette (shared with the live renderer through `TerrainPalette`, so a briefing
+cannot drift from play), water with a lighter coastal shelf wherever sea meets land, ridge runs drawn
+as raised plateaus with a cast shadow, a shaded side and a lit top edge, ore diamonds, the relay ring,
+labelled YOU/ENEMY cores and a faint eight-tile grid. The legend is a short caption instead of the only
+source of information.
+
+Verification: `--camera-render-audit --map-picker-render` opens the page for all ten maps, presses the
+real list rows, asserts the preview and statistics follow the clicked map, asserts the match selection
+does not change while browsing, asserts the load shortcut cannot reach the match behind the modal,
+captures each map, and asserts Escape returns to the home screen before confirming map 4 and checking
+the home entry and description updated (`MAP_PICKER_OK`). 949 self-tests, `UI_LAYOUT_OK`,
+`TUTORIAL_FLOW_OK` (20 map/faction cases, which still drive the map through the option list the picker
+writes to), `CAMERA_RENDER_OK` and `MENU_RENDER_OK` were re-run after the change. Still open: hovering a
+list row does not preview it (only clicking does), and the preview does not show fog, ore amounts or
+the minimap boundary.

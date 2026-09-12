@@ -95,7 +95,7 @@ public partial class Main : Node2D
         SetupAiDiagnostics();
         SetupAudioSettings();
         SetupFieldManual();
-        SetupMapBriefing();
+        SetupMapPicker();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -165,7 +165,7 @@ public partial class Main : Node2D
         ResetBattleCamera();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;SelectMenuTab(false);RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent="Battle resumed.";}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
     private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
@@ -234,9 +234,9 @@ public partial class Main : Node2D
             return;
         }
         if(quitDialog.Visible||providerDialog.Visible)return;
-        if(mapBriefing.Visible)
+        if(mapPicker.Visible)
         {
-            if(e is InputEventKey briefingKey&&briefingKey.Pressed&&briefingKey.Keycode==Key.Escape)mapBriefing.Visible=false;
+            if(e is InputEventKey pickerKey&&pickerKey.Pressed&&pickerKey.Keycode==Key.Escape)MapPickerCancel();
             return;
         }
         if(e is InputEventKey manualKey&&manualKey.Pressed&&!manualKey.Echo&&(manualKey.Keycode==Key.F1||(fieldManual.Visible&&manualKey.Keycode==Key.Escape))){ToggleFieldManual();return;}

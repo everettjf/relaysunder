@@ -287,21 +287,37 @@ public partial class Main
                 GD.Print("MENU_RENDER_OK quick/advanced pages captured, tab switch isolated, quit asks for confirmation and cancels back to the home screen");
                 QuitWithAudio();return;
             }
-            if(OS.GetCmdlineUserArgs().Contains("--map-briefing-render"))
+            if(OS.GetCmdlineUserArgs().Contains("--map-picker-render"))
             {
                 running=false;ShowMenu();SetProcess(false);
+                // Captures stall if the window is unfocused while frame callbacks are awaited.
+                GetWindow().GrabFocus();
+                // Selecting the first map in the list must not change the match until it is confirmed.
+                int original=mapChoice.Selected;
                 for(int index=0;index<Maps.All.Length;index++)
                 {
-                    mapChoice.Select(index);ShowMapBriefing();
-                    if(!mapBriefing.Visible||briefingPreview.Map!=Maps.All[index])throw new Exception("Wrong briefing map");
+                    ShowMapPicker();
+                    if(!mapPicker.Visible||!menu.Visible)throw new Exception("Map picker did not open over the home screen");
                     var prior=sim;
                     _UnhandledInput(new InputEventKey{Keycode=Key.F9,Pressed=true});
-                    if(sim!=prior||!mapBriefing.Visible)throw new Exception("Map briefing leaked load shortcut");
-                    await Capture($"map-briefing-{index}");
+                    if(sim!=prior||!mapPicker.Visible)throw new Exception("Map picker leaked load shortcut");
+                    mapPickerRows[index].EmitSignal(Button.SignalName.Pressed);
+                    if(pickerPending!=index||pickerPreview.Map!=Maps.All[index])throw new Exception("Map picker did not preview the clicked map");
+                    if(mapChoice.Selected!=original)throw new Exception("Browsing the map list changed the match before confirmation");
+                    if(!pickerStats.Text.Contains($"{Maps.All[index].Width} x {Maps.All[index].Height}"))throw new Exception("Map picker stats do not describe the previewed map");
+                    GetWindow().GrabFocus();
+                    await Capture($"map-picker-{index}");
                     _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
-                    if(mapBriefing.Visible||!menu.Visible||running)throw new Exception("Map briefing failed return to setup");
+                    if(mapPicker.Visible||!menu.Visible||running)throw new Exception("Map picker failed to close back to the home screen");
                 }
-                GD.Print($"MAP_BRIEFING_OK {Maps.All.Length} actual maps, native captures, modal input and return to setup");
+                // Confirming applies the browsed map and closes the page.
+                ShowMapPicker();
+                mapPickerRows[3].EmitSignal(Button.SignalName.Pressed);
+                MapPickerConfirm();
+                if(mapPicker.Visible||mapChoice.Selected!=3||!mapEntryButton.Text.Contains(Maps.All[3].Name))
+                    throw new Exception("Confirming a map did not apply it to the home screen");
+                mapChoice.Select(original);SyncMapEntry();
+                GD.Print($"MAP_PICKER_OK {Maps.All.Length} actual maps, list-driven preview, confirm applies and cancel closes");
                 QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))

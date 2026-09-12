@@ -241,7 +241,7 @@ PlayerStart, EnemyStart, Relay)` — and almost everything else is already gener
   cells, at least 60 tiles of core separation, legal starts and deposits, a ≥ 50-tile enemy
   approach, relay and every deposit reachable, enemy core concealed, central resources supporting
   forward construction, save/load geometry, ocean traversal and harvesters that actually collect;
-- `--map-briefing-render` and `--expanded-map-render` capture every map natively and assert the
+- `--map-picker-render` and `--expanded-map-render` capture every map natively and assert the
   opening / paid-base / overview / minimap / camera states;
 - the tutorial matrix runs `Maps.All.Length × 2` cases (currently 12);
 - `--routing-benchmark` and `--mining-benchmark` iterate every large map;
