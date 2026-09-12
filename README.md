@@ -123,7 +123,10 @@ recorded order (labelled on the canvas and in the event feed) and clicking or dr
 the drag previewing while held and replaying to the point on release. Long matches can be zoomed with `+`
 and `-` or the wheel into a window around the playhead — the zoom steps are derived from the recording, so a
 six-second fixture still has usable levels and an hour-long match gains half-minute windows — and a thin
-strip under the track shows the whole recording with a bracket around the visible window. Seeking replays the recording to that point rather than
+strip under the track shows the whole recording with a bracket around the visible window. `L` opens the list of
+recorded orders — time, action, unit and destination per row — where clicking a row seeks to that order and
+the row nearest the playhead stays highlighted, so finding a moment in a long match does not depend on
+reading marks on the timeline. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

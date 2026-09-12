@@ -106,6 +106,7 @@ public partial class Main : Node2D
         SetupFieldManual();
         SetupMapPicker();
         SetupReplayBrowser();
+        SetupReplayOrdersPanel();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -241,7 +242,7 @@ public partial class Main : Node2D
             running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;replayZoomLevel=0;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, Esc exits.";
+            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, Esc exits.";
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
@@ -258,6 +259,7 @@ public partial class Main : Node2D
     {
         var status=replaySession?.Status??"";
         replaySession=null;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;
+        replayOrdersVisible=false;replayOrdersPanel.Visible=false;replayOrdersHighlight=-1;
         lastEvent=status.Length>0?status:"Replay stopped.";
         ShowMenu();
     }
@@ -281,6 +283,7 @@ public partial class Main : Node2D
                     accumulator-=1f/30;
                 }
                 else accumulator=0;
+                UpdateReplayOrdersHighlight();
                 if(replaySession.Finished)lastEvent=replaySession.Status;
                 string window=ReplaySpan<ReplayDuration?$" / view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)}":"";
                 hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{window}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
@@ -366,6 +369,7 @@ public partial class Main : Node2D
                     case Key.End:SeekReplay(replaySession.DurationTicks,"Jump to the end");break;
                     case Key.Comma:SeekReplay(replaySession.PreviousEntryTick(),"Previous order");break;
                     case Key.Period:SeekReplay(replaySession.NextEntryTick(),"Next order");break;
+                    case Key.L:ToggleReplayOrders();break;
                     case Key.Equal:ZoomReplay(1);break;
                     case Key.Minus:ZoomReplay(-1);break;
                 }

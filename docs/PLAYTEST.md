@@ -1158,3 +1158,22 @@ checking that a key was pressed.
 
 `REPLAY_PLAYBACK_OK` now ends with `.../autosave/seek/scrub/zoom`; `TESTS_OK 1012`, `UI_LAYOUT_OK` and
 `RESIZE_LAYOUT_OK` remain green, and a freshly exported package verifies end to end again.
+
+## The recorded-order list, and a fixture that was hiding a real gap
+
+`L` during playback opens the list of recorded orders: one row per external order with its time, action,
+queued marker, unit and destination, a summary of how many orders the recording holds, and a click on a row
+seeks to that order through the same verified replay path the timeline uses. The list is rebuilt once per
+recording, the row nearest the playhead is highlighted and scrolled into view, and the highlight follows
+seeks — including a jump back to the start.
+
+The audit for it initially failed with "The highlighted order row is 0, expected 2", which turned out to be
+a defect in the **fixture**, not the feature: the audit pressed F6 and then issued all three orders in the
+same tick, so every recorded order had the same timestamp and "the nearest order" was legitimately the
+first row. The fixture now spaces the orders two seconds apart, which is also what makes the order-stepping,
+highlight and list assertions meaningful; the recorded fixture grew from 180 to 300 ticks as a result. This
+is the second time an assertion about *which* row or tick is nearest exposed a fixture that could not
+distinguish the cases it claimed to test.
+
+`REPLAY_PLAYBACK_OK` now ends with `.../autosave/seek/scrub/zoom/orders`; `TESTS_OK 1012`, `UI_LAYOUT_OK`
+and `RESIZE_LAYOUT_OK` remain green, and a freshly exported package verifies end to end again.

@@ -20,10 +20,15 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
             if(!replayRecording)throw new Exception("F6 did not start recording");
             // Player orders after recording starts are the external inputs the log has to carry; rule-AI
-            // orders are deliberately re-derived instead of recorded.
-            foreach(var unit in sim.Units.Where(u=>u.Team==0&&u.Ready&&!u.Building).Take(4))
-                sim.Order(unit,"move",-1,unit.Position+new Vector2(2,1),"Replay audit order",true);
-            for(int i=0;i<200;i++)_Process(1f/30);
+            // orders are deliberately re-derived instead of recorded. The orders are spaced out in time so
+            // the list, highlight and order-stepping assertions below have distinct ticks to work with.
+            var commanded=sim.Units.Where(u=>u.Team==0&&u.Ready&&!u.Building).OrderBy(u=>u.Id).Take(3).ToArray();
+            for(int index=0;index<commanded.Length;index++)
+            {
+                sim.Order(commanded[index],"move",-1,commanded[index].Position+new Vector2(2+index,1),"Replay audit order",true);
+                for(int frame=0;frame<60;frame++)_Process(1f/30);
+            }
+            for(int i=0;i<140;i++)_Process(1f/30);
             if(replayHashes.Count==0)throw new Exception("Recording captured no world hashes");
             if(sim.Replay.Count==0)throw new Exception("Recording captured no external input");
             _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
@@ -105,6 +110,29 @@ public partial class Main
                 throw new Exception($"A click in the zoomed window landed on {replaySession.Sim.TickIndex}, expected about {expectedCentre}");
             if(!replaySession.Verified)throw new Exception("Zoomed seeking reported a hash mismatch: "+replaySession.Status);
             for(int step=0;step<6;step++)_UnhandledInput(new InputEventKey{Keycode=Key.Minus,Pressed=true});
+            // The recorded-order list: L opens it, one row per recorded order, clicking a row seeks to
+            // that order, the row nearest the playhead is highlighted, and L closes it again.
+            _UnhandledInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.L,Pressed=true});
+            if(!replayOrdersVisible||!replayOrdersPanel.Visible)throw new Exception("L did not open the recorded-order list");
+            if(replayOrderRows.Count!=replaySession.Log.Entries.Count||replayOrderRows.Count==0)
+                throw new Exception($"Order list has {replayOrderRows.Count} rows for {replaySession.Log.Entries.Count} recorded orders");
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayOrdersPanel.GetChildren().OfType<Control>().First().GetGlobalRect()))
+                throw new Exception("The recorded-order list leaves the window");
+            int targetRow=replayOrderRows.Count-1;
+            replayOrderRows[targetRow].EmitSignal(Button.SignalName.Pressed);
+            int expectedOrderTick=replaySession.Log.Entries[targetRow].Tick;
+            if(Math.Abs(replaySession.Sim.TickIndex-expectedOrderTick)>1)
+                throw new Exception($"Clicking row {targetRow} landed on tick {replaySession.Sim.TickIndex}, expected {expectedOrderTick}");
+            if(!replaySession.Verified)throw new Exception("Seeking from the order list reported a hash mismatch: "+replaySession.Status);
+            UpdateReplayOrdersHighlight();
+            if(replayOrdersHighlight!=targetRow)
+                throw new Exception($"The highlighted order row is {replayOrdersHighlight}, expected {targetRow}");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            UpdateReplayOrdersHighlight();
+            if(replayOrdersHighlight!=0)throw new Exception($"The order list did not track the playhead back to the first order (highlight {replayOrdersHighlight})");
+            _UnhandledInput(new InputEventKey{Keycode=Key.L,Pressed=true});
+            if(replayOrdersVisible||replayOrdersPanel.Visible)throw new Exception("L did not close the recorded-order list");
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
             _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
@@ -137,7 +165,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom/orders");
         }
         finally
         {
