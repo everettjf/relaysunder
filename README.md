@@ -118,7 +118,9 @@ world-state hash every thirty ticks — and writes it to the player data directo
 choosing one plays it through the normal renderer, Delete removes it, Space pauses, 1–4 select 1×/2×/4×/8×,
 the arrow keys seek (Shift for thirty seconds), comma and period step between the recorded orders, Home and
 End jump to either end, a thin timeline above the bottom panel shows progress with a mark per order, and
-Escape leaves playback or closes the list. Seeking replays the recording to that point rather than
+Escape leaves playback or closes the list. The timeline is also mouse-driven: hovering it names the nearest
+recorded order and clicking or dragging it seeks there, with the drag previewing while held and replaying to
+the point on release. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

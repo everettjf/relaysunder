@@ -1113,3 +1113,24 @@ previous order ticks bracket the current position. `REPLAY_PLAYBACK_OK` drives t
 `--ui-layout-audit` (now `.../autosave/seek`): Home rewinds to tick 0, End reaches the recorded end with the
 hash comparison still verified, Left rewinds five seconds, Right advances them, and Period lands exactly on
 the next recorded order. `RESIZE_LAYOUT_OK` and `UI_LAYOUT_OK` remain green.
+
+## The replay timeline is mouse-driven too
+
+The keyboard seeking from the previous round now has mouse equivalents, because scrub-to-a-moment is the
+gesture a viewer actually reaches for:
+
+- **Hover** the timeline and the nearest recorded order is named in the event feed (`Timeline 00:42 /
+  nearest order 00:41 move unit 37`), with a taller notch drawn at that order.
+- **Click** anywhere on the track and the replay seeks there.
+- **Drag** previews the position while the button is held — the timeline fills to the pointer, the playhead
+  follows it and playback pauses — and replays to the point on release. Previewing instead of seeking on
+  every motion event matters because a seek is a re-simulation: doing it per event would stutter.
+- A click **away** from the timeline does not seek, and playback still consumes its own input so a stray
+  click cannot issue orders into a recorded match.
+
+Verification: `REPLAY_PLAYBACK_OK` now ends with `.../autosave/seek/scrub` and asserts each of those
+behaviours through real events — hovering produces a tick and an order description, a drag enters the
+paused scrubbing state and its preview follows the pointer, releasing lands within two ticks of the
+requested quarter of the recording with the hash comparison still verified, and a click in the middle of the
+battlefield leaves the position untouched. `TESTS_OK 1012` and `UI_LAYOUT_OK` remain green, and a freshly
+exported package verifies end to end again.

@@ -63,6 +63,29 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.Period,Pressed=true});
             if(replaySession.Sim.TickIndex!=nextOrder)throw new Exception($"Period did not jump to the next recorded order ({replaySession.Sim.TickIndex} instead of {nextOrder})");
             if(!replaySession.Verified)throw new Exception("Seeking reported a hash mismatch: "+replaySession.Status);
+            // Mouse interaction: hover previews the nearest recorded order, a click seeks, and a drag
+            // previews while held and seeks on release.
+            var timeline=ReplayTimelineRect;
+            _UnhandledInput(new InputEventMouseMotion{Position=new Vector2(timeline.Position.X+timeline.Size.X*.5f,timeline.Position.Y)});
+            if(replayHoverTick<0)throw new Exception("Hovering the timeline did not produce a tick");
+            if(!lastEvent.Contains("nearest order"))throw new Exception("Hovering the timeline did not describe the nearest order");
+            int hoverHalf=replayHoverTick;
+            float quarterX=timeline.Position.X+timeline.Size.X*.25f;
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(quarterX,timeline.Position.Y),ButtonIndex=MouseButton.Left,Pressed=true});
+            _UnhandledInput(new InputEventMouseMotion{Position=new Vector2(quarterX,timeline.Position.Y)});
+            if(!replayScrubbing||!replayPaused)throw new Exception("Timeline drag did not start scrubbing in a paused state");
+            if(replayScrubTick>=hoverHalf)throw new Exception($"Scrub preview did not follow the pointer ({replayScrubTick} vs hovered {hoverHalf})");
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(quarterX,timeline.Position.Y),ButtonIndex=MouseButton.Left,Pressed=false});
+            if(replayScrubbing)throw new Exception("Releasing the timeline drag did not finish scrubbing");
+            int expected=(int)MathF.Round(replaySession.DurationTicks*.25f);
+            if(Math.Abs(replaySession.Sim.TickIndex-expected)>2)
+                throw new Exception($"Click-scrub landed on tick {replaySession.Sim.TickIndex}, expected about {expected}");
+            if(!replaySession.Verified)throw new Exception("Scrubbing reported a hash mismatch: "+replaySession.Status);
+            // A click away from the timeline must not seek.
+            int beforeStray=replaySession.Sim.TickIndex;
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=false});
+            if(replaySession.Sim.TickIndex!=beforeStray)throw new Exception("A click outside the timeline seeked the replay");
             _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Key4,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
@@ -90,7 +113,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub");
         }
         finally
         {
