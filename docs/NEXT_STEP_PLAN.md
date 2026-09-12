@@ -168,13 +168,33 @@ What did land from the same measurements: the flat search now reuses one priorit
 allocating one per path, which keeps the heap implementation and insertion order identical — so routes are
 unchanged — while cutting allocation from 14 KB to 2.3 KB per order.
 
-The next fix, and its cost. The burst, not the search, is the problem, and the measurement says so:
-spreading a whole-army re-order over two or three ticks (revalidating each deferred order against the
-unit's current goal before applying it) caps any step's pathfinding at a few milliseconds. That changes
-*when* a path is computed, so the twenty scripted matches are expected to differ and will need a recorded
-baseline; the determinism gate (two consecutive runs byte-identical) still has to hold. A future
-hierarchical search would need precomputed adjacency arrays instead of dictionary lookups before it could
-beat the flat search on this map style.
+# Burst smoothing (landed)
+
+The measurement said the burst, not the search, was the problem, and that is what was fixed. Every ground
+order now goes through a planner with a per-tick budget of eight path computations: an order issued while
+nothing is waiting and the budget is free is still resolved immediately, so single orders, short hops and
+sea movement behave exactly as before, while a whole-army order is served over the following ticks. Each
+waiting unit keeps one place in a first-in-first-out queue and only its latest goal is stored, so a unit
+re-ordered while waiting is served with the new plan and can never be left marked as waiting. A unit whose
+movement order has no path and is more than 0.6 tiles from its goal re-requests one, which is what makes a
+save taken while requests are pending safe: the restored world starts with an empty queue and re-plans on
+the next tick.
+
+Measured at the cap (`--routing-benchmark --routing-units=64`): the whole-army order itself costs
+1.0–2.7 ms, it drains over **8 ticks**, and the **worst single tick is 5.9–11.6 ms** against the previous
+single **33.7 ms burst (101% of a 30 Hz step)**. Sustained repathing stays at 4.3–7.5 ms per tick on six
+maps, with one 17.6 ms outlier on Tempest Coast; the worst step seen anywhere is **17.6 ms, 53% of the
+budget**. Total path work is unchanged — it is spread rather than removed — so the trade is up to eight
+ticks (about a quarter of a second) of latency on a sixty-four unit order in exchange for never blowing a
+step. Evidence: `playtests/routing-burst-smoothed-at-cap.log`.
+
+The baseline consequence, measured rather than assumed: two consecutive runs of this build are still
+byte-identical, but against the previous build all twenty scripted matches changed **timeline** — end
+times moved by up to about 200 simulated seconds — while **every single winner is unchanged (20/20)**.
+That is the expected effect of units starting to move up to eight ticks later, and it is recorded in
+`playtests/determinism-burst-smoothed.log` together with the new reference run
+(`playtests/skirmish-baseline-burst-smoothed.log`). Setting `Simulation.MaxRepathsPerTick` high restores
+the old single-tick scheduling if a build ever needs to reproduce the previous timeline exactly.
 
 ## Workstream B — Input scheme aligned with Red Alert 2 (implemented)
 

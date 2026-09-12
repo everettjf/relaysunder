@@ -811,3 +811,32 @@ so an interactive match cannot be replayed from a file yet, and a model decision
 order it produced rather than as the raw reply. Wiring the log into the quicksave path (and a
 `--replay-verify <file>` command) is the next step if replays are wanted as a player-facing feature
 rather than as the AI-tuning tool they are today.
+
+## Pathfinding burst smoothing, and a new scripted-match baseline
+
+Measured first: at the 64-unit cap a whole-army order on the largest map expanded about 1621 cells per
+path and cost **33.7 ms inside one tick — 101% of a 30 Hz step**. A faithful hierarchical search (HPA*,
+Botea et al. 2004, implemented independently) was tried first and measured **worse** on these mostly-open
+maps (22.8–48.4 ms per burst), because nearly every cluster boundary is an entrance, so it stays off by
+default; the flat search did gain one route-identical win by reusing its priority queue (allocation 14 KB →
+2.3 KB per order, twenty scripted matches byte-identical against the previous build at that point).
+
+The burst itself was then fixed. Ground orders go through a planner with a per-tick budget of eight path
+computations: an order issued while nothing waits and the budget is free resolves immediately, so single
+orders, short hops and sea movement are unchanged, while a whole-army order is served over the following
+ticks. A waiting unit keeps one place in a first-in-first-out queue and only its newest goal, so being
+re-ordered while waiting serves the new plan instead of stranding it; a movement order with no path more
+than 0.6 tiles from its goal re-requests rather than completing, which is what makes a save taken while
+requests are pending safe. Measured: the order itself costs 1.0–2.7 ms, drains over **8 ticks**, and the
+**worst single tick is 5.9–11.6 ms** (previous: one 33.7 ms burst); sustained repathing is 4.3–7.5 ms per
+tick on six maps with a single 17.6 ms outlier. The **worst step anywhere is 17.6 ms, 53% of the budget**.
+
+Verification: eight new rule checks bring the suite to `TESTS_OK 975` — the per-tick budget is respected,
+the rest of the order still completes, an identical burst produces an identical world, and a save taken
+while requests are pending restores to units that still move. The determinism gate holds: two consecutive
+`--skirmish-benchmark` runs are byte-identical. Against the previous build, however, **all twenty scripted
+matches changed timeline** (end times moved by up to ~200 simulated seconds) because units start moving up
+to eight ticks later — **every winner is unchanged, 20/20** — and the new reference run is recorded in
+`playtests/skirmish-baseline-burst-smoothed.log` with the comparison in
+`playtests/determinism-burst-smoothed.log`. Setting `Simulation.MaxRepathsPerTick` high reproduces the old
+timeline exactly if it is ever needed.

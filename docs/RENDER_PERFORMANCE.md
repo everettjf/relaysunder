@@ -194,15 +194,16 @@ so the extra ~0.04 ms of median submission is not visible in frame pacing. Evide
 
 `--routing-benchmark --routing-units=64` (the game's per-team mobile cap) measures whole-army long-range
 re-orders on every large theater. A single path costs 0.15–0.53 ms median and expands about **1621 cells
-for a 103-cell route** on the largest map — the Manhattan heuristic ties across open ground — so the burst
-of sixty-four searches inside one tick costs **33.7 ms, 101% of a 30 Hz step**, and that map's tick P95 is
-another 4.1 ms. Every other map stays between 9.0 and 20.2 ms.
+for a 103-cell route** on the largest map — the Manhattan heuristic ties across open ground — so issuing
+sixty-four of them inside one tick used to cost **33.7 ms, 101% of a 30 Hz step**.
 
-The flat search now reuses one priority queue instead of allocating one per path: allocation fell from
-14 KB to 2.3 KB per order with the heap implementation and insertion order unchanged, so routes are
-identical (the twenty scripted matches stay byte-identical; see
-`playtests/determinism-after-pathfinding.log`). A faithful hierarchical search was implemented and
-measured and is **worse** on these open maps (22.8–48.4 ms per burst), so it is off by default; the
-measurements and the reasoning are in `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
-`playtests/routing-flat-at-cap.log` and `playtests/routing-hierarchical-at-cap.log`. The next fix is
-burst smoothing, which changes when paths are computed and therefore needs a new scripted-match baseline.
+Two changes came out of that measurement. The flat search reuses one priority queue instead of allocating
+one per path, which cut allocation from 14 KB to 2.3 KB per order with the heap implementation and
+insertion order unchanged, so routes are identical. And whole-army orders are now served from a per-tick
+budget of eight path computations: the order itself costs 1.0–2.7 ms, drains over eight ticks, and the
+**worst single tick is 5.9–11.6 ms** cold and 4.3–7.5 ms sustained (one 17.6 ms outlier), so the worst step
+seen anywhere is **17.6 ms — 53% of the budget** instead of 101%. A faithful hierarchical search was also
+implemented and measured; it is **worse** on these open maps (22.8–48.4 ms per burst) and stays off by
+default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
+`playtests/routing-flat-at-cap.log`, `playtests/routing-hierarchical-at-cap.log` and
+`playtests/routing-burst-smoothed-at-cap.log`.

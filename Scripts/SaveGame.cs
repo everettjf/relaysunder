@@ -120,6 +120,8 @@ public sealed partial class Simulation
         sim.Ores.Clear();sim.Ores.AddRange(s.Ores);sim.Shells.Clear();sim.Shells.AddRange(s.Shells);sim.Supports.AddRange(s.Supports);sim.Rocks.Clear();foreach(var p in s.Rocks)sim.Rocks.Add(Cell(p));
         for(int t=0;t<2;t++){sim.Teams[t]=s.Teams[t];for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Explored[t,x,y]=s.Explored[(t*sim.Width+x)*sim.Height+y];}
         sim.knownOre.Clear();foreach(var m in s.Memory)sim.knownOre[(m.Team,m.Id)]=m.Amount;
+        // Deferred path requests are transient; a restored unit re-requests its route on the next tick.
+        sim.ResetPathPlanning();
         sim.RefreshVision();sim.Notice="Save restored. Press Pause to resume.";return sim;
     }
 }

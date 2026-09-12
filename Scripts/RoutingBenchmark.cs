@@ -122,10 +122,13 @@ public static class RoutingBenchmark
         // Warm up A* and the pathfinding collections so the cold sample is not inflated by
         // first-use JIT and tiered recompilation of the search code.
         for(int i=0;i<Math.Min(count,24);i++)sim.Order(units[i],"move",-1,outbound[i],"Routing warm-up",true);
+        for(int settle=0;settle<40&&sim.PendingRepaths>0;settle++)sim.Tick(1f/30);
         var coldCosts=new double[count];
-        long coldStart=Stopwatch.GetTimestamp();
         long coldAllocated=GC.GetAllocatedBytesForCurrentThread();
         var coldExpansions=new int[count];long coldSearches=0;
+        // The whole-army order and the ticks that drain the deferred planner. The number that matters
+        // for a 30 Hz step is the worst single tick, not the sum: burst smoothing spreads the work.
+        long orderStart=Stopwatch.GetTimestamp();
         for(int i=0;i<count;i++)
         {
             long searchesBefore=sim.PathSearches;
@@ -134,7 +137,16 @@ public static class RoutingBenchmark
             coldCosts[i]=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
             coldExpansions[i]=sim.LastPathExpansions;coldSearches+=sim.PathSearches-searchesBefore;
         }
-        double coldTotal=Stopwatch.GetElapsedTime(coldStart).TotalMilliseconds;
+        double orderTotal=Stopwatch.GetElapsedTime(orderStart).TotalMilliseconds;
+        int drainTicks=0;double worstDrainTick=0,drainTotal=0;
+        for(int settle=0;settle<120&&units.Any(u=>u.Path.Count==0);settle++)
+        {
+            long began=Stopwatch.GetTimestamp();
+            sim.Tick(1f/30);
+            double tickMs=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            drainTicks++;drainTotal+=tickMs;worstDrainTick=Math.Max(worstDrainTick,tickMs);
+        }
+        double coldTotal=orderTotal+drainTotal;
         coldAllocated=GC.GetAllocatedBytesForCurrentThread()-coldAllocated;
         int minWaypoints=int.MaxValue,maxWaypoints=0;double longestRoute=0;
         for(int i=0;i<count;i++)
@@ -205,7 +217,8 @@ public static class RoutingBenchmark
         int median=(ticks-1)/2,p95=(int)Math.Ceiling(ticks*.95)-1;
         GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_COLD",map=map.Name,mapIndex=index,width=sim.Width,height=sim.Height,
             playableCells=Enumerable.Range(0,sim.Width).Sum(x=>Enumerable.Range(0,sim.Height).Count(y=>sim.Terrain(new Vector2I(x,y)))),
-            buildings=sim.Units.Count(u=>u.Building),units=count,totalMs=Math.Round(coldTotal,3),medianMs=Math.Round(coldCosts[coldMedian],3),
+            buildings=sim.Units.Count(u=>u.Building),units=count,totalMs=Math.Round(coldTotal,3),orderMs=Math.Round(orderTotal,3),
+            drainTicks,drainMs=Math.Round(drainTotal,3),worstDrainTickMs=Math.Round(worstDrainTick,3),medianMs=Math.Round(coldCosts[coldMedian],3),
             p95Ms=Math.Round(coldCosts[coldP95],3),maxMs=Math.Round(coldCosts[^1],3),minWaypoints=minWaypoints,maxWaypoints=maxWaypoints,
             medianExpansions=coldExpansions[(count-1)/2],maxExpansions=coldExpansions.Max(),searchesPerOrder=Math.Round((double)coldSearches/count,2),
             allocatedBytes=coldAllocated,renderingMeasured=false}));

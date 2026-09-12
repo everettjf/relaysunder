@@ -134,6 +134,22 @@ public sealed partial class Simulation
     // ran, so a pathfinding change is judged on expansions and search count as well as on wall time.
     public int LastPathExpansions;
     private readonly PriorityQueue<int,float> pathQueue=new();
+    // Burst smoothing. A whole-army order used to compute sixty-four long paths inside one tick, which
+    // measured 33.7 ms at the unit cap on the largest map — a whole 30 Hz step. Requests are now served
+    // from a per-tick budget and the rest wait for the following ticks, each revalidated against the
+    // unit's current goal before it is applied. A single order is unaffected: while nothing is queued and
+    // the budget is free it is still resolved immediately, which is what every existing caller expects.
+    public const int MaxRepathsPerTick=8;
+    // One queue of waiting units plus the latest goal for each of them: a unit that is re-ordered while
+    // waiting keeps its place in the queue but the goal is overwritten, so the drain always serves the
+    // newest plan and a superseded request can never leave a unit marked as waiting.
+    private readonly Queue<int> pendingRepathOrder=new();
+    private readonly Dictionary<int,(int X,int Y)> pendingRepathGoals=new();
+    private int repathBudget=MaxRepathsPerTick;
+    public int PendingRepaths=>pendingRepathOrder.Count;
+    public long RepathTicks;public long RepathComputations;
+    public long DrainSuperseded,DrainGone,DrainAlready,DrainGoalChanged;
+    public void ResetPathPlanning(){pendingRepathOrder.Clear();pendingRepathGoals.Clear();repathBudget=MaxRepathsPerTick;}
     public long PathSearches,PathExpansions;
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
     {
@@ -203,7 +219,52 @@ public sealed partial class Simulation
             .FirstOrDefault(p=>Cell(p)==Cell(from)||FindPath(from,p).Count>0,from);
     }
     private void Destination(Unit u,Vector2 goal)
-    {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):PlanPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
+    {
+        if(u.Seaborne)goal=SeaApproach(goal,u.Position);
+        u.Goal=goal;u.RepathAt=Time+1.2f;
+        RequestPath(u);
+    }
+    // Resolve a path now when the tick still has budget and nothing is waiting; otherwise queue it. The
+    // request records the goal cell so a newer order can supersede it instead of being overwritten.
+    private void RequestPath(Unit u)
+    {
+        if(u.Building)return;
+        // Air movement is a single destination point, so there is nothing to compute or defer: keeping it
+        // immediate preserves the behaviour aircraft had before burst smoothing existed.
+        if(u.Airborne){u.Path=InAirBounds(u.Goal)?new(){u.Goal}:new();return;}
+        if(repathBudget>0&&pendingRepathOrder.Count==0)
+        {
+            repathBudget--;pendingRepathGoals.Remove(u.Id);ComputePath(u);return;
+        }
+        var cell=Cell(u.Goal);
+        if(!pendingRepathGoals.ContainsKey(u.Id))pendingRepathOrder.Enqueue(u.Id);
+        pendingRepathGoals[u.Id]=(cell.X,cell.Y);
+    }
+    // Exposed so the rule suite can tell "still waiting for its turn" apart from "has no route".
+    public bool PathPending(Unit u)=>pendingRepathGoals.ContainsKey(u.Id);
+    private void ComputePath(Unit u)
+    {
+        u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):PlanPath(u.Position,Approach(u.Goal,u.Position));
+        RepathComputations++;
+    }
+    // Serve the deferred requests from this tick's budget, dropping anything a newer order replaced.
+    private void DrainRepaths()
+    {
+        RepathTicks++;
+        repathBudget=MaxRepathsPerTick;
+        while(pendingRepathOrder.Count>0&&repathBudget>0)
+        {
+            repathBudget--;
+            int id=pendingRepathOrder.Dequeue();
+            if(!pendingRepathGoals.Remove(id,out var goal)){DrainSuperseded++;continue;}
+            var unit=Get(id);
+            if(unit==null||!unit.Alive||unit.Building){DrainGone++;continue;}
+            if(unit.Path.Count>0){DrainAlready++;continue;}
+            var cell=Cell(unit.Goal);
+            if(cell.X!=goal.X||cell.Y!=goal.Y){DrainGoalChanged++;continue;}
+            ComputePath(unit);
+        }
+    }
     public const int MaxQueuedOrders=8;
     // Replay support: the simulation is deterministic, so the only inputs that have to be replayed are
     // the ones that come from outside it. Player orders and model or scripted-player decisions are
@@ -511,7 +572,7 @@ public sealed partial class Simulation
     public void Tick(float dt)
     {
         trafficMovers.Clear();
-        if(Finished)return;Time+=dt;if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        if(Finished)return;Time+=dt;DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
             if(!u.Ready)continue;u.Cooldown-=dt;if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;
@@ -569,9 +630,17 @@ public sealed partial class Simulation
             }
             if(u.Building||u.Action=="hold")continue;
             if(target!=null&&(u.Action=="repair"||(u.Action=="attack"&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)))&&Time>=u.RepathAt)Destination(u,target.Position);
+            // A movement order with no path is either still waiting for its turn or has lost its route,
+            // for example across a save and restore. Both cases re-request rather than completing.
+            // Only a unit that is genuinely away from its goal re-requests: a unit that has effectively
+            // arrived must stay settled, otherwise it would oscillate between "arrived" and "moving" and
+            // the rules that watch for a settled group would never see one.
+            if(u.Path.Count==0&&!PathPending(u)&&Time>=u.RepathAt&&u.Position.DistanceTo(u.Goal)>.6f
+                &&u.Action is "move" or "advance" or "retreat")
+                RequestPath(u);
             if(u.Path.Count>0)
             {
-                if(!(CanMoveTo(u,u.Path[0]))){Destination(u,u.Goal);continue;}
+                if(!(CanMoveTo(u,u.Path[0]))){RequestPath(u);continue;}
                 var delta=u.Path[0]-u.Position;var p=u.Position+delta.LimitLength(u.Speed*dt);if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);u.Position=p;}
                 if(delta.Length()>.01f)u.Facing=delta.Normalized();
                 // Surface steering may pass an intermediate node within its cell,
@@ -580,7 +649,8 @@ public sealed partial class Simulation
                 float waypointTolerance=u.Path.Count>1&&!u.Airborne?.42f:.08f;
                 if(u.Position.DistanceTo(u.Path[0])<waypointTolerance)u.Path.RemoveAt(0);
             }
-            if(float.IsPositiveInfinity(u.LockUntil)&&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
+            if(float.IsPositiveInfinity(u.LockUntil)&&!PathPending(u)
+                &&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
             {
                 // A queued plan continues from here; without one the unit stops and stays player-locked.
                 if(!StartQueuedOrder(u)){u.LockUntil=0;u.Action="hold";u.Reason="Player objective complete";u.Revision++;}
