@@ -46,7 +46,8 @@ in T1 and T2:
   volcanic) and its own `GroundA` / `GroundB`; six macro bands break up the flat sheet; shorelines are
   merged into rectangles and drawn in a style colour. Measured cost: 0 polygons on landlocked maps,
   1 on Tidal Reach and Tempest Coast, 8 on Glacier Strait, 76 on the Ashfall Atoll ring.
-- **Ten maps** with mirrored-by-construction layouts, verified by 949 rule checks, 20 guided-training
+- **Ten maps** with mirrored-by-construction layouts, verified by the full suite (1044 rule checks at the
+  time of writing, 949 when this phase landed), 20 guided-training
   cases, 20 completed scripted matches and native 10-map captures.
 - **Opening view fixed.** The match centres on the player's own core on every map and opens at a zoom
   that shows about fifty tiles across. Home restores that view; the wheel and + / - still zoom out to
@@ -100,7 +101,8 @@ in T1 and T2:
   to the plateau's top edge and keep the rest, and the soldier in front must be pixel-identical.
   Log: `TERRAIN_OCCLUSION_OK behind=…/… front=0`. `--ui-layout-audit` prints `TERRAIN_GEOMETRY_OK`.
 
-## Phase T2.5 (landed) — Cell height and scree ramps (still presentation only)
+## Phase T2.5 (landed) — Cell height and scree ramps (presentation only; map-authored elevation became a
+rule in T3, below)
 
 - **Per-cell ground height.** A height field is derived once per map from the rock set: a rock cell with
   at least two rock neighbours stands at level 2, everything else in a rock mass at level 1, land and

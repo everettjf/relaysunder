@@ -18,6 +18,9 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
 - Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
+- Documentation reconciled where prose contradicted the code: the OpenRA reference no longer says replays do
+  not exist, the plan no longer presents an old check count as current, and four open TODO items carry a
+  "since then" line with the measurement or build that closed part of them.
   tool path is missing or a documented flag is handled nowhere in the source (`DOCS_OK`, 101 paths and 63
   flags across 24 documents), with retired flags named as history in the tool itself.
   matches are unchanged against the recorded baseline (`--skirmish-compare ... same 20`).

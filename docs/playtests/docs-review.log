@@ -1,0 +1,15 @@
+Reconciliation of current-state claims in the documentation (no game code changed).
+
+=== stale claims found and fixed:
+1. docs/OPENRA_REFERENCE.md said 'We have no replay and no in-match divergence check' and listed replays as work to build:
+   now records what was built (world hash, input stream, digest, first-divergence report, in-game F6/F7/K/J/Y and the headless verifiers) and the one part with no counterpart (live peer comparison, a single-player game).
+2. The same file's 'What to build (narrow)' order-queue plan is marked as built (bounded queue of eight, Shift appends, ordinary orders clear, save/load, unreachable legs skipped).
+3. The same file's 'Open questions for the project owner' are answered with the evidence that answered them (presentation-only first slice, T3 rule later, benchmark policy answered in practice with 'timeline moved 20, outcome changed 0').
+4. docs/NEXT_STEP_PLAN.md presented '949 rule checks' as current: now 'the full suite (1044 rule checks at the time of writing, 949 when this phase landed)'.
+5. The same file's T2.5 heading said 'still presentation only': now points at T3, where map-authored elevation became a rule.
+6. Four open TODO items are annotated with what has since been measured or built, without deleting the original text.
+
+=== documentation check after the edits:
+DOC_CHECK paths=102 flags=63 documents=24
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+exit=0

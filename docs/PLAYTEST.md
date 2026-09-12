@@ -1641,3 +1641,28 @@ readable while a *command* using them would still fail the check. The check is s
 injected into a code block is reported (`DOC_UNKNOWN_FLAG … DOCS_FAILED`, exit 1) and the document is restored
 afterwards; both runs are in `playtests/docs-consistency.log`. It is part of the command list in
 `docs/LOCAL_BUILD.md`.
+
+## Reconciling the documentation's current-state claims
+
+With `tools/verify_docs.py` checking that documented *commands* still exist, the remaining drift is in prose
+that a reader takes as current. A review found six such spots and reconciled them without deleting history:
+
+- `docs/OPENRA_REFERENCE.md` said "We have no replay and no in-match divergence check" and listed replays as
+  work to build. It now records what was built — `WorldHash`, the recorded input stream, the input digest, the
+  first-divergence report, the in-game F1/F6/F7/K/J/Y path and the headless verifiers — and names the one part
+  of OpenRA's design with no counterpart here: a live **peer** comparison, which a single-player game has
+  nothing to compare against.
+- The same file's shift-queue plan is marked as built (bounded queue of eight, Shift appends, ordinary orders
+  clear it, save/load, unreachable legs skipped), and its three "open questions for the project owner" are
+  answered with the evidence that answered them: the presentation-only first slice, map-authored elevation
+  becoming a rule later, and the benchmark policy answered in practice with `timeline moved 20, outcome
+  changed 0`.
+- `docs/NEXT_STEP_PLAN.md` presented "949 rule checks" as the current suite; it now reads "the full suite
+  (1044 at the time of writing, 949 when this phase landed)", and its T2.5 heading points at T3 instead of
+  leaving "still presentation only" as the last word.
+- Four open `TODO.md` items gained a **Since then** sentence recording what has since been measured or built
+  (native 4K pacing and the attributed first frame, paced repathing and the reused path queue, archive
+  re-verification and the signing runbook, both packages rebuilt), leaving the original text intact.
+
+`docs/playtests/docs-review.log` records the review and re-runs the documentation check afterwards
+(`DOCS_OK`).

@@ -139,10 +139,11 @@ then return" expressible without a state machine per unit kind.
 `Computer*.cs` modules. It is simple, deterministic and fully covered by the 949 checks, but it cannot
 express a sequence.
 
-**What to build (narrow).** Do not adopt the activity tree. Add a small bounded order queue
-(2–4 entries) to `Unit` and a `Shift + right-click` binding that appends instead of replacing —
-Red Alert 2 parity that we currently lack — and let the existing action switch consume the queue head.
-That is a feature players will notice, and it keeps the simulation's shape.
+**What was built.** The narrow plan was followed exactly: a bounded queue (eight entries, `MaxQueuedOrders`)
+on `Unit`, `Shift + right-click` appends instead of replacing, ordinary orders clear the queue and Q cancels
+it, the action switch consumes the head, the plan survives save and load, and unreachable legs are skipped.
+The order/activity tree was **not** adopted. Implemented and audited (eleven rule checks plus the input audit
+driving real Shift-clicks).
 
 ### 4. Replays and periodic sync hashes
 
@@ -150,14 +151,22 @@ That is a feature players will notice, and it keeps the simulation's shape.
 `Network/Order.cs`; `Network/SyncReport.cs` hashes world state every N ticks and reports divergence; a
 replay is an order stream plus the map and seed, replayed by `Network/ReplayConnection.cs`.
 
-**What we have.** A deterministic 30 Hz simulation (two consecutive `--skirmish-benchmark` runs are
-byte-identical) and a full snapshot save (`SaveGame`). We have no replay and no in-match divergence
-check.
+**What we have (built since this note was written).** A deterministic 30 Hz simulation (two consecutive
+`--skirmish-benchmark` runs are byte-identical) and a full snapshot save (`SaveGame`). Replays are
+**implemented**: `Simulation.WorldHash()` plus a recorded stream of every input that comes from outside the
+simulation (player orders including shift-queued ones, model decisions, scripted-player orders, external
+recruitment and construction), a hash sample every thirty ticks, a recorded starting snapshot so a resumed
+game replays, an input digest that marks an altered copy as damaged, and a first-divergence report that names
+the tick, both hashes and the order preceding the split. In game: F6 records, F7 opens the list, playback
+seeks, zooms, steps between orders, shows a diagnostics bundle with `K`, compares with `J` and diffs two runs
+with `Y`; headless: `--replay-verify`, `--replay-diff`, `--replay-compare`, `--skirmish-compare`. The one
+part of the OpenRA design with no counterpart here is the **live peer comparison**: a sync report exists to
+compare two machines, and this is a single-player game, so our hashes are compared between a recording and a
+re-simulation instead.
 
-**What to build.** Record `(tick, unitId, action, target)` for player and AI orders, plus the map,
-seed and settings; replay by re-simulating and re-applying. Add a debug-only world hash every 30 ticks
-compared between two runs — it turns "the scripted matches differ" into "they differ at tick 4210",
-which is a large debugging win for the AI work still open in `TODO.md`.
+**What is left of the plan.** Nothing structural. The remaining work is the replay browser's conveniences
+(naming, sharing beyond the export folder) and applying the same divergence reporting to a live hybrid match
+if a networked mode ever exists.
 
 ### 5. Bot-module decomposition
 
@@ -192,11 +201,21 @@ attacking → regrouping), both of which would strengthen the rules-only opponen
   recorded rather than discovered later.
 - Keep the checkout out of the repository (`.build-cache/openra` is git-ignored).
 
-## Open questions for the project owner
+## Open questions for the project owner — answered
 
 1. **License direction — decided:** stay closed; ideas only, own assets, clean-room re-derivation. See
    the decision section at the top.
-2. **First slice.** Terrain height/ramps (presentation-only first, or simulation-affecting cliffs
-   immediately), or shift-queued orders, or replays?
-3. **Benchmark policy.** If cliffs become impassable, the twelve scripted matches change by design; do
-   we accept a new baseline and record it, or keep the first slice purely visual?
+2. **First slice — all three were built, in the order the questions implied.** Cell height and scree ramps
+   landed first as **presentation only** (the simulation's `Terrain`/`Walkable` still knew only land, rock
+   and water, and the 949 checks plus the byte-identical scripted matches were the gate); shift-queued orders
+   followed as the narrow version of the order-queue idea; replays with a periodic world hash followed that.
+   Map-authored elevation then became a **rule** in T3 (`HeightStep`, enforced in both searches and in
+   `CanMoveTo`, with high ground seeing one tile further) once the mechanism could be added without touching
+   any shipped map.
+3. **Benchmark policy — answered in practice, and the answer was "it depends which slice".** The
+   presentation-only terrain kept the scripted matches byte-identical. Whole-army pathfinding pacing changed
+   their timelines later, and that was accepted with the consequence recorded rather than avoided: all twenty
+   matches shifted, **no winner changed**, and the new baseline is committed
+   (`playtests/skirmish-baseline-burst-smoothed.log`, `--skirmish-compare` reproducing the shift as
+   `timeline moved 20, outcome changed 0`). Map-authored cliffs on a real battlefield remain the owner's call
+   for exactly this reason.
