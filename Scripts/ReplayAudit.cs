@@ -12,6 +12,14 @@ public partial class Main
     private void AuditReplayPlayback()
     {
         var previousSim=sim;bool previousRunning=running,previousPaused=paused;
+        // Fixtures from an earlier crashed run would otherwise be the newest recordings and get played.
+        try
+        {
+            var replayDirectory=new DirectoryInfo(ReplayIO.Directory);
+            foreach(var stale in replayDirectory.GetFiles("*.divergent.json").Concat(replayDirectory.GetFiles("*.identical.json")).Concat(replayDirectory.GetFiles("*.fixture.json")))
+                stale.Delete();
+        }
+        catch(Exception){}
         try
         {
             models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
@@ -33,8 +41,12 @@ public partial class Main
             if(sim.Replay.Count==0)throw new Exception("Recording captured no external input");
             _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
             if(replayRecording)throw new Exception("F6 did not stop recording");
-            var path=ReplayIO.Newest();
-            if(path==null||!File.Exists(path))throw new Exception("Stopping the recording wrote no replay file");
+            var savedPath=LastSavedReplayPath;
+            if(savedPath.Length==0||!File.Exists(savedPath))throw new Exception("Stopping the recording wrote no replay file");
+            // Keep the fixture under an explicit name: the game names recordings by timestamp, so an
+            // automatic save in the same second can overwrite the file the audit is working with.
+            string path=savedPath+".fixture.json";
+            File.Copy(savedPath,path,true);
             var log=ReplayIO.Load(path);
             // The browser's delete step below removes whatever is newest, which is not necessarily this file,
             // so the fixture stays in memory rather than being re-read from disk later.
@@ -237,14 +249,17 @@ public partial class Main
                 Hashes=newestLog.Hashes.Select((sample,index)=>index<3?sample:(sample.Tick,sample.Hash^0x5a5a5a5a5a5a5a5aUL)).ToList(),
                 MatchFinished=newestLog.MatchFinished,Winner=newestLog.Winner,EndReason=newestLog.EndReason,FinalTicks=newestLog.FinalTicks,
             };
-            string divergentPath=ReplayIO.Save(divergent);
+            // Explicit fixture names: Save() derives a timestamped name, and two saves in the same second
+            // would collide and silently overwrite one another.
+            string divergentPath=path+".divergent.json";
+            ReplayIO.Save(divergent,divergentPath);
             // Both fixtures must be the two newest by modification time, and file timestamps only have
             // second resolution, so they are pinned explicitly instead of relying on write order.
             if(File.Exists(path))File.SetLastWriteTimeUtc(path,DateTime.UtcNow.AddSeconds(20));
             File.SetLastWriteTimeUtc(divergentPath,DateTime.UtcNow.AddSeconds(21));
-            _UnhandledInput(new InputEventKey{Keycode=Key.Y,Pressed=true});
-            if(!replayDiffVisible||!replayDiffPanel.Visible)throw new Exception("Y did not open the replay diff");
-            if(replayDiff==null)throw new Exception("Y did not load a diff of the two newest recordings");
+            ShowReplayDiff(path,divergentPath);
+            if(!replayDiffVisible||!replayDiffPanel.Visible)throw new Exception("The diff panel did not open for the prepared pair");
+            if(replayDiff==null)throw new Exception("The diff panel did not load the prepared pair");
             string diffText=replayDiffText.Text;
             if(!diffText.Contains(replayDiff.MapA)||!diffText.Contains(replayDiff.MapB))
                 throw new Exception("The replay diff panel does not name both recordings");
@@ -264,11 +279,12 @@ public partial class Main
             try{File.Delete(divergentPath);}catch(Exception){}
             // An identical pair says so, and its copy button works. Saving the same log again makes the two
             // newest recordings true duplicates, which is what an unchanged build produces.
-            string identicalPath=ReplayIO.Save(newestLog);
+            string identicalPath=path+".identical.json";
+            ReplayIO.Save(newestLog,identicalPath);
             if(File.Exists(path))File.SetLastWriteTimeUtc(path,DateTime.UtcNow.AddSeconds(30));
             File.SetLastWriteTimeUtc(identicalPath,DateTime.UtcNow.AddSeconds(31));
-            _UnhandledInput(new InputEventKey{Keycode=Key.Y,Pressed=true});
-            if(replayDiff==null||replayDiff.FirstDifferentTick>=0)throw new Exception("The restored pair was not identical");
+            ShowReplayDiff(path,identicalPath);
+            if(replayDiff==null||replayDiff.FirstDifferentTick>=0)throw new Exception("The identical pair was not reported as identical");
             if(!replayDiffText.Text.Contains("identical"))throw new Exception("An identical diff does not say so");
             CopyReplayDiffSummary();
             if(!lastEvent.Contains("Diff summary copied"))throw new Exception($"Copying the diff summary failed: {lastEvent}");
@@ -310,6 +326,11 @@ public partial class Main
             if(!replayBrowser.Visible)throw new Exception("F7 did not reopen the replay browser");
             // Export and clipboard: a selected recording can be copied to the Desktop with its checksum
             // reported, and its details can be put on the clipboard.
+            // Select this fixture explicitly: "the newest recording" can be a different fixture when two
+            // files share a modification second, which has made this check flaky before.
+            SelectReplayRow(replayEntries.FindIndex(entry=>entry.Path==path));
+            if(replaySelected<0||replayEntries[replaySelected].Path!=path)
+                throw new Exception("The replay browser does not list the fixture that was just recorded");
             var exported=ExportSelectedReplay();
             if(exported==null||!File.Exists(exported))throw new Exception($"Exporting a replay produced no file ({exported})");
             if(ReplayIO.Load(exported).InputDigest!=log.InputDigest)throw new Exception("The exported copy does not carry the same input digest");

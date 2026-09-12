@@ -34,16 +34,28 @@ public partial class Main
         ButtonAt(box,"Close  [Y]",new(524,436),new(120,26),()=>{replayDiffVisible=false;replayDiffPanel.Visible=false;});
     }
     // Diff the two newest recordings; when they are the same match this is the "where did it change" answer.
-    public void ShowReplayDiff()
+    public void ShowReplayDiff()=>ShowReplayDiff(null,null);
+    // An explicit pair is used by the audit so the check does not depend on which files happen to be newest.
+    public void ShowReplayDiff(string? olderPath,string? newerPath)
     {
         try
         {
-            var files=new DirectoryInfo(ReplayIO.Directory).GetFiles("*.json")
-                .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
-            if(files.Length<2){lastEvent="Two recordings are needed for a diff.";return;}
-            var newer=ReplayIO.Load(files[0].FullName);var older=ReplayIO.Load(files[1].FullName);
-            var diff=ReplayDiff.Build(older,newer,files[1].FullName,files[0].FullName);
-            replayDiff=diff;replayDiffNewer=files[0].FullName;
+            FileInfo olderFile,newerFile;
+            if(olderPath!=null&&newerPath!=null)
+            {
+                olderFile=new FileInfo(olderPath);newerFile=new FileInfo(newerPath);
+                if(!olderFile.Exists||!newerFile.Exists){lastEvent="Those recordings are no longer on disk.";return;}
+            }
+            else
+            {
+                var files=new DirectoryInfo(ReplayIO.Directory).GetFiles("*.json")
+                    .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
+                if(files.Length<2){lastEvent="Two recordings are needed for a diff.";return;}
+                newerFile=files[0];olderFile=files[1];
+            }
+            var newer=ReplayIO.Load(newerFile.FullName);var older=ReplayIO.Load(olderFile.FullName);
+            var diff=ReplayDiff.Build(older,newer,olderFile.FullName,newerFile.FullName);
+            replayDiff=diff;replayDiffNewer=newerFile.FullName;
             var lines=new System.Collections.Generic.List<string>
             {
                 $"A (older): {diff.MapA} / {diff.FactionsA} / model {diff.ModelA}",

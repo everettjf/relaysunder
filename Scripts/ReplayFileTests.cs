@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 using System;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Godot;
@@ -68,6 +69,18 @@ public static class ReplayFileTests
         check(seekSession.Sim.WorldHash()==halfway,"replay file: seeking to the same tick twice gives the same world");
         int next=seekSession.NextEntryTick(),previous=seekSession.PreviousEntryTick();
         check(next>seekSession.Sim.TickIndex&&previous<seekSession.Sim.TickIndex,"replay file: next and previous order ticks bracket the current position");
+        // Two saves in the same second must not overwrite each other: the game names recordings by
+        // timestamp, and a manual stop plus an automatic save can land in the same second.
+        var duplicate=new ReplayLog
+        {
+            CreatedUtc=log.CreatedUtc,MapIndex=log.MapIndex,PlayerFaction=log.PlayerFaction,EnemyFaction=log.EnemyFaction,
+            Difficulty=log.Difficulty,HybridRuleLayer=log.HybridRuleLayer,InitialSnapshot=log.InitialSnapshot,
+            Entries=log.Entries.ToList(),Hashes=log.Hashes.ToList(),
+        };
+        string firstSave=ReplayIO.Save(duplicate);string secondSave=ReplayIO.Save(duplicate);
+        check(firstSave!=secondSave&&File.Exists(firstSave)&&File.Exists(secondSave),
+            "replay file: two recordings saved in the same second get separate files");
+        try{File.Delete(firstSave);File.Delete(secondSave);}catch(Exception){}
         // The digest makes a shareable recording self-proving: an untouched copy verifies, and a recording
         // whose inputs were altered is reported as damaged instead of replaying as a different match.
         check(loaded.InputDigest.Length==64&&loaded.DigestOk,"replay file: a saved recording carries a checksum of its inputs");

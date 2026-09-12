@@ -199,6 +199,9 @@ public partial class Main : Node2D
     private void ShowMenu(){AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     private string? replayStartSnapshot;
+    // The path of the last recording saved this session, so tests and the event feed can name the file
+    // instead of guessing which one is newest.
+    public string LastSavedReplayPath="";
     private bool replayRuleLayer=true;
     private readonly System.Collections.Generic.List<(int Tick,ulong Hash)> replayHashes=new();
     private void ToggleReplayRecording()
@@ -235,6 +238,7 @@ public partial class Main : Node2D
         try
         {
             var path=ReplayIO.Save(log);
+            LastSavedReplayPath=path;
             lastEvent=$"{reason}: replay saved ({log.Entries.Count} inputs, {log.Hashes.Count} hash samples) as {System.IO.Path.GetFileName(path)}";
             GD.Print($"REPLAY_SAVED path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }

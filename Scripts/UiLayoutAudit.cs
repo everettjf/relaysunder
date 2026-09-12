@@ -33,6 +33,18 @@ public partial class Main
             if(battleZoom!=manualZoom||!paused)throw new Exception("Manual leaked gameplay input");
             ShowManualPage(2);
             if(!manualText.Text.Contains("Tidebreaker"))throw new Exception("Air/sea manual page missing");
+            // The review guide is a page of its own, reachable through its tab, and it must name the keys a
+            // player needs for a replay review rather than describing the feature abstractly.
+            if(manualTabs.Length!=6)throw new Exception($"The manual has {manualTabs.Length} tabs, expected six");
+            manualTabs[5].EmitSignal(Button.SignalName.Pressed);
+            if(!manualText.Text.Contains("RECORD AND WATCH")||!manualText.Text.Contains("FIND A MOMENT")||
+               !manualText.Text.Contains("WHEN SOMETHING LOOKS WRONG")||!manualText.Text.Contains("FOR TUNING RUNS"))
+                throw new Exception("The replay review page is missing one of its sections");
+            foreach(var key in new[]{"F6","F7","K ","J ","Y ","L ","--replay-verify","--replay-storage"})
+                if(!manualText.Text.Contains(key))throw new Exception($"The replay review page does not mention {key}");
+            var manualBox=fieldManual.GetChildren().OfType<Control>().First().GetGlobalRect();
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(manualBox))
+                throw new Exception($"The manual panel leaves the window at {ScreenSize}: {manualBox}");
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
             if(fieldManual.Visible||paused)throw new Exception("Manual did not restore live match");
             paused=true;ToggleFieldManual();ToggleFieldManual();

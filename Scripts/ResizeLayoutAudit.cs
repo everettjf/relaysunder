@@ -103,6 +103,10 @@ public partial class Main
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(mapPicker.GetChildren().OfType<Control>().First().GetGlobalRect()))
                 throw new Exception($"The map picker leaves the content area at {ScreenSize}");
             MapPickerCancel();
+            ToggleFieldManual();
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(fieldManual.GetChildren().OfType<Control>().First().GetGlobalRect()))
+                throw new Exception($"The manual panel leaves the content area at {ScreenSize}");
+            ToggleFieldManual();
             ShowReplayBrowser();
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayBrowser.GetChildren().OfType<Control>().First().GetGlobalRect()))
                 throw new Exception($"The replay browser leaves the content area at {ScreenSize}");

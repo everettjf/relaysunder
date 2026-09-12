@@ -1535,3 +1535,25 @@ NATIVE_MATCH_COMPLETE winner=1 frames=12895 medianMs=16.67 p95Ms=17.17 maxMs=29.
 build is a first-frame interval of **29.4–42.7 ms** (run-to-run variance on that one frame is real, likely
 thermal), against **52.0 ms** before the terrain cache was moved to match setup, and the worst match maximum
 observed fell from 52.0 ms to 42.7 ms even in the slowest run.
+
+## A replay review page in the manual, and the silent overwrite it uncovered
+
+The replay tooling was spread across the manual's other pages and this file, so the field manual (F1) gained a
+sixth page, **Replays & review**, with four sections: record and watch, find a moment, when something looks
+wrong, and the command-line equivalents for tuning runs. The manual panel is wider (1180 px) with six tabs of
+182 px, and the audit now asserts the tab count, that the page carries each section and names the keys a
+review actually needs (F6, F7, K, J, Y, L, `--replay-verify`, `--replay-storage`), and that the panel stays
+inside the window — it is also part of the aspect-ratio resize sweep.
+
+Writing the audit for it exposed a class of flakiness that had been appearing since the replay browser landed:
+the game names recordings by timestamp with **second** resolution, so a manual stop and the automatic save in
+the same second produce the same name and the second one **overwrites** the first. That is a real data-loss
+bug for a player who records and immediately leaves, not just a test artefact — the audit had been hitting it
+by accident. Recordings, comparisons, diagnostics bundles and diffs now append a numeric suffix when the name
+already exists, and a new rule check proves two saves in the same second produce two files. The audit also
+copies its fixture to an explicit name before using it and cleans up fixtures a crashed run may have left, so
+it no longer depends on which file happens to be newest.
+
+Verification: `TESTS_OK 1044` (the new collision check), `FIELD_MANUAL_OK` with the review-page assertions,
+`REPLAY_PLAYBACK_OK` and `UI_LAYOUT_OK`, and the resize sweep checking the wider manual panel at five window
+sizes.

@@ -25,6 +25,8 @@ public static class ReplayDiagnostics
         string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
         string name=$"{stamp}-divergence-tick{session.DivergentTick}.json";
         string path=System.IO.Path.Combine(directory,name);
+        for(int suffix=2;File.Exists(path);suffix++)
+            path=System.IO.Path.Combine(directory,$"{stamp}-divergence-tick{session.DivergentTick}-{suffix}.json");
         var preceding=log.Entries.Where(entry=>entry.Tick<=session.DivergentTick).TakeLast(16).ToArray();
         var following=log.Entries.Where(entry=>entry.Tick>session.DivergentTick).Take(8).ToArray();
         var bundle=new

@@ -315,7 +315,11 @@ public static class ReplayIO
         System.IO.Directory.CreateDirectory(Directory);
         string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
         string map=Maps.All[log.MapIndex].Name.Replace(' ','-');
-        return System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
+        // Two saves inside the same second (a manual stop plus the automatic one, say) must not overwrite
+        // each other, so an existing name gets a numeric suffix instead.
+        string path=System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
+        for(int suffix=2;File.Exists(path);suffix++)path=System.IO.Path.Combine(Directory,$"{stamp}-{map}-{suffix}.json");
+        return path;
     }
     public static string Save(ReplayLog log,string? path=null)
     {

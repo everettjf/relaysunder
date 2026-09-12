@@ -138,6 +138,7 @@ public static class ReplayComparisonIO
         System.IO.Directory.CreateDirectory(Directory);
         string name=$"{DateTime.Now:yyyyMMdd-HHmmss}-comparison.json";
         string path=System.IO.Path.Combine(Directory,name);
+        for(int suffix=2;File.Exists(path);suffix++)path=System.IO.Path.Combine(Directory,$"{DateTime.Now:yyyyMMdd-HHmmss}-comparison-{suffix}.json");
         File.WriteAllText(path,JsonSerializer.Serialize(comparison,Options));
         return path;
     }
