@@ -139,6 +139,34 @@ is the data the simulation would read first:
   baseline for the twelve deterministic scripted matches (they will change by design), and human
   play for the balance gate.
 
+## Workstream D — Pathfinding at the unit cap (measured 2026-09, implementation next)
+
+`--routing-benchmark --routing-units=64` now measures the real worst case, because 64 is the game's own
+per-team mobile cap (`Simulation.UnitCap`). On the largest theater a whole-army long-range re-order costs
+a **33.25 ms burst**, which is 99.8% of one 30 Hz step, and the tick's own P95 on that map is 4.12 ms, so
+that frame cannot hold the step budget. The other maps are comfortable (8.8–20.1 ms). Per path the search
+is cheap: cold median 0.15–0.52 ms, maximum 0.85 ms, 88–109 waypoints, ~0.7–1.1 MB allocated across 64
+paths. **The cost is the burst of sixty-four searches inside one tick, not any single search.**
+
+Two fixes follow from that, and they are complementary:
+
+1. **Hierarchical A\*** (this workstream): cluster the map into abstract regions, search the abstract
+   graph first and refine locally, so each long path touches far fewer cells. Expected effect: the burst
+   falls to roughly 7–16 ms if the reduction is the usual 2–5×. Implementation notes: build the abstract
+   graph from terrain (land, rock, water) with clusters of a fixed cell size, cache each cluster's
+   entrance cells, invalidate only the clusters a new building touches, keep the existing flat search as
+   the fallback for short paths (where HPA* usually loses), and keep the reused stamped scratch arrays.
+   Source of the design: the published HPA* algorithm (Botea et al., 2004), implemented here rather than
+   ported, per the clean-room rule in `THIRD_PARTY.md`.
+2. **Burst smoothing** (smaller, complementary): process whole-army repath requests over two or three
+   ticks instead of one, revalidating that the order is still current before applying each path. This
+   caps any step's pathfinding cost without touching the search itself.
+
+Consequence to accept before either lands: **routes can change**, so the twenty scripted matches are
+expected to differ and will need a new recorded baseline. The determinism gate itself (two consecutive
+runs byte-identical) still has to hold afterwards. Evidence for the measurement:
+`playtests/routing-at-unit-cap.log`.
+
 ## Workstream B — Input scheme aligned with Red Alert 2 (implemented)
 
 Implemented in `Scripts/Ra2Controls.cs`, `Scripts/ScatterOrders.cs` and the input handlers in

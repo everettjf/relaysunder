@@ -34,7 +34,8 @@ public static class RoutingBenchmark
                 GD.Print($"ALLOC_PROBE iterations={iterations} hexColorStringBytesPerCall={colorBytes/(double)iterations:F3} floatColorBytesPerCall={floatColorBytes/(double)iterations:F3} vector2Array6BytesPerCall={arrayBytes/(double)iterations:F3}");
                 tree.Quit();return;
             }
-            int units=IntArg(args,"--routing-units=",48,1,48);
+            // The per-team mobile cap is the real worst case: 64 units can be ordered at once in a match.
+            int units=IntArg(args,"--routing-units=",48,1,Simulation.UnitCap);
             int ticks=IntArg(args,"--routing-ticks=",1800,60,18000);
             int repathEvery=IntArg(args,"--routing-repath-every=",180,1,1800);
             int buildings=IntArg(args,"--routing-buildings=",0,0,48);
