@@ -139,33 +139,42 @@ is the data the simulation would read first:
   baseline for the twelve deterministic scripted matches (they will change by design), and human
   play for the balance gate.
 
-## Workstream D — Pathfinding at the unit cap (measured 2026-09, implementation next)
+## Workstream D — Pathfinding at the unit cap (measured; hierarchical search implemented, burst fix next)
 
-`--routing-benchmark --routing-units=64` now measures the real worst case, because 64 is the game's own
-per-team mobile cap (`Simulation.UnitCap`). On the largest theater a whole-army long-range re-order costs
-a **33.25 ms burst**, which is 99.8% of one 30 Hz step, and the tick's own P95 on that map is 4.12 ms, so
-that frame cannot hold the step budget. The other maps are comfortable (8.8–20.1 ms). Per path the search
-is cheap: cold median 0.15–0.52 ms, maximum 0.85 ms, 88–109 waypoints, ~0.7–1.1 MB allocated across 64
-paths. **The cost is the burst of sixty-four searches inside one tick, not any single search.**
+What the benchmark measures. `--routing-benchmark --routing-units=64` runs the game's own per-team mobile
+cap. On the largest theater (Frontier Expanse, 96 x 72) a single long path costs 0.15-0.53 ms median and
+expands about **1621 cells for a 103-cell route** — sixteen times more than the route length, because the
+Manhattan heuristic ties across open ground. Sixty-four of those inside one tick therefore cost
+**33.7 ms, 101% of a 30 Hz step**, and every other map stays between 9.0 and 20.2 ms.
 
-Two fixes follow from that, and they are complementary:
+What was implemented. `Scripts/HierarchicalPath.cs` is an independent HPA* (Botea et al., 2004):
+clusters of 12 x 12 cells, entrances taken from the terrain layer with blocked-terrain posts always kept
+and open boundary cells sampled every fourth cell, edge weights computed live against the current
+building blockers, cached per building set, breadth-first local routes that never leave a cluster, and a
+final cell-by-cell validation whose only failure mode is falling back to the flat search. Long ground
+orders use it behind `Simulation.HierarchicalPaths`; short hops, sea movement and explicit exclusions
+keep the flat search.
 
-1. **Hierarchical A\*** (this workstream): cluster the map into abstract regions, search the abstract
-   graph first and refine locally, so each long path touches far fewer cells. Expected effect: the burst
-   falls to roughly 7–16 ms if the reduction is the usual 2–5×. Implementation notes: build the abstract
-   graph from terrain (land, rock, water) with clusters of a fixed cell size, cache each cluster's
-   entrance cells, invalidate only the clusters a new building touches, keep the existing flat search as
-   the fallback for short paths (where HPA* usually loses), and keep the reused stamped scratch arrays.
-   Source of the design: the published HPA* algorithm (Botea et al., 2004), implemented here rather than
-   ported, per the clean-room rule in `THIRD_PARTY.md`.
-2. **Burst smoothing** (smaller, complementary): process whole-army repath requests over two or three
-   ticks instead of one, revalidating that the order is still current before applying each path. This
-   caps any step's pathfinding cost without touching the search itself.
+What it measured, and why it is off by default. Per order the hierarchical search matches the flat one
+(0.24-0.63 ms median) but costs **1.5-3x more per whole-army burst** (22.8-48.4 ms against 9.0-33.7 ms
+on the same fixture, allocation 2.5-3.3 KB against 2.3 KB per order). These maps are mostly open: nearly
+every cluster boundary is an entrance, so building and looking up the abstract edges costs more than the
+expansions the abstraction saves. It is correct — the benchmark validates every route's walkability, step
+adjacency and endpoints, and no fallback occurred in the recorded runs — but it is not the right lever
+here. `--routing-hierarchical` selects it for measurement; evidence in
+`playtests/routing-flat-at-cap.log` and `playtests/routing-hierarchical-at-cap.log`.
 
-Consequence to accept before either lands: **routes can change**, so the twenty scripted matches are
-expected to differ and will need a new recorded baseline. The determinism gate itself (two consecutive
-runs byte-identical) still has to hold afterwards. Evidence for the measurement:
-`playtests/routing-at-unit-cap.log`.
+What did land from the same measurements: the flat search now reuses one priority queue instead of
+allocating one per path, which keeps the heap implementation and insertion order identical — so routes are
+unchanged — while cutting allocation from 14 KB to 2.3 KB per order.
+
+The next fix, and its cost. The burst, not the search, is the problem, and the measurement says so:
+spreading a whole-army re-order over two or three ticks (revalidating each deferred order against the
+unit's current goal before applying it) caps any step's pathfinding at a few milliseconds. That changes
+*when* a path is computed, so the twenty scripted matches are expected to differ and will need a recorded
+baseline; the determinism gate (two consecutive runs byte-identical) still has to hold. A future
+hierarchical search would need precomputed adjacency arrays instead of dictionary lookups before it could
+beat the flat search on this map style.
 
 ## Workstream B — Input scheme aligned with Red Alert 2 (implemented)
 

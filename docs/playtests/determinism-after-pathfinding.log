@@ -1,0 +1,4 @@
+two consecutive --skirmish-benchmark runs with the reused path queue, and a diff against the previous build
+pair_diff_lines=       0
+vs_previous_build_diff_lines=       0
+interpretation: pair_diff_lines=0 is the determinism gate; vs_previous_build_diff_lines=0 proves the queue reuse did not change a single route

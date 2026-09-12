@@ -130,6 +130,11 @@ public sealed partial class Simulation
     private int[] pathVisitedStamp=System.Array.Empty<int>();
     private int[] pathBlockedStamp=System.Array.Empty<int>();
     private int pathVisit,pathBlockedVisit;
+    // Diagnostics for the routing benchmark: how many cells a search expanded and how many searches it
+    // ran, so a pathfinding change is judged on expansions and search count as well as on wall time.
+    public int LastPathExpansions;
+    private readonly PriorityQueue<int,float> pathQueue=new();
+    public long PathSearches,PathExpansions;
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
@@ -140,6 +145,7 @@ public sealed partial class Simulation
         // practically unreachable wrap so a long session can never read a stale stamp.
         if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
         int visit=++pathVisit;
+        PathSearches++;LastPathExpansions=0;
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -157,7 +163,9 @@ public sealed partial class Simulation
         bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
         if(!CanEnter(end))return result;
         int startIndex=start.Y*Width+start.X,endIndex=end.Y*Width+end.X;
-        var queue=new PriorityQueue<int,float>();
+        // One queue reused for every search: an identical heap with identical insertion order, so routes
+        // are unchanged, but a whole-army burst no longer allocates a fresh queue per path.
+        var queue=pathQueue;queue.Clear();
         pathVisitedStamp[startIndex]=visit;pathCost[startIndex]=0;queue.Enqueue(startIndex,0);
         while(queue.TryDequeue(out var index,out _))
         {
@@ -167,6 +175,7 @@ public sealed partial class Simulation
                 result.Reverse();return result;
             }
             var p=new Vector2I(index%Width,index/Width);
+            LastPathExpansions++;PathExpansions++;
             float next=pathCost[index]+1;
             // A tile already reached passed CanEnter when it was added, and terrain cannot change
             // during one request, so the terrain and building tests are only needed for tiles not
@@ -194,7 +203,7 @@ public sealed partial class Simulation
             .FirstOrDefault(p=>Cell(p)==Cell(from)||FindPath(from,p).Count>0,from);
     }
     private void Destination(Unit u,Vector2 goal)
-    {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):FindPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
+    {if(u.Seaborne)goal=SeaApproach(goal,u.Position);u.Goal=goal;u.Path=u.Seaborne?FindPath(u.Position,goal,true):u.Airborne?(InAirBounds(goal)?new(){goal}:new()):PlanPath(u.Position,Approach(goal,u.Position));u.RepathAt=Time+1.2f;}
     public const int MaxQueuedOrders=8;
     // Replay support: the simulation is deterministic, so the only inputs that have to be replayed are
     // the ones that come from outside it. Player orders and model or scripted-player decisions are

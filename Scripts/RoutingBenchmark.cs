@@ -36,6 +36,10 @@ public static class RoutingBenchmark
             }
             // The per-team mobile cap is the real worst case: 64 units can be ordered at once in a match.
             int units=IntArg(args,"--routing-units=",48,1,Simulation.UnitCap);
+        // Compare the two searches on the same fixture. The hierarchical search is off by default: on
+        // these mostly-open maps it matches the flat search per order but pays an edge-cost build, so it
+        // only wins on denser layouts or with a precomputed adjacency array (see docs/NEXT_STEP_PLAN.md).
+        Simulation.HierarchicalPaths=args.Contains("--routing-hierarchical");
             int ticks=IntArg(args,"--routing-ticks=",1800,60,18000);
             int repathEvery=IntArg(args,"--routing-repath-every=",180,1,1800);
             int buildings=IntArg(args,"--routing-buildings=",0,0,48);
@@ -121,11 +125,14 @@ public static class RoutingBenchmark
         var coldCosts=new double[count];
         long coldStart=Stopwatch.GetTimestamp();
         long coldAllocated=GC.GetAllocatedBytesForCurrentThread();
+        var coldExpansions=new int[count];long coldSearches=0;
         for(int i=0;i<count;i++)
         {
+            long searchesBefore=sim.PathSearches;
             long began=Stopwatch.GetTimestamp();
             sim.Order(units[i],"move",-1,outbound[i],"Routing benchmark",true);
             coldCosts[i]=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            coldExpansions[i]=sim.LastPathExpansions;coldSearches+=sim.PathSearches-searchesBefore;
         }
         double coldTotal=Stopwatch.GetElapsedTime(coldStart).TotalMilliseconds;
         coldAllocated=GC.GetAllocatedBytesForCurrentThread()-coldAllocated;
@@ -200,6 +207,7 @@ public static class RoutingBenchmark
             playableCells=Enumerable.Range(0,sim.Width).Sum(x=>Enumerable.Range(0,sim.Height).Count(y=>sim.Terrain(new Vector2I(x,y)))),
             buildings=sim.Units.Count(u=>u.Building),units=count,totalMs=Math.Round(coldTotal,3),medianMs=Math.Round(coldCosts[coldMedian],3),
             p95Ms=Math.Round(coldCosts[coldP95],3),maxMs=Math.Round(coldCosts[^1],3),minWaypoints=minWaypoints,maxWaypoints=maxWaypoints,
+            medianExpansions=coldExpansions[(count-1)/2],maxExpansions=coldExpansions.Max(),searchesPerOrder=Math.Round((double)coldSearches/count,2),
             allocatedBytes=coldAllocated,renderingMeasured=false}));
         GD.Print(JsonSerializer.Serialize(new{metric="ROUTING_SUSTAINED",map=map.Name,mapIndex=index,units=count,ticks,simulationSeconds=Math.Round(ticks/30.0,2),
             repaths,repathBursts=repathBursts.Count,repathMedianMs=repathBursts.Count==0?0:Math.Round(repathBursts[repathBursts.Count/2],3),repathMaxMs=repathBursts.Count==0?0:Math.Round(repathBursts[^1],3),

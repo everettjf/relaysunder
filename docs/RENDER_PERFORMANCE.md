@@ -193,10 +193,16 @@ so the extra ~0.04 ms of median submission is not visible in frame pacing. Evide
 ## Pathfinding at the unit cap
 
 `--routing-benchmark --routing-units=64` (the game's per-team mobile cap) measures whole-army long-range
-re-orders on every large theater. Per path the search is cheap — cold median 0.15–0.52 ms, maximum
-0.85 ms, 88–109 waypoints, 0.7–1.1 MB allocated across all 64 paths — but the burst of sixty-four
-searches inside one tick costs **33.25 ms on Frontier Expanse (96 x 72)**, which is 99.8% of a 30 Hz
-step, and that map's tick P95 is another 4.12 ms. Every other map stays between 8.8 and 20.1 ms. The
-conclusion is that the search itself is not the problem; the same-tick burst is. See
-`docs/NEXT_STEP_PLAN.md` workstream D for the two fixes (hierarchical A* and burst smoothing) and for the
-new-baseline consequence. Evidence: `playtests/routing-at-unit-cap.log`.
+re-orders on every large theater. A single path costs 0.15–0.53 ms median and expands about **1621 cells
+for a 103-cell route** on the largest map — the Manhattan heuristic ties across open ground — so the burst
+of sixty-four searches inside one tick costs **33.7 ms, 101% of a 30 Hz step**, and that map's tick P95 is
+another 4.1 ms. Every other map stays between 9.0 and 20.2 ms.
+
+The flat search now reuses one priority queue instead of allocating one per path: allocation fell from
+14 KB to 2.3 KB per order with the heap implementation and insertion order unchanged, so routes are
+identical (the twenty scripted matches stay byte-identical; see
+`playtests/determinism-after-pathfinding.log`). A faithful hierarchical search was implemented and
+measured and is **worse** on these open maps (22.8–48.4 ms per burst), so it is off by default; the
+measurements and the reasoning are in `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
+`playtests/routing-flat-at-cap.log` and `playtests/routing-hierarchical-at-cap.log`. The next fix is
+burst smoothing, which changes when paths are computed and therefore needs a new scripted-match baseline.
