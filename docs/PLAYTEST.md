@@ -1263,3 +1263,26 @@ Verification: five new rule checks (`TESTS_OK 1021`) assert that a diverging rep
 bundle names the divergent tick and both hashes, lists the orders before and after the split, snapshots both
 teams and the living units, and records the digest status and file checksum. `REPLAY_PLAYBACK_OK` ends with
 `.../orders/filter/diagnostics`, driving the real `D` key and parsing the file it writes.
+
+## Reading a diagnostics bundle inside the game
+
+The bundle was only useful if someone opened the JSON, so the game now reads it back. `K` during playback
+(or **Diagnostics** in the replay list) opens a panel showing the recording it belongs to, whether the match
+reproduced or where it split, both hashes with the order that preceded the split, the recorded orders before
+and after it, both teams' credits, earnings, production and living counts, and the unit mix per team at that
+moment — plus **Copy summary**, which puts a one-line description such as
+
+```
+diverged at 00:05 / Ashen Crossing / 4 inputs / 20s / digest ok / Legacy: 1200 credits, 3 alive  Legacy: 440 credits, 3 alive / reason check fixture / after 00:04 move unit 2 -> (14,12) / units: Infantry×4, Base×2, Harvester×2, Refinery×1, PowerPlant×1, Barracks×1
+```
+
+on the clipboard together with the file name, and **Open file**, which reveals the bundle so it can be
+attached to a report. The reader and the writer are separate types in the same file with case-insensitive
+JSON matching, and a check reads a written bundle back, which is what keeps the two from drifting apart: the
+display path cannot silently disagree with what was written.
+
+Verification: `TESTS_OK 1022` adds a check that a written bundle reads back with the same divergent tick,
+both hashes, orders on both sides of the split, two teams and a unit list. `REPLAY_PLAYBACK_OK` ends with
+`.../orders/filter/diagnostics+viewer`, driving the real `K` key both ways, asserting the panel names the
+split and the teams, that it stays inside the window, that copying the summary is reported, and that `K`
+closes it again.

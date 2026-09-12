@@ -185,6 +185,22 @@ public partial class Main
                     throw new Exception("The diagnostics bundle has no world snapshot");
             }
             if(!lastEvent.Contains("diagnostics"))throw new Exception($"Writing diagnostics was not reported: {lastEvent}");
+            // The bundle reads back inside the game: K opens the viewer on the newest file and shows the
+            // split, the orders around it and the unit mix.
+            _UnhandledInput(new InputEventKey{Keycode=Key.K,Pressed=true});
+            if(!replayDiagnosticsVisible||!replayDiagnosticsPanel.Visible)throw new Exception("K did not open the diagnostics viewer");
+            if(replayDiagnosticsBundle==null||replayDiagnosticsBundle.RecordedInputs!=log.Entries.Count)
+                throw new Exception("The diagnostics viewer did not load this recording's bundle");
+            if(!replayDiagnosticsTitle.Text.Contains("REPLAY DIAGNOSTICS")||!replayDiagnosticsKey.Text.Contains("diverged at"))
+                throw new Exception("The diagnostics viewer did not show the split");
+            if(!replayDiagnosticsList.GetChildren().OfType<Label>().Any(label=>label.Text.Contains("TEAMS AT THE SPLIT")))
+                throw new Exception("The diagnostics viewer did not show the teams");
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayDiagnosticsPanel.GetChildren().OfType<Control>().First().GetGlobalRect()))
+                throw new Exception("The diagnostics viewer leaves the window");
+            CopyReplayDiagnosticsSummary();
+            if(!lastEvent.Contains("Diagnostics summary copied"))throw new Exception($"Copying the diagnostics summary failed: {lastEvent}");
+            _UnhandledInput(new InputEventKey{Keycode=Key.K,Pressed=true});
+            if(replayDiagnosticsVisible)throw new Exception("K did not close the diagnostics viewer");
             try{File.Delete(ReplayDiagnostics.LastPath);}catch(Exception){}
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
@@ -230,7 +246,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer");
         }
         finally
         {

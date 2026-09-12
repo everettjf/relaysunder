@@ -108,6 +108,7 @@ public partial class Main : Node2D
         SetupMapPicker();
         SetupReplayBrowser();
         SetupReplayOrdersPanel();
+        SetupReplayDiagnosticsPanel();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -385,6 +386,7 @@ public partial class Main : Node2D
                     case Key.Comma:SeekReplay(replaySession.PreviousEntryTick(),"Previous order");break;
                     case Key.Period:SeekReplay(replaySession.NextEntryTick(),"Next order");break;
                     case Key.L:ToggleReplayOrders();break;
+                    case Key.K:ToggleReplayDiagnostics();break;
                     case Key.D:
                     {
                         string bundle=ReplayDiagnostics.Write(replaySession,"manual snapshot",replayPath);

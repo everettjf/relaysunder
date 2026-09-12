@@ -9,12 +9,15 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
 [92m[ DONE ][39m [1mfirst_scan_filesystem[22m
 [0m
-[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (8 steps)[39m[0m
 [   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
 [  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
 [  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
 [92m[ DONE ][39m [1mupdate_scripts_classes[22m
 [0m
 [   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (9 steps)[39m[0m
@@ -68,7 +71,7 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [   6% ] [90m[1msavepack[22m | Storing File: res://Scripts/Vision.cs[39m[0m
 [   7% ] [90m[1msavepack[22m | Storing File: res://Scripts/EconomyUI.cs[39m[0m
 [   7% ] [90m[1msavepack[22m | Storing File: res://Scripts/MapPicker.cs[39m[0m
-[   8% ] [90m[1msavepack[22m | Storing File: res://Scripts/Replay.cs[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayAudit.cs[39m[0m
 [   8% ] [90m[1msavepack[22m | Storing File: res://Scripts/CruiseMissileDrawing.cs[39m[0m
 [   9% ] [90m[1msavepack[22m | Storing File: res://Scripts/CatalogGlyph.cs[39m[0m
 [   9% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissileDefenseTests.cs[39m[0m
@@ -76,7 +79,7 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  10% ] [90m[1msavepack[22m | Storing File: res://Scripts/Simulation.cs[39m[0m
 [  11% ] [90m[1msavepack[22m | Storing File: res://Scripts/Crowding.cs[39m[0m
 [  11% ] [90m[1msavepack[22m | Storing File: res://Scripts/BuildingClearanceTests.cs[39m[0m
-[  11% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayDiagnostics.cs[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayDiagnosticsPanel.cs[39m[0m
 [  12% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalTrainingAudit.cs[39m[0m
 [  12% ] [90m[1msavepack[22m | Storing File: res://Scripts/AudioFeedback.cs[39m[0m
 [  13% ] [90m[1msavepack[22m | Storing File: res://Scripts/SkirmishBenchmark.cs[39m[0m
@@ -91,25 +94,25 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  17% ] [90m[1msavepack[22m | Storing File: res://Scripts/ShellEvasionTests.cs[39m[0m
 [  17% ] [90m[1msavepack[22m | Storing File: res://Scripts/CameraInputAudit.cs[39m[0m
 [  18% ] [90m[1msavepack[22m | Storing File: res://Scripts/CoreAlertTests.cs[39m[0m
-[  18% ] [90m[1msavepack[22m | Storing File: res://Scripts/QueueOrderTests.cs[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://Scripts/Ra2Controls.cs[39m[0m
 [  19% ] [90m[1msavepack[22m | Storing File: res://Scripts/ResizeLayoutAudit.cs[39m[0m
 [  19% ] [90m[1msavepack[22m | Storing File: res://Scripts/BuildingGuidance.cs[39m[0m
 [  20% ] [90m[1msavepack[22m | Storing File: res://Scripts/SaveRecoveryUiAudit.cs[39m[0m
 [  20% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerBaseDefense.cs[39m[0m
 [  21% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirWarfare.cs[39m[0m
 [  21% ] [90m[1msavepack[22m | Storing File: res://Scripts/MiningProduction.cs[39m[0m
-[  22% ] [90m[1msavepack[22m | Storing File: res://Scripts/PackedAirDecisions.cs[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://Scripts/PackedAirDecisions.cs[39m[0m
 [  22% ] [90m[1msavepack[22m | Storing File: res://Scripts/ScoutStandingOrdersTests.cs[39m[0m
 [  22% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiRequestLifetime.cs[39m[0m
 [  23% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirDefensePlacementTests.cs[39m[0m
 [  23% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMissileTests.cs[39m[0m
 [  24% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayTests.cs[39m[0m
-[  24% ] [90m[1msavepack[22m | Storing File: res://Scripts/Ra2Controls.cs[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://Scripts/Ra2ControlsAudit.cs[39m[0m
 [  25% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirCohortBenchmark.cs[39m[0m
 [  25% ] [90m[1msavepack[22m | Storing File: res://Scripts/CruiseMissileTests.cs[39m[0m
 [  26% ] [90m[1msavepack[22m | Storing File: res://Scripts/CoreAlert.cs[39m[0m
 [  26% ] [90m[1msavepack[22m | Storing File: res://Scripts/CombinedArmsPlayer.cs[39m[0m
-[  27% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalRepairTests.cs[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalRepairTests.cs[39m[0m
 [  27% ] [90m[1msavepack[22m | Storing File: res://Scripts/SelectionMarkers.cs[39m[0m
 [  27% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayOrdersPanel.cs[39m[0m
 [  28% ] [90m[1msavepack[22m | Storing File: res://Scripts/MainMenu.cs[39m[0m
@@ -120,7 +123,7 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  30% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissileStandingOrdersTests.cs[39m[0m
 [  31% ] [90m[1msavepack[22m | Storing File: res://Scripts/ProductionRallyTests.cs[39m[0m
 [  31% ] [90m[1msavepack[22m | Storing File: res://Scripts/OllamaBrain.cs[39m[0m
-[  32% ] [90m[1msavepack[22m | Storing File: res://Scripts/PhotonCooperationTests.cs[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://Scripts/PhotonCooperationTests.cs[39m[0m
 [  32% ] [90m[1msavepack[22m | Storing File: res://Scripts/Interceptor.cs[39m[0m
 [  32% ] [90m[1msavepack[22m | Storing File: res://Scripts/MusicSynthesis.cs[39m[0m
 [  33% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMedicalSupport.cs[39m[0m
@@ -131,7 +134,7 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  34% ] [90m[1msavepack[22m | Storing File: res://Scripts/HealthOverlays.cs[39m[0m
 [  35% ] [90m[1msavepack[22m | Storing File: res://Scripts/CommandFeedback.cs[39m[0m
 [  35% ] [90m[1msavepack[22m | Storing File: res://Scripts/ProjectedQuadDrawing.cs[39m[0m
-[  36% ] [90m[1msavepack[22m | Storing File: res://Scripts/BackgroundMusic.cs[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://Scripts/BackgroundMusic.cs[39m[0m
 [  36% ] [90m[1msavepack[22m | Storing File: res://Scripts/BattlefieldPreview.cs[39m[0m
 [  36% ] [90m[1msavepack[22m | Storing File: res://Scripts/TerrainPalette.cs[39m[0m
 [  37% ] [90m[1msavepack[22m | Storing File: res://Scripts/EconomyGuidance.cs[39m[0m
@@ -142,9 +145,9 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  39% ] [90m[1msavepack[22m | Storing File: res://Scripts/CameraRenderAudit.cs[39m[0m
 [  40% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundRecoveryTests.cs[39m[0m
 [  40% ] [90m[1msavepack[22m | Storing File: res://Scripts/SiegeCrawlerDrawing.cs[39m[0m
-[  41% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirFormationTests.cs[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirFormationTests.cs[39m[0m
 [  41% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerTechnologyBudgetTests.cs[39m[0m
-[  42% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalMovement.cs[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalMovement.cs[39m[0m
 [  42% ] [90m[1msavepack[22m | Storing File: res://Scripts/Difficulty.cs[39m[0m
 [  42% ] [90m[1msavepack[22m | Storing File: res://Scripts/ConstructionDrawing.cs[39m[0m
 [  43% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalTests.cs[39m[0m
@@ -153,20 +156,20 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  44% ] [90m[1msavepack[22m | Storing File: res://Scripts/SwarmProductionTests.cs[39m[0m
 [  45% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-bcb0d2eb5949c52b6a65bfe9de3e985b-Main.scn[39m[0m
 [  45% ] [90m[1msavepack[22m | Storing File: res://Scripts/EconomyRecovery.cs[39m[0m
-[  46% ] [90m[1msavepack[22m | Storing File: res://Scripts/TerrainAudit.cs[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://Scripts/TerrainAudit.cs[39m[0m
 [  46% ] [90m[1msavepack[22m | Storing File: res://Scripts/SiegeProjectileDrawing.cs[39m[0m
-[  47% ] [90m[1msavepack[22m | Storing File: res://Scripts/Siege.cs[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://Scripts/Siege.cs[39m[0m
 [  47% ] [90m[1msavepack[22m | Storing File: res://Scripts/MusicAudit.cs[39m[0m
 [  47% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalTraining.cs[39m[0m
-[  48% ] [90m[1msavepack[22m | Storing File: res://Scripts/RepairStandingOrdersTests.cs[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://Scripts/Replay.cs[39m[0m
 [  48% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalPatrol.cs[39m[0m
 [  49% ] [90m[1msavepack[22m | Storing File: res://Scripts/ExpansionRecovery.cs[39m[0m
 [  49% ] [90m[1msavepack[22m | Storing File: res://Scripts/AegisDrawing.cs[39m[0m
 [  50% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerSupportTests.cs[39m[0m
 [  50% ] [90m[1msavepack[22m | Storing File: res://Scripts/RotationRenderAudit.cs[39m[0m
-[  51% ] [90m[1msavepack[22m | Storing File: res://Scripts/TutorialFlowAudit.cs[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://Scripts/TutorialFlowAudit.cs[39m[0m
 [  51% ] [90m[1msavepack[22m | Storing File: res://Scripts/DebriefUI.cs[39m[0m
-[  52% ] [90m[1msavepack[22m | Storing File: res://Scripts/ControlGroups.cs[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://Scripts/ControlGroups.cs[39m[0m
 [  52% ] [90m[1msavepack[22m | Storing File: res://Scripts/SentinelDrawing.cs[39m[0m
 [  52% ] [90m[1msavepack[22m | Storing File: res://Scripts/ScoutStandingOrders.cs[39m[0m
 [  53% ] [90m[1msavepack[22m | Storing File: res://Scripts/ShipyardDrawing.cs[39m[0m
@@ -175,9 +178,9 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  54% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiRecoveryAudit.cs[39m[0m
 [  55% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerSupport.cs[39m[0m
 [  55% ] [90m[1msavepack[22m | Storing File: res://Scripts/HierarchicalPath.cs[39m[0m
-[  56% ] [90m[1msavepack[22m | Storing File: res://Scripts/ExpandedMapTests.cs[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://Scripts/ExpandedMapTests.cs[39m[0m
 [  56% ] [90m[1msavepack[22m | Storing File: res://Scripts/RoutingBenchmark.cs[39m[0m
-[  57% ] [90m[1msavepack[22m | Storing File: res://Scripts/NativeMatchAudit.cs[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://Scripts/NativeMatchAudit.cs[39m[0m
 [  57% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundStandingOrdersTests.cs[39m[0m
 [  57% ] [90m[1msavepack[22m | Storing File: res://Scripts/InfantryDrawing.cs[39m[0m
 [  58% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiScheduling.cs[39m[0m
@@ -185,73 +188,74 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  59% ] [90m[1msavepack[22m | Storing File: res://Scripts/PlateauTests.cs[39m[0m
 [  59% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalModelAudit.cs[39m[0m
 [  60% ] [90m[1msavepack[22m | Storing File: res://Scripts/CatalogProgress.cs[39m[0m
-[  60% ] [90m[1msavepack[22m | Storing File: res://Scripts/Relay.cs[39m[0m
-[  61% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissilePositioning.cs[39m[0m
-[  61% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayAudit.cs[39m[0m
-[  62% ] [90m[1msavepack[22m | Storing File: res://Scripts/ResponsiveLayout.cs[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://Scripts/RepairStandingOrders.cs[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissilePositioning.cs[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayBrowser.cs[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://Scripts/ResponsiveLayout.cs[39m[0m
 [  62% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerTechnologyBudget.cs[39m[0m
-[  63% ] [90m[1msavepack[22m | Storing File: res://Scripts/BuildingApproachTests.cs[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://Scripts/BuildingApproachTests.cs[39m[0m
 [  63% ] [90m[1msavepack[22m | Storing File: res://Scripts/TutorialModeAudit.cs[39m[0m
 [  63% ] [90m[1msavepack[22m | Storing File: res://Scripts/Main.cs[39m[0m
 [  64% ] [90m[1msavepack[22m | Storing File: res://Scripts/Expansion.cs[39m[0m
 [  64% ] [90m[1msavepack[22m | Storing File: res://Scripts/InterceptorTests.cs[39m[0m
 [  65% ] [90m[1msavepack[22m | Storing File: res://Scripts/AudioVisibilityAudit.cs[39m[0m
-[  65% ] [90m[1msavepack[22m | Storing File: res://Scripts/RefineryRallyTests.cs[39m[0m
-[  66% ] [90m[1msavepack[22m | Storing File: res://Scripts/ModernFactionTests.cs[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://Scripts/Relay.cs[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://Scripts/ModernFactionTests.cs[39m[0m
 [  66% ] [90m[1msavepack[22m | Storing File: res://Scripts/OreDrawing.cs[39m[0m
 [  66% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirDefensePlacement.cs[39m[0m
 [  66% ] [90m[1msavepack[22m | Storing File: res://Scripts/AudioShutdown.cs[39m[0m
-[  67% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundRelayMissionTests.cs[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundRelayMissionTests.cs[39m[0m
 [  67% ] [90m[1msavepack[22m | Storing File: res://Scripts/DestructionFeedback.cs[39m[0m
 [  67% ] [90m[1msavepack[22m | Storing File: res://Scripts/Tutorial.cs[39m[0m
 [  68% ] [90m[1msavepack[22m | Storing File: res://Scripts/ExhaustedEconomyTests.cs[39m[0m
 [  68% ] [90m[1msavepack[22m | Storing File: res://Scripts/PhotonArray.cs[39m[0m
-[  69% ] [90m[1msavepack[22m | Storing File: res://Scripts/RefineryRally.cs[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://Scripts/RefineryRallyTests.cs[39m[0m
 [  69% ] [90m[1msavepack[22m | Storing File: res://Scripts/FieldManual.cs[39m[0m
-[  70% ] [90m[1msavepack[22m | Storing File: res://Scripts/DefenseTurretDrawing.cs[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://Scripts/DefenseTurretDrawing.cs[39m[0m
 [  70% ] [90m[1msavepack[22m | Storing File: res://Scripts/ScoutRouting.cs[39m[0m
-[  71% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMining.cs[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMining.cs[39m[0m
 [  71% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiBenchmark.cs[39m[0m
-[  72% ] [90m[1msavepack[22m | Storing File: res://Scripts/SaveBackupTests.cs[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://Scripts/SaveBackupTests.cs[39m[0m
 [  72% ] [90m[1msavepack[22m | Storing File: res://Scripts/KeyedDecisions.cs[39m[0m
 [  72% ] [90m[1msavepack[22m | Storing File: res://Scripts/BuildingPicking.cs[39m[0m
 [  73% ] [90m[1msavepack[22m | Storing File: res://Scripts/DefenseCoverage.cs[39m[0m
 [  73% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundStandingOrders.cs[39m[0m
 [  74% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirWarfareTests.cs[39m[0m
 [  74% ] [90m[1msavepack[22m | Storing File: res://Scripts/ScatterOrders.cs[39m[0m
-[  75% ] [90m[1msavepack[22m | Storing File: res://Scripts/PlayerBaseDefense.cs[39m[0m
-[  75% ] [90m[1msavepack[22m | Storing File: res://Scripts/RepairStandingOrders.cs[39m[0m
-[  76% ] [90m[1msavepack[22m | Storing File: res://Scripts/Ra2ControlsAudit.cs[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://Scripts/PlayerBaseDefense.cs[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://Scripts/RepairStandingOrdersTests.cs[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://Scripts/RecruitmentUiAudit.cs[39m[0m
 [  76% ] [90m[1msavepack[22m | Storing File: res://Scripts/Content.cs[39m[0m
-[  77% ] [90m[1msavepack[22m | Storing File: res://Scripts/Maps.cs[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://Scripts/Maps.cs[39m[0m
 [  77% ] [90m[1msavepack[22m | Storing File: res://Scripts/BattleCamera.cs[39m[0m
 [  77% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissileDefense.cs[39m[0m
 [  78% ] [90m[1msavepack[22m | Storing File: res://Scripts/MissileStandingOrders.cs[39m[0m
 [  78% ] [90m[1msavepack[22m | Storing File: res://Scripts/MiningBenchmark.cs[39m[0m
 [  79% ] [90m[1msavepack[22m | Storing File: res://Scripts/BlackoutPowerTests.cs[39m[0m
 [  79% ] [90m[1msavepack[22m | Storing File: res://Scripts/GroundRelayMission.cs[39m[0m
-[  80% ] [90m[1msavepack[22m | Storing File: res://Scripts/DroneService.cs[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://Scripts/DroneService.cs[39m[0m
 [  80% ] [90m[1msavepack[22m | Storing File: res://Scripts/AudioPriorityAudit.cs[39m[0m
-[  81% ] [90m[1msavepack[22m | Storing File: res://Scripts/PathBurstTests.cs[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://Scripts/PathBurstTests.cs[39m[0m
 [  81% ] [90m[1msavepack[22m | Storing File: res://Scripts/CombatLayerTests.cs[39m[0m
-[  82% ] [90m[1msavepack[22m | Storing File: res://Scripts/RecruitmentUiAudit.cs[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://Scripts/RefineryRally.cs[39m[0m
 [  82% ] [90m[1msavepack[22m | Storing File: res://Scripts/MiningTrafficTests.cs[39m[0m
-[  83% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMedicalSupportTests.cs[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerMedicalSupportTests.cs[39m[0m
 [  83% ] [90m[1msavepack[22m | Storing File: res://Scripts/LiveAirBenchmark.cs[39m[0m
 [  83% ] [90m[1msavepack[22m | Storing File: res://Scripts/ShellEvasion.cs[39m[0m
 [  84% ] [90m[1msavepack[22m | Storing File: res://Scripts/PhotonArrayTests.cs[39m[0m
 [  84% ] [90m[1msavepack[22m | Storing File: res://Scripts/PlayerBaseDefenseTests.cs[39m[0m
-[  85% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiReconsideration.cs[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiReconsideration.cs[39m[0m
 [  85% ] [90m[1msavepack[22m | Storing File: res://Scripts/MenuBackdrop.cs[39m[0m
-[  86% ] [90m[1msavepack[22m | Storing File: res://Scripts/MiningProductionTests.cs[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://Scripts/MiningProductionTests.cs[39m[0m
 [  86% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayFileTests.cs[39m[0m
-[  87% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiCancellationBenchmark.cs[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiCancellationBenchmark.cs[39m[0m
 [  87% ] [90m[1msavepack[22m | Storing File: res://Scripts/DroneBodyCache.cs[39m[0m
-[  88% ] [90m[1msavepack[22m | Storing File: res://Scripts/Combat.cs[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://Scripts/Combat.cs[39m[0m
 [  88% ] [90m[1msavepack[22m | Storing File: res://Scripts/ComputerNavyTests.cs[39m[0m
 [  88% ] [90m[1msavepack[22m | Storing File: res://Scripts/PauseOverlay.cs[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://Scripts/QueueOrderTests.cs[39m[0m
 [  89% ] [90m[1msavepack[22m | Storing File: res://Scripts/DroneServiceTests.cs[39m[0m
-[  89% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayBrowser.cs[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://Scripts/ReplayDiagnostics.cs[39m[0m
 [  90% ] [90m[1msavepack[22m | Storing File: res://Scripts/Selection.cs[39m[0m
 [  90% ] [90m[1msavepack[22m | Storing File: res://Scripts/AirControlsFixture.cs[39m[0m
 [  91% ] [90m[1msavepack[22m | Storing File: res://Scripts/Factions.cs[39m[0m
@@ -260,7 +264,7 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  92% ] [90m[1msavepack[22m | Storing File: res://Scripts/ArtilleryRallyTests.cs[39m[0m
 [  93% ] [90m[1msavepack[22m | Storing File: res://Scripts/UiLayoutAudit.cs[39m[0m
 [  93% ] [90m[1msavepack[22m | Storing File: res://Scripts/ArmoredVehicleDrawing.cs[39m[0m
-[  93% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalStandingOrders.cs[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://Scripts/NavalStandingOrders.cs[39m[0m
 [  94% ] [90m[1msavepack[22m | Storing File: res://Scripts/AiSupportBenchmark.cs[39m[0m
 [  94% ] [90m[1msavepack[22m | Storing File: res://Scripts/HybridAiTests.cs[39m[0m
 [  95% ] [90m[1msavepack[22m | Storing File: res://Scripts/OrderPathDrawing.cs[39m[0m
@@ -286,7 +290,7 @@ ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal cl
 Packaged Signal Front-macOS-local.zip with runtime notices and BUILD.json
 package=0
 ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
-TESTS_OK 1021
+TESTS_OK 1022
 ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
 ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
 ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects

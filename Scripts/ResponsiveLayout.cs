@@ -20,7 +20,7 @@ public partial class Main
         if(menu!=null){menu.Size=new(MenuWidth,MenuHeight);PlaceMenu();}
         if(result!=null)result.Position=(size-result.Size)*.5f;
         if(debriefShade!=null){debriefShade.Size=size;debriefShade.Visible=result?.Visible==true;}
-        foreach(var overlay in new[]{audioSettings,fieldManual,mapPicker,replayBrowser,replayOrdersPanel})
+        foreach(var overlay in new[]{audioSettings,fieldManual,mapPicker,replayBrowser,replayOrdersPanel,replayDiagnosticsPanel})
         {
             if(overlay==null)continue;overlay.Size=size;
             var box=overlay.GetChildren().OfType<Control>().FirstOrDefault();

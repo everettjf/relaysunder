@@ -103,6 +103,10 @@ public static class ReplayFileTests
             check(root.GetProperty("inputDigestOk").GetBoolean()&&root.GetProperty("replaySha256").GetString()!.Length==64,
                 "replay file: the bundle records the recording's digest status and file checksum");
         }
+        var bundleRead=ReplayDiagnosticsReader.Load(bundle);
+        check(bundleRead.DivergentTick==dropped.DivergentTick&&bundleRead.ExpectedHash==dropped.ExpectedHash.ToString("x16")&&
+              bundleRead.PrecedingOrders.Length>0&&bundleRead.FollowingOrders.Length>0&&bundleRead.Teams.Length==2&&bundleRead.Units.Length>0,
+            "replay file: the diagnostics bundle reads back for display ("+ReplayDiagnosticsReader.Summary(bundleRead)+")");
         try{System.IO.File.Delete(bundle);}catch(Exception){}
         try{System.IO.File.Delete(path);}catch(Exception){}
     }

@@ -134,7 +134,9 @@ checksum, to the clipboard, and `D` during playback writes a **diagnostics bundl
 both hashes, the orders around it and a snapshot of both teams and every living unit — which is also written
 automatically if a replay ever stops reproducing its recording. Every recording carries a checksum of its own
 starting snapshot and inputs, so an altered copy is shown as `DAMAGED` in the list and reported by
-`--replay-verify` instead of silently replaying as a different match. Seeking replays the recording to that point rather than
+`--replay-verify` instead of silently replaying as a different match. Press `K` during playback (or **Diagnostics** in the
+replay list) to read the newest bundle inside the game — the split with both hashes, the orders around it,
+both teams' economy and the unit mix at that moment — and copy its one-line summary for a report. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;
