@@ -1666,3 +1666,25 @@ that a reader takes as current. A review found six such spots and reconciled the
 
 `docs/playtests/docs-review.log` records the review and re-runs the documentation check afterwards
 (`DOCS_OK`).
+
+## Every developer flag, indexed and kept current
+
+The project has accumulated 176 command-line flags — audits, benchmarks and diagnostics — documented in
+scattered prose, which is how a removed flag ended up being asked for by a verifier. `docs/DEVELOPER_FLAGS.md`
+is now **generated** from the source: every flag literal the code handles, the files that handle it, and the
+documentation line that describes it (or `not described in prose yet`, which is honest for the ~114 internal
+diagnostics). `tools/verify_docs.py --require-flag-index` fails when the index does not match the source, so a
+new flag cannot stay undiscoverable, and the generation is stable (the index is excluded from its own
+description source, or it would depend on its previous contents).
+
+The flags a developer actually reaches for now have one-line descriptions in `docs/LOCAL_BUILD.md`
+(`--self-test`, `--skirmish-benchmark`, `--replay-benchmark`, `--replay-verify`, `--replay-diff`,
+`--replay-compare`, `--skirmish-compare`, `--replay-storage`, `--prune-recordings`, `--routing-benchmark`,
+`--ui-layout-audit`, `--native-match-audit`, `--terrain-audit`, `--camera-render-audit`,
+`--tutorial-flow-audit`, `--naval-training-audit`, `--music-audit`, `--quit-flow-audit`, `--draw-phases`),
+which the index then picks up.
+
+Verification: the index was generated, re-generated and required in sequence (`FLAG_INDEX_WRITTEN`,
+`FLAG_INDEX_OK` twice, proving stability); adding a flag to the source made the requirement fail
+(`FLAG_INDEX_STALE`, exit 1); regenerating made it pass again. `playtests/flag-index.log` has all four runs,
+and `tools/verify_docs.py` still reports `DOCS_OK`.

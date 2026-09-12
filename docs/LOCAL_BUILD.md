@@ -13,7 +13,35 @@ python3 tools/verify_macos_archive.py # extracts outside the repository and runs
 python3 tools/verify_macos_archive.py --native   # …plus the native render captures and rotation audit
 python3 tools/check_macos_release.py  # the five distribution checks
 python3 tools/verify_docs.py          # every documented tool path and flag still exists in the source
+python3 tools/verify_docs.py --require-flag-index   # docs/DEVELOPER_FLAGS.md matches the source
 ```
+
+### Verification flags
+
+Every flag the source handles is listed in `docs/DEVELOPER_FLAGS.md` (generated; the check above keeps it
+current). The ones used most:
+
+| Flag | What it does |
+| --- | --- |
+| `--self-test` | runs the whole rule suite headlessly and prints `TESTS_OK <n>` |
+| `--skirmish-benchmark` | twenty scripted matches; add `--record-replays=<dir>` to keep a recording per match |
+| `--replay-benchmark` | records, replays and hash-verifies three long matches, then writes one recording to disk |
+| `--replay-verify=<file>` | replays one recording headlessly, reporting the first divergent tick and writing a diagnostics bundle |
+| `--replay-diff=<a>,<b>` | compares two recordings sample by sample (exit 0 identical, 2 divergent) |
+| `--replay-compare` | compares the two newest recordings and writes a report |
+| `--skirmish-compare=<a>,<b>` | classifies two benchmark logs per match; `--skirmish-replays=<dirA>,<dirB>` adds order counts |
+| `--replay-storage` | what each replay folder holds, the retention policy and what the next cleanup would remove |
+| `--prune-recordings=<dir>[,keep[,maxMB]]` | applies the retention policy to any folder |
+| `--routing-benchmark --routing-units=64` | pathfinding at the unit cap, cold and sustained |
+| `--ui-layout-audit` | menu, sidebar, replay panels, resize sweep and the real-key paths, headless-capable |
+| `--native-match-audit` | a full 4K native match with per-frame pacing, slow-frame attribution and CPU/memory samples |
+| `--terrain-audit` | terrain geometry and height invariants, optionally with captures |
+| `--camera-render-audit` | camera, zoom and render captures; `--expanded-map-render`, `--map-picker-render`, `--rotation-render-audit`, `--drone-detail-render` select fixtures |
+| `--tutorial-flow-audit` | twenty map/faction guided-training cases through the real handlers |
+| `--naval-training-audit` | the naval drill's build, sail, combat, paid repair and graduation path |
+| `--music-audit` | the score's layers, ducking, transitions and clean shutdown |
+| `--quit-flow-audit` | three immediate startup/confirmed-exit runs without retained audio objects |
+| `--draw-phases` | breaks the draw callback into sections for the first three frames |
 
 The last two commands are the acceptance evidence: the archive verification prints `ARCHIVE_OK` after the
 extracted app passes its own `TESTS_OK`, the UI, music and quit audits, all twenty training cases, the naval

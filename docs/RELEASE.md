@@ -18,6 +18,9 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
 - Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
+- Every developer flag is indexed: `docs/DEVELOPER_FLAGS.md` is generated from the source (176 flags with the
+  files that handle them and the documentation that describes them) and `tools/verify_docs.py
+  --require-flag-index` fails when it is out of date, so a new or retired flag cannot go unnoticed.
 - Documentation reconciled where prose contradicted the code: the OpenRA reference no longer says replays do
   not exist, the plan no longer presents an old check count as current, and four open TODO items carry a
   "since then" line with the measurement or build that closed part of them.
