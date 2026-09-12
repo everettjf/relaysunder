@@ -18,6 +18,12 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
 - Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
+- **One sweep, one answer**: `tools/verify_release.py --determinism` runs every gate in order — asset
+  inventory, sprite assets, documentation, flag index, `TESTS_OK 1044`, replay benchmark, UI layout, terrain,
+  camera render, twenty tutorial cases, naval training, music, quit flow, the packaged archive (`ARCHIVE_OK`)
+  and the two-run byte-identical check — and prints `RELEASE_SWEEP_OK 15/15`. Its first run failed on a stale
+  packaged `READ_ME.md` after two rounds of documentation edits without repackaging, which is exactly the class
+  of drift it exists to catch (`playtests/release-sweep-caught-stale-archive.log`).
 - Every developer flag is indexed: `docs/DEVELOPER_FLAGS.md` is generated from the source (176 flags with the
   files that handle them and the documentation that describes them) and `tools/verify_docs.py
   --require-flag-index` fails when it is out of date, so a new or retired flag cannot go unnoticed.

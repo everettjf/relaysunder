@@ -1,0 +1,21 @@
+RELEASE_SWEEP_START 2026-09-12T12:35:19+00:00
+GATE PASS asset inventory    0.1s  ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal clearance
+GATE PASS sprite assets    0.2s  
+GATE PASS documentation    0.2s  DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+GATE PASS flag index    0.1s  FLAG_INDEX_OK 183 flags documented in docs/DEVELOPER_FLAGS.md
+GATE PASS rule suite   29.0s  TESTS_OK 1044
+GATE PASS replay benchmark    4.9s  REPLAY_BENCHMARK_OK
+GATE PASS ui layout audit    3.7s  UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual
+GATE PASS terrain audit    2.7s  TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
+GATE PASS camera render audit    3.9s  CAMERA_RENDER_OK
+GATE PASS tutorial flow audit   81.4s  TUTORIAL_FLOW_OK: 20 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid co
+GATE PASS naval training audit    2.0s  TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24
+GATE PASS music audit    1.0s  MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bou
+GATE PASS quit flow audit    1.0s  
+GATE FAIL packaged archive    1.3s  
+Archive contains stale player/build instructions
+
+GATE PASS determinism 83 scripted result lines byte-identical
+RELEASE_SWEEP_FAILED 14/15 gates
+RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel execution, native Windows execution and Steam need credentials or hardware outside this repository (docs/SIGNING.md); human acceptance of feel, balance and art is not automatable.
+EXIT=1

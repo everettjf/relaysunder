@@ -14,7 +14,14 @@ python3 tools/verify_macos_archive.py --native   # …plus the native render cap
 python3 tools/check_macos_release.py  # the five distribution checks
 python3 tools/verify_docs.py          # every documented tool path and flag still exists in the source
 python3 tools/verify_docs.py --require-flag-index   # docs/DEVELOPER_FLAGS.md matches the source
+python3 tools/verify_release.py --determinism       # every gate above, in order, plus the two-run check
 ```
+
+`tools/verify_release.py` runs all of the gates in one sweep and prints one line per gate, then
+`RELEASE_SWEEP_OK n/n` or the failing gate's own output. Add `--native` to include the archive's native render
+branch. It exists because the gates live in several tools and a stale archive is easy to miss: the first sweep
+caught exactly that — the packaged `READ_ME.md` no longer matched this file after an edit — and the fix was to
+repackage rather than to relax the check (`playtests/release-sweep-caught-stale-archive.log`).
 
 ### Verification flags
 

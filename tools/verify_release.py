@@ -1,0 +1,90 @@
+"""Run every release gate in order and print one line per gate.
+
+The gates live in several tools and audits; this runs them as a single reproducible sweep so "is this commit
+ready?" has one answer and one log. It does not sign, notarize or execute anything on another machine: the
+gates it cannot reach (Developer ID, notarization, clean machine, Intel, Windows, Steam) are listed at the end
+as out of scope with the reason.
+
+Exit 0 only when every gate passed.
+"""
+import argparse
+import datetime
+import pathlib
+import subprocess
+import sys
+import time
+
+GODOT = "/Applications/Godot_mono.app/Contents/MacOS/Godot"
+
+
+def gate(name, command, timeout, headless, root, cwd=None):
+    printable = " ".join(str(part) for part in command)
+    started = time.monotonic()
+    process = subprocess.run([str(part) for part in command], capture_output=True, text=True,
+                             timeout=timeout, cwd=str(cwd or root))
+    elapsed = time.monotonic() - started
+    output = process.stdout + process.stderr
+    marker = next((line for line in reversed(output.splitlines())
+                   if line.startswith(("TESTS_OK", "TESTS_FAILED", "UI_LAYOUT_OK", "TERRAIN_", "CAMERA_",
+                                       "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
+                                       "QUIT_FLOW_OK", "REPLAY_BENCHMARK_OK", "ASSET_INVENTORY_OK",
+                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "Exception"))), "")
+    passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker
+    print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
+    # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
+    print(f"--- {name} output ({len(output.splitlines())} lines)")
+    for line in output.splitlines():
+        print("    " + line)
+    print(f"--- end {name}")
+    return passed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
+    parser.add_argument("--godot", default=GODOT)
+    parser.add_argument("--native", action="store_true", help="include the native archive branch")
+    parser.add_argument("--determinism", action="store_true", help="include the two-run byte-identical check")
+    args = parser.parse_args()
+    root = args.root
+    print(f"RELEASE_SWEEP_START {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}")
+    results = {}
+    python = sys.executable
+    results["asset inventory"] = gate("asset inventory", [python, "tools/verify_asset_inventory.py", "--release"], 300, True, root)
+    results["sprite assets"] = gate("sprite assets", [python, "tools/verify_sprite_assets.py"], 300, True, root)
+    results["documentation"] = gate("documentation", [python, "tools/verify_docs.py"], 300, True, root)
+    results["flag index"] = gate("flag index", [python, "tools/verify_docs.py", "--require-flag-index"], 300, True, root)
+    results["rule suite"] = gate("rule suite", [args.godot, "--headless", "--path", ".", "--", "--self-test"], 900, True, root)
+    results["replay benchmark"] = gate("replay benchmark", [args.godot, "--headless", "--path", ".", "--", "--replay-benchmark"], 1200, True, root)
+    results["ui layout audit"] = gate("ui layout audit", [args.godot, "--path", ".", "--", "--ui-layout-audit"], 1200, False, root)
+    results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
+    results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
+    results["tutorial flow audit"] = gate("tutorial flow audit", [args.godot, "--path", ".", "--", "--tutorial-flow-audit"], 2400, False, root)
+    results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)
+    results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)
+    results["quit flow audit"] = gate("quit flow audit", [args.godot, "--headless", "--path", ".", "--", "--quit-flow-audit"], 600, True, root)
+    archive = [python, "tools/verify_macos_archive.py"] + (["--native"] if args.native else [])
+    results["packaged archive"] = gate("packaged archive", archive, 3600, False, root)
+    if args.determinism:
+        import tempfile
+        first = pathlib.Path(tempfile.mkdtemp(prefix="ra7-determinism-")) / "a.log"
+        second = first.with_name("b.log")
+        for target in (first, second):
+            with target.open("w") as handle:
+                subprocess.run([args.godot, "--headless", "--path", ".", "--", "--skirmish-benchmark"],
+                               stdout=handle, stderr=subprocess.STDOUT, cwd=str(root), timeout=1800)
+        lines = lambda path: [line for line in path.read_text().splitlines() if line.startswith("{")]
+        identical = lines(first) == lines(second)
+        print(f"GATE {'PASS' if identical else 'FAIL'} determinism {len(lines(first))} scripted result lines "
+              f"{'byte-identical' if identical else 'DIFFER'}")
+        results["determinism"] = identical
+    passed = sum(1 for value in results.values() if value)
+    print(f"RELEASE_SWEEP_{'OK' if passed == len(results) else 'FAILED'} {passed}/{len(results)} gates")
+    print("RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel "
+          "execution, native Windows execution and Steam need credentials or hardware outside this repository "
+          "(docs/SIGNING.md); human acceptance of feel, balance and art is not automatable.")
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1688,3 +1688,33 @@ Verification: the index was generated, re-generated and required in sequence (`F
 `FLAG_INDEX_OK` twice, proving stability); adding a flag to the source made the requirement fail
 (`FLAG_INDEX_STALE`, exit 1); regenerating made it pass again. `playtests/flag-index.log` has all four runs,
 and `tools/verify_docs.py` still reports `DOCS_OK`.
+
+## One command for the whole gate set
+
+The gates live in several tools and audits, and a stale archive is easy to miss, so `tools/verify_release.py`
+runs them in order and prints one line per gate plus every gate's own output, ending in `RELEASE_SWEEP_OK n/n`
+or the failing gate's output. It is also the evidence file a handover wants: one log, one commit, one answer.
+
+The first sweep did its job immediately by **failing**:
+
+```
+GATE FAIL packaged archive    1.3s
+Archive contains stale player/build instructions
+```
+
+The packaged `READ_ME.md` is a copy of `docs/LOCAL_BUILD.md`, and two rounds of documentation edits had gone by
+without repackaging. The fix was to repackage, not to relax the check. The complete sweep then reported:
+
+```
+RELEASE_SWEEP_OK 15/15 gates
+  asset inventory / sprite assets / documentation / flag index (183 flags)
+  rule suite TESTS_OK 1044 / replay benchmark / ui layout / terrain / camera render
+  tutorial flow (20 cases) / naval training / music / quit flow
+  packaged archive ARCHIVE_OK / determinism (83 scripted result lines byte-identical)
+RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel execution,
+  native Windows execution and Steam need credentials or hardware outside this repository (docs/SIGNING.md);
+  human acceptance of feel, balance and art is not automatable.
+```
+
+Both runs are kept: `playtests/release-sweep-caught-stale-archive.log` (the failure that found the staleness)
+and `playtests/release-sweep.log` (the clean 15/15 sweep at this commit).
