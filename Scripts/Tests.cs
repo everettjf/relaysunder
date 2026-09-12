@@ -67,6 +67,7 @@ public static class Tests
             ReplayFileTests.Run(Check);
             PlateauTests.Run(Check);
             HierarchicalPathTests.Run(Check);
+            SkirmishCompareTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

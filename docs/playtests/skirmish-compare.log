@@ -1,0 +1,33 @@
+Comparing skirmish benchmark runs with --skirmish-compare=<old log>,<new log>
+
+=== two runs of the same build (determinism):
+SKIRMISH_COMPARE_OK compared 20: same 20, timeline moved 0, outcome changed 0, missing 0+0
+SKIRMISH_COMPARE_REPORT path=/Users/eevv/github/game/ra7/.build-cache/skirmish-compare.json
+
+=== this build against the committed baseline (no drift expected):
+SKIRMISH_COMPARE_OK compared 20: same 20, timeline moved 0, outcome changed 0, missing 0+0
+SKIRMISH_COMPARE_REPORT path=/Users/eevv/github/game/ra7/.build-cache/skirmish-compare.json
+
+=== historical: before and after burst smoothing (the recorded baseline change, now quantified):
+SKIRMISH_COMPARE_ROW timeline-moved Ashen Crossing Bastion winner 1->1 seconds 276->215 (-61.0)
+SKIRMISH_COMPARE_ROW timeline-moved Ashen Crossing Veil winner 1->1 seconds 366->214 (-152.0)
+SKIRMISH_COMPARE_ROW timeline-moved Ashfall Atoll Bastion winner 0->0 seconds 275->429 (+154.0)
+SKIRMISH_COMPARE_ROW timeline-moved Ashfall Atoll Veil winner 0->0 seconds 788->407 (-381.0)
+SKIRMISH_COMPARE_ROW timeline-moved Bitumen Flats Bastion winner 1->1 seconds 452->396 (-56.0)
+SKIRMISH_COMPARE_ROW timeline-moved Bitumen Flats Veil winner 1->1 seconds 458->290 (-168.0)
+SKIRMISH_COMPARE_ROW timeline-moved Canyon Pass Bastion winner 0->0 seconds 249->270 (+21.0)
+SKIRMISH_COMPARE_ROW timeline-moved Canyon Pass Veil winner 0->0 seconds 242->265 (+23.0)
+SKIRMISH_COMPARE_ROW timeline-moved Frontier Expanse Bastion winner 1->1 seconds 464->405 (-59.0)
+SKIRMISH_COMPARE_ROW timeline-moved Frontier Expanse Veil winner 1->1 seconds 364->447 (+83.0)
+SKIRMISH_COMPARE_ROW timeline-moved Glacier Strait Bastion winner 0->0 seconds 282->401 (+119.0)
+SKIRMISH_COMPARE_ROW timeline-moved Glacier Strait Veil winner 0->0 seconds 303->302 (-1.0)
+SKIRMISH_COMPARE_ROW timeline-moved Iron Corridor Bastion winner 1->1 seconds 422->388 (-34.0)
+SKIRMISH_COMPARE_ROW timeline-moved Iron Corridor Veil winner 1->1 seconds 402->332 (-70.0)
+SKIRMISH_COMPARE_ROW timeline-moved Split Basin Bastion winner 1->1 seconds 276->215 (-61.0)
+SKIRMISH_COMPARE_ROW timeline-moved Split Basin Veil winner 1->1 seconds 366->214 (-152.0)
+SKIRMISH_COMPARE_ROW timeline-moved Tempest Coast Bastion winner 1->1 seconds 400->415 (+15.0)
+SKIRMISH_COMPARE_ROW timeline-moved Tempest Coast Veil winner 1->1 seconds 291->411 (+120.0)
+SKIRMISH_COMPARE_ROW timeline-moved Tidal Reach Bastion winner 1->1 seconds 237->207 (-30.0)
+SKIRMISH_COMPARE_ROW timeline-moved Tidal Reach Veil winner 1->1 seconds 269->214 (-55.0)
+SKIRMISH_COMPARE_OK compared 20: same 0, timeline moved 20, outcome changed 0, missing 0+0, largest shift -381.0s (Ashfall Atoll Veil)
+SKIRMISH_COMPARE_REPORT path=/Users/eevv/github/game/ra7/.build-cache/skirmish-compare.json

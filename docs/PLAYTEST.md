@@ -1322,3 +1322,27 @@ identical recordings, and the written report reads back with the same numbers.
 asserting the panel shows the per-minute counts and stays inside the window, that a report is written and
 matches what is on screen, and that copying the comparison is reported. Evidence:
 `playtests/replay-comparison.log` and `playtests/replay-comparison-report.json`.
+
+## Comparing whole benchmark runs
+
+Per-match comparison answered "did this recording change?", but the scripted baseline is twenty matches, so a
+rules or AI change needs the whole set. `--skirmish-compare=<old log>,<new log>` reads two
+`--skirmish-benchmark` logs and classifies every match: **same**, **timeline moved** (same winner, different
+length), **outcome changed** (different winner) or **missing** in one of the logs, printing a row per change
+and a one-line summary with the largest shift, plus a JSON report in `.build-cache/skirmish-compare.json`.
+
+Three runs recorded together show what the tool is for:
+
+- **two runs of the same build**: `compared 20: same 20, timeline moved 0, outcome changed 0` — the
+  determinism gate expressed as a change table rather than a raw diff
+- **this build against the committed baseline**: the same `same 20` line, which is the no-drift check that
+  every round has been doing by hand with `diff`
+- **before and after burst smoothing**: `compared 20: same 0, timeline moved 20, outcome changed 0, largest
+  shift -381.0s (Ashfall Atoll Veil)` — the baseline change recorded earlier in this session, now quantified:
+  twenty matches shifted, **no winner changed**, and the extremes were Ashfall Atoll Veil (-381 s) and
+  Frontier Expanse Veil (+83 s)
+
+Verification: four new rule checks bring the suite to `TESTS_OK 1030`, using a fixture with one row of every
+kind — unchanged, moved, changed outcome and missing in each direction — so the classification, the largest
+shift and the report round-trip are pinned. The benchmark's own output is untouched, so
+`--skirmish-benchmark` remains byte-identical. Evidence: `playtests/skirmish-compare.log`.

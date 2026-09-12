@@ -122,6 +122,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);ReplayBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);GetTree().Quit(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--skirmish-compare=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(SkirmishCompare.Run(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--replay-verify=",StringComparison.Ordinal)) is { } replayVerifyArg)
         {
             SetProcess(false);
