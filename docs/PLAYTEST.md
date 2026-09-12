@@ -1509,3 +1509,29 @@ What remains is attributed and honest: about 8.5 ms of first-frame drawing is th
 sprite atlases (Godot uploads a texture when the renderer first draws with it, which needs a visible draw),
 about 12–14 ms is the first `_Process` tick (vision, economy and layout initialisation), and ~5 ms is outside
 both callbacks. Those are candidates for a future warm-up pass, not mysteries.
+
+### A second attempt, measured worse, and reverted
+
+The remaining first-frame cost was attacked with a "warm-up frame": draw one battle frame while the menu still
+covers the screen, so pipelines and textures are warm by the time the player sees the battlefield. It was
+implemented behind `--battle-warmup` (so audits keep their menu-visibility assumptions) and measured:
+
+```
+NATIVE_SLOW_FRAME frame=0 intervalMs=57.71 processMs=12.96 drawMs=22.21 restMs=22.54 gen0CollectionsInsideFrame=2 living=0
+```
+
+Worse than the 39–43 ms it was meant to improve, and with two collections inside the frame: hiding the menu,
+revealing the sidebar and drawing the first battle frame all land in the same interval, and the "pre-roll"
+interval the audit could time was not the expensive one. The change was **reverted** and the negative result is
+kept here rather than quietly dropped: the terrain-cache move from the previous round is what actually helped.
+
+With the experiment removed, a third clean run of the same build measured
+
+```
+NATIVE_MATCH_COMPLETE winner=1 frames=12895 medianMs=16.67 p95Ms=17.17 maxMs=29.43
+```
+
+— **no frame over the 33.3 ms budget at all** in that run. The honest summary across the clean runs of this
+build is a first-frame interval of **29.4–42.7 ms** (run-to-run variance on that one frame is real, likely
+thermal), against **52.0 ms** before the terrain cache was moved to match setup, and the worst match maximum
+observed fell from 52.0 ms to 42.7 ms even in the slowest run.

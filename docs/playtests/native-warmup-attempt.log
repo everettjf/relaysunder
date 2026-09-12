@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_BEGIN Ashen Crossing / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / model=Rules only (no model) / no resets
+NATIVE_PREROLL frames=1 intervalMs=10.92; the warm-up frame drawn behind the menu, excluded from the pacing statistics
+NATIVE_MATCH_CPU game=30.0 windowCores=0.459 averageCores=0.459; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.0 living=8 cores=1500/1500 managedMB=17.2 residentMB=422.1 audioFrames=28 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=60.0 windowCores=0.484 averageCores=0.471; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.0 living=16 cores=1500/1500 managedMB=4.4 residentMB=413.3 audioFrames=74 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=90.0 windowCores=0.515 averageCores=0.486; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.0 living=27 cores=1500/1500 managedMB=4.9 residentMB=414.3 audioFrames=102 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=120.0 windowCores=0.551 averageCores=0.502; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=120.0 wall=120.0 living=41 cores=1500/1500 managedMB=11.9 residentMB=415.6 audioFrames=130 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=150.0 windowCores=0.595 averageCores=0.521; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=150.0 wall=150.0 living=52 cores=1500/1500 managedMB=11.4 residentMB=416.8 audioFrames=158 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=180.0 windowCores=0.691 averageCores=0.549; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=180.0 wall=180.0 living=31 cores=1500/1500 managedMB=12.3 residentMB=420.7 audioFrames=1256 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=210.0 windowCores=0.618 averageCores=0.559; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=210.0 wall=210.0 living=28 cores=615/1500 managedMB=6.9 residentMB=420.6 audioFrames=2964 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+MATCH_END winner=1 time=214.91695 decisions=0
+NATIVE_SUPPORT_RESULT decisions=0 applied=0 repairPulses=63; pulses include local-rule repairs
+NATIVE_SIEGE_LAUNCHES player=3 computer=11
+NATIVE_MATCH_AI model=Rules only (no model) requests=0 applied=0 failures=0 cancelled=0 rejected=0
+NATIVE_SLOW_FRAME frame=0 intervalMs=57.71 processMs=12.96 drawMs=22.21 restMs=22.54 gen0CollectionsInsideFrame=2 living=0; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_MATCH_PACING all[n=12892 medianMs=16.67 p95Ms=17.27 maxMs=57.71 over33=1 over50=1] inferenceInFlight[n=0] idle[n=12892 medianMs=16.67 p95Ms=17.27 maxMs=57.71 over33=1 over50=1]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps
+NATIVE_MATCH_CONCURRENCY requests=0 applied=0 failed=0 cancelled=0 rejected=0 pendingFrames=0 maxBatchUnits=0 simSecondsDuringInference=0.00 wallSecondsDuringInference=0.00 inferenceRealTimeRatio=0.000; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests
+NATIVE_MATCH_MODEL_LATENCY samples=0 medianS=0.00 p95S=0.00 maxS=0.00; last 0 completed requests
+NATIVE_MATCH_APPLY replies=0 totalMs=0.0 meanMs=0.00 maxMs=0.00; time spent applying model decisions inside _Process, including the pathfinding their orders trigger
+NATIVE_MATCH_CPU_SUMMARY cpuSeconds=120.24 wallSeconds=214.93 averageCores=0.559 cpuMsPerFrame=9.326; whole process CPU, so a low value beside slow frames means the frame waited outside the game's own CPU work
+NATIVE_MATCH_FOCUS frames=12892 focusedFrames=12892 focusedWallSeconds=214.9 wallSeconds=214.9; an unfocused window changes the pacing regime on this machine
+NATIVE_MATCH_MEMORY baselineResidentMB=422.06 peakSampledResidentMB=422.06 peakManagedMB=17.21; sparse 30-second samples, not a leak proof or peak GPU memory measurement
+NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=214.92 wallSeconds=214.93 frames=12892 medianMs=16.67 p95Ms=17.27 maxMs=57.71 peakLiving=56 peakNaval=0 sampledPeakManagedMB=17.2 audioFrames=3248 pixels=(3840, 2160)
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button
+EXIT=0
