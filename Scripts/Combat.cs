@@ -3,7 +3,7 @@ public static class Combat
 {
     public static bool Supports(CombatLayer weapons,CombatLayer target)=>target!=CombatLayer.None&&(weapons&target)==target;
     public static bool CanTarget(Unit attacker,Unit target)=>Supports(Content.Get(attacker.Kind).Targets,target.Layer);
-    public static float Reload(Kind kind)=>kind switch { Kind.Tidebreaker=>1.8f,Kind.Atlas=>9,Kind.Kestrel=>.9f,Kind.PhotonArray=>2.8f,Kind.Hornet=>1,Kind.Rocket=>1.8f,Kind.Artillery=>3.2f,Kind.Tank=>1.1f,_=>.7f };
+    public static float Reload(Kind kind)=>kind switch { Kind.Tidebreaker=>1.8f,Kind.Atlas=>9,Kind.Kestrel=>.9f,Kind.Skyhammer=>14,Kind.Marauder=>.55f,Kind.PhotonArray=>2.8f,Kind.Hornet=>1,Kind.Rocket=>1.8f,Kind.Artillery=>3.2f,Kind.Tank=>1.1f,_=>.7f };
     public static float Damage(Unit attacker,Unit target)
     {
         if(!CanTarget(attacker,target))return 0;
@@ -13,6 +13,8 @@ public static class Combat
             Kind.Tidebreaker=>target.Building?36:infantry?14:32,
             Kind.Atlas=>target.Building?180:infantry?35:80,
             Kind.Kestrel=>24,
+            Kind.Skyhammer=>target.Building?90:infantry?45:70,
+            Kind.Marauder=>infantry?22:target.Building?10:26,
             Kind.PhotonArray=>infantry?30:80,
             Kind.Infantry=>infantry?9:target.Building?3:4,
             Kind.Hornet=>infantry?8:target.Building?4:6,
@@ -37,6 +39,8 @@ public static class Combat
         Kind.Tank=>"Frontline / vulnerable to rockets",
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
         Kind.Harvester=>"Economy / carries 160 credits",
+        Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Aegis fire tear it apart, so scout first.",
+        Kind.Marauder=>"Gunship / sustained anti-vehicle and anti-infantry fire / no minimum range / cannot fight air\nNeeds a barracks as well as a drone bay. Kestrels and Sentinel arrays are its counter.",
         Kind.StormConduit=>"Superweapon building / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
         Kind.MissileSilo=>"Superweapon building / charges for seven minutes / launches an interceptable tactical warhead\nThe missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
         Kind.ChronoChamber=>"Superweapon building / charges for four minutes / shifts the six nearest ground units to marked terrain\nThe arrival point and every traveller are marked for two seconds first. Destroy the chamber or cut its power to stop the charge.",

@@ -257,6 +257,15 @@ in which friendly units and buildings take no damage at all - from shells, a sto
 **Missile Silo**'s warhead is described above. Charges are owned by their buildings: a blackout pauses them and
 losing the building loses the charge, which is the counter every time.
 
+### Strike aircraft
+
+The drone bay also builds two aircraft the Hornet cannot replace. The **Skyhammer** (400 credits, needs a
+vehicle factory) carries one heavy bomb: it releases from 3.2 tiles with a 1.2-tile minimum range and a 14 s
+reload, so firing commits it to flying through its target rather than hovering, and it cannot fight air. The
+**Marauder** (340 credits, needs a barracks) is a slow, tough gunship that loiters and keeps firing in short
+bursts. A Sentinel array or an interceptor engages either one and neither can answer, which is what keeps the
+air layer a trade rather than a win button.
+
 ## Verification
 
 ```sh

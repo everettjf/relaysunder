@@ -38,6 +38,17 @@ public partial class CatalogGlyph : Control
         void Shape(params Vector2[] points)=>DrawPolyline(points,color,1.5f,true);
         switch(Kind)
         {
+            case Kind.Skyhammer:
+                // A swept delta with a bomb under it.
+                Line(3,17,31,17,2);Line(3,17,17,4);Line(31,17,17,4);
+                Line(17,4,17,12);DrawRect(new Rect2(15,20,4,6),color);
+                break;
+            case Kind.Marauder:
+                // A rotor disc over a stubby hull with a chin gun.
+                Line(4,14,30,14,2);Line(17,6,17,22,2);
+                DrawArc(new(17,9),4,0,Mathf.Tau,16,color,1.4f,true);
+                DrawRect(new Rect2(12,16,10,7),color);Line(26,19,31,21,1.5f);
+                break;
             case Kind.Wisp: case Kind.Hornet: case Kind.Kestrel:
                 Line(7,5,27,21);Line(7,21,27,5);
                 foreach(var p in new[]{new Vector2(7,5),new Vector2(27,5),new Vector2(7,21),new Vector2(27,21)})

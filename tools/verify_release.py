@@ -28,7 +28,7 @@ def gate(name, command, timeout, headless, root, cwd=None):
                    if line.startswith(("TESTS_OK", "TESTS_FAILED", "UI_LAYOUT_OK", "TERRAIN_", "CAMERA_",
                                        "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
                                        "QUIT_FLOW_OK", "REPLAY_BENCHMARK_OK", "ASSET_INVENTORY_OK",
-                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "SUPERWEAPON_AUDIT_OK", "Exception"))), "")
+                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "SUPERWEAPON_AUDIT_OK", "STRIKE_AIR_AUDIT_OK", "Exception"))), "")
     passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker
     print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
     # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
@@ -63,6 +63,7 @@ def main():
     launch = [args.godot] + (["--headless"] if args.no_display else []) + ["--path", "."]
     results["ui layout audit"] = gate("ui layout audit", [*launch, "--", "--ui-layout-audit"], 1200, args.no_display, root)
     results["superweapon audit"] = gate("superweapon audit", [*launch, "--", "--superweapon-audit"], 600, args.no_display, root)
+    results["strike air audit"] = gate("strike air audit", [*launch, "--", "--strike-air-audit"], 600, args.no_display, root)
     skipped = []
     if args.no_display:
         # These two gates compare rendered pixels, which a headless process does not produce: they are reported

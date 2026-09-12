@@ -107,6 +107,15 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             'ERROR:' in weapon_output or 'SCRIPT ERROR:' in weapon_output):
         raise SystemExit(f'Extracted application superweapon audit failed: {weapon_output[-4000:]}')
     print(next(line for line in weapon_output.splitlines() if line.startswith('SUPERWEAPON_AUDIT_OK')))
+    air_result = run_game([*launch,
+                                  '--headless', '--', '--strike-air-audit'],
+                                 cwd=temporary, capture_output=True, text=True, timeout=900)
+    air_output = air_result.stdout + air_result.stderr
+    (root / '.build-cache/archive-strike-air-test.log').write_text(air_output)
+    if (air_result.returncode or 'STRIKE_AIR_AUDIT_OK' not in air_output or
+            'ERROR:' in air_output or 'SCRIPT ERROR:' in air_output):
+        raise SystemExit(f'Extracted application strike air audit failed: {air_output[-4000:]}')
+    print(next(line for line in air_output.splitlines() if line.startswith('STRIKE_AIR_AUDIT_OK')))
     music_result = run_game([*launch,
                                    '--headless', '--', '--music-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=900)

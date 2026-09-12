@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder }
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
@@ -22,6 +22,10 @@ public sealed class Unit
     public Vector2 Position, Goal, Rally, Facing = Vector2.Right;
     public float Deployed, PhotonCharge;
     public float Hp, Cooldown, LockUntil, LastRequest = -100, Construction, RepathAt;
+    // A strike fighter releases on a pass and keeps flying: the heading it will leave on and how long that
+    // run lasts. Deterministic (a heading, not a random spread), so a replay agrees.
+    public float PassUntil;
+    public Vector2 PassHeading = Vector2.Right;
     public bool RepairEnabled;
     public bool ResumeGroundAdvance;
     public string Action = "hold", Reason = "Awaiting local AI orders", Source = "Pending";
@@ -37,9 +41,9 @@ public sealed class Unit
     public bool Armed => Content.Get(Kind).Targets!=CombatLayer.None;
     public bool Ready => Alive && Construction <= 0;
     public float MaxHp => Content.Get(Kind).Health*(Faction==Faction.Bastion&&Kind is Kind.Tank or Kind.Medic or Kind.Artillery or Kind.Atlas or Kind.Tidebreaker?1.15f:1);
-    public float Speed => (Faction==Faction.Veil&&Kind!=Kind.Harvester?1.15f:1)*(Building ? 0 : Kind == Kind.Tidebreaker ? 1.1f : Kind == Kind.Atlas ? .65f : Kind == Kind.Kestrel ? 3.2f : Kind == Kind.Wisp ? 2.1f : Kind == Kind.Hornet ? 1.8f : Kind == Kind.Artillery ? .7f : Kind == Kind.Rocket ? 1.1f : Kind == Kind.Tank ? 1.05f : Kind == Kind.Harvester ? 1.25f : 1.4f);
-    public float Range => Kind switch { Kind.Tidebreaker => 7, Kind.Aegis => 4.5f, Kind.Atlas => 10, Kind.Kestrel => 4.6f, Kind.PhotonArray => 5, Kind.Sentinel => 5.8f, Kind.Rocket => 4.2f, Kind.Artillery => 6.5f, Kind.Base => 3.3f, Kind.Tank => 3.7f, Kind.Turret => 4.1f, Kind.Medic => 2.3f, _ => 2.8f };
-    public float MinRange => Kind == Kind.Atlas ? 4 : Kind == Kind.Artillery ? 2.5f : 0;
+    public float Speed => (Faction==Faction.Veil&&Kind!=Kind.Harvester?1.15f:1)*(Building ? 0 : Kind == Kind.Tidebreaker ? 1.1f : Kind == Kind.Atlas ? .65f : Kind == Kind.Kestrel ? 3.2f : Kind == Kind.Skyhammer ? 2.88f : Kind == Kind.Marauder ? 1.44f : Kind == Kind.Wisp ? 2.1f : Kind == Kind.Hornet ? 1.8f : Kind == Kind.Artillery ? .7f : Kind == Kind.Rocket ? 1.1f : Kind == Kind.Tank ? 1.05f : Kind == Kind.Harvester ? 1.25f : 1.4f);
+    public float Range => Kind switch { Kind.Skyhammer => 3.2f, Kind.Marauder => 4.4f, Kind.Tidebreaker => 7, Kind.Aegis => 4.5f, Kind.Atlas => 10, Kind.Kestrel => 4.6f, Kind.PhotonArray => 5, Kind.Sentinel => 5.8f, Kind.Rocket => 4.2f, Kind.Artillery => 6.5f, Kind.Base => 3.3f, Kind.Tank => 3.7f, Kind.Turret => 4.1f, Kind.Medic => 2.3f, _ => 2.8f };
+    public float MinRange => Kind == Kind.Atlas ? 4 : Kind == Kind.Artillery ? 2.5f : Kind == Kind.Skyhammer ? 1.2f : 0;
     public bool Alive => Hp > 0;
     public string Name => Factions.UnitName(Kind,Faction);
 }
@@ -541,6 +545,8 @@ public sealed partial class Simulation
             if(b.Team==0)Notice=Loc.F("{0} ready.",born.Name);
         }
     }
+    // Exposed for the rule suite: the director normally runs on its own cadence inside Tick.
+    internal void RunComputerDirectorForTest()=>ComputerTick();
     private void ComputerTick()
     {
         if(!ComputerEnabled||Time<directorAt)return;var pressure=Difficulties.Get(Difficulty);directorAt=Time+pressure.DirectorInterval;
@@ -608,6 +614,20 @@ public sealed partial class Simulation
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Wisp,bay.Id,out _);
+        }
+        if(airEconomy&&Time>200&&Teams[team].Credits>=Content.Get(Kind.Skyhammer).Cost+Math.Max(400,technologyReserve)&&
+            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Building&&CanSee(team,u))&&
+            ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Factory))
+        {
+            var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(bay!=null)Enqueue(team,Kind.Skyhammer,bay.Id,out _);
+        }
+        if(airEconomy&&Time>240&&Teams[team].Credits>=Content.Get(Kind.Marauder).Cost+Math.Max(400,technologyReserve)&&
+            CountWithQueues(team,Kind.Marauder)<1&&Units.Any(u=>u.Ready&&u.Team!=team&&!u.Building&&!u.Airborne&&CanSee(team,u))&&
+            ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Barracks))
+        {
+            var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
+            if(bay!=null)Enqueue(team,Kind.Marauder,bay.Id,out _);
         }
         int plannedRaiders=Difficulty==OpponentDifficulty.Relaxed?1:2;
         int raiderTarget=Time>150?plannedRaiders:0;
@@ -683,9 +703,24 @@ public sealed partial class Simulation
                             Shells.Add(new(u.Team,u.Position,enemy.Position,Time,Time+(u.Kind==Kind.Atlas?3:1.2f),u.Kind==Kind.Atlas));
                         else {ApplyDamage(enemy,Combat.Damage(u,enemy));Shots.Add(new(u.Position,enemy.Position,false,Time,u.Airborne,enemy.Airborne,SourceKind:u.Kind));}
                         u.Cooldown=Combat.Reload(u.Kind)/(u.Building?Efficiency(u.Team):1);
+                        if(u.Kind==Kind.Skyhammer)
+                        {
+                            var heading=(enemy.Position-u.Position);
+                            u.PassHeading=heading.LengthSquared()>.01f?heading.Normalized():u.Facing;
+                            u.PassUntil=Time+1.6f;
+                            u.Reason="Bomb released / breaking away";
+                        }
                     }
-                    if(u.Action!="move"&&u.Action!="retreat")continue;
+                    // A strike fighter on its pass keeps flying even while a target is in range: that is the
+                    // difference between a pass and a hover.
+                    if(u.Action!="move"&&u.Action!="retreat"&&!(u.Kind==Kind.Skyhammer&&u.PassUntil>Time))continue;
                 }
+            }
+            if(u.Kind==Kind.Skyhammer&&u.PassUntil>Time)
+            {
+                var exit=u.Position+u.PassHeading*7f;
+                exit=new(Math.Clamp(exit.X,0.5f,Width-.5f),Math.Clamp(exit.Y,0.5f,Height-.5f));
+                u.Path.Clear();u.Path.Add(exit);u.Goal=exit;u.RepathAt=Time+.5f;
             }
             if(u.Building||u.Action=="hold")continue;
             if(target!=null&&(u.Action=="repair"||(u.Action=="attack"&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)))&&Time>=u.RepathAt)Destination(u,target.Position);

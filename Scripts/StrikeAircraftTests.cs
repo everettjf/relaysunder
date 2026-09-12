@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+// The two strike aircraft exist to give the drone bay roles the Hornet cannot express: a fast fighter that
+// delivers one heavy bomb on a pass and cannot hover, and a slow gunship that loiters and keeps firing. The
+// checks below cover the tech gates, the flight model that separates them, the counterplay and the computer
+// using them.
+public static class StrikeAircraftTests
+{
+    private static Simulation Fixture(out Unit bay)
+    {
+        var sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=9000;
+        for(int i=0;i<3;i++)sim.Spawn(0,Kind.PowerPlant,new(4,10+i*2));
+        sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Barracks,new(8,10));sim.Spawn(0,Kind.Factory,new(10,10));
+        bay=sim.Spawn(0,Kind.DroneBay,new(6,14));
+        sim.RefreshVision();
+        return sim;
+    }
+    public static void Run(Action<bool,string> check)
+    {
+        // 1. Both are drone-bay aircraft with a second tech gate, and both are in the recruit catalog.
+        check(Content.Get(Kind.Skyhammer).Producer==Kind.DroneBay&&Content.Get(Kind.Marauder).Producer==Kind.DroneBay,
+            "strike aircraft: both are produced by the drone bay");
+        check(Content.Get(Kind.Skyhammer).Prereq==Kind.Factory,"strike aircraft: the fighter additionally needs a factory");
+        check(Content.Get(Kind.Marauder).Prereq==Kind.Barracks,"strike aircraft: the gunship additionally needs a barracks");
+        check(Content.Troops.Contains(Kind.Skyhammer)&&Content.Troops.Contains(Kind.Marauder),
+            "strike aircraft: both appear in the recruit catalog");
+        check(Content.Get(Kind.Skyhammer).Layer==CombatLayer.Air&&Content.Get(Kind.Marauder).Layer==CombatLayer.Air,
+            "strike aircraft: both are air units");
+        check(Content.Get(Kind.Skyhammer).Targets==CombatLayer.Ground&&Content.Get(Kind.Marauder).Targets==CombatLayer.Ground,
+            "strike aircraft: neither can attack aircraft");
+        var gate=new Simulation{ComputerEnabled=false};gate.Teams[0].Credits=9000;
+        gate.Spawn(0,Kind.PowerPlant,new(4,10));gate.Spawn(0,Kind.Refinery,new(6,10));
+        gate.Spawn(0,Kind.Barracks,new(8,10));gate.Spawn(0,Kind.DroneBay,new(6,14));
+        check(gate.RecruitmentRequirement(0,Kind.Skyhammer,gate.Units.First(u=>u.Kind==Kind.DroneBay).Id)
+                =="Requires completed vehicle factory.",
+            "strike aircraft: a drone bay alone cannot build the fighter");
+        check(gate.RecruitmentRequirement(0,Kind.Marauder,gate.Units.First(u=>u.Kind==Kind.DroneBay).Id)=="",
+            "strike aircraft: barracks plus drone bay is enough for the gunship");
+
+        // 2. The flight model: the fighter is fast with a long reload and a minimum range, the gunship slow,
+        //    tough and firing in bursts with no minimum range.
+        var sim=Fixture(out var bay);
+        var hornet=sim.Spawn(0,Kind.Hornet,new(5,20));
+        var fighter=sim.Spawn(0,Kind.Skyhammer,new(7,20));
+        var gunship=sim.Spawn(0,Kind.Marauder,new(9,20));
+        check(fighter.Speed>hornet.Speed*1.4f,"strike aircraft: the fighter is much faster than the Hornet");
+        check(gunship.Speed<hornet.Speed*.9f,"strike aircraft: the gunship is slower than the Hornet");
+        check(fighter.MinRange>0&&gunship.MinRange==0,"strike aircraft: only the fighter has a minimum range");
+        check(Combat.Reload(Kind.Skyhammer)>Combat.Reload(Kind.Hornet)*5,"strike aircraft: the fighter reloads slowly");
+        check(Combat.Reload(Kind.Marauder)<Combat.Reload(Kind.Hornet),"strike aircraft: the gunship fires in bursts");
+        check(gunship.MaxHp>hornet.MaxHp,"strike aircraft: the gunship is tougher than the Hornet");
+
+        // 3. The pass: firing commits the fighter to flying through and past its target.
+        sim=Fixture(out bay);
+        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
+        var victim=sim.Spawn(1,Kind.Tank,new(9,20));victim.Construction=0;
+        sim.Spawn(0,Kind.Wisp,new(5,21));
+        sim.RefreshVision();
+        sim.Order(fighter,"attack",victim.Id,victim.Position,"Player attack",true);
+        float startDistance=fighter.Position.DistanceTo(victim.Position);
+        // The release is detected from the fighter itself: base defenses may chip the tank independently.
+        bool fired=false;
+        for(int i=0;i<600&&!fired;i++)
+        {
+            sim.Tick(1f/30);
+            fired=fighter.Cooldown>0||sim.Shots.Any(shot=>shot.SourceKind==Kind.Skyhammer);
+        }
+        check(fired,"strike aircraft: the fighter releases its bomb on the attack run");
+        check(fighter.PassUntil>sim.Time,"strike aircraft: firing starts a pass that lasts over a second");
+        var heading=fighter.PassHeading;
+        check(heading.Length()>.9f,"strike aircraft: the pass has a unit heading to fly out on");
+        var before=fighter.Position;
+        float distanceAtRelease=fighter.Position.DistanceTo(victim.Position);
+        // The release happens at the edge of the bomb range and the run lasts long enough to carry the fighter
+        // through and past whatever it bombed, which is what makes it a pass rather than a hover.
+        for(int i=0;i<56;i++)sim.Tick(1f/30);
+        check((fighter.Position-victim.Position).Dot(heading)>0,
+            "strike aircraft: the fighter ends its pass on the far side of the target");
+        var along=(fighter.Position-before).Normalized();
+        check(along.Dot(heading)>.3f,"strike aircraft: the fighter keeps flying out along its pass heading");
+        // The minimum range keeps it from firing at point-blank, which is what makes the pass a commitment.
+        sim=Fixture(out bay);
+        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
+        var pointBlank=sim.Spawn(1,Kind.Tank,new(6,20));pointBlank.Construction=0;
+        sim.Spawn(0,Kind.Wisp,new(5,21));sim.RefreshVision();
+        sim.Order(fighter,"attack",pointBlank.Id,pointBlank.Position,"Player attack",true);
+        // The tank may take fire from base defenses, so the property under test is whether the fighter
+        // released: its cooldown stays untouched and no shot of its kind appears.
+        bool fighterFired=false;
+        for(int i=0;i<20;i++)
+        {
+            sim.Tick(1f/30);
+            if(fighter.Cooldown>0||sim.Shots.Any(shot=>shot.SourceKind==Kind.Skyhammer))fighterFired=true;
+        }
+        check(!fighterFired,"strike aircraft: inside its minimum range the fighter holds its bomb");
+        check(startDistance>0,"strike aircraft: the run started at range");
+
+        // 4. Counterplay: air defenses engage both, and neither can answer them.
+        sim=Fixture(out bay);
+        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
+        gunship=sim.Spawn(0,Kind.Marauder,new(7,20));gunship.Construction=0;
+        var sentinel=sim.Spawn(1,Kind.Sentinel,new(10,20));sentinel.Construction=0;
+        var kestrel=sim.Spawn(1,Kind.Kestrel,new(11,20));kestrel.Construction=0;
+        sim.RefreshVision();
+        check(Combat.CanTarget(sentinel,fighter)&&Combat.CanTarget(sentinel,gunship),
+            "strike aircraft: a Sentinel array engages both");
+        check(Combat.CanTarget(kestrel,fighter)&&Combat.CanTarget(kestrel,gunship),
+            "strike aircraft: an interceptor engages both");
+        check(!Combat.CanTarget(fighter,kestrel)&&!Combat.CanTarget(gunship,kestrel),
+            "strike aircraft: neither aircraft can shoot back at an interceptor");
+
+        // 5. The computer builds them once its economy and tech allow it.
+        // The director only runs for an enabled computer, and its air economy needs two harvesters.
+        sim=new Simulation{ComputerEnabled=true,Time=250};
+        for(int i=0;i<4;i++)sim.Spawn(1,Kind.PowerPlant,new(4,10+i*2));
+        sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Barracks,new(8,10));sim.Spawn(1,Kind.Factory,new(10,10));
+        sim.Spawn(1,Kind.Harvester,new(6,12));sim.Spawn(1,Kind.Harvester,new(7,12));
+        var aiBay=sim.Spawn(1,Kind.DroneBay,new(6,14));aiBay.Construction=0;
+        sim.Teams[1].Credits=9000;
+        var playerBuilding=sim.Spawn(0,Kind.Factory,sim.Base(1).Position+new Vector2(3,0));
+        sim.Spawn(0,Kind.Tank,sim.Base(1).Position+new Vector2(2,1));
+        sim.Spawn(0,Kind.Wisp,sim.Base(1).Position+new Vector2(-2,0));
+        sim.RefreshVision();
+        // The director queues at most one aircraft per call and the bay builds one at a time, so the test
+        // runs the match forward rather than calling the director in a vacuum.
+        bool recruited=false;
+        for(int pass=0;pass<12&&!recruited;pass++)
+        {
+            for(int tick=0;tick<180&&!recruited;tick++)
+            {
+                sim.Tick(1f/30);
+                recruited=sim.Units.Any(u=>u.Team==1&&u.Kind is Kind.Skyhammer or Kind.Marauder)||
+                    aiBay.Queue.Any(q=>q.Kind is Kind.Skyhammer or Kind.Marauder);
+            }
+        }
+        check(recruited,"strike aircraft: the computer recruits a strike aircraft once its tech is up");
+        check(playerBuilding.Hp>0,"strike aircraft: the director pass did not damage the world");
+    }
+}

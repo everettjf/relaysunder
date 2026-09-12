@@ -74,6 +74,7 @@ public static class Tests
             SuperweaponTests.Run(Check);
             WarheadTests.Run(Check);
             ChronoFieldTests.Run(Check);
+            StrikeAircraftTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

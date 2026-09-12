@@ -32,6 +32,9 @@ public static class Content
         [Kind.Tank] = new("Battle tank", 220, 13, 220, Producer: Kind.Factory, Targets:CombatLayer.Ground),
         [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
         [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery),
+        // Strike aircraft: the fighter releases on a pass (minimum range, long reload), the gunship loiters.
+        [Kind.Skyhammer] = new("Skyhammer strike fighter", 400, 22, 120, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Factory),
+        [Kind.Marauder] = new("Marauder gunship", 340, 18, 160, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Barracks),
         // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
         [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory),
         // Superweapon: the warhead, its flight and its radiation live in Scripts/Warhead.cs.
@@ -41,7 +44,7 @@ public static class Content
         [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory)
     };
     public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter };
-    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker };
+    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder };
     public static Definition Get(Kind k) => Definitions[k];
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change
     // with the interface language.

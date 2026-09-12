@@ -1829,3 +1829,13 @@ Two rules are worth remembering because they are interactions rather than stats:
 emitter protects the emitter (so the counter is to wait it out, attack elsewhere, or place the dome away from
 the emitter and kill that), and the chrono shift picks its travellers by distance instead of by the player's
 selection, which is what keeps replays exact and lets the computer use the same power with the same code.
+
+**Strike aircraft.** `--strike-air-audit` prints
+`STRIKE_AIR_AUDIT_DETAILS skyhammer=2.88 speed/14s reload/1.2t min marauder=1.44 speed/0.55s burst/160hp pass=3.1t->1.5t bursts=9`
+and proves the fighter's gate (drone bay plus factory), the catalog listing, a bomb pass measured on the far
+side of its target (`(fighter - victim) · heading > 0`), the gunship's sustained bursts, a Sentinel array
+engaging both through the real damage path, and that neither aircraft can target an interceptor. Two design
+notes worth keeping: the release is detected from the fighter's own cooldown rather than the target's health,
+because base defenses chip the target independently and made the first version of the check flaky; and the
+bomb range had to come down to 3.2 tiles with a 1.6 s run, because a 5.5-tile release left the fighter short
+of its target and the "pass" was really a hover.

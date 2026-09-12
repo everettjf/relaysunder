@@ -106,6 +106,22 @@ measured against a ground unit at the same distance, friendly fire, radiation ov
 computer's policy, save/load of a missile in flight, and the replay input) plus the warhead half of
 `--superweapon-audit`.
 
+## Phase 3 as built: the strike fighter and the gunship
+
+| Piece | Where | What it does |
+|---|---|---|
+| Skyhammer | `Kind.Skyhammer`, 400 credits, 22 s, 120 HP, `Producer: DroneBay`, `Prereq: Factory` | Strike fighter: 2.88 speed (1.6× the Hornet), bomb range 3.2 with a **minimum range of 1.2** and a 14 s reload, 90 damage to buildings, 70 to vehicles, 45 to infantry. Air layer, ground targets only. |
+| The pass | `Unit.PassUntil`, `Unit.PassHeading`, the fire and movement hooks in `Simulation` | Firing commits the fighter: it records the heading it will leave on and flies through for 1.6 s, ignoring the chase even with a target in range, then resumes. The minimum range keeps it from releasing point-blank, so a pass is a commitment rather than a hover. Both fields are saved and validated. |
+| Marauder | `Kind.Marauder`, 340 credits, 18 s, 160 HP, `Producer: DroneBay`, `Prereq: Barracks` | Gunship: 1.44 speed (0.8× the Hornet), 26 damage to vehicles, 22 to infantry, a 0.55 s burst and no minimum range. Its loiter is the flight model rather than a new state machine: it hovers and keeps firing. |
+| Counterplay | content | Both are `CombatLayer.Air` and can only target ground, so a Sentinel array or an interceptor engages them and neither can answer: the checks assert exactly that. |
+| Computer use | `Simulation.ComputerTick` | A strike fighter is queued when the enemy has a visible building, a gunship when the enemy has visible ground troops, both behind the existing air-economy gates and a drone bay with queue room. |
+| Art | `Scripts/AirWarfare.cs`, `CatalogGlyph` | The fighter is drawn as a swept-wing jet with an afterburner while its pass lasts; the gunship reuses the shared rotor body with stub wings and a chin gun. The rotation review derives its roster from `Content.Troops`, so both are covered without a fixture change. |
+
+Evidence: 26 rule checks in `Scripts/StrikeAircraftTests.cs` (producers and both tech gates, catalog entries,
+layers and targets, the speed/reload/minimum-range shape, the release detection, the far-side exit, the
+point-blank refusal, counterplay targeting, and the computer recruiting one) plus `--strike-air-audit`, which
+flies both through the real interface and prints `STRIKE_AIR_AUDIT_OK`.
+
 ## Phase 2 as built: the chrono shift and the Aegis field
 
 | Piece | Where | What it does |
@@ -134,8 +150,7 @@ chrono/field half of `--superweapon-audit`.
    the damage, the blackout, the computer's own use and the counter.
 2. **The other powers — landed.** The tactical warhead, the chrono shift and the Aegis field are built on the
    same charge/targeting/telegraph spine as the storm (see the two "as built" sections below).
-3. **Aircraft: strike fighter and gunship.** Prerequisite gate, pass-attack for the fighter, loiter for the
-   gunship, AI usage, art, render-audit coverage.
+3. **Aircraft: strike fighter and gunship — landed.** See "Phase 3 as built" below.
 4. **Transport and strategic bomber.** Cargo loading/unloading, then the bomber as the warhead's alternative
    delivery platform.
 

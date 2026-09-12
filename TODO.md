@@ -55,8 +55,12 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 - [ ] Faction assignment: the plan gives the conduit to Bastion and the silo to Veil; both are currently
   buildable by both factions, which is deliberate for this pass. A `Definition` faction field (or a catalog
   filter) would restore the asymmetry.
-- [ ] Phase 3 (next): Skyhammer strike fighter (pass attack, `Prereq: Factory`) and Marauder gunship
-  (loiter), with art and `--rotation-render-audit` coverage. Phase 4: Lifter cargo transport, then the Condor
+- [x] Phase 3: the Skyhammer strike fighter (bomb pass with a minimum range and a 14 s reload, 1.6x Hornet
+  speed) and the Marauder gunship (slow, tough, 0.55 s bursts, no minimum range), with two extra tech gates,
+  computer use, procedural art and 26 rule checks plus `--strike-air-audit`. `--rotation-render-audit` derives
+  its roster from `Content.Troops`, so the new roles are in it; the windowed audit must be re-run with a
+  display to confirm the pixels.
+- [ ] Phase 4: the Lifter cargo transport (load/unload, the largest single item in the plan) and the Condor
   bomber as the warhead's alternative delivery platform.
 - [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first
   passes, and the scripted baseline has not been re-measured with the conduit in the computer's build plan.
