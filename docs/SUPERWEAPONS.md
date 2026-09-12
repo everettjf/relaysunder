@@ -69,10 +69,30 @@ Shared engine work, all of which the codebase already hints at:
 - **Warnings and legibility.** A superweapon that lands off-screen must still be legible: minimap marker,
   event-feed line, and the existing `--core-alert-render`-style banner.
 
+## Phase 1 as built
+
+| Piece | Where | What it does |
+|---|---|---|
+| `Prereq` on `Definition` | `Scripts/Content.cs`, `Scripts/Simulation.cs` | Any structure or unit can require one completed building. The conduit requires a vehicle factory; the refusal reads `Requires completed vehicle factory.`, the same sentence the existing tech gates use. |
+| Storm Conduit | `Kind.StormConduit`, 1200 credits, 40 s, −150 power, 700 HP | Bastion-style superweapon building. Power draw is the counter: 150 is enough that a base short of generation cannot charge it. |
+| Charge | `Economy.StormCharge`, `TickStormCharge` | 300 s, owned by the building. Losing the conduit loses the charge; a replacement restarts it; a blackout pauses it (full power is required, like the photon array). |
+| Targeting | `StormInput`, `stormButton` ("Storm conduit [G]") | The badge is a readout while charging and a button when ready. `G` or the button starts aiming, the click marks visible terrain, Esc or right-click cancels. |
+| Telegraph and strike | `StormStrike`, `TickStorms`, `StrikeStorm` | 3 s build-up with a closing ring drawn on the ground and a beam from the conduit, then four pulses over 6 s inside radius 6: 120 to ground units, 60 to buildings, power in the area out for 8 s. Aircraft are untouched, and the caster's own units are spared. |
+| Legibility | `DrawStorms`, `Notice` | A labelled marker, a feed line, and an "Enemy lightning storm called." notice even when the target is outside the player's vision. |
+| Computer use | `ComputerStormTarget`, `TickComputerStorm` | The computer builds a conduit once its economy is mature, waits 5 s after the charge completes, then fires at the best visible cluster (three units, or a building plus one defender). |
+| Recording | `ReplayEntry "storm:"`, `ReplayRunner.ApplyEntry` | A player's cast is recorded with its exact target and re-applied on playback. Player support casts are recorded the same way now, which they were not before. |
+
+Evidence: 33 rule checks in `Scripts/SuperweaponTests.cs` (gate, charge, blackout, replacement, cast,
+telegraph, damage by layer, friendly units spared, counter, computer policy, save/load, replay input) and
+`--superweapon-audit`, which plays the whole thing through the real interface and prints
+`SUPERWEAPON_AUDIT_OK`. The audit runs in the release sweep and inside the packaged archive.
+
 ## Phases
 
-1. **Prerequisite field + one power end to end.** `Lightning storm` with its building, charge, targeting,
-   marker, strikes, power blackout, HUD badge and tests. This proves the whole spine.
+1. **Prerequisite field + one power end to end — landed.** See "Phase 1 as built" below. The `Prereq`
+   field is in `Content.Definition` (enforced in `BuildRequirement` and `RecruitmentRequirement`), and the
+   lightning storm runs from the build catalog through the charge badge, the targeting click, the telegraph,
+   the damage, the blackout, the computer's own use and the counter.
 2. **The other three powers.** Warhead (with interception), chrono shift, Aegis field. All four share the
    charge/targeting/telegraph code, so each is mostly content plus a visual.
 3. **Aircraft: strike fighter and gunship.** Prerequisite gate, pass-attack for the fighter, loiter for the

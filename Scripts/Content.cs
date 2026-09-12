@@ -3,7 +3,7 @@ namespace SignalFront;
 [System.Flags]
 public enum CombatLayer { None=0, Ground=1, Air=2, Missile=4 }
 public sealed record Definition(string Name, int Cost, float Seconds, float Health, int Power = 0, Kind? Producer = null,
-    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None);
+    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None,Kind? Prereq=null);
 public static class Content
 {
     // 40-credit batches: close-refinery income is bounded near $1,000/min per miner.
@@ -31,9 +31,11 @@ public static class Content
         [Kind.Artillery] = new("Siege crawler", 320, 18, 130, Producer: Kind.Factory, Targets:CombatLayer.Ground),
         [Kind.Tank] = new("Battle tank", 220, 13, 220, Producer: Kind.Factory, Targets:CombatLayer.Ground),
         [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
-        [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery)
+        [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery),
+        // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
+        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory)
     };
-    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard };
+    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit };
     public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker };
     public static Definition Get(Kind k) => Definitions[k];
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change

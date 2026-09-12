@@ -45,6 +45,13 @@ public partial class CatalogGlyph : Control
                 DrawRect(new Rect2(14,8,6,10),color);
                 if(Kind!=Kind.Wisp){Line(14,8,14,1);Line(20,8,20,1);}
                 break;
+            case Kind.StormConduit:
+                // Mast, coil rings and a spark head: legible at catalog size.
+                Line(17,4,17,26,2);Line(11,26,23,26,2);
+                DrawArc(new(17,9),6,0,Mathf.Tau,20,color,1.5f,true);
+                DrawArc(new(17,16),5,0,Mathf.Tau,20,color,1.5f,true);
+                Line(17,2,17,-2);Line(13,3,17,-2);Line(21,3,17,-2);
+                break;
             case Kind.Tidebreaker: case Kind.Shipyard:
                 Shape(new(2,14),new(9,23),new(26,23),new(33,14),new(2,14));
                 Line(10,14,10,8);Line(10,8,24,8);Line(24,8,24,14);Line(17,8,17,1);

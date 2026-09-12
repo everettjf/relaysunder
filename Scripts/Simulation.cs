@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit }
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
@@ -30,7 +30,7 @@ public sealed class Unit
     // Shift-queued player orders, executed in order as each one finishes. Bounded, saved with the unit,
     // and only ever written by the player: local AI and model orders replace the current action instead.
     public List<QueuedOrder> Orders = new();
-    public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard;
+    public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard or Kind.StormConduit;
     public CombatLayer Layer => Content.Get(Kind).Layer;
     public bool Seaborne => Kind==Kind.Tidebreaker;
     public bool Airborne => Layer==CombatLayer.Air;
@@ -48,7 +48,11 @@ public sealed class QueuedOrder(string action,int target,Vector2 goal) { public 
 // One external input, stamped with the tick it arrived on and enough information to replay it.
 public sealed record ReplayEntry(int Tick,int UnitId,string Action,int Target,float GoalX,float GoalY,string Reason,bool Queued);
 public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
-public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
+public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil;
+    // Superweapon charge, owned by the conduit: StormCharge counts up while it stands powered, StormConduit
+    // names the building the charge belongs to, and StormChargedAt is when it last completed (the computer
+    // waits a moment after that before it calls the storm).
+    public float StormCharge; public int StormConduit=-1; public float StormChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
 public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null);
 public sealed partial class Simulation
 {
@@ -419,6 +423,10 @@ public sealed partial class Simulation
         if(kind==Kind.Shipyard&&Water.Count==0)return "This map has no navigable sea.";
         if(kind==Kind.Factory&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
         if(kind==Kind.Turret&&!Has(team,Kind.Barracks))return "Requires completed barracks.";
+        // The content table can gate any structure or unit behind one completed building, which is how the
+        // superweapon requires a vehicle factory and how later aircraft will require their own tech.
+        if(Content.Get(kind).Prereq is { } prereq&&!Has(team,prereq))
+            return $"Requires completed {Content.Get(prereq).Name.ToLowerInvariant()}.";
         return "";
     }
     public string CanBuild(int team,Kind kind,Vector2 p)
@@ -459,6 +467,7 @@ public sealed partial class Simulation
         if(Finished)return "Match has ended.";
         var def=Content.Get(kind);var producer=Get(producerId);
         if(producer==null||producer.Team!=team||producer.Kind!=def.Producer||!producer.Ready)return "Select a completed production building.";
+        if(def.Prereq is { } gate&&!Has(team,gate))return $"Requires completed {Content.Get(gate).Name.ToLowerInvariant()}.";
         if(producer.Queue.Count>=5)return "Queue full (5).";
         if(ReservedMobileCount(team)>=UnitCap)return $"Unit limit reached ({UnitCap}).";
         if(Teams[team].Credits<def.Cost)return "Insufficient credits.";
@@ -546,6 +555,11 @@ public sealed partial class Simulation
         if(need==null&&airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay))need=Kind.DroneBay;
         if(need==null&&!recovering)need=PlannedShipyard(team);
         if(need==null&&!recovering)need=PlannedPhotonDefense(team);
+        // A mature economy adds the superweapon: one conduit, funded with a margin so the charge is not the
+        // only thing the computer owns.
+        if(need==null&&!recovering&&Time>420&&CountWithQueues(team,Kind.Harvester)>=2&&
+            Teams[team].Credits>=Content.Get(Kind.StormConduit).Cost+400&&
+            !Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.StormConduit))need=Kind.StormConduit;
         int airDefenseReserve=0;
         if(need!=null)
         {
@@ -568,6 +582,7 @@ public sealed partial class Simulation
         int supportReserve=ComputerSupportReserve(team,supportTarget);
         if(supportTarget!=null&&Teams[team].Credits>=400+Math.Max(250,ComputerTechnologyReserve(team))&&
             CastSupport(team,supportTarget.Position,out _))supportReserve=0;
+        TickComputerStorm();
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
         int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
@@ -610,7 +625,7 @@ public sealed partial class Simulation
     public void Tick(float dt)
     {
         trafficMovers.Clear();
-        if(Finished)return;Time+=dt;DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        if(Finished)return;Time+=dt;TickStormCharge(dt);TickStorms();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
             if(!u.Ready)continue;u.Cooldown-=dt;if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;

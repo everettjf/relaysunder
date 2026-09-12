@@ -20,6 +20,8 @@ public partial class Main
         // Procedural shipyard: reserve its rotated piers and gantry for label routing.
         Kind.Shipyard=>(null,new(-55,-64,110,96)),
         Kind.Aegis=>(null,new(-24,-49,48,58)),
+        // Procedural storm conduit: a mast with a coil head, drawn in Superweapons.cs.
+        Kind.StormConduit=>(null,new(-34,-82,68,96)),
         _=>(null,default)
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind)

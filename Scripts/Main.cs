@@ -96,6 +96,7 @@ public partial class Main : Node2D
         ui=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Theme=CreateInterfaceTheme()};AddChild(ui);
         hud=LabelAt(ui,"",new(28,22),new(920,48),13);
         SetupEconomyUI();
+        SetupStormButton();
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
@@ -139,6 +140,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--superweapon-audit")){SetProcess(false);_=AuditSuperweapon();return;}
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }
     private Control Panel(Control parent,Vector2 p,Vector2 size,Color color)
@@ -363,6 +365,7 @@ public partial class Main : Node2D
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
         if(running&&drillMode){hud.Text=Loc.T("ARTILLERY DRILL / Destroy the training battery");economyHint.Text=Loc.T("Dodge rings / close within 2.5 tiles");feed.Text=Loc.T("Right-click to move. Approach the battery to exploit its minimum range.");}
         UpdateSupportUI();
+        UpdateStormButton();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
@@ -519,6 +522,7 @@ public partial class Main : Node2D
         if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode==Key.Pause)
         {TogglePause();return;}
         if(SupportInput(e))return;
+        if(StormInput(e))return;
         if(!paused&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
@@ -838,6 +842,7 @@ public partial class Main : Node2D
         DrawSiegeWarnings();
         DrawInterceptions();
         DrawSupport();
+        DrawStorms();
         DrawHealthOverlays();
         if(measureDrawSubmission){drawPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         DrawWorldLabels();

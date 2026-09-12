@@ -1773,7 +1773,7 @@ Simplified Chinese: it presses the language control for real, requires every bou
 English byte for byte and back to Chinese, requires the menu, briefing, settings and manual chrome to be
 fully translated (`LOCALE_CHROME_OK: 110 bound controls`), checks the bundled face through the engine
 (`LOCALE_FONT_OK`), then starts a live match and requires no lookup in it to fall back (`LOCALE_MATCH_OK`).
-It prints `LOCALE_AUDIT_OK language=zh_Hans translated=442 bound=110`.
+It prints `LOCALE_AUDIT_OK language=zh_Hans translated=469 bound=110`.
 
 Two details worth keeping: command-line runs always start in English except this audit, so a saved
 language setting can never change what an audit sees; and a translation whose key no source file mentions
@@ -1782,7 +1782,26 @@ quietly fall back to English. That check found five real cases on its first run,
 descriptions that had been reworded after they were translated.
 
 The remaining gap is measured, not guessed: `tools/verify_locale.py` prints
-`LOCALE_OK table=442 glyphs=44810 pending=143`, where `pending` counts English strings still assigned to
+`LOCALE_OK table=469 glyphs=44810 pending=143`, where `pending` counts English strings still assigned to
 interface controls (sidebar details, event feed, AI report, debrief rows, training narration). Audit and
 benchmark fixtures are excluded because a player never sees them. The six field-manual bodies and the
 `Rules only (no model)` model-list entry are documented in `docs/LOCALIZATION.md` as known gaps.
+
+## Lightning storm: the first superweapon
+
+`--superweapon-audit` plays the storm the way a player meets it and prints `SUPERWEAPON_AUDIT_OK`: the build
+catalog offers the conduit, the gate refuses it with `Requires completed vehicle factory.` and opens when the
+factory stands, the sidebar badge reads `Storm charging 50% [G]` and refuses presses until it is charged,
+`Storm READY [G]` starts targeting, the click on visible terrain casts it, a frame is drawn during the 3 s
+build-up (the closing ring and the beam from the conduit), nothing is damaged before it lands, then four
+pulses over 6 s damage the buildings and ground units inside radius 6, knock out power there for 8 s, spare
+aircraft, and clear themselves. It also checks the computer calling its own storm and the counter the design
+promises: killing the conduit takes the charge with it. Details line:
+`SUPERWEAPON_AUDIT_DETAILS chargeSeconds=300 radius=6 unitDamage=120 buildingDamage=60 blackout=8 buildUp=3 duration=6`.
+
+The rules behind it are 33 checks in `Scripts/SuperweaponTests.cs`, which is where the mistakes were caught:
+a fixture without enough generation (the storm correctly refuses to charge), a blackout that must pause the
+charge instead of losing it, a strike that must not kill the caster's own units, and a replay input that must
+carry the exact target rather than the tile it was truncated to. A player's support and storm casts are now
+recorded as inputs; support casts were not recorded before, so a replay of a match that used one would have
+diverged.

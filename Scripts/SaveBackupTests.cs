@@ -24,7 +24,9 @@ public static class SaveBackupTests
             check(rejected&&File.ReadAllText(path)==primary&&File.ReadAllText(path+".bak")==backup,"save backup: rejected new state leaves both copies untouched");
             File.Delete(path);
             check(SaveGame.ReadWithBackup(path,out recovered).Time==10&&recovered,"save backup: missing primary can recover previous game");
-            File.WriteAllText(path,primary.Replace("\"Version\": 3","\"Version\": 999"));
+            // Patch whatever the current save version is: the check is about an unsupported version, not about
+            // which number is current.
+            File.WriteAllText(path,System.Text.RegularExpressions.Regex.Replace(primary,"\"Version\": \\d+","\"Version\": 999"));
             check(SaveGame.ReadWithBackup(path,out recovered).Time==10&&recovered,"save backup: incompatible primary can recover compatible backup");
             File.WriteAllText(path+".bak","{broken");rejected=false;
             try{SaveGame.ReadWithBackup(path,out _);}catch(InvalidDataException){rejected=true;}

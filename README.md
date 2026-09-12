@@ -233,6 +233,16 @@ non-Chinese entry and on any character the shipped face cannot draw, and prints 
 interface in Chinese, presses the language control and starts a live match (`LOCALE_AUDIT_OK`). The known gaps
 (in-match readouts, field-manual bodies, the model-list sentinel label) are listed in `docs/LOCALIZATION.md`.
 
+### Superweapons
+
+The **Storm Conduit** is the first superweapon: a 1200-credit building that needs a vehicle factory and charges
+for five minutes. When it is ready, press **G** (or the sidebar badge) and click visible terrain to mark a
+storm: after a three-second telegraph, four pulses over six seconds damage ground units and buildings in a
+six-tile radius and knock out power there, while aircraft fly through untouched and your own troops are
+spared. It is countered by destroying the conduit - the charge goes with it - or by cutting its power, which
+pauses the charge until full power returns.
+--superweapon-audit plays the whole storm through the real interface and fails on the first disagreement;
+
 ## Verification
 
 ```sh

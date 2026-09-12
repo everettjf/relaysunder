@@ -71,6 +71,7 @@ public static class Tests
             ReplayDiffTests.Run(Check);
             PlateauAuthoringTests.Run(Check);
             LocalizationTests.Run(Check);
+            SuperweaponTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);
@@ -176,7 +177,7 @@ public static class Tests
             Check(float.IsPositiveInfinity(restored.Get(commanded.Id)!.LockUntil)&&restored.Get(commanded.Id)!.Revision>commanded.Revision,"save preserves player authority and invalidates old revisions");
             Check(restored.Shells.Count==1&&restored.RelayOwner==0&&restored.IsVisible(0,new(16,10)),"save restores shell and relay vision");
             Step(saving,5);Step(restored,5);Check(restored.Teams[0].Credits==saving.Teams[0].Credits&&restored.Units.Count==saving.Units.Count,"restored economy continues consistently");
-            bool rejected=false;try{SaveGame.Decode(savedJson.Replace("\"Version\": 3","\"Version\": 999"));}catch(System.IO.InvalidDataException){rejected=true;}Check(rejected,"unsupported save version rejected");
+            bool rejected=false;try{SaveGame.Decode(System.Text.RegularExpressions.Regex.Replace(savedJson,"\"Version\": \\d+","\"Version\": 999"));}catch(System.IO.InvalidDataException){rejected=true;}Check(rejected,"unsupported save version rejected");
             bool corrupt=false;try{SaveGame.Decode("{broken");}catch(System.Text.Json.JsonException){corrupt=true;}Check(corrupt,"malformed save rejected");
             var blockedSave=SaveGame.Decode(savedJson);blockedSave.Units.First(v=>v.Id==producer.Id).Queue[0].Remaining=-2;
             Check(SaveGame.Decode(SaveGame.Encode(blockedSave)).Units.First(v=>v.Id==producer.Id).Queue[0].Remaining==-2,"completed blocked production remains loadable");

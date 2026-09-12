@@ -97,6 +97,16 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             'LOCALE_MATCH_OK' not in locale_output or 'ERROR:' in locale_output or 'SCRIPT ERROR:' in locale_output):
         raise SystemExit(f'Extracted application locale audit failed: {locale_output[-4000:]}')
     print(next(line for line in locale_output.splitlines() if line.startswith('LOCALE_AUDIT_OK')))
+    # The packaged build is also where the superweapon runs: the same audit from inside the archive.
+    weapon_result = run_game([*launch,
+                                     '--headless', '--', '--superweapon-audit'],
+                                    cwd=temporary, capture_output=True, text=True, timeout=900)
+    weapon_output = weapon_result.stdout + weapon_result.stderr
+    (root / '.build-cache/archive-superweapon-test.log').write_text(weapon_output)
+    if (weapon_result.returncode or 'SUPERWEAPON_AUDIT_OK' not in weapon_output or
+            'ERROR:' in weapon_output or 'SCRIPT ERROR:' in weapon_output):
+        raise SystemExit(f'Extracted application superweapon audit failed: {weapon_output[-4000:]}')
+    print(next(line for line in weapon_output.splitlines() if line.startswith('SUPERWEAPON_AUDIT_OK')))
     music_result = run_game([*launch,
                                    '--headless', '--', '--music-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=900)

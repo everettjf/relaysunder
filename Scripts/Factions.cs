@@ -27,6 +27,7 @@ public sealed partial class Simulation
         if(Teams[team].Credits<400){message=Loc.T("Support requires $400.");return false;}
         if(!Terrain(Cell(target))||!IsVisible(team,target)){message=Loc.T("Support target must be visible terrain.");return false;}
         Teams[team].Credits-=400;Teams[team].Spent+=400;Teams[team].SupportReadyAt=Time+90;
+        if(Recording)Replay.Add(new ReplayEntry(TickIndex,team,"support:0",caster.Id,(int)target.X,(int)target.Y,"Support",false));
         Supports.Add(new(team,caster.Id,target,Teams[team].Faction,Time+2.5f));message=Loc.F("{0} called. Keep the factory operational until activation.",Factions.Ability(Teams[team].Faction));return true;
     }
     private void TickSupport()

@@ -36,6 +36,8 @@ public static class Combat
         Kind.Artillery=>"Siege / range 2.5-6.5 / deploy 1.25s / impact 1.2s\nAuto-fire prefers visible buildings. Right-click an enemy to prioritize it.",
         Kind.Tank=>"Frontline / vulnerable to rockets",
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
-        Kind.Harvester=>"Economy / carries 160 credits",_=>""
+        Kind.Harvester=>"Economy / carries 160 credits",
+        Kind.StormConduit=>"Superweapon building / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
+        _=>""
     });
 }

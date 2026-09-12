@@ -262,6 +262,7 @@ public partial class Main
         {DrawBuildingSprite(Kind.Factory,p,spriteTint);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
         else if(u.Kind==Kind.Barracks)
         {DrawBuildingSprite(Kind.Barracks,p,spriteTint);DrawLine(p+new Vector2(-13,14),p+new Vector2(13,14),color,2);}
+        else if(u.Kind==Kind.StormConduit)DrawStormConduit(u,p,color,spriteTint);
         else if(u.Kind==Kind.Shipyard)DrawShipyard(u,p,color);
         else if(u.Kind==Kind.Aegis)DrawAegis(u,p,color);
         else if(u.Kind==Kind.Sentinel)
@@ -276,8 +277,10 @@ public partial class Main
         if(u.Queue.Count>0){float f=1-u.Queue[0].Remaining/Content.Get(u.Queue[0].Kind).Seconds;DrawRect(new Rect2(p+new Vector2(-20,16),new(40*f,3)),cyan);}
         var labelBounds=BuildingLabelBounds(u.Kind);
         var labelOwner=labelBounds.HasArea()?p+labelBounds.Position+labelBounds.Size*new Vector2(.5f,.4f):p;
-        var buildingName=u.Kind switch{Kind.Shipyard=>"SHIPYARD",Kind.Aegis=>"POINT DEFENSE",Kind.PhotonArray=>"PHOTON ARRAY",Kind.PowerPlant=>"POWER",Kind.Refinery=>"REFINERY",Kind.Barracks=>"BARRACKS",Kind.Factory=>"FACTORY",Kind.DroneBay=>"DRONE BAY",Kind.Sentinel=>"ANTI-AIR",_=>"TURRET"};
-        if(u.Construction>0)buildingName+=$" / BUILDING {Mathf.Clamp(1-u.Construction/Content.Get(u.Kind).Seconds,0,1)*100:F0}%";
+        var buildingName=u.Kind switch{Kind.StormConduit=>"STORM CONDUIT",Kind.Shipyard=>"SHIPYARD",Kind.Aegis=>"POINT DEFENSE",Kind.PhotonArray=>"PHOTON ARRAY",Kind.PowerPlant=>"POWER",Kind.Refinery=>"REFINERY",Kind.Barracks=>"BARRACKS",Kind.Factory=>"FACTORY",Kind.DroneBay=>"DRONE BAY",Kind.Sentinel=>"ANTI-AIR",_=>"TURRET"};
+        // The label is on the battlefield, so it follows the language like every other readout.
+        buildingName=Loc.T(buildingName);
+        if(u.Construction>0)buildingName+=Loc.F(" / BUILDING {0:F0}%",Mathf.Clamp(1-u.Construction/Content.Get(u.Kind).Seconds,0,1)*100);
         if(ShowBuildingLabel(u))WorldLabel(p+new Vector2(0,32),buildingName,12,u.Construction>0?new Color("edc780"):color,labelOwner);
     }
     private void DrawEllipse(Vector2 p,Vector2 radius,Color color)=>DrawColoredPolygon(Enumerable.Range(0,24).Select(i=>p+Vector2.FromAngle(i*Mathf.Tau/24)*radius).ToArray(),color);

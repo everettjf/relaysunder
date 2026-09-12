@@ -181,6 +181,16 @@ public static class ReplayRunner
             sim.Build(entry.UnitId,(Kind)int.Parse(entry.Action["build:".Length..]),new(entry.GoalX,entry.GoalY),out _);
             return;
         }
+        if(entry.Action.StartsWith("support:",StringComparison.Ordinal))
+        {
+            sim.CastSupport(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
+        if(entry.Action.StartsWith("storm:",StringComparison.Ordinal))
+        {
+            sim.CastStorm(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
         if(entry.Action.StartsWith("enqueue:",StringComparison.Ordinal))
         {
             sim.Enqueue(entry.UnitId,(Kind)int.Parse(entry.Action["enqueue:".Length..]),entry.Target,out _);

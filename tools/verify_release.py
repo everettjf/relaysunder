@@ -28,7 +28,7 @@ def gate(name, command, timeout, headless, root, cwd=None):
                    if line.startswith(("TESTS_OK", "TESTS_FAILED", "UI_LAYOUT_OK", "TERRAIN_", "CAMERA_",
                                        "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
                                        "QUIT_FLOW_OK", "REPLAY_BENCHMARK_OK", "ASSET_INVENTORY_OK",
-                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "Exception"))), "")
+                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "SUPERWEAPON_AUDIT_OK", "Exception"))), "")
     passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker
     print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
     # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
@@ -45,6 +45,8 @@ def main():
     parser.add_argument("--godot", default=GODOT)
     parser.add_argument("--native", action="store_true", help="include the native archive branch")
     parser.add_argument("--determinism", action="store_true", help="include the two-run byte-identical check")
+    parser.add_argument("--no-display", action="store_true",
+                        help="run every gate without a window and report the pixel captures as skipped")
     args = parser.parse_args()
     root = args.root
     print(f"RELEASE_SWEEP_START {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}")
@@ -57,10 +59,20 @@ def main():
     results["flag index"] = gate("flag index", [python, "tools/verify_docs.py", "--require-flag-index"], 300, True, root)
     results["rule suite"] = gate("rule suite", [args.godot, "--headless", "--path", ".", "--", "--self-test"], 900, True, root)
     results["replay benchmark"] = gate("replay benchmark", [args.godot, "--headless", "--path", ".", "--", "--replay-benchmark"], 1200, True, root)
-    results["ui layout audit"] = gate("ui layout audit", [args.godot, "--path", ".", "--", "--ui-layout-audit"], 1200, False, root)
-    results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
-    results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
-    results["tutorial flow audit"] = gate("tutorial flow audit", [args.godot, "--path", ".", "--", "--tutorial-flow-audit"], 2400, False, root)
+    # The project path is always passed; --no-display only decides whether the process gets a window.
+    launch = [args.godot] + (["--headless"] if args.no_display else []) + ["--path", "."]
+    results["ui layout audit"] = gate("ui layout audit", [*launch, "--", "--ui-layout-audit"], 1200, args.no_display, root)
+    results["superweapon audit"] = gate("superweapon audit", [*launch, "--", "--superweapon-audit"], 600, args.no_display, root)
+    results["terrain audit"] = gate("terrain audit", [*launch, "--", "--terrain-audit"], 600, args.no_display, root)
+    skipped = []
+    if args.no_display:
+        # The camera audit exists to compare rendered pixels; without a display there is nothing to compare,
+        # so it is reported as skipped and left out of the gate count rather than counted as a pass.
+        print("GATE SKIP camera render audit (--no-display: pixel captures need a window)")
+        skipped.append("camera render audit")
+    else:
+        results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
+    results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 2400, args.no_display, root)
     results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)
     results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)
     results["quit flow audit"] = gate("quit flow audit", [args.godot, "--headless", "--path", ".", "--", "--quit-flow-audit"], 600, True, root)
@@ -80,7 +92,8 @@ def main():
               f"{'byte-identical' if identical else 'DIFFER'}")
         results["determinism"] = identical
     passed = sum(1 for value in results.values() if value)
-    print(f"RELEASE_SWEEP_{'OK' if passed == len(results) else 'FAILED'} {passed}/{len(results)} gates")
+    suffix = f" (skipped without a display: {', '.join(skipped)})" if skipped else ""
+    print(f"RELEASE_SWEEP_{'OK' if passed == len(results) else 'FAILED'} {passed}/{len(results)} gates{suffix}")
     print("RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel "
           "execution, native Windows execution and Steam need credentials or hardware outside this repository "
           "(docs/SIGNING.md); human acceptance of feel, balance and art is not automatable.")

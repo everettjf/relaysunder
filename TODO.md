@@ -21,15 +21,39 @@ spirit of Red Alert 2 (lightning storm, tactical warhead). Notarization executio
 keep its status transparent and continue game work.
 
 Delivered for the language direction: English plus Simplified Chinese, live switch from F10, saved in
-`settings.cfg`; 442 translated entries; bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in
-`Assets/Fonts/PROVENANCE.md`); 20 new rule checks plus `--locale-audit` and `tools/verify_locale.py` as gates;
-`docs/LOCALIZATION.md` records the design and the measured gaps. Remaining: in-match readout templates
-(`pending=143`), the six field-manual bodies, and the model-list sentinel label.
+`settings.cfg`; 469 translated entries covering menus, briefings, the sidebar, HUD, event feed, AI report,
+selection details, debrief, training narration and the superweapon; bundled Noto Sans CJK SC face (SIL OFL
+1.1, recorded in `Assets/Fonts/PROVENANCE.md`); 22 new rule checks plus `--locale-audit` and
+`tools/verify_locale.py` as gates; `docs/LOCALIZATION.md` records the design and the measured gaps.
 
-Planned for the aircraft/superweapon direction: `docs/SUPERWEAPONS.md` (Skyhammer, Marauder, Lifter, Condor;
+`docs/SUPERWEAPONS.md` covers the aircraft and superweapon direction (Skyhammer, Marauder, Lifter, Condor;
 lightning storm, tactical warhead, chrono shift, Aegis field; prerequisites, charge timers, targeting,
-counterplay, AI use, four implementation phases). Implementation starts with the prerequisite field plus
-the lightning storm end to end.
+counterplay, AI use). **Phase 1 is built**: the `Prereq` field on `Content.Definition`, the Storm Conduit
+(1200 / 40 s / -150 power), a five-minute charge owned by the building, the `G` targeting mode, the
+three-second telegraph, four pulses over six seconds (radius 6: 120 to ground units, 60 to buildings, power
+out for 8 s, aircraft untouched, the caster's own units spared), the computer building and using one, replay
+recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and `--superweapon-audit`
+(`SUPERWEAPON_AUDIT_OK`).
+
+## Written down at the phase-1 wrap-up (unfinished)
+
+- [ ] In-match template translation: **143 English strings** remain, mostly the guided-training and drill
+  scripts, the replay and diagnostics panels and a few menu lines. `python3 tools/verify_locale.py --show 40`
+  lists them; `--strict` becomes the gate when the count reaches zero.
+- [ ] Field-manual bodies: the six pages are still English (tab names, panel title and close button are
+  translated). `--locale-audit` prints `LOCALE_MANUAL_PENDING pages=6`.
+- [ ] The `Rules only (no model)` model-list entry doubles as a logic sentinel (`model == RulesOnlyModel`), so
+  its label is untranslated. Split the display label from the sentinel, then translate it.
+- [ ] Superweapon phase 2: tactical warhead (Missile Silo, interceptable `CombatLayer.Missile` warhead),
+  chrono shift (Chrono Chamber) and Aegis field (Field Emitter), reusing the charge/targeting/telegraph code
+  the storm established, each with rule checks and audit coverage.
+- [ ] Phase 3: Skyhammer strike fighter (pass attack, `Prereq: Factory`) and Marauder gunship (loiter), with
+  art and `--rotation-render-audit` coverage. Phase 4: Lifter cargo transport, then Condor bomber.
+- [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first
+  passes, and the scripted baseline has not been re-measured with the conduit in the computer's build plan.
+- [ ] Re-run `python3 tools/verify_release.py --determinism` **with a display** before calling a build
+  release-ready: the sweep gained `--no-display` (headless gates, pixel captures reported as skipped) because
+  the window server became unavailable mid-session, and the camera-render gate must be confirmed windowed.
 
 ## P0 — before calling it release-ready
 
@@ -38,9 +62,11 @@ the lightning storm end to end.
   field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel.
   Measure with `python3 tools/verify_locale.py --show 40`; the current count is 143 and `--strict`
   becomes the gate when it reaches zero.
-- [ ] Build the first superweapon end to end: a `prerequisite` field on `Definition`, per-team charge
-  state, the lightning storm with its Storm Conduit, telegraph, counterplay and AI policy, per
-  `docs/SUPERWEAPONS.md` phase 1.
+- [x] Build the first superweapon end to end: `Prereq` on `Definition`, per-team charge state, the lightning
+  storm with its Storm Conduit, telegraph, counterplay, computer use, recording, 33 rule checks and
+  `--superweapon-audit` (`SUPERWEAPON_AUDIT_OK`). See `docs/SUPERWEAPONS.md` "Phase 1 as built".
+- [ ] Superweapon phase 2: the other three powers (tactical warhead with interception, chrono shift, Aegis
+  field), which share the charge, targeting and telegraph code the storm established.
 
 - [x] Repair edge-on turret/frigate geometry and complete the repaired Tempest hybrid rerun: both cached/direct all-heading native sweeps pass; packaged qwen2.5:7b match ends at 368.70 seconds with 118 applied decisions, clean rendering/shutdown and real replay. See `docs/playtests/tempest-repaired-hybrid.md`.
 

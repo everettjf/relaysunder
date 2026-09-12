@@ -14,7 +14,7 @@ label.Text = Loc.F("MAP {0} OF {1}", index + 1, Maps.All.Length);
 |---|---|---|
 | `Loc.T(english)` | `Scripts/Localization.cs` | Returns the Chinese entry for an English key, or the key itself when the language is English or the entry is missing. Every fallback is recorded. |
 | `Loc.F(template, args)` | `Scripts/Localization.cs` | Same, for sentences with live numbers; `{0}` placeholders are formatted after translation. |
-| `localization/zh_Hans.json` | shipped resource | Flat English-to-Chinese object, 442 entries. Adding a language means adding one file and one `GameLanguage` member. |
+| `localization/zh_Hans.json` | shipped resource | Flat English-to-Chinese object, 469 entries. Adding a language means adding one file and one `GameLanguage` member. |
 | `Loc.Bind(control, english)` | `Scripts/Main.cs` helpers | Called by `LabelAt` and `ButtonAt`, so every label and button created through the shared helpers carries its English source in metadata. |
 | `Loc.BindRender(control, () => …)` | e.g. the display-mode and map-row labels | For text that mixes a translation with live state; switching language re-runs the sentence instead of freezing it. |
 | `Loc.Refresh(root)` | `Scripts/Localization.cs` | Walks the interface and re-reads every bound control, which is what makes the language control take effect without a restart. |
