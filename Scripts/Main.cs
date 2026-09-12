@@ -190,6 +190,10 @@ public partial class Main : Node2D
         model=models.GetItemText(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
         running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions";lastEvent="Right-click to command. Q returns AI control.";
         ResetBattleCamera();
+        // Building the terrain caches here rather than on the first battle draw keeps a one-off ~18 ms build
+        // out of the first rendered frame: measured at 4K the first frame spent 32 ms drawing against 17 ms
+        // afterwards, and the terrain pass alone accounted for 18 ms of the first three frames.
+        RefreshTerrainStyle();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
     private void ShowMenu(){AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
@@ -279,6 +283,7 @@ public partial class Main : Node2D
     private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,"Holding player position",true);u.LockUntil=float.PositiveInfinity;}lastEvent="Holding position. Press Q to restore AI control.";}
     public override void _Process(double delta)
     {
+        long processCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         if(running&&!BattleSuspended&&!sim.Finished)
         {
@@ -360,6 +365,7 @@ public partial class Main : Node2D
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessUi+=allocNow-allocMark;allocMark=allocNow;}
         QueueRedraw();
         if(profileAllocations){allocProcessOther+=GC.GetAllocatedBytesForCurrentThread()-allocMark;allocFrames++;}
+        LastProcessMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(processCallbackStarted).TotalMilliseconds;
     }
     public override void _UnhandledInput(InputEvent e)
     {
@@ -723,13 +729,38 @@ public partial class Main : Node2D
             }
         }
     }
+    // Per-frame callback costs, recorded unconditionally (two timestamp reads) so the native match audit can
+    // say whether a slow frame was spent in the update callback or in drawing.
+    public double LastProcessMilliseconds,LastDrawMilliseconds;
+    // `--draw-phases` records where the first frames are spent: the battle draw builds several caches on
+    // first use, and guessing which one costs tens of milliseconds has already proved a waste of time.
+    private readonly System.Collections.Generic.List<(string Name,double Ms)> drawPhaseTotals=new();
+    private int drawPhaseFrames;
+    private bool MeasureDrawPhases=>OS.GetCmdlineUserArgs().Contains("--draw-phases");
+    private void RecordDrawPhase(string name,long started)
+    {
+        if(!MeasureDrawPhases||drawPhaseFrames>=3)return;
+        double ms=System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        for(int index=0;index<drawPhaseTotals.Count;index++)
+            if(drawPhaseTotals[index].Name==name){drawPhaseTotals[index]=(name,drawPhaseTotals[index].Ms+ms);return;}
+        drawPhaseTotals.Add((name,ms));
+    }
+    private void ReportDrawPhases()
+    {
+        if(!MeasureDrawPhases||drawPhaseFrames!=3)return;
+        drawPhaseFrames++;
+        foreach(var phase in drawPhaseTotals.OrderByDescending(entry=>entry.Ms))
+            GD.Print($"DRAW_PHASE {phase.Name} totalMs={phase.Ms:F2} overFirst3Frames");
+    }
     public override void _Draw()
     {
+        long drawCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         if(commandHub==null||groundTexture==null||photonTexture==null||fusionTexture==null||refineryTexture==null||factoryTexture==null||barracksTexture==null||droneBayTexture==null)return;
-        if(!running&&menu.Visible){DrawMenuBackdrop();return;}
+        if(!running&&menu.Visible){DrawMenuBackdrop();LastDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;return;}
         long drawStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         long drawAllocatedBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
-        DrawTacticalBackdrop();
+        long phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawTacticalBackdrop();RecordDrawPhase("tacticalBackdrop",phaseStart);
         DrawReplayTimeline();
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin=ViewportOrigin();drawingBattle=true;
@@ -737,11 +768,14 @@ public partial class Main : Node2D
         buildingLabelObstacles.Clear();
         healthOverlays.Clear();
         DrawSetTransform(battleOffset,0,Vector2.One*battleZoom);
-        DrawBattleTerrain();
+        phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawBattleTerrain();RecordDrawPhase("battleTerrain",phaseStart);
         long phaseStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
-        DrawWater();
+        phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawWater();RecordDrawPhase("water",phaseStart);
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
-        DrawEconomy();
+        phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawEconomy();RecordDrawPhase("economy",phaseStart);
         if(measureDrawSubmission)phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocUnitsBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         foreach(var u in sim.Units.OrderBy(u=>u.Airborne?1:0).ThenBy(u=>u.Position.X+u.Position.Y))
@@ -780,13 +814,15 @@ public partial class Main : Node2D
                 unitAllocTotals.TryGetValue(u.Kind,out var priorAlloc);unitAllocTotals[u.Kind]=priorAlloc+GC.GetAllocatedBytesForCurrentThread()-unitAllocatedBefore;
             }
         }
+        RecordDrawPhase("units",phaseStart);
         DrawMesaBodiesBehind(int.MaxValue);
         if(measureDrawSubmission){drawPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();allocDrawUnits+=GC.GetAllocatedBytesForCurrentThread()-allocUnitsBefore;}
         DrawWeaponFeedback();
 
         DrawDestructions();
         long allocFogBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
-        DrawFogAndMinimap();
+        phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawFogAndMinimap();RecordDrawPhase("fogAndMinimap",phaseStart);
         if(measureDrawSubmission)allocDrawFog+=GC.GetAllocatedBytesForCurrentThread()-allocFogBefore;
         DrawSelectedOrderPaths();
         DrawCommandFeedback();
@@ -801,11 +837,16 @@ public partial class Main : Node2D
         drawingBattle=false;
         DrawSetTransform(Vector2.Zero);
         DrawRect(new Rect2(0,0,BattleRight+8,88),ink);
-        DrawMinimap();
+        phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawMinimap();RecordDrawPhase("minimap",phaseStart);
         DrawDefenseCoverageLegend();
         if(dragging)DrawRect(new Rect2(dragStart,mouse-dragStart).Abs(),new Color(cyan,.65f),false,1);
         DrawPlacementHint();
         if(paused)DrawPauseOverlay();
+        RecordDrawPhase("overlays",phaseStart);
+        LastDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
+        if(MeasureDrawPhases)drawPhaseFrames++;
+        ReportDrawPhases();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;allocDraw+=GC.GetAllocatedBytesForCurrentThread()-drawAllocatedBefore;}
     }
     public override void _ExitTree(){AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}

@@ -1482,3 +1482,30 @@ policy round-trip check now also covers `keep_benchmark`. `REPLAY_PLAYBACK_OK` e
 `.../comparison/diff/storage` and drives the editor through the real option button — selecting "keep 20"
 writes the policy, the storage line refreshes to match, and the previous policy is restored afterwards.
 `UI_LAYOUT_OK` remains green. Evidence: `playtests/replay-storage-policy.log`.
+
+## The first frame of a 4K match, attributed and halved
+
+The native match audit could say that frame 1 exceeded the budget but not where the time went, so the audit
+now records the two measured callbacks per slow frame (`processMs`, `drawMs`, and the remainder) and a new
+`--draw-phases` flag breaks the draw callback into its sections for the first three frames. Measured at
+3840×2160 on the rules-only match:
+
+```
+before:  NATIVE_SLOW_FRAME frame=1 intervalMs=52.03 processMs=13.93 drawMs=32.28 restMs=5.82
+         DRAW_PHASE battleTerrain 18.47 / units 8.28 / fogAndMinimap 2.09 / overlays 1.86 / …
+after:   NATIVE_SLOW_FRAME frame=1 intervalMs=39.34 processMs=12.44 drawMs=22.23 restMs=4.67
+         (second clean run: 42.68 / 13.74 / 23.78 / 5.17)
+         DRAW_PHASE battleTerrain 9.68 / units 8.48 / fogAndMinimap 2.11 / overlays 1.91 / …
+```
+
+The terrain pass was the culprit, and the cause was placement rather than cost: `RefreshTerrainStyle()` — the
+one-off build of the height field, merged plateau runs, shoreline runs, roads and decals — was called lazily
+from the first battle draw. It now runs when the match is set up (and in the tutorial, naval drill and siege
+drill, which replace the world after `StartMatch`), so the same work happens on the deploy click instead of
+inside the first rendered frame. The worst frame of a whole 4K match fell from **52.0 ms** to **39.3–42.7 ms**
+across two clean runs and no longer gates the frame budget by 1.6×.
+
+What remains is attributed and honest: about 8.5 ms of first-frame drawing is the first use of the unit
+sprite atlases (Godot uploads a texture when the renderer first draws with it, which needs a visible draw),
+about 12–14 ms is the first `_Process` tick (vision, economy and layout initialisation), and ~5 ms is outside
+both callbacks. Those are candidates for a future warm-up pass, not mysteries.

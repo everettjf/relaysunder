@@ -84,9 +84,9 @@ public static class ReplayStorage
     {
         var policy=LoadPolicy();
         var replays=Preview(ReplayIO.Directory,policy.KeepReplays,policy.MaxBytes);
-        var diagnostics=Preview(ReplayDiagnostics.Directory,policy.KeepSidecars);
-        var diffs=Preview(ReplayDiffIO.Directory,policy.KeepSidecars);
-        var comparisons=Preview(ReplayComparisonIO.Directory,policy.KeepSidecars);
+        var diagnostics=Preview(ReplayDiagnostics.Directory,Override("diagnostics_keep",policy.KeepSidecars),policy.MaxBytes);
+        var diffs=Preview(ReplayDiffIO.Directory,Override("diffs_keep",policy.KeepSidecars),policy.MaxBytes);
+        var comparisons=Preview(ReplayComparisonIO.Directory,Override("comparisons_keep",policy.KeepSidecars),policy.MaxBytes);
         return new PruneResult(replays.Deleted+diagnostics.Deleted+diffs.Deleted+comparisons.Deleted,
             replays.FreedBytes+diagnostics.FreedBytes+diffs.FreedBytes+comparisons.FreedBytes,
             replays.RemainingBytes+diagnostics.RemainingBytes+diffs.RemainingBytes+comparisons.RemainingBytes);
@@ -97,6 +97,17 @@ public static class ReplayStorage
         if(!Directory.Exists(directory))return (0,0);
         var files=new DirectoryInfo(directory).GetFiles("*",SearchOption.AllDirectories);
         return (files.Length,files.Sum(file=>file.Length));
+    }
+    // A per-folder override in the same config file; missing values fall back to the shared side-car count.
+    public static int Override(string key,int fallback)
+    {
+        try
+        {
+            var config=new ConfigFile();
+            if(config.Load(PolicyPath)!=Error.Ok)return fallback;
+            return Math.Max(1,config.GetValue("storage",key,fallback).AsInt32());
+        }
+        catch(Exception){return fallback;}
     }
     public static string UsageLine()
     {
@@ -110,6 +121,11 @@ public static class ReplayStorage
         string next=preview.Deleted==0?"next cleanup removes nothing":$"next cleanup removes {preview.Deleted} file(s), freeing {preview.FreedBytes/1048576.0:F1} MB";
         return $"{Part("recordings",ReplayIO.Directory)} / {Part("diagnostics",ReplayDiagnostics.Directory)} / {Part("diffs",ReplayDiffIO.Directory)} / {Part("comparisons",ReplayComparisonIO.Directory)} / {Describe(policy)} / {next}";
     }
+    public static object FolderUsage(string directory)
+    {
+        var (files,bytes)=Usage(directory);
+        return new{files,bytes};
+    }
     public static int RunStorage(Action<string> report,Action<string> fail)
     {
         try
@@ -117,6 +133,12 @@ public static class ReplayStorage
             var policy=LoadPolicy();
             report($"REPLAY_STORAGE {UsageLine()}");
             report($"REPLAY_STORAGE_POLICY {Describe(policy)}");
+            var preview=PreviewUserFolders();
+            report($"REPLAY_STORAGE_JSON {System.Text.Json.JsonSerializer.Serialize(new{
+                keepReplays=policy.KeepReplays,keepSidecars=policy.KeepSidecars,keepBenchmark=policy.KeepBenchmark,maxMegabytes=policy.MaxBytes/1048576L,
+                recordings=FolderUsage(ReplayIO.Directory),diagnostics=FolderUsage(ReplayDiagnostics.Directory),
+                diffs=FolderUsage(ReplayDiffIO.Directory),comparisons=FolderUsage(ReplayComparisonIO.Directory),
+                nextCleanupFiles=preview.Deleted,nextCleanupBytes=preview.FreedBytes})}");
             return 0;
         }
         catch(Exception error){fail("REPLAY_STORAGE_FAILED "+error.Message);return 1;}
@@ -126,10 +148,11 @@ public static class ReplayStorage
         var policy=LoadPolicy();
         if(keepReplays<=0)keepReplays=policy.KeepReplays;
         if(keepSidecars<=0)keepSidecars=policy.KeepSidecars;
+        // The size budget covers the side-car folders too, and each folder's own keep count is configurable.
         var replays=Prune(ReplayIO.Directory,keepReplays,policy.MaxBytes);
-        var diagnostics=Prune(ReplayDiagnostics.Directory,keepSidecars);
-        var diffs=Prune(ReplayDiffIO.Directory,keepSidecars);
-        var comparisons=Prune(ReplayComparisonIO.Directory,keepSidecars);
+        var diagnostics=Prune(ReplayDiagnostics.Directory,Override("diagnostics_keep",keepSidecars),policy.MaxBytes);
+        var diffs=Prune(ReplayDiffIO.Directory,Override("diffs_keep",keepSidecars),policy.MaxBytes);
+        var comparisons=Prune(ReplayComparisonIO.Directory,Override("comparisons_keep",keepSidecars),policy.MaxBytes);
         return new PruneResult(replays.Deleted+diagnostics.Deleted+diffs.Deleted+comparisons.Deleted,
             replays.FreedBytes+diagnostics.FreedBytes+diffs.FreedBytes+comparisons.FreedBytes,
             replays.RemainingBytes+diagnostics.RemainingBytes+diffs.RemainingBytes+comparisons.RemainingBytes);

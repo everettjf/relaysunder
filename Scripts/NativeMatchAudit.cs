@@ -15,7 +15,7 @@ public partial class Main
     // Keep the slowest frames with enough context to tell a collection from a scheduling stall: the
     // interval, the collection count observed inside it and how many units were alive. Without this a lone
     // 56 ms frame cannot be attributed to anything.
-    private readonly List<(int Frame,double Ms,int Collections,int Living)> slowFrames=new();
+    private readonly List<(int Frame,double Ms,int Collections,int Living,double ProcessMs,double DrawMs)> slowFrames=new();
     private const double slowFrameThreshold=33.3;
     private int frameIndex,collectionsAtFrameStart,livingAtFrame;
     private void AuditSupportDecision(Decision decision,bool accepted)
@@ -90,7 +90,7 @@ public partial class Main
             {
                 var latency=inferenceSamples.OrderBy(x=>x).ToArray();
                 foreach(var slow in slowFrames.OrderByDescending(entry=>entry.Ms))
-                    GD.Print($"NATIVE_SLOW_FRAME frame={slow.Frame} intervalMs={slow.Ms:F2} gen0CollectionsInsideFrame={slow.Collections} living={slow.Living}; the slowest frames kept with collection context");
+                    GD.Print($"NATIVE_SLOW_FRAME frame={slow.Frame} intervalMs={slow.Ms:F2} processMs={slow.ProcessMs:F2} drawMs={slow.DrawMs:F2} restMs={slow.Ms-slow.ProcessMs-slow.DrawMs:F2} gen0CollectionsInsideFrame={slow.Collections} living={slow.Living}; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them");
                 GD.Print($"NATIVE_MATCH_PACING all[{Pace(frames)}] inferenceInFlight[{Pace(inferenceFrames)}] idle[{Pace(idleFrames)}]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps");
                 GD.Print($"NATIVE_MATCH_CONCURRENCY requests={requests} applied={sim.Applied} failed={failedCalls} cancelled={cancelledObsoleteCalls} rejected={rejectedOrders} pendingFrames={pendingFrames} maxBatchUnits={maxBatchUnits} simSecondsDuringInference={inferenceSimSeconds:F2} wallSecondsDuringInference={inferenceWallSeconds:F2} inferenceRealTimeRatio={(inferenceWallSeconds<=0?0:inferenceSimSeconds/inferenceWallSeconds):F3}; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests");
                 GD.Print($"NATIVE_MATCH_MODEL_LATENCY samples={latency.Length} medianS={(latency.Length==0?0:latency[(latency.Length-1)/2]):F2} p95S={(latency.Length==0?0:latency[(int)Math.Ceiling(latency.Length*.95)-1]):F2} maxS={(latency.Length==0?0:latency[^1]):F2}; last {latency.Length} completed requests");
@@ -134,7 +134,7 @@ public partial class Main
                 int collectedInFrame=GC.CollectionCount(0)-collectionsAtFrameStart;
                 if(interval>slowFrameThreshold)
                 {
-                    slowFrames.Add((frameIndex,interval,collectedInFrame,livingAtFrame));
+                    slowFrames.Add((frameIndex,interval,collectedInFrame,livingAtFrame,LastProcessMilliseconds,LastDrawMilliseconds));
                     if(slowFrames.Count>16)slowFrames.RemoveAt(0);
                 }
                 frameIndex++;collectionsAtFrameStart=GC.CollectionCount(0);

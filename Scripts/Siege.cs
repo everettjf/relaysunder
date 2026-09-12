@@ -28,7 +28,8 @@ public partial class Main
     private void StartSiegeDrill()
     {
         if(models.ItemCount==0){connection.Text="Connect a local model before starting a drill.";return;}
-        StartMatch();sim=new Simulation(sim.MapIndex,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);ResetBattleCamera();drillMode=true;sim.ComputerEnabled=false;nextDecision=float.PositiveInfinity;
+        StartMatch();sim=new Simulation(sim.MapIndex,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);
+        RefreshTerrainStyle();ResetBattleCamera();drillMode=true;sim.ComputerEnabled=false;nextDecision=float.PositiveInfinity;
         foreach(var u in sim.Units.Where(u=>!u.Building))u.Hp=0;
         var tank=sim.Spawn(0,Kind.Tank,new(7,9));var siege=sim.Spawn(1,Kind.Artillery,new(11,9));
         sim.Order(tank,"hold",-1,tank.Position,"Drill: dodge the marked impact",true);
