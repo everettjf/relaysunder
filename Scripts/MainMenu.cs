@@ -15,29 +15,32 @@ public partial class Main
     private Button pageSwitchButton=null!,quitMenuButton=null!;
     private Label menuStartHint=null!;
     private bool menuAdvancedTab;
-    private const float MenuWidth=660f,MenuHeight=540f,MenuPageTop=118f,MenuContentWidth=596f;
+    // One narrow column, two thirds of the earlier panel width, docked to the right edge. Everything
+    // is a single vertical stack; only the small paired rows share a line.
+    private const float MenuWidth=440f,MenuHeight=648f,MenuPageTop=106f,MenuContentWidth=384f,MenuPad=28f;
+    private const float MenuHalfButton=186f,MenuHalfGap=12f;
     private const string AdvancedLabel="Advanced settings  >",QuickLabel="<  Quick start";
     private void SetupMainMenu()
     {
         menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),ink);
-        LabelAt(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(32,24),new(MenuContentWidth,20),13,cyan);
-        LabelAt(menu,"SIGNAL FRONT",new(32,44),new(MenuContentWidth,44),36);
-        LabelAt(menu,"Pick a battlefield, then press START SKIRMISH. No model is needed to play.",new(32,92),new(MenuContentWidth,18),12,muted);
-        pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuWidth-32-190,22),new(190,26),()=>SelectMenuTab(!menuAdvancedTab));
-        pageSwitchButton.TooltipText="Faction, unit AI level, the optional local model and the training drills.";
+        MenuLabel(menu,"SIGNAL FRONT",new(MenuPad,20),new(MenuContentWidth,36),30);
+        MenuLabel(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(MenuPad,56),new(MenuContentWidth,16),10,cyan);
+        MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,74),new(MenuContentWidth,18),11,muted);
         menuQuickPage=MenuPage();
         menuAdvancedPage=MenuPage();
         BuildQuickPage();
         BuildAdvancedPage();
         // Shared by both pages, so switching pages can never move the primary action or the way out.
-        start=ButtonAt(menu,"START SKIRMISH  →",new(32,400),new(MenuContentWidth,48),StartMatch);start.Disabled=true;
+        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,488),new(MenuContentWidth,40),StartMatch);start.Disabled=true;
         start.TooltipText="Begin a standard skirmish on the selected battlefield.";
-        menuStartHint=LabelAt(menu,"",new(32,452),new(MenuContentWidth,16),12,muted);
+        menuStartHint=MenuLabel(menu,"",new(MenuPad,532),new(MenuContentWidth,26),11,muted);
         menuStartHint.TooltipText="First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.";
-        ButtonAt(menu,"Settings [F10]",new(32,476),new(190,28),ToggleAudioSettings).TooltipText="Sound, music, mute and pause-on-focus-loss.";
-        ButtonAt(menu,"Field manual [F1]",new(230,476),new(190,28),ToggleFieldManual).TooltipText="Controls, economy, capture, air, sea, missiles and unit AI.";
-        quitMenuButton=ButtonAt(menu,"Quit game  (Cmd+Q)",new(428,476),new(200,28),RequestQuit);
-        quitMenuButton.TooltipText="Close Signal Front. You will be asked to confirm; Cmd+Q or closing the window does the same.";
+        pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,566),new(MenuHalfButton,26),()=>SelectMenuTab(!menuAdvancedTab));
+        pageSwitchButton.TooltipText="Faction, unit AI level, the optional local model and the training drills.";
+        quitMenuButton=ButtonAt(menu,"Quit game",new(MenuPad+MenuHalfButton+MenuHalfGap,566),new(MenuHalfButton,26),RequestQuit);
+        quitMenuButton.TooltipText="Close Signal Front (Cmd+Q). You will be asked to confirm; cancelling returns here.";
+        ButtonAt(menu,"Settings [F10]",new(MenuPad,598),new(MenuHalfButton,26),ToggleAudioSettings).TooltipText="Sound, music, mute and pause-on-focus-loss.";
+        ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,598),new(MenuHalfButton,26),ToggleFieldManual).TooltipText="Controls, economy, capture, air, sea, missiles and unit AI.";
         RefreshSaveEntry();
         SelectMenuTab(false);
     }
@@ -46,68 +49,75 @@ public partial class Main
         var size=ScreenSize;
         menu.Position=new(Mathf.Max(20,size.X-MenuWidth-36),Mathf.Max(20,(size.Y-MenuHeight)*.5f));
     }
+    // A Label is clamped up to its minimum size before the font-size override is live, which would let
+    // a long battlefield description draw past this narrow panel. The intended box is restored once
+    // the override and the autowrap measurement are active; the layout audit then checks that the
+    // re-flowed text really fits it.
+    private Label MenuLabel(Control parent,string text,Vector2 position,Vector2 size,int fontSize,Color? color=null)
+    {
+        var label=LabelAt(parent,text,position,size,fontSize,color);
+        label.Size=size;
+        return label;
+    }
     private Control MenuPage()
     {
         var page=new Control{Position=Vector2.Zero,Size=new(MenuWidth,MenuHeight),MouseFilter=Control.MouseFilterEnum.Ignore};
         menu.AddChild(page);
         return page;
     }
-    // Four decisions and one start button: where, against what, and how to be taught.
+    // Four decisions and one start button, top to bottom: where, against what, and how to be taught.
     private void BuildQuickPage()
     {
-        LabelAt(menuQuickPage,"BATTLEFIELD",new(32,MenuPageTop),new(MenuContentWidth,18),13,muted);
-        mapChoice=new OptionButton{Position=new(32,MenuPageTop+20),Size=new(380,34)};
+        MenuLabel(menuQuickPage,"BATTLEFIELD",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
+        mapChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+22),Size=new(MenuContentWidth,34)};
         foreach(var map in Maps.All)mapChoice.AddItem($"{map.Name}  /  {map.Width} x {map.Height}");
         mapChoice.Select(Maps.DefaultIndex);menuQuickPage.AddChild(mapChoice);
         mapChoice.TooltipText="Ten battlefields from 48 x 36 to 96 x 72 tiles.";
-        ButtonAt(menuQuickPage,"Preview map",new(428,MenuPageTop+20),new(200,34),ShowMapBriefing)
+        ButtonAt(menuQuickPage,"Preview map",new(MenuPad,MenuPageTop+62),new(MenuContentWidth,30),ShowMapBriefing)
             .TooltipText="Open the battlefield briefing: starting cores, ore, ridges and sea lanes.";
-        var mapHint=LabelAt(menuQuickPage,Maps.All[mapChoice.Selected].Description,new(32,MenuPageTop+62),new(MenuContentWidth,30),12,muted);
+        var mapHint=MenuLabel(menuQuickPage,Maps.All[mapChoice.Selected].Description,new(MenuPad,MenuPageTop+100),new(MenuContentWidth,34),11,muted);
         mapChoice.ItemSelected+=i=>{mapHint.Text=Maps.All[(int)i].Description;UpdateMenuStartHint();};
-        LabelAt(menuQuickPage,"OPPONENT",new(32,MenuPageTop+102),new(MenuContentWidth,18),13,muted);
-        difficultyChoice=new OptionButton{Position=new(32,MenuPageTop+122),Size=new(MenuContentWidth,34)};
+        MenuLabel(menuQuickPage,"OPPONENT",new(MenuPad,MenuPageTop+142),new(MenuContentWidth,18),12,muted);
+        difficultyChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+164),Size=new(MenuContentWidth,34)};
         foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())difficultyChoice.AddItem(Difficulties.Get(difficulty).Name);
         menuQuickPage.AddChild(difficultyChoice);
         void DescribeDifficulty()=>difficultyChoice.TooltipText=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Description+" Same prices, income, health, vision and unit AI rules.";
         difficultyChoice.ItemSelected+=_=>{DescribeDifficulty();UpdateMenuStartHint();};DescribeDifficulty();
-        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(32,MenuPageTop+176),new(290,34),StartTutorial)
+        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+232),new(MenuContentWidth,34),StartTutorial)
             .TooltipText="Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.";
-        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(338,MenuPageTop+176),new(290,34),QuickLoad);
-        LabelAt(menuQuickPage,"New here? Guided training teaches the first five minutes. F1 opens the field manual.",new(32,MenuPageTop+220),new(MenuContentWidth,18),11,muted);
+        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+276),new(MenuContentWidth,34),QuickLoad);
+        MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+318),new(MenuContentWidth,16),11,muted);
     }
-    // Set once and then forgotten: faction, unit AI, the local model, the drills and the monitor.
+    // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.
     private void BuildAdvancedPage()
     {
-        LabelAt(menuAdvancedPage,"PLAYER & UNIT AI",new(32,MenuPageTop),new(MenuContentWidth,18),13,muted);
-        factionChoice=new OptionButton{Position=new(32,MenuPageTop+20),Size=new(290,34)};
+        MenuLabel(menuAdvancedPage,"PLAYER & UNIT AI",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
+        factionChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+22),Size=new(MenuContentWidth,34)};
         factionChoice.AddItem("Bastion Union / armor & repair");factionChoice.AddItem("Veil Directorate / mobility");
         factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil);
         factionChoice.ItemSelected+=_=>UpdateMenuStartHint();
         menuAdvancedPage.AddChild(factionChoice);
-        level=new OptionButton{Position=new(338,MenuPageTop+20),Size=new(290,34)};
+        level=new OptionButton{Position=new(MenuPad,MenuPageTop+62),Size=new(MenuContentWidth,34)};
         level.AddItem("Tactical unit AI / retreat enabled");level.AddItem("Basic unit AI / attack and repair");
         level.TooltipText="How your own units and the opponent behave between your orders. Available with or without a model.";
         menuAdvancedPage.AddChild(level);
-        LabelAt(menuAdvancedPage,"OPTIONAL LOCAL MODEL",new(32,MenuPageTop+62),new(MenuContentWidth,18),13,muted);
-        models=new OptionButton{Position=new(32,MenuPageTop+82),Size=new(380,34)};
+        MenuLabel(menuAdvancedPage,"OPTIONAL LOCAL MODEL",new(MenuPad,MenuPageTop+108),new(MenuContentWidth,18),12,muted);
+        models=new OptionButton{Position=new(MenuPad,MenuPageTop+130),Size=new(MenuContentWidth,34)};
         menuAdvancedPage.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
-        ButtonAt(menuAdvancedPage,"Refresh local models",new(428,MenuPageTop+82),new(200,34),()=>_ = RefreshModels())
+        ButtonAt(menuAdvancedPage,"Refresh local models",new(MenuPad,MenuPageTop+170),new(MenuHalfButton,28),()=>_ = RefreshModels())
             .TooltipText="Ask a local Ollama server which models it has. Play is available either way.";
-        connection=LabelAt(menuAdvancedPage,"Detecting local models...",new(32,MenuPageTop+120),new(MenuContentWidth,16),11,muted);
-        ButtonAt(menuAdvancedPage,"Model API settings",new(32,MenuPageTop+144),new(290,34),ShowModelProvider)
+        ButtonAt(menuAdvancedPage,"Model API settings",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+170),new(MenuHalfButton,28),ShowModelProvider)
             .TooltipText="OpenAI-compatible endpoint, key and model name for an optional remote model.";
-        requestGapLabel=LabelAt(menuAdvancedPage,"Request gap (0.5 - 5s)",new(338,MenuPageTop+144),new(290,20),12,muted);
-        interval=new HSlider{Position=new(338,MenuPageTop+166),Size=new(290,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1};
+        connection=MenuLabel(menuAdvancedPage,"Detecting local models...",new(MenuPad,MenuPageTop+204),new(MenuContentWidth,26),11,muted);
+        requestGapLabel=MenuLabel(menuAdvancedPage,"Request gap (0.5 - 5s)",new(MenuPad,MenuPageTop+234),new(MenuContentWidth,18),11,muted);
+        interval=new HSlider{Position=new(MenuPad,MenuPageTop+254),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1};
         menuAdvancedPage.AddChild(interval);
-        LabelAt(menuAdvancedPage,
-            "Rules only needs no model and never waits. With a model selected, orders are requested every gap.",
-            new(32,MenuPageTop+190),new(MenuContentWidth,16),11,muted);
-        LabelAt(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(32,MenuPageTop+214),new(MenuContentWidth,18),13,muted);
-        ButtonAt(menuAdvancedPage,"Artillery drill",new(32,MenuPageTop+236),new(190,28),StartSiegeDrill)
+        MenuLabel(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(MenuPad,MenuPageTop+286),new(MenuContentWidth,18),12,muted);
+        ButtonAt(menuAdvancedPage,"Artillery drill",new(MenuPad,MenuPageTop+308),new(MenuHalfButton,28),StartSiegeDrill)
             .TooltipText="Short siege and counter-battery exercise.";
-        ButtonAt(menuAdvancedPage,"Naval drill",new(230,MenuPageTop+236),new(190,28),StartNavalTraining)
+        ButtonAt(menuAdvancedPage,"Naval drill",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+308),new(MenuHalfButton,28),StartNavalTraining)
             .TooltipText="Coastal shipyard, frigate and repair exercise.";
-        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(428,MenuPageTop+236),new(200,28),ToggleAiMonitor)
+        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad,MenuPageTop+340),new(MenuContentWidth,28),ToggleAiMonitor)
             .TooltipText="Live local-AI report and request history.";
     }
     private void SelectMenuTab(bool advanced)
@@ -171,6 +181,26 @@ public partial class Main
                 for(int j=i+1;j<boxes.Count;j++)
                     if(boxes[i].Rect.Intersects(boxes[j].Rect))
                         throw new Exception($"Main menu controls overlap on the {(advanced?"advanced":"quick")} page: {boxes[i].Name} and {boxes[j].Name}");
+                // The start button, its summary and the utility rows live below the page area. A page
+                // that grew too tall used to slide under them, where the start button simply covered it.
+                var sharedRows=new (string Name,Rect2 Rect)[]
+                {
+                    ("START SKIRMISH",new(start.Position,start.Size)),
+                    ("start summary",new(menuStartHint.Position,menuStartHint.Size)),
+                    ("page switch",new(pageSwitchButton.Position,pageSwitchButton.Size)),
+                    ("quit",new(quitMenuButton.Position,quitMenuButton.Size)),
+                    ("settings",new(MenuButton("Settings").Position,MenuButton("Settings").Size)),
+                    ("manual",new(MenuButton("Manual").Position,MenuButton("Manual").Size)),
+                };
+                foreach(var control in page.GetChildren().OfType<Control>())
+                {
+                    if(!control.Visible||control is Label)continue;
+                    // A page Control sits at the panel origin, so its children are already in panel space.
+                    var panelRect=new Rect2(control.Position,control.Size);
+                    foreach(var row in sharedRows)
+                        if(panelRect.Intersects(row.Rect))
+                            throw new Exception($"Menu page control {DescribeMenuControl(control)} runs into the {row.Name} row at {panelRect}");
+                }
                 if(!page.Visible||(advanced?menuQuickPage:menuAdvancedPage).Visible)
                     throw new Exception($"Menu page switch showed the wrong page (advanced={advanced})");
             }
@@ -189,7 +219,10 @@ public partial class Main
             // to the middle of the screen.
             if(menu.Position.X+menu.Size.X*.5f<=ScreenSize.X*.5f||menu.Position.X<0||menu.Position.Y<0)
                 throw new Exception($"Home panel is not docked to the right: {menu.Position} in {ScreenSize}");
-            GD.Print($"MAIN_MENU_OK quickPageControls={quickControls} advancedPageControls={advancedControls} panel={menu.Position} quit=visible");
+            // A narrow vertical column, not a wide box: two thirds of the earlier width, taller than wide.
+            if(menu.Size.X>460||menu.Size.X>=menu.Size.Y)
+                throw new Exception($"Home panel is not a narrow vertical column: {menu.Size}");
+            GD.Print($"MAIN_MENU_OK quickPageControls={quickControls} advancedPageControls={advancedControls} panel={menu.Position} size={menu.Size} quit=visible");
         }
         finally{SelectMenuTab(previous);}
     }

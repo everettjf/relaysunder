@@ -662,8 +662,9 @@ start button, a drills row (Artillery, Naval, Load) and guided training in one 7
 it had no visible way to leave the game at all, so quitting depended on knowing Cmd+Q or closing the
 window.
 
-It is now one panel docked to the right edge — the menu art (carrier, jets, armour) stays visible
-instead of being covered by a centred box — with two pages inside it. The first page holds only the
+It is now one narrow vertical panel (440 x 648, two thirds of the earlier width) docked to the right
+edge — the menu art (carrier, jets, armour) stays visible instead of being covered by a centred box —
+with two pages inside it, each a single top-to-bottom stack. The first page holds only the
 decisions that change an ordinary skirmish: battlefield with **Preview map**, opponent pressure,
 guided training, Continue and the large **START SKIRMISH** button. Faction, unit-AI level, the optional
 local model (selector, refresh, API settings, request gap) and the training drills with the AI monitor
@@ -675,12 +676,16 @@ visible on both pages, and the quit button opens the same confirmation dialog th
 close button already used. The start button, its summary line and the utility row live outside both
 pages, so switching pages cannot move or hide the primary action.
 
-Verification: 949 self-tests still pass. `--ui-layout-audit` prints `MAIN_MENU_OK quickPageControls=8
-advancedPageControls=5 quit=visible` after asserting that every interactive control sits inside the
-panel, that no two interactive controls on a page overlap, that the measured menu text fits the box it
-was given (a real check, because a Label's own rect cannot grow in this fixed layout), that exactly one
-page is visible after a tab switch, that the model API controls never appear on the quick page, and
-that a quit action is visible. `--camera-render-audit --menu-render` captures both pages and then
+Verification: 949 self-tests still pass. `--ui-layout-audit` prints `MAIN_MENU_OK quickPageControls=5
+advancedPageControls=8 panel=(1060, 156) size=(440, 648) quit=visible` after asserting that every
+interactive control sits inside the panel, that no two interactive controls on a page overlap, that no
+page control runs into the start/summary/utility rows below the page area (a page that grew too tall
+used to slide under the start button), that the measured menu text fits the box it was given —
+measured with real font metrics and re-flowed wrapping, because a Label's own rect cannot grow in this
+fixed layout and is clamped up before its font-size override is live — that exactly one page is visible
+after a switch, that no advanced-only control (model, unit AI, faction, request gap) appears on the
+first page, that the panel is docked to the right and stays a narrow vertical column, and that a quit
+action is visible. `--camera-render-audit --menu-render` captures both pages and then
 presses the real quit button, confirming the dialog text and that cancelling returns to the home
 screen; captures are written under the requested `--capture-dir`. `--quit-flow-audit` still reports
 `QUIT_CONFIRM_SENT`, the tutorial-flow audit was updated to find the guided-training button through

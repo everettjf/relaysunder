@@ -137,8 +137,8 @@ public partial class Main : Node2D
         if(interval==null||requestGapLabel==null)return;
         bool hybrid=models.Selected>=0&&models.GetItemText(models.Selected)!=RulesOnlyModel;
         interval.Editable=hybrid;interval.Visible=hybrid;
-        requestGapLabel.Text=hybrid?"Request gap (0.5 - 5s)":"LOCAL RULES\nNo model requests or waiting.";
-        requestGapLabel.Size=new Vector2(290,hybrid?20:34);
+        requestGapLabel.Text=hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests";
+        requestGapLabel.Size=new Vector2(MenuContentWidth,18);
         interval.TooltipText="Minimum gap between local model requests. Unit reactions continue between requests.";
         UpdateMenuStartHint();
     }
