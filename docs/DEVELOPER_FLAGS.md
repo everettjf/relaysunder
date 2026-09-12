@@ -170,7 +170,7 @@ Flags: 187.
 | `--sign` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | twenty scripted matches; add --record-replays=<dir> to keep a recording per match | |
-| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py` | lists them; --strict becomes the gate when the count reaches zero. |
+| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py` | Measure with python3 tools/verify_locale.py --show 40; the current count is 143 and --strict |
 | `--strike-air-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | computer use, procedural art and 26 rule checks plus --strike-air-audit. --rotation-render-audit derives |
 | `--superweapon-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | and leaves radiation for fifteen seconds. --superweapon-audit plays both superweapons through the real |
 | `--support-cohort-benchmark` | `Scripts/Main.cs` | not described in prose yet |

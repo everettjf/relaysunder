@@ -37,9 +37,12 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 
 ## Written down at the phase-1 wrap-up (unfinished)
 
-- [ ] In-match template translation: **143 English strings** remain, mostly the guided-training and drill
-  scripts, the replay and diagnostics panels and a few menu lines. `python3 tools/verify_locale.py --show 40`
-  lists them; `--strict` becomes the gate when the count reaches zero.
+- [ ] In-match template translation: **139 English strings** remain (down from 205), mostly the replay
+  browser's list lines, the save panel's status text and the longer event-feed sentences in `Main.cs`.
+  `python3 tools/verify_locale.py --show 60` lists them. The runtime gate is `--locale-audit`, which now opens
+  every overlay, both drills and one of every content kind and fails on any lookup that falls back; the
+  literal counter is a worklist rather than a gate, because it cannot tell an interpolated fragment from a
+  string a player reads.
 - [ ] Field-manual bodies: the six pages are still English (tab names, panel title and close button are
   translated). `--locale-audit` prints `LOCALE_MANUAL_PENDING pages=6`.
 - [ ] The `Rules only (no model)` model-list entry doubles as a logic sentinel (`model == RulesOnlyModel`), so

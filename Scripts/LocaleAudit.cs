@@ -51,6 +51,23 @@ public partial class Main
             int missing=Loc.MissingKeysSeen.Count;
             if(missing!=0){Loc.Report();throw new Exception($"{missing} interface strings reached by the audit have no Chinese translation");}
             GD.Print($"LOCALE_CHROME_OK: {bound} bound controls, every menu, briefing and manual string translated");
+            // Every overlay a player can open is opened here, because a translation gap in a panel nobody
+            // visits is exactly the kind of thing that ships unnoticed: the replay browser and its four
+            // panels, the save panel, the model provider dialog and the AI monitor.
+            void Overlays()
+            {
+                ToggleAiMonitor();
+                ShowReplayBrowser();
+                ToggleReplayDiagnostics();ToggleReplayDiagnostics();
+                ToggleReplayDiff();ToggleReplayDiff();
+                ToggleReplayComparison();ToggleReplayComparison();
+                ToggleReplayOrders();ToggleReplayOrders();
+                ShowModelProvider();providerDialog.Hide();
+                string fixture=ProjectSettings.GlobalizePath("user://locale-save-fixture.cfg");
+                SaveGame.WriteAtomic(fixture,sim.Snapshot(RulesOnlyModel,tactical,decisionInterval));
+                RefreshSaveEntry(fixture);
+                try{System.IO.File.Delete(fixture);}catch(Exception){}
+            }
             // The match is started for real so the sidebar, event feed and AI report fill themselves in: any
             // string there that goes through the table must be translated too. Literals still written in
             // English are counted by tools/verify_locale.py, which can see them; a runtime lookup cannot.
@@ -74,8 +91,22 @@ public partial class Main
             SaveGame.WriteAtomic(fixture,sim.Snapshot(RulesOnlyModel,tactical,decisionInterval));
             RefreshSaveEntry(fixture);
             try{System.IO.File.Delete(fixture);}catch(Exception){}
+            Overlays();
             StartTutorial();UpdateTutorialUI();
             result.Visible=true;UpdateDebrief();
+            // Both drills build their own HUD lines. They are started while a large battlefield is selected,
+            // which is the case that used to throw inside the artillery drill.
+            mapChoice.Select(Maps.All.Length-1);StartMatch();
+            StartSiegeDrill();UpdateSiegeDrill();
+            StartNavalTraining();UpdateNavalTrainingUI();
+            // Every kind of unit is selected in turn, so every detail line and tooltip is built at least once.
+            foreach(var kind in Content.Buildings.Concat(Content.Troops).Distinct())
+            {
+                var example=sim.Units.FirstOrDefault(u=>u.Kind==kind);
+                if(example==null)continue;
+                selected.Clear();selected.Add(example.Id);UpdateEconomyUI();
+            }
+            selected.Clear();placing=null;UpdateEconomyUI();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             int matchMissing=Loc.MissingKeysSeen.Count;
             if(matchMissing!=0){Loc.Report();throw new Exception($"{matchMissing} match strings have no Chinese translation");}

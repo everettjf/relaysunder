@@ -27,6 +27,13 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   it to flying through, and it cannot fight air. The Marauder (340, needs a barracks) is a slow, tough gunship
   that loiters and keeps firing in 0.55 s bursts. 26 rule checks (`TESTS_OK 1242`) and `--strike-air-audit`
   (`STRIKE_AIR_AUDIT_OK`), which is also run from inside the packaged archive.
+- **Localisation coverage audit**: `--locale-audit` now opens every overlay a player can open (AI monitor,
+  replay browser and its four panels, model provider dialog, save panel), starts both training drills and the
+  tutorial, opens the debrief, and selects one of every kind in both catalogs, so any lookup that falls back
+  fails the audit. Widening it found a real crash: the artillery drill built its fixture with
+  `expandedMap: false` from the selected map index, which threw on any of the large battlefields; the drill now
+  forces a legacy map and the audit starts it with the largest map selected. The table is 551 entries and the
+  AI monitor plus the debrief lines are now translated.
 - **Bilingual interface**: English and Simplified Chinese, switchable live from the F10 settings row and
   remembered in `settings.cfg`. `--locale-audit` presses the language control, proves all 110 bound controls
   return to English byte for byte and back, requires the menu, briefing, settings and manual chrome to be fully

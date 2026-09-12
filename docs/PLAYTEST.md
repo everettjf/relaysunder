@@ -1839,3 +1839,19 @@ notes worth keeping: the release is detected from the fighter's own cooldown rat
 because base defenses chip the target independently and made the first version of the check flaky; and the
 bomb range had to come down to 3.2 tiles with a 1.6 s run, because a 5.5-tile release left the fighter short
 of its target and the "pass" was really a hover.
+
+**The locale audit now visits the whole game.** `--locale-audit` opens the AI monitor, the replay browser and
+its four panels, the model provider dialog and the save panel, starts both training drills, starts the
+tutorial, opens the debrief, and selects one of every kind in the build and recruit catalogs so every detail
+line and tooltip is built at least once. Translation gaps in a panel nobody visits used to be invisible; now
+they fail the audit.
+
+That widening found a real crash rather than a missing word: `StartSiegeDrill` built its fixture with
+`new Simulation(sim.MapIndex, ..., expandedMap: false)`, so starting the artillery drill while one of the large
+battlefields was selected indexed past the legacy map set and threw. The drill now forces a legacy map the way
+the naval drill already did, and the audit deliberately starts it with the largest map selected so the case
+stays covered.
+
+The same pass translated the AI monitor (status button, report body, request timing), the debrief (outcome,
+time/units/credits line and the comparison line) and fixed two templates whose placeholders did not match the
+code, which the stale-key check in `tools/verify_locale.py` caught.

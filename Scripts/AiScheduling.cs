@@ -38,9 +38,9 @@ public partial class Main
     private void UpdateAiStatus(ulong now)
     {
         bool offline=model!=RulesOnlyModel&&consecutiveModelFailures>0,slow=ModelTacticsDelayed(now);
-        aiStatusButton.Text=offline?"AI fallback [F8]":slow?"AI delayed [F8]":"AI monitor [F8]";
-        aiStatusButton.TooltipText=offline?"Model unavailable. Local rules and your orders remain active.":
-            slow?"Model tactics are delayed. Local rules and your orders remain active.\nOpen the monitor to inspect response time and queue wait.":"Inspect model timing and the unit review queue.";
+        aiStatusButton.Text=Loc.T(offline?"AI fallback [F8]":slow?"AI delayed [F8]":"AI monitor [F8]");
+        aiStatusButton.TooltipText=Loc.T(offline?"Model unavailable. Local rules and your orders remain active.":
+            slow?"Model tactics are delayed. Local rules and your orders remain active.\nOpen the monitor to inspect response time and queue wait.":"Inspect model timing and the unit review queue.");
     }
     private int[] inFlight=Array.Empty<int>();
     private ulong inferenceStarted,nextAiDiagnosticsAt;
@@ -63,7 +63,7 @@ public partial class Main
         if(model==RulesOnlyModel)
         {
             eligibleSince.Clear();
-            aiReport.Text="RULES ONLY / no model requests\nEconomy: automatic mining and production orders.\nComputer: ground strike groups and drone raids.\nAir: scout sectors and intercept visible aircraft.\nTactical: danger retreat, shell evasion, drone repairs.\nPlayer: issue movement and attack commands.\nH holds position; Q releases manual control.\nSelect a model in the main menu for hybrid tactics.";
+            aiReport.Text=Loc.T("RULES ONLY / no model requests\nEconomy: automatic mining and production orders.\nComputer: ground strike groups and drone raids.\nAir: scout sectors and intercept visible aircraft.\nTactical: danger retreat, shell evasion, drone repairs.\nPlayer: issue movement and attack commands.\nH holds position; Q releases manual control.\nSelect a model in the main menu for hybrid tactics.");
             return;
         }
         if(now<nextAiDiagnosticsAt)return;
@@ -75,10 +75,13 @@ public partial class Main
         UpdateAiStatus(now);
         if(!aiPanel.Visible)return;
         var samples=inferenceSamples.OrderBy(x=>x).ToArray();
-        string timing=samples.Length==0?"No completed calls yet":$"Last {samples.Length} successful calls: median {samples[(samples.Length-1)/2]:F1}s / P95 {samples[(int)Math.Ceiling(samples.Length*.95)-1]:F1}s";
+        string timing=samples.Length==0?Loc.T("No completed calls yet"):Loc.F("Last {0} successful calls: median {1:F1}s / P95 {2:F1}s",samples.Length,samples[(samples.Length-1)/2],samples[(int)Math.Ceiling(samples.Length*.95)-1]);
         float oldest=aiLongestQueueWait;
-        string active=pending==null?(consecutiveModelFailures>0?$"Local rules active / retry in {Math.Max(0,modelRetryAt-sim.Time):F0}s":"Idle / waiting for next eligible batch"):pending.IsCompleted?"Reply ready / resume to apply":obsoleteRequestCancelled?"Cancelling obsolete request...":$"In flight: {inFlight.Length} units / {(Time.GetTicksMsec()-inferenceStarted)/1000.0:F1}s wall time";
-        string tokens=lastInference==null?"Token timing available after first reply":$"Input {lastInference.PromptTokens} tokens / {lastInference.PromptSeconds:F1}s; output {lastInference.OutputTokens} / {lastInference.OutputSeconds:F1}s";
-        aiReport.Text=$"{active}\n{timing}\nDue: {eligible.Length} / longest queue wait: {oldest:F1}s\nFailed: {failedCalls} / cancelled: {cancelledObsoleteCalls} / rejected orders: {rejectedOrders}\n{tokens}\n{(ModelTacticsDelayed(now)?"Model tactics delayed / local rules remain active.":"Hybrid AI: model tactics + local reactions.")}\nTactical units retreat in danger; Hornets continue raids.";
+        string active=pending==null?(consecutiveModelFailures>0?Loc.F("Local rules active / retry in {0}s",Math.Max(0,modelRetryAt-sim.Time)):Loc.T("Idle / waiting for next eligible batch")):pending.IsCompleted?Loc.T("Reply ready / resume to apply"):obsoleteRequestCancelled?Loc.T("Cancelling obsolete request..."):Loc.F("In flight: {0} units / {1:F1}s wall time",inFlight.Length,(Time.GetTicksMsec()-inferenceStarted)/1000.0);
+
+        string tokens=lastInference==null?Loc.T("Token timing available after first reply"):Loc.F("Input {0} tokens / {1:F1}s; output {2} / {3:F1}s",lastInference.PromptTokens,lastInference.PromptSeconds,lastInference.OutputTokens,lastInference.OutputSeconds);
+        aiReport.Text=Loc.F("{0}\n{1}\nDue: {2} / longest queue wait: {3:F1}s\nFailed: {4} / cancelled: {5} / rejected orders: {6}\n{7}\n{8}\nTactical units retreat in danger; Hornets continue raids.",
+            active,timing,eligible.Length,oldest,failedCalls,cancelledObsoleteCalls,rejectedOrders,tokens,
+            Loc.T(ModelTacticsDelayed(now)?"Model tactics delayed / local rules remain active.":"Hybrid AI: model tactics + local reactions."));
     }
 }

@@ -30,7 +30,10 @@ public partial class Main
     private void StartSiegeDrill()
     {
         if(models.ItemCount==0){connection.Text=Loc.T("Connect a local model before starting a drill.");return;}
-        StartMatch();sim=new Simulation(sim.MapIndex,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);
+        // The drill lays out its own small legacy map, so it forces one the way the naval drill does: using the
+        // selected map's index would index past the legacy set and throw on any of the large battlefields.
+        int previousMap=mapChoice.Selected;mapChoice.Select(0);StartMatch();mapChoice.Select(previousMap);
+        sim=new Simulation(0,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);
         RefreshTerrainStyle();ResetBattleCamera();drillMode=true;sim.ComputerEnabled=false;nextDecision=float.PositiveInfinity;
         foreach(var u in sim.Units.Where(u=>!u.Building))u.Hp=0;
         var tank=sim.Spawn(0,Kind.Tank,new(7,9));var siege=sim.Spawn(1,Kind.Artillery,new(11,9));

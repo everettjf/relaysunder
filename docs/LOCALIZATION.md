@@ -45,7 +45,7 @@ file's hash, version, source and license are recorded in `Assets/Fonts/PROVENANC
 |---|---|---|
 | Table and face | `python3 tools/verify_locale.py` | The table parses, has no duplicate key, no empty value, no value without a Chinese character, and no stale key that no source file mentions; every character a translation uses exists in the bundled face. Run by the release sweep as the `localization` gate (`LOCALE_OK`). |
 | Table rules | `--self-test` | `LocalizationTests` checks the twenty rules behind the audit: fallback behaviour, language tags round-tripping through the settings file, binding, live re-render, dynamic labels staying unmanaged, and that a fallback is recorded once. |
-| The real interface | `--locale-audit` | Starts in Chinese, presses the language control for real, requires every bound control to return to English byte for byte and back to Chinese, requires the seven-and-a-half-thousand-entry menu, briefing, settings and manual chrome to be fully translated, checks CJK glyph coverage through the engine, then starts a live match and requires no lookup in it to fall back. Prints `LOCALE_AUDIT_OK`. |
+| The real interface | `--locale-audit` | Starts in Chinese, presses the language control for real, requires every bound control to return to English byte for byte and back to Chinese, requires the menu, briefing, settings and manual chrome to be fully translated, checks CJK glyph coverage through the engine, then **opens every overlay a player can open** - the AI monitor, the replay browser and its diagnostics/diff/comparison/orders panels, the model provider dialog and the save panel - starts both training drills (with a large battlefield selected, the case that used to throw inside the artillery drill), starts the tutorial, opens the debrief, and selects one of **every kind** in the build and recruit catalogs so every detail line and tooltip is built. Any lookup that falls back fails the audit. Prints `LOCALE_AUDIT_OK`. |
 
 `tools/verify_locale.py` also prints the remaining work: `LOCALE_OK table=… pending=N` counts English
 strings assigned to interface controls that are not in the table yet (`--show N` lists them,
@@ -54,11 +54,12 @@ is never shown to a player.
 
 ## Known gaps (measured, not hidden)
 
-- **In-match readouts, partly done.** The sidebar headline, catalog cards and tooltips, selection details,
-  placement and attack-move hints, event feed, AI report, save entry, training narration and the after-action
-  report are translated and verified by the match phase of `--locale-audit` (`LOCALE_MATCH_OK`). What remains
-  is the same treatment for 143 strings in the guided-training and drill scripts, the replay/diagnostics
-  panels and a few menu lines; `tools/verify_locale.py --show 40` lists them.
+- **In-match readouts, mostly done.** The sidebar headline, catalog cards and tooltips, selection details for
+  every kind, placement and attack-move hints, event feed, AI monitor, save entry, debrief and the training
+  narration are translated and verified by the match phase of `--locale-audit` (`LOCALE_MATCH_OK`), which now
+  visits every overlay, both drills and every content kind. What remains is the same treatment for the
+  strings `tools/verify_locale.py --show 60` lists (139 at the last run): mostly the replay browser's own
+  list lines, the save panel's status text and the longer event-feed sentences in `Main.cs`.
 - **Simulation messages.** Messages the rules compose for the player are translated where they are written
   (`Loc.T`/`Loc.F` in `Simulation.cs`, `Factions.cs`), while stored data such as a unit's `Reason` or `Action`
   stays English and is translated at display through `Loc.Maybe`, which never records free text as a miss.

@@ -35,10 +35,10 @@ public partial class Main
     {
         bool training=tutorial!=null||navalTraining||drillMode;
         bool graduate=training&&sim.Winner==0;
-        outcome.Text=graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW";
+        outcome.Text=Loc.T(graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW");
         outcome.Modulate=sim.Winner==1?red:cyan;
         debriefReason.Text=sim.EndReason;
-        debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}     /     UNITS BUILT  {sim.Teams[0].Produced}\nCREDITS EARNED  ${sim.Teams[0].Earned:0}     /     MODEL ORDERS  {sim.Applied}";
+        debriefStats.Text=Loc.F("TIME  {0}     /     UNITS BUILT  {1}\nCREDITS EARNED  ${2}     /     MODEL ORDERS  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",sim.Teams[0].Produced,sim.Teams[0].Earned,sim.Applied);
         debriefSkirmish.Visible=graduate;
         debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",Maps.DisplayName(sim.MapIndex));
         debriefComparison.Visible=debriefAdvice.Visible=!training;
@@ -51,7 +51,7 @@ public partial class Main
         }
         if(!training)
         {
-            debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}  /  {Maps.DisplayName(sim.MapIndex)}  /  {Difficulties.Get(sim.Difficulty).Name}\nMODEL ORDERS (BOTH SIDES)  {sim.Applied}";
+            debriefStats.Text=Loc.F("TIME  {0}  /  {1}  /  {2}\nMODEL ORDERS (BOTH SIDES)  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",Maps.DisplayName(sim.MapIndex),Difficulties.Get(sim.Difficulty).Name,sim.Applied);
             debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
             debriefAdvice.Text=sim.Winner==1
                 ?"Next battle: keep a reserve near your core while expanding. Home returns the camera to your base."
