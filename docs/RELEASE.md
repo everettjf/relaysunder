@@ -17,6 +17,9 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 - Windows package: re-exported this session and structurally verified (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only, unsigned, native execution untested. `dist/windows/` must exist before exporting; the exporter does not create it.
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.
 - Determinism: two consecutive `--skirmish-benchmark` runs are byte-identical, and the twenty scripted
+- Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
+  tool path is missing or a documented flag is handled nowhere in the source (`DOCS_OK`, 101 paths and 63
+  flags across 24 documents), with retired flags named as history in the tool itself.
   matches are unchanged against the recorded baseline (`--skirmish-compare ... same 20`).
 
 **Open, and why it is not done here**

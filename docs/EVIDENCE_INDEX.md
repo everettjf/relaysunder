@@ -29,7 +29,8 @@
 - `docs/playtests/routing-flat-at-cap.log`, `docs/playtests/routing-hierarchical-fixed.log`, `docs/playtests/routing-burst-smoothed-at-cap.log`, `docs/playtests/routing-repeat.log`: pathfinding at the 64-unit cap, the corrected hierarchical measurement and the burst smoothing.
 - `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
 - `docs/playtests/replay-file.log`
-- `docs/playtests/windows-package-refresh.log` and `docs/playtests/windows-rebuild-script.log`: the Windows package re-exported from this session's source, and the documented `export-windows.command` run end to end., `docs/playtests/replay-playback-ui.log`, `docs/playtests/replay-benchmark.log`: replay file verification, the in-game record/playback/browser/autosave audit, and the benchmark recordings.
+- `docs/playtests/windows-package-refresh.log`
+- `docs/playtests/docs-consistency.log`: the documentation-versus-source check and its self-test. and `docs/playtests/windows-rebuild-script.log`: the Windows package re-exported from this session's source, and the documented `export-windows.command` run end to end., `docs/playtests/replay-playback-ui.log`, `docs/playtests/replay-benchmark.log`: replay file verification, the in-game record/playback/browser/autosave audit, and the benchmark recordings.
 - `docs/playtests/final-sector-sweep.log`, `docs/playtests/gap-sweep.log`: terrain, camera, menu, tutorial-flow, expanded-map and routing sweeps.
 
 - `docs/playtests/dense-endurance.md`: packaged dense-army baseline, five-minute source-native runtime/memory evidence, complete frame-interval attribution with the focused-window rerun, and the native confirmation of the three simulation fixes.

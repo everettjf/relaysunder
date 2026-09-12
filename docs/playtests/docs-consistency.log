@@ -1,0 +1,15 @@
+Documentation consistency check (tools/verify_docs.py).
+
+=== run over every markdown document (24 files):
+DOC_CHECK paths=101 flags=63 documents=24
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+exit=0
+
+=== self-test: a flag that does not exist inside a command block is caught, and the document restored:
+DOC_CHECK paths=101 flags=63 documents=24
+DOC_UNKNOWN_FLAG --definitely-not-a-real-flag: LOCAL_BUILD.md
+DOCS_FAILED: documentation mentions paths or flags the source tree does not have
+exit 1
+
+=== restored:
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source

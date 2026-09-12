@@ -12,6 +12,7 @@ python3 tools/package_macos.py       # asset gate, notices, BUILD.json, archive,
 python3 tools/verify_macos_archive.py # extracts outside the repository and runs the packaged app's audits
 python3 tools/verify_macos_archive.py --native   # …plus the native render captures and rotation audit
 python3 tools/check_macos_release.py  # the five distribution checks
+python3 tools/verify_docs.py          # every documented tool path and flag still exists in the source
 ```
 
 The last two commands are the acceptance evidence: the archive verification prints `ARCHIVE_OK` after the

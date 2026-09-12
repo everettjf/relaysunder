@@ -1620,3 +1620,24 @@ invocation (run end to end this round, both verification markers reproduced, evi
 `playtests/windows-rebuild-script.log`) plus the by-hand sequence and the failure it hits if the output
 directory is missing; `docs/LOCAL_BUILD.md` carries the macOS export, package, archive, `--native` and
 preflight commands with a pointer to `docs/SIGNING.md` for the four gates this build cannot close.
+
+## The documentation checked against the source
+
+Documentation drift has cost real time in this project: a release verifier asked for an audit flag that had
+been removed, the Windows instructions described a step that needed a directory to exist first, and the manual
+named keys that had moved. `tools/verify_docs.py` now checks that promise directly: it reads every markdown
+document, extracts the **tool paths and command-line flags** they tell a reader to use — from fenced code
+blocks, command-looking lines and backticked flags — and fails if a referenced tool does not exist or a flag is
+handled nowhere in `Scripts/` or `tools/`.
+
+```
+DOC_CHECK paths=101 flags=63 documents=24
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+```
+
+Flags this project deliberately retired are listed in the tool with a comment naming them as history
+(`--battle-warmup` was measured and reverted, `--map-briefing-render`) so that prose *about* them stays
+readable while a *command* using them would still fail the check. The check is self-tested: a bogus flag
+injected into a code block is reported (`DOC_UNKNOWN_FLAG … DOCS_FAILED`, exit 1) and the document is restored
+afterwards; both runs are in `playtests/docs-consistency.log`. It is part of the command list in
+`docs/LOCAL_BUILD.md`.
