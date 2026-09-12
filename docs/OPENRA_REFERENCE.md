@@ -1,0 +1,163 @@
+# Referencing OpenRA: what is usable, what is not
+
+Assessment for **Signal Front / RA7** of the OpenRA codebase
+(<https://github.com/OpenRA/OpenRA>), read at revision `f3ec7f8e` (2026-09-05, branch `bleed`,
+`{DEV_VERSION}`). The checkout used for this review was a sparse clone of `OpenRA.Game` and
+`OpenRA.Mods.Common` kept outside the repository, under `.build-cache/openra` (git-ignored).
+
+## Verdict in one paragraph
+
+OpenRA is the single most useful *design* reference available for this project, and its engine is
+also written in C# on .NET, so its solutions translate directly. It is **not** a source of code we can
+copy: it is GPLv3, and this repository has no license file at all, which means all rights reserved by
+default. Reusing OpenRA code would relicense the whole game as GPLv3 — requiring us to publish the
+complete corresponding source and permit redistribution — which conflicts with the current Steam
+distribution intent unless that is a deliberate decision. **Read it, re-implement the ideas in our own
+style, and record what came from where.** Concretely usable today: its terrain-height model, its
+hierarchical pathfinder, its order/activity queue, its replay and sync-hash design and its bot-module
+decomposition.
+
+## License facts (verified in the checkout, not from memory)
+
+- `COPYING` is the GNU GPL version 3; `README.md` section *License* states "available to you under the
+  terms of the GNU General Public License … either version 3 of the License, or (at your option) any
+  later version".
+- **1307** `.cs` files in `OpenRA.Game` + `OpenRA.Mods.Common` carry the per-file GPL header. A pasted
+  block is therefore trivially identifiable, which cuts both ways: it protects them and it exposes us.
+- OpenRA does **not** redistribute the original Command & Conquer assets. Their installers import them
+  from a copy of the original game the user owns (`OpenRA.Mods.Common/Installer/`,
+  `OpenRA.Mods.Common/FileFormats/` — MIX/SHP/TMP/AUD readers). Their own artwork and this
+  repository's artwork are separate questions from the engine license, but no asset in either project
+  is safe to move across without checking its own terms.
+- Scale reference: `OpenRA.Game` ≈ 44k lines, `OpenRA.Mods.Common` ≈ 159k lines, 501 trait files,
+  29 activities, 13 bot modules.
+
+If the project is ever relicensed to GPLv3, the calculus changes completely: directly porting modules
+(with attribution) becomes legal and would be the fastest route to several features. That is a product
+decision, not a technical one, and it is recorded here as an open question rather than assumed.
+
+## What we should take, in priority order
+
+### 1. Terrain height and ramps (highest value, lowest risk)
+
+**What OpenRA does.** Map data carries an integer height per cell (`Map.Height`) and a small index into
+a table of ramp shapes (`Map.Ramp[cell]` → `Map.Grid.Ramps[...]`). Each `CellRamp`
+(`OpenRA.Game/Map/MapGrid.cs`) stores a centre height offset plus four corner heights drawn from
+`RampCornerHeight { Low, Half, Full }`, the corner geometry, the polygons and an orientation. Height
+feeds three consumers:
+
+- rendering: cells, terrain sprites, overlays and markers are offset by `CenterHeightOffset`
+  (`Graphics/Viewport.cs`, `Graphics/TerrainSpriteLayer.cs`, `Mods.Common/Graphics/*`);
+- movement: the path graph rejects a step between two cells of different height
+  (`Pathfinder/DensePathGraph.cs` line ~117, guarded by `Map.Grid.MaximumTerrainHeight > 0`), so cliffs
+  are impassable and ramps are the only way up;
+- distance checks: some range and line-of-sight maths add the Z offset (`Map.cs` around line 1024).
+
+**What we have.** Rocks are impassable cells and, since the terrain pass, a *uniform* 12 px raised top
+face: `Scripts/BattleTerrain.cs` raises every merged run by the same `MesaHeight`, and the simulation
+still knows only land/rock/water (`Simulation.Terrain`). Our `docs/NEXT_STEP_PLAN.md` T3 wants ridges
+with ramps and high ground, which is exactly this gap.
+
+**What to build.** Add per-cell height to the map definition (authored or derived), plus a ramp cell
+type; keep `Terrain()` as the walkability query and add one rule — a step between cells whose height
+differs is illegal unless the target is a ramp. Render the top face from the cell height instead of a
+constant, and let the existing depth-interleaved plateau pass draw the slope. This is the cheapest path
+to "terrain with tactical meaning", and it is testable with the existing per-map invariant tests plus a
+new rule check ("a rifle squad cannot walk up a cliff but can use the ramp").
+
+**Cost / risk.** Medium. It touches `Maps.cs`, `Simulation.FindPath`, the plateau renderer and the map
+picker preview. It does **not** touch combat, economy or AI, and the self-test suite plus the scripted
+match benchmark give an immediate regression signal. Note honestly: the twelve deterministic scripted
+matches *will* change if cliffs become impassable on existing maps, so either keep the first slice
+presentation-only (heights affect drawing only) or accept a new benchmark baseline by design.
+
+### 2. Hierarchical pathfinding (HPA*)
+
+**What OpenRA does.** `Mods.Common/Pathfinder/HierarchicalPathFinder.cs` (1284 lines) builds an abstract
+graph over "abstract cells" — region boundaries — and searches that first, then refines locally
+(`DensePathGraph`, `SparsePathGraph`, `PathSearch`, `Grid`). Cell info layers are pooled and reused
+(`CellInfoLayerPool.cs`, 88 lines) instead of allocated per search, and the abstract graph is
+invalidated when actors or terrain change.
+
+**What we have.** `Simulation.FindPath` is a flat A* with reused stamped arrays and building cells
+collected once per request; measured at 6.8 ms median for a 48-unit whole-army long-range order and
+8 KB of allocation per path (`docs/playtests/large-map-routing.md`).
+
+**Verdict.** Our numbers are already inside budget, so this is **not urgent**. The reusable ideas are
+the pool (we already do the equivalent with stamps) and — if maps or unit counts grow again — the
+abstract graph. If we ever adopt it, do it behind `FindPath` so nothing else changes, and keep the
+current flat search as the fallback for short paths, which is where HPA* usually loses.
+
+### 3. An explicit order queue per unit (and shift-queued waypoints)
+
+**What OpenRA does.** Behaviour is a queue of composable `Activity` objects (`OpenRA.Game/Activities`,
+`Mods.Common/Activities/`, 29 files in Common, e.g. `Move/Move.cs` 656 lines). Each activity reports
+"done / not done yet", can queue a child, and can be cancelled. That is what makes "move, then attack,
+then return" expressible without a state machine per unit kind.
+
+**What we have.** One string action per unit (`Action = "move" | "hold" | "capture" | "harvest" |
+"advance" | "retreat" | "scout" | ...`) resolved in switch statements in `Simulation.cs` and the
+`Computer*.cs` modules. It is simple, deterministic and fully covered by the 949 checks, but it cannot
+express a sequence.
+
+**What to build (narrow).** Do not adopt the activity tree. Add a small bounded order queue
+(2–4 entries) to `Unit` and a `Shift + right-click` binding that appends instead of replacing —
+Red Alert 2 parity that we currently lack — and let the existing action switch consume the queue head.
+That is a feature players will notice, and it keeps the simulation's shape.
+
+### 4. Replays and periodic sync hashes
+
+**What OpenRA does.** Orders travel as data through `Network/OrderManager.cs` and
+`Network/Order.cs`; `Network/SyncReport.cs` hashes world state every N ticks and reports divergence; a
+replay is an order stream plus the map and seed, replayed by `Network/ReplayConnection.cs`.
+
+**What we have.** A deterministic 30 Hz simulation (two consecutive `--skirmish-benchmark` runs are
+byte-identical) and a full snapshot save (`SaveGame`). We have no replay and no in-match divergence
+check.
+
+**What to build.** Record `(tick, unitId, action, target)` for player and AI orders, plus the map,
+seed and settings; replay by re-simulating and re-applying. Add a debug-only world hash every 30 ticks
+compared between two runs — it turns "the scripted matches differ" into "they differ at tick 4210",
+which is a large debugging win for the AI work still open in `TODO.md`.
+
+### 5. Bot-module decomposition
+
+**What OpenRA does.** `Mods.Common/Traits/BotModules/` splits the computer opponent into 13 modules
+(base builder, unit builder, harvester, squad manager, MCV expansion, capture manager, support power,
+power-down, building repair, resource map) plus `Squads/` with a `StateMachine` and fuzzy
+attack-or-flee logic.
+
+**What we have.** 16 `Computer*.cs` files already split by function (defense, base defense, navy,
+mining, technology budget, missile defense, missile, combined arms, ground relay mission, …), which is
+the same idea without a shared interface. The transferable specifics are the **resource map** (remember
+where ore was seen, not just where it is now) and the **squad state machine** (idle → gathering →
+attacking → regrouping), both of which would strengthen the rules-only opponent.
+
+## What not to take
+
+| Subsystem | Why not |
+|---|---|
+| Trait/condition architecture (501 files, `Requires<>`, conditions, YAML manifests) | A whole-program architecture. Adopting it would rewrite a tested simulation and invalidate the 949 checks and the scripted-match baseline for no player-visible gain at our size. |
+| Custom renderer and widget toolkit (`OpenRA.Game/Graphics`, `Mods.Common/Widgets`) | We are on Godot; our depth interleaving already reproduces the part that matters (`ZOffset`-style ordering). |
+| MiniYaml rules and lint pipeline | Only worth it if we want player modding and data-driven balance with a lint gate. Our `Content.cs` table plus rule checks cover today's needs. |
+| Map generator / Lua mission scripting | Interesting for procedural skirmish maps and mission scripting later; our tutorials are C# and audited, so this is a "someday" item. |
+| Any code block, wholesale or partial | GPLv3. See above. |
+
+## Provenance rule for this repository
+
+- This document is a **review of published design**, written from reading the source at the revision
+  above. No OpenRA code has been copied into this project, and none should be without an explicit
+  decision to relicense.
+- When an idea from OpenRA is implemented, the implementing commit must say so in its message and name
+  the subsystem here ("terrain height/ramp model after OpenRA's `MapGrid.CellRamp`") so the influence is
+  recorded rather than discovered later.
+- Keep the checkout out of the repository (`.build-cache/openra` is git-ignored).
+
+## Open questions for the project owner
+
+1. **License direction.** Stay closed (ideas only) or relicense to GPLv3 and port code directly with
+   attribution? This decides the answer for everything above.
+2. **First slice.** Terrain height/ramps (presentation-only first, or simulation-affecting cliffs
+   immediately), or shift-queued orders, or replays?
+3. **Benchmark policy.** If cliffs become impassable, the twelve scripted matches change by design; do
+   we accept a new baseline and record it, or keep the first slice purely visual?
