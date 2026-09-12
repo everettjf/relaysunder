@@ -59,7 +59,7 @@ public partial class Main
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;int next=units.All(u=>u.AiLevel==1)?0:1;
             foreach(var unit in units){unit.AiLevel=next;unit.Revision++;}
-            lastEvent=next==1?"Selected units: Tactical AI.":"Selected units: Basic AI.";
+            lastEvent=Loc.T(next==1?"Selected units: Tactical AI.":"Selected units: Basic AI.");
         });
         unitAiLevelButton.TooltipText=Loc.T("Set Basic or Tactical AI. Idle Tactical rifle squads, rockets and tanks defend the core from visible ground raids. Manual orders remain active.");
         retreatPolicyButton=ButtonAt(sidebar,"Retreat: 25%",new(150,649),new(124,30),()=>{
@@ -67,19 +67,19 @@ public partial class Main
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;var policy=(RetreatPolicy)(((int)units[0].RetreatPolicy+1)%3);
             foreach(var unit in units){unit.RetreatPolicy=policy;unit.Revision++;}
-            lastEvent=$"Retreat policy: {policy}. Tactical AI only; manual orders stay in control.";
+            lastEvent=Loc.F("Retreat policy: {0}. Tactical AI only; manual orders stay in control.",Loc.T(policy.ToString()));
         });
         retreatPolicyButton.TooltipText=Loc.T("Balanced 25%, Cautious 45%, Aggressive 15%. Tactical AI only; manual orders take priority.");
         repairControlButton=ButtonAt(sidebar,"Repair",new(18,610),new(124,30),()=>{
             if(!running||sim.Finished||BattleSuspended)return;var b=SelectedBuilding();
-            if(b!=null&&b.Ready){b.RepairEnabled=!b.RepairEnabled;lastEvent=b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.";}
+            if(b!=null&&b.Ready){b.RepairEnabled=!b.RepairEnabled;lastEvent=Loc.T(b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.");}
         });
         salvageControlButton=ButtonAt(sidebar,"Salvage",new(150,610),new(124,30),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellBuilding(b,out lastEvent);});
         salvageControlButton.TooltipText=Loc.T("Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.");
         cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(18,649),new(256,30),()=>{
             if(BattleSuspended)return;var b=SelectedBuilding();if(b==null)return;
             if(!b.Ready)sim.CancelBuilding(b,out lastEvent);
-            else if(sim.CancelProduction(b))lastEvent="Last order cancelled. Full refund.";
+            else if(sim.CancelProduction(b))lastEvent=Loc.T("Last order cancelled. Full refund.");
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(18,710),new(256,30),SelectAll);
         network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
@@ -119,8 +119,8 @@ public partial class Main
         bottomHud.Visible=running;hud.Visible=running;
         if(fieldManualButton!=null)fieldManualButton.Visible=running;
         var e=sim.Teams[0];
-        hud.Text=running?$"CREDITS  ${(int)e.Credits}     POWER  {sim.Demand(0)}/{sim.Supply(0)}     UNITS  {sim.MobileCount(0)}/{Simulation.UnitCap}\n{(BattleSuspended?"PAUSED":$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}")}  /  {Maps.All[sim.MapIndex].Name}  /  {Difficulties.Get(sim.Difficulty).Name}  /  CORE {(int)Math.Max(0,sim.Base(0).Hp)}":"SIGNAL FRONT   /   BASE OPERATIONS";
-        economyHint.Text=placing.HasValue?$"PLACE {Content.DisplayName(placing.Value).ToUpperInvariant()}\nClick terrain / Esc to cancel":EconomyGuidance();
+        hud.Text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",(int)e.Credits,sim.Demand(0),sim.Supply(0),sim.MobileCount(0),Simulation.UnitCap,BattleSuspended?Loc.T("PAUSED"):$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",Maps.DisplayName(sim.MapIndex),Difficulties.Get(sim.Difficulty).Name,(int)Math.Max(0,sim.Base(0).Hp)):Loc.T("SIGNAL FRONT   /   BASE OPERATIONS");
+        economyHint.Text=placing.HasValue?Loc.F("PLACE {0}\nClick terrain / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle
@@ -130,16 +130,23 @@ public partial class Main
         {
             var d=Content.Get(pair.Key);var factory=Producer(pair.Key);
             string requirement=sim.RecruitmentRequirement(0,pair.Key,factory?.Id??-1);
-            string status=BattleSuspended?"Paused":requirement=="Insufficient credits."?$"Need ${Math.Ceiling(d.Cost-e.Credits)} more":
-                factory==null?$"Needs completed {Content.DisplayName(d.Producer!.Value)}":
-                requirement==$"Unit limit reached ({Simulation.UnitCap})."?"Unit cap includes queued units":
-                requirement!=""?requirement:factory.DisabledUntil>sim.Time?"BLACKOUT / orders will wait":
-                sim.BuildingEfficiency(factory)<1?"LOW POWER / 35% speed":$"{d.Seconds}s / Queue {factory.Queue.Count}/5";
-            if(!catalogTrainStatus.TryGetValue(pair.Key,out var priorTrainStatus)||priorTrainStatus!=status)
+            // The catalog line is a template plus its values, not a finished sentence: the short form drawn on
+            // the button and the full form in the tooltip are both rendered from it in the current language.
+            CatalogStatus status=
+                BattleSuspended?new("Paused",Array.Empty<object>()):
+                requirement=="Insufficient credits."?new("Need ${0} more",new object[]{Math.Ceiling(d.Cost-e.Credits)}):
+                factory==null?new("Needs completed {0}",new object[]{Loc.T(ShortProducer(d.Producer!.Value))}):
+                requirement==$"Unit limit reached ({Simulation.UnitCap})."?new("Unit cap includes queued units",Array.Empty<object>()):
+                requirement!=""?new(requirement,Array.Empty<object>()):
+                factory.DisabledUntil>sim.Time?new("BLACKOUT / orders will wait",Array.Empty<object>()):
+                sim.BuildingEfficiency(factory)<1?new("LOW POWER / 35% speed",Array.Empty<object>()):
+                new("{0}s / Queue {1}/5",new object[]{d.Seconds,factory.Queue.Count});
+            string rendered=status.Text();
+            if(!catalogTrainStatus.TryGetValue(pair.Key,out var priorTrainStatus)||priorTrainStatus!=rendered)
             {
-                catalogTrainStatus[pair.Key]=status;
+                catalogTrainStatus[pair.Key]=rendered;
                 SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[0].Faction),d.Cost,status,requirement!=""||BattleSuspended);
-                pair.Value.TooltipText=$"{status}\n{Combat.Role(pair.Key)}\n{d.Seconds}s / Requires {Content.DisplayName(d.Producer!.Value)}";
+                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,Combat.Role(pair.Key),d.Seconds,Content.DisplayName(d.Producer!.Value));
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
             var activeJob=factory!=null&&factory.Queue.Count>0?factory.Queue[0]:null;
@@ -160,20 +167,22 @@ public partial class Main
         {
             pair.Value.ToggleMode=true;pair.Value.SetPressedNoSignal(placing==pair.Key);
             var d=Content.Get(pair.Key);string requirement=sim.BuildRequirement(0,pair.Key);
-            string line=requirement=="Insufficient credits."?$"Need ${Math.Ceiling(d.Cost-e.Credits)} more":
-                requirement=="Requires completed barracks."?"Needs completed barracks":
-                requirement!=""?requirement:$"{d.Seconds}s / {(d.Power>0?"+":"")}{d.Power} power";
-            if(!catalogBuildStatus.TryGetValue(pair.Key,out var priorBuildStatus)||priorBuildStatus!=line)
+            CatalogStatus line=
+                requirement=="Insufficient credits."?new("Need ${0} more",new object[]{Math.Ceiling(d.Cost-e.Credits)}):
+                requirement=="Requires completed barracks."?new("Needs completed barracks",Array.Empty<object>()):
+                requirement!=""?new(requirement,Array.Empty<object>()):
+                new("{0}s / {1}{2} power",new object[]{d.Seconds,d.Power>0?"+":"",d.Power});
+            if(!catalogBuildStatus.TryGetValue(pair.Key,out var priorBuildStatus)||priorBuildStatus!=line.Text())
             {
-                catalogBuildStatus[pair.Key]=line;
+                catalogBuildStatus[pair.Key]=line.Text();
                 SetCatalogContent(pair.Value,Content.DisplayName(pair.Key),d.Cost,line,requirement!=""||BattleSuspended);
-                string tooltip=requirement!=""?requirement:"Select, then click a valid construction site.";
-                if(pair.Key==Kind.Aegis)tooltip+="\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.";
-                if(pair.Key==Kind.DroneBay)tooltip+="\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.";
-                if(pair.Key==Kind.Shipyard)tooltip+="\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.";
-                if(pair.Key==Kind.PhotonArray)tooltip+="\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.";
+                string tooltip=requirement!=""?Loc.T(requirement):Loc.T("Select, then click a valid construction site.");
+                if(pair.Key==Kind.Aegis)tooltip+=Loc.T("\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.");
+                if(pair.Key==Kind.DroneBay)tooltip+=Loc.T("\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.");
+                if(pair.Key==Kind.Shipyard)tooltip+=Loc.T("\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.");
+                if(pair.Key==Kind.PhotonArray)tooltip+=Loc.T("\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.");
                 if(pair.Key is Kind.Turret or Kind.PhotonArray)tooltip+="\nPlacement and selection show estimated ground coverage: blue clear, amber terrain-blocked.\nUnexplored paths are omitted. Actual fire requires target vision and range.";
-                if(pair.Key==Kind.Sentinel)tooltip+="\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.";
+                if(pair.Key==Kind.Sentinel)tooltip+=Loc.T("\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.");
                 pair.Value.TooltipText=tooltip;
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished;
@@ -184,22 +193,21 @@ public partial class Main
         var u=sim.Units.FirstOrDefault(u=>u.Alive&&selected.Contains(u.Id));
         var policyUnits=sim.Units.Where(v=>v.Team==0&&v.Alive&&!v.Building&&selected.Contains(v.Id)).ToArray();
         unitAiLevelButton.Disabled=!running||BattleSuspended||sim.Finished||policyUnits.Length==0;
-        unitAiLevelButton.Text=policyUnits.Length==0?"AI level":policyUnits.Select(v=>v.AiLevel).Distinct().Count()>1?"AI: Mixed":policyUnits[0].AiLevel==1?"AI: Tactical":"AI: Basic";
+        unitAiLevelButton.Text=Loc.T(policyUnits.Length==0?"AI level":policyUnits.Select(v=>v.AiLevel).Distinct().Count()>1?"AI: Mixed":policyUnits[0].AiLevel==1?"AI: Tactical":"AI: Basic");
         retreatPolicyButton.Disabled=!running||BattleSuspended||sim.Finished||policyUnits.Length==0;
-        retreatPolicyButton.Text=policyUnits.Length==0?"Retreat policy":policyUnits.Select(v=>v.RetreatPolicy).Distinct().Count()>1?"Retreat: mixed":$"Retreat: {policyUnits[0].RetreatThreshold*100:F0}%";
-        if(u==null)details.Text="COMMAND GUIDE   Click to select, double-click for that type. Drag for troops. Alt/Option-click cycles buildings.\nRight-click: orders or right-drag: scroll   |   A + right-click: attack move   |   Q: restore AI";
-        else if(u.Building)details.Text=$"{u.Name} #{u.Id}   /   HP {u.Hp:F0}/{u.MaxHp:F0}   /   {BuildingStatus(u)}\n{BuildingOrderHint(u)}";
-        else details.Text=$"{u.Name} #{u.Id}   /   {selected.Count} selected   /   HP {u.Hp:F0}/{u.MaxHp:F0}   /   {(u.AiLevel==0?"BASIC":"TACTICAL")} AI   /   {(model==RulesOnlyModel&&u.Source=="Pending"?"Local":u.Source)}: {u.Action}   /   Orders {u.Decisions}\n{(model==RulesOnlyModel&&u.Source=="Pending"?"Local reactions enabled; right-click to direct this unit.":u.Reason)}"+(model==RulesOnlyModel?" / Model disabled":u.LastDecisionAt>=0?$" / AI age {Math.Max(0,sim.Time-u.LastDecisionAt):F0}s":" / No AI decision yet")+(u.Kind==Kind.Harvester?$"   /   Cargo {u.Cargo}/160":"")+(u.Orders.Count>0?$"   /   {u.Orders.Count} queued":"");
-        if(u?.Kind==Kind.PhotonArray)details.Text=$"Photon array #{u.Id} / HP {u.Hp:F0}/{u.MaxHp:F0} / Range 5 / Ground targets\n"+(u.Construction>0?"Under construction":u.DisabledUntil>sim.Time?"BLACKOUT / charge interrupted":sim.Supply(u.Team)<sim.Demand(u.Team)?"FULL POWER REQUIRED / charge interrupted":u.Cooldown>0?$"Cooling: {u.Cooldown:F1}s":u.PhotonCharge>0?$"Charging: {u.PhotonCharge*100:F0}%":"Ready to acquire target")+" / Countered by aircraft and siege";
-        if(u?.Kind==Kind.Aegis)details.Text=$"Aegis point defense #{u.Id} / HP {u.Hp:F0}/{u.MaxHp:F0} / Range 4.5 / Cruise missiles\n"+
-            (u.Construction>0?"Under construction":u.DisabledUntil>sim.Time?"BLACKOUT / interception offline":sim.Supply(u.Team)<sim.Demand(u.Team)?"FULL POWER REQUIRED":u.Cooldown>0?$"Recharging: {u.Cooldown:F1}s":"Ready to intercept")+" / One missile per shot; vulnerable to salvos";
-        if(u?.Kind==Kind.Shipyard&&u.Ready)details.Text=$"{u.Name} #{u.Id} / HP {u.Hp:F0}/{u.MaxHp:F0} / {BuildingStatus(u)} / Service: {sim.BuildingEfficiency(u)*100:F0}%\nRepairs one ship within 1.5 tiles: 12 HP/sec, $1 per HP. Right-click water sets rally.";
-        if(u?.Kind==Kind.DroneBay&&u.Ready)details.Text=$"{u.Name} #{u.Id} / HP {u.Hp:F0}/{u.MaxHp:F0} / {BuildingStatus(u)} / Service: {sim.BuildingEfficiency(u)*100:F0}%\nRepairs one drone within 1.5 tiles: 8 HP/sec, $1 per HP. Right-click sets rally.";
+        retreatPolicyButton.Text=policyUnits.Length==0?Loc.T("Retreat policy"):policyUnits.Select(v=>v.RetreatPolicy).Distinct().Count()>1?Loc.T("Retreat: mixed"):Loc.F("Retreat: {0:F0}%",policyUnits[0].RetreatThreshold*100);
+        if(u==null)details.Text=Loc.T("COMMAND GUIDE   Click to select, double-click for that type. Drag for troops. Alt/Option-click cycles buildings.\nRight-click: orders or right-drag: scroll   |   A + right-click: attack move   |   Q: restore AI");
+        else if(u.Building)details.Text=Loc.F("{0} #{1}   /   HP {2:F0}/{3:F0}   /   {4}\n{5}",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),BuildingOrderHint(u));
+        else details.Text=Loc.F("{0} #{1}   /   {2} selected   /   HP {3:F0}/{4:F0}   /   {5} AI   /   {6}: {7}   /   Orders {8}\n{9}",u.Name,u.Id,selected.Count,u.Hp,u.MaxHp,Loc.T(u.AiLevel==0?"BASIC":"TACTICAL"),model==RulesOnlyModel&&u.Source=="Pending"?Loc.T("Local"):Loc.Maybe(u.Source),Loc.Maybe(u.Action),u.Decisions,model==RulesOnlyModel&&u.Source=="Pending"?Loc.T("Local reactions enabled; right-click to direct this unit."):Loc.Maybe(u.Reason))+(model==RulesOnlyModel?Loc.T(" / Model disabled"):u.LastDecisionAt>=0?Loc.F(" / AI age {0:F0}s",Math.Max(0,sim.Time-u.LastDecisionAt)):Loc.T(" / No AI decision yet"))+(u.Kind==Kind.Harvester?Loc.F("   /   Cargo {0}/160",u.Cargo):"")+(u.Orders.Count>0?Loc.F("   /   {0} queued",u.Orders.Count):"");
+        if(u?.Kind==Kind.PhotonArray)details.Text=Loc.F("Photon array #{0} / HP {1:F0}/{2:F0} / Range 5 / Ground targets\n",u.Id,u.Hp,u.MaxHp)+(u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / charge interrupted"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED / charge interrupted"):u.Cooldown>0?Loc.F("Cooling: {0:F1}s",u.Cooldown):u.PhotonCharge>0?Loc.F("Charging: {0:F0}%",u.PhotonCharge*100):Loc.T("Ready to acquire target"))+Loc.T(" / Countered by aircraft and siege");
+        if(u?.Kind==Kind.Aegis)details.Text=Loc.F("Aegis point defense #{0} / HP {1:F0}/{2:F0} / Range 4.5 / Cruise missiles\n",u.Id,u.Hp,u.MaxHp)+            (u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / interception offline"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED"):u.Cooldown>0?Loc.F("Recharging: {0:F1}s",u.Cooldown):Loc.T("Ready to intercept"))+Loc.T(" / One missile per shot; vulnerable to salvos");
+        if(u?.Kind==Kind.Shipyard&&u.Ready)details.Text=Loc.F("{0} #{1} / HP {2:F0}/{3:F0} / {4} / Service: {5:F0}%\nRepairs one ship within 1.5 tiles: 12 HP/sec, $1 per HP. Right-click water sets rally.",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),sim.BuildingEfficiency(u)*100);
+        if(u?.Kind==Kind.DroneBay&&u.Ready)details.Text=Loc.F("{0} #{1} / HP {2:F0}/{3:F0} / {4} / Service: {5:F0}%\nRepairs one drone within 1.5 tiles: 8 HP/sec, $1 per HP. Right-click sets rally.",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),sim.BuildingEfficiency(u)*100);
         var producer=SelectedBuilding();
         queueInfo.Text=ProductionSummary(producer);
-        network.Text=model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA");
-        network.TooltipText=$"{model} / {status} / Orders {sim.Applied}";
-        if(placing!=null)feed.Text=$"PLACE {Content.DisplayName(placing.Value).ToUpper()} / "+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?reason:"Left-click to build. Esc cancels.");
+        network.Text=Loc.T(model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA"));
+        network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
+        if(placing!=null)feed.Text=Loc.F("PLACE {0} / ",Content.DisplayName(placing.Value).ToUpper())+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels."));
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Right-click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
         if(profileAllocations)allocEconomyDetails+=GC.GetAllocatedBytesForCurrentThread()-economyMark;
@@ -219,7 +227,7 @@ public partial class Main
         // Their combat orders take priority over changing the producer's rally point.
         bool troopsSelected=sim.Units.Any(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
         if(b.Pressed&&b.ButtonIndex==MouseButton.Right&&!troopsSelected&&SelectedBuilding() is { } factory&&IsProductionBuilding(factory)&&factory.Ready)
-        {var p=Unproject(b.Position);if(factory.Kind==Kind.Refinery){sim.SetRefineryRally(factory,p,out lastEvent);return true;}if(sim.CanSetRally(factory,p)){factory.Rally=p;lastEvent="Rally point updated.";}else lastEvent=factory.Kind==Kind.Shipyard?"Choose navigable water connected to this shipyard.":"Choose reachable terrain for the rally point.";return true;}
+        {var p=Unproject(b.Position);if(factory.Kind==Kind.Refinery){sim.SetRefineryRally(factory,p,out lastEvent);return true;}if(sim.CanSetRally(factory,p)){factory.Rally=p;lastEvent=Loc.T("Rally point updated.");}else lastEvent=Loc.T(factory.Kind==Kind.Shipyard?"Choose navigable water connected to this shipyard.":"Choose reachable terrain for the rally point.");return true;}
         return false;
     }
     private void DrawEconomy()

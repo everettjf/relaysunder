@@ -21,10 +21,10 @@ spirit of Red Alert 2 (lightning storm, tactical warhead). Notarization executio
 keep its status transparent and continue game work.
 
 Delivered for the language direction: English plus Simplified Chinese, live switch from F10, saved in
-`settings.cfg`; 238 translated entries; bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in
+`settings.cfg`; 442 translated entries; bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in
 `Assets/Fonts/PROVENANCE.md`); 20 new rule checks plus `--locale-audit` and `tools/verify_locale.py` as gates;
 `docs/LOCALIZATION.md` records the design and the measured gaps. Remaining: in-match readout templates
-(`pending=205`), the six field-manual bodies, and the model-list sentinel label.
+(`pending=143`), the six field-manual bodies, and the model-list sentinel label.
 
 Planned for the aircraft/superweapon direction: `docs/SUPERWEAPONS.md` (Skyhammer, Marauder, Lifter, Condor;
 lightning storm, tactical warhead, chrono shift, Aegis field; prerequisites, charge timers, targeting,
@@ -36,7 +36,7 @@ the lightning storm end to end.
 - [ ] Finish the Chinese interface: convert the in-match readout templates (sidebar details, event feed,
   AI report, debrief rows, training narration) to `Loc.F` and translate them, then translate the six
   field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel.
-  Measure with `python3 tools/verify_locale.py --show 40`; the current count is 205 and `--strict`
+  Measure with `python3 tools/verify_locale.py --show 40`; the current count is 143 and `--strict`
   becomes the gate when it reaches zero.
 - [ ] Build the first superweapon end to end: a `prerequisite` field on `Definition`, per-team charge
   state, the lightning storm with its Storm Conduit, telegraph, counterplay and AI policy, per

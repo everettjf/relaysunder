@@ -33,7 +33,7 @@ public partial class Main
             sim.Order(unit,"hold",-1,unit.Position,"Stopped",true);
             unit.LockUntil=float.PositiveInfinity;count++;
         }
-        lastEvent=count==0?"Nothing selected to stop.":$"Stopped {count} units. Q returns AI control.";
+        lastEvent=count==0?Loc.T("Nothing selected to stop."):Loc.F("Stopped {0} units. Q returns AI control.",count);
     }
 
     // G: hold position but leave local reactions active, so the unit may still retreat when threatened.
@@ -47,7 +47,7 @@ public partial class Main
             sim.Order(unit,"hold",-1,unit.Position,"Guarding position",true);
             unit.LockUntil=0;count++;
         }
-        lastEvent=count==0?"Nothing selected to guard.":$"Guarding with {count} units. Local reactions stay active.";
+        lastEvent=count==0?Loc.T("Nothing selected to guard."):Loc.F("Guarding with {0} units. Local reactions stay active.",count);
     }
 
     // D: only units that actually deploy respond, matching the original's unit-specific deploy key.
@@ -62,7 +62,7 @@ public partial class Main
             sim.Order(unit,"hold",-1,unit.Position,"Deploying",true);
             unit.LockUntil=float.PositiveInfinity;count++;
         }
-        lastEvent=count==0?"Deploy applies to siege crawlers and Atlas carriers.":$"Deploying {count} units.";
+        lastEvent=count==0?Loc.T("Deploy applies to siege crawlers and Atlas carriers."):Loc.F("Deploying {0} units.",count);
     }
 
     // X: short evasive move away from visible threats and incoming shells.
@@ -72,7 +72,7 @@ public partial class Main
         attackMove=false;if(tutorial!=null)tutorialReleased=true;
         int count=0;
         foreach(var unit in SelectedTroops())if(sim.ScatterOrder(unit))count++;
-        lastEvent=count==0?"Nothing selected to scatter.":$"Scattered {count} units.";
+        lastEvent=count==0?Loc.T("Nothing selected to scatter."):Loc.F("Scattered {0} units.",count);
     }
 
     // Space: look at the place of the most recent event, exactly like the original.

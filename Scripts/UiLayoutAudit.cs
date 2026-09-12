@@ -162,12 +162,27 @@ public partial class Main
                     throw new Exception("Catalog card lost compact width or accessible description");
             }
             var statusCard=buildButtons[Kind.PowerPlant];
-            foreach(var message in new[]{"Needs completed Vehicle factory","Needs completed Coastal shipyard",
-                "Needs completed Drone bay","Needs completed Barracks","Requires completed vehicle factory.",
-                "Requires completed barracks.","This map has no navigable sea.","Unit cap includes queued units",
-                "BLACKOUT / orders will wait","LOW POWER / 35% speed","Queue full (5).","Need $550 more"})
+            // Each required condition is checked with the template the game actually builds it from, and the
+            // card must keep the full wording in its text and accessible name while the small label stays
+            // short enough to fit.
+            var none=Array.Empty<object>();
+            foreach(var (message,status) in new (string,CatalogStatus)[]
             {
-                SetCatalogContent(statusCard,"Power plant",150,message,true);
+                ("Needs completed Vehicle factory",new CatalogStatus("Needs completed {0}",new object[]{"Vehicle factory"})),
+                ("Needs completed Coastal shipyard",new CatalogStatus("Needs completed {0}",new object[]{"Coastal shipyard"})),
+                ("Needs completed Drone bay",new CatalogStatus("Needs completed {0}",new object[]{"Drone bay"})),
+                ("Needs completed Barracks",new CatalogStatus("Needs completed {0}",new object[]{"Barracks"})),
+                ("Requires completed vehicle factory.",new CatalogStatus("Requires completed vehicle factory.",none)),
+                ("Requires completed barracks.",new CatalogStatus("Requires completed barracks.",none)),
+                ("This map has no navigable sea.",new CatalogStatus("This map has no navigable sea.",none)),
+                ("Unit cap includes queued units",new CatalogStatus("Unit cap includes queued units",none)),
+                ("BLACKOUT / orders will wait",new CatalogStatus("BLACKOUT / orders will wait",none)),
+                ("LOW POWER / 35% speed",new CatalogStatus("LOW POWER / 35% speed",none)),
+                ("Queue full (5).",new CatalogStatus("Queue full (5).",none)),
+                ("Need $550 more",new CatalogStatus("Need ${0} more",new object[]{550})),
+            })
+            {
+                SetCatalogContent(statusCard,"Power plant",150,status,true);
                 var label=catalogLabels[statusCard].Status;
                 if(label.GetThemeFont("font").GetStringSize(label.Text,HorizontalAlignment.Left,-1,label.GetThemeFontSize("font_size")).X>label.Size.X)
                     throw new Exception("Required catalog condition is truncated: "+label.Text);

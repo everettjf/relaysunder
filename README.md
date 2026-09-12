@@ -229,7 +229,7 @@ default theme font because Godot's fallback font cannot draw Chinese.
 
 Verification is measured rather than asserted: `tools/verify_locale.py` fails on a duplicate, empty, stale or
 non-Chinese entry and on any character the shipped face cannot draw, and prints the remaining work
-(`pending=205` English strings in the in-match readouts at this checkpoint); `--locale-audit` runs the whole
+(`pending=143` English strings in the in-match readouts at this checkpoint); `--locale-audit` runs the whole
 interface in Chinese, presses the language control and starts a live match (`LOCALE_AUDIT_OK`). The known gaps
 (in-match readouts, field-manual bodies, the model-list sentinel label) are listed in `docs/LOCALIZATION.md`.
 

@@ -80,7 +80,7 @@ public sealed partial class Simulation
     public bool Surrender(int team)
     {
         if(Finished||team<0||team>1)return false;
-        Finished=true;Winner=1-team;EndReason=team==0?"You surrendered":"Opponent surrendered";
+        Finished=true;Winner=1-team;EndReason=Loc.T(team==0?"You surrendered":"Opponent surrendered");
         return true;
     }
     public string EndReason = "", Notice = "Build a power plant, then a refinery.";
@@ -447,12 +447,12 @@ public sealed partial class Simulation
         var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
         var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
         foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
-        message=$"Constructing {def.Name}.";return true;
+        message=Loc.F("Constructing {0}.",def.Name);return true;
     }
     public bool CancelBuilding(Unit b,out string message)
     {
-        if(Finished||!b.Alive||b.Construction<=0){message="Only unfinished buildings can be cancelled.";return false;}
-        Teams[b.Team].Credits+=Content.Get(b.Kind).Cost*.75f;b.Hp=0;message="Construction cancelled. 75% refunded.";return true;
+        if(Finished||!b.Alive||b.Construction<=0){message=Loc.T("Only unfinished buildings can be cancelled.");return false;}
+        Teams[b.Team].Credits+=Content.Get(b.Kind).Cost*.75f;b.Hp=0;message=Loc.T("Construction cancelled. 75% refunded.");return true;
     }
     public string RecruitmentRequirement(int team,Kind kind,int producerId)
     {
@@ -471,7 +471,7 @@ public sealed partial class Simulation
         // to carry it exactly like an order; the rules AI recruits inside Tick and is re-derived.
         if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"enqueue:{(int)kind}",producerId,0,0,"Recruit",false));
         var def=Content.Get(kind);var producer=Get(producerId)!;
-        Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;producer.Queue.Add(new(kind));message=$"Queued {def.Name}.";return true;
+        Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;producer.Queue.Add(new(kind));message=Loc.F("Queued {0}.",def.Name);return true;
     }
     public bool CancelProduction(Unit b)
     {if(Finished||!b.Alive||b.Queue.Count==0)return false;Teams[b.Team].Credits+=Content.Get(b.Queue[^1].Kind).Cost;b.Queue.RemoveAt(b.Queue.Count-1);return true;}
@@ -526,7 +526,7 @@ public sealed partial class Simulation
             var born=Spawn(b.Team,job.Kind,launch);Teams[b.Team].Produced++;b.Queue.RemoveAt(0);
             if(born.Kind==Kind.Harvester){var ore=RefineryRallyOre(b)??PreferredOre(born);if(ore!=null){Order(born,"harvest",ore.Id,ore.Position,"Automatic mining cycle");born.Source="Economy";}}
             else {Order(born,"move",-1,b.Rally,"Factory rally point");born.Source="Rally";}
-            if(b.Team==0)Notice=born.Name+" ready.";
+            if(b.Team==0)Notice=Loc.F("{0} ready.",born.Name);
         }
     }
     private void ComputerTick()
@@ -695,6 +695,6 @@ public sealed partial class Simulation
             }
         }
         ResolveCrowding(dt);
-        if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason="Command core destroyed";}
+        if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason=Loc.T("Command core destroyed");}
     }
 }

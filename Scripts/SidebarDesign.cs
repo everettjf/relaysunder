@@ -40,22 +40,31 @@ public partial class Main
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);
     }
-    private void SetCatalogContent(Button button,string name,int price,string status,bool unavailable)
+    private void SetCatalogContent(Button button,string name,int price,CatalogStatus status,bool unavailable)
     {
-        button.Text=$"{name}   ${price}\n{status}";button.AccessibilityName=$"{name}, {price} credits. {status}";
-        var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=CompactCatalogStatus(status);
-        labels.Status.Modulate=unavailable||status.StartsWith("BLACKOUT")||status.StartsWith("LOW POWER")?new Color("d7b783"):muted;
+        string shown=status.Text();
+        string compact=CompactCatalogStatus(status);
+        button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
+        var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=compact;
+        // The warning colour keys off the template, not the rendered words, so it survives a language switch.
+        labels.Status.Modulate=unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color("d7b783"):muted;
         labels.Name.Modulate=labels.Price.Modulate=unavailable?new Color(.58f,.63f,.72f):Colors.White;
     }
-    private static string CompactCatalogStatus(string status)
+    // A catalog line is a template plus its values: the button needs the short form, the tooltip needs the
+    // full one, and both have to be rendered in the language that is active when they are drawn.
+    internal readonly record struct CatalogStatus(string Key,object[] Args)
     {
-        if(status.StartsWith("Needs completed "))
-        {
-            string producer=status["Needs completed ".Length..];
-            return "Needs "+(producer.ToLowerInvariant() switch
-            {"vehicle factory"=>"Factory","coastal shipyard"=>"Shipyard",_=>producer});
-        }
-        return status switch
+        public string Text()=>Loc.F(Key,Args);
+    }
+    private static string ShortProducer(Kind kind)=>kind switch
+    {
+        Kind.Factory=>"Factory",Kind.Shipyard=>"Shipyard",Kind.Barracks=>"Barracks",
+        Kind.DroneBay=>"Drone bay",Kind.Refinery=>"Refinery",_=>Content.Get(kind).Name
+    };
+    private static string CompactCatalogStatus(CatalogStatus status)
+    {
+        if(status.Key=="Needs completed {0}")return Loc.F("Needs {0}",status.Args[0]);
+        string? shortForm=status.Key switch
         {
             "Requires completed vehicle factory."=>"Needs Factory",
             "Requires completed barracks."=>"Needs Barracks",
@@ -65,8 +74,9 @@ public partial class Main
             "LOW POWER / 35% speed"=>"Low power / 35%",
             "Queue full (5)."=>"Queue full / 5",
             "Match has ended."=>"Match ended",
-            _=>status
+            _=>null
         };
+        return shortForm!=null?Loc.T(shortForm):status.Text();
     }
     private void SetupBattleOptions()
     {
@@ -84,17 +94,17 @@ public partial class Main
     {
         var troops=sim.Units.Count(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
         var building=SelectedBuilding();bool hasTroops=troops>0,hasBuilding=building!=null&&!hasTroops;
-        selectionCaption.Text=hasTroops?$"UNIT COMMAND / {troops} SELECTED":hasBuilding?building!.Name.ToUpperInvariant():"FIELD COMMAND";
+        selectionCaption.Text=hasTroops?Loc.F("UNIT COMMAND / {0} SELECTED",troops):hasBuilding?building!.Name.ToUpperInvariant():Loc.T("FIELD COMMAND");
         selectionHelp.Visible=!hasTroops&&!hasBuilding;
         foreach(var button in new[]{aiControlButton,holdControlButton,unitAiLevelButton,retreatPolicyButton})button.Visible=hasTroops;
         repairControlButton.Visible=salvageControlButton.Visible=hasBuilding&&building!.Ready;
-        repairControlButton.Text=building?.RepairEnabled==true?"Repair: on":"Repair";
+        repairControlButton.Text=Loc.T(building?.RepairEnabled==true?"Repair: on":"Repair");
         bool commandsUnavailable=!running||sim.Finished||BattleSuspended;
         aiControlButton.Disabled=holdControlButton.Disabled=commandsUnavailable||!hasTroops;
         repairControlButton.Disabled=cancelControlButton.Disabled=commandsUnavailable||!hasBuilding;
         salvageControlButton.Disabled=commandsUnavailable||!hasBuilding||building?.Kind==Kind.Base;
         cancelControlButton.Visible=hasBuilding&&(!building!.Ready||building.Queue.Count>0);
-        cancelControlButton.Text=building?.Ready==false?"Cancel build / 75% refund":"Cancel last unit / full refund";
+        cancelControlButton.Text=Loc.T(building?.Ready==false?"Cancel build / 75% refund":"Cancel last unit / full refund");
         buildModeButton.ToggleMode=trainModeButton.ToggleMode=true;
         buildModeButton.SetPressedNoSignal(buildTab.Visible);
         trainModeButton.SetPressedNoSignal(trainTab.Visible);

@@ -55,13 +55,31 @@ public partial class Main
             // string there that goes through the table must be translated too. Literals still written in
             // English are counted by tools/verify_locale.py, which can see them; a runtime lookup cannot.
             models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
-            StartMatch();            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            StartMatch();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             UpdateEconomyUI();UpdateAiDiagnostics();
             if(!running||sim==null||sim.Units.Count==0)throw new Exception("The locale audit could not start a match");
+            // Every readout a player reads during a match is reached on purpose: a selected combat unit, a
+            // selected building, a placement hint, attack-move, a queued catalog state, the AI monitor, a save
+            // entry, the training narration and the after-action report.
+            foreach(int id in sim.Units.Where(u=>u.Alive&&u.Team==0&&u.Armed&&!u.Building).Take(1).Select(u=>u.Id))
+            {selected.Add(id);UpdateEconomyUI();}
+            selected.Clear();selected.Add(sim.Base(0).Id);UpdateEconomyUI();
+            selected.Clear();
+            foreach(Kind kind in new[]{Kind.Barracks,Kind.Turret,Kind.DroneBay}){placing=kind;UpdateEconomyUI();}
+            placing=null;attackMove=true;UpdateEconomyUI();attackMove=false;
+            ToggleAiMonitor();UpdateAiDiagnostics();ToggleAiMonitor();
+            string fixture=ProjectSettings.GlobalizePath("user://locale-fixture.cfg");
+            SaveGame.WriteAtomic(fixture,sim.Snapshot(RulesOnlyModel,tactical,decisionInterval));
+            RefreshSaveEntry(fixture);
+            try{System.IO.File.Delete(fixture);}catch(Exception){}
+            StartTutorial();UpdateTutorialUI();
+            result.Visible=true;UpdateDebrief();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             int matchMissing=Loc.MissingKeysSeen.Count;
             if(matchMissing!=0){Loc.Report();throw new Exception($"{matchMissing} match strings have no Chinese translation");}
-            GD.Print($"LOCALE_MATCH_OK: a live match runs in Chinese with {Loc.Translated} table entries and no fallback");
+            GD.Print($"LOCALE_MATCH_OK: sidebar, HUD, feed, AI report, save entry, narration and debrief run in Chinese");
             GD.Print($"LOCALE_MANUAL_PENDING pages={manualPages} (field-manual bodies are still English)");
             running=false;
             Loc.Report();

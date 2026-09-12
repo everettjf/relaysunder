@@ -98,7 +98,7 @@ Flags: 184.
 | `--legacy-air-defense-placement` | `Scripts/SkirmishBenchmark.cs` | not described in prose yet |
 | `--live-air-benchmark` | `Scripts/Main.cs` | Live integration (--live-air-benchmark --hybrid-ai --service-bay): 90 seconds of real asynchronous qwen2.5:7b inference with a powered bay and $2000 service budget completed 9 call… |
 | `--live-ollama` | `Scripts/Main.cs` | not described in prose yet |
-| `--locale-audit` | `Scripts/AudioFeedback.cs`, `Scripts/Main.cs` | (pending=205 English strings in the in-match readouts at this checkpoint); --locale-audit runs the whole |
+| `--locale-audit` | `Scripts/AudioFeedback.cs`, `Scripts/Main.cs` | (pending=143 English strings in the in-match readouts at this checkpoint); --locale-audit runs the whole |
 | `--long-performance` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
 | `--manual-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
 | `--map-picker-render` | `Scripts/CameraRenderAudit.cs` | | --camera-render-audit | camera, zoom and render captures; --expanded-map-render, --map-picker-render, --rotation-render-audit, --drone-detail-render select fixtures | |
@@ -169,7 +169,7 @@ Flags: 184.
 | `--sign` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | twenty scripted matches; add --record-replays=<dir> to keep a recording per match | |
-| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py` | Measure with python3 tools/verify_locale.py --show 40; the current count is 205 and --strict |
+| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py` | Measure with python3 tools/verify_locale.py --show 40; the current count is 143 and --strict |
 | `--support-cohort-benchmark` | `Scripts/Main.cs` | not described in prose yet |
 | `--support-cohorts` | `Scripts/Main.cs`, `Scripts/NativeMatchAudit.cs`, `Scripts/OllamaBrain.cs` | not described in prose yet |
 | `--support-facts` | `Scripts/OllamaBrain.cs` | not described in prose yet |

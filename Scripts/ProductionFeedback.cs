@@ -12,16 +12,16 @@ public partial class Main
     }
     private string ProductionSummary(Unit? producer)
     {
-        if(producer==null)return "Select a producer to view its queue.\nRecruit buttons use an available producer.";
-        if(!IsProductionBuilding(producer))return $"{producer.Name} / No recruitment\nSelect a producer to view its queue.";
-        if(!producer.Ready)return $"{producer.Name}\nUnder construction / {Math.Ceiling(producer.Construction)}s\nRecruitment available when complete.";
-        string state=BattleSuspended?"PAUSED":producer.DisabledUntil>sim.Time?$"BLACKOUT / {Math.Ceiling(producer.DisabledUntil-sim.Time)}s":
-            producer.Queue.Count>0&&producer.Queue[0].Remaining<=0?"EXIT BLOCKED / clear the launch area":
-            sim.BuildingEfficiency(producer)<1?"LOW POWER / 35% speed":"Production active";
-        if(producer.Queue.Count==0)return $"{producer.Name}\nQueue empty"+(producer.Kind==Kind.Refinery?(producer.MiningRally<0?" / Auto mining":" / Ore rally set"):"")+(state=="Production active"?"":"\n"+state);
+        if(producer==null)return Loc.T("Select a producer to view its queue.\nRecruit buttons use an available producer.");
+        if(!IsProductionBuilding(producer))return Loc.F("{0} / No recruitment\nSelect a producer to view its queue.",producer.Name);
+        if(!producer.Ready)return Loc.F("{0}\nUnder construction / {1}s\nRecruitment available when complete.",producer.Name,Math.Ceiling(producer.Construction));
+        string state=BattleSuspended?Loc.T("PAUSED"):producer.DisabledUntil>sim.Time?Loc.F("BLACKOUT / {0}s",Math.Ceiling(producer.DisabledUntil-sim.Time)):
+            producer.Queue.Count>0&&producer.Queue[0].Remaining<=0?Loc.T("EXIT BLOCKED / clear the launch area"):
+            Loc.T(sim.BuildingEfficiency(producer)<1?"LOW POWER / 35% speed":"Production active");
+        if(producer.Queue.Count==0)return Loc.F("{0}\nQueue empty",producer.Name)+(producer.Kind==Kind.Refinery?Loc.T(producer.MiningRally<0?" / Auto mining":" / Ore rally set"):"")+(Loc.T("Production active")==state?"":"\n"+state);
         var job=producer.Queue[0];float efficiency=sim.BuildingEfficiency(producer);
-        string time=BattleSuspended||efficiency<=0?$"{job.Remaining:F1}s work":job.Remaining<=0?"Ready":$"{job.Remaining/efficiency:F1}s left";
-        return $"{producer.Name} / {producer.Queue.Count} queued\n{Factions.UnitName(job.Kind,producer.Faction)} / {time}\n{state}";
+        string time=BattleSuspended||efficiency<=0?Loc.F("{0:F1}s work",job.Remaining):job.Remaining<=0?Loc.T("Ready"):Loc.F("{0:F1}s left",job.Remaining/efficiency);
+        return Loc.F("{0} / {1} queued\n{2} / {3}\n{4}",producer.Name,producer.Queue.Count,Factions.UnitName(job.Kind,producer.Faction),time,state);
     }
     private void AuditProductionFeedback()
     {

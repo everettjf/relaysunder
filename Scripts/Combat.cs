@@ -22,7 +22,7 @@ public static class Combat
             Kind.Sentinel=>18,Kind.Base=>10,Kind.Turret=>13,_=>0
         };
     }
-    public static string Role(Kind kind)=>kind switch
+    public static string Role(Kind kind)=>Loc.T(kind switch
     {
         Kind.Tidebreaker=>"Water-only frigate / attacks ships and coastal ground targets / vulnerable to aircraft\nLocal guard engages visible surface threats. Tactical units return to shipyards for paid repair.",
         Kind.Aegis=>"Intercepts visible cruise missiles / needs full power / vulnerable to salvos and ground attacks",
@@ -37,5 +37,5 @@ public static class Combat
         Kind.Tank=>"Frontline / vulnerable to rockets",
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
         Kind.Harvester=>"Economy / carries 160 credits",_=>""
-    };
+    });
 }

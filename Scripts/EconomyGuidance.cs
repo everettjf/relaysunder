@@ -8,20 +8,20 @@ public partial class Main
     {
         Unit? Pending(Kind kind)=>sim.Units.Where(u=>u.Team==0&&u.Alive&&u.Kind==kind&&u.Construction>0)
             .OrderBy(u=>u.Construction).FirstOrDefault();
-        string? Building(Kind kind,string name)=>Pending(kind) is { } unit?$"{name} BUILDING / {Math.Ceiling(unit.Construction)}s":null;
-        if(sim.Efficiency(0)<1)return Pending(Kind.PowerPlant) is { } power?$"LOW POWER / plant ready in {Math.Ceiling(power.Construction)}s":"LOW POWER / production at 35%";
-        if(!sim.Has(0,Kind.PowerPlant))return Building(Kind.PowerPlant,"POWER PLANT")??"START: Build a power plant";
+        string? Building(Kind kind,string name)=>Pending(kind) is { } unit?Loc.F("{0} BUILDING / {1}s",Loc.T(name),Math.Ceiling(unit.Construction)):null;
+        if(sim.Efficiency(0)<1)return Pending(Kind.PowerPlant) is { } power?Loc.F("LOW POWER / plant ready in {0}s",Math.Ceiling(power.Construction)):Loc.T("LOW POWER / production at 35%");
+        if(!sim.Has(0,Kind.PowerPlant))return Building(Kind.PowerPlant,"POWER PLANT")??Loc.T("START: Build a power plant");
         var miners=sim.Units.Where(u=>u.Team==0&&u.Alive&&u.Kind==Kind.Harvester).ToArray();
         bool anyPossibleOre=sim.Ores.Any(o=>!sim.IsExplored(0,o.Position)||sim.KnownOreAmount(0,o)!=0);
-        if(!anyPossibleOre&&miners.All(u=>u.Cargo==0))return "MINES DEPLETED / conserve credits";
-        if(!sim.Has(0,Kind.Refinery))return Building(Kind.Refinery,"REFINERY")??"NEXT: Build a refinery";
-        if(miners.Length==0)return sim.CountWithQueues(0,Kind.Harvester)>0?"HARVESTER QUEUED / awaiting launch":"NO HARVESTER / recruit at refinery";
+        if(!anyPossibleOre&&miners.All(u=>u.Cargo==0))return Loc.T("MINES DEPLETED / conserve credits");
+        if(!sim.Has(0,Kind.Refinery))return Building(Kind.Refinery,"REFINERY")??Loc.T("NEXT: Build a refinery");
+        if(miners.Length==0)return Loc.T(sim.CountWithQueues(0,Kind.Harvester)>0?"HARVESTER QUEUED / awaiting launch":"NO HARVESTER / recruit at refinery");
         if(miners.All(u=>u.Cargo==0))
         {
             bool localOre=sim.Ores.Any(o=>sim.IsExplored(0,o.Position)&&sim.KnownOreAmount(0,o)!=0&&miners.Any(u=>sim.InHarvestArea(u,o.Position)));
-            if(!localOre)return "NO LOCAL ORE / scout and expand";
+            if(!localOre)return Loc.T("NO LOCAL ORE / scout and expand");
         }
-        return !sim.Has(0,Kind.Barracks)?Building(Kind.Barracks,"BARRACKS")??"NEXT: Build barracks":"Economy online / recruit & defend";
+        return !sim.Has(0,Kind.Barracks)?Building(Kind.Barracks,"BARRACKS")??Loc.T("NEXT: Build barracks"):Loc.T("Economy online / recruit & defend");
     }
     private void AuditEconomyGuidance()
     {

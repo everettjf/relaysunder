@@ -12,9 +12,9 @@ public partial class Main
         if(store)
         {
             groups[group]=sim.Units.Where(u=>u.Alive&&u.Team==0&&selected.Contains(u.Id)).Select(u=>u.Id).ToArray();
-            lastRecalledGroup=-1;lastEvent=$"Group {group+1} stored / {groups[group].Length} units.";return;
+            lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} stored / {1} units.",group+1,groups[group].Length);return;
         }
-        if(!groups.TryGetValue(group,out var ids)){lastRecalledGroup=-1;lastEvent=$"Group {group+1} is empty. Ctrl/Cmd + {group+1} stores selection.";return;}
+        if(!groups.TryGetValue(group,out var ids)){lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} is empty. Ctrl/Cmd + {0} stores selection.",group+1);return;}
         var members=ids.Select(sim.Get).Where(u=>u!=null&&u.Alive&&u.Team==0).Select(u=>u!).ToArray();
         selected.Clear();foreach(var unit in members)selected.Add(unit.Id);
         bool focus=lastRecalledGroup==group&&now>=lastGroupRecallAt&&now-lastGroupRecallAt<=400;
@@ -24,6 +24,6 @@ public partial class Main
             battleOffset+=battleCenter-Project(center);dragging=false;panningBattle=false;
         }
         lastRecalledGroup=group;lastGroupRecallAt=now;
-        lastEvent=members.Length==0?$"Group {group+1} has no surviving units.":$"Group {group+1} / {members.Length} selected. Double-tap {group+1} to locate.";
+        lastEvent=members.Length==0?Loc.F("Group {0} has no surviving units.",group+1):Loc.F("Group {0} / {1} selected. Double-tap {0} to locate.",group+1,members.Length);
     }
 }

@@ -64,6 +64,12 @@ public static class LocalizationTests
         // The whole interface is bound, so losing that would silently disable every live switch: the audit
         // asserts a floor, and the floor is asserted here too.
         check(Loc.BoundControls(root)==2,"localization: the bound-control walk finds every bound label under a root");
+        // Free text (a model's own sentence) is shown as written: it is translated only when the table knows
+        // the exact phrase, and an unknown phrase must not be recorded as a missing translation.
+        var countedBeforeMaybe=Loc.MissingKeysSeen.Count;
+        check(Loc.Maybe("Repair")==Loc.T("Repair"),"localization: a known phrase is translated through Maybe");
+        check(Loc.Maybe("the model said something in its own words")=="the model said something in its own words"&&
+            Loc.MissingKeysSeen.Count==countedBeforeMaybe,"localization: unknown free text is shown as written and not recorded");
         var counted=Loc.MissingKeysSeen.Count;
         Loc.T("a string that is definitely not translated anywhere");Loc.T("a string that is definitely not translated anywhere");
         check(Loc.MissingKeysSeen.Count==counted+1,"localization: a fallback is recorded once so the audit can report it");

@@ -21,20 +21,20 @@ public sealed partial class Simulation
     public bool CastSupport(int team,Vector2 target,out string message)
     {
         var caster=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.Factory&&u.Ready&&u.DisabledUntil<=Time);
-        if(Finished||caster==null){message="Requires an operational vehicle factory.";return false;}
-        if(Efficiency(team)<1){message="Restore full power before calling support.";return false;}
-        if(Time<Teams[team].SupportReadyAt){message=$"Support ready in {Math.Ceiling(Teams[team].SupportReadyAt-Time)}s.";return false;}
-        if(Teams[team].Credits<400){message="Support requires $400.";return false;}
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message="Support target must be visible terrain.";return false;}
+        if(Finished||caster==null){message=Loc.T("Requires an operational vehicle factory.");return false;}
+        if(Efficiency(team)<1){message=Loc.T("Restore full power before calling support.");return false;}
+        if(Time<Teams[team].SupportReadyAt){message=Loc.F("Support ready in {0}s.",Math.Ceiling(Teams[team].SupportReadyAt-Time));return false;}
+        if(Teams[team].Credits<400){message=Loc.T("Support requires $400.");return false;}
+        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=Loc.T("Support target must be visible terrain.");return false;}
         Teams[team].Credits-=400;Teams[team].Spent+=400;Teams[team].SupportReadyAt=Time+90;
-        Supports.Add(new(team,caster.Id,target,Teams[team].Faction,Time+2.5f));message=Factions.Ability(Teams[team].Faction)+" called. Keep the factory operational until activation.";return true;
+        Supports.Add(new(team,caster.Id,target,Teams[team].Faction,Time+2.5f));message=Loc.F("{0} called. Keep the factory operational until activation.",Factions.Ability(Teams[team].Faction));return true;
     }
     private void TickSupport()
     {
         foreach(var strike in Supports.ToArray())
         {
             var caster=Get(strike.Caster);
-            if(caster==null||caster.DisabledUntil>Time||Efficiency(strike.Team)<1){Supports.Remove(strike);if(strike.Team==0)Notice="Support interrupted: factory or power lost.";continue;}
+            if(caster==null||caster.DisabledUntil>Time||Efficiency(strike.Team)<1){Supports.Remove(strike);if(strike.Team==0)Notice=Loc.T("Support interrupted: factory or power lost.");continue;}
             if(Time<strike.Activates)continue;
             if(strike.Faction==Faction.Veil)
             {foreach(var b in Units.Where(u=>u.Alive&&u.Team!=strike.Team&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);}
