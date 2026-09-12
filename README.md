@@ -119,8 +119,11 @@ choosing one plays it through the normal renderer, Delete removes it, Space paus
 the arrow keys seek (Shift for thirty seconds), comma and period step between the recorded orders, Home and
 End jump to either end, a thin timeline above the bottom panel shows progress with a mark per order, and
 Escape leaves playback or closes the list. The timeline is also mouse-driven: hovering it names the nearest
-recorded order and clicking or dragging it seeks there, with the drag previewing while held and replaying to
-the point on release. Seeking replays the recording to that point rather than
+recorded order (labelled on the canvas and in the event feed) and clicking or dragging it seeks there, with
+the drag previewing while held and replaying to the point on release. Long matches can be zoomed with `+`
+and `-` or the wheel into a window around the playhead — the zoom steps are derived from the recording, so a
+six-second fixture still has usable levels and an hour-long match gains half-minute windows — and a thin
+strip under the track shows the whole recording with a bracket around the visible window. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

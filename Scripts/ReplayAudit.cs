@@ -81,6 +81,30 @@ public partial class Main
             if(Math.Abs(replaySession.Sim.TickIndex-expected)>2)
                 throw new Exception($"Click-scrub landed on tick {replaySession.Sim.TickIndex}, expected about {expected}");
             if(!replaySession.Verified)throw new Exception("Scrubbing reported a hash mismatch: "+replaySession.Status);
+            // Zooming: the wheel and the +/- keys narrow the visible window around the playhead, a click
+            // inside the narrowed window still seeks to the tick under the pointer, and zooming back out
+            // restores the whole recording.
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(timeline.Position.X+timeline.Size.X*.5f,timeline.Position.Y),ButtonIndex=MouseButton.WheelUp,Pressed=true});
+            int zoomedSpan=ReplaySpan;
+            if(zoomedSpan>=ReplayDuration)throw new Exception($"Wheel zoom did not narrow the timeline ({zoomedSpan} of {ReplayDuration})");
+            if(replaySession.Sim.TickIndex<ReplayViewStart||replaySession.Sim.TickIndex>ReplayViewStart+zoomedSpan)
+                throw new Exception("Zoomed window does not contain the playhead");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Minus,Pressed=true});
+            int widerSpan=ReplaySpan;
+            if(widerSpan<=zoomedSpan)throw new Exception($"Zoom-out key did not widen the timeline ({zoomedSpan} -> {widerSpan})");
+            for(int step=0;step<6;step++)_UnhandledInput(new InputEventKey{Keycode=Key.Minus,Pressed=true});
+            if(ReplaySpan!=ReplayDuration)throw new Exception($"Zooming all the way out did not restore the whole recording ({ReplaySpan} of {ReplayDuration})");
+            for(int step=0;step<4;step++)_UnhandledInput(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+            if(ReplaySpan>=ReplayDuration)throw new Exception("Zoom-in key did not narrow the timeline");
+            int windowStart=ReplayViewStart,windowSpan=ReplaySpan;
+            float centreX=timeline.Position.X+timeline.Size.X*.5f;
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(centreX,timeline.Position.Y),ButtonIndex=MouseButton.Left,Pressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=new Vector2(centreX,timeline.Position.Y),ButtonIndex=MouseButton.Left,Pressed=false});
+            int expectedCentre=windowStart+windowSpan/2;
+            if(Math.Abs(replaySession.Sim.TickIndex-expectedCentre)>4)
+                throw new Exception($"A click in the zoomed window landed on {replaySession.Sim.TickIndex}, expected about {expectedCentre}");
+            if(!replaySession.Verified)throw new Exception("Zoomed seeking reported a hash mismatch: "+replaySession.Status);
+            for(int step=0;step<6;step++)_UnhandledInput(new InputEventKey{Keycode=Key.Minus,Pressed=true});
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
             _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
@@ -113,7 +137,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom");
         }
         finally
         {

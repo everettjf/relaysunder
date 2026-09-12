@@ -1134,3 +1134,27 @@ paused scrubbing state and its preview follows the pointer, releasing lands with
 requested quarter of the recording with the hash comparison still verified, and a click in the middle of the
 battlefield leaves the position untouched. `TESTS_OK 1012` and `UI_LAYOUT_OK` remain green, and a freshly
 exported package verifies end to end again.
+
+## Zooming the replay timeline, and the inverted control the audit caught
+
+A long match crowds hundreds of order marks into a few hundred pixels, so the timeline now zooms into a
+window around the playhead: `+`/`-` or the mouse wheel change the span, a thin strip under the track shows
+the whole recording with a bracket around the visible window, marks outside the window are skipped, and the
+canvas label reports the nearest order together with the visible range (`00:41 move unit 37 / view
+01:30-02:30`). Zooming keeps the playhead centred, so clicking inside a narrowed window seeks within that
+window.
+
+The zoom steps are **derived from the recording** rather than a fixed ladder: each step halves the duration
+down to an eighth, and half-minute to ten-minute windows are added when they are shorter than the recording.
+That matters because a fixed ladder made the feature dead on short recordings — the first version could not
+narrow the six-second audit fixture at all, and the audit failed with "Wheel zoom did not narrow the
+timeline (180 of 180)".
+
+The same audit then caught a second, dumber defect: the zoom directions were inverted, so wheel-up and `+`
+widened the view and the "did not narrow" failure persisted after the ladder was fixed. Both were found by
+asserting the *behaviour* (span narrows, playhead stays inside the window, zooming all the way out restores
+the whole recording, a click in the narrowed window lands within four ticks of its centre) rather than by
+checking that a key was pressed.
+
+`REPLAY_PLAYBACK_OK` now ends with `.../autosave/seek/scrub/zoom`; `TESTS_OK 1012`, `UI_LAYOUT_OK` and
+`RESIZE_LAYOUT_OK` remain green, and a freshly exported package verifies end to end again.

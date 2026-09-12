@@ -238,10 +238,10 @@ public partial class Main : Node2D
         {
             replaySession=new ReplaySession(log);
             sim=replaySession.Sim;selected.Clear();groups.Clear();placing=null;pending=null;session.Cancel();
-            running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
+            running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;replayZoomLevel=0;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, Esc exits.";
+            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, Esc exits.";
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
@@ -282,7 +282,8 @@ public partial class Main : Node2D
                 }
                 else accumulator=0;
                 if(replaySession.Finished)lastEvent=replaySession.Status;
-                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
+                string window=ReplaySpan<ReplayDuration?$" / view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)}":"";
+                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{window}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
                 UpdateEconomyUI();QueueRedraw();return;
             }
             while(accumulator>=1f/30)
@@ -365,6 +366,8 @@ public partial class Main : Node2D
                     case Key.End:SeekReplay(replaySession.DurationTicks,"Jump to the end");break;
                     case Key.Comma:SeekReplay(replaySession.PreviousEntryTick(),"Previous order");break;
                     case Key.Period:SeekReplay(replaySession.NextEntryTick(),"Next order");break;
+                    case Key.Equal:ZoomReplay(1);break;
+                    case Key.Minus:ZoomReplay(-1);break;
                 }
                 GetViewport().SetInputAsHandled();
                 return;
@@ -383,6 +386,12 @@ public partial class Main : Node2D
                 {
                     replayScrubbing=false;SeekReplay(replayScrubTick,"Scrubbed");
                 }
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if(e is InputEventMouseButton wheel&&(wheel.ButtonIndex==MouseButton.WheelUp||wheel.ButtonIndex==MouseButton.WheelDown))
+            {
+                if(wheel.Pressed)ZoomReplay(wheel.ButtonIndex==MouseButton.WheelUp?1:-1);
                 GetViewport().SetInputAsHandled();
                 return;
             }
@@ -536,14 +545,79 @@ public partial class Main : Node2D
     // A thin timeline across the bottom of the battlefield while a replay plays: progress, playhead and a
     // mark for every recorded order, so a viewer can see where the decisions are and jump between them.
     // One definition of the timeline geometry, shared by drawing and by the mouse handling, so a click
-    // cannot land somewhere other than the track that is drawn.
+    // cannot land somewhere other than the track that is drawn. A match of an hour would otherwise crowd
+    // hundreds of order marks into a few hundred pixels, so the track can zoom to a window around the
+    // playhead; the whole recording stays visible as a thin context strip above it.
     private Rect2 ReplayTimelineRect=>new(8,BattleBottom+2,Mathf.Max(48,BattleRight-16),5);
+    private Rect2 ReplayContextRect=>new(8,BattleBottom-6,Mathf.Max(48,BattleRight-16),3);
+    private int replayZoomLevel;
+    private int ReplayDuration=>replaySession?.DurationTicks??0;
+    // Zoom spans are derived from the recording rather than a fixed ladder: a six-second fixture still gets
+    // real zoom levels (halving), while a long match also gets minute and half-minute windows to find a
+    // thirty-second moment in.
+    private int[] ReplayZoomSpans
+    {
+        get
+        {
+            int duration=ReplayDuration;
+            if(duration<=0)return new[]{1};
+            var spans=new System.Collections.Generic.List<int>();
+            for(int divisor=2;divisor<=16;divisor*=2)
+            {
+                int half=duration/divisor;
+                if(half>=45&&!spans.Contains(half))spans.Add(half);
+            }
+            foreach(int seconds in new[]{600,300,120,60,30})
+            {
+                int span=seconds*30;
+                if(span<duration&&!spans.Contains(span))spans.Add(span);
+            }
+            spans.Sort((a,b)=>b.CompareTo(a));
+            return spans.Count==0?new[]{Math.Max(1,duration)}:spans.ToArray();
+        }
+    }
+    private int ReplaySpan
+    {
+        get
+        {
+            int duration=ReplayDuration;
+            if(duration<=0)return 1;
+            if(replayZoomLevel<=0)return duration;
+            var spans=ReplayZoomSpans;
+            return spans[Math.Clamp(replayZoomLevel-1,0,spans.Length-1)];
+        }
+    }
+    private int ReplayMaxZoomLevel=>ReplayZoomSpans.Length;
+    private int ReplayViewStart
+    {
+        get
+        {
+            int duration=ReplayDuration,span=ReplaySpan;
+            if(span>=duration)return 0;
+            int playhead=replayScrubbing?replayScrubTick:replaySession?.Sim.TickIndex??0;
+            return Math.Clamp(playhead-span/2,0,duration-span);
+        }
+    }
+    private float ReplayXForTick(int tick,Rect2 rect)
+    {
+        int span=ReplaySpan;
+        if(span<=0)return rect.Position.X;
+        float progress=Mathf.Clamp((float)(tick-ReplayViewStart)/span,0,1);
+        return rect.Position.X+rect.Size.X*progress;
+    }
     private int ReplayTickAt(float x)
     {
         if(replaySession==null)return 0;
         var rect=ReplayTimelineRect;
         float progress=Mathf.Clamp((x-rect.Position.X)/Mathf.Max(1,rect.Size.X),0,1);
-        return (int)MathF.Round(progress*replaySession.DurationTicks);
+        return Math.Clamp(ReplayViewStart+(int)MathF.Round(progress*ReplaySpan),0,Math.Max(0,ReplayDuration));
+    }
+    private void ZoomReplay(int direction)
+    {
+        int previous=replayZoomLevel;
+        replayZoomLevel=Math.Clamp(replayZoomLevel+direction,0,ReplayMaxZoomLevel);
+        if(replayZoomLevel!=previous)
+            lastEvent=$"Timeline view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)} of {TimeText(ReplayDuration)}";
     }
     // The recorded order nearest a tick, used for the hover readout and the highlighted notch.
     private (int Tick,string Label) NearestReplayOrder(int tick)
@@ -561,29 +635,48 @@ public partial class Main : Node2D
     {
         if(replaySession==null||!running)return;
         float left=8,right=Mathf.Max(left+40,BattleRight-8),y=BattleBottom+2,height=5;
-        DrawRect(new Rect2(left,y,right-left,height),new Color(ink,.85f));
-        float progress=replaySession.DurationTicks<=0?1:Mathf.Clamp((float)replaySession.Sim.TickIndex/replaySession.DurationTicks,0,1);
-        DrawRect(new Rect2(left+1,y+1,(right-left-2)*progress,height-2),cyan);
+        var track=new Rect2(left,y,right-left,height);
+        int duration=ReplayDuration,span=ReplaySpan,viewStart=ReplayViewStart;
+        // Whole-recording context strip with a bracket for the visible window.
+        if(span<duration)
+        {
+            DrawRect(ReplayContextRect,new Color(ink,.8f));
+            float bracketStart=left+(right-left)*Mathf.Clamp((float)viewStart/duration,0,1);
+            float bracketWidth=(right-left)*Mathf.Clamp((float)span/duration,0,1);
+            DrawRect(new Rect2(bracketStart,ReplayContextRect.Position.Y,Mathf.Max(2,bracketWidth),ReplayContextRect.Size.Y),new Color(cyan,.75f));
+        }
+        DrawRect(track,new Color(ink,.85f));
+        int playhead=replayScrubbing?replayScrubTick:replaySession.Sim.TickIndex;
+        float head=ReplayXForTick(playhead,track);
+        DrawRect(new Rect2(left+1,y+1,Mathf.Max(0,head-left-1),height-2),cyan);
         foreach(var entry in replaySession.Log.Entries)
         {
-            if(replaySession.DurationTicks<=0)break;
-            float x=left+(right-left)*Mathf.Clamp((float)entry.Tick/replaySession.DurationTicks,0,1);
+            if(entry.Tick<viewStart||entry.Tick>viewStart+span)continue;
+            float x=ReplayXForTick(entry.Tick,track);
             DrawRect(new Rect2(x,y-2,1,height+4),new Color(1,1,1,.55f));
         }
         if(replayHoverTick>=0)
         {
             var (tick,_)=NearestReplayOrder(replayHoverTick);
-            if(replaySession.DurationTicks>0)
+            float mark=ReplayXForTick(tick,track);
+            DrawRect(new Rect2(mark-1,y-5,2,height+10),new Color(1,1,1,.85f));
+        }
+        DrawRect(new Rect2(head-1,y-3,2,height+6),replayScrubbing?new Color(1,1,1,1):new Color(1,1,1,.95f));
+        // The nearest order is also labelled on the canvas, so a viewer does not have to read the event
+        // feed to know what a mark is.
+        if((replayHoverTick>=0||replayScrubbing)&&playhead>=0)
+        {
+            var (tick,label)=NearestReplayOrder(replayScrubbing?replayScrubTick:replayHoverTick);
+            if(label.Length>0)
             {
-                float mark=left+(right-left)*Mathf.Clamp((float)tick/replaySession.DurationTicks,0,1);
-                DrawRect(new Rect2(mark-1,y-5,2,height+10),new Color(1,1,1,.85f));
+                var font=ThemeDB.FallbackFont;
+                var text=$"{label}  /  view {TimeText(viewStart)}-{TimeText(viewStart+span)}";
+                float width=font.GetStringSize(text,HorizontalAlignment.Left,-1,11).X;
+                float boxX=Mathf.Clamp(ReplayXForTick(tick,track)-width*.5f,4,Mathf.Max(4,BattleRight-width-8));
+                DrawRect(new Rect2(boxX-6,y-30,width+12,18),new Color(0,0,0,.78f));
+                DrawString(font,new Vector2(boxX,y-17),text,HorizontalAlignment.Left,-1,11,new Color(1,1,1,.95f));
             }
         }
-        float head=left+(right-left)*(replayScrubbing&&replaySession.DurationTicks>0
-            ?Mathf.Clamp((float)replayScrubTick/replaySession.DurationTicks,0,1):progress);
-        DrawRect(new Rect2(head-1,y-3,2,height+6),replayScrubbing?new Color(1,1,1,1):new Color(1,1,1,.95f));
-        if(replayScrubbing&&replaySession.DurationTicks>0)
-            DrawRect(new Rect2(left+1,y+1,Mathf.Max(0,head-left-1),height-2),new Color(1,1,1,.35f));
     }
     public override void _Draw()
     {
