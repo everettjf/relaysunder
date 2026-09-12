@@ -4,6 +4,22 @@ This is a local development build, not the finished public release. The app bund
 
 The archive includes BUILD.json for the package identity and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
+## Rebuilding this package
+
+```
+godot --headless --path . --export-release "macOS Local Test" "dist/Signal Front.app"
+python3 tools/package_macos.py       # asset gate, notices, BUILD.json, archive, SHA256SUMS
+python3 tools/verify_macos_archive.py # extracts outside the repository and runs the packaged app's audits
+python3 tools/verify_macos_archive.py --native   # …plus the native render captures and rotation audit
+python3 tools/check_macos_release.py  # the five distribution checks
+```
+
+The last two commands are the acceptance evidence: the archive verification prints `ARCHIVE_OK` after the
+extracted app passes its own `TESTS_OK`, the UI, music and quit audits, all twenty training cases, the naval
+training lifecycle and — with `--native` — the drone, rotation and ten-map preview captures. The preflight
+reports `bundle_signature_valid` true and the four signing/notarization gates false for this ad-hoc build; see
+`docs/SIGNING.md` to close them.
+
 ## Start playing
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.

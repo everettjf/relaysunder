@@ -1598,3 +1598,25 @@ with `Prepare Template: The given export path doesn't exist`.
 `docs/RELEASE.md` also gained a "Where this build stands" table at the top: what is verified (with the audit
 names and the `ARCHIVE_OK` archive verification) next to each open gate and who can close it, so the four
 signing/platform gates are readable without reconstructing them from three hundred lines of history.
+
+## The current package re-verified with its native branch
+
+The macOS archive was re-verified including the branch that needs a real window and the render captures, so
+the package that ships the newest code is confirmed by the same checks as the source tree:
+
+```
+ARCHIVE_UI_OK / ARCHIVE_MUSIC_OK / ARCHIVE_QUIT_OK
+ARCHIVE_TRAINING_OK: all 20 map/faction cases
+ARCHIVE_NAVAL_TRAINING_OK
+ARCHIVE_NATIVE_DRONE_OK / ARCHIVE_NATIVE_DIRECT_OK
+ARCHIVE_ROTATION_OK (cached) / ARCHIVE_ROTATION_OK (direct)   15 roles, two teams, 360 headings, 240 critical views
+ARCHIVE_MAP_PICKER_OK: 10 battlefield previews
+ARCHIVE_OK
+```
+
+The build documentation was brought up to date in the same round, with the commands actually run rather than
+described: `docs/WINDOWS_BUILD.md` now carries the `./export-windows.command .build-cache/godot-templates.tpz`
+invocation (run end to end this round, both verification markers reproduced, evidence in
+`playtests/windows-rebuild-script.log`) plus the by-hand sequence and the failure it hits if the output
+directory is missing; `docs/LOCAL_BUILD.md` carries the macOS export, package, archive, `--native` and
+preflight commands with a pointer to `docs/SIGNING.md` for the four gates this build cannot close.

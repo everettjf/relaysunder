@@ -10,6 +10,9 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   naval training, terrain, camera, replay and routing audits. The packaged macOS app runs its own suite from
   inside its verified archive (`ARCHIVE_OK`).
 - macOS package: re-exported and repackaged this session — universal `arm64` + `x86_64`, .NET 8.0.25 runtimes
+- The current macOS package has also been verified with its native branch (`verify_macos_archive.py --native`):
+  drone cached and direct, rotation cached and direct (15 roles, two teams, 360 headings, 240 critical views),
+  ten battlefield previews, then `ARCHIVE_OK`.
   bundled, ad-hoc signed, archive checksummed and independently extracted.
 - Windows package: re-exported this session and structurally verified (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only, unsigned, native execution untested. `dist/windows/` must exist before exporting; the exporter does not create it.
   (`WINDOWS_PACKAGE_STRUCTURE_OK`, `WINDOWS_ARCHIVE_OK`) — cross-export only.

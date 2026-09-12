@@ -1,5 +1,5 @@
 ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
-TESTS_OK 1007
+TESTS_OK 1044
 ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
 ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
 ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
