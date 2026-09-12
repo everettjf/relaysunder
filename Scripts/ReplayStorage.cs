@@ -36,10 +36,10 @@ public static class ReplayStorage
     // The retention policy lives in a small config file so it can be changed without a rebuild; the defaults
     // keep 50 recordings and 20 of each kind of side-car report.
     private const string PolicyPath="user://replay-storage.cfg";
-    public readonly record struct Policy(int KeepReplays,int KeepSidecars,long MaxBytes);
+    public readonly record struct Policy(int KeepReplays,int KeepSidecars,long MaxBytes,int KeepBenchmark=200);
     public static Policy LoadPolicy()
     {
-        var policy=new Policy(50,20,0);
+        var policy=new Policy(50,20,0,200);
         try
         {
             var config=new ConfigFile();
@@ -47,7 +47,8 @@ public static class ReplayStorage
             return new Policy(
                 Math.Max(1,config.GetValue("storage","keep_replays",policy.KeepReplays).AsInt32()),
                 Math.Max(1,config.GetValue("storage","keep_sidecars",policy.KeepSidecars).AsInt32()),
-                Math.Max(0,config.GetValue("storage","max_megabytes",0).AsInt64())*1048576L);
+                Math.Max(0,config.GetValue("storage","max_megabytes",0).AsInt64())*1048576L,
+                Math.Max(1,config.GetValue("storage","keep_benchmark",policy.KeepBenchmark).AsInt32()));
         }
         catch(Exception){return policy;}
     }
@@ -57,10 +58,39 @@ public static class ReplayStorage
         config.SetValue("storage","keep_replays",policy.KeepReplays);
         config.SetValue("storage","keep_sidecars",policy.KeepSidecars);
         config.SetValue("storage","max_megabytes",policy.MaxBytes/1048576L);
+        config.SetValue("storage","keep_benchmark",policy.KeepBenchmark);
         config.Save(PolicyPath);
     }
     public static string Describe(Policy policy)
-        =>$"keep {policy.KeepReplays} recordings and {policy.KeepSidecars} of each report kind"+(policy.MaxBytes>0?$", at most {policy.MaxBytes/1048576.0:F0} MB":", no size limit");
+        =>$"keep {policy.KeepReplays} recordings, {policy.KeepSidecars} of each report kind and {policy.KeepBenchmark} benchmark files"+(policy.MaxBytes>0?$", at most {policy.MaxBytes/1048576.0:F0} MB":", no size limit");
+    // What a cleanup would remove, without removing anything: "clean up" should never be a surprise.
+    public static PruneResult Preview(string directory,int keepNewest=0,long maxBytes=0)
+    {
+        if(!Directory.Exists(directory))return new PruneResult(0,0,0);
+        var files=new DirectoryInfo(directory).GetFiles("*",SearchOption.AllDirectories)
+            .OrderByDescending(file=>file.LastWriteTimeUtc).ToArray();
+        long total=files.Sum(file=>file.Length);
+        int deleted=0;long freed=0;
+        for(int index=0;index<files.Length;index++)
+        {
+            bool overCount=keepNewest>0&&index>=keepNewest;
+            bool overSize=maxBytes>0&&total>maxBytes;
+            if(!overCount&&!overSize)continue;
+            deleted++;freed+=files[index].Length;total-=files[index].Length;
+        }
+        return new PruneResult(deleted,freed,total);
+    }
+    public static PruneResult PreviewUserFolders()
+    {
+        var policy=LoadPolicy();
+        var replays=Preview(ReplayIO.Directory,policy.KeepReplays,policy.MaxBytes);
+        var diagnostics=Preview(ReplayDiagnostics.Directory,policy.KeepSidecars);
+        var diffs=Preview(ReplayDiffIO.Directory,policy.KeepSidecars);
+        var comparisons=Preview(ReplayComparisonIO.Directory,policy.KeepSidecars);
+        return new PruneResult(replays.Deleted+diagnostics.Deleted+diffs.Deleted+comparisons.Deleted,
+            replays.FreedBytes+diagnostics.FreedBytes+diffs.FreedBytes+comparisons.FreedBytes,
+            replays.RemainingBytes+diagnostics.RemainingBytes+diffs.RemainingBytes+comparisons.RemainingBytes);
+    }
     // Where the space went, for the replay list and for `--replay-storage`.
     public static (int Files,long Bytes) Usage(string directory)
     {
@@ -76,7 +106,9 @@ public static class ReplayStorage
             var (files,bytes)=Usage(directory);
             return $"{label} {files} ({bytes/1048576.0:F1} MB)";
         }
-        return $"{Part("recordings",ReplayIO.Directory)} / {Part("diagnostics",ReplayDiagnostics.Directory)} / {Part("diffs",ReplayDiffIO.Directory)} / {Part("comparisons",ReplayComparisonIO.Directory)} / {Describe(policy)}";
+        var preview=PreviewUserFolders();
+        string next=preview.Deleted==0?"next cleanup removes nothing":$"next cleanup removes {preview.Deleted} file(s), freeing {preview.FreedBytes/1048576.0:F1} MB";
+        return $"{Part("recordings",ReplayIO.Directory)} / {Part("diagnostics",ReplayDiagnostics.Directory)} / {Part("diffs",ReplayDiffIO.Directory)} / {Part("comparisons",ReplayComparisonIO.Directory)} / {Describe(policy)} / {next}";
     }
     public static int RunStorage(Action<string> report,Action<string> fail)
     {

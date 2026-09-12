@@ -1458,3 +1458,27 @@ usage reports a folder's file count and size. One fixture defect was caught by t
 passed `64` to a byte-valued field where it meant 64 MB, so the round-trip reported "no size limit"; the
 fixture now passes bytes. `UI_LAYOUT_OK` and `REPLAY_PLAYBACK_OK` remain green and the exported package
 verifies end to end. Evidence: `playtests/replay-storage.log`.
+
+## Retention policy in game, and a cleanup that never surprises
+
+The retention policy is editable where the recordings are: the replay list now carries two option buttons
+— **keep 20/50/100/200/500** recordings and **no size limit / 250 / 1000 / 4000 MB** — and changing one
+writes `user://replay-storage.cfg` immediately and refreshes the storage line. That line also reports what
+the next cleanup *would* remove, so pressing **Clean up old files** is never a surprise:
+
+```
+recordings 29 (1.4 MB) / diagnostics 3 / diffs 5 / comparisons 5 /
+keep 50 recordings, 20 of each report kind and 200 benchmark files, no size limit /
+next cleanup removes nothing
+```
+
+The benchmark's own recording directory now follows the same policy through a `keep_benchmark` field
+(default 200 files, ten default runs) instead of a hard-coded number, so the tool and the player agree on
+what "too many" means.
+
+Verification: one new rule check (`TESTS_OK 1043`) proves a preview reports the files and bytes a cleanup
+would remove **without deleting anything** and that the policy round-trips with the benchmark field; the
+policy round-trip check now also covers `keep_benchmark`. `REPLAY_PLAYBACK_OK` ends with
+`.../comparison/diff/storage` and drives the editor through the real option button — selecting "keep 20"
+writes the policy, the storage line refreshes to match, and the previous policy is restored afterwards.
+`UI_LAYOUT_OK` remains green. Evidence: `playtests/replay-storage-policy.log`.

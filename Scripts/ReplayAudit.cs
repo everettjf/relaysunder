@@ -291,6 +291,20 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.Key4,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
             if(replaySession!=null||!menu.Visible)throw new Exception("Escape did not leave replay playback");
+            // Retention is editable from the browser: changing the keep count writes the policy file and the
+            // storage line refreshes, including what the next cleanup would remove.
+            var policyBefore=ReplayStorage.LoadPolicy();
+            _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
+            if(!replayBrowser.Visible)throw new Exception("F7 did not open the replay browser for the policy check");
+            replayKeepOption.Selected=0;
+            replayKeepOption.EmitSignal(OptionButton.SignalName.ItemSelected,0);
+            var policyAfter=ReplayStorage.LoadPolicy();
+            if(policyAfter.KeepReplays!=20||policyAfter.KeepReplays==policyBefore.KeepReplays&&policyBefore.KeepReplays!=20)
+                throw new Exception($"Changing the keep count did not reach the policy file ({ReplayStorage.Describe(policyAfter)})");
+            if(!replaySummary.Text.Contains("keep 20 recordings"))
+                throw new Exception($"The storage line did not refresh with the new policy: {replaySummary.Text}");
+            ReplayStorage.SavePolicy(policyBefore);
+            ShowReplayBrowser();
             // The browser can delete a recording, and the list refreshes afterwards.
             _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
             if(!replayBrowser.Visible)throw new Exception("F7 did not reopen the replay browser");
@@ -326,7 +340,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison/diff");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison/diff/storage");
         }
         finally
         {

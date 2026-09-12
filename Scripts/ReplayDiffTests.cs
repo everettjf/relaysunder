@@ -46,14 +46,18 @@ public static class ReplayDiffTests
         var kept=ReplayStorage.Prune(directory,keepNewest:3);
         check(kept.Deleted==3&&Directory.GetFiles(directory).Length==3&&kept.FreedBytes>0,
             $"replay storage: pruning keeps the newest files and reports what it freed ({ReplayStorage.Describe(kept)})");
+        // A preview reports what a cleanup would remove and removes nothing.
+        var preview=ReplayStorage.Preview(directory,keepNewest:2);
+        check(preview.Deleted>0&&preview.FreedBytes>0&&Directory.GetFiles(directory).Length>2,
+            $"replay storage: a preview reports what a cleanup would remove without deleting ({ReplayStorage.Describe(preview)})");
         var budget=ReplayStorage.Prune(directory,maxBytes:1500);
         check(budget.Deleted>0&&budget.RemainingBytes<=1500,
             $"replay storage: pruning respects a size budget ({ReplayStorage.Describe(budget)})");
         // The retention policy is read from a config file, so it can be changed without a rebuild.
         var previous=ReplayStorage.LoadPolicy();
-        ReplayStorage.SavePolicy(new ReplayStorage.Policy(7,3,64*1048576L));
+        ReplayStorage.SavePolicy(new ReplayStorage.Policy(7,3,64*1048576L,9));
         var loaded=ReplayStorage.LoadPolicy();
-        check(loaded.KeepReplays==7&&loaded.KeepSidecars==3&&loaded.MaxBytes==64*1048576L,
+        check(loaded.KeepReplays==7&&loaded.KeepSidecars==3&&loaded.MaxBytes==64*1048576L&&loaded.KeepBenchmark==9,
             "replay storage: the retention policy round-trips through its config file ("+ReplayStorage.Describe(loaded)+")");
         ReplayStorage.SavePolicy(previous);
         check(ReplayStorage.LoadPolicy().KeepReplays==previous.KeepReplays,

@@ -14,6 +14,7 @@ public partial class Main
     private readonly List<Button> replayRows=new();
     private readonly List<string> replayPaths=new();
     private Label replaySummary=null!;
+    private OptionButton replayKeepOption=null!,replayLimitOption=null!;
     private const int ReplayRowsShown=10;
     private static readonly string[] ReplayRowLabels=new string[ReplayRowsShown];
     private void SetupReplayBrowser()
@@ -46,6 +47,16 @@ public partial class Main
             .TooltipText="Puts a summary line with the file checksum on the clipboard.";
         ButtonAt(replayBrowserBox,"Delete  [Del]",new(582,510),new(96,30),DeleteSelectedReplay)
             .TooltipText="Removes the highlighted recording from disk after a confirmation.";
+        // Retention is editable here rather than only in the config file; a change is written immediately and
+        // the usage line (including what the next cleanup would remove) refreshes with it.
+        replayKeepOption=new OptionButton{Position=new(280,474),Size=new(120,26)};
+        foreach(var keep in new[]{20,50,100,200,500})replayKeepOption.AddItem($"keep {keep}");
+        replayKeepOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {KeepReplays=new[]{20,50,100,200,500}[index]});ShowReplayBrowser();};
+        replayBrowserBox.AddChild(replayKeepOption);
+        replayLimitOption=new OptionButton{Position=new(408,474),Size=new(150,26)};
+        foreach(var limit in new[]{0,250,1000,4000})replayLimitOption.AddItem(limit==0?"no size limit":$"limit {limit} MB");
+        replayLimitOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {MaxBytes=new long[]{0,250,1000,4000}[index]*1048576L});ShowReplayBrowser();};
+        replayBrowserBox.AddChild(replayLimitOption);
         ButtonAt(replayBrowserBox,"Close  [Esc]",new(648,510),new(204,30),()=>{replayBrowser.Visible=false;});
     }
     private readonly List<(string Path,ReplayLog Log,DateTime Modified)> replayEntries=new();
@@ -87,7 +98,12 @@ public partial class Main
                 replayRows[index].Disabled=true;
             }
         }
-        replaySummary.Text=(replayEntries.Count==0?"Recordings are written next to your settings. ":$"{replayEntries.Count} recording(s) in {ReplayIO.Directory}. ")+ReplayStorage.UsageLine();
+        replaySummary.Text=(replayEntries.Count==0?"Recordings are written next to your settings. ":$"{replayEntries.Count} recording(s) shown. ")+ReplayStorage.UsageLine();
+        var policy=ReplayStorage.LoadPolicy();
+        int keepIndex=System.Array.IndexOf(new[]{20,50,100,200,500},policy.KeepReplays);
+        replayKeepOption.Selected=keepIndex<0?1:keepIndex;
+        int limitIndex=System.Array.IndexOf(new long[]{0,250,1000,4000},policy.MaxBytes/1048576L);
+        replayLimitOption.Selected=limitIndex<0?0:limitIndex;
         replayBrowser.Visible=true;replayBrowser.MoveToFront();ApplyResponsiveLayout();
         UpdateReplaySelection();
     }

@@ -295,7 +295,7 @@ ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal cl
 Packaged Signal Front-macOS-local.zip with runtime notices and BUILD.json
 package=0
 ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
-TESTS_OK 1042
+TESTS_OK 1043
 ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
 ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
 ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
