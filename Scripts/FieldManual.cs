@@ -34,6 +34,8 @@ public partial class Main
     }
     private void ShowManualPage(int page)
     {
+        // Opening the manual counts as having seen the review tip.
+        if(page==5&&!SavedManualTipSeen){SavedManualTipSeen=true;SaveSessionSettings();}
         manualText.Text=ManualPages[page];manualText.ScrollToLine(0);
         for(int i=0;i<manualTabs.Length;i++)manualTabs[i].SetPressedNoSignal(i==page);
     }

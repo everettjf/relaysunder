@@ -18,6 +18,18 @@ public partial class Main
             GD.Print("DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000");
             running=true;menu.Visible=false;sidebar.Visible=true;UpdateEconomyUI();
             await AuditResizeLayout();
+            // Session setup round-trips through its file (the audit skips the player's own session file).
+            string previousSessionPath=SessionPath;
+            SessionPath=ProjectSettings.GlobalizePath("user://session-fixture.cfg");
+            mapChoice.Select(3);factionChoice.Select(1);difficultyChoice.Select(0);
+            SaveSessionSettings();
+            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(2);
+            ReloadSessionSettings();
+            if(mapChoice.Selected!=3||factionChoice.Selected!=1||difficultyChoice.Selected!=0)
+                throw new Exception($"Session settings did not round-trip (map {mapChoice.Selected}, faction {factionChoice.Selected}, difficulty {difficultyChoice.Selected})");
+            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(1);SyncMapEntry();UpdateMenuStartHint();
+            try{System.IO.File.Delete(SessionPath);}catch(System.Exception){}
+            SessionPath=previousSessionPath;
             AuditPauseInteraction();
             AuditEconomyGuidance();
             AuditSaveEntry();
@@ -42,6 +54,15 @@ public partial class Main
                 throw new Exception("The replay review page is missing one of its sections");
             foreach(var key in new[]{"F6","F7","K ","J ","Y ","L ","--replay-verify","--replay-storage"})
                 if(!manualText.Text.Contains(key))throw new Exception($"The replay review page does not mention {key}");
+            // First-run tip: shown until the review page has been opened, gone afterwards.
+            SavedManualTipSeen=false;UpdateMenuStartHint();
+            if(!menuStartHint.Text.Contains("F1 opens the manual"))
+                throw new Exception($"The first-run tip is missing from the start hint: {menuStartHint.Text}");
+            manualTabs[5].EmitSignal(Button.SignalName.Pressed);
+            if(!SavedManualTipSeen)throw new Exception("Opening the review page did not record the tip as seen");
+            UpdateMenuStartHint();
+            if(menuStartHint.Text.Contains("F1 opens the manual"))
+                throw new Exception($"The first-run tip survived opening the manual: {menuStartHint.Text}");
             var manualBox=fieldManual.GetChildren().OfType<Control>().First().GetGlobalRect();
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(manualBox))
                 throw new Exception($"The manual panel leaves the window at {ScreenSize}: {manualBox}");

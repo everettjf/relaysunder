@@ -144,7 +144,9 @@ public partial class Main
         string opponent=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Name;
         string side=factionChoice.Selected==0?"Bastion":"Veil";
         string setting=mode==RulesOnlyModel?"local rules, no model":"model: "+mode;
-        menuStartHint.Text=$"{Maps.All[mapChoice.Selected].Name} / {side} / {opponent} / {setting}   ·   first: power plant, refinery, barracks";
+        // Until the manual's review page has been opened once, the hint also says how to find it.
+        string firstRun=SavedManualTipSeen?"":$"   ·   F1 opens the manual (Replays & review covers recording)";
+        menuStartHint.Text=$"{Maps.All[mapChoice.Selected].Name} / {side} / {opponent} / {setting}   ·   first: power plant, refinery, barracks{firstRun}";
     }
     // The home screen must stay scannable: the quick page is the default, the start button and the
     // utility row are always visible, the panel stays on the right, and no two interactive controls

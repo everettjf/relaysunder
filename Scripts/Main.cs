@@ -111,6 +111,7 @@ public partial class Main : Node2D
         SetupReplayDiagnosticsPanel();
         SetupReplayComparisonPanel();
         SetupReplayDiffPanel();
+        LoadSessionSettings();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -155,7 +156,9 @@ public partial class Main : Node2D
         models.Clear();models.AddItem(RulesOnlyModel);
         foreach(var name in list.Where(name=>!string.IsNullOrWhiteSpace(name)&&name!=RulesOnlyModel).Distinct())models.AddItem(name);
         EnsureCompatibleModel();models.Select(0);
-        for(int i=1;i<models.ItemCount;i++)if(models.GetItemText(i)==selectedMode){models.Select(i);break;}
+        // A session restore wins over the previous in-memory selection: the list only exists now.
+        string wanted=SavedModelName.Length>0&&SavedModelName!=RulesOnlyModel?SavedModelName:selectedMode;
+        for(int i=1;i<models.ItemCount;i++)if(models.GetItemText(i)==wanted){models.Select(i);break;}
         start.Disabled=false;UpdateMenuAiControls();
         connection.Text=models.ItemCount>1?"Choose rules only, Ollama, or a configured API.":"No local model found. Rules-only skirmish is ready.";
     }
@@ -196,7 +199,7 @@ public partial class Main : Node2D
         RefreshTerrainStyle();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){SaveSessionSettings();AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     private string? replayStartSnapshot;
     // The path of the last recording saved this session, so tests and the event feed can name the file

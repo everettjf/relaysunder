@@ -1557,3 +1557,22 @@ it no longer depends on which file happens to be newest.
 Verification: `TESTS_OK 1044` (the new collision check), `FIELD_MANUAL_OK` with the review-page assertions,
 `REPLAY_PLAYBACK_OK` and `UI_LAYOUT_OK`, and the resize sweep checking the wider manual panel at five window
 sizes.
+
+## What the game remembers, and the first-run tip
+
+Two small first-run conveniences, both verified through the real startup path rather than only in an audit:
+
+- **The setup is remembered between runs.** Map, faction, difficulty, model, unit AI level and request gap are
+  written to `user://session.cfg` when leaving a match and restored at start-up. The model is remembered by
+  **name**, not index, because the model dropdown is filled asynchronously after start-up: an index would point
+  at nothing at restore time. A hand-written fixture with an unquoted `model_name=qwen2.5:7b` made Godot log a
+  parse error and fall back to defaults, which is the intended failure mode; with the value quoted properly the
+  launch log reads `SESSION_RESTORED map=5 faction=1 difficulty=0 model=qwen2.5:7b manualTipSeen=True`.
+- **A first-run tip until the review page has been seen.** The quick start hint ends with "F1 opens the manual
+  (Replays & review covers recording)" until that page is opened once, after which the tip disappears and the
+  flag is saved.
+
+Developer audits neither read nor write the player's session file (they run with command-line arguments), so a
+test run cannot depend on or disturb the player's own setup; the audit instead points `SessionPath` at a
+fixture file to exercise the real save/load code, and asserts the round-trip and both states of the tip.
+`MAIN_MENU_OK`, `UI_LAYOUT_OK` and `TESTS_OK 1044` remain green, and the packaged verification passes.
