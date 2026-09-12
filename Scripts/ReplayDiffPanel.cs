@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+namespace SignalFront;
+// The tick-level difference between two recordings, shown in game, with a jump straight to the moment they
+// start to disagree: "when did this build start playing differently" answered where the player already is.
+public partial class Main
+{
+    private Control replayDiffPanel=null!;
+    private Label replayDiffText=null!,replayDiffPath=null!,replayDiffJump=null!;
+    private ReplayDiff? replayDiff;
+    private string replayDiffNewer="";
+    private bool replayDiffVisible;
+
+    private void SetupReplayDiffPanel()
+    {
+        replayDiffPanel=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.6f),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
+        ui.AddChild(replayDiffPanel);
+        var box=Panel(replayDiffPanel,new(24,44),new(660,460),ink);
+        MenuLabel(box,"REPLAY DIFF",new(16,10),new(400,24),16,cyan);
+        MenuLabel(box,"Diffs the two newest recordings sample by sample and names the first tick that differs.",new(16,34),new(620,18),11,muted);
+        var scroll=new ScrollContainer{Position=new(16,58),Size=new(628,336),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        box.AddChild(scroll);
+        replayDiffText=new Label{Size=new(610,330),AutowrapMode=TextServer.AutowrapMode.WordSmart};
+        replayDiffText.AddThemeFontSizeOverride("font_size",11);
+        scroll.AddChild(replayDiffText);
+        replayDiffJump=MenuLabel(box,"",new(16,398),new(620,16),11,cyan);
+        replayDiffPath=MenuLabel(box,"",new(16,416),new(620,14),10,muted);
+        ButtonAt(box,"Jump to divergence",new(16,436),new(160,26),JumpToReplayDivergence)
+            .TooltipText="Starts the newer recording and seeks to the first tick that differs.";
+        ButtonAt(box,"Copy summary",new(186,436),new(130,26),CopyReplayDiffSummary);
+        ButtonAt(box,"Close  [Y]",new(524,436),new(120,26),()=>{replayDiffVisible=false;replayDiffPanel.Visible=false;});
+    }
+    // Diff the two newest recordings; when they are the same match this is the "where did it change" answer.
+    public void ShowReplayDiff()
+    {
+        try
+        {
+            var files=new DirectoryInfo(ReplayIO.Directory).GetFiles("*.json")
+                .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
+            if(files.Length<2){lastEvent="Two recordings are needed for a diff.";return;}
+            var newer=ReplayIO.Load(files[0].FullName);var older=ReplayIO.Load(files[1].FullName);
+            var diff=ReplayDiff.Build(older,newer,files[1].FullName,files[0].FullName);
+            replayDiff=diff;replayDiffNewer=files[0].FullName;
+            var lines=new System.Collections.Generic.List<string>
+            {
+                $"A (older): {diff.MapA} / {diff.FactionsA} / model {diff.ModelA}",
+                $"B (newer): {diff.MapB} / {diff.FactionsB} / model {diff.ModelB}",
+                diff.Summary(),
+            };
+            if(diff.FirstDifferentTick>=0)
+            {
+                lines.Add("");
+                lines.Add("ORDERS AROUND THE SPLIT (A)");
+                lines.AddRange(diff.OrdersA.Select(line=>"  "+line));
+                lines.Add("ORDERS AROUND THE SPLIT (B)");
+                lines.AddRange(diff.OrdersB.Select(line=>"  "+line));
+            }
+            replayDiffText.Text=string.Join("\n",lines);
+            replayDiffJump.Text=diff.FirstDifferentTick>=0
+                ?$"jump: {(int)(diff.FirstDifferentTick/30)/60:00}:{(int)(diff.FirstDifferentTick/30)%60:00}"
+                :"these recordings agree on every sample";
+            replayDiffVisible=true;replayDiffPanel.Visible=true;
+            ApplyResponsiveLayout();
+            lastEvent=diff.Identical?"The two newest recordings are identical.":"Recordings differ: "+diff.Summary();
+            GD.Print($"REPLAY_DIFF_SHOWN identical={diff.Identical} firstDifference={diff.FirstDifferentTick}");
+        }
+        catch(Exception error){lastEvent="Diff failed: "+error.Message;GD.PrintErr(error);}
+    }
+    // Jumping starts the newer recording if playback is not running and seeks to the first difference.
+    private void JumpToReplayDivergence()
+    {
+        if(replayDiff==null){lastEvent="No diff is open.";return;}
+        if(replayDiff.FirstDifferentTick<0){lastEvent="These recordings agree on every sample, so there is nothing to jump to.";return;}
+        try
+        {
+            if(replaySession==null)
+            {
+                var log=ReplayIO.Load(replayDiffNewer);
+                StartReplayPlayback(replayDiffNewer,log);
+            }
+            if(replaySession==null){lastEvent="Could not start the recording.";return;}
+            SeekReplay(replayDiff.FirstDifferentTick,"Jump to the first difference");
+            replayDiffVisible=false;replayDiffPanel.Visible=false;
+        }
+        catch(Exception error){lastEvent="Jump failed: "+error.Message;GD.PrintErr(error);}
+    }
+    private void CopyReplayDiffSummary()
+    {
+        if(replayDiff==null){lastEvent="No diff is open.";return;}
+        DisplayServer.ClipboardSet(replayDiff.Summary());
+        lastEvent="Diff summary copied to the clipboard.";
+    }
+    private void ToggleReplayDiff()
+    {
+        if(replayDiffVisible){replayDiffVisible=false;replayDiffPanel.Visible=false;return;}
+        ShowReplayDiff();
+    }
+}

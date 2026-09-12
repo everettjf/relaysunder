@@ -36,6 +36,9 @@ public partial class Main
             var path=ReplayIO.Newest();
             if(path==null||!File.Exists(path))throw new Exception("Stopping the recording wrote no replay file");
             var log=ReplayIO.Load(path);
+            // The browser's delete step below removes whatever is newest, which is not necessarily this file,
+            // so the fixture stays in memory rather than being re-read from disk later.
+            var fixtureLog=log;
             if(log.Entries.Count!=sim.Replay.Count&&log.Entries.Count==0)throw new Exception("Saved replay lost its inputs");
             // F7 opens the browser; the first row is the recording that was just written.
             _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
@@ -222,6 +225,63 @@ public partial class Main
             }
             _UnhandledInput(new InputEventKey{Keycode=Key.J,Pressed=true});
             if(replayComparisonVisible)throw new Exception("J did not close the comparison panel");
+            // Y opens the tick-level diff of the two newest recordings. A divergent pair is prepared by
+            // saving a copy whose later hash samples differ (a stand-in for two different builds), so the
+            // panel's split section and the jump to it are both exercised.
+            var newestLog=fixtureLog;
+            var divergent=new ReplayLog
+            {
+                CreatedUtc=newestLog.CreatedUtc,MapIndex=newestLog.MapIndex,PlayerFaction=newestLog.PlayerFaction,
+                EnemyFaction=newestLog.EnemyFaction,Difficulty=newestLog.Difficulty,HybridRuleLayer=newestLog.HybridRuleLayer,
+                InitialSnapshot=newestLog.InitialSnapshot,Entries=newestLog.Entries.ToList(),
+                Hashes=newestLog.Hashes.Select((sample,index)=>index<3?sample:(sample.Tick,sample.Hash^0x5a5a5a5a5a5a5a5aUL)).ToList(),
+                MatchFinished=newestLog.MatchFinished,Winner=newestLog.Winner,EndReason=newestLog.EndReason,FinalTicks=newestLog.FinalTicks,
+            };
+            string divergentPath=ReplayIO.Save(divergent);
+            // Both fixtures must be the two newest by modification time, and file timestamps only have
+            // second resolution, so they are pinned explicitly instead of relying on write order.
+            if(File.Exists(path))File.SetLastWriteTimeUtc(path,DateTime.UtcNow.AddSeconds(20));
+            File.SetLastWriteTimeUtc(divergentPath,DateTime.UtcNow.AddSeconds(21));
+            _UnhandledInput(new InputEventKey{Keycode=Key.Y,Pressed=true});
+            if(!replayDiffVisible||!replayDiffPanel.Visible)throw new Exception("Y did not open the replay diff");
+            if(replayDiff==null)throw new Exception("Y did not load a diff of the two newest recordings");
+            string diffText=replayDiffText.Text;
+            if(!diffText.Contains(replayDiff.MapA)||!diffText.Contains(replayDiff.MapB))
+                throw new Exception("The replay diff panel does not name both recordings");
+            if(replayDiff.FirstDifferentTick<0)
+                throw new Exception("The prepared divergent pair was reported as identical");
+            if(!diffText.Contains("ORDERS AROUND THE SPLIT"))
+                throw new Exception("A divergent diff does not show the orders around the split");
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayDiffPanel.GetChildren().OfType<Control>().First().GetGlobalRect()))
+                throw new Exception("The replay diff panel leaves the window");
+            int divergenceTick=replayDiff.FirstDifferentTick;
+            JumpToReplayDivergence();
+            if(replaySession==null)throw new Exception("Jumping to the divergence did not start playback");
+            if(Math.Abs(replaySession.Sim.TickIndex-divergenceTick)>2)
+                throw new Exception($"Jumping to the divergence landed on tick {replaySession.Sim.TickIndex}, expected {divergenceTick}");
+            if(replayDiffVisible)throw new Exception("Jumping to the divergence left the diff panel open");
+            StopReplayPlayback();
+            try{File.Delete(divergentPath);}catch(Exception){}
+            // An identical pair says so, and its copy button works. Saving the same log again makes the two
+            // newest recordings true duplicates, which is what an unchanged build produces.
+            string identicalPath=ReplayIO.Save(newestLog);
+            if(File.Exists(path))File.SetLastWriteTimeUtc(path,DateTime.UtcNow.AddSeconds(30));
+            File.SetLastWriteTimeUtc(identicalPath,DateTime.UtcNow.AddSeconds(31));
+            _UnhandledInput(new InputEventKey{Keycode=Key.Y,Pressed=true});
+            if(replayDiff==null||replayDiff.FirstDifferentTick>=0)throw new Exception("The restored pair was not identical");
+            if(!replayDiffText.Text.Contains("identical"))throw new Exception("An identical diff does not say so");
+            CopyReplayDiffSummary();
+            if(!lastEvent.Contains("Diff summary copied"))throw new Exception($"Copying the diff summary failed: {lastEvent}");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Y,Pressed=true});
+            if(replayDiffVisible)throw new Exception("Y did not close the replay diff");
+            try{File.Delete(identicalPath);}catch(Exception){}
+            // Jumping left playback, and the steps below expect an active session again.
+            if(replaySession==null)
+            {
+                string resumed=ReplayIO.Save(fixtureLog);
+                StartReplayPlayback(resumed,fixtureLog);
+                try{File.Delete(resumed);}catch(Exception){}
+            }
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
             _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
@@ -266,7 +326,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison/diff");
         }
         finally
         {

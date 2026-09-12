@@ -34,6 +34,8 @@ public partial class Main
         }
         ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
             .TooltipText="Copies the recording to your Desktop and opens the folder, so it can be shared.";
+        ButtonAt(replayBrowserBox,"Diff newest two",new(176,474),new(150,26),ShowReplayDiff)
+            .TooltipText="Diffs the two newest recordings sample by sample and names the first tick that differs.";
         ButtonAt(replayBrowserBox,"Clean up old files",new(16,474),new(150,26),PruneReplayFolders)
             .TooltipText="Keeps the newest 50 recordings and 20 diagnostics, diffs and comparisons; nothing else is touched.";
         ButtonAt(replayBrowserBox,"Compare newest two",new(216,510),new(150,30),CompareNewestReplays)

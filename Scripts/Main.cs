@@ -110,6 +110,7 @@ public partial class Main : Node2D
         SetupReplayOrdersPanel();
         SetupReplayDiagnosticsPanel();
         SetupReplayComparisonPanel();
+        SetupReplayDiffPanel();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -394,6 +395,7 @@ public partial class Main : Node2D
                     case Key.L:ToggleReplayOrders();break;
                     case Key.K:ToggleReplayDiagnostics();break;
                     case Key.J:ToggleReplayComparison();break;
+                    case Key.Y:ToggleReplayDiff();break;
                     case Key.D:
                     {
                         string bundle=ReplayDiagnostics.Write(replaySession,"manual snapshot",replayPath);
@@ -453,6 +455,14 @@ public partial class Main : Node2D
                 return;
             }
             return;
+        }
+        // The replay viewer panels stay reachable after playback has been left, so a recorded match can be
+        // inspected (diff, comparison, diagnostics) without starting it again.
+        if(e is InputEventKey viewerKey&&viewerKey.Pressed&&!viewerKey.Echo)
+        {
+            if(viewerKey.Keycode==Key.Y){ToggleReplayDiff();return;}
+            if(viewerKey.Keycode==Key.J){ToggleReplayComparison();return;}
+            if(viewerKey.Keycode==Key.K){ToggleReplayDiagnostics();return;}
         }
         if(e is InputEventKey displayKey&&displayKey.Pressed&&!displayKey.Echo&&displayKey.Keycode==Key.F11)
         {

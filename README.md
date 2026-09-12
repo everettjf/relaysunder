@@ -141,7 +141,10 @@ both teams' economy and the unit mix at that moment — and copy its one-line su
 orders per minute, the action mix, the first order, the longest gap between orders and each run's outcome are
 directly comparable — with the differences listed as notes and the report written to
 `replays/comparisons/`. The same comparison is available from the shell with `--replay-compare`, which makes
-"did that model or rules change alter how a match was played?" a one-line answer after two runs. Seeking replays the recording to that point rather than
+"did that model or rules change alter how a match was played?" a one-line answer after two runs. Press `Y` (or **Diff newest two** in the
+replay list) to compare two recordings of the same match sample by sample: it reports the first tick whose
+world hash differs, how many samples agreed before it, both hashes, the orders around that moment on each
+side, and can jump straight to the divergence in playback. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

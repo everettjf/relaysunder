@@ -1406,3 +1406,34 @@ Verification: seven new rule checks bring the suite to `TESTS_OK 1039` — ident
 sample identical, the first differing sample is named with both hashes, the divergent moment shows the orders
 before and after it, different lengths are reported, the report round-trips, pruning keeps the newest files
 and reports what it freed, and pruning respects a size budget. Evidence: `playtests/replay-diff.log`.
+
+## The tick-level diff, in game, with a jump to the divergence
+
+The diff engine from the previous round is now reachable where a player already is: `Y` during playback (or
+**Diff newest two** in the replay list) diffs the two newest recordings and, when they disagree, shows the
+first differing tick, both hashes and the recorded orders around that moment on each side, with **Jump to
+divergence** starting the newer recording and seeking to that tick, **Copy summary**, and **Y** to close.
+When the recordings agree it says so instead of offering a jump.
+
+Two rough edges were found and fixed while wiring this up, both by the audit rather than by inspection:
+
+- The viewer keys (`Y`, `J`, `K`) were only handled **during playback**, so after jumping to a divergence —
+  which stops playback — pressing `Y` again did nothing. They now work from the menu as well, which is also
+  the behaviour a player wants: a recorded match can be inspected without starting it again.
+- The audit's own fixture pair was not deterministic: file timestamps only have second resolution, so "the two
+  newest recordings" could resolve to a different pair than intended (and an earlier version read a stale
+  `replayDiff` as a result). The fixtures now pin their modification times explicitly.
+
+Verification: `REPLAY_PLAYBACK_OK` ends with `.../comparison/diff` and drives the real keys end to end — a
+divergent pair is prepared by saving a copy whose later hash samples differ (a stand-in for two different
+builds), `Y` opens the panel and it names both recordings and shows the orders around the split, **Jump to
+divergence** starts playback and lands within two ticks of the first difference, an identical pair (the same
+log saved twice) is reported as identical, copying the summary is reported, and `Y` closes it. `TESTS_OK`
+stays at 1039 because this round added no new rule checks — the engine was already covered and this is UI
+wiring.
+
+A third environment-dependent flaw in the same audit surfaced only in the **packaged headless** verification
+(`ReplayIO.Load` on a file the browser's delete step had removed in that ordering), which is the second time
+this session that running the audit inside the extracted archive found something the source run did not. The
+fixture now stays in memory instead of being re-read from disk, so the audit no longer depends on which file
+happened to be newest.
