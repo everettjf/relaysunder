@@ -44,9 +44,16 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
   translated). `--locale-audit` prints `LOCALE_MANUAL_PENDING pages=6`.
 - [ ] The `Rules only (no model)` model-list entry doubles as a logic sentinel (`model == RulesOnlyModel`), so
   its label is untranslated. Split the display label from the sentinel, then translate it.
-- [ ] Superweapon phase 2: tactical warhead (Missile Silo, interceptable `CombatLayer.Missile` warhead),
-  chrono shift (Chrono Chamber) and Aegis field (Field Emitter), reusing the charge/targeting/telegraph code
-  the storm established, each with rule checks and audit coverage.
+- [x] Superweapon phase 2a: the tactical warhead (Missile Silo, 1400 / 45 s / -175 power, seven-minute
+  charge, eight-second visible and interceptable flight, 600-to-120 blast over seven tiles with the air
+  factor, fifteen seconds of radiation, computer use, replay recording). 39 rule checks (`TESTS_OK 1171`)
+  and the warhead half of `--superweapon-audit`.
+- [ ] Superweapon phase 2b: chrono shift (Chrono Chamber) and the Aegis field (Field Emitter), reusing the
+  charge, targeting and telegraph code the storm and warhead established, each with rule checks and audit
+  coverage.
+- [ ] Faction assignment: the plan gives the conduit to Bastion and the silo to Veil; both are currently
+  buildable by both factions, which is deliberate for this pass. A `Definition` faction field (or a catalog
+  filter) would restore the asymmetry.
 - [ ] Phase 3: Skyhammer strike fighter (pass attack, `Prereq: Factory`) and Marauder gunship (loiter), with
   art and `--rotation-render-audit` coverage. Phase 4: Lifter cargo transport, then Condor bomber.
 - [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first

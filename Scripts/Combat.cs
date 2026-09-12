@@ -38,6 +38,7 @@ public static class Combat
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
         Kind.Harvester=>"Economy / carries 160 credits",
         Kind.StormConduit=>"Superweapon building / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
+        Kind.MissileSilo=>"Superweapon building / charges for seven minutes / launches an interceptable tactical warhead\nThe missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
         _=>""
     });
 }

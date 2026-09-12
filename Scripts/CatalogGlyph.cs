@@ -45,6 +45,12 @@ public partial class CatalogGlyph : Control
                 DrawRect(new Rect2(14,8,6,10),color);
                 if(Kind!=Kind.Wisp){Line(14,8,14,1);Line(20,8,20,1);}
                 break;
+            case Kind.MissileSilo:
+                // Blast doors, a rail and a nose cone: a silo at catalog size.
+                Line(4,24,30,24,2);Line(4,24,4,14);Line(30,24,30,14);
+                DrawRect(new Rect2(8,14,7,10),color);DrawRect(new Rect2(19,14,7,10),color);
+                Line(17,16,17,6,2);Line(13,8,17,3);Line(21,8,17,3);
+                break;
             case Kind.StormConduit:
                 // Mast, coil rings and a spark head: legible at catalog size.
                 Line(17,4,17,26,2);Line(11,26,23,26,2);

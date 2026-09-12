@@ -131,7 +131,7 @@ public partial class Main
     private bool targetingStorm;
     private void SetupStormButton()
     {
-        stormButton=ButtonAt(ui,"Storm conduit [G]",new(205,139),new(300,32),BeginStorm);
+        stormButton=ButtonAt(ui,"Storm conduit [V]",new(205,139),new(300,32),BeginStorm);
         stormButton.Visible=false;
         stormButton.TooltipText=Loc.T("A charged storm conduit can call a lightning storm: mark visible terrain, the area is struck for six seconds, ground units and buildings take damage and power there is knocked out. Aircraft are unaffected. Costs nothing but the five-minute charge.");
     }
@@ -144,7 +144,7 @@ public partial class Main
     private bool StormInput(InputEvent e)
     {
         if(!running||paused||sim.Finished)return false;
-        if(e is InputEventKey key&&key.Pressed&&!key.Echo&&key.Keycode==Key.G){BeginStorm();return true;}
+        if(e is InputEventKey key&&key.Pressed&&!key.Echo&&key.Keycode==Key.V){BeginStorm();return true;}
         if(!targetingStorm)return false;
         if(e is InputEventMouseMotion motion){mouse=motion.Position;return true;}
         if(e is InputEventKey cancel&&cancel.Pressed&&cancel.Keycode==Key.Escape){targetingStorm=false;return true;}
@@ -163,7 +163,7 @@ public partial class Main
         stormButton.Visible=present;
         if(!present){if(targetingStorm)targetingStorm=false;return;}
         bool ready=sim.StormReady(0);
-        stormButton.Text=ready?Loc.T("Storm READY [G]"):Loc.F("Storm charging {0}% [G]",Math.Floor(sim.StormCharge(0)/Simulation.StormChargeSeconds*100));
+        stormButton.Text=ready?Loc.T("Storm READY [V]"):Loc.F("Storm charging {0}% [V]",Math.Floor(sim.StormCharge(0)/Simulation.StormChargeSeconds*100));
         stormButton.Disabled=!ready||BattleSuspended||sim.Finished;
     }
     private void StormReadyChanged()=>UpdateStormButton();

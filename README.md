@@ -236,12 +236,17 @@ interface in Chinese, presses the language control and starts a live match (`LOC
 ### Superweapons
 
 The **Storm Conduit** is the first superweapon: a 1200-credit building that needs a vehicle factory and charges
-for five minutes. When it is ready, press **G** (or the sidebar badge) and click visible terrain to mark a
+for five minutes. When it is ready, press **V** (or the sidebar badge) and click visible terrain to mark a
 storm: after a three-second telegraph, four pulses over six seconds damage ground units and buildings in a
 six-tile radius and knock out power there, while aircraft fly through untouched and your own troops are
 spared. It is countered by destroying the conduit - the charge goes with it - or by cutting its power, which
 pauses the charge until full power returns.
---superweapon-audit plays the whole storm through the real interface and fails on the first disagreement;
+The **Missile Silo** is the second: 1400 credits, gated behind a vehicle factory like the conduit, charging
+for seven minutes. `N` marks a target and the missile flies for eight seconds, visible to both sides and
+**shootable**, so Aegis or Sentinel fire is the counter. A landing warhead does 600 damage at the centre
+falling to 120 at seven tiles, halves it for aircraft, damages everyone inside - your own units included -
+and leaves radiation for fifteen seconds. `--superweapon-audit` plays both superweapons through the real
+interface and fails on the first disagreement;
 
 ## Verification
 

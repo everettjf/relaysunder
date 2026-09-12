@@ -9,6 +9,12 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 - Source and packaged builds: `TESTS_OK 1044`, plus UI, music, quit, tutorial (twenty map/faction cases),
   naval training, terrain, camera, replay and routing audits. The packaged macOS app runs its own suite from
   inside its verified archive (`ARCHIVE_OK`).
+- **Two superweapons**: the Storm Conduit (lightning storm) and the Missile Silo (tactical warhead). The
+  warhead launches a real missile that flies for eight seconds, is visible to both sides and can be shot down
+  by Aegis or Sentinel fire; if it lands it does 600 damage at the centre falling to 120 at seven tiles,
+  halves it for aircraft, damages everyone including the launcher's own units, and leaves radiation for 15 s.
+  39 rule checks bring the suite to `TESTS_OK 1171`, and `--superweapon-audit` now plays both powers -
+  including a real interception by the opposing team - inside the sweep and the packaged archive.
 - **Bilingual interface**: English and Simplified Chinese, switchable live from the F10 settings row and
   remembered in `settings.cfg`. `--locale-audit` presses the language control, proves all 110 bound controls
   return to English byte for byte and back, requires the menu, briefing, settings and manual chrome to be fully

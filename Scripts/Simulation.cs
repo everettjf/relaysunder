@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo }
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
@@ -30,7 +30,7 @@ public sealed class Unit
     // Shift-queued player orders, executed in order as each one finishes. Bounded, saved with the unit,
     // and only ever written by the player: local AI and model orders replace the current action instead.
     public List<QueuedOrder> Orders = new();
-    public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard or Kind.StormConduit;
+    public bool Building => Kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Barracks or Kind.Factory or Kind.Turret or Kind.DroneBay or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Shipyard or Kind.StormConduit or Kind.MissileSilo;
     public CombatLayer Layer => Content.Get(Kind).Layer;
     public bool Seaborne => Kind==Kind.Tidebreaker;
     public bool Airborne => Layer==CombatLayer.Air;
@@ -52,7 +52,8 @@ public sealed class Economy { public Faction Faction; public float SupportReadyA
     // Superweapon charge, owned by the conduit: StormCharge counts up while it stands powered, StormConduit
     // names the building the charge belongs to, and StormChargedAt is when it last completed (the computer
     // waits a moment after that before it calls the storm).
-    public float StormCharge; public int StormConduit=-1; public float StormChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
+    public float StormCharge; public int StormConduit=-1; public float StormChargedAt=-1;
+    public float NukeCharge; public int NukeSilo=-1; public float NukeChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
 public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null);
 public sealed partial class Simulation
 {
@@ -583,6 +584,7 @@ public sealed partial class Simulation
         if(supportTarget!=null&&Teams[team].Credits>=400+Math.Max(250,ComputerTechnologyReserve(team))&&
             CastSupport(team,supportTarget.Position,out _))supportReserve=0;
         TickComputerStorm();
+        TickComputerWarhead();
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
         int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
@@ -625,7 +627,7 @@ public sealed partial class Simulation
     public void Tick(float dt)
     {
         trafficMovers.Clear();
-        if(Finished)return;Time+=dt;TickStormCharge(dt);TickStorms();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        if(Finished)return;Time+=dt;TickStormCharge(dt);TickStorms();TickNukeCharge(dt);TickRadiation(dt);DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
             if(!u.Ready)continue;u.Cooldown-=dt;if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;

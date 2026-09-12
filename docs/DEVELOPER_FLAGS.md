@@ -115,7 +115,7 @@ Flags: 186.
 | `--naval-model-audit` | `Scripts/Main.cs` | Real naval model probe: --naval-model-audit sent two requests through the actual OllamaBrain path to local qwen2.5:7b, one Tactical and one Basic frigate, with both a visible hosti… |
 | `--naval-render` | `Scripts/CameraRenderAudit.cs` | Shipyard visual pass: the procedural dock now has a raised control block, glazing, equipment housing, twin illuminated piers and a servicing gantry. Its orientation derives from ad… |
 | `--naval-training-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | | --naval-training-audit | the naval drill's build, sail, combat, paid repair and graduation path | |
-| `--no-display` | `tools/verify_release.py` | release-ready: the sweep gained --no-display (headless gates, pixel captures reported as skipped) because |
+| `--no-display` | `tools/verify_release.py` | release-ready. The sweep gained --no-display, which runs every non-pixel gate headless and reports the two |
 | `--opening-guidance-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
 | `--options` | `tools/sign_and_notarize_macos.py` | Signing and notarization now has a runbook and a tool rather than only a list of open gates: docs/SIGNING.md covers the prerequisites (Developer ID Application certificate, an app-… |
 | `--ore-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
@@ -171,7 +171,7 @@ Flags: 186.
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | twenty scripted matches; add --record-replays=<dir> to keep a recording per match | |
 | `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py` | lists them; --strict becomes the gate when the count reaches zero. |
-| `--superweapon-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | recording of both support and storm casts, 33 rule checks (TESTS_OK 1132) and --superweapon-audit |
+| `--superweapon-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | and leaves radiation for fifteen seconds. --superweapon-audit plays both superweapons through the real |
 | `--support-cohort-benchmark` | `Scripts/Main.cs` | not described in prose yet |
 | `--support-cohorts` | `Scripts/Main.cs`, `Scripts/NativeMatchAudit.cs`, `Scripts/OllamaBrain.cs` | not described in prose yet |
 | `--support-facts` | `Scripts/OllamaBrain.cs` | not described in prose yet |

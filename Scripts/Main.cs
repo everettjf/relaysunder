@@ -97,6 +97,7 @@ public partial class Main : Node2D
         hud=LabelAt(ui,"",new(28,22),new(920,48),13);
         SetupEconomyUI();
         SetupStormButton();
+        SetupWarheadButton();
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
@@ -366,6 +367,7 @@ public partial class Main : Node2D
         if(running&&drillMode){hud.Text=Loc.T("ARTILLERY DRILL / Destroy the training battery");economyHint.Text=Loc.T("Dodge rings / close within 2.5 tiles");feed.Text=Loc.T("Right-click to move. Approach the battery to exploit its minimum range.");}
         UpdateSupportUI();
         UpdateStormButton();
+        UpdateWarheadButton();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
@@ -523,6 +525,7 @@ public partial class Main : Node2D
         {TogglePause();return;}
         if(SupportInput(e))return;
         if(StormInput(e))return;
+        if(WarheadInput(e))return;
         if(!paused&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
@@ -843,6 +846,7 @@ public partial class Main : Node2D
         DrawInterceptions();
         DrawSupport();
         DrawStorms();
+        DrawWarheads();
         DrawHealthOverlays();
         if(measureDrawSubmission){drawPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         DrawWorldLabels();

@@ -157,8 +157,79 @@ public partial class Main
             if(sim.StormCharge(0)>5||sim.StormReady(0))
                 throw new Exception("Destroying the conduit did not take the charge with it");
 
-            GD.Print($"SUPERWEAPON_AUDIT_DETAILS chargeSeconds={Simulation.StormChargeSeconds} radius={Simulation.StormRadius} unitDamage={Simulation.StormUnitDamage} buildingDamage={Simulation.StormBuildingDamage} blackout={Simulation.StormBlackout} buildUp={Simulation.StormBuildUp} duration={Simulation.StormDuration}");
-            GD.Print("SUPERWEAPON_AUDIT_OK: gate, charge badge, targeting click, telegraph frame, damage, blackout, save, computer use and the counter");
+            // 7b. The keys: V and N belong to the superweapons, and the guard order keeps G. The storm first
+            // shipped on G, which silently took the guard order away from the player, so both are checked here.
+            selected.Clear();
+            var guardUnit=sim.Units.First(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed);
+            selected.Add(guardUnit.Id);
+            mouse=new Vector2(BattleRight*.5f,BattleBottom*.5f);
+            _UnhandledInput(new InputEventKey{Keycode=Key.G,Pressed=true});
+            if(!lastEvent.Contains("Guarding"))
+                throw new Exception($"G no longer issues the guard order: {lastEvent}");
+            _UnhandledInput(new InputEventKey{Keycode=Key.V,Pressed=true});
+            if(!targetingStorm)throw new Exception("V no longer starts the storm targeting");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            if(targetingStorm)throw new Exception("Esc did not cancel the storm targeting");
+            _UnhandledInput(new InputEventKey{Keycode=Key.N,Pressed=true});
+            if(!targetingWarhead)throw new Exception("N no longer starts the warhead targeting");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            if(targetingWarhead)throw new Exception("Esc did not cancel the warhead targeting");
+            selected.Clear();
+
+            // 8. The tactical warhead: the second power, whose counter is missile defense rather than a raid.
+            // Two superweapons plus the tech chain draw more than the base generates, and a storm or warhead
+            // that cannot charge because of a power shortage is a valid state rather than the one under test.
+            for(int i=0;i<4;i++)sim.Spawn(0,Kind.PowerPlant,sim.Base(0).Position+new Vector2(6+i,6));
+            Construct(Kind.MissileSilo);
+            var silo=sim.MissileSilo(0)??throw new Exception("The built missile silo is missing");
+            sim.Teams[0].NukeCharge=Simulation.NukeChargeSeconds/2;UpdateWarheadButton();
+            if(!warheadButton.Visible)throw new Exception("The warhead badge is hidden while a silo stands");
+            if(!warheadButton.Disabled||!warheadButton.Text.Contains("charging"))
+                throw new Exception($"The warhead badge should report progress and refuse presses: {warheadButton.Text}");
+            sim.Teams[0].NukeCharge=Simulation.NukeChargeSeconds;UpdateWarheadButton();
+            if(warheadButton.Disabled||!warheadButton.Text.Contains("READY"))
+                throw new Exception($"The charged warhead badge is not ready: {warheadButton.Text}");
+
+            // 8a. A defended target: the computer's own team defends, and the missile is shot down.
+            // The defended point is near the player's own core so the audit can click it on screen; the
+            // defending Aegis belongs to the other team, which is what makes it an interception.
+            var defended=sim.Base(0).Position+new Vector2(-6,4);
+            var defender=sim.Spawn(1,Kind.Tank,defended);
+            for(int i=0;i<3;i++)sim.Spawn(1,Kind.PowerPlant,defended+new Vector2(3+i,3));
+            var interceptor=sim.Spawn(1,Kind.Aegis,defended+new Vector2(1,1));interceptor.Construction=0;
+            sim.RefreshVision();
+            warheadButton.EmitSignal(Button.SignalName.Pressed);
+            if(!targetingWarhead)throw new Exception("The warhead button did not start targeting");
+            mouse=Project(defended);
+            WarheadInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Left,Position=mouse});
+            if(!sim.Shells.Any(shell=>shell.Warhead)||targetingWarhead)
+                throw new Exception("The targeting click did not launch the warhead");
+            if(!lastEvent.Contains("Warhead launched"))
+                throw new Exception($"The feed did not report the launch: {lastEvent}");
+            bool engaged=false;
+            for(int i=0;i<(int)((Simulation.NukeFlightSeconds+.5f)*30);i++)
+            {sim.Tick(1f/30);if(sim.Interceptions.Count>0)engaged=true;}
+            if(!engaged)throw new Exception("Missile defense never engaged the warhead");
+            if(sim.Radiation.Count!=0)throw new Exception("An intercepted warhead still left radiation");
+            if(defender.Hp<=0)throw new Exception("An intercepted warhead still destroyed the target");
+
+            // 8b. An undefended target: the blast, the radiation and the consumed charge.
+            var openTarget=sim.Base(0).Position+new Vector2(8,4);
+            var victim2=sim.Spawn(1,Kind.Tank,openTarget);
+            sim.Teams[0].NukeCharge=Simulation.NukeChargeSeconds;sim.RefreshVision();
+            if(!sim.CastWarhead(0,openTarget,out string launchMessage))
+                throw new Exception($"The audit could not launch at an open target: {launchMessage}");
+            QueueRedraw();UpdateEconomyUI();
+            await DrawFrame();
+            for(int i=0;i<(int)((Simulation.NukeFlightSeconds+.3f)*30);i++)sim.Tick(1f/30);
+            if(victim2.Hp>0)throw new Exception("The warhead did not destroy the target in the open");
+            if(sim.Radiation.Count!=1)throw new Exception("The blast did not leave a radiation zone");
+            if(sim.Blasts.Count==0)throw new Exception("The blast was not recorded for the explosion pass");
+            UpdateWarheadButton();
+            if(!warheadButton.Disabled)throw new Exception("The warhead badge should be uncharged after firing");
+
+            GD.Print($"SUPERWEAPON_AUDIT_DETAILS storm={Simulation.StormChargeSeconds}s/{Simulation.StormRadius}t/{Simulation.StormUnitDamage}d warhead={Simulation.NukeChargeSeconds}s/{Simulation.NukeFlightSeconds}s flight/{Simulation.NukeRadius}t/{Simulation.NukeCenterDamage}d radiation={Simulation.RadiationSeconds}s");
+            GD.Print("SUPERWEAPON_AUDIT_OK: both superweapons - gates, charge badges, targeting clicks, telegraph frame, storm damage and blackout, warhead flight, missile-defense interception, blast and radiation, save, computer use and both counters");
             running=false;
             QuitWithAudio();
         }

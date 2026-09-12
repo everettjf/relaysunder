@@ -72,6 +72,7 @@ public static class Tests
             PlateauAuthoringTests.Run(Check);
             LocalizationTests.Run(Check);
             SuperweaponTests.Run(Check);
+            WarheadTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

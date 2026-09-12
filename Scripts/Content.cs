@@ -33,9 +33,11 @@ public static class Content
         [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
         [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery),
         // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
-        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory)
+        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory),
+        // Superweapon: the warhead, its flight and its radiation live in Scripts/Warhead.cs.
+        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory)
     };
-    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit };
+    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo };
     public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker };
     public static Definition Get(Kind k) => Definitions[k];
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change

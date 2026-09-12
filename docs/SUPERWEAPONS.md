@@ -76,7 +76,7 @@ Shared engine work, all of which the codebase already hints at:
 | `Prereq` on `Definition` | `Scripts/Content.cs`, `Scripts/Simulation.cs` | Any structure or unit can require one completed building. The conduit requires a vehicle factory; the refusal reads `Requires completed vehicle factory.`, the same sentence the existing tech gates use. |
 | Storm Conduit | `Kind.StormConduit`, 1200 credits, 40 s, −150 power, 700 HP | Bastion-style superweapon building. Power draw is the counter: 150 is enough that a base short of generation cannot charge it. |
 | Charge | `Economy.StormCharge`, `TickStormCharge` | 300 s, owned by the building. Losing the conduit loses the charge; a replacement restarts it; a blackout pauses it (full power is required, like the photon array). |
-| Targeting | `StormInput`, `stormButton` ("Storm conduit [G]") | The badge is a readout while charging and a button when ready. `G` or the button starts aiming, the click marks visible terrain, Esc or right-click cancels. |
+| Targeting | `StormInput`, `stormButton` ("Storm conduit [V]") | The badge is a readout while charging and a button when ready. `V` or the button starts aiming, the click marks visible terrain, Esc or right-click cancels. |
 | Telegraph and strike | `StormStrike`, `TickStorms`, `StrikeStorm` | 3 s build-up with a closing ring drawn on the ground and a beam from the conduit, then four pulses over 6 s inside radius 6: 120 to ground units, 60 to buildings, power in the area out for 8 s. Aircraft are untouched, and the caster's own units are spared. |
 | Legibility | `DrawStorms`, `Notice` | A labelled marker, a feed line, and an "Enemy lightning storm called." notice even when the target is outside the player's vision. |
 | Computer use | `ComputerStormTarget`, `TickComputerStorm` | The computer builds a conduit once its economy is mature, waits 5 s after the charge completes, then fires at the best visible cluster (three units, or a building plus one defender). |
@@ -87,14 +87,33 @@ telegraph, damage by layer, friendly units spared, counter, computer policy, sav
 `--superweapon-audit`, which plays the whole thing through the real interface and prints
 `SUPERWEAPON_AUDIT_OK`. The audit runs in the release sweep and inside the packaged archive.
 
+## Phase 2 as built: the tactical warhead
+
+| Piece | Where | What it does |
+|---|---|---|
+| Missile Silo | `Kind.MissileSilo`, 1400 credits, 45 s, −175 power, 700 HP, `Prereq: Kind.Factory` | Second superweapon building. Its charge is longer (420 s) and its power draw larger than the conduit's. |
+| Charge | `Economy.NukeCharge`, `TickNukeCharge` | Owned by the building, paused by a blackout, lost with the silo, restarted by a replacement. |
+| Launch | `CastWarhead`, `warheadButton` ("Missile silo [N]"), `N` | A charged silo marks visible terrain. The launch consumes the charge and prints a feed line; the defender is told even without vision of the target. |
+| Missile in flight | `Shell(..., CruiseMissile: true, Warhead: true)` | Eight seconds of visible flight using the existing shell layer, which is what makes the existing interception code work on it: an Aegis or a Sentinel with `CombatLayer.Missile` shoots it down, and the plan's counter is a weapon rather than a stat. |
+| Blast | `DetonateWarhead` | 600 damage at the centre falling linearly to 120 at radius 7, `NukeAirFactor` halves it for aircraft, and unlike the storm it damages **everyone** inside the radius including the launcher's own units. `Blasts` drives the flash. |
+| Radiation | `RadiationZone`, `TickRadiation` | A 15 s zone of 20 HP/s to ground units inside radius 5, drawn as a green ring and labelled. Saved and restored. |
+| Computer use | `ComputerWarheadTarget`, `TickComputerWarhead` | Builds a silo in the same mature-economy step as the conduit, waits 5 s after the charge completes, then fires at the best visible cluster (score 4: a building plus defenders). |
+| Recording | `ReplayEntry "nuke:"` | The launch is recorded with its exact target and re-applied on playback, like the storm. |
+
+Evidence: 39 rule checks in `Scripts/WarheadTests.cs` (gate, charge ownership, blackout, silo loss, launch,
+flight time, the interception layer engaging, blast damage by distance and by layer with the air factor
+measured against a ground unit at the same distance, friendly fire, radiation over time and expiry, the
+computer's policy, save/load of a missile in flight, and the replay input) plus the warhead half of
+`--superweapon-audit`.
+
 ## Phases
 
 1. **Prerequisite field + one power end to end — landed.** See "Phase 1 as built" below. The `Prereq`
    field is in `Content.Definition` (enforced in `BuildRequirement` and `RecruitmentRequirement`), and the
    lightning storm runs from the build catalog through the charge badge, the targeting click, the telegraph,
    the damage, the blackout, the computer's own use and the counter.
-2. **The other three powers.** Warhead (with interception), chrono shift, Aegis field. All four share the
-   charge/targeting/telegraph code, so each is mostly content plus a visual.
+2. **The other powers.** The **tactical warhead landed** (see "Phase 2 as built: the warhead" below);
+   chrono shift and the Aegis field remain, and share the same charge/targeting/telegraph code.
 3. **Aircraft: strike fighter and gunship.** Prerequisite gate, pass-attack for the fighter, loiter for the
    gunship, AI usage, art, render-audit coverage.
 4. **Transport and strategic bomber.** Cargo loading/unloading, then the bomber as the warhead's alternative

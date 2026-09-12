@@ -22,6 +22,8 @@ public partial class Main
         Kind.Aegis=>(null,new(-24,-49,48,58)),
         // Procedural storm conduit: a mast with a coil head, drawn in Superweapons.cs.
         Kind.StormConduit=>(null,new(-34,-82,68,96)),
+        // Procedural missile silo: a low blast door with a raised launch rail, drawn in Warhead.cs.
+        Kind.MissileSilo=>(null,new(-40,-58,80,76)),
         _=>(null,default)
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind)

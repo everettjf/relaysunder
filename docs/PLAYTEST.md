@@ -1791,17 +1791,31 @@ benchmark fixtures are excluded because a player never sees them. The six field-
 
 `--superweapon-audit` plays the storm the way a player meets it and prints `SUPERWEAPON_AUDIT_OK`: the build
 catalog offers the conduit, the gate refuses it with `Requires completed vehicle factory.` and opens when the
-factory stands, the sidebar badge reads `Storm charging 50% [G]` and refuses presses until it is charged,
-`Storm READY [G]` starts targeting, the click on visible terrain casts it, a frame is drawn during the 3 s
+factory stands, the sidebar badge reads `Storm charging 50% [V]` and refuses presses until it is charged,
+`Storm READY [V]` starts targeting, the click on visible terrain casts it, a frame is drawn during the 3 s
 build-up (the closing ring and the beam from the conduit), nothing is damaged before it lands, then four
 pulses over 6 s damage the buildings and ground units inside radius 6, knock out power there for 8 s, spare
 aircraft, and clear themselves. It also checks the computer calling its own storm and the counter the design
 promises: killing the conduit takes the charge with it. Details line:
 `SUPERWEAPON_AUDIT_DETAILS chargeSeconds=300 radius=6 unitDamage=120 buildingDamage=60 blackout=8 buildUp=3 duration=6`.
 
-The rules behind it are 33 checks in `Scripts/SuperweaponTests.cs`, which is where the mistakes were caught:
+The tactical warhead came next (`SUPERWEAPON_AUDIT_DETAILS storm=300s/6t/120d warhead=420s/8s
+flight/7t/600d radiation=15s`): the same audit proves the silo's gate and badge, a launch click, the missile
+in flight, a **real interception by the opposing team's Aegis** (the flash is observed during the flight,
+the missile leaves the air, no radiation and the target survives), then an undefended launch that destroys
+its target, leaves exactly one radiation zone, records a blast for the explosion pass and leaves the badge
+uncharged. Its rules are 39 checks in `Scripts/WarheadTests.cs`, including the air factor measured against a
+ground unit at the same distance (60 vs 120 at the edge) and friendly fire, which the warhead has and the
+storm does not.
+
+The rules behind the storm are 33 checks in `Scripts/SuperweaponTests.cs`, which is where the mistakes were caught:
 a fixture without enough generation (the storm correctly refuses to charge), a blackout that must pause the
 charge instead of losing it, a strike that must not kill the caster's own units, and a replay input that must
 carry the exact target rather than the tile it was truncated to. A player's support and storm casts are now
 recorded as inputs; support casts were not recorded before, so a replay of a match that used one would have
 diverged.
+
+**Key ownership.** The storm first shipped on `G`, which silently took the guard order away from the player:
+`StormInput` is consulted before the order keys, so `G` never reached `GuardOrder`. The audit now presses the
+real keys - `G` must still guard, `V` and `N` must start their superweapon targeting, Esc must cancel - which
+is the kind of thing a button-only test cannot see.

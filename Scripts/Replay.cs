@@ -191,6 +191,11 @@ public static class ReplayRunner
             sim.CastStorm(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
             return;
         }
+        if(entry.Action.StartsWith("nuke:",StringComparison.Ordinal))
+        {
+            sim.CastWarhead(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
         if(entry.Action.StartsWith("enqueue:",StringComparison.Ordinal))
         {
             sim.Enqueue(entry.UnitId,(Kind)int.Parse(entry.Action["enqueue:".Length..]),entry.Target,out _);

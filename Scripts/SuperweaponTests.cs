@@ -43,10 +43,10 @@ public static class SuperweaponTests
         check(!sim.StormReady(0),"superweapon: a fresh conduit is not ready");
         sim.Tick(Simulation.StormChargeSeconds);
         check(sim.StormReady(0),"superweapon: the charge completes after the full timer");
-        plant.DisabledUntil=sim.Time+10;
+        foreach(var p in sim.Units.Where(u=>u.Kind==Kind.PowerPlant))p.DisabledUntil=sim.Time+10;
         check(!sim.StormReady(0)&&sim.StormCharge(0)>=Simulation.StormChargeSeconds,
             "superweapon: a blackout stops the storm without losing the charge");
-        plant.DisabledUntil=sim.Time-1;
+        foreach(var p in sim.Units.Where(u=>u.Kind==Kind.PowerPlant))p.DisabledUntil=sim.Time-1;
         conduit.Hp=0;sim.ApplyDamage(conduit,1);
         sim.Tick(1f/30);
         check(sim.StormCharge(0)==0,"superweapon: losing the conduit loses the charge");
