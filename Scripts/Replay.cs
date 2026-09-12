@@ -27,6 +27,11 @@ public sealed class ReplayLog
     // Tutorials, drills and the developer fixtures skip the hybrid rule layer, so a recording has to say
     // whether the replay should run it; otherwise playback would diverge from an honest recording.
     public bool HybridRuleLayer=true;
+    // SHA-256 over the starting snapshot, the inputs and the hash samples. A file without it (recorded by
+    // an earlier build) is simply not digest-checked; a file whose digest does not match is marked damaged
+    // rather than refused, so the browser can still show what it contains.
+    public string InputDigest="";
+    public bool DigestOk=true;
     public List<ReplayEntry> Entries=new();
     public List<(int Tick,ulong Hash)> Hashes=new();
 }
@@ -42,6 +47,9 @@ public sealed class ReplaySession
     public bool Finished{get;private set;}
     public bool Verified{get;private set;}=true;
     public int DivergentTick{get;private set;}=-1;
+    // The recorded order nearest before the divergence, so a broken replay points at a decision instead of
+    // only at a tick.
+    public string DivergenceContext{get;private set;}="";
     public string Status{get;private set;}="";
     // Deliberate divergence injectors: the checks and the benchmark drop recorded inputs through these to
     // prove that the hash comparison actually bites instead of always reporting success.
@@ -61,7 +69,7 @@ public sealed class ReplaySession
     public void Restart()
     {
         Sim=ReplayRunner.CreateWorld(Log);
-        entryCursor=0;hashCursor=0;Finished=false;Verified=true;DivergentTick=-1;Status="";
+        entryCursor=0;hashCursor=0;Finished=false;Verified=true;DivergentTick=-1;DivergenceContext="";Status="";
     }
     // Seek by replaying forward from the start. Every hash sample passed on the way is still compared, so a
     // jump cannot hide a divergence. Seeking backwards restarts first, which is exact rather than an
@@ -110,8 +118,12 @@ public sealed class ReplaySession
             if(actual!=expected.Hash)
             {
                 Verified=false;
-                if(DivergentTick<0)DivergentTick=expected.Tick;
-                Status=$"REPLAY_DIVERGED tick={expected.Tick} expected={expected.Hash:x16} actual={actual:x16}";
+                if(DivergentTick<0)
+                {
+                    DivergentTick=expected.Tick;
+                    DivergenceContext=DescribePrecedingOrder(expected.Tick);
+                }
+                Status=$"REPLAY_DIVERGED tick={expected.Tick} expected={expected.Hash:x16} actual={actual:x16}{DivergenceContext}";
             }
         }
         if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=(Log.Hashes.Count>0?Log.Hashes[^1].Tick:0))
@@ -121,6 +133,19 @@ public sealed class ReplaySession
         }
     }
     public void Step(int ticks){for(int i=0;i<ticks&&!Finished;i++)Step();}
+    // " after 00:41 move unit 37 -> (24,18)" for the last recorded order at or before a tick.
+    public string DescribePrecedingOrder(int tick)
+    {
+        bool found=false;ReplayEntry last=default;
+        foreach(var entry in Log.Entries)
+        {
+            if(entry.Tick>tick)break;
+            last=entry;found=true;
+        }
+        if(!found)return Log.Entries.Count==0?" (recording has no inputs)":" (no order before this tick)";
+        var entry2=last;
+        return $" after {(int)(entry2.Tick/30)/60:00}:{(int)(entry2.Tick/30)%60:00} {entry2.Action}{(entry2.Queued?" (queued)":"")} unit {entry2.UnitId} -> ({entry2.GoalX:F0},{entry2.GoalY:F0})";
+    }
 }
 public static class ReplayRunner
 {
@@ -280,8 +305,30 @@ public static class ReplayIO
     public static string Save(ReplayLog log,string? path=null)
     {
         path??=NewPath(log);
+        log.InputDigest=ComputeDigest(log);
+        log.DigestOk=true;
         System.IO.File.WriteAllText(path,JsonSerializer.Serialize(log,SaveGame.Options));
         return path;
+    }
+    // The digest covers everything needed to reproduce the match: the starting world, the inputs and the
+    // hash samples whose comparison defines a successful replay.
+    public static string ComputeDigest(ReplayLog log)
+    {
+        var payload=new System.Text.StringBuilder();
+        payload.Append(log.InitialSnapshot).Append('|').Append(log.MapIndex).Append('|').Append(log.HybridRuleLayer).Append('|');
+        foreach(var entry in log.Entries)
+            payload.Append(entry.Tick).Append(',').Append(entry.UnitId).Append(',').Append(entry.Action).Append(',')
+                   .Append(entry.Target).Append(',').Append(entry.GoalX.ToString("R")).Append(',').Append(entry.GoalY.ToString("R")).Append(';');
+        payload.Append('|');
+        foreach(var sample in log.Hashes)payload.Append(sample.Tick).Append(':').Append(sample.Hash.ToString("x16")).Append(';');
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return Convert.ToHexString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload.ToString()))).ToLowerInvariant();
+    }
+    public static string FileSha256(string path)
+    {
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        using var stream=System.IO.File.OpenRead(path);
+        return Convert.ToHexString(sha.ComputeHash(stream)).ToLowerInvariant();
     }
     public static ReplayLog Load(string path)
     {
@@ -289,6 +336,7 @@ public static class ReplayIO
             ??throw new InvalidDataException("Replay file is empty or unreadable.");
         if(log.Version!=1||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
             throw new InvalidDataException("Replay file is not a Signal Front replay.");
+        log.DigestOk=log.InputDigest.Length==0||log.InputDigest==ComputeDigest(log);
         return log;
     }
     public static string? Newest()

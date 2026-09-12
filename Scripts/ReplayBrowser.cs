@@ -32,6 +32,10 @@ public partial class Main
             replayRows.Add(row);
             ReplayRowLabels[index]="";
         }
+        ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
+            .TooltipText="Copies the recording to your Desktop and opens the folder, so it can be shared.";
+        ButtonAt(replayBrowserBox,"Copy details",new(216,510),new(160,30),CopySelectedReplayDetails)
+            .TooltipText="Puts a summary line with the file checksum on the clipboard.";
         ButtonAt(replayBrowserBox,"Delete selected  [Del]",new(430,510),new(200,30),DeleteSelectedReplay)
             .TooltipText="Removes the highlighted recording from disk after a confirmation.";
         ButtonAt(replayBrowserBox,"Close  [Esc]",new(648,510),new(204,30),()=>{replayBrowser.Visible=false;});
@@ -62,7 +66,7 @@ public partial class Main
                 var entry=replayEntries[index];
                 var map=Maps.All[Math.Clamp(entry.Log.MapIndex,0,Maps.All.Length-1)];
                 string when=entry.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-                ReplayRowLabels[index]=$"{map.Name}  ·  {when}  ·  {entry.Log.Entries.Count} inputs  ·  {entry.Log.Hashes.Count} hash samples";
+                ReplayRowLabels[index]=$"{map.Name}  ·  {when}  ·  {entry.Log.Entries.Count} inputs  ·  {entry.Log.Hashes.Count} hash samples"+(entry.Log.DigestOk?"":"  ·  DAMAGED (checksum mismatch)");
                 replayRows[index].Text=ReplayRowLabels[index];
                 replayRows[index].Visible=true;
                 replayRows[index].Disabled=false;
@@ -98,6 +102,40 @@ public partial class Main
         if(index<0||index>=replayEntries.Count)return;
         StartReplayPlayback(replayEntries[index].Path,replayEntries[index].Log);
         replayBrowser.Visible=false;
+    }
+    // Export copies the recording to the Desktop, where it can be attached to a message, and reveals the
+    // folder so the file is easy to find. The digest check means a copy that was altered in transit is
+    // reported as damaged instead of being silently replayed as a different match.
+    private string? ExportSelectedReplay()
+    {
+        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return null;}
+        var entry=replayEntries[replaySelected];
+        try
+        {
+            string desktop=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory),"Signal Front replays");
+            System.IO.Directory.CreateDirectory(desktop);
+            string name=$"{Maps.All[Math.Clamp(entry.Log.MapIndex,0,Maps.All.Length-1)].Name.Replace(' ','-')}-{System.IO.Path.GetFileName(entry.Path)}";
+            string target=System.IO.Path.Combine(desktop,name);
+            System.IO.File.Copy(entry.Path,target,true);
+            string sha=ReplayIO.FileSha256(target);
+            replaySummary.Text=$"Exported to {target}";
+            lastEvent=$"Replay exported to Desktop/Signal Front replays ({System.IO.Path.GetFileName(target)}, sha256 {sha[..12]}…).";
+            GD.Print($"REPLAY_EXPORTED path={target} sha256={sha} entries={entry.Log.Entries.Count} digestOk={entry.Log.DigestOk}");
+            // Opening the folder is for players; the audits must not spawn Finder windows.
+            if(OS.GetCmdlineUserArgs().Length==0)OS.ShellOpen("file://"+Uri.EscapeDataString(desktop));
+            return target;
+        }
+        catch(Exception error){replaySummary.Text="Could not export: "+error.Message;GD.PrintErr(error);return null;}
+    }
+    private void CopySelectedReplayDetails()
+    {
+        if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return;}
+        var entry=replayEntries[replaySelected];
+        var log=entry.Log;
+        string line=$"Signal Front replay: {Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
+        DisplayServer.ClipboardSet(line+" / file sha256 "+ReplayIO.FileSha256(entry.Path));
+        replaySummary.Text="Details copied to the clipboard.";
+        lastEvent="Replay details copied to the clipboard.";
     }
     private void DeleteSelectedReplay()
     {

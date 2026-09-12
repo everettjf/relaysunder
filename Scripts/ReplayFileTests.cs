@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 using System;
 using System.Linq;
+using System.Text.Json;
 using Godot;
 namespace SignalFront;
 // The replay file: a recording written to disk must load back, rebuild the same world and reproduce every
@@ -67,6 +68,23 @@ public static class ReplayFileTests
         check(seekSession.Sim.WorldHash()==halfway,"replay file: seeking to the same tick twice gives the same world");
         int next=seekSession.NextEntryTick(),previous=seekSession.PreviousEntryTick();
         check(next>seekSession.Sim.TickIndex&&previous<seekSession.Sim.TickIndex,"replay file: next and previous order ticks bracket the current position");
+        // The digest makes a shareable recording self-proving: an untouched copy verifies, and a recording
+        // whose inputs were altered is reported as damaged instead of replaying as a different match.
+        check(loaded.InputDigest.Length==64&&loaded.DigestOk,"replay file: a saved recording carries a checksum of its inputs");
+        var tampered=ReplayIO.Load(path);
+        int tamperedTick=tampered.Entries.Count==0?0:tampered.Entries[^1].Tick+30;
+        tampered.Entries.Add(new ReplayEntry(tamperedTick,1,"hold",-1,0,0,"tampered",false));
+        var tamperedPath=path+".tampered.json";
+        System.IO.File.WriteAllText(tamperedPath,JsonSerializer.Serialize(tampered,SaveGame.Options));
+        var reloaded=ReplayIO.Load(tamperedPath);
+        check(!reloaded.DigestOk,"replay file: an altered recording is reported as damaged rather than replayed as a match");
+        check(ReplayIO.FileSha256(path).Length==64,"replay file: a recording's file checksum can be reported for sharing");
+        try{System.IO.File.Delete(tamperedPath);}catch(Exception){}
+        // A divergence now names the decision that preceded it.
+        var dropped=new ReplaySession(loaded){DropFirstEntry=true};
+        while(!dropped.Finished&&dropped.Sim.TickIndex<600)dropped.Step();
+        check(!dropped.Verified&&dropped.DivergenceContext.Contains("unit"),
+            "replay file: a divergent replay reports the order that preceded the split ("+dropped.DivergenceContext.Trim()+")");
         try{System.IO.File.Delete(path);}catch(Exception){}
     }
 }

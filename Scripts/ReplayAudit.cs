@@ -183,6 +183,18 @@ public partial class Main
             // The browser can delete a recording, and the list refreshes afterwards.
             _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
             if(!replayBrowser.Visible)throw new Exception("F7 did not reopen the replay browser");
+            // Export and clipboard: a selected recording can be copied to the Desktop with its checksum
+            // reported, and its details can be put on the clipboard.
+            var exported=ExportSelectedReplay();
+            if(exported==null||!File.Exists(exported))throw new Exception($"Exporting a replay produced no file ({exported})");
+            if(ReplayIO.Load(exported).InputDigest!=log.InputDigest)throw new Exception("The exported copy does not carry the same input digest");
+            if(!lastEvent.Contains("exported"))throw new Exception($"Exporting a replay did not report it: {lastEvent}");
+            CopySelectedReplayDetails();
+            // A headless display server has no clipboard to read back (the packaged archive verification
+            // runs this way), so the copy is exercised there without asserting that it can be retrieved.
+            if(DisplayServer.GetName()!="headless"&&!DisplayServer.ClipboardGet().Contains("Signal Front replay"))
+                throw new Exception("Copying replay details did not reach the clipboard");
+            try{File.Delete(exported);}catch(Exception){}
             _UnhandledInput(new InputEventKey{Keycode=Key.Delete,Pressed=true});
             if(File.Exists(path))throw new Exception("Delete in the replay browser left the file on disk");
             if(replayEntries.Any(entry=>entry.Path==path))throw new Exception("Deleted recording stayed in the list");
@@ -203,7 +215,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek/scrub/zoom/orders/filter");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter");
         }
         finally
         {

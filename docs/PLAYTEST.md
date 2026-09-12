@@ -1196,3 +1196,40 @@ that order, Up moves the selection back, and the hash comparison stays verified 
 
 `TESTS_OK 1012`, `UI_LAYOUT_OK` and `RESIZE_LAYOUT_OK` remain green, and a freshly exported package
 verifies end to end again.
+
+## Shareable, self-proving recordings
+
+A recording already contained everything needed to reproduce a match (starting snapshot, inputs, hash
+samples), but nothing tied those contents to the file: a copy that was edited, truncated in transit or
+re-saved by hand would simply be replayed and could pass or fail without anyone knowing why. Recordings now
+carry a **SHA-256 digest over the starting snapshot, the inputs and the hash samples**. It is written on
+save, checked on load, and a mismatch marks the file `DAMAGED` in the replay list rather than refusing to
+open it, so an intact recording can always be inspected. `--replay-verify` gained the same localisation for
+a broken replay: the divergence message now names the recorded order that preceded the split.
+
+Measured with the 2700-tick benchmark recording:
+
+- intact copy: `REPLAY_FILE OK … entry=47 hashes=90 ticks=2700 REPLAY_MATCH_OK`
+- one recorded input edited by hand: `REPLAY_FILE DIVERGED … REPLAY_DIVERGED tick=2700 expected=… actual=… after 00:09 hold unit 0 -> (7,38)`
+
+That second result is worth stating plainly: the edited input stayed invisible to the hash comparison until
+the **last** sample, because the scripted player re-orders constantly and the tampered order was superseded
+long before it could change the world in a way the sampled hash would catch. A replay whose inputs were
+quietly altered can therefore look perfectly reproducible for most of the match. That is exactly why the
+digest exists rather than relying on the hash comparison alone, and why the divergence message now points at
+the order before the split.
+
+The replay list gained two actions for this: **Export selected** copies the recording to
+`Desktop/Signal Front replays` and opens the folder (skipped during audits so no Finder window appears), and
+**Copy details** puts a summary line with both the input digest and the file checksum on the clipboard.
+Four new rule checks bring the suite to `TESTS_OK 1016`: a saved recording carries a checksum, an altered
+recording is reported as damaged, a file checksum can be reported for sharing, and a divergent replay names
+the order that preceded it. `REPLAY_PLAYBACK_OK` now covers export and clipboard as well
+(`.../browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter`), asserting the exported
+copy exists and carries the same digest.
+
+One environment detail the packaged run taught: the archive verification drives the UI audit **headless**, and
+a headless display server has no clipboard to read back, so the clipboard assertion failed there
+(`Copying replay details did not reach the clipboard`) even though the copy path itself ran. The assertion is
+now display-aware — headless runs exercise the copy without requiring that it can be retrieved, exactly like
+the resize sweep's headless path.
