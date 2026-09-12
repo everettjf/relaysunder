@@ -1346,3 +1346,36 @@ Verification: four new rule checks bring the suite to `TESTS_OK 1030`, using a f
 kind — unchanged, moved, changed outcome and missing in each direction — so the classification, the largest
 shift and the report round-trip are pinned. The benchmark's own output is untouched, so
 `--skirmish-benchmark` remains byte-identical. Evidence: `playtests/skirmish-compare.log`.
+
+## Benchmark recordings, and the order counts they add to the change table
+
+The whole-run comparison could say which matches changed winner or length, but not *how* they were played, so
+`--skirmish-benchmark --record-replays=<dir>` now writes one recording per match (twenty for a default run,
+named by map, faction and difficulty) with the same starting snapshot, inputs, hash samples, outcome fields
+and digest as any other recording. Recording only collects state, and the run proves it: the benchmark's
+printed JSON is **byte-identical to the committed baseline** with recording enabled (zero differing lines), so
+the simulation is untouched.
+
+`--skirmish-compare=<old>,<new> --skirmish-replays=<old dir>,<new dir>` then adds two columns to every row —
+the order count and the action mix of each run — and counts the matches whose order count changed. Measured:
+
+```
+two recorded runs of the same build:
+  compared 20: same 20, timeline moved 0, outcome changed 0, order counts changed 0
+
+the same comparison with one recording edited (one of Ashen Crossing Bastion's 66 orders dropped):
+  SKIRMISH_COMPARE_ROW same Ashen Crossing Bastion winner 1->1 seconds 215->215 (+0.0)
+    orders 66->65 / old [advance:24 build:8 recruit:34] / new [advance:24 build:7 recruit:34]
+  compared 20: same 20, timeline moved 0, outcome changed 0, order counts changed 1
+```
+
+The edit demonstration is synthetic on purpose — it shows the column reporting a difference that did *not*
+change the winner or the length, which is exactly the kind of change the table previously could not see (and
+the action mix points at the dropped `build` order straight away).
+
+One self-inflicted regression was caught by the existing checks while wiring this up: the new order-count
+line was inserted *inside* the else-if chain that counts same/moved/outcome/missing rows, so missing rows
+started being counted as missing-in-new and the fixture check failed with `missing 1+4` instead of `1+1`. The
+counting is now a `switch`, and the same check is what proves the fix. Two more checks cover the
+recordings-attached path: per-match recordings add order counts and action mixes, and only matches whose count
+actually changed are counted. `TESTS_OK 1032`.

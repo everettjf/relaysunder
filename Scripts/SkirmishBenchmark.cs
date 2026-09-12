@@ -31,6 +31,16 @@ public static class SkirmishBenchmark
                 var enemy=faction==Faction.Bastion?Faction.Veil:Faction.Bastion;
                 var sim=new Simulation(map,faction,enemy){Difficulty=difficulty,LegacyAirDefensePlacement=OS.GetCmdlineUserArgs().Contains("--legacy-air-defense-placement")};
                 sim.DiagnosticBuildingClearance=clearance;
+                // Optional per-match recording: the comparison tool can then report order counts and action
+                // mixes per match, not only winners and lengths. Recording only collects state, so the
+                // simulation and the printed JSON stay identical with or without it.
+                string? replayDirectory=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--record-replays=",StringComparison.Ordinal))?["--record-replays=".Length..];
+                string? replaySnapshot=null;var replayHashes=new System.Collections.Generic.List<(int Tick,ulong Hash)>();
+                if(replayDirectory!=null)
+                {
+                    replaySnapshot=SaveGame.Encode(sim.Snapshot());
+                    sim.Recording=true;
+                }
                 sim.DiagnosticRelayAssault=OS.GetCmdlineUserArgs().Contains("--relay-objective");
                 var observedDefenseShots=new System.Collections.Generic.HashSet<Shot>();
                 var defenseShots=new System.Collections.Generic.Dictionary<int,int>();
@@ -61,6 +71,8 @@ public static class SkirmishBenchmark
                         if(combined)CombinedArmsPlayer.Tick(sim,fortified,OS.GetCmdlineUserArgs().Contains("--threat-aware-player"));else PlayerCommands(sim,defend,siege);commandAt=sim.Time+3;
                     }
                     sim.TickHybridAi();sim.Tick(1f/30);
+                    if(replayDirectory!=null&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
+                        replayHashes.Add((sim.TickIndex,sim.WorldHash()));
                     foreach(var shot in sim.Shots.Where(s=>s.SourceKind is Kind.Sentinel or Kind.Turret))
                         if(observedDefenseShots.Add(shot))
                         {
@@ -101,6 +113,23 @@ public static class SkirmishBenchmark
                                 visibleBaseRaid=sim.Units.Any(u=>u.Team==0&&u.Ready&&!u.Building&&u.Armed&&sim.CanSee(1,u)&&u.Position.DistanceSquaredTo(sim.Base(1).Position)<49)}}));
                         sampleAt+=sampleInterval;
                     }
+                }
+                if(replayDirectory!=null)
+                {
+                    try
+                    {
+                        var log=new ReplayLog
+                        {
+                            CreatedUtc=DateTime.UtcNow.ToString("O"),MapIndex=map,PlayerFaction=(int)faction,
+                            EnemyFaction=(int)enemy,Difficulty=difficulty,HybridRuleLayer=true,
+                            InitialSnapshot=replaySnapshot,Entries=sim.Replay.ToList(),Hashes=replayHashes,
+                            MatchFinished=sim.Finished,Winner=sim.Winner,EndReason=sim.EndReason,FinalTicks=sim.TickIndex,
+                        };
+                        System.IO.Directory.CreateDirectory(replayDirectory);
+                        string name=$"{Maps.All[map].Name.Replace(' ','-')}-{faction}-{difficulty}.json";
+                        ReplayIO.Save(log,System.IO.Path.Combine(replayDirectory,name));
+                    }
+                    catch(Exception error){GD.PrintErr("Replay recording failed: "+error.Message);}
                 }
                 GD.Print(JsonSerializer.Serialize(new{type="result",threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
                     missileLaunches=Enumerable.Range(0,2).Select(team=>observedMissiles.Count(s=>s.Team==team)),
