@@ -116,6 +116,12 @@ public static class SkirmishBenchmark
                 }
                 if(replayDirectory!=null)
                 {
+                    // The benchmark owns this directory, so it also keeps it bounded: the newest 200 files
+                    // (ten default runs) survive, everything older is pruned after the run.
+                    try{ReplayStorage.Prune(replayDirectory,200);}catch(Exception){}
+                }
+                if(replayDirectory!=null)
+                {
                     try
                     {
                         var log=new ReplayLog

@@ -13,11 +13,11 @@ public sealed class SkirmishComparison
 {
     public string GeneratedUtc="";
     public string PathOld="",PathNew="";
-    public int Compared,Same,TimelineMoved,OutcomeChanged,MissingOld,MissingNew,OrderCountsChanged;
+    public int Compared,Same,TimelineMoved,OutcomeChanged,MissingOld,MissingNew,OrderCountsChanged,MatchesDiffering;
     public double LargestShiftSeconds;
     public string LargestShiftMatch="";
     public List<SkirmishComparisonRow> Rows=new();
-    public string Summary()=>$"compared {Compared}: same {Same}, timeline moved {TimelineMoved}, outcome changed {OutcomeChanged}, order counts changed {OrderCountsChanged}, missing {MissingOld}+{MissingNew}"+
+    public string Summary()=>$"compared {Compared}: same {Same}, timeline moved {TimelineMoved}, outcome changed {OutcomeChanged}, order counts changed {OrderCountsChanged}, recorded runs differing {MatchesDiffering}, missing {MissingOld}+{MissingNew}"+
         (TimelineMoved>0?$", largest shift {LargestShiftSeconds:F1}s ({LargestShiftMatch})":"");
 }
 public sealed class SkirmishComparisonRow
@@ -26,7 +26,10 @@ public sealed class SkirmishComparisonRow
     public int WinnerOld,WinnerNew;
     public double SecondsOld,SecondsNew,ShiftSeconds;
     public int InputsOld,InputsNew;
-    public string ActionsOld="",ActionsNew="";
+    public string ActionsOld="",ActionsNew="",DiffersAt="";
+    // Set when both runs recorded the same match: the first hash sample that differed, and whether the two
+    // recordings were identical for their whole length.
+    public int FirstDifferentTick=-1;
 }
 public static class SkirmishCompare
 {
@@ -60,6 +63,13 @@ public static class SkirmishCompare
     private static string Key(string difficulty,string map,string faction)=>$"{difficulty} / {map} / {faction}";
     // Per-match recordings are optional: when the directories are supplied, each row also reports how many
     // orders the match contained and the action mix, which is what makes a model or AI change legible.
+    private static ReplayLog? RecordingLog(string? directory,SkirmishComparisonRow row)
+    {
+        if(directory==null)return null;
+        string path=System.IO.Path.Combine(directory,RecordingName(row.Map,row.Faction,row.Difficulty));
+        if(!File.Exists(path))return null;
+        try{return ReplayIO.Load(path);}catch(Exception){return null;}
+    }
     private static string RecordingName(string map,string faction,string difficulty)
         =>$"{map.Replace(' ','-')}-{faction}-{difficulty}.json";
     private static (int Inputs,string Mix)? Recording(string? directory,string map,string faction,string difficulty)
@@ -93,6 +103,13 @@ public static class SkirmishCompare
             var newRecording=Recording(newReplays,row.Map,row.Faction,row.Difficulty);
             if(oldRecording is { } left){row.InputsOld=left.Inputs;row.ActionsOld=left.Mix;}
             if(newRecording is { } right){row.InputsNew=right.Inputs;row.ActionsNew=right.Mix;}
+            if(RecordingLog(oldReplays,row) is { } leftLog&&RecordingLog(newReplays,row) is { } rightLog)
+            {
+                var diff=ReplayDiff.Build(leftLog,rightLog);
+                row.FirstDifferentTick=diff.FirstDifferentTick;
+                row.DiffersAt=diff.FirstDifferentTick>=0?ReplayComparison.Time(diff.FirstDifferentTick):"identical";
+                if(diff.FirstDifferentTick>=0)comparison.MatchesDiffering++;
+            }
             row.Status=!hasOld?"missing-in-old":!hasNew?"missing-in-new":row.WinnerOld!=row.WinnerNew?"outcome-changed":row.ShiftSeconds!=0?"timeline-moved":"same";
             comparison.Compared+=hasOld&&hasNew?1:0;
             // Counted with a switch rather than a chain of else-ifs: the order-count line used to sit inside
@@ -149,6 +166,7 @@ public static class SkirmishCompare
             var comparison=Build(paths[0],paths[1],oldReplays,newReplays);
             foreach(var row in comparison.Rows.Where(entry=>entry.Status!="same"||entry.InputsOld!=entry.InputsNew))
                 report($"SKIRMISH_COMPARE_ROW {row.Status} {row.Map} {row.Faction} winner {row.WinnerOld}->{row.WinnerNew} seconds {row.SecondsOld:F0}->{row.SecondsNew:F0} ({row.ShiftSeconds:+0.0;-0.0}) orders {row.InputsOld}->{row.InputsNew}"+
+                    (row.DiffersAt.Length>0?$" first difference {row.DiffersAt}":"")+
                     (row.ActionsOld.Length>0?$" / old [{row.ActionsOld}]":"")+(row.ActionsNew.Length>0?$" / new [{row.ActionsNew}]":""));
             string output=System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://.build-cache"),"skirmish-compare.json");
             Write(comparison,output);

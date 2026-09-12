@@ -1379,3 +1379,30 @@ started being counted as missing-in-new and the fixture check failed with `missi
 counting is now a `switch`, and the same check is what proves the fix. Two more checks cover the
 recordings-attached path: per-match recordings add order counts and action mixes, and only matches whose count
 actually changed are counted. `TESTS_OK 1032`.
+
+## Where two recordings of the same match start to differ, and keeping their folders bounded
+
+A winner/timing table cannot say *when* a change started to matter. `--replay-diff=<a>,<b>` compares two
+recordings of the same match sample by sample and reports the **first tick whose world hash differs**, how
+many samples were identical before it, both hashes, and the recorded orders around that moment on each side.
+It exits 0 when the recordings are identical and 2 when they diverge, so a script can branch on it. Measured:
+
+- two real benchmark runs of the same match: `REPLAY_DIFF_OK identical for 214 samples (03:34)`
+- a synthetic second copy whose hashes start differing at 00:05 (what two genuinely different builds look
+  like to the tool): `REPLAY_DIFF_DIVERGED first difference at 00:06 after 5 identical samples (A
+  ce9b07bc4bb0fe75 vs B 94c15de611eaa42f)`, with the three orders around the split listed for both sides
+
+The synthetic case is labelled as such because a *hand-edited* recording cannot demonstrate this: dropping a
+recorded order leaves the recorded hashes untouched (that is what the input digest is for), so a genuine
+difference has to come from two real runs.
+
+Recordings, diagnostics, diffs and comparison reports accumulate, so `--prune-recordings=<dir>[,keep[,maxMB]]`
+and the replay list's **Clean up old files** button keep the newest files and optionally a size budget. The
+benchmark prunes its own `--record-replays` directory to the newest 200 files (ten default runs) after each
+run, and nothing else is ever deleted without the player asking. Measured: pruning a five-file scratch
+directory to the newest three reported `pruned 2 file(s)` and left `run-3, run-4, run-5`.
+
+Verification: seven new rule checks bring the suite to `TESTS_OK 1039` — identical recordings report every
+sample identical, the first differing sample is named with both hashes, the divergent moment shows the orders
+before and after it, different lengths are reported, the report round-trips, pruning keeps the newest files
+and reports what it freed, and pruning respects a size budget. Evidence: `playtests/replay-diff.log`.

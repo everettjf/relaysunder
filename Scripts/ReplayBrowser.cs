@@ -34,6 +34,8 @@ public partial class Main
         }
         ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
             .TooltipText="Copies the recording to your Desktop and opens the folder, so it can be shared.";
+        ButtonAt(replayBrowserBox,"Clean up old files",new(16,474),new(150,26),PruneReplayFolders)
+            .TooltipText="Keeps the newest 50 recordings and 20 diagnostics, diffs and comparisons; nothing else is touched.";
         ButtonAt(replayBrowserBox,"Compare newest two",new(216,510),new(150,30),CompareNewestReplays)
             .TooltipText="Compares the two newest recordings and writes a report.";
         ButtonAt(replayBrowserBox,"Diagnostics",new(374,510),new(96,30),()=>ShowReplayDiagnostics())
@@ -140,6 +142,14 @@ public partial class Main
         DisplayServer.ClipboardSet(line+" / file sha256 "+ReplayIO.FileSha256(entry.Path));
         replaySummary.Text="Details copied to the clipboard.";
         lastEvent="Replay details copied to the clipboard.";
+    }
+    private void PruneReplayFolders()
+    {
+        var result=ReplayStorage.PruneUserFolders();
+        replaySummary.Text=ReplayStorage.Describe(result);
+        lastEvent="Replay storage: "+ReplayStorage.Describe(result);
+        GD.Print($"REPLAY_PRUNE {ReplayStorage.Describe(result)}");
+        ShowReplayBrowser();
     }
     private void DeleteSelectedReplay()
     {

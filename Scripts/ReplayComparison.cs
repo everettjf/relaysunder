@@ -77,7 +77,8 @@ public sealed class ReplayComparison
         comparison.Notes=notes.ToArray();
         return comparison;
     }
-    private static string MapName(ReplayLog log)=>Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
+    internal static string MapNameOf(ReplayLog log)=>Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
+    private static string MapName(ReplayLog log)=>MapNameOf(log);
     private static double FirstOrder(ReplayLog log)=>log.Entries.Count==0?0:Seconds(log.Entries.Min(entry=>entry.Tick));
     private static double LongestGap(ReplayLog log)
     {
