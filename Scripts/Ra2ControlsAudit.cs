@@ -37,9 +37,13 @@ public partial class Main
             _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=false});
             if(tank.Revision==0||tank.Goal.DistanceTo(goal)>1.6f)throw new Exception("Right click release did not order");
 
-            // A right drag scrolls and must not order.
+            // A right drag scrolls and must not order. The point is derived from the battlefield bounds
+            // rather than hard-coded, because the audit also runs headless in the packaged verification
+            // where the window is smaller and a fixed pixel position can fall outside the battlefield.
             int revisions=tank.Revision;battleOffset=Vector2.Zero;
-            var start=new Vector2(700,400);
+            var start=new Vector2(BattleRight*.45f,80+(BattleBottom-80)*.5f);
+            if(start.X>=BattleRight||start.Y<80||start.Y>=BattleBottom)
+                throw new Exception($"Control audit point {start} is outside the battlefield (right={BattleRight} bottom={BattleBottom})");
             _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
             _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
             _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(40,0),ButtonIndex=MouseButton.Right,Pressed=false});
@@ -51,7 +55,8 @@ public partial class Main
             _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
             _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(2,0),Relative=new Vector2(2,0)});
             _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(2,0),ButtonIndex=MouseButton.Right,Pressed=false});
-            if(tank.Revision==revisions)throw new Exception("A sub-threshold drag cancelled the order");
+            if(tank.Revision==revisions)
+                throw new Exception($"A sub-threshold drag cancelled the order (point={start} right={BattleRight} bottom={BattleBottom} held={rightButtonHeld} dragged={rightButtonDragged} offset={battleOffset})");
 
             // Edge scrolling: only the battlefield edge moves the view, and never while suspended.
             battleOffset=Vector2.Zero;

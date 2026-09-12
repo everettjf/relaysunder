@@ -56,7 +56,22 @@ public partial class Main
             if(replayEntries.Any(entry=>entry.Path==path))throw new Exception("Deleted recording stayed in the list");
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
             if(replayBrowser.Visible)throw new Exception("Escape did not close the replay browser");
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete");
+            // Leaving a match while recording must save it rather than dropping it.
+            mapChoice.Select(0);StartMatch();SetProcess(false);
+            var beforeLeave=ReplayIO.Newest();
+            _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
+            if(!replayRecording)throw new Exception("F6 did not start the leave-recording fixture");
+            sim.Order(sim.Units.First(u=>u.Team==0&&u.Ready&&!u.Building),"move",-1,new Vector2(12,12),"Leave fixture",true);
+            for(int frame=0;frame<120;frame++)_Process(1f/30);
+            int entriesBefore=sim.Replay.Count;
+            ShowMenu();
+            if(replayRecording)throw new Exception("Leaving the match kept the recording open");
+            var afterLeave=ReplayIO.Newest();
+            if(afterLeave==null||afterLeave==beforeLeave)throw new Exception("Leaving the match did not save the recording");
+            var left=ReplayIO.Load(afterLeave);
+            if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
+            try{File.Delete(afterLeave);}catch(Exception){}
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave");
         }
         finally
         {

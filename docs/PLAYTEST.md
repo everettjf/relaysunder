@@ -975,3 +975,59 @@ and how many units were alive, which settles it:
 So the game holds its 30 Hz cadence; the hybrid tail is the cost of running a 7B model on the same Mac that
 is rendering a 4K match. Evidence: `playtests/native-match-rules-slow-frames.log`,
 `playtests/native-match-hybrid-qwen25-7b.log`.
+
+## A fresh packaged build, and the audit bug that packaging exposed
+
+The local packages in `dist/` predated this session's work and, worse, `tools/verify_macos_archive.py`
+**could never have passed**: it crashed at its manifest check with `NameError: json` because the module was
+never imported. That is fixed, the matching Godot 4.7.2 .NET export templates were reinstalled (they had
+been removed from this machine, which is why no package could be rebuilt), and `Signal Front.app` was
+re-exported and packaged: universal arm64 + x86_64, .NET 8.0.25 runtimes bundled, ad-hoc signed,
+`dist/Signal Front-macOS-local.zip` at 144 MB with notices, `BUILD.json` and checksums.
+
+Running the archive verifier then did what it is for: it re-extracted the archive **outside the repository
+and ran the packaged app's own audits in headless mode**, and `AuditRa2Controls` failed with "A
+sub-threshold drag cancelled the order" — deterministically, with no other Godot process running. The
+cause was a defect in the audit I added earlier this session: its right-drag checks used a hard-coded
+screen point `(700,400)`, which is inside the battlefield at the windowed sizes the audit had been run at
+but **outside it in the smaller headless viewport the packaged verification uses**. Because the press was
+rejected by the battlefield bounds while `rightButtonHeld` was still set from the previous fixture step,
+the following motion was classified as a drag and the release correctly did not order. The audit now
+derives its drag points from `BattleRight`/`BattleBottom`, asserts the point is inside the battlefield with
+the bounds in the failure message, and the headless packaged path passes:
+`RA2_CONTROLS_OK … shift-queued orders and Pause key` followed by `UI_LAYOUT_OK`.
+
+The distribution preflight now inspects a real bundle and reports only the documented open gates:
+`bundle_signature_valid` passes while `developer_id_signature`, `hardened_runtime`,
+`notarization_ticket_stapled` and `gatekeeper_accepts` are false, which is the expected state of an
+ad-hoc-signed development build. Evidence: `playtests/release-asset-gates.log`,
+`playtests/macos-archive-verification.log`.
+
+## The packaged verification found three more real defects
+
+Running the archive verifier end to end (rather than trusting the audits run from source) found a chain of
+defects that only appear in the shipped build:
+
+1. **A sub-threshold right drag cancelled the order** in the packaged app. The cause was my own audit: its
+   drag checks used a hard-coded screen point `(700,400)`, which is inside the battlefield at the windowed
+   sizes it had been run at but outside the smaller headless viewport the packaged verification uses. The
+   press was rejected by the battlefield bounds while `rightButtonHeld` was still set from the previous
+   fixture step, so the following motion was classified as a drag and the release correctly did not order.
+   The audit now derives its points from `BattleRight`/`BattleBottom` and asserts the point is inside the
+   battlefield, with the bounds in the failure message.
+2. **The naval drill menu entry no longer resolved.** `AuditNavalTraining` looked for a "Naval drill" button
+   among the menu's direct children, which broke silently when the home screen gained a quick/advanced page
+   split: the entry still exists and is reachable, but the audit's flat lookup failed with "Sequence
+   contains no matching element". The audit now walks the whole menu tree, and — more importantly — the
+   home-screen audit now **proves its own entries are reachable**: each mode entry must appear exactly once
+   and be visible on the page that offers it, which is what would have caught this when the menu changed.
+3. **The archive verifier itself could never pass.** It crashed on `NameError: json` at its manifest check,
+   it capped the training audit at 60 seconds when the audit needs several minutes, and it still expected
+   the "twelve map/faction cases" from when the game shipped six battlefields instead of twenty cases over
+   ten. The import is fixed, the caps are 900 s (300 s for the quick ones), and the expected case count is
+   read from the audit's own summary so adding a battlefield cannot invalidate the check again.
+
+With those fixed, the packaged app passes its own suite, the UI/music/quit audits, all twenty training
+cases and the naval training lifecycle (`NAVAL_TRAINING_OK`, `NAVAL_GRADUATION_OK`,
+`NAVAL_TRAINING_LIFECYCLE_OK`) from inside the extracted archive. Evidence:
+`playtests/macos-archive-verification.log`.

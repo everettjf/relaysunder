@@ -180,7 +180,7 @@ public partial class Main : Node2D
         ResetBattleCamera();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){if(replayRecording){sim.Recording=false;replayRecording=false;}airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     private string? replayStartSnapshot;
     private bool replayRuleLayer=true;
@@ -193,9 +193,20 @@ public partial class Main : Node2D
             sim.Replay.Clear();sim.Recording=true;replayRecording=true;replayStartedUtc=DateTime.UtcNow.ToString("O");
             replayStartSnapshot=SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval));replayHashes.Clear();
             replayRuleLayer=!(airControlsFixture||drillMode||(tutorial!=null&&tutorial.Stage!=10));
-            lastEvent="Recording a replay. Press F6 again to stop and save it.";
+            lastEvent="Recording a replay. It is saved when you stop, when the match ends, or when you leave.";
             return;
         }
+        StopReplayRecording("Recording stopped");
+    }
+    // A recording is never silently lost: the match ending, leaving for the menu, quitting the game and
+    // closing the window all save it first. The log is built from the snapshot captured when recording
+    // started, so it stays valid even after the match has finished.
+    private void AutoSaveRecording(string reason)
+    {
+        if(replayRecording)StopReplayRecording(reason);
+    }
+    private void StopReplayRecording(string reason)
+    {
         sim.Recording=false;replayRecording=false;
         var log=new ReplayLog
         {
@@ -207,7 +218,7 @@ public partial class Main : Node2D
         try
         {
             var path=ReplayIO.Save(log);
-            lastEvent=$"Replay saved ({log.Entries.Count} inputs, {log.Hashes.Count} hash samples): {System.IO.Path.GetFileName(path)}";
+            lastEvent=$"{reason}: replay saved ({log.Entries.Count} inputs, {log.Hashes.Count} hash samples) as {System.IO.Path.GetFileName(path)}";
             GD.Print($"REPLAY_SAVED path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be saved: "+error.Message;GD.PrintErr(error);}
@@ -294,7 +305,7 @@ public partial class Main : Node2D
             }
 
         }
-            if(running&&sim.Finished&&!result.Visible){session.Cancel();ResetTrackedRequest();pending=null;status="Match complete";result.Visible=true;sidebar.Visible=false;UpdateDebrief();GD.Print($"MATCH_END winner={sim.Winner} time={sim.Time} decisions={sim.Applied}");}
+            if(running&&sim.Finished&&!result.Visible){AutoSaveRecording("Match complete");session.Cancel();ResetTrackedRequest();pending=null;status="Match complete";result.Visible=true;sidebar.Visible=false;UpdateDebrief();GD.Print($"MATCH_END winner={sim.Winner} time={sim.Time} decisions={sim.Applied}");}
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessSim+=allocNow-allocMark;allocMark=allocNow;}
         if(!sim.Finished)destructionAfterEnd=0;else if(running&&!paused)destructionAfterEnd+=MathF.Min((float)delta,.1f);
         selected.RemoveWhere(id=>sim.Get(id)==null);
@@ -548,5 +559,5 @@ public partial class Main : Node2D
         if(paused)DrawPauseOverlay();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;allocDraw+=GC.GetAllocatedBytesForCurrentThread()-drawAllocatedBefore;}
     }
-    public override void _ExitTree(){if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
+    public override void _ExitTree(){AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

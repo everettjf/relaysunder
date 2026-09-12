@@ -23,8 +23,8 @@
     },
     {
       "path": "Assets/Buildings/drone-bay-v1.png",
-      "sha256": "5bb15eaf056cb1d5596d99994efe8ad9f8c3d7daf6077a59e37d159e0d1c35d5",
-      "bytes": 1901248,
+      "sha256": "0d16c295cd5dd73c59760823a1e6c3f231b66645ae704bdad042d35d6fefa3fa",
+      "bytes": 1865227,
       "type": "generated raster (recorded)",
       "evidence": [
         "Assets/Buildings/PROVENANCE.md",

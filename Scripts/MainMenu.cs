@@ -217,6 +217,20 @@ public partial class Main
                 throw new Exception("Quick start lost its primary action");
             if(!quitMenuButton.Visible)
                 throw new Exception("Main menu has no visible way to quit the game");
+            // Every mode the home screen offers must actually be reachable. The naval drill entry moved to
+            // the advanced page when the home screen gained pages and its audit then failed with "Sequence
+            // contains no matching element", so the menu now proves its own entries are present once and
+            // visible on the page that offers them.
+            foreach(var (entry,onAdvanced) in new[]{("GUIDED TRAINING / start here",false),("Naval drill",true)})
+            {
+                var matches=Descendants(menu).OfType<Button>().Where(b=>b.Text==entry).ToArray();
+                if(matches.Length!=1)
+                    throw new Exception($"Home screen entry '{entry}' appears {matches.Length} times");
+                SelectMenuTab(onAdvanced);
+                if(!matches[0].Visible||!Descendants(onAdvanced?menuAdvancedPage:menuQuickPage).Contains(matches[0]))
+                    throw new Exception($"Home screen entry '{entry}' is not visible on the {(onAdvanced?"advanced":"quick")} page");
+            }
+            SelectMenuTab(previous);
             // The panel is docked to the right so the menu art stays visible; it must not creep back
             // to the middle of the screen.
             if(menu.Position.X+menu.Size.X*.5f<=ScreenSize.X*.5f||menu.Position.X<0||menu.Position.Y<0)

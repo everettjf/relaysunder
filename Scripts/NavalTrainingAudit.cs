@@ -10,7 +10,9 @@ public partial class Main
         try
         {
             models.Clear();models.AddItem("audit-model-no-network");models.Select(0);mapChoice.Select(0);factionChoice.Select(1);
-            menu.GetChildren().OfType<Button>().Single(b=>b.Text=="Naval drill").EmitSignal(Button.SignalName.Pressed);
+            // The entry lives on the menu's advanced page, so the lookup walks the whole menu tree instead
+            // of assuming a flat list; this broke silently when the home screen was reorganised.
+            MenuButton("Naval drill").EmitSignal(Button.SignalName.Pressed);
             if(!navalTraining||sim.MapIndex!=2||sim.Teams[0].Faction!=Faction.Veil)throw new Exception("Naval menu entry failed");
             void Step(float seconds)
             {for(int i=0;i<(int)(seconds*30)&&!sim.Finished;i++){sim.TickHybridAi();sim.Tick(1f/30);UpdateNavalTraining();}}

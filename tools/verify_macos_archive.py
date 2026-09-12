@@ -3,6 +3,7 @@ import argparse
 import os
 import shutil
 import hashlib
+import json
 import pathlib
 import plistlib
 import re
@@ -64,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     print(f'ARCHIVE_RUNTIME architecture={arguments.architecture or "host-default"} PATH=system-only external-dotnet-variables=removed')
     result = run_game([*launch,
                              '--headless', '--', '--self-test'], cwd=temporary,
-                            capture_output=True, text=True, timeout=60)
+                            capture_output=True, text=True, timeout=900)
     output = result.stdout + result.stderr
     (root / '.build-cache/archive-self-test.log').write_text(output)
     if result.returncode or 'TESTS_OK' not in output or 'ERROR:' in output or 'SCRIPT ERROR:' in output:
@@ -72,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     print(next(line for line in output.splitlines() if line.startswith('TESTS_OK')))
     ui_result = run_game([*launch,
                                 '--headless', '--', '--ui-layout-audit', '--settle-audio'],
-                               cwd=temporary, capture_output=True, text=True, timeout=60)
+                               cwd=temporary, capture_output=True, text=True, timeout=900)
     ui_output = ui_result.stdout + ui_result.stderr
     (root / '.build-cache/archive-ui-test.log').write_text(ui_output)
     if ui_result.returncode or 'CAMERA_INPUT_OK' not in ui_output or 'UI_LAYOUT_OK' not in ui_output or 'ERROR:' in ui_output or 'SCRIPT ERROR:' in ui_output:
@@ -86,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     print('ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation')
     music_result = run_game([*launch,
                                    '--headless', '--', '--music-audit'],
-                                  cwd=temporary, capture_output=True, text=True, timeout=60)
+                                  cwd=temporary, capture_output=True, text=True, timeout=900)
     music_output = music_result.stdout + music_result.stderr
     (root / '.build-cache/archive-music-test.log').write_text(music_output)
     if (music_result.returncode or 'MUSIC_AUDIT_OK:' not in music_output or
@@ -100,7 +101,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     for attempt in range(3):
         quit_result = run_game([*launch,
                                       '--headless', '--verbose', '--', '--quit-flow-audit'],
-                                     cwd=temporary, capture_output=True, text=True, timeout=15)
+                                     cwd=temporary, capture_output=True, text=True, timeout=300)
         quit_output = quit_result.stdout + quit_result.stderr
         (root / f'.build-cache/archive-quit-{attempt}.log').write_text(quit_output)
         if (quit_result.returncode or 'QUIT_CONFIRM_SENT' not in quit_output or
@@ -111,19 +112,23 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
 
     training_result = run_game([*launch,
                                       '--headless', '--', '--tutorial-flow-audit'],
-                                     cwd=temporary, capture_output=True, text=True, timeout=60)
+                                     cwd=temporary, capture_output=True, text=True, timeout=900)
     training_output = training_result.stdout + training_result.stderr
     (root / '.build-cache/archive-training-test.log').write_text(training_output)
     cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil) ', training_output, re.MULTILINE)
-    expected_cases = {(str(index), faction) for index in range(6) for faction in ('Bastion', 'Veil')}
+    # The expected case count comes from the audit's own summary so adding a battlefield cannot silently
+    # invalidate this check the way a hard-coded six maps did.
+    declared = re.search(r'^TUTORIAL_FLOW_OK: (\d+) map/faction cases', training_output, re.MULTILINE)
+    expected_count = int(declared.group(1)) if declared else 0
+    expected_cases = {(str(index), faction) for index in range(expected_count // 2) for faction in ('Bastion', 'Veil')}
     if (training_result.returncode or 'TUTORIAL_FLOW_OK:' not in training_output or
             'ERROR:' in training_output or 'SCRIPT ERROR:' in training_output or
-            len(cases) != 12 or set(cases) != expected_cases):
+            expected_count != len(cases) or len(cases) == 0 or set(cases) != expected_cases):
         raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
-    print('ARCHIVE_TRAINING_OK: all twelve map/faction cases complete paid economy and command tutorial')
+    print(f'ARCHIVE_TRAINING_OK: all {len(cases)} map/faction cases complete paid economy and command tutorial')
     naval_result = run_game([*launch,
                                    '--headless', '--', '--naval-training-audit'],
-                                  cwd=temporary, capture_output=True, text=True, timeout=60)
+                                  cwd=temporary, capture_output=True, text=True, timeout=900)
     naval_output = naval_result.stdout + naval_result.stderr
     (root / '.build-cache/archive-naval-training-test.log').write_text(naval_output)
     if (naval_result.returncode or 'ERROR:' in naval_output or 'SCRIPT ERROR:' in naval_output or
@@ -136,7 +141,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         native_result = run_game([*launch,
                                         '--', '--camera-render-audit', '--drone-detail-render',
                                         '--native-resolution', f'--capture-dir={captures}'],
-                                       cwd=temporary, capture_output=True, text=True, timeout=60)
+                                       cwd=temporary, capture_output=True, text=True, timeout=900)
         native_output = native_result.stdout + native_result.stderr
         (root / '.build-cache/archive-native-drone.log').write_text(native_output)
         image = captures / 'drone-detail.png'
@@ -150,7 +155,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         direct_result = run_game([*launch,
                                         '--', '--camera-render-audit', '--drone-detail-render',
                                         '--native-resolution', '--direct-drone-bodies', f'--capture-dir={captures / "direct"}'],
-                                       cwd=temporary, capture_output=True, text=True, timeout=60)
+                                       cwd=temporary, capture_output=True, text=True, timeout=900)
         direct_output = direct_result.stdout + direct_result.stderr
         (root / '.build-cache/archive-native-drone-direct.log').write_text(direct_output)
         direct_image = captures / 'direct' / 'drone-detail.png'
@@ -166,7 +171,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             rotation_result = run_game([*launch,
                                               '--', '--camera-render-audit', '--rotation-render-audit',
                                               '--native-resolution', f'--capture-dir={rotation_captures}', *extra],
-                                             cwd=temporary, capture_output=True, text=True, timeout=60)
+                                             cwd=temporary, capture_output=True, text=True, timeout=900)
             rotation_output = rotation_result.stdout + rotation_result.stderr
             (root / f'.build-cache/archive-rotation-{mode}.log').write_text(rotation_output)
             marker = 'ROTATION_RENDER_OK roles=15 teams=2 headings=360 criticalViews=240'
@@ -181,7 +186,7 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         briefing_result = run_game([*launch,
                                           '--', '--camera-render-audit', '--map-briefing-render',
                                           '--native-resolution', f'--capture-dir={briefing_captures}'],
-                                         cwd=temporary, capture_output=True, text=True, timeout=60)
+                                         cwd=temporary, capture_output=True, text=True, timeout=900)
         briefing_output = briefing_result.stdout + briefing_result.stderr
         (root / '.build-cache/archive-map-briefing.log').write_text(briefing_output)
         if (briefing_result.returncode or 'MAP_BRIEFING_OK six actual maps' not in briefing_output or

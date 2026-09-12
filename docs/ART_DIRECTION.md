@@ -91,3 +91,11 @@ Build passed with no warnings/errors. Native normal, 2.011× and reset captures 
 Native training showed that unfinished buildings looked ready apart from small progress indicators. The structure renderer now dims unfinished sprite buildings, draws amber assembly uprights and a progress-dependent rail, and appends BUILDING plus percentage to the name. The existing progress bar remains. Completed buildings revert to their original tint and label and lose the assembly overlay; no gameplay timings or costs were changed. Procedural structures get the overlay and label but retain some fixed-color components.
 
 Build passed. Native render fixture at half completion was visually compared with the same building after 20 seconds of actual simulation ticks. The scaffold, amber percentage and dimming disappeared when Construction reached zero. Evidence: `playtests/construction-half.png`, `construction-complete.png`, `construction-render.log` (CONSTRUCTION_RENDER_OK), 3456×2160 content. The fixture starts a factory halfway through construction; this is visual transition validation, not another complete UI build walkthrough. Current archives predate this change.
+
+## Drone bay corner alpha cleared
+
+`Assets/Buildings/drone-bay-v1.png` shipped with one pixel of its bottom-left canvas corner at alpha 1
+instead of 0, which the sprite gate reports as `canvas corners must be transparent`. The pixel is now
+fully transparent; the change is one pixel of alpha on an otherwise identical RGBA canvas, the recorded
+inventory hash and byte count were updated to match, and `tools/verify_sprite_assets.py` and
+`tools/verify_asset_inventory.py --release` both pass. Evidence: `playtests/release-asset-gates.log`.

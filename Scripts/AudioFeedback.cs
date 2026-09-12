@@ -106,6 +106,8 @@ public partial class Main
         if(quittingApplication||quitDialog.Visible)return;
         RequestQuit();
     }
+    // Quitting during a match must still keep any replay being recorded.
+    private void AutoSaveRecordingBeforeQuit()=>AutoSaveRecording("Application quit");
     private void RequestQuit()
     {
         leaveForMenu=false;
@@ -236,7 +238,7 @@ public partial class Main
         GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
         quitDialog=new ConfirmationDialog{Title="Quit Signal Front",OkButtonText="Quit game",CancelButtonText="Keep playing",Exclusive=true};
         AddChild(quitDialog);
-        quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else QuitWithAudio();};
+        quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
         var box=Panel(audioSettings,new(355,158),new(570,484),ink);
