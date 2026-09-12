@@ -46,6 +46,13 @@ by one of these projects:
 4. record the influence here and in the commit message, naming the subsystem, so provenance is never a
    surprise later.
 
+### Placeholder artwork
+
+Reference artwork from another game may be evaluated locally, but it must be declared and is refused by
+the release path: see `docs/licenses/PLACEHOLDER_ASSETS.md`. Nothing is registered today, so no
+third-party artwork is present in this repository. Prefer keeping reference material outside the
+repository entirely.
+
 ### Influence register
 
 | Subsystem | Source of the idea | Implemented in |

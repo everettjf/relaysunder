@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py')], check=True)
+subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py'), '--release'], check=True)
 app = root / 'dist/Signal Front.app'
 archive = root / 'dist/Signal Front-macOS-local.zip'
 with (app / 'Contents/Info.plist').open('rb') as source:
@@ -35,7 +35,9 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
         source = packages / f'microsoft.netcore.app.runtime.{rid}' / version
         for name in ('LICENSE.TXT', 'THIRD-PARTY-NOTICES.TXT'):
             shutil.copy(source / name, notices / f'dotnet-{architecture}-{name}')
+    inventory = json.loads((root / 'docs/licenses/ASSET_INVENTORY.json').read_text())
     manifest = {
+        'placeholder_assets': sum(1 for record in inventory['assets'] if record.get('origin') == 'third-party-placeholder'),
         'version': info['CFBundleShortVersionString'],
         'bundle_identifier': info['CFBundleIdentifier'],
         'built_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),

@@ -1,8 +1,18 @@
-"""Validate the retained source-asset inventory, not legal rights or imported PCK bytes."""
+"""Validate the retained source-asset inventory, not legal rights or imported PCK bytes.
+
+A record may carry "origin": "third-party-placeholder" for artwork that is only being used while a
+system is being built (for example a reference sprite exported from another game's data). Such records
+are allowed during development and rejected by --release, which is how the packager runs this check, so
+placeholder art cannot reach a distributed build without someone deliberately removing the gate.
+"""
+import argparse
 import hashlib
 import json
 from pathlib import Path
 
+arguments = argparse.ArgumentParser(description=__doc__)
+arguments.add_argument('--release', action='store_true', help='fail while any placeholder asset remains')
+options = arguments.parse_args()
 root = Path(__file__).resolve().parents[1]
 inventory = json.loads((root / 'docs/licenses/ASSET_INVENTORY.json').read_text())
 assets = inventory['assets']
@@ -17,4 +27,12 @@ for record in assets:
         raise SystemExit('Source asset changed without an inventory update: ' + record['path'])
     if not record['evidence'] or any(not (root / path).is_file() for path in record['evidence']):
         raise SystemExit('Missing retained source record: ' + record['path'])
-print(f'ASSET_INVENTORY_OK: {len(assets)} source assets, hashes and retained evidence; not legal clearance')
+placeholders = [record['path'] for record in assets if record.get('origin') == 'third-party-placeholder']
+if placeholders and options.release:
+    print('PLACEHOLDER_ASSETS_PRESENT: replace these before packaging')
+    for path in placeholders:
+        print('  ' + path)
+    print('  see docs/licenses/PLACEHOLDER_ASSETS.md')
+    raise SystemExit(1)
+suffix = f', {len(placeholders)} third-party placeholders' if placeholders else ''
+print(f'ASSET_INVENTORY_OK: {len(assets)} source assets, hashes and retained evidence{suffix}; not legal clearance')

@@ -56,6 +56,9 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         raise SystemExit('Archive contains stale third-party notices')
     app = stage / 'Signal Front.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
+    shipped_manifest = json.loads((stage / 'BUILD.json').read_text())
+    if shipped_manifest.get('placeholder_assets') != 0:
+        raise SystemExit('Archive was built with placeholder assets; replace them before release')
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
     launch = (["/usr/bin/arch", "-" + arguments.architecture] if arguments.architecture else []) + [str(app / 'Contents/MacOS' / info['CFBundleExecutable'])]
     print(f'ARCHIVE_RUNTIME architecture={arguments.architecture or "host-default"} PATH=system-only external-dotnet-variables=removed')

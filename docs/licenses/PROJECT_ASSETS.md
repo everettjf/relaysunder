@@ -6,4 +6,6 @@ The nine raster textures have project records describing built-in image generati
 
 The project icon is a small SVG stored in Assets/icon.svg. Its repository source is available; a separate creation log is not retained. Remaining mobile-unit/defense drawings and effects are procedural C# drawing code. Sound cues are synthesized by SoundSynthesis in Scripts/AudioFeedback.cs. The original four-chord ambient score and combat layer are synthesized by Scripts/MusicSynthesis.cs; no external audio recordings or sampled music are loaded. The game uses Godot's fallback font rather than a separately supplied font file.
 
+Placeholder rule: any file under `Assets/` whose inventory record carries `"origin": "third-party-placeholder"` is development-only. The packager runs the inventory check with `--release` and refuses to build while one exists, and a packaged archive records the count in `BUILD.json` for the archive verifier. See `PLACEHOLDER_ASSETS.md`. Currently registered: none.
+
 Godot license and bundled dependency notices accompany this file. The package also carries the LICENSE and THIRD-PARTY-NOTICES files from each bundled .NET runtime. No license to third-party Red Alert artwork, branding or audio is asserted by this inventory. Full project rights review and platform submission disclosures remain release work.
