@@ -112,6 +112,14 @@ Right-clicking the relay with rifle squads or rocket teams creates a persistent 
 
 ### Save and resume
 
+**F6 records a replay** of the current match — the starting world, every order you or the model issue, and a
+world-state hash every thirty ticks — and writes it to the player data directory when you press F6 again.
+**F7 plays the most recent recording back** through the normal renderer: Space pauses, 1–4 select 1×/2×/4×/8×,
+and Escape returns to the menu. Playback re-simulates the match from the recording and compares every hash
+sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;
+`--replay-verify=<file>` performs the same check headlessly. Because the simulation is deterministic, a
+replay is orders plus a seed rather than a video, and the file stays a few kilobytes.
+
 F5 or **Save** writes one quicksave slot during an active skirmish, including while paused. F9, **Load**, or **Load saved skirmish** on the menu restores it paused; Space resumes. Training and completed matches cannot overwrite the skirmish save.
 
 The versioned JSON save lives at Godot `user://saves/quicksave.json`. Writes validate data, flush temporary files and replace the slot. The previous valid quicksave is kept as `quicksave.json.bak`; damaged primary files never replace a valid backup. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery while keeping the primary file unchanged. Saves preserve economy, production, units and manual tasks, ore intelligence, exploration, relay ownership, and in-flight siege shells. Pending model requests, selection groups and visual shot flashes are not retained. Loading discards old requests and refreshes unit revisions; the saved AI mode is restored; a selected local model is requested again on resume, while rules-only saves skip inference. If neither copy is usable, loading reports an error without replacing the current session. Multiple slots and migration from future schema versions are not yet implemented.

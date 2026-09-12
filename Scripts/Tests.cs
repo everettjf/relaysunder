@@ -64,6 +64,7 @@ public static class Tests
             QueueOrderTests.Run(Check);
             ReplayTests.Run(Check);
             PathBurstTests.Run(Check);
+            ReplayFileTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);

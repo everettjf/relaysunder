@@ -2,6 +2,8 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Text.Json;
 namespace SignalFront;
 // Replay of a deterministic match: the log holds every input that came from outside the simulation plus
 // a world hash every thirty ticks. Replaying means building the same starting world, feeding each
@@ -9,22 +11,112 @@ namespace SignalFront;
 // stream. The first differing tick is reported, which turns "these two runs disagree" into a location.
 public sealed class ReplayLog
 {
+    public int Version=1;
+    public string CreatedUtc="";
     public int MapIndex;
-    public int PlayerFaction;
-    public int EnemyFaction;
+    public int PlayerFaction=(int)Faction.Bastion;
+    public int EnemyFaction=(int)Faction.Veil;
     public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;
+    public string Model="";
+    public bool Tactical=true;
+    public float Gap=1;
+    // The exact world the recording started from. A match begun from a loaded game cannot be rebuilt
+    // from its map index alone, so the starting snapshot travels with the log.
+    public string? InitialSnapshot;
     public int HashInterval=30;
+    // Tutorials, drills and the developer fixtures skip the hybrid rule layer, so a recording has to say
+    // whether the replay should run it; otherwise playback would diverge from an honest recording.
+    public bool HybridRuleLayer=true;
     public List<ReplayEntry> Entries=new();
     public List<(int Tick,ulong Hash)> Hashes=new();
+}
+// One implementation of "how a replay is played", used by the headless verifier, the file verifier and
+// the in-game player, so a recorded match cannot verify one way and play back another.
+public sealed class ReplaySession
+{
+    public readonly ReplayLog Log;
+    public readonly Simulation Sim;
+    public bool Finished{get;private set;}
+    public bool Verified{get;private set;}=true;
+    public int DivergentTick{get;private set;}=-1;
+    public string Status{get;private set;}="";
+    // Deliberate divergence injectors: the checks and the benchmark drop recorded inputs through these to
+    // prove that the hash comparison actually bites instead of always reporting success.
+    public int SkipEntries;
+    public bool DropFirstEntry;
+    private int entryCursor,hashCursor;
+    public ReplaySession(ReplayLog log)
+    {
+        Log=log;
+        Sim=ReplayRunner.CreateWorld(log);
+    }
+    public void Step()
+    {
+        if(Finished)return;
+        int tick=Sim.TickIndex;
+        while(entryCursor<Log.Entries.Count&&Log.Entries[entryCursor].Tick<=tick)
+        {
+            var entry=Log.Entries[entryCursor++];
+            if(entryCursor<=SkipEntries)continue;
+            if(DropFirstEntry){DropFirstEntry=false;continue;}
+            ReplayRunner.ApplyEntry(Sim,entry);
+        }
+        if(Log.HybridRuleLayer)Sim.TickHybridAi();
+        Sim.Tick(1f/30);
+        if(hashCursor<Log.Hashes.Count&&Sim.TickIndex>=Log.Hashes[hashCursor].Tick)
+        {
+            var expected=Log.Hashes[hashCursor++];
+            ulong actual=Sim.WorldHash();
+            if(actual!=expected.Hash)
+            {
+                Verified=false;
+                if(DivergentTick<0)DivergentTick=expected.Tick;
+                Status=$"REPLAY_DIVERGED tick={expected.Tick} expected={expected.Hash:x16} actual={actual:x16}";
+            }
+        }
+        if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=(Log.Hashes.Count>0?Log.Hashes[^1].Tick:0))
+        {
+            Finished=true;
+            if(Status.Length==0)Status=$"REPLAY_MATCH_OK ticks={Sim.TickIndex} hashes={hashCursor} appliedOrders={Log.Entries.Count}";
+        }
+    }
+    public void Step(int ticks){for(int i=0;i<ticks&&!Finished;i++)Step();}
 }
 public static class ReplayRunner
 {
     public const int TickStep=30;
+    public static Simulation CreateWorld(ReplayLog log)
+    {
+        if(!string.IsNullOrEmpty(log.InitialSnapshot))
+        {
+            var restored=Simulation.Restore(SaveGame.Decode(log.InitialSnapshot));
+            restored.ResetPathPlanning();
+            return restored;
+        }
+        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty};
+    }
+    public static void ApplyEntry(Simulation sim,ReplayEntry entry)
+    {
+        if(entry.Action.StartsWith("build:",StringComparison.Ordinal))
+        {
+            sim.Build(entry.UnitId,(Kind)int.Parse(entry.Action["build:".Length..]),new(entry.GoalX,entry.GoalY),out _);
+            return;
+        }
+        if(entry.Action.StartsWith("enqueue:",StringComparison.Ordinal))
+        {
+            sim.Enqueue(entry.UnitId,(Kind)int.Parse(entry.Action["enqueue:".Length..]),entry.Target,out _);
+            return;
+        }
+        var unit=sim.Get(entry.UnitId);
+        if(unit==null||!unit.Alive)return;
+        sim.Order(unit,entry.Action,entry.Target,new(entry.GoalX,entry.GoalY),entry.Reason,true,entry.Queued);
+    }
     // Runs a match while recording, then replays it and reports the first divergent tick.
-    public static (ReplayLog Log,string Report) RecordAndVerify(string name,Func<Simulation> create,int ticks,Action<Simulation,int> script,Action<Simulation> perTick)
+    public static (ReplayLog Log,string Report) RecordAndVerify(string name,Func<Simulation> create,int ticks,Action<Simulation,int> script,Action<Simulation> perTick,bool hybridRuleLayer=true)
     {
         var log=new ReplayLog();
         var live=create();
+        log.InitialSnapshot=SaveGame.Encode(live.Snapshot());
         live.Recording=true;
         var hashes=new List<(int Tick,ulong Hash)>();
         for(int tick=0;tick<ticks;tick++)
@@ -34,6 +126,8 @@ public static class ReplayRunner
             live.Tick(1f/30);
             if(tick%TickStep==TickStep-1)hashes.Add((live.TickIndex,live.WorldHash()));
         }
+        log.CreatedUtc=DateTime.UtcNow.ToString("O");
+        log.HybridRuleLayer=hybridRuleLayer;
         log.MapIndex=live.MapIndex;log.PlayerFaction=(int)live.Teams[0].Faction;log.EnemyFaction=(int)live.Teams[1].Faction;
         log.Difficulty=live.Difficulty;log.Entries=live.Replay.ToList();log.Hashes=hashes;
         var report=Verify(log,create,ticks,perTick);
@@ -43,46 +137,42 @@ public static class ReplayRunner
     // deliberate divergence, and dropOrder removes a recorded input so the report can be checked.
     public static string Verify(ReplayLog log,Func<Simulation> create,int ticks,Action<Simulation> perTick,int orderOffset=0,bool dropOneOrder=false)
     {
-        var sim=create();
-        int applied=0,expected=0;
-        bool dropped=false;
-        for(int tick=0;tick<ticks;tick++)
+        // The verifier drives the same session the game plays back, so the only difference is where the
+        // world comes from: here the caller's factory, in the game the recorded snapshot.
+        if(create!=null&&log.InitialSnapshot==null)
         {
-            for(int i=orderOffset;i<log.Entries.Count;i++)
+            // Fixtures that build their world through a factory verify against that world.
+            return VerifyWith(log,create(),ticks,perTick,orderOffset,dropOneOrder);
+        }
+        var session=new ReplaySession(log){SkipEntries=orderOffset,DropFirstEntry=dropOneOrder};
+        session.Step(ticks);
+        return session.Status.Length>0?session.Status:$"REPLAY_MATCH_OK ticks={session.Sim.TickIndex} hashes={log.Hashes.Count}";
+    }
+    // Verification against an explicitly supplied world, used by the fixture checks.
+    private static string VerifyWith(ReplayLog log,Simulation sim,int ticks,Action<Simulation> perTick,int orderOffset,bool dropOneOrder)
+    {
+        int applied=0,expected=0,entryCursor=0;bool dropped=false;
+        while(sim.TickIndex<ticks)
+        {
+            int tick=sim.TickIndex;
+            while(entryCursor<log.Entries.Count&&log.Entries[entryCursor].Tick<=tick)
             {
-                var entry=log.Entries[i];
-                if(entry.Tick>tick)break;
+                var entry=log.Entries[entryCursor++];
                 if(entry.Tick<tick)continue;
                 if(dropOneOrder&&!dropped){dropped=true;continue;}
-                if(entry.Action.StartsWith("build:",StringComparison.Ordinal))
-                {
-                    sim.Build(entry.UnitId,(Kind)int.Parse(entry.Action["build:".Length..]),new(entry.GoalX,entry.GoalY),out _,external:true);
-                    applied++;
-                    continue;
-                }
-                if(entry.Action.StartsWith("enqueue:",StringComparison.Ordinal))
-                {
-                    sim.Enqueue(entry.UnitId,(Kind)int.Parse(entry.Action["enqueue:".Length..]),entry.Target,out _,external:true);
-                    applied++;
-                    continue;
-                }
-                var unit=sim.Get(entry.UnitId);
-                if(unit==null||!unit.Alive)continue;
-                sim.Order(unit,entry.Action,entry.Target,new(entry.GoalX,entry.GoalY),entry.Reason,true,entry.Queued);
-                applied++;
+                ApplyEntry(sim,entry);applied++;
             }
             perTick(sim);
             sim.Tick(1f/30);
-            if(tick%TickStep==TickStep-1)
+            if(expected<log.Hashes.Count&&sim.TickIndex>=log.Hashes[expected].Tick)
             {
-                if(expected>=log.Hashes.Count)break;
                 var recorded=log.Hashes[expected++];
                 ulong actual=sim.WorldHash();
                 if(actual!=recorded.Hash)
                     return $"REPLAY_DIVERGED tick={recorded.Tick} expected={recorded.Hash:x16} actual={actual:x16} appliedOrders={applied}";
             }
         }
-        return $"REPLAY_MATCH_OK ticks={ticks} hashes={expected} appliedOrders={applied}";
+        return $"REPLAY_MATCH_OK ticks={sim.TickIndex} hashes={expected} appliedOrders={applied}";
     }
 }
 
@@ -115,6 +205,13 @@ public static class ReplayBenchmark
                 sim=>sim.TickHybridAi());
             GD.Print($"REPLAY_{report}");
             if(!report.Contains("REPLAY_MATCH_OK"))failures++;
+            if(map==Maps.DefaultIndex)
+            {
+                // Keep one recording on disk so `--replay-verify=<file>` and the in-game player have a
+                // real artifact to work from.
+                var path=ReplayIO.Save(log);
+                GD.Print($"REPLAY_FILE_WRITTEN path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
+            }
             var broken=ReplayRunner.Verify(log,()=>Create(map),90*30,sim=>sim.TickHybridAi(),orderOffset:1);
             GD.Print($"REPLAY_{map}_DROPPED_FIRST_INPUT {broken}");
             if(!broken.StartsWith("REPLAY_DIVERGED",StringComparison.Ordinal))
@@ -127,4 +224,57 @@ public static class ReplayBenchmark
         tree.Quit(failures==0?0:1);
     }
     private static Simulation Create(int map)=>new Simulation(map,Faction.Bastion,Faction.Veil){Difficulty=OpponentDifficulty.Standard};
+}
+
+// Reading and writing replay files, and finding the newest one for the in-game player.
+public static class ReplayIO
+{
+    public static string Directory=>ProjectSettings.GlobalizePath("user://replays");
+    public static string NewPath(ReplayLog log)
+    {
+        System.IO.Directory.CreateDirectory(Directory);
+        string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string map=Maps.All[log.MapIndex].Name.Replace(' ','-');
+        return System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
+    }
+    public static string Save(ReplayLog log,string? path=null)
+    {
+        path??=NewPath(log);
+        System.IO.File.WriteAllText(path,JsonSerializer.Serialize(log,SaveGame.Options));
+        return path;
+    }
+    public static ReplayLog Load(string path)
+    {
+        var log=JsonSerializer.Deserialize<ReplayLog>(System.IO.File.ReadAllText(path),SaveGame.Options)
+            ??throw new InvalidDataException("Replay file is empty or unreadable.");
+        if(log.Version!=1||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
+            throw new InvalidDataException("Replay file is not a Signal Front replay.");
+        return log;
+    }
+    public static string? Newest()
+    {
+        if(!System.IO.Directory.Exists(Directory))return null;
+        return new System.IO.DirectoryInfo(Directory).GetFiles("*.json")
+            .OrderByDescending(file=>file.LastWriteTimeUtc).FirstOrDefault()?.FullName;
+    }
+}
+
+// Headless verification of a replay file: rebuild the recorded world, play it through the shared session
+// and report whether every hash sample matched. Used by `--replay-verify=<file>`.
+public static class ReplayFileVerifier
+{
+    public static int Run(string path,Action<string> report,Action<string> fail)
+    {
+        try
+        {
+            var log=ReplayIO.Load(path);
+            var session=new ReplaySession(log);
+            long guard=30L*60*60;
+            while(!session.Finished&&session.Sim.TickIndex<guard)session.Step();
+            var summary=$"{System.IO.Path.GetFileName(path)} map={Maps.All[log.MapIndex].Name} entries={log.Entries.Count} hashes={log.Hashes.Count} ticks={session.Sim.TickIndex}";
+            report($"REPLAY_FILE {(session.Verified?"OK":"DIVERGED")} {summary} {session.Status}");
+            return session.Verified?0:1;
+        }
+        catch(Exception error){fail("REPLAY_FILE_FAILED "+error.Message);return 1;}
+    }
 }

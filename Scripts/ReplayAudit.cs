@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+using Godot;
+using System;
+using System.IO;
+using System.Linq;
+namespace SignalFront;
+// Drives the player-facing replay path through the real hotkeys: record a short match, stop and save it,
+// play it back through the live renderer, confirm the hash comparison passes and that Escape returns to
+// the menu. The headless rule checks cover the format and the session; this covers the wiring.
+public partial class Main
+{
+    private void AuditReplayPlayback()
+    {
+        var previousSim=sim;bool previousRunning=running,previousPaused=paused;
+        try
+        {
+            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            mapChoice.Select(0);StartMatch();SetProcess(false);
+            if(!running||sim.Finished)throw new Exception("Replay audit could not start a match");
+            _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
+            if(!replayRecording)throw new Exception("F6 did not start recording");
+            // Player orders after recording starts are the external inputs the log has to carry; rule-AI
+            // orders are deliberately re-derived instead of recorded.
+            foreach(var unit in sim.Units.Where(u=>u.Team==0&&u.Ready&&!u.Building).Take(4))
+                sim.Order(unit,"move",-1,unit.Position+new Vector2(2,1),"Replay audit order",true);
+            for(int i=0;i<200;i++)_Process(1f/30);
+            if(replayHashes.Count==0)throw new Exception("Recording captured no world hashes");
+            if(sim.Replay.Count==0)throw new Exception("Recording captured no external input");
+            _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});
+            if(replayRecording)throw new Exception("F6 did not stop recording");
+            var path=ReplayIO.Newest();
+            if(path==null||!File.Exists(path))throw new Exception("Stopping the recording wrote no replay file");
+            var log=ReplayIO.Load(path);
+            if(log.Entries.Count!=sim.Replay.Count&&log.Entries.Count==0)throw new Exception("Saved replay lost its inputs");
+            // Play it back through the live loop.
+            _UnhandledInput(new InputEventKey{Keycode=Key.F7,Pressed=true});
+            if(replaySession==null)throw new Exception("F7 did not start replay playback");
+            for(int i=0;i<400&&!replaySession.Finished;i++)_Process(1f/30);
+            if(!replaySession.Verified)throw new Exception("Replay playback diverged from the recording: "+replaySession.Status);
+            if(!replaySession.Finished)throw new Exception("Replay playback did not reach the end of the recording");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Key4,Pressed=true});
+            _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+            if(replaySession!=null||!menu.Visible)throw new Exception("Escape did not leave replay playback");
+            try{File.Delete(path);}catch(Exception){}
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name}");
+        }
+        finally
+        {
+            replaySession=null;replayRecording=false;replayPaused=false;replaySpeed=1;sim.Recording=false;
+            sim=previousSim;running=previousRunning;paused=previousPaused;
+        }
+    }
+}

@@ -840,3 +840,38 @@ to eight ticks later — **every winner is unchanged, 20/20** — and the new re
 `playtests/skirmish-baseline-burst-smoothed.log` with the comparison in
 `playtests/determinism-burst-smoothed.log`. Setting `Simulation.MaxRepathsPerTick` high reproduces the old
 timeline exactly if it is ever needed.
+
+## Replays as a player feature
+
+The replay log and world hash landed as an audit tool: recorded in memory, verified headlessly, with no way
+to keep or watch a match. It is now a feature in the game.
+
+**Recording (F6).** Starting a recording stores the exact starting world as a snapshot — so a match resumed
+from a save can be replayed at all — then captures every input that comes from outside the simulation:
+player orders (including shift-queued ones), model decisions, scripted-player orders, external recruitment
+and external construction. Rule-AI behaviour is deliberately not recorded; it is re-derived by re-simulating
+and a flag in the file records whether the hybrid rule layer ran, which is what makes a tutorial or drill
+recording honest too. A world hash is stored every thirty ticks. Pressing F6 again writes a JSON file to
+`user://replays/` and reports the file name, input count and hash count in the event feed.
+
+**Playback (F7).** The newest recording is rebuilt from its starting snapshot and played through the normal
+renderer, one simulated step at a time, applying the recorded inputs at the tick they were captured on and
+running the rule layer exactly as the live match did. Space pauses, 1–4 set 1×/2×/4×/8×, Escape returns to
+the menu, and the HUD shows the map, elapsed time, speed and a hash-mismatch warning if the re-simulation
+stops matching the recording. Because the simulation is deterministic, the file is orders plus a snapshot —
+kilobytes, not video.
+
+**Verification.** Five new rule checks bring the suite to `TESTS_OK 980`: a fixture reproduces before being
+written, a written recording loads back with its inputs, hashes and starting world, a loaded recording
+reproduces every hash sample through the same `ReplaySession` the game plays back, a mid-match recording
+captures its order, and a recording that starts from a saved world reproduces it. `REPLAY_PLAYBACK_OK`
+inside `--ui-layout-audit` drives the real hotkeys: F6 starts, orders issued afterwards are captured, F6
+stops and writes a file, F7 rebuilds and plays it through the live loop to the end with every hash matching,
+Space and speed keys are accepted, and Escape leaves playback at the menu. `--replay-benchmark` now also
+writes one of its recordings to disk, and `--replay-verify=<file>` replayed that file headlessly:
+`REPLAY_FILE OK 20260912-003625-Frontier-Expanse.json map=Frontier Expanse entries=47 hashes=90 ticks=2700`.
+Evidence: `playtests/replay-file.log`, `playtests/replay-playback-ui.log`.
+
+Still open: there is no replay browser (F7 always takes the newest file), no way to name, share or delete a
+recording from inside the game, a diverged replay only reports the first differing tick in the event feed,
+and playback always runs at the recorded rule-layer setting rather than letting the viewer switch it.

@@ -21,6 +21,13 @@ public partial class Main : Node2D
     private HSlider interval=null!;
     private Label requestGapLabel=null!;
     private Button start=null!;
+    // Replay recording and playback. Recording captures the starting world, every external input and a
+    // world hash every thirty ticks; playback is the same ReplaySession the headless verifier drives.
+    private bool replayRecording;
+    private string replayStartedUtc="";
+    private ReplaySession? replaySession;
+    private int replaySpeed=1;
+    private bool replayPaused;
     private bool running,paused,dragging,attackMove;
     private Vector2 dragStart,mouse;
     private float nextDecision,accumulator;
@@ -107,6 +114,12 @@ public partial class Main : Node2D
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);ReplayBenchmark.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--replay-verify=",StringComparison.Ordinal)) is { } replayVerifyArg)
+        {
+            SetProcess(false);
+            int exit=ReplayFileVerifier.Run(replayVerifyArg["--replay-verify=".Length..],GD.Print,GD.PrintErr);
+            GetTree().Quit(exit);return;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
@@ -166,7 +179,65 @@ public partial class Main : Node2D
         ResetBattleCamera();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){if(replayRecording){sim.Recording=false;replayRecording=false;}airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    // F6 toggles recording. The log is written next to the player's settings when recording stops.
+    private string? replayStartSnapshot;
+    private bool replayRuleLayer=true;
+    private readonly System.Collections.Generic.List<(int Tick,ulong Hash)> replayHashes=new();
+    private void ToggleReplayRecording()
+    {
+        if(!running||sim.Finished){lastEvent="Start a match before recording a replay.";return;}
+        if(!replayRecording)
+        {
+            sim.Replay.Clear();sim.Recording=true;replayRecording=true;replayStartedUtc=DateTime.UtcNow.ToString("O");
+            replayStartSnapshot=SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval));replayHashes.Clear();
+            replayRuleLayer=!(airControlsFixture||drillMode||(tutorial!=null&&tutorial.Stage!=10));
+            lastEvent="Recording a replay. Press F6 again to stop and save it.";
+            return;
+        }
+        sim.Recording=false;replayRecording=false;
+        var log=new ReplayLog
+        {
+            CreatedUtc=replayStartedUtc,MapIndex=sim.MapIndex,
+            PlayerFaction=(int)sim.Teams[0].Faction,EnemyFaction=(int)sim.Teams[1].Faction,
+            Difficulty=sim.Difficulty,Model=model,Tactical=tactical,Gap=decisionInterval,
+            InitialSnapshot=replayStartSnapshot,HybridRuleLayer=replayRuleLayer,Entries=sim.Replay.ToList(),Hashes=replayHashes.ToList(),
+        };
+        try
+        {
+            var path=ReplayIO.Save(log);
+            lastEvent=$"Replay saved ({log.Entries.Count} inputs, {log.Hashes.Count} hash samples): {System.IO.Path.GetFileName(path)}";
+            GD.Print($"REPLAY_SAVED path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
+        }
+        catch(Exception error){lastEvent="Replay could not be saved: "+error.Message;GD.PrintErr(error);}
+        replayHashes.Clear();replayStartSnapshot=null;
+    }
+    // F7 plays the newest recording back through the live renderer.
+    private void ToggleReplayPlayback()
+    {
+        if(replaySession!=null){StopReplayPlayback();return;}
+        var path=ReplayIO.Newest();
+        if(path==null){lastEvent="No replay has been recorded yet. Press F6 during a match.";return;}
+        try
+        {
+            var log=ReplayIO.Load(path);
+            replaySession=new ReplaySession(log);
+            sim=replaySession.Sim;selected.Clear();groups.Clear();placing=null;pending=null;session.Cancel();
+            running=true;paused=false;replayPaused=false;replaySpeed=1;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
+            airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
+            ResetBattleCamera();
+            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs. Space pauses, 1-4 set speed, Esc exits.";
+            GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
+        }
+        catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
+    }
+    private void StopReplayPlayback()
+    {
+        var status=replaySession?.Status??"";
+        replaySession=null;replayPaused=false;replaySpeed=1;
+        lastEvent=status.Length>0?status:"Replay stopped.";
+        ShowMenu();
+    }
     private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent="Battle resumed.";}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
     private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Orders.Clear();u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
@@ -176,7 +247,28 @@ public partial class Main : Node2D
         long allocMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         if(running&&!BattleSuspended&&!sim.Finished)
         {
-            accumulator+=MathF.Min((float)delta,.1f);while(accumulator>=1f/30){if(!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10))sim.TickHybridAi();sim.Tick(1f/30);accumulator-=1f/30;if(pauseOnDestruction&&sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&sim.IsVisible(0,e.Position))){paused=true;pauseOnDestruction=false;accumulator=0;break;}}
+            accumulator+=MathF.Min((float)delta,.1f);
+            if(replaySession!=null)
+            {
+                // Playback: each simulated step applies the recorded inputs for that tick, then runs the
+                // same rule layer the live match ran, through the shared ReplaySession.
+                if(!replayPaused)while(accumulator>=1f/30&&!replaySession.Finished)
+                {
+                    for(int step=0;step<replaySpeed&&!replaySession.Finished;step++)replaySession.Step();
+                    accumulator-=1f/30;
+                }
+                else accumulator=0;
+                if(replaySession.Finished)lastEvent=replaySession.Status;
+                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {(int)sim.Time/60:00}:{(int)sim.Time%60:00} / x{replaySpeed}"+(replaySession.Verified?"":" / HASH MISMATCH");
+                UpdateEconomyUI();QueueRedraw();return;
+            }
+            while(accumulator>=1f/30)
+            {
+                if(!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10))sim.TickHybridAi();
+                sim.Tick(1f/30);accumulator-=1f/30;
+                if(replayRecording&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
+                    replayHashes.Add((sim.TickIndex,sim.WorldHash()));
+                if(pauseOnDestruction&&sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&sim.IsVisible(0,e.Position))){paused=true;pauseOnDestruction=false;accumulator=0;break;}}
             UpdateSiegeDrill();
             UpdateTutorial();
             UpdateNavalTraining();
@@ -228,6 +320,26 @@ public partial class Main : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if(battleOptions.GetPopup().Visible)return;
+        // During playback the only controls are pause, speed, hash status and exit: a recorded match has
+        // to run exactly as recorded, so orders, selection and camera keys are ignored.
+        if(replaySession!=null)
+        {
+            if(e is InputEventKey replayKey&&replayKey.Pressed&&!replayKey.Echo)
+            {
+                switch(replayKey.Keycode)
+                {
+                    case Key.Escape:StopReplayPlayback();break;
+                    case Key.Space:replayPaused=!replayPaused;lastEvent=replayPaused?"Replay paused.":"Replay running.";break;
+                    case Key.Key1:replaySpeed=1;break;
+                    case Key.Key2:replaySpeed=2;break;
+                    case Key.Key3:replaySpeed=4;break;
+                    case Key.Key4:replaySpeed=8;break;
+                    case Key.F7:StopReplayPlayback();break;
+                }
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
         if(e is InputEventKey displayKey&&displayKey.Pressed&&!displayKey.Echo&&displayKey.Keycode==Key.F11)
         {
             ToggleFullscreen();
@@ -246,6 +358,11 @@ public partial class Main : Node2D
         if(audioSettings.Visible)return;
         if(e is InputEventKey monitor&&monitor.Pressed&&!monitor.Echo&&monitor.Keycode==Key.F8){if(running&&!drillMode&&!sim.Finished)ToggleAiMonitor();return;}
         if(e is InputEventKey saveKey&&saveKey.Pressed&&!saveKey.Echo){if(saveKey.Keycode==Key.F5){QuickSave();return;}if(saveKey.Keycode==Key.F9){QuickLoad();return;}}
+        if(e is InputEventKey replayHotkey&&replayHotkey.Pressed&&!replayHotkey.Echo)
+        {
+            if(replayHotkey.Keycode==Key.F6){ToggleReplayRecording();return;}
+            if(replayHotkey.Keycode==Key.F7){ToggleReplayPlayback();return;}
+        }
         if(!running||sim.Finished)return;
         if(CameraInput(e))return;
         if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode==Key.Pause)

@@ -217,6 +217,7 @@ public partial class Main
             AuditAudioPriority();
             AuditTerrainGeometry();
             AuditMainMenuLayout();
+            AuditReplayPlayback();
             AuditAiRecovery();
             await AuditNavalControls();
             if(models.ItemCount==0)models.AddItem("audit-model-no-network");
