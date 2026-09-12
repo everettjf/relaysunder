@@ -44,7 +44,7 @@ public partial class Main
                 compatibleModelName=providerName.Text.Trim();
                 for(int i=models.ItemCount-1;i>=0;i--)if(models.GetItemText(i).StartsWith(OllamaBrain.CompatiblePrefix))models.RemoveItem(i);
                 ++modelRefreshRevision;EnsureCompatibleModel(true);UpdateMenuAiControls();
-                connection.Text=savedResult==Error.Ok?"API selected. Local rules remain active while waiting.":"API selected for this session; settings could not be saved.";
+                connection.Text=Loc.T(savedResult==Error.Ok?"API selected. Local rules remain active while waiting.":"API selected for this session; settings could not be saved.");
                 providerDialog.Hide();
             }
             catch(ArgumentException e){providerError.Text=e.Message;}

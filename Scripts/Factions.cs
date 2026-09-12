@@ -50,7 +50,7 @@ public partial class Main
     private OptionButton factionChoice=null!;
     private Button supportButton=null!;
     private bool targetingSupport;
-    private void BeginSupport(){if(!running||paused||sim.Finished||tutorial!=null||navalTraining||drillMode)return;targetingSupport=true;placing=null;lastEvent="Click visible terrain for support ($400). Right-click or Esc cancels.";}
+    private void BeginSupport(){if(!running||paused||sim.Finished||tutorial!=null||navalTraining||drillMode)return;targetingSupport=true;placing=null;lastEvent=Loc.T("Click visible terrain for support ($400). Right-click or Esc cancels.");}
     private bool SupportInput(InputEvent e)
     {
         if(!running||paused||sim.Finished)return false;

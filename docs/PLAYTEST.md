@@ -1864,3 +1864,18 @@ Two details worth keeping: a joined sentence must be translated where it is *com
 again at the call site, which is what produced a Chinese-string-not-found entry until the extra `Loc.T` was
 removed; and the coverage check now accepts full-width punctuation as translated, so a layout template with a
 Chinese bracket and a "MB" unit counts as localised while pasted English still does not.
+
+**The translation worklist reached zero.** `tools/verify_locale.py --strict` now prints
+`LOCALE_OK table=671 glyphs=44810 pending=0` and the release sweep runs it with `--strict`, so a new English
+string in the interface fails the gate. Getting there meant translating the replay browser, its four panels,
+the save panel, the replay storage lines, the AI report body, the training and drill HUDs and the replay
+status lines (record, play, pause, seek, scrub, timeline, divergence and the order queue).
+
+Two tooling fixes made the last stretch trustworthy rather than tedious. The worklist scan now reads a whole
+file instead of a line, so a sentence spanning two source lines is read as one string rather than two
+fragments; and it skips literals that carry a named interpolation (`{TimeText(...)}`) while keeping this
+project's own `{0}` templates, and skips lines that compare a control's text against a literal, which are
+assertions rather than player-facing text. Before those fixes the report listed dozens of strings that were
+already translated, and a worklist nobody trusts is worse than none. The same pass caught one real gap the
+runtime audit could not reach: the AI report body is only written while its panel is open, so the audit never
+looked it up.

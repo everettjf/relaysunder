@@ -31,7 +31,7 @@ public partial class Main
                 if(!running||BattleSuspended||sim.Finished)return;
                 var requirement=sim.BuildRequirement(0,k);
                 if(requirement!=""){placing=null;lastEvent=requirement;return;}
-                placing=k;attackMove=false;lastEvent="Choose a construction site. Esc cancels.";
+                placing=k;attackMove=false;lastEvent=Loc.T("Choose a construction site. Esc cancels.");
             });
             row++;buildButtons[k]=button;StyleCatalogButton(button,k);
         }

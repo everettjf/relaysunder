@@ -26,7 +26,7 @@ public partial class Main
         sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.Factory,new(4,8));
         sim.Spawn(0,Kind.PowerPlant,new(4,13));
         sim.Spawn(0,Kind.Barracks,new(5,11));sim.Spawn(0,Kind.Refinery,new(3,8));
-        sim.RefreshVision();lastEvent="Naval training / no economy attacks / saving disabled.";
+        sim.RefreshVision();lastEvent=Loc.T("Naval training / no economy attacks / saving disabled.");
     }
     private void UpdateNavalTraining()
     {
@@ -64,7 +64,7 @@ public partial class Main
     private void UpdateNavalTrainingUI()
     {
         if(!navalTraining||!running||sim.Finished)return;
-        hud.Text=$"NAVAL TRAINING {navalStage+1}/5 / {NavalSteps[navalStage]}\nCREDITS ${(int)sim.Teams[0].Credits} / POWER {sim.Demand(0)}/{sim.Supply(0)}";
+        hud.Text=Loc.F("NAVAL TRAINING {0}/5 / {1}\nCREDITS ${2} / POWER {3}/{4}",navalStage+1,Loc.T(NavalSteps[navalStage]),(int)sim.Teams[0].Credits,sim.Demand(0),sim.Supply(0));
         economyHint.Text=NavalSteps[navalStage];feed.Text=NavalInstructions[navalStage];
     }
 }

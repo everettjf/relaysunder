@@ -86,7 +86,7 @@ public partial class Main
         if(hits.Length==0)return PickBattleUnit(units,point);
         int index=System.Array.FindIndex(hits,u=>u.Id==current);
         var next=hits[(index+1)%hits.Length];
-        lastEvent=$"{next.Name} / overlapping structure {(index+1)%hits.Length+1} of {hits.Length}";
+        lastEvent=Loc.F("{0} / overlapping structure {1} of {2}",next.Name,(index+1)%hits.Length+1,hits.Length);
         return next;
     }
     private Unit? PickBattleUnit(IEnumerable<Unit> units,Vector2 point)

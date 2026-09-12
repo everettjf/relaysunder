@@ -54,7 +54,9 @@ def main():
     python = sys.executable
     results["asset inventory"] = gate("asset inventory", [python, "tools/verify_asset_inventory.py", "--release"], 300, True, root)
     results["sprite assets"] = gate("sprite assets", [python, "tools/verify_sprite_assets.py"], 300, True, root)
-    results["localization"] = gate("localization", [python, "tools/verify_locale.py"], 300, True, root)
+    # --strict: the literal worklist reached zero, so a new English string in the interface is now a failure
+    # rather than a number in a report.
+    results["localization"] = gate("localization", [python, "tools/verify_locale.py", "--strict"], 300, True, root)
     results["documentation"] = gate("documentation", [python, "tools/verify_docs.py"], 300, True, root)
     results["flag index"] = gate("flag index", [python, "tools/verify_docs.py", "--require-flag-index"], 300, True, root)
     results["rule suite"] = gate("rule suite", [args.godot, "--headless", "--path", ".", "--", "--self-test"], 900, True, root)

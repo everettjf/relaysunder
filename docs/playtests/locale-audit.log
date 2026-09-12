@@ -1,6 +1,6 @@
 Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 
-LOCALE_LOADED keys=622 source=res://localization/zh_Hans.json
+LOCALE_LOADED keys=671 source=res://localization/zh_Hans.json
 LOCALE_FONT_OK bundled CJK face is the default font
 LOCALE_SETTING language=zh_Hans saved=en
 LOCALE_FONT_OK: bundled face is the default font and carries CJK glyphs
@@ -10,7 +10,7 @@ TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2
 MATCH_START model=Rules only (no model) tactical=True
 REPLAY_DIAGNOSTICS_SHOWN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diagnostics/20260912-045853-divergence-tick120.json divergentTick=120 units=10
 REPLAY_DIFF_SHOWN identical=True firstDifference=-1
-REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260912-161102-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
+REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260912-162249-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
 TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
 MATCH_START model=Rules only (no model) tactical=True
 TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
@@ -23,5 +23,5 @@ MATCH_START model=Rules only (no model) tactical=True
 TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
 LOCALE_MATCH_OK: sidebar, HUD, feed, AI report, save entry, narration and debrief run in Chinese
 LOCALE_MANUAL_PENDING pages=6 (field-manual bodies are still English)
-LOCALE_AUDIT language=zh_Hans translated=622 missing=0
-LOCALE_AUDIT_OK language=zh_Hans translated=622 bound=114
+LOCALE_AUDIT language=zh_Hans translated=671 missing=0
+LOCALE_AUDIT_OK language=zh_Hans translated=671 bound=114

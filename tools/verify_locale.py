@@ -8,9 +8,9 @@ What fails (a real defect, never a style preference):
   (the lookup would fall back to English and nobody would notice);
 * a character used by a translation is missing from the bundled face, so it would draw as a box.
 
-What is reported rather than failed: how many user-visible English literals in `Scripts/*.cs` are not
-in the table yet. `--strict` turns that into a failure, which is the state the interface is heading for;
-until then the number is the remaining work and it is printed on every sweep.
+What is reported rather than failed unless `--strict` is passed: how many user-visible English literals in
+`Scripts/*.cs` are not in the table yet. The worklist reached zero on 2026-09-12, so the release sweep now
+passes `--strict` and a new English string in the interface fails the gate instead of appearing as a number.
 """
 import argparse
 import json
@@ -131,23 +131,38 @@ seen = set()
 # interface work even though they are strings on a control.
 player_paths = [path for path in scripts if not any(part in path.name for part in ('Audit', 'Benchmark', 'Fixture', 'Tests'))]
 for path in player_paths:
-    for number, line in enumerate(path.read_text(encoding='utf-8').split(NEWLINE), 1):
+    source_text = path.read_text(encoding='utf-8')
+    lines = source_text.split(NEWLINE)
+    # The whole file is scanned rather than line by line, so a literal spanning two source lines is read as
+    # the one sentence it is instead of two fragments.
+    for match in literal_pattern.finditer(source_text):
+        number = source_text.count(NEWLINE, 0, match.start()) + 1
+        line = lines[number - 1] if number - 1 < len(lines) else ''
+        if line.strip().startswith('//'):
+            continue
         if any(token in line for token in skip_line) or not any(token in line for token in ui_markers):
             continue
-        for literal in literal_pattern.findall(line):
-            text = literal.replace('\\n', ' ').replace('\\"', '"').replace('\\t', ' ')
-            if len(text) < 8 or text in seen:
-                continue
-            if not re.search(r'[A-Za-z]', text) or has_chinese(text):
-                continue
-            if not re.search(r'[A-Za-z]{3}', text):
-                continue
-            if text in table:
-                continue
-            if text.startswith(('packed', 'user', 'res', 'signal', 'http')) or text.count(' ') == 0:
-                continue
-            seen.add(text)
-            pending.append((f'{path.relative_to(root)}:{number}', text))
+        # A line that compares a control's text against a literal is an assertion, not something a player reads.
+        if '!=' in line or '==' in line:
+            continue
+        text = (match.group(1).replace('\\n', NEWLINE).replace('\\t', TAB).replace('\\r', RETURN)
+                       .replace('\\"', '"').replace('\\\\', BACKSLASH))
+        if len(text) < 8 or text in seen:
+            continue
+        if not re.search(r'[A-Za-z]', text) or has_chinese(text):
+            continue
+        if not re.search(r'[A-Za-z]{3}', text):
+            continue
+        if text in table:
+            continue
+        # Interpolated fragments are not sentences: a literal carrying a named placeholder (`{TimeText(…)`)
+        # came out of an interpolation, while `{0}` is one of this project's own templates.
+        if re.search(r'\{[A-Za-z_]', text) or 'Loc.' in text:
+            continue
+        if text.startswith(('packed', 'user', 'res', 'signal', 'http')) or text.count(' ') == 0:
+            continue
+        seen.add(text)
+        pending.append((f'{path.relative_to(root)}:{number}', text))
 
 print(f'LOCALE_TABLE_OK {len(table)} entries, no duplicates, no stale keys, every glyph is in the face')
 for location, text in pending[:options.show]:

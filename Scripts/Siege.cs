@@ -41,7 +41,7 @@ public partial class Main
         sim.Order(siege,"hold",-1,siege.Position,"Training battery",true);
         drillTank=tank.Id;drillBattery=siege.Id;sim.RefreshVision();selected.Clear();selected.Add(tank.Id);
         status="TRAINING / scripted firing exercise";
-        lastEvent="DRILL: Right-click to leave an INCOMING ring. Approach within 2.5 tiles to stop siege fire.";
+        lastEvent=Loc.T("DRILL: Right-click to leave an INCOMING ring. Approach within 2.5 tiles to stop siege fire.");
     }
     private void DrawSiegeWarnings()
     {

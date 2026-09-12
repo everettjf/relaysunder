@@ -42,7 +42,7 @@ public partial class Main
         StartMatch();tutorialStarts=sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.Infantry).ToDictionary(u=>u.Id,u=>u.Position);tutorial=new();tutorialReleased=false;sim.ComputerEnabled=false;
         foreach(var u in sim.Units.Where(u=>u.Team==1&&!u.Building))u.Hp=0;
         foreach(var u in sim.Units.Where(u=>u.Team==0&&u.Armed&&!u.Building))sim.Order(u,"hold",-1,u.Position,"Training: waiting for your command",true);
-        sim.RefreshVision();lastEvent="Guided training / no enemy attacks. Main menu exits training. Hover BUILD and RECRUIT buttons for roles, counters and service details.";
+        sim.RefreshVision();lastEvent=Loc.T("Guided training / no enemy attacks. Main menu exits training. Hover BUILD and RECRUIT buttons for roles, counters and service details.");
     }
     private void UpdateTutorial()
     {
@@ -55,10 +55,10 @@ public partial class Main
     private void UpdateTutorialUI()
     {
         if(!running||tutorial==null||tutorial.Complete)return;
-        hud.Text=$"TRAINING {tutorial.Stage+1}/11 / {TutorialProgress.Titles[tutorial.Stage]}\nCREDITS ${(int)sim.Teams[0].Credits} / POWER {sim.Demand(0)}/{sim.Supply(0)}";
+        hud.Text=Loc.F("TRAINING {0}/11 / {1}\nCREDITS ${2} / POWER {3}/{4}",tutorial.Stage+1,Loc.T(TutorialProgress.Titles[tutorial.Stage]),(int)sim.Teams[0].Credits,sim.Demand(0),sim.Supply(0));
         economyHint.Text=TutorialProgress.Titles[tutorial.Stage];
         feed.Text=TutorialProgress.Instructions[tutorial.Stage];
-        if(tutorial.Stage==8)feed.Text=$"RECRUIT > {Factions.UnitName(Kind.Tank,sim.Teams[0].Faction)}. Keep enough power for full-speed production.";
+        if(tutorial.Stage==8)feed.Text=Loc.F("RECRUIT > {0}. Keep enough power for full-speed production.",Factions.UnitName(Kind.Tank,sim.Teams[0].Faction));
         if(tutorial.Stage==10&&model==RulesOnlyModel)feed.Text=Loc.T("Select an armed unit and press Q to release manual control. Local rules handle emergencies; issue movement and attack orders yourself in rules-only mode.");
     }
 }

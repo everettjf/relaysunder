@@ -103,7 +103,7 @@ public partial class Main : Node2D
         SetupDebrief();
         SetupModelProviderUI();
         sidebar.Visible=false;
-        supportButton=ButtonAt(ui,"Support [R]",new(205,105),new(300,32),BeginSupport);supportButton.Visible=false;supportButton.TooltipText="Operational factory, full power, $400. 90s cooldown, 2.5s warning. Interrupt by destroying/disabling the factory or cutting power.";
+        supportButton=ButtonAt(ui,"Support [R]",new(205,105),new(300,32),BeginSupport);supportButton.Visible=false;supportButton.TooltipText=Loc.T("Operational factory, full power, $400. 90s cooldown, 2.5s warning. Interrupt by destroying/disabling the factory or cutting power.");
         SetupAiDiagnostics();
         SetupAudioSettings();
         SetupFieldManual();
@@ -166,16 +166,16 @@ public partial class Main : Node2D
         string wanted=SavedModelName.Length>0&&SavedModelName!=RulesOnlyModel?SavedModelName:selectedMode;
         for(int i=1;i<models.ItemCount;i++)if(models.GetItemText(i)==wanted){models.Select(i);break;}
         start.Disabled=false;UpdateMenuAiControls();
-        connection.Text=models.ItemCount>1?"Choose rules only, Ollama, or a configured API.":"No local model found. Rules-only skirmish is ready.";
+        connection.Text=Loc.T(models.ItemCount>1?"Choose rules only, Ollama, or a configured API.":"No local model found. Rules-only skirmish is ready.");
     }
     private void UpdateMenuAiControls()
     {
         if(interval==null||requestGapLabel==null)return;
         bool hybrid=models.Selected>=0&&models.GetItemText(models.Selected)!=RulesOnlyModel;
         interval.Editable=hybrid;interval.Visible=hybrid;
-        requestGapLabel.Text=hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests";
+        requestGapLabel.Text=Loc.T(hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests");
         requestGapLabel.Size=new Vector2(MenuContentWidth,18);
-        interval.TooltipText="Minimum gap between local model requests. Unit reactions continue between requests.";
+        interval.TooltipText=Loc.T("Minimum gap between local model requests. Unit reactions continue between requests.");
         UpdateMenuStartHint();
     }
     private async Task RefreshModels()
@@ -197,7 +197,7 @@ public partial class Main : Node2D
         airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
         session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,(Faction)(factionChoice.Selected+1),(Faction)(2-factionChoice.Selected)){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
         model=models.GetItemText(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
-        running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions";lastEvent="Right-click to command. Q returns AI control.";
+        running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=Loc.T(model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions");lastEvent=Loc.T("Right-click to command. Q returns AI control.");
         ResetBattleCamera();
         // Building the terrain caches here rather than on the first battle draw keeps a one-off ~18 ms build
         // out of the first rendered frame: measured at 4K the first frame spent 32 ms drawing against 17 ms
@@ -215,13 +215,13 @@ public partial class Main : Node2D
     private readonly System.Collections.Generic.List<(int Tick,ulong Hash)> replayHashes=new();
     private void ToggleReplayRecording()
     {
-        if(!running||sim.Finished){lastEvent="Start a match before recording a replay.";return;}
+        if(!running||sim.Finished){lastEvent=Loc.T("Start a match before recording a replay.");return;}
         if(!replayRecording)
         {
             sim.Replay.Clear();sim.Recording=true;replayRecording=true;replayStartedUtc=DateTime.UtcNow.ToString("O");
             replayStartSnapshot=SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval));replayHashes.Clear();
             replayRuleLayer=!(airControlsFixture||drillMode||(tutorial!=null&&tutorial.Stage!=10));
-            lastEvent="Recording a replay. It is saved when you stop, when the match ends, or when you leave.";
+            lastEvent=Loc.T("Recording a replay. It is saved when you stop, when the match ends, or when you leave.");
             return;
         }
         StopReplayRecording("Recording stopped");
@@ -248,10 +248,10 @@ public partial class Main : Node2D
         {
             var path=ReplayIO.Save(log);
             LastSavedReplayPath=path;
-            lastEvent=$"{reason}: replay saved ({log.Entries.Count} inputs, {log.Hashes.Count} hash samples) as {System.IO.Path.GetFileName(path)}";
+            lastEvent=Loc.F("{0}: replay saved ({1} inputs, {2} hash samples) as {3}",reason,log.Entries.Count,log.Hashes.Count,System.IO.Path.GetFileName(path));
             GD.Print($"REPLAY_SAVED path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
-        catch(Exception error){lastEvent="Replay could not be saved: "+error.Message;GD.PrintErr(error);}
+        catch(Exception error){lastEvent=Loc.F("Replay could not be saved: {0}",error.Message);GD.PrintErr(error);}
         replayHashes.Clear();replayStartSnapshot=null;
     }
     // F7 opens the replay browser; a chosen recording plays back through the live renderer.
@@ -269,7 +269,7 @@ public partial class Main : Node2D
             running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;replayZoomLevel=0;replayDiagnosticTick=-1;replayPath=path;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=$"Replay: {Maps.DisplayName(log.MapIndex)} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.";
+            lastEvent=Loc.F("Replay: {0} / {1} inputs / {2}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.",Maps.DisplayName(log.MapIndex),log.Entries.Count,TimeText(replaySession.DurationTicks));
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
@@ -279,7 +279,7 @@ public partial class Main : Node2D
     {
         if(replaySession==null)return;
         replaySession.SeekTo(tick);
-        lastEvent=$"{label}: {TimeText(replaySession.Sim.TickIndex)} of {TimeText(replaySession.DurationTicks)}"+(replaySession.Verified?"":" (hash mismatch)");
+        lastEvent=Loc.F("{0}: {1} of {2}",label,TimeText(replaySession.Sim.TickIndex),TimeText(replaySession.DurationTicks))+(replaySession.Verified?"":Loc.T(" (hash mismatch)"));
     }
     private static string TimeText(int ticks)=>$"{(int)(ticks/30)/60:00}:{(int)(ticks/30)%60:00}";
     private void StopReplayPlayback()
@@ -287,13 +287,13 @@ public partial class Main : Node2D
         var status=replaySession?.Status??"";
         replaySession=null;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;
         replayOrdersVisible=false;replayOrdersPanel.Visible=false;replayOrdersHighlight=-1;replayDiagnosticTick=-1;replayPath="";
-        lastEvent=status.Length>0?status:"Replay stopped.";
+        lastEvent=status.Length>0?Loc.T(status):Loc.T("Replay stopped.");
         ShowMenu();
     }
-    private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent="Battle resumed.";}}
+    private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent=Loc.T("Battle resumed.");}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
-    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Orders.Clear();u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
-    private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,"Holding player position",true);u.LockUntil=float.PositiveInfinity;}lastEvent="Holding position. Press Q to restore AI control.";}
+    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent=Loc.T("Training uses manual control. Right-click to move.");return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Orders.Clear();u.Source="Pending";u.Reason=model==RulesOnlyModel?Loc.T("Local reactions enabled; current task continues"):Loc.T("Awaiting next AI decision");}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
+    private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,Loc.T("Holding player position"),true);u.LockUntil=float.PositiveInfinity;}lastEvent=Loc.T("Holding position. Press Q to restore AI control.");}
     public override void _Process(double delta)
     {
         long processCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
@@ -316,12 +316,12 @@ public partial class Main : Node2D
                 {
                     replayDiagnosticTick=replaySession.DivergentTick;
                     string bundle=ReplayDiagnostics.Write(replaySession,"in-game playback",replayPath);
-                    lastEvent=$"Replay diverged at {(int)(replaySession.DivergentTick/30)/60:00}:{(int)(replaySession.DivergentTick/30)%60:00}. Diagnostics written to {bundle}";
+                    lastEvent=Loc.F("Replay diverged at {0}:{1}. Diagnostics written to {2}",$"{(int)(replaySession.DivergentTick/30)/60:00}",$"{(int)(replaySession.DivergentTick/30)%60:00}",bundle);
                     GD.Print($"REPLAY_DIAGNOSTICS path={bundle} tick={replaySession.DivergentTick}");
                 }
-                if(replaySession.Finished)lastEvent=replaySession.Status;
-                string window=ReplaySpan<ReplayDuration?$" / view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)}":"";
-                hud.Text=$"REPLAY / {Maps.DisplayName(sim.MapIndex).ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{window}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
+                if(replaySession.Finished)lastEvent=Loc.T(replaySession.Status);
+                string window=ReplaySpan<ReplayDuration?Loc.F(" / view {0}-{1}",TimeText(ReplayViewStart),TimeText(ReplayViewStart+ReplaySpan)):"";
+                hud.Text=Loc.F("REPLAY / {0} / {1} of {2} / {3}% / x{4}{5}{6}",Maps.DisplayName(sim.MapIndex).ToUpperInvariant(),TimeText(sim.TickIndex),TimeText(replaySession.DurationTicks),replaySession.ProgressPercent,replaySpeed,window,Loc.T(replayPaused?" / PAUSED":""))+(replaySession.Verified?"":" / HASH MISMATCH");
                 UpdateEconomyUI();QueueRedraw();return;
             }
             while(accumulator>=1f/30)
@@ -403,7 +403,7 @@ public partial class Main : Node2D
                 switch(replayKey.Keycode)
                 {
                     case Key.Escape:StopReplayPlayback();break;
-                    case Key.Space:replayPaused=!replayPaused;lastEvent=replayPaused?"Replay paused.":"Replay running.";break;
+                    case Key.Space:replayPaused=!replayPaused;lastEvent=Loc.T(replayPaused?"Replay paused.":"Replay running.");break;
                     case Key.Key1:replaySpeed=1;break;
                     case Key.Key2:replaySpeed=2;break;
                     case Key.Key3:replaySpeed=4;break;
@@ -422,7 +422,7 @@ public partial class Main : Node2D
                     case Key.D:
                     {
                         string bundle=ReplayDiagnostics.Write(replaySession,"manual snapshot",replayPath);
-                        lastEvent=$"Replay diagnostics written to {bundle}";
+                        lastEvent=Loc.F("Replay diagnostics written to {0}",bundle);
                         break;
                     }
                     case Key.Equal:ZoomReplay(1);break;
@@ -439,7 +439,7 @@ public partial class Main : Node2D
                     // Scrubbing previews the position while the button is held and replays to it on
                     // release: seeking is a re-simulation, so doing it on every motion event would stutter.
                     replayScrubbing=true;replayScrubTick=ReplayTickAt(replayButton.Position.X);replayPaused=true;
-                    lastEvent=$"Scrub to {TimeText(replayScrubTick)} of {TimeText(replaySession.DurationTicks)}";
+                    lastEvent=Loc.F("Scrub to {0} of {1}",TimeText(replayScrubTick),TimeText(replaySession.DurationTicks));
                 }
                 else if(!replayButton.Pressed&&replayScrubbing)
                 {
@@ -461,7 +461,7 @@ public partial class Main : Node2D
                 {
                     replayScrubTick=ReplayTickAt(replayMotion.Position.X);
                     var (nearest,label)=NearestReplayOrder(replayScrubTick);
-                    lastEvent=$"Scrub to {TimeText(replayScrubTick)} of {TimeText(replaySession.DurationTicks)} / nearest order {label}";
+                    lastEvent=Loc.F("Scrub to {0} of {1} / nearest order {2}",TimeText(replayScrubTick),TimeText(replaySession.DurationTicks),label);
                     _=nearest;
                 }
                 int hover=overlapping?ReplayTickAt(replayMotion.Position.X):-1;
@@ -471,7 +471,7 @@ public partial class Main : Node2D
                     if(hover>=0)
                     {
                         var (nearest,label)=NearestReplayOrder(hover);
-                        lastEvent=$"Timeline {TimeText(hover)} / nearest order {label}";
+                        lastEvent=Loc.F("Timeline {0} / nearest order {1}",TimeText(hover),label);
                         _=nearest;
                     }
                 }
@@ -537,7 +537,7 @@ public partial class Main : Node2D
             // itself moved to the Pause key and Space became the jump-to-last-event key.
             if(k.Keycode==Key.Escape)
             {
-                if(attackMove){attackMove=false;lastEvent="Attack-move cancelled.";return;}
+                if(attackMove){attackMove=false;lastEvent=Loc.T("Attack-move cancelled.");return;}
                 battleOptions.ShowPopup();return;
             }
             if(k.Keycode==Key.Pause){TogglePause();return;}
@@ -601,7 +601,7 @@ public partial class Main : Node2D
                 bool miningCommand=false;int i=0;foreach(var u in ordered)
                 {if(!queue&&u.Kind is Kind.Infantry or Kind.Rocket&&RelayHit(b.Position)){sim.Order(u,"capture",20000,sim.RelayPosition,"Player capture objective",true);i++;continue;}if(!queue&&u.Kind==Kind.Harvester&&oreTarget!=null){miningCommand=true;if(sim.AssignMining(u,oreTarget.Id,out lastEvent))i++;continue;}if(target==null&&!formation.ContainsKey(u.Id))continue;var goal=target!=null?p:formation[u.Id];sim.Order(u,target!=null&&u.Armed?"attack":attackMove&&!force?"advance":"move",target?.Id??-1,target?.Position??goal,queue?"Queued player order":"Player objective / Q returns AI control",true,queue);i++;}
                 if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=target!=null||attackMove;commandFeedbackUntil=sim.Time+1;}
-                attackMove=false;if(!miningCommand)lastEvent=queue?$"{i} orders queued. They run in order as each finishes.":$"Orders sent to {i} units. Q restores AI control.";
+                attackMove=false;if(!miningCommand)lastEvent=queue?Loc.F("{0} orders queued. They run in order as each finishes.",i):Loc.F("Orders sent to {0} units. Q restores AI control.",i);
             }
         }
     }
@@ -687,7 +687,7 @@ public partial class Main : Node2D
         int previous=replayZoomLevel;
         replayZoomLevel=Math.Clamp(replayZoomLevel+direction,0,ReplayMaxZoomLevel);
         if(replayZoomLevel!=previous)
-            lastEvent=$"Timeline view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)} of {TimeText(ReplayDuration)}";
+            lastEvent=Loc.F("Timeline view {0}-{1} of {2}",TimeText(ReplayViewStart),TimeText(ReplayViewStart+ReplaySpan),TimeText(ReplayDuration));
     }
     // The recorded order nearest a tick, used for the hover readout and the highlighted notch.
     private (int Tick,string Label) NearestReplayOrder(int tick)

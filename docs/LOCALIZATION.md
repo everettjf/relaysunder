@@ -48,13 +48,18 @@ file's hash, version, source and license are recorded in `Assets/Fonts/PROVENANC
 | The real interface | `--locale-audit` | Starts in Chinese, presses the language control for real, requires every bound control to return to English byte for byte and back to Chinese, requires the menu, briefing, settings and manual chrome to be fully translated, checks CJK glyph coverage through the engine, then **opens every overlay a player can open** - the AI monitor, the replay browser and its diagnostics/diff/comparison/orders panels, the model provider dialog and the save panel - starts both training drills (with a large battlefield selected, the case that used to throw inside the artillery drill), starts the tutorial, opens the debrief, and selects one of **every kind** in the build and recruit catalogs so every detail line and tooltip is built. Any lookup that falls back fails the audit. Prints `LOCALE_AUDIT_OK`. |
 
 `tools/verify_locale.py` also prints the remaining work: `LOCALE_OK table=… pending=N` counts English
-strings assigned to interface controls that are not in the table yet (`--show N` lists them,
-`--strict` turns the count into a failure). Audit and benchmark fixtures are excluded, because their text
-is never shown to a player.
+strings assigned to interface controls that are not in the table yet (`--show N` lists them, `--strict`
+turns the count into a failure). The worklist reached **zero on 2026-09-12** and the release sweep now runs
+the check with `--strict`, so a new English string in the interface fails the gate. Audit and benchmark
+fixtures are excluded, because their text is never shown to a player, and the scan reads a whole file rather
+than a line so a sentence spanning two source lines is not mistaken for two fragments.
 
 ## Known gaps (measured, not hidden)
 
-- **In-match readouts, mostly done.** The sidebar headline, catalog cards and tooltips, selection details for
+- **Nothing outstanding in the table.** Every user-visible literal the worklist can find is translated and
+  every lookup the coverage audit reaches resolves. The paragraphs below are kept as the record of how the
+  remaining surfaces were closed out.
+- **In-match readouts, done.** The sidebar headline, catalog cards and tooltips, selection details for
   every kind, placement and attack-move hints, event feed, AI monitor, save entry, debrief and the training
   narration are translated and verified by the match phase of `--locale-audit` (`LOCALE_MATCH_OK`), which now
   visits every overlay, both drills and every content kind. What remains is the same treatment for the

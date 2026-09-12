@@ -50,7 +50,7 @@ public partial class Main
             replayDiagnosticsBundle=bundle;replayDiagnosticsPath=path;
             replayDiagnosticsTitle.Text=Loc.F("REPLAY DIAGNOSTICS / {0}",bundle.Map.ToUpperInvariant());
             replayDiagnosticsSummary.Text=Loc.F("{0}\nreason: {1} / written {2} / file {3}",bundle.Summary(),bundle.Reason,bundle.GeneratedUtc,Path.GetFileName(path));
-            replayDiagnosticsKey.Text=$"diverged at {ReplayDiagnosticsBundle.TimeText(bundle.DivergentTick)} — expected {bundle.ExpectedHash[..Math.Min(16,bundle.ExpectedHash.Length)]} actual {bundle.ActualHash[..Math.Min(16,bundle.ActualHash.Length)]}{bundle.DivergenceContext}";
+            replayDiagnosticsKey.Text=Loc.F("diverged at {0} — expected {1} actual {2}{3}",ReplayDiagnosticsBundle.TimeText(bundle.DivergentTick),bundle.ExpectedHash[..Math.Min(16,bundle.ExpectedHash.Length)],bundle.ActualHash[..Math.Min(16,bundle.ActualHash.Length)],bundle.DivergenceContext);
             foreach(var row in replayDiagnosticsList.GetChildren().OfType<Button>())row.QueueFree();
             float y=0;
             void Line(string text,Color color)
