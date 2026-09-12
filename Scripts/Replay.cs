@@ -35,7 +35,10 @@ public sealed class ReplayLog
 public sealed class ReplaySession
 {
     public readonly ReplayLog Log;
-    public readonly Simulation Sim;
+    // Rebuilt from the log's starting snapshot on every restart, which is what makes seeking possible:
+    // a replay is a snapshot plus inputs, so jumping anywhere means replaying to that point, not storing
+    // intermediate states.
+    public Simulation Sim{get;private set;}
     public bool Finished{get;private set;}
     public bool Verified{get;private set;}=true;
     public int DivergentTick{get;private set;}=-1;
@@ -45,10 +48,47 @@ public sealed class ReplaySession
     public int SkipEntries;
     public bool DropFirstEntry;
     private int entryCursor,hashCursor;
+    public int DurationTicks=>Log.Hashes.Count==0?0:Log.Hashes[^1].Tick;
+    public int ProgressPercent=>DurationTicks<=0?100:(int)Math.Clamp(Sim.TickIndex*100L/DurationTicks,0,100);
+    public int AppliedEntries=>entryCursor;
     public ReplaySession(ReplayLog log)
     {
         Log=log;
         Sim=ReplayRunner.CreateWorld(log);
+    }
+    // Rewind to the beginning: the world is rebuilt from the recorded snapshot and the cursors reset, so
+    // the hash comparison starts again from the first sample.
+    public void Restart()
+    {
+        Sim=ReplayRunner.CreateWorld(Log);
+        entryCursor=0;hashCursor=0;Finished=false;Verified=true;DivergentTick=-1;Status="";
+    }
+    // Seek by replaying forward from the start. Every hash sample passed on the way is still compared, so a
+    // jump cannot hide a divergence. Seeking backwards restarts first, which is exact rather than an
+    // approximation of the earlier state.
+    public void SeekTo(int tick)
+    {
+        if(tick<=0){Restart();return;}
+        if(tick<Sim.TickIndex)Restart();
+        long guard=(long)DurationTicks+600;
+        while(!Finished&&Sim.TickIndex<tick&&Sim.TickIndex<guard)Step();
+    }
+    public void SeekBy(int ticks)=>SeekTo(Math.Max(0,Sim.TickIndex+ticks));
+    // The next and previous recorded order, for stepping through the decisions a match actually contains.
+    public int NextEntryTick()
+    {
+        foreach(var entry in Log.Entries)if(entry.Tick>Sim.TickIndex)return entry.Tick;
+        return DurationTicks;
+    }
+    public int PreviousEntryTick()
+    {
+        int previous=0;
+        foreach(var entry in Log.Entries)
+        {
+            if(entry.Tick>=Sim.TickIndex)break;
+            previous=entry.Tick;
+        }
+        return previous;
     }
     public void Step()
     {

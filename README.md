@@ -116,7 +116,11 @@ Right-clicking the relay with rifle squads or rocket teams creates a persistent 
 world-state hash every thirty ticks — and writes it to the player data directory when you press F6 again.
 **F7 opens the replay list**, which shows each recording's map, time, input count and hash-sample count;
 choosing one plays it through the normal renderer, Delete removes it, Space pauses, 1–4 select 1×/2×/4×/8×,
-and Escape leaves playback or closes the list. Playback re-simulates the match from the recording and compares every hash
+the arrow keys seek (Shift for thirty seconds), comma and period step between the recorded orders, Home and
+End jump to either end, a thin timeline above the bottom panel shows progress with a mark per order, and
+Escape leaves playback or closes the list. Seeking replays the recording to that point rather than
+approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
+divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;
 `--replay-verify=<file>` performs the same check headlessly. Because the simulation is deterministic, a
 replay is orders plus a seed rather than a video, and the file stays a few kilobytes.

@@ -9,9 +9,12 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 [  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
 [92m[ DONE ][39m [1mfirst_scan_filesystem[22m
 [0m
-[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (2 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
 [   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
 [  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
 [92m[ DONE ][39m [1mupdate_scripts_classes[22m
 [0m
 [   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (9 steps)[39m[0m
@@ -281,7 +284,7 @@ ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal cl
 Packaged Signal Front-macOS-local.zip with runtime notices and BUILD.json
 package=0
 ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
-TESTS_OK 1007
+TESTS_OK 1012
 ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
 ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
 ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects

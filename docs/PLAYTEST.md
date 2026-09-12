@@ -1088,3 +1088,28 @@ The sweep also had to learn about headless runs: the packaged archive verificati
 runs verify the panels and the click mapping at the single content size they have (and print
 `RESIZE_LAYOUT_OK headless single size (64x64->1536x1536)`) instead of pretending to sweep. The windowed
 path keeps the full aspect-ratio sweep.
+
+## The replay timeline, and seeking that cannot hide a divergence
+
+A recording is a starting snapshot plus inputs, so seeking is not a stored intermediate state: the session
+rebuilds the world from the snapshot and replays to the requested tick, which makes every jump exact rather
+than approximate. Backwards seeks restart first. Every hash sample passed on the way is still compared, so a
+jump cannot hide a divergence — a seek that lands on a broken replay reports `HASH MISMATCH` on screen.
+
+Playback now shows a thin timeline across the bottom of the battlefield: the filled track is progress, the
+white playhead is the current position, and **every recorded order is marked**, which is what makes the
+order-stepping keys useful. Controls: arrows seek five seconds (Shift: thirty), comma and period step to the
+previous and next recorded order, Home and End jump to either end, Space pauses, 1–4 set the speed, Escape
+leaves. The HUD line reads `REPLAY / map / mm:ss of mm:ss / n% / xN`.
+
+Cost: seeking to the end of the 2700-tick (90-second) benchmark recording takes **1.57 s wall including
+Godot's own start-up**, so a five-second step is effectively instant and a full jump is a fraction of a
+second.
+
+Verification: five new rule checks bring the suite to `TESTS_OK 1012` — seeking to the end reproduces the
+recording and stays verified, seeking backwards restarts and stays verified, seeking forward again
+reproduces the same world at the end, seeking to the same tick twice gives the same world, and the next and
+previous order ticks bracket the current position. `REPLAY_PLAYBACK_OK` drives the real keys end to end in
+`--ui-layout-audit` (now `.../autosave/seek`): Home rewinds to tick 0, End reaches the recorded end with the
+hash comparison still verified, Left rewinds five seconds, Right advances them, and Period lands exactly on
+the next recorded order. `RESIZE_LAYOUT_OK` and `UI_LAYOUT_OK` remain green.

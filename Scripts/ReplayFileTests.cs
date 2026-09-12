@@ -50,6 +50,23 @@ public static class ReplayFileTests
         var resumedSession=new ReplaySession(resumed);
         while(!resumedSession.Finished&&resumedSession.Sim.TickIndex<world.TickIndex+60)resumedSession.Step();
         check(resumedSession.Verified,"replay file: a recording that starts from a saved world reproduces it ("+resumedSession.Status+")");
+        // Seeking replays to the requested point and keeps comparing hash samples on the way; seeking
+        // backwards restarts so the earlier state is exact rather than approximated.
+        var seekSession=new ReplaySession(loaded);
+        int duration=seekSession.DurationTicks;
+        seekSession.SeekTo(duration);
+        var atEnd=seekSession.Sim.WorldHash();
+        check(seekSession.Sim.TickIndex>=duration&&seekSession.Verified,"replay file: seeking to the end reproduces the recording ("+seekSession.Status+")");
+        seekSession.SeekTo(duration/2);
+        check(seekSession.Sim.TickIndex>=duration/2&&seekSession.Sim.TickIndex<duration&&seekSession.Verified,
+            "replay file: seeking backwards restarts and stays verified");
+        var halfway=seekSession.Sim.WorldHash();
+        seekSession.SeekTo(duration);
+        check(seekSession.Sim.WorldHash()==atEnd,"replay file: seeking forward again reproduces the same world at the end");
+        seekSession.SeekTo(duration/2);
+        check(seekSession.Sim.WorldHash()==halfway,"replay file: seeking to the same tick twice gives the same world");
+        int next=seekSession.NextEntryTick(),previous=seekSession.PreviousEntryTick();
+        check(next>seekSession.Sim.TickIndex&&previous<seekSession.Sim.TickIndex,"replay file: next and previous order ticks bracket the current position");
         try{System.IO.File.Delete(path);}catch(Exception){}
     }
 }

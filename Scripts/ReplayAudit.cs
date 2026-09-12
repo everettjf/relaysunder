@@ -44,6 +44,25 @@ public partial class Main
             for(int i=0;i<400&&!replaySession.Finished;i++)_Process(1f/30);
             if(!replaySession.Verified)throw new Exception("Replay playback diverged from the recording: "+replaySession.Status);
             if(!replaySession.Finished)throw new Exception("Replay playback did not reach the end of the recording");
+            // Seeking: back to the start, forward again, to the next recorded order, and to the end, with
+            // the hash comparison still guarding each jump.
+            _UnhandledInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            if(replaySession.Sim.TickIndex!=0)throw new Exception($"Home did not rewind to the start (tick {replaySession.Sim.TickIndex})");
+            int duration=replaySession.DurationTicks;
+            _UnhandledInput(new InputEventKey{Keycode=Key.End,Pressed=true});
+            if(replaySession.Sim.TickIndex<duration||!replaySession.Verified)
+                throw new Exception($"End did not reach the recorded end (tick {replaySession.Sim.TickIndex} of {duration}, verified={replaySession.Verified})");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Left,Pressed=true});
+            int rewound=replaySession.Sim.TickIndex;
+            if(rewound>=duration||rewound>duration-5*30+2)throw new Exception($"Left did not rewind five seconds ({rewound} of {duration})");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Right,Pressed=true});
+            if(replaySession.Sim.TickIndex-rewound!=5*30&&replaySession.Sim.TickIndex!=duration)
+                throw new Exception($"Right did not advance five seconds ({rewound} -> {replaySession.Sim.TickIndex})");
+            _UnhandledInput(new InputEventKey{Keycode=Key.Home,Pressed=true});
+            int nextOrder=replaySession.NextEntryTick();
+            _UnhandledInput(new InputEventKey{Keycode=Key.Period,Pressed=true});
+            if(replaySession.Sim.TickIndex!=nextOrder)throw new Exception($"Period did not jump to the next recorded order ({replaySession.Sim.TickIndex} instead of {nextOrder})");
+            if(!replaySession.Verified)throw new Exception("Seeking reported a hash mismatch: "+replaySession.Status);
             _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Key4,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
@@ -71,7 +90,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/delete/autosave/seek");
         }
         finally
         {

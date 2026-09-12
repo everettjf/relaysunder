@@ -239,11 +239,19 @@ public partial class Main : Node2D
             running=true;paused=false;replayPaused=false;replaySpeed=1;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs. Space pauses, 1-4 set speed, Esc exits.";
+            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, Esc exits.";
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
     }
+    // Seeking replays the recording to the requested point, so the hash comparison still guards the jump.
+    private void SeekReplay(int tick,string label)
+    {
+        if(replaySession==null)return;
+        replaySession.SeekTo(tick);
+        lastEvent=$"{label}: {TimeText(replaySession.Sim.TickIndex)} of {TimeText(replaySession.DurationTicks)}"+(replaySession.Verified?"":" (hash mismatch)");
+    }
+    private static string TimeText(int ticks)=>$"{(int)(ticks/30)/60:00}:{(int)(ticks/30)%60:00}";
     private void StopReplayPlayback()
     {
         var status=replaySession?.Status??"";
@@ -272,7 +280,7 @@ public partial class Main : Node2D
                 }
                 else accumulator=0;
                 if(replaySession.Finished)lastEvent=replaySession.Status;
-                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {(int)sim.Time/60:00}:{(int)sim.Time%60:00} / x{replaySpeed}"+(replaySession.Verified?"":" / HASH MISMATCH");
+                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
                 UpdateEconomyUI();QueueRedraw();return;
             }
             while(accumulator>=1f/30)
@@ -339,6 +347,7 @@ public partial class Main : Node2D
         {
             if(e is InputEventKey replayKey&&replayKey.Pressed&&!replayKey.Echo)
             {
+                int step=replayKey.ShiftPressed?30*30:5*30;
                 switch(replayKey.Keycode)
                 {
                     case Key.Escape:StopReplayPlayback();break;
@@ -348,6 +357,12 @@ public partial class Main : Node2D
                     case Key.Key3:replaySpeed=4;break;
                     case Key.Key4:replaySpeed=8;break;
                     case Key.F7:StopReplayPlayback();break;
+                    case Key.Left:SeekReplay(replaySession.Sim.TickIndex-step,$"Back {step/30}s");break;
+                    case Key.Right:SeekReplay(replaySession.Sim.TickIndex+step,$"Forward {step/30}s");break;
+                    case Key.Home:SeekReplay(0,"Back to the start");break;
+                    case Key.End:SeekReplay(replaySession.DurationTicks,"Jump to the end");break;
+                    case Key.Comma:SeekReplay(replaySession.PreviousEntryTick(),"Previous order");break;
+                    case Key.Period:SeekReplay(replaySession.NextEntryTick(),"Next order");break;
                 }
                 GetViewport().SetInputAsHandled();
             }
@@ -475,6 +490,24 @@ public partial class Main : Node2D
         diamondVertices[2]=p+new Vector2(0,y);diamondVertices[3]=p+new Vector2(-x,0);
         DrawColoredPolygon(diamondVertices,color);
     }
+    // A thin timeline across the bottom of the battlefield while a replay plays: progress, playhead and a
+    // mark for every recorded order, so a viewer can see where the decisions are and jump between them.
+    private void DrawReplayTimeline()
+    {
+        if(replaySession==null||!running)return;
+        float left=8,right=Mathf.Max(left+40,BattleRight-8),y=BattleBottom+2,height=5;
+        DrawRect(new Rect2(left,y,right-left,height),new Color(ink,.85f));
+        float progress=replaySession.DurationTicks<=0?1:Mathf.Clamp((float)replaySession.Sim.TickIndex/replaySession.DurationTicks,0,1);
+        DrawRect(new Rect2(left+1,y+1,(right-left-2)*progress,height-2),cyan);
+        foreach(var entry in replaySession.Log.Entries)
+        {
+            if(replaySession.DurationTicks<=0)break;
+            float x=left+(right-left)*Mathf.Clamp((float)entry.Tick/replaySession.DurationTicks,0,1);
+            DrawRect(new Rect2(x,y-2,1,height+4),new Color(1,1,1,.55f));
+        }
+        float head=left+(right-left)*progress;
+        DrawRect(new Rect2(head-1,y-3,2,height+6),new Color(1,1,1,.95f));
+    }
     public override void _Draw()
     {
         if(commandHub==null||groundTexture==null||photonTexture==null||fusionTexture==null||refineryTexture==null||factoryTexture==null||barracksTexture==null||droneBayTexture==null)return;
@@ -482,6 +515,7 @@ public partial class Main : Node2D
         long drawStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         long drawAllocatedBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         DrawTacticalBackdrop();
+        DrawReplayTimeline();
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin=ViewportOrigin();drawingBattle=true;
         worldLabels.Clear();
