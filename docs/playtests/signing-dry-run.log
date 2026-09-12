@@ -1,0 +1,30 @@
+Signing and notarization tool: refusal without credentials, and the command plan it would run.
+
+=== no identity:
+No signing identity. Pass --identity "Developer ID Application: Name (TEAMID)" or set
+DEVELOPER_ID_APPLICATION. List the installed identities with:
+  security find-identity -v -p codesigning
+exit=1
+
+=== missing app bundle:
+No app bundle at /Users/eevv/github/game/ra7/dist/does-not-exist.app. Export and package one first:
+  godot --headless --path . --export-release "macOS Local Test" "dist/Signal Front.app"
+  python3 tools/package_macos.py
+exit=1
+
+=== dry run with a placeholder identity (the exact commands, no credentials used):
+# app: /Users/eevv/github/game/ra7/dist/Signal Front.app
+# identity: Developer ID Application: Example (TEAMID)
+# notary profile: signal-front-notary
+# inner binaries to sign first: 28
+$ /usr/bin/codesign --force --options runtime --timestamp --sign Developer ID Application: Example (TEAMID) --entitlements tools/macos_entitlements.plist /Users/eevv/github/game/ra7/dist/Signal Front.app/Contents/Resources/data_RA7_macos_arm64/libSystem.Globalization.Native.dylib
+$ /usr/bin/codesign --force --options runtime --timestamp --sign Developer ID Application: Example (TEAMID) --entitlements tools/macos_entitlements.plist /Users/eevv/github/game/ra7/dist/Signal Front.app/Contents/Resources/data_RA7_macos_arm64/libSystem.IO.Compression.Native.dylib
+$ /usr/bin/codesign --force --options runtime --timestamp --sign Developer ID Application: Example (TEAMID) --entitlements tools/macos_entitlements.plist /Users/eevv/github/game/ra7/dist/Signal Front.app/Contents/Resources/data_RA7_macos_arm64/libSystem.Native.dylib
+# … and 25 more inner binaries
+$ /usr/bin/codesign --force --options runtime --timestamp --sign Developer ID Application: Example (TEAMID) --entitlements tools/macos_entitlements.plist /Users/eevv/github/game/ra7/dist/Signal Front.app
+$ /usr/bin/ditto -c -k --keepParent /Users/eevv/github/game/ra7/dist/Signal Front.app dist/Signal%20Front-macOS-notarize.zip
+$ /usr/bin/xcrun notarytool submit dist/Signal%20Front-macOS-notarize.zip --keychain-profile signal-front-notary --wait
+$ /usr/bin/xcrun stapler staple /Users/eevv/github/game/ra7/dist/Signal Front.app
+$ python3 tools/check_macos_release.py --app /Users/eevv/github/game/ra7/dist/Signal Front.app
+$ python3 tools/verify_macos_archive.py
+exit=0

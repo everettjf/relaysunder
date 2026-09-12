@@ -10,6 +10,7 @@
 ## Build and run references
 
 - `docs/LOCAL_BUILD.md`: local build, run, export and verification commands.
+- `docs/SIGNING.md`: Developer ID signing and notarization runbook, plus `tools/sign_and_notarize_macos.py`.
 - `run-macos.command`: local launcher flow and log path behavior.
 - `docs/MACOS_PRIORITY.md`: macOS-first completion sequencing.
 - `docs/WINDOWS_BUILD.md`: deferred Windows notes.
