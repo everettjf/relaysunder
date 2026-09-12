@@ -1286,3 +1286,39 @@ both hashes, orders on both sides of the split, two teams and a unit list. `REPL
 `.../orders/filter/diagnostics+viewer`, driving the real `K` key both ways, asserting the panel names the
 split and the teams, that it stays inside the window, that copying the summary is reported, and that `K`
 closes it again.
+
+## Comparing two recordings
+
+Tuning the model or the rules produces a pile of recordings and no quick answer to "did that change anything?".
+`J` during playback (or **Compare newest two** in the replay list, or `--replay-compare` from the shell)
+compares the two newest recordings: map, factions and model of each, their length, **orders per minute**,
+**action mix** (move, attack, build, recruit, capture, hold and so on), the first order time, the longest gap
+between orders, the digest status, and each run's **outcome** — which required recording the result in the log
+in the first place: `MatchFinished`, winner, end reason and final tick are now written when a recording is
+saved, and a recording that predates that field falls back to its last hash sample instead of claiming
+"00:00". Differences are listed as plain notes, including the ones that invalidate a comparison, such as
+"different maps", "different factions" or "different model".
+
+Measured with two recordings present (a short audit fixture and the 2700-tick benchmark run):
+
+```
+A: Ashen Crossing / Bastion vs Veil / model Rules only (no model) / 00:10 / 3 orders / unfinished after 00:10
+B: Frontier Expanse / Bastion vs Veil / model (unknown) / 01:30 / 47 orders / unfinished after 01:30
+orders per minute A 3  B 32,15
+note: different maps: Ashen Crossing vs Frontier Expanse
+note: recorded orders 3 -> 47 (+44, +1466.7%)
+note: build: 0 -> 5 / capture: 0 -> 1 / move: 3 -> 30 / recruit: 0 -> 11
+```
+
+Writing this also caught a serialization trap worth recording: the comparison type exposes its numbers as
+**fields**, and `System.Text.Json` serializes properties by default, so the first report round-tripped as an
+empty object and read back as zeros — the check that writes and re-reads a report failed with exactly that,
+and the writer now sets `IncludeFields`.
+
+Verification: four new rule checks bring the suite to `TESTS_OK 1026` — a comparison counts every order into
+the per-minute buckets, reports the action mix and first order time, does not invent differences between
+identical recordings, and the written report reads back with the same numbers.
+`REPLAY_PLAYBACK_OK` ends with `.../diagnostics+viewer/comparison`, comparing the two newest recordings,
+asserting the panel shows the per-minute counts and stays inside the window, that a report is written and
+matches what is on screen, and that copying the comparison is reported. Evidence:
+`playtests/replay-comparison.log` and `playtests/replay-comparison-report.json`.

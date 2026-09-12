@@ -109,6 +109,7 @@ public partial class Main : Node2D
         SetupReplayBrowser();
         SetupReplayOrdersPanel();
         SetupReplayDiagnosticsPanel();
+        SetupReplayComparisonPanel();
         SetupCoreAlert();
         SetupFocusPause();
         _=BakeDroneBodies();
@@ -120,6 +121,7 @@ public partial class Main : Node2D
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);ReplayBenchmark.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);GetTree().Quit(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--replay-verify=",StringComparison.Ordinal)) is { } replayVerifyArg)
         {
             SetProcess(false);
@@ -219,6 +221,7 @@ public partial class Main : Node2D
             PlayerFaction=(int)sim.Teams[0].Faction,EnemyFaction=(int)sim.Teams[1].Faction,
             Difficulty=sim.Difficulty,Model=model,Tactical=tactical,Gap=decisionInterval,
             InitialSnapshot=replayStartSnapshot,HybridRuleLayer=replayRuleLayer,Entries=sim.Replay.ToList(),Hashes=replayHashes.ToList(),
+            MatchFinished=sim.Finished,Winner=sim.Winner,EndReason=sim.EndReason,FinalTicks=sim.TickIndex,
         };
         try
         {
@@ -387,6 +390,7 @@ public partial class Main : Node2D
                     case Key.Period:SeekReplay(replaySession.NextEntryTick(),"Next order");break;
                     case Key.L:ToggleReplayOrders();break;
                     case Key.K:ToggleReplayDiagnostics();break;
+                    case Key.J:ToggleReplayComparison();break;
                     case Key.D:
                     {
                         string bundle=ReplayDiagnostics.Write(replaySession,"manual snapshot",replayPath);

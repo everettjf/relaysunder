@@ -34,11 +34,13 @@ public partial class Main
         }
         ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
             .TooltipText="Copies the recording to your Desktop and opens the folder, so it can be shared.";
-        ButtonAt(replayBrowserBox,"Diagnostics",new(216,510),new(96,30),()=>ShowReplayDiagnostics())
+        ButtonAt(replayBrowserBox,"Compare newest two",new(216,510),new(150,30),CompareNewestReplays)
+            .TooltipText="Compares the two newest recordings and writes a report.";
+        ButtonAt(replayBrowserBox,"Diagnostics",new(374,510),new(96,30),()=>ShowReplayDiagnostics())
             .TooltipText="Shows the newest replay diagnostics bundle, written when a replay stops reproducing.";
-        ButtonAt(replayBrowserBox,"Copy details",new(320,510),new(96,30),CopySelectedReplayDetails)
+        ButtonAt(replayBrowserBox,"Copy details",new(478,510),new(96,30),CopySelectedReplayDetails)
             .TooltipText="Puts a summary line with the file checksum on the clipboard.";
-        ButtonAt(replayBrowserBox,"Delete selected  [Del]",new(430,510),new(200,30),DeleteSelectedReplay)
+        ButtonAt(replayBrowserBox,"Delete  [Del]",new(582,510),new(96,30),DeleteSelectedReplay)
             .TooltipText="Removes the highlighted recording from disk after a confirmation.";
         ButtonAt(replayBrowserBox,"Close  [Esc]",new(648,510),new(204,30),()=>{replayBrowser.Visible=false;});
     }

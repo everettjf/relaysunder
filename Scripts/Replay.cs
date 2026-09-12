@@ -32,6 +32,12 @@ public sealed class ReplayLog
     // rather than refused, so the browser can still show what it contains.
     public string InputDigest="";
     public bool DigestOk=true;
+    // How the recorded match ended. A recording stopped early keeps the current state and MatchFinished is
+    // false, which is what lets a comparison say "unfinished" instead of inventing a result.
+    public bool MatchFinished;
+    public int Winner=-1;
+    public string EndReason="";
+    public int FinalTicks;
     public List<ReplayEntry> Entries=new();
     public List<(int Tick,ulong Hash)> Hashes=new();
 }
@@ -201,6 +207,7 @@ public static class ReplayRunner
         }
         log.CreatedUtc=DateTime.UtcNow.ToString("O");
         log.HybridRuleLayer=hybridRuleLayer;
+        log.MatchFinished=live.Finished;log.Winner=live.Winner;log.EndReason=live.EndReason;log.FinalTicks=live.TickIndex;
         log.MapIndex=live.MapIndex;log.PlayerFaction=(int)live.Teams[0].Faction;log.EnemyFaction=(int)live.Teams[1].Faction;
         log.Difficulty=live.Difficulty;log.Entries=live.Replay.ToList();log.Hashes=hashes;
         var report=Verify(log,create,ticks,perTick);

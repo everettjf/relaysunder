@@ -202,6 +202,26 @@ public partial class Main
             _UnhandledInput(new InputEventKey{Keycode=Key.K,Pressed=true});
             if(replayDiagnosticsVisible)throw new Exception("K did not close the diagnostics viewer");
             try{File.Delete(ReplayDiagnostics.LastPath);}catch(Exception){}
+            // Comparing the two newest recordings writes a report and shows it.
+            int recordingsBefore=System.IO.Directory.GetFiles(ReplayIO.Directory,"*.json").Length;
+            if(recordingsBefore>=2)
+            {
+                CompareNewestReplays();
+                if(!replayComparisonVisible||!replayComparisonPanel.Visible)throw new Exception("Comparing recordings did not open the panel");
+                if(replayComparison==null||!replayComparisonText.Text.Contains("orders per minute"))
+                    throw new Exception("The comparison panel does not show the per-minute counts");
+                string? report=ReplayComparisonIO.Newest();
+                if(report==null||!File.Exists(report))throw new Exception("Comparing recordings wrote no report");
+                var reloaded=ReplayComparisonIO.Load(report);
+                if(reloaded.InputsB!=replayComparison.InputsB)throw new Exception("The comparison report does not match what is on screen");
+                if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(replayComparisonPanel.GetChildren().OfType<Control>().First().GetGlobalRect()))
+                    throw new Exception("The comparison panel leaves the window");
+                CopyReplayComparison();
+                if(!lastEvent.Contains("Comparison copied"))throw new Exception($"Copying the comparison failed: {lastEvent}");
+                try{File.Delete(report);}catch(Exception){}
+            }
+            _UnhandledInput(new InputEventKey{Keycode=Key.J,Pressed=true});
+            if(replayComparisonVisible)throw new Exception("J did not close the comparison panel");
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
             _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
@@ -246,7 +266,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison");
         }
         finally
         {

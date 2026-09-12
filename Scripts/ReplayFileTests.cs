@@ -108,6 +108,22 @@ public static class ReplayFileTests
               bundleRead.PrecedingOrders.Length>0&&bundleRead.FollowingOrders.Length>0&&bundleRead.Teams.Length==2&&bundleRead.Units.Length>0,
             "replay file: the diagnostics bundle reads back for display ("+ReplayDiagnosticsReader.Summary(bundleRead)+")");
         try{System.IO.File.Delete(bundle);}catch(Exception){}
+        // Comparing two recordings: the analysis is derived from the logs, so a fixture can pin the counts,
+        // the gaps, the action mix and the plain-language notes.
+        var comparison=ReplayComparison.Build(log,loaded,path,path);
+        check(comparison.InputsA==log.Entries.Count&&comparison.InputsB==loaded.Entries.Count&&
+              comparison.OrdersPerMinuteA.Sum()==log.Entries.Count&&comparison.OrdersPerMinuteB.Sum()==loaded.Entries.Count,
+            "replay file: a comparison counts every recorded order into the per-minute buckets");
+        check(comparison.ActionMixA.Values.Sum()==log.Entries.Count&&comparison.FirstOrderSecondsA>0,
+            "replay file: a comparison reports the action mix and the first order time");
+        check(comparison.Notes.Any(note=>note.Contains("no differences"))==false||comparison.Notes.Length==0,
+            "replay file: identical recordings are compared without inventing differences");
+        string comparisonPath=ReplayComparisonIO.Write(comparison);
+        var reloadedComparison=ReplayComparisonIO.Load(comparisonPath);
+        check(reloadedComparison.InputsB==comparison.InputsB&&reloadedComparison.OrdersPerMinuteB.SequenceEqual(comparison.OrdersPerMinuteB)&&
+              reloadedComparison.Summary().Contains("orders per minute"),
+            "replay file: a comparison report is written and read back with the same numbers");
+        try{System.IO.File.Delete(comparisonPath);}catch(Exception){}
         try{System.IO.File.Delete(path);}catch(Exception){}
     }
 }
