@@ -85,6 +85,25 @@ public static class ReplayFileTests
         while(!dropped.Finished&&dropped.Sim.TickIndex<600)dropped.Step();
         check(!dropped.Verified&&dropped.DivergenceContext.Contains("unit"),
             "replay file: a divergent replay reports the order that preceded the split ("+dropped.DivergenceContext.Trim()+")");
+        // The diagnostics bundle is the handover artifact for a broken replay: it has to name the split,
+        // both hashes, the orders around it and the state of both teams.
+        string bundle=ReplayDiagnostics.Write(dropped,"check fixture",path);
+        check(System.IO.File.Exists(bundle),"replay file: a diverging replay writes a diagnostics bundle ("+System.IO.Path.GetFileName(bundle)+")");
+        using(var document=JsonDocument.Parse(System.IO.File.ReadAllText(bundle)))
+        {
+            var root=document.RootElement;
+            check(root.GetProperty("divergentTick").GetInt32()==dropped.DivergentTick&&
+                  root.GetProperty("expectedHash").GetString()==dropped.ExpectedHash.ToString("x16")&&
+                  root.GetProperty("actualHash").GetString()==dropped.ActualHash.ToString("x16"),
+                "replay file: the bundle names the divergent tick and both hashes");
+            check(root.GetProperty("precedingOrders").GetArrayLength()>0&&root.GetProperty("followingOrders").GetArrayLength()>0,
+                "replay file: the bundle lists the recorded orders around the split");
+            check(root.GetProperty("teams").GetArrayLength()==2&&root.GetProperty("units").GetArrayLength()>0,
+                "replay file: the bundle snapshots both teams and the living units");
+            check(root.GetProperty("inputDigestOk").GetBoolean()&&root.GetProperty("replaySha256").GetString()!.Length==64,
+                "replay file: the bundle records the recording's digest status and file checksum");
+        }
+        try{System.IO.File.Delete(bundle);}catch(Exception){}
         try{System.IO.File.Delete(path);}catch(Exception){}
     }
 }

@@ -50,6 +50,9 @@ public sealed class ReplaySession
     // The recorded order nearest before the divergence, so a broken replay points at a decision instead of
     // only at a tick.
     public string DivergenceContext{get;private set;}="";
+    // The two hashes of the first mismatching sample, kept for the diagnostics bundle.
+    public ulong ExpectedHash{get;private set;}
+    public ulong ActualHash{get;private set;}
     public string Status{get;private set;}="";
     // Deliberate divergence injectors: the checks and the benchmark drop recorded inputs through these to
     // prove that the hash comparison actually bites instead of always reporting success.
@@ -70,6 +73,7 @@ public sealed class ReplaySession
     {
         Sim=ReplayRunner.CreateWorld(Log);
         entryCursor=0;hashCursor=0;Finished=false;Verified=true;DivergentTick=-1;DivergenceContext="";Status="";
+        ExpectedHash=0;ActualHash=0;
     }
     // Seek by replaying forward from the start. Every hash sample passed on the way is still compared, so a
     // jump cannot hide a divergence. Seeking backwards restarts first, which is exact rather than an
@@ -120,10 +124,14 @@ public sealed class ReplaySession
                 Verified=false;
                 if(DivergentTick<0)
                 {
+                    // Only the first mismatching sample is reported: every later sample of a broken replay
+                    // also mismatches, and naming the last one made the message disagree with the
+                    // diagnostics bundle's divergent tick.
                     DivergentTick=expected.Tick;
+                    ExpectedHash=expected.Hash;ActualHash=actual;
                     DivergenceContext=DescribePrecedingOrder(expected.Tick);
+                    Status=$"REPLAY_DIVERGED tick={expected.Tick} expected={expected.Hash:x16} actual={actual:x16}{DivergenceContext}";
                 }
-                Status=$"REPLAY_DIVERGED tick={expected.Tick} expected={expected.Hash:x16} actual={actual:x16}{DivergenceContext}";
             }
         }
         if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=(Log.Hashes.Count>0?Log.Hashes[^1].Tick:0))
@@ -361,6 +369,13 @@ public static class ReplayFileVerifier
             while(!session.Finished&&session.Sim.TickIndex<guard)session.Step();
             var summary=$"{System.IO.Path.GetFileName(path)} map={Maps.All[log.MapIndex].Name} entries={log.Entries.Count} hashes={log.Hashes.Count} ticks={session.Sim.TickIndex}";
             report($"REPLAY_FILE {(session.Verified?"OK":"DIVERGED")} {summary} {session.Status}");
+            if(!session.Verified)
+            {
+                string bundle=ReplayDiagnostics.Write(session,"replay-verify",path);
+                report($"REPLAY_DIAGNOSTICS path={bundle}");
+                var teams=Enumerable.Range(0,2).Select(team=>$"team{team}=[{session.Sim.Teams[team].Faction} credits={session.Sim.Teams[team].Credits:F0} alive={session.Sim.MobileCount(team)}]").ToArray();
+                report($"REPLAY_DIAGNOSTICS_SUMMARY divergentTick={session.DivergentTick} inputDigestOk={log.DigestOk} recordedEntries={log.Entries.Count} appliedEntries={session.AppliedEntries} {string.Join(" ",teams)}");
+            }
             return session.Verified?0:1;
         }
         catch(Exception error){fail("REPLAY_FILE_FAILED "+error.Message);return 1;}

@@ -1233,3 +1233,33 @@ a headless display server has no clipboard to read back, so the clipboard assert
 (`Copying replay details did not reach the clipboard`) even though the copy path itself ran. The assertion is
 now display-aware — headless runs exercise the copy without requiring that it can be retrieved, exactly like
 the resize sweep's headless path.
+
+## A diagnostics bundle for a replay that stops reproducing
+
+A one-line divergence message is not enough to work out why a recording stopped reproducing, so both the
+command line and the game now write a small JSON bundle next to the recordings (`user://replays/diagnostics/`):
+the reason, the recording's identity and file checksum, whether its input digest matched, how many of its
+inputs were applied, the **first** divergent tick with both hashes and the order that preceded it, the
+recorded orders around the split, and a snapshot of both teams (credits, earned, produced, alive) with every
+living unit's kind, position, health, action and queued-order count — about 5.6 KB for the 2700-tick
+benchmark recording. `--replay-verify` writes one on failure and prints `REPLAY_DIAGNOSTICS path=…` plus a
+one-line `REPLAY_DIAGNOSTICS_SUMMARY`; the game writes one automatically the first time playback diverges and
+on demand with `D`.
+
+Two measurements with the same recording, tampering with different inputs, are worth recording together:
+
+- editing a **late, superseded** input (`Entries[5]`) stayed invisible to the hash comparison until the
+  **last** sample: `REPLAY_DIVERGED tick=2700 … after 00:09 hold unit 0 -> (7,38)`
+- editing an **early** input (`Entries[1]`) was caught at the next sample: `REPLAY_DIVERGED tick=120 …
+  after 00:03 hold unit 0 -> (10,39)`, with the bundle naming tick 120 and both hashes
+
+The first case is the reason the digest exists: an altered recording can look perfectly reproducible for
+most of a match. The second is what the bundle is for: it names the moment and the decision. Fixing one
+inconsistency found while writing this: the status message used to report the **last** mismatching sample
+while the bundle reported the **first**, so `REPLAY_DIVERGED` now names the first divergence, matching the
+tick in the bundle.
+
+Verification: five new rule checks (`TESTS_OK 1021`) assert that a diverging replay writes a bundle, that the
+bundle names the divergent tick and both hashes, lists the orders before and after the split, snapshots both
+teams and the living units, and records the digest status and file checksum. `REPLAY_PLAYBACK_OK` ends with
+`.../orders/filter/diagnostics`, driving the real `D` key and parsing the file it writes.

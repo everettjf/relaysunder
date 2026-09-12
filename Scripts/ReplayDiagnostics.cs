@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+namespace SignalFront;
+// When a replay stops reproducing its recording, a one-line log entry is not enough to work out why. This
+// writes a small JSON bundle next to the recordings: the divergence (tick and both hashes), the recorded
+// orders around it, and a compact snapshot of both teams at the moment of the split. It is written on
+// demand in game (D during playback), automatically on the first divergence, and by `--replay-verify` when
+// it fails, so a broken replay can be handed over as a file instead of a description.
+public static class ReplayDiagnostics
+{
+    public static string Directory=>System.IO.Path.Combine(ReplayIO.Directory,"diagnostics");
+    // The last bundle written this session, reported by the UI and the command line.
+    public static string LastPath="";
+    public static string Write(ReplaySession session,string reason,string replayPath="")
+    {
+        var log=session.Log;
+        var sim=session.Sim;
+        string directory=Directory;
+        System.IO.Directory.CreateDirectory(directory);
+        string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string name=$"{stamp}-divergence-tick{session.DivergentTick}.json";
+        string path=System.IO.Path.Combine(directory,name);
+        var preceding=log.Entries.Where(entry=>entry.Tick<=session.DivergentTick).TakeLast(16).ToArray();
+        var following=log.Entries.Where(entry=>entry.Tick>session.DivergentTick).Take(8).ToArray();
+        var bundle=new
+        {
+            generatedUtc=DateTime.UtcNow.ToString("O"),
+            reason,
+            replayPath,
+            replaySha256=replayPath.Length>0&&File.Exists(replayPath)?ReplayIO.FileSha256(replayPath):"",
+            map=Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name,
+            playerFaction=((Faction)log.PlayerFaction).ToString(),
+            enemyFaction=((Faction)log.EnemyFaction).ToString(),
+            difficulty=log.Difficulty.ToString(),
+            hybridRuleLayer=log.HybridRuleLayer,
+            inputDigestOk=log.DigestOk,
+            recordedInputs=log.Entries.Count,
+            recordedHashes=log.Hashes.Count,
+            recordedTicks=session.DurationTicks,
+            verified=session.Verified,
+            appliedEntries=session.AppliedEntries,
+            divergentTick=session.DivergentTick,
+            expectedHash=session.ExpectedHash.ToString("x16"),
+            actualHash=session.ActualHash.ToString("x16"),
+            divergenceContext=session.DivergenceContext.Trim(),
+            precedingOrders=preceding.Select(entry=>new{entry.Tick,entry.UnitId,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
+            followingOrders=following.Select(entry=>new{entry.Tick,entry.UnitId,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
+            teams=Enumerable.Range(0,2).Select(team=>new
+            {
+                team,
+                faction=sim.Teams[team].Faction.ToString(),
+                credits=sim.Teams[team].Credits,
+                earned=sim.Teams[team].Earned,
+                produced=sim.Teams[team].Produced,
+                alive=sim.MobileCount(team),
+            }).ToArray(),
+            units=sim.Units.Where(unit=>unit.Alive).Take(300).Select(unit=>new
+            {
+                unit.Id,team=unit.Team,kind=unit.Kind.ToString(),x=unit.Position.X,y=unit.Position.Y,hp=unit.Hp,
+                action=unit.Action,goalX=unit.Goal.X,goalY=unit.Goal.Y,queued=unit.Orders.Count,
+            }).ToArray(),
+        };
+        File.WriteAllText(path,JsonSerializer.Serialize(bundle,new JsonSerializerOptions{WriteIndented=true}));
+        LastPath=path;
+        return path;
+    }
+}

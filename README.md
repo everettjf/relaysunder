@@ -128,7 +128,13 @@ recorded orders — time, action, unit and destination per row — where clickin
 the row nearest the playhead stays highlighted, so finding a moment in a long match does not depend on
 reading marks on the timeline. Inside that list `F` cycles the kind of order (move, attack, build and
 recruit, other orders), `U` cycles by unit, the up and down keys select a row and Enter jumps to it, with the
-selection and the playhead highlight kept visually distinct. Seeking replays the recording to that point rather than
+selection and the playhead highlight kept visually distinct. The replay list can **export** a
+recording to `Desktop/Signal Front replays` (opening the folder) or **copy its details**, including the file
+checksum, to the clipboard, and `D` during playback writes a **diagnostics bundle** — the divergent tick with
+both hashes, the orders around it and a snapshot of both teams and every living unit — which is also written
+automatically if a replay ever stops reproducing its recording. Every recording carries a checksum of its own
+starting snapshot and inputs, so an altered copy is shown as `DAMAGED` in the list and reported by
+`--replay-verify` instead of silently replaying as a different match. Seeking replays the recording to that point rather than
 approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
 divergence. Playback re-simulates the match from the recording and compares every hash
 sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;

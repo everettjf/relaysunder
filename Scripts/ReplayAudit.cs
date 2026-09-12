@@ -171,6 +171,21 @@ public partial class Main
             if(!replaySession.Verified)throw new Exception("Seeking from the order list reported a hash mismatch: "+replaySession.Status);
             _UnhandledInput(new InputEventKey{Keycode=Key.L,Pressed=true});
             if(replayOrdersVisible||replayOrdersPanel.Visible)throw new Exception("L did not close the recorded-order list");
+            // D writes a diagnostics bundle on demand, for a handover without needing a divergence first.
+            string beforeDiagnostics=ReplayDiagnostics.LastPath;
+            _UnhandledInput(new InputEventKey{Keycode=Key.D,Pressed=true});
+            if(ReplayDiagnostics.LastPath==beforeDiagnostics||!File.Exists(ReplayDiagnostics.LastPath))
+                throw new Exception("D did not write a diagnostics bundle");
+            using(var document=System.Text.Json.JsonDocument.Parse(File.ReadAllText(ReplayDiagnostics.LastPath)))
+            {
+                var root=document.RootElement;
+                if(root.GetProperty("reason").GetString()!="manual snapshot"||root.GetProperty("recordedInputs").GetInt32()!=log.Entries.Count)
+                    throw new Exception("The diagnostics bundle does not describe this recording");
+                if(root.GetProperty("teams").GetArrayLength()!=2||root.GetProperty("units").GetArrayLength()==0)
+                    throw new Exception("The diagnostics bundle has no world snapshot");
+            }
+            if(!lastEvent.Contains("diagnostics"))throw new Exception($"Writing diagnostics was not reported: {lastEvent}");
+            try{File.Delete(ReplayDiagnostics.LastPath);}catch(Exception){}
             // A click away from the timeline must not seek.
             int beforeStray=replaySession.Sim.TickIndex;
             _UnhandledInput(new InputEventMouseButton{Position=new Vector2(BattleRight*.5f,(80+BattleBottom)*.5f),ButtonIndex=MouseButton.Left,Pressed=true});
@@ -215,7 +230,7 @@ public partial class Main
             var left=ReplayIO.Load(afterLeave);
             if(left.Entries.Count!=entriesBefore||left.InitialSnapshot==null)throw new Exception("The auto-saved recording is incomplete");
             try{File.Delete(afterLeave);}catch(Exception){}
-            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter");
+            GD.Print($"REPLAY_PLAYBACK_OK inputs={log.Entries.Count} hashes={log.Hashes.Count} ticks={log.Hashes[^1].Tick} recorded-map={Maps.All[log.MapIndex].Name} browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics");
         }
         finally
         {
