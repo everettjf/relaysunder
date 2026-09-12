@@ -28,9 +28,13 @@ Why this way round:
   Doing it before any code actually needs porting buys nothing.
 - **The asset question is the same either way.** OpenRA's own legal page states that the engine is GPLv3
   but "the original game assets are not covered by this license and remain property of Electronic Arts
-  Inc.", and the packages they ship are based on the **Tiberian Dawn and Red Alert 1 freeware releases**.
-  Red Alert 2 was never freeware and OpenRA contains no RA2 assets, so "use OpenRA's resources" was never
-  an available option for this project.
+  Inc.", and the packages they ship are based on the freeware releases of those games. Their mod list is
+  `cnc` (Tiberian Dawn), `ra` (Red Alert 1), `d2k` (Dune 2000) and `ts` (Tiberian Sun) — **there is no
+  RA2 mod**, and RA2 was never released as freeware. Note that `ts` is the interesting one: Tiberian Sun
+  is the engine generation Red Alert 2 was built from (`RectangularIsometric`, `MaximumTerrainHeight: 16`,
+  sub-cell offsets), so its art is the closest reference to RA2's, while `ra`/`cnc` are a generation older.
+  Freeware means EA permits distributing the *game*; it is not a licence to reuse its assets in another
+  product, so "use OpenRA's resources" was never an available option for this project.
 
 The full relicensing work (GPLv3 `LICENSE`, SPDX headers on all 194 script files, shipped notices,
 package metadata with a source-availability field) is preserved on the local branch
@@ -59,9 +63,11 @@ decomposition.
   block is therefore trivially identifiable, which cuts both ways: it protects them and it exposes us.
 - OpenRA does **not** redistribute the original Command & Conquer assets. Their installers import them
   from a copy of the original game the user owns (`OpenRA.Mods.Common/Installer/`,
-  `OpenRA.Mods.Common/FileFormats/` — MIX/SHP/TMP/AUD readers). Their own artwork and this
-  repository's artwork are separate questions from the engine license, but no asset in either project
-  is safe to move across without checking its own terms.
+  `OpenRA.Mods.Common/FileFormats/` — MIX/SHP/TMP/AUD readers), and the asset packages they host are based
+  on the freeware releases of Tiberian Dawn, Red Alert 1 and Tiberian Sun. Those assets stay EA property:
+  a freeware release permits distributing the game, not reusing its artwork in a different product. No
+  asset from any of these projects is safe to move into this repository, and the release tooling enforces
+  that every file under `Assets/` has a provenance record (`tools/verify_asset_inventory.py`).
 - Scale reference: `OpenRA.Game` ≈ 44k lines, `OpenRA.Mods.Common` ≈ 159k lines, 501 trait files,
   29 activities, 13 bot modules.
 
