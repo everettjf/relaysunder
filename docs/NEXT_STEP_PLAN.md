@@ -126,7 +126,41 @@ in T1 and T2:
   occlusion pixel test (`TERRAIN_OCCLUSION_OK behind=2775/5740 front=0`) and adds a two-level review
   fixture (`TERRAIN_HEIGHT_OK raisedRuns=2 runs=4 ramps=22`, capture `terrain-height-levels.png`).
 
-## Phase T3 — Terrain with tactical meaning (simulation change, later)
+## Phase T3 (mechanism landed) — Terrain height as a rule
+
+The height field that T1/T2 introduced for drawing is now part of the rules, and map data can author it.
+
+- **Map data.** `MapDefinition` gained `Plateau[]? Plateaus` (`Plateau(X,Y,Width,Height,Level)`) and
+  `Vector2I[]? Ramps`. `Simulation.ApplyMapElevation` applies them at construction, so elevation is map
+  data: a save file does not carry it and a restored world takes its heights from the map, which is also
+  why `Simulation.Elevation` and `RampCell` are rebuilt rather than serialized. `MaxElevation` is 3.
+- **The rule.** `Simulation.HeightStep(from,to)` allows any step between equal heights, allows a
+  one-level step only when the source or the destination is a ramp cell, and refuses anything larger. It
+  is enforced in three places: the flat A* neighbour loop, the hierarchical local search, and
+  `CanMoveTo`, which is what the movement and crowding code call, so a unit cannot be pushed off a cliff
+  either. A ramp joins exactly the two levels it touches.
+- **High ground.** A ground unit standing a level or more above the plain sees one tile further
+  (`RefreshVision`). Air units and buildings are unaffected.
+- **Rendering.** The terrain renderer now takes the higher of the rock-derived level and the map's
+  elevation, and raises ramp corners towards any higher neighbour rather than only towards rock, so an
+  authored staircase draws as a slope. The derived scree at the foot of rock cliffs is unchanged.
+- **Shipped maps are untouched.** All ten battlefields leave elevation at zero, so no rule, path, cost or
+  balance value changes for them: the scripted matches stay byte-identical (verified), and the terrain
+  geometry audit still reports the same 96 merged runs and 56 scree ramps as before the mechanism existed.
+- Verify: fifteen new rule checks (`TESTS_OK 995`) cover authored heights reaching the rules, a cliff step
+  refused from the plain, a ramp staircase joined one level at a time, `CanMoveTo` refusing a cliff, a
+  route climbing through the ramp with every step legal, a two-level step refused beside a ramp, high
+  ground seeing further (97 → 137 cells), fixture-injected elevation not travelling through a save, and a
+  map definition's plateaus and ramps reaching the rules. Evidence: `TESTS_OK 995`, `TERRAIN_GEOMETRY_OK`,
+  `TERRAIN_RENDER_OK`, `UI_LAYOUT_OK`.
+
+What is left, and why it is the owner's call: **authoring** elevation on real battlefields and the
+**balance evidence** that T3 was always gated on. A plateau changes how a map plays — where armies meet,
+how artillery is screened, which approach is cheap — so adding them to the ten shipped maps is a design
+decision that needs play, not just tests. The mechanism is ready for that: a map can be given a few
+`Plateau` rectangles and `Vector2I[]` ramps and it will path, fight and render correctly on the first try.
+
+
 
 Only after the presentation slices are accepted, and only with balance evidence. The landed height model
 is the data the simulation would read first:

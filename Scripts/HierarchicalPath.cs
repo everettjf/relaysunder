@@ -289,6 +289,7 @@ public sealed partial class Simulation
                 var n=p+direction;
                 if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
                 if(HpaCluster(n.Y*Width+n.X)!=cluster)continue;
+                if(!HeightStep(p,n))continue;
                 int nIndex=n.Y*Width+n.X;
                 if(pathVisitedStamp[nIndex]==visit)continue;
                 if(!HpaEnterable(n))continue;

@@ -1,0 +1,6 @@
+Terrain height became a rule and the replay browser landed; this compares the scripted matches with the
+previous commit and between two runs of this build. All ten shipped maps leave elevation at zero, so
+the rule is inert on them and the matches are expected to be unchanged.
+
+pair_diff_lines=       0
+vs_last_commit_diff_lines=       0

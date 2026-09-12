@@ -107,6 +107,10 @@ public partial class Main
             foreach(var direction in ShoreDirections)if(sim.Rocks.Contains(rock+direction))neighbours++;
             terrainLevel[rock.Y*sim.Width+rock.X]=(byte)(neighbours>=2?2:1);
         }
+        // Map-authored elevation is walkable high ground, so it takes the higher of the two: rocks stay
+        // obstacles on top of their own level and a plateau can raise the ground around them.
+        for(int index=0;index<terrainLevel.Length;index++)
+            if(sim.Elevation[index]>terrainLevel[index])terrainLevel[index]=sim.Elevation[index];
         terrainRamps.Clear();
         for(int y=0;y<sim.Height&&terrainRamps.Count<MaxRamps;y++)
         for(int x=0;x<sim.Width&&terrainRamps.Count<MaxRamps;x++)
@@ -117,7 +121,10 @@ public partial class Main
             {
                 var next=cell+direction;
                 byte level=HeightAt(next.X,next.Y);
-                if(level==0)continue;
+                if(level<=HeightAt(cell.X,cell.Y))continue;
+                // Map-authored ramps join their levels whatever the surrounding rock looks like; the
+                // derived scree only appears at the foot of a run long enough to read as a cliff.
+                if(sim.RampCell[next.Y*sim.Width+next.X]||sim.RampCell[cell.Y*sim.Width+cell.X]){terrainRamps.Add(cell);break;}
                 if(RockRunLength(next,direction)<3)continue;
                 terrainRamps.Add(cell);break;
             }
@@ -149,14 +156,15 @@ public partial class Main
                 RampCorners[a]=Math.Max(RampCorners[a],height);RampCorners[b]=Math.Max(RampCorners[b],height);
                 raise=Math.Max(raise,height);
             }
+            byte own=HeightAt(cell.X,cell.Y);
             foreach(var direction in ShoreDirections)
             {
                 byte level=HeightAt(cell.X+direction.X,cell.Y+direction.Y);
-                if(level==0)continue;
-                if(direction==Vector2I.Up)Raise(0,1,level*MesaStep);
-                else if(direction==Vector2I.Right)Raise(1,2,level*MesaStep);
-                else if(direction==Vector2I.Down)Raise(2,3,level*MesaStep);
-                else Raise(0,3,level*MesaStep);
+                if(level<=own)continue;
+                if(direction==Vector2I.Up)Raise(0,1,(level-own)*MesaStep);
+                else if(direction==Vector2I.Right)Raise(1,2,(level-own)*MesaStep);
+                else if(direction==Vector2I.Down)Raise(2,3,(level-own)*MesaStep);
+                else Raise(0,3,(level-own)*MesaStep);
             }
             if(raise<=0)continue;
             TerrainQuad[0]=Project(new Vector2(cell.X-.5f,cell.Y-.5f))-new Vector2(0,RampCorners[0]);

@@ -5,7 +5,12 @@ namespace SignalFront;
 // A visual style per battlefield. GroundA/GroundB are the base and macro-variation colours; the
 // style picks the shoreline band and keeps maps from all rendering with the same ground.
 public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic }
-public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null,TerrainStyle Style=TerrainStyle.Ashen);
+// Authored elevation: a rectangular plateau of walkable high ground, and ramp cells that connect one
+// level to the next. Terrain height is walkable terrain, not an obstacle: rocks stay impassable and a
+// level step anywhere else is refused unless a ramp cell joins the two heights.
+public sealed record Plateau(int X,int Y,int Width,int Height,int Level);
+public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null,TerrainStyle Style=TerrainStyle.Ashen,
+    Plateau[]? Plateaus=null,Vector2I[]? Ramps=null);
 public static class Maps
 {
     public const int LegacyCount=3;

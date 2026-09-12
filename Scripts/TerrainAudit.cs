@@ -61,9 +61,12 @@ public partial class Main
                     foreach(var direction in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right})
                     {
                         var next=ramp+direction;
+                        // Either a long rock cliff (the derived scree) or an authored height difference the
+                        // ramp is there to join.
+                        if(sim.ElevationAt(next)>sim.ElevationAt(ramp)){cliff=true;break;}
                         if(HeightAt(next.X,next.Y)>=1&&RockRunLength(next,direction)>=3){cliff=true;break;}
                     }
-                    if(!cliff)throw new Exception($"Scree ramp at {ramp} is not at the foot of a long cliff");
+                    if(!cliff)throw new Exception($"Scree ramp at {ramp} is not at the foot of a cliff or a level step");
                 }
                 if(terrainRamps.Count>MaxRamps)throw new Exception("Ramp layer exceeded its cap");
                 // Rebuilding the cache must produce the same height field and ramps.

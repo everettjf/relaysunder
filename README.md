@@ -251,10 +251,14 @@ A completed vehicle factory unlocks the Photon array: $420, 18 seconds, 420 HP, 
 
 ## Assets, provenance and trade marks
 
-Terrain has cell height: a height field derived from each map's rock set raises the spine of a ridge one
-level above its rim, deepens the cliff wall to match and draws sloped scree at the foot of long cliffs.
-It is presentation only — the simulation still knows land, rock and water — so paths, costs and balance
-are unaffected. See `docs/NEXT_STEP_PLAN.md` phase T2.5.
+Terrain has cell height. A height field derived from each map's rock set raises the spine of a ridge one
+level above its rim, deepens the cliff wall to match and draws sloped scree at the foot of long cliffs;
+map data can also author walkable high ground (`Plateaus` rectangles with a level) and the `Ramps` cells
+that join two levels. Height is a rule as well as a look: a unit steps between equal heights freely, steps
+one level only through a ramp cell, and refuses a cliff, while ground standing a level above the plain
+sees one tile further. **None of the ten shipped battlefields use authored elevation yet**, so the current
+maps play exactly as before and the scripted matches are unchanged; the mechanism is ready for map
+authoring. See `docs/NEXT_STEP_PLAN.md` phases T2.5 and T3.
 
 All artwork, audio and map data in this project were created for it: raster textures by image generation
 with retained prompts, units and effects by procedural C# drawing, sound and music by runtime synthesis,

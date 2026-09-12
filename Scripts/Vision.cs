@@ -29,7 +29,10 @@ public sealed partial class Simulation
         Array.Clear(Visible);
         foreach(var u in Units.Where(u=>u.Ready))
         {
-            float radius=u.Airborne?6:u.Building?4.5f:u.Kind==Kind.Harvester?3.5f:5.5f;
+            // High ground sees one tile further; on the shipped maps every walkable cell is level zero, so
+            // this only takes effect on terrain that actually has height.
+            float radius=(u.Airborne?6:u.Building?4.5f:u.Kind==Kind.Harvester?3.5f:5.5f)
+                +(u.Building?0:Math.Max(0,ElevationAt(Cell(u.Position))-1));
             var center=Cell(u.Position);
             for(int x=Math.Max(0,center.X-6);x<=Math.Min(Width-1,center.X+6);x++)
             for(int y=Math.Max(0,center.Y-6);y<=Math.Min(Height-1,center.Y+6);y++)

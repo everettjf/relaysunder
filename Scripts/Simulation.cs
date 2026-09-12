@@ -67,6 +67,11 @@ public sealed partial class Simulation
     public readonly List<Unit> Units = new();
     public readonly List<Shot> Shots = new();
     public readonly HashSet<Vector2I> Rocks = new();
+    // Ground elevation per cell (0 = plain, 1..MaxElevation = high ground) and the cells that join two
+    // heights. Built from map data; the diagnostic fixtures set cells directly through SetElevation.
+    public const int MaxElevation=3;
+    public readonly byte[] Elevation=null!;
+    public readonly bool[] RampCell=null!;
     public readonly List<Ore> Ores = new() { new(10000, new(2,3)), new(10001,new(21,17)), new(10002,new(8,17)), new(10003,new(15,3)) };
     public readonly Economy[] Teams = { new(), new() };
     public float Time;
@@ -87,7 +92,9 @@ public sealed partial class Simulation
         if(mapIndex<0||mapIndex>=Maps.All.Length||!expandedMap&&mapIndex>=Maps.LegacyCount)throw new ArgumentOutOfRangeException(nameof(mapIndex));
         Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;
         MapIndex=mapIndex;ExpandedMap=expandedMap;var map=Map;
-        Visible=new bool[2,Width,Height];Explored=new bool[2,Width,Height];if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
+        Visible=new bool[2,Width,Height];Explored=new bool[2,Width,Height];Elevation=new byte[Width*Height];RampCell=new bool[Width*Height];
+        if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
+        ApplyMapElevation(map);
         for(int i=0;i<Ores.Count;i++)Ores[i].Position=map.Ore[i];
         Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));
         foreach (int team in new[]{0,1})
@@ -119,6 +126,36 @@ public sealed partial class Simulation
     public int MobileCount(int team)=>Units.Count(u=>u.Team==team&&u.Alive&&!u.Building);
     public bool Terrain(Vector2I p) => p.X>=0 && p.Y>=0 && p.X<Width && p.Y<Height && !Rocks.Contains(p)&&!Water.Contains(p);
     public bool Walkable(Vector2I p)=>Terrain(p)&&!Units.Any(u=>u.Alive&&u.Building&&Cell(u.Position)==p);
+    public int ElevationAt(Vector2I p)=>p.X<0||p.Y<0||p.X>=Width||p.Y>=Height?0:Elevation[p.Y*Width+p.X];
+    public bool IsRamp(Vector2I p)=>p.X>=0&&p.Y>=0&&p.X<Width&&p.Y<Height&&RampCell[p.Y*Width+p.X];
+    // High ground is walkable terrain: a unit may step between equal heights freely, and between heights
+    // that differ by one level only where a ramp cell joins them. Anything else is a cliff.
+    public bool HeightStep(Vector2I from,Vector2I to)
+    {
+        int step=Math.Abs(ElevationAt(to)-ElevationAt(from));
+        if(step==0)return true;
+        if(step>1)return false;
+        return IsRamp(to)||IsRamp(from);
+    }
+    // Map-authored elevation: plateaus raise walkable ground, ramps join two levels. Elevation is map data,
+    // so a loaded save takes it from the map definition rather than carrying it in the file.
+    public void ApplyMapElevation(MapDefinition map)
+    {
+        foreach(var plateau in map.Plateaus??System.Array.Empty<Plateau>())
+            for(int x=plateau.X;x<plateau.X+plateau.Width;x++)
+            for(int y=plateau.Y;y<plateau.Y+plateau.Height;y++)
+                if(x>=0&&y>=0&&x<Width&&y<Height)
+                    Elevation[y*Width+x]=(byte)Math.Clamp(Math.Max(Elevation[y*Width+x],plateau.Level),1,MaxElevation);
+        foreach(var ramp in map.Ramps??System.Array.Empty<Vector2I>())
+            if(ramp.X>=0&&ramp.Y>=0&&ramp.X<Width&&ramp.Y<Height)RampCell[ramp.Y*Width+ramp.X]=true;
+    }
+    // Fixtures and future map tooling set elevation directly; the shipped maps leave it at zero.
+    public void SetElevation(Vector2I cell,int level,bool ramp=false)
+    {
+        if(cell.X<0||cell.Y<0||cell.X>=Width||cell.Y>=Height)return;
+        Elevation[cell.Y*Width+cell.X]=(byte)Math.Clamp(level,0,MaxElevation);
+        if(ramp)RampCell[cell.Y*Width+cell.X]=true;
+    }
     public static Vector2I Cell(Vector2 p)=>new((int)MathF.Round(p.X),(int)MathF.Round(p.Y));
     private static readonly Vector2I[] PathDirections={new(1,0),new(-1,0),new(0,1),new(0,-1)};
     // Reused A* scratch, indexed by y*Width+x. One FindPath call owns these for its whole
@@ -200,6 +237,7 @@ public sealed partial class Simulation
             {
                 var n=p+d;
                 if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
+                if(!sea&&!HeightStep(p,n))continue;
                 int nIndex=n.Y*Width+n.X;
                 if(pathVisitedStamp[nIndex]==visit){if(pathCost[nIndex]<=next)continue;}
                 else if(!CanEnter(n))continue;

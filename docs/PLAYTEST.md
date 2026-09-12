@@ -901,3 +901,30 @@ The native full-match audit also had a real gap: in the earlier sweep the window
 stopped by the harness timeout at 210 simulated seconds. The audit now takes focus itself at the start and
 re-asserts it every five simulated seconds, and the re-run recorded `focused=True` in its samples; the
 result is in `playtests/native-match-focused.log`.
+
+## Terrain height becomes a rule
+
+The height field behind the plateau rendering was decorative. It is now part of the simulation, and map
+data can author it: `MapDefinition.Plateaus` takes rectangles of walkable high ground with a level, and
+`MapDefinition.Ramps` takes the cells that join two levels. `HeightStep` permits any step between equal
+heights, permits a one-level step only through a ramp cell, and refuses anything larger; it is enforced in
+the flat A* neighbour loop, in the hierarchical local search and in `CanMoveTo`, which is the call the
+movement and crowding code use, so a unit cannot be pushed over a cliff either. Ground units standing a
+level above the plain see one tile further. The renderer takes the higher of the rock-derived level and
+the map elevation and raises ramp corners towards any higher neighbour, so an authored staircase draws as
+a slope rather than a wall.
+
+Elevation is map data, not simulation state: `ApplyMapElevation` runs at construction and a restored world
+re-derives it from the map, which the checks pin down explicitly. **All ten shipped battlefields leave
+elevation at zero**, so nothing about the current game changes: the terrain geometry audit still reports
+the same 96 merged plateau runs and 56 scree ramps as before the mechanism existed, and the twenty scripted
+matches remain byte-identical. That is deliberate — a plateau changes where armies meet and how artillery
+is screened, so authoring them onto real maps is a design decision for the owner and needs play, not tests.
+
+Verification: fifteen new rule checks bring the suite to `TESTS_OK 995` — authored heights reach the rules;
+a plain cell cannot step up a two-level cliff; a two-cell ramp staircase joins the levels one at a time;
+`CanMoveTo` refuses the cliff step; a route to the top exists, climbs, ends on the plateau and has every
+step legal; a two-level step beside a ramp is still refused; a ramp beside a cliff joins one level; high
+ground sees further (97 → 137 visible cells); fixture-injected elevation does not travel through a save
+while a map's own elevation does; and a map definition's plateaus and ramps reach the rules. `UI_LAYOUT_OK`,
+`TERRAIN_GEOMETRY_OK` and `TERRAIN_RENDER_OK` were re-run, and the shipped-map numbers are unchanged.
