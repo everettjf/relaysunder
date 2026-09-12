@@ -31,6 +31,13 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   actual maps`, and the scripted baseline extended to 22 matches with **no existing result changed**
   (`removed_result_lines=0`). Its balance is untuned: the scripted player loses both new matches.
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
+- **One sweep, one answer (with a display caveat)**: `RELEASE_SWEEP_OK 15/15 gates (skipped without a
+  display: terrain audit, camera render audit)` from `tools/verify_release.py --determinism --no-display`
+  (`playtests/release-sweep-nodisplay.log`): the window server became unavailable mid-session, so the sweep
+  gained a documented headless mode that runs every non-pixel gate — including the new superweapon audit and
+  the packaged archive with its own locale and superweapon audits — and reports the two pixel gates as
+  skipped instead of counting them as passes. A windowed sweep must be re-run before a release call; the last
+  fully-windowed sweep passed 16/16 for the previous revision.
 - **One sweep, one answer**: `tools/verify_release.py --determinism` runs every gate in order — asset
   inventory, sprite assets, documentation, localization, flag index, `TESTS_OK 1099`, replay benchmark, UI
   layout, terrain, camera render, twenty tutorial cases, naval training, music, quit flow, the packaged archive

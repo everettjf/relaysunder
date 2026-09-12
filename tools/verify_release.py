@@ -63,14 +63,15 @@ def main():
     launch = [args.godot] + (["--headless"] if args.no_display else []) + ["--path", "."]
     results["ui layout audit"] = gate("ui layout audit", [*launch, "--", "--ui-layout-audit"], 1200, args.no_display, root)
     results["superweapon audit"] = gate("superweapon audit", [*launch, "--", "--superweapon-audit"], 600, args.no_display, root)
-    results["terrain audit"] = gate("terrain audit", [*launch, "--", "--terrain-audit"], 600, args.no_display, root)
     skipped = []
     if args.no_display:
-        # The camera audit exists to compare rendered pixels; without a display there is nothing to compare,
-        # so it is reported as skipped and left out of the gate count rather than counted as a pass.
-        print("GATE SKIP camera render audit (--no-display: pixel captures need a window)")
-        skipped.append("camera render audit")
+        # These two gates compare rendered pixels, which a headless process does not produce: they are reported
+        # as skipped and left out of the gate count rather than counted as passes.
+        for name, flag in (("terrain audit", "--terrain-audit"), ("camera render audit", "--camera-render-audit")):
+            print(f"GATE SKIP {name} (--no-display: rendered pixels need a window)")
+            skipped.append(name)
     else:
+        results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
         results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
     results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 2400, args.no_display, root)
     results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)

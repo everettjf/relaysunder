@@ -52,8 +52,11 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 - [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first
   passes, and the scripted baseline has not been re-measured with the conduit in the computer's build plan.
 - [ ] Re-run `python3 tools/verify_release.py --determinism` **with a display** before calling a build
-  release-ready: the sweep gained `--no-display` (headless gates, pixel captures reported as skipped) because
-  the window server became unavailable mid-session, and the camera-render gate must be confirmed windowed.
+  release-ready. The sweep gained `--no-display`, which runs every non-pixel gate headless and reports the two
+  pixel gates (terrain render, camera captures) as skipped: `RELEASE_SWEEP_OK 15/15 gates (skipped without a
+  display: terrain audit, camera render audit)` in `playtests/release-sweep-nodisplay.log`. The windowed
+  branches need confirming once a display is available again; the last fully-windowed sweep passed 16/16 for
+  the previous revision.
 
 ## P0 — before calling it release-ready
 
