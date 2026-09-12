@@ -14,6 +14,8 @@ New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven ste
 
 Double-click `run-macos.command` and select **Rules only (no model)** to play without installing a model. For hybrid tactics, start Ollama with `qwen2.5:7b`, refresh the model list and select it. Alternatively import `project.godot` in Godot_mono.app, build and press F5. The menu detects local models at `http://127.0.0.1:11434`; no cloud inference is used.
 
+The home screen has two pages. **QUICK START** (the default) holds only the battlefield, your faction, the opponent, the unit-AI level, the optional model choice and **START SKIRMISH**, plus guided training and Continue; a summary line under the button states exactly what will be played next. **MODEL & ADVANCED** folds away the local-model refresh and API settings, the request gap, the training drills and the AI monitor. **Settings [F10]**, **Field manual [F1]** and **Quit game (Cmd+Q)** stay on both pages; closing the window or Cmd+Q asks for the same confirmation.
+
 ### Battlefields and camera
 
 Six battlefields are selectable before deployment. Frontier Expanse is the default. The original maps remain available, and old saves keep their original geometry.

@@ -653,3 +653,35 @@ covers the cue mapping and the new samples; `ROLE_AUDIO_OK`, `AUDIO_VISIBILITY_O
 `AUDIO_SETTLEMENT_OK` and `AUDIO_PRIORITY_OK` pass inside `--ui-layout-audit`, including the
 hidden-shell bookkeeping that must wait for discovery, record exactly one warning and clear when the
 shell resolves. Subjective mix judgement remains yours.
+
+## Home screen: two pages instead of one crowded panel
+
+The setup menu previously stacked the title, opponent pressure, battlefield and faction, the model
+selector with its own refresh and API buttons, the request-gap slider, the connection status, the
+start button, a drills row (Artillery, Naval, Load) and guided training in one 750 × 630 panel — and
+it had no visible way to leave the game at all, so quitting depended on knowing Cmd+Q or closing the
+window.
+
+It is now two pages. **QUICK START**, which is the default and also the page the game returns to when
+a match is left, holds only the decisions that change an ordinary skirmish: battlefield, faction,
+opponent pressure, unit-AI level, the optional model choice, guided training, Continue and the large
+**START SKIRMISH** button. A summary line directly under that button names the map, the opponent and
+whether the selected mode needs a model, so nobody has to remember what the second page says.
+**MODEL & ADVANCED** folds away local-model refresh, the model API settings, the request gap slider,
+the artillery and naval drills and the AI monitor. **Settings [F10]**, **Field manual [F1]** and the
+new **Quit game (Cmd+Q)** button stay visible on both pages; the quit button opens the same
+confirmation dialog that Cmd+Q and the window close button already used. Page tabs, the start button
+and the utility row never move, so switching pages cannot hide the primary action.
+
+Verification: 949 self-tests still pass. `--ui-layout-audit` prints `MAIN_MENU_OK quickPageControls=8
+advancedPageControls=5 quit=visible` after asserting that every interactive control sits inside the
+panel, that no two interactive controls on a page overlap, that the measured menu text fits the box it
+was given (a real check, because a Label's own rect cannot grow in this fixed layout), that exactly one
+page is visible after a tab switch, that the model API controls never appear on the quick page, and
+that a quit action is visible. `--camera-render-audit --menu-render` captures both pages and then
+presses the real quit button, confirming the dialog text and that cancelling returns to the home
+screen; captures are written under the requested `--capture-dir`. `--quit-flow-audit` still reports
+`QUIT_CONFIRM_SENT`, the tutorial-flow audit was updated to find the guided-training button through
+the new page nesting, and the camera/UI audits were re-run after the change. Subjective judgement of
+the new hierarchy is yours; the remaining open items are a dedicated in-game tutorial for the advanced
+model settings and a keyboard/gamepad-only navigation path through the pages.

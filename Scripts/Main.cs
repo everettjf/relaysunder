@@ -87,37 +87,10 @@ public partial class Main : Node2D
         ui=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Theme=CreateInterfaceTheme()};AddChild(ui);
         hud=LabelAt(ui,"",new(28,22),new(920,48),13);
         SetupEconomyUI();
-        menu=Panel(ui,new(230,110),new(750,630),ink);
-        LabelAt(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(38,30),new(670,25),14,cyan);
-        LabelAt(menu,"SIGNAL FRONT",new(38,70),new(670,64),48);
-        LabelAt(menu,"OPPONENT PRESSURE",new(40,146),new(320,30),15,muted);
-        difficultyChoice=new OptionButton{Position=new(382,144),Size=new(327,34)};
-        foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())difficultyChoice.AddItem(Difficulties.Get(difficulty).Name);
-        menu.AddChild(difficultyChoice);
-        void DescribeDifficulty()=>difficultyChoice.TooltipText=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Description+" Same prices, income, health, vision and unit AI rules.";
-        difficultyChoice.ItemSelected+=_=>DescribeDifficulty();DescribeDifficulty();
-        LabelAt(menu,"BATTLEFIELD",new(40,194),new(660,24),14,muted);
-        mapChoice=new OptionButton{Position=new(40,222),Size=new(320,34)};foreach(var map in Maps.All)mapChoice.AddItem($"{map.Name}  /  {map.Width} x {map.Height}");mapChoice.Select(Maps.DefaultIndex);menu.AddChild(mapChoice);
-        factionChoice=new OptionButton{Position=new(382,222),Size=new(327,34)};factionChoice.AddItem("Bastion Union / armor & repair");factionChoice.AddItem("Veil Directorate / mobility");menu.AddChild(factionChoice);factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil);
-        var mapHint=LabelAt(menu,Maps.All[mapChoice.Selected].Description,new(40,261),new(669,28),13,muted);mapChoice.ItemSelected+=i=>mapHint.Text=Maps.All[(int)i].Description;
-        LabelAt(menu,"AI MODE / OPTIONAL MODEL",new(40,298),new(310,25),15,muted);
-        models=new OptionButton{Position=new(40,329),Size=new(330,38)};menu.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
-        ButtonAt(menu,"Refresh Ollama",new(382,329),new(158,38),()=>_ = RefreshModels());
-        ButtonAt(menu,"API settings",new(550,329),new(159,38),ShowModelProvider);
-        SetupModelProviderUI();
-        level=new OptionButton{Position=new(40,384),Size=new(285,38)};level.AddItem("Tactical AI / retreat enabled");level.AddItem("Basic AI / attack and repair");menu.AddChild(level);
-        requestGapLabel=LabelAt(menu,"Request gap (0.5 - 5s)",new(354,380),new(350,44),13,muted);
-        interval=new HSlider{Position=new(354,409),Size=new(350,22),MinValue=0.5,MaxValue=5,Step=.5,Value=1};menu.AddChild(interval);
-        connection=LabelAt(menu,"Detecting local models...",new(40,440),new(669,32),14,muted);
-        start=ButtonAt(menu,"DEPLOY SQUAD  →",new(40,489),new(669,48),StartMatch);start.Disabled=true;
+        SetupMainMenu();
         SetupDebrief();
-        ButtonAt(menu,"Artillery",new(40,546),new(92,25),StartSiegeDrill);
-        ButtonAt(menu,"Naval drill",new(140,546),new(100,25),StartNavalTraining);
-        loadMenuButton=ButtonAt(menu,"Load saved skirmish",new(252,546),new(250,25),QuickLoad);
-        RefreshSaveEntry();
+        SetupModelProviderUI();
         sidebar.Visible=false;
-        ButtonAt(menu,"Settings [F10]",new(525,546),new(183,25),ToggleAudioSettings);
-        ButtonAt(menu,"GUIDED TRAINING / Start here",new(40,584),new(668,30),StartTutorial);
         supportButton=ButtonAt(ui,"Support [R]",new(205,105),new(300,32),BeginSupport);supportButton.Visible=false;supportButton.TooltipText="Operational factory, full power, $400. 90s cooldown, 2.5s warning. Interrupt by destroying/disabling the factory or cutting power.";
         SetupAiDiagnostics();
         SetupAudioSettings();
@@ -167,6 +140,7 @@ public partial class Main : Node2D
         requestGapLabel.Text=hybrid?"Request gap (0.5 - 5s)":"LOCAL RULES\nNo model requests or waiting.";
         requestGapLabel.Size=new Vector2(350,hybrid?22:44);
         interval.TooltipText="Minimum gap between local model requests. Unit reactions continue between requests.";
+        UpdateMenuStartHint();
     }
     private async Task RefreshModels()
     {
@@ -191,7 +165,7 @@ public partial class Main : Node2D
         ResetBattleCamera();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;SelectMenuTab(false);RefreshSaveEntry();UpdateMenuAiControls();}
     private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent="Battle resumed.";}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
     private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent="Training uses manual control. Right-click to move.";return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Source="Pending";u.Reason=model==RulesOnlyModel?"Local reactions enabled; current task continues":"Awaiting next AI decision";}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}

@@ -14,7 +14,7 @@ public partial class Main
             for(int map=0;map<Maps.All.Length;map++)for(int faction=0;faction<2;faction++)
             {
                 mapChoice.Select(map);factionChoice.Select(faction);
-                menu.GetChildren().OfType<Button>().Single(b=>b.Text.StartsWith("GUIDED TRAINING")).EmitSignal(Button.SignalName.Pressed);
+                MenuButton("GUIDED TRAINING").EmitSignal(Button.SignalName.Pressed);
                 if(tutorial==null||sim.ComputerEnabled||sim.Teams[0].Credits!=1200)throw new Exception("Training opening differs from real starting economy");
                 void StepTo(int stage,float limit=120)
                 {

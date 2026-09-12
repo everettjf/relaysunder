@@ -262,6 +262,31 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
             {await AuditRotationRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
+            {
+                // Home screen review: both pages, the tab switch and the quit path through real buttons.
+                running=false;paused=false;ShowMenu();SetProcess(false);
+                // Captures stall if the window is unfocused while the frame callbacks are awaited.
+                GetWindow().GrabFocus();
+                for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                if(menuQuickPage==null||!menuQuickPage.Visible||menuAdvancedPage.Visible)throw new Exception("Home screen did not open on quick start");
+                SelectMenuTab(false);
+                await Capture("menu-quick");
+                SelectMenuTab(true);
+                await Capture("menu-advanced");
+                SelectMenuTab(false);
+                if(!start.Visible||!quitMenuButton.Visible)throw new Exception("Home screen lost its start or quit action");
+                quitDialog.Hide();
+                quitMenuButton.EmitSignal(Button.SignalName.Pressed);
+                for(int settle=0;settle<4&&!quitDialog.Visible;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                if(!quitDialog.Visible||!quitDialog.DialogText.Contains("Quit Signal Front"))throw new Exception("Home screen quit button did not ask for confirmation");
+                quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);quitDialog.Hide();
+                for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                if(!menu.Visible||running)throw new Exception("Cancelling the quit dialog left the home screen");
+                await Capture("menu-quick-after-quit-cancel");
+                GD.Print("MENU_RENDER_OK quick/advanced pages captured, tab switch isolated, quit asks for confirmation and cancels back to the home screen");
+                QuitWithAudio();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("--map-briefing-render"))
             {
                 running=false;ShowMenu();SetProcess(false);
