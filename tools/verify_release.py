@@ -28,7 +28,7 @@ def gate(name, command, timeout, headless, root, cwd=None):
                    if line.startswith(("TESTS_OK", "TESTS_FAILED", "UI_LAYOUT_OK", "TERRAIN_", "CAMERA_",
                                        "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
                                        "QUIT_FLOW_OK", "REPLAY_BENCHMARK_OK", "ASSET_INVENTORY_OK",
-                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "Exception"))), "")
+                                       "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "Exception"))), "")
     passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker
     print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
     # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
@@ -52,6 +52,7 @@ def main():
     python = sys.executable
     results["asset inventory"] = gate("asset inventory", [python, "tools/verify_asset_inventory.py", "--release"], 300, True, root)
     results["sprite assets"] = gate("sprite assets", [python, "tools/verify_sprite_assets.py"], 300, True, root)
+    results["localization"] = gate("localization", [python, "tools/verify_locale.py"], 300, True, root)
     results["documentation"] = gate("documentation", [python, "tools/verify_docs.py"], 300, True, root)
     results["flag index"] = gate("flag index", [python, "tools/verify_docs.py", "--require-flag-index"], 300, True, root)
     results["rule suite"] = gate("rule suite", [args.godot, "--headless", "--path", ".", "--", "--self-test"], 900, True, root)

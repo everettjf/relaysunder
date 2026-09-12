@@ -1,6 +1,8 @@
 # Signal Front / RA7
 
-Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with local rules and optional Ollama or OpenAI-compatible unit tactics. All game text is English. Art combines generated isometric terrain/buildings with remaining procedural placeholders.
+Local economic RTS, built with **Godot 4.7.2 .NET + C#**, played on Mac with local rules and optional Ollama or OpenAI-compatible unit tactics. The interface ships in **English and Simplified Chinese**, switchable from the F10 settings row and
+remembered between launches ([`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)). Art combines generated isometric
+terrain/buildings with remaining procedural placeholders.
 
 ## Checkpoint status
 
@@ -11,6 +13,9 @@ Development has resumed toward macOS release readiness from the playable 0.1.0 c
 A standalone macOS development build is available locally at `dist/Signal Front.app`, with an archive at `dist/Signal Front-macOS-local.zip`. See [local build instructions](docs/LOCAL_BUILD.md) for Ollama setup, rebuilding and distribution limitations. This is version 0.1.0 for testing; release gates remain incomplete.
 
 New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.
+
+Press **F10 → Language** to switch between English and Simplified Chinese; the change is immediate and is
+saved with the other settings.
 
 Double-click `run-macos.command` and select **Rules only (no model)** to play without installing a model. For hybrid tactics, start Ollama with `qwen2.5:7b`, refresh the model list and select it. Alternatively import `project.godot` in Godot_mono.app, build and press F5. The menu detects local models at `http://127.0.0.1:11434`; no cloud inference is used.
 
@@ -213,6 +218,20 @@ Requests omit instructions for roles absent from the batch. Each requested unit 
 Visible world observations use separate `allies` and `enemies` tables with a column legend. Each row preserves ID, role, health and rounded position; team membership is encoded by its table. The existing 30-observation limit and visibility filtering are unchanged. This is a transport change, not additional fog information or automatic target selection.
 
 `--ai-input-benchmark` compares named records against the grouped tables, keeping compact replies fixed. It creates 24 mobile units per side, tests opening and combat snapshots, and reports model-provided token counts plus input/output timing. These are static inference fixtures; they are not a substitute for a full live match at the unit cap.
+
+## Languages
+
+English is the source language and the translation key: `Loc.T("START SKIRMISH  →")` looks the string up in
+`localization/zh_Hans.json` and falls back to English, recording the miss so an audit can report it.
+`Loc.Bind` makes the switch live for every label and button created by the shared interface helpers, and the
+bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in `Assets/Fonts/PROVENANCE.md`) is applied as the
+default theme font because Godot's fallback font cannot draw Chinese.
+
+Verification is measured rather than asserted: `tools/verify_locale.py` fails on a duplicate, empty, stale or
+non-Chinese entry and on any character the shipped face cannot draw, and prints the remaining work
+(`pending=205` English strings in the in-match readouts at this checkpoint); `--locale-audit` runs the whole
+interface in Chinese, presses the language control and starts a live match (`LOCALE_AUDIT_OK`). The known gaps
+(in-match readouts, field-manual bodies, the model-list sentinel label) are listed in `docs/LOCALIZATION.md`.
 
 ## Verification
 

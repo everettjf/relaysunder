@@ -43,6 +43,9 @@ public partial class Main
             track.ContentMarginTop=track.ContentMarginBottom=2;
             theme.SetStylebox(state,"HSlider",track);
         }
+        // The bundled face covers Latin and CJK alike, so the interface can switch language without swapping
+        // themes; if the face is missing we keep Godot's fallback and Chinese draws as empty boxes.
+        if(Loc.Theme?.DefaultFont is { } localeFont)theme.DefaultFont=localeFont;
         return theme;
     }
 }

@@ -38,7 +38,7 @@ public partial class Main
     private System.Collections.Generic.Dictionary<int,Vector2> tutorialStarts=new();
     private void StartTutorial()
     {
-        if(models.ItemCount==0){connection.Text="Start Ollama and select a model before training.";return;}
+        if(models.ItemCount==0){connection.Text=Loc.T("Start Ollama and select a model before training.");return;}
         StartMatch();tutorialStarts=sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.Infantry).ToDictionary(u=>u.Id,u=>u.Position);tutorial=new();tutorialReleased=false;sim.ComputerEnabled=false;
         foreach(var u in sim.Units.Where(u=>u.Team==1&&!u.Building))u.Hp=0;
         foreach(var u in sim.Units.Where(u=>u.Team==0&&u.Armed&&!u.Building))sim.Order(u,"hold",-1,u.Position,"Training: waiting for your command",true);
@@ -59,6 +59,6 @@ public partial class Main
         economyHint.Text=TutorialProgress.Titles[tutorial.Stage];
         feed.Text=TutorialProgress.Instructions[tutorial.Stage];
         if(tutorial.Stage==8)feed.Text=$"RECRUIT > {Factions.UnitName(Kind.Tank,sim.Teams[0].Faction)}. Keep enough power for full-speed production.";
-        if(tutorial.Stage==10&&model==RulesOnlyModel)feed.Text="Select an armed unit and press Q to release manual control. Local rules handle emergencies; issue movement and attack orders yourself in rules-only mode.";
+        if(tutorial.Stage==10&&model==RulesOnlyModel)feed.Text=Loc.T("Select an armed unit and press Q to release manual control. Local rules handle emergencies; issue movement and attack orders yourself in rules-only mode.");
     }
 }

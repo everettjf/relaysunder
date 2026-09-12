@@ -85,6 +85,18 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         if marker not in ui_output:
             raise SystemExit(f'Extracted application omitted required lifecycle check: {marker}')
     print('ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation')
+    # The packaged build is where a missing font or an untranslated table would actually reach a player, so
+    # the locale audit runs from inside the extracted archive rather than only from the source tree.
+    locale_result = run_game([*launch,
+                                     '--headless', '--', '--locale-audit'],
+                                    cwd=temporary, capture_output=True, text=True, timeout=900)
+    locale_output = locale_result.stdout + locale_result.stderr
+    (root / '.build-cache/archive-locale-test.log').write_text(locale_output)
+    if (locale_result.returncode or 'LOCALE_AUDIT_OK' not in locale_output or
+            'LOCALE_FONT_OK' not in locale_output or 'LOCALE_CHROME_OK' not in locale_output or
+            'LOCALE_MATCH_OK' not in locale_output or 'ERROR:' in locale_output or 'SCRIPT ERROR:' in locale_output):
+        raise SystemExit(f'Extracted application locale audit failed: {locale_output[-4000:]}')
+    print(next(line for line in locale_output.splitlines() if line.startswith('LOCALE_AUDIT_OK')))
     music_result = run_game([*launch,
                                    '--headless', '--', '--music-audit'],
                                   cwd=temporary, capture_output=True, text=True, timeout=900)

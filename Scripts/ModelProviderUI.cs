@@ -11,17 +11,17 @@ public partial class Main
     private const string ProviderConfigPath="user://model-provider.cfg";
     private void SetupModelProviderUI()
     {
-        providerDialog=new AcceptDialog{Title="Optional OpenAI-compatible API",Size=new(620,390),Exclusive=true};
-        AddChild(providerDialog);providerDialog.GetOkButton().Text="Apply API settings";
+        providerDialog=new AcceptDialog{Title=Loc.T("Optional OpenAI-compatible API"),Size=new(620,390),Exclusive=true};
+        AddChild(providerDialog);providerDialog.GetOkButton().Text=Loc.T("Apply API settings");
         providerDialog.DialogHideOnOk=false;
         var form=new VBoxContainer();providerDialog.AddChild(form);
-        form.AddChild(new Label{Text="Base URL (include /v1 if required by your server)"});
+        form.AddChild(new Label{Text=Loc.T("Base URL (include /v1 if required by your server)")});
         providerUrl=new LineEdit{Text="http://127.0.0.1:1234/v1",CustomMinimumSize=new(560,36)};form.AddChild(providerUrl);
-        form.AddChild(new Label{Text="Model name"});providerName=new LineEdit{PlaceholderText="Exact model ID",CustomMinimumSize=new(560,36)};form.AddChild(providerName);
-        form.AddChild(new Label{Text="API key (optional; kept only for this session)"});
+        form.AddChild(new Label{Text=Loc.T("Model name")});providerName=new LineEdit{PlaceholderText=Loc.T("Exact model ID"),CustomMinimumSize=new(560,36)};form.AddChild(providerName);
+        form.AddChild(new Label{Text=Loc.T("API key (optional; kept only for this session)")});
         providerKey=new LineEdit{Secret=true,CustomMinimumSize=new(560,36),Text=System.Environment.GetEnvironmentVariable("RA7_AI_API_KEY")??""};form.AddChild(providerKey);
-        providerJson=new CheckBox{Text="Request JSON mode (disable if unsupported)",ButtonPressed=true};form.AddChild(providerJson);
-        form.AddChild(new Label{Text="Rules keep running while the model responds.\nSelecting this provider sends battle observations to your server."});
+        providerJson=new CheckBox{Text=Loc.T("Request JSON mode (disable if unsupported)"),ButtonPressed=true};form.AddChild(providerJson);
+        form.AddChild(new Label{Text=Loc.T("Rules keep running while the model responds.\nSelecting this provider sends battle observations to your server.")});
         providerError=new Label();form.AddChild(providerError);
         var config=new ConfigFile();
         if(config.Load(ProviderConfigPath)==Error.Ok)

@@ -39,7 +39,6 @@ public partial class Main : Node2D
     private bool tactical=true;
     private float decisionInterval=1;
     private readonly Color cyan=new("91bcf3"),red=new("ef967d"),ink=new("11151d"),muted=new("98a5b7");
-    private Font font=ThemeDB.FallbackFont;
     private Texture2D commandHub=null!,groundTexture=null!,photonTexture=null!,fusionTexture=null!,refineryTexture=null!,factoryTexture=null!,barracksTexture=null!,droneBayTexture=null!,turretPlatformTexture=null!;
     private Vector2 drawingOrigin;
     private Vector2 ViewportOrigin()
@@ -139,14 +138,16 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return;}
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }
     private Control Panel(Control parent,Vector2 p,Vector2 size,Color color)
     {var c=new Panel{Position=p,Size=size};var s=new StyleBoxFlat{BgColor=color,BorderColor=new Color("303947"),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6};c.AddThemeStyleboxOverride("panel",s);parent.AddChild(c);return c;}
+    private Font font=>Loc.File;
     private Label LabelAt(Control parent,string text,Vector2 p,Vector2 size,int fs,Color? color=null)
-    {var l=new Label{Text=text,Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",color??new Color("dce4ef"));parent.AddChild(l);return l;}
+    {var l=new Label{Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",color??new Color("dce4ef"));parent.AddChild(l);Loc.Bind(l,text);return l;}
     private Button ButtonAt(Control parent,string text,Vector2 p,Vector2 size,Action action)
-    {var b=new Button{Text=text,Position=p,Size=size,FocusMode=Control.FocusModeEnum.None};b.Pressed+=()=>{action();PlayCue("click");};parent.AddChild(b);return b;}
+    {var b=new Button{Position=p,Size=size,FocusMode=Control.FocusModeEnum.None};b.Pressed+=()=>{action();PlayCue("click");};parent.AddChild(b);Loc.Bind(b,text);return b;}
     private const string RulesOnlyModel="Rules only (no model)";
     private int modelRefreshRevision;
     private void ApplyModelList(int revision,string[] list)
@@ -263,7 +264,7 @@ public partial class Main : Node2D
             running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;replayZoomLevel=0;replayDiagnosticTick=-1;replayPath=path;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=$"Replay: {Maps.All[log.MapIndex].Name} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.";
+            lastEvent=$"Replay: {Maps.DisplayName(log.MapIndex)} / {log.Entries.Count} inputs / {TimeText(replaySession.DurationTicks)}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.";
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
@@ -315,7 +316,7 @@ public partial class Main : Node2D
                 }
                 if(replaySession.Finished)lastEvent=replaySession.Status;
                 string window=ReplaySpan<ReplayDuration?$" / view {TimeText(ReplayViewStart)}-{TimeText(ReplayViewStart+ReplaySpan)}":"";
-                hud.Text=$"REPLAY / {Maps.All[sim.MapIndex].Name.ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{window}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
+                hud.Text=$"REPLAY / {Maps.DisplayName(sim.MapIndex).ToUpperInvariant()} / {TimeText(sim.TickIndex)} of {TimeText(replaySession.DurationTicks)} / {replaySession.ProgressPercent}% / x{replaySpeed}{window}{(replayPaused?" / PAUSED":"")}"+(replaySession.Verified?"":" / HASH MISMATCH");
                 UpdateEconomyUI();QueueRedraw();return;
             }
             while(accumulator>=1f/30)
@@ -360,14 +361,14 @@ public partial class Main : Node2D
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
         UpdateEconomyUI();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
-        if(running&&drillMode){hud.Text="ARTILLERY DRILL / Destroy the training battery";economyHint.Text="Dodge rings / close within 2.5 tiles";feed.Text="Right-click to move. Approach the battery to exploit its minimum range.";}
+        if(running&&drillMode){hud.Text=Loc.T("ARTILLERY DRILL / Destroy the training battery");economyHint.Text=Loc.T("Dodge rings / close within 2.5 tiles");feed.Text=Loc.T("Right-click to move. Approach the battery to exploit its minimum range.");}
         UpdateSupportUI();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
-        if(airControlsFixture)hud.Text="DEV AIR CONTROLS / Manual fixture / AI disabled";
+        if(airControlsFixture)hud.Text=Loc.T("DEV AIR CONTROLS / Manual fixture / AI disabled");
         EdgeScroll((float)delta);
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocProcessUi+=allocNow-allocMark;allocMark=allocNow;}
         QueueRedraw();
@@ -727,7 +728,7 @@ public partial class Main : Node2D
             var (tick,label)=NearestReplayOrder(replayScrubbing?replayScrubTick:replayHoverTick);
             if(label.Length>0)
             {
-                var font=ThemeDB.FallbackFont;
+                var font=Loc.File;
                 var text=$"{label}  /  view {TimeText(viewStart)}-{TimeText(viewStart+span)}";
                 float width=font.GetStringSize(text,HorizontalAlignment.Left,-1,11).X;
                 float boxX=Mathf.Clamp(ReplayXForTick(tick,track)-width*.5f,4,Mathf.Max(4,BattleRight-width-8));

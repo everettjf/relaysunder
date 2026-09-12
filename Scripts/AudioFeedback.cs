@@ -95,6 +95,7 @@ public partial class Main
     private float effectsVolume=.55f;
     private Control audioSettings=null!;
     private Button displayModeButton=null!;
+    private Button languageButton=null!;
     private Label settingsSaveStatus=null!;
     private ConfirmationDialog quitDialog=null!;
     private bool quitWasPaused;
@@ -111,15 +112,15 @@ public partial class Main
     private void RequestQuit()
     {
         leaveForMenu=false;
-        quitDialog.Title="Quit Signal Front";quitDialog.OkButtonText="Quit game";
-        OpenLeaveDialog(running&&!sim.Finished?"Quit the game? Unsaved match progress will be lost.":"Quit Signal Front?");
+        quitDialog.Title=Loc.T("Quit Signal Front");quitDialog.OkButtonText=Loc.T("Quit game");
+        OpenLeaveDialog(Loc.T(running&&!sim.Finished?"Quit the game? Unsaved match progress will be lost.":"Quit Signal Front?"));
     }
     private void RequestMainMenu()
     {
         if(!running||sim.Finished){ShowMenu();return;}
         leaveForMenu=true;
-        quitDialog.Title="Leave this match";quitDialog.OkButtonText="Leave match";
-        OpenLeaveDialog("Return to the main menu? Unsaved match progress will be lost.\nChoose Keep playing to return and save with F5 first.");
+        quitDialog.Title=Loc.T("Leave this match");quitDialog.OkButtonText=Loc.T("Leave match");
+        OpenLeaveDialog(Loc.T("Return to the main menu? Unsaved match progress will be lost.\nChoose Keep playing to return and save with F5 first."));
     }
     private void OpenLeaveDialog(string message)
     {
@@ -148,12 +149,30 @@ public partial class Main
         else window.Mode=Window.ModeEnum.Fullscreen;
         UpdateDisplayModeLabel();
     }
+    // The label names the mode the window is in right now, so it is bound as a renderer: switching language
+    // re-reads the sentence and toggling fullscreen re-reads the state.
     private void UpdateDisplayModeLabel()
     {
-        displayModeButton.Text=GetWindow().Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen
-            ?"Display: Fullscreen [F11]":"Display: Windowed [F11]";
+        if(!Loc.HasRenderer(displayModeButton))
+            Loc.BindRender(displayModeButton,()=>Loc.T(GetWindow().Mode is Window.ModeEnum.Fullscreen
+                or Window.ModeEnum.ExclusiveFullscreen?"Display: Fullscreen [F11]":"Display: Windowed [F11]"));
+        else Loc.Refresh(displayModeButton);
     }
     private bool settingsWasPaused;
+    private void UpdateLanguageLabel()=>languageButton.Text=$"{Loc.T("Language")}: {Loc.Name(Loc.Language)}";
+    // The language row is its own control rather than a bound label, because its text names the language it
+    // switches to and would otherwise be re-read from the table in the wrong language.
+    private void ToggleLanguage()
+    {
+        Loc.SetLanguage(Loc.Language==GameLanguage.SimplifiedChinese?GameLanguage.English:GameLanguage.SimplifiedChinese,ui);
+        UpdateLanguageLabel();UpdateDisplayModeLabel();
+        SetSettingTooltips();
+    }
+    private void SetSettingTooltips()
+    {
+        languageButton.TooltipText=Loc.T("Switch between English and Simplified Chinese. The change applies immediately and is saved with the other settings.");
+        displayModeButton.TooltipText=Loc.T("Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.");
+    }
     private void SetupAudio()
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
@@ -165,6 +184,15 @@ public partial class Main
             // Anyone who never moved the slider still carries the older, louder default.
             if(Math.Abs(musicVolume-LegacyDefaultMusicVolume)<.001f)musicVolume=DefaultMusicVolume;
         }
+        var languagePreference=config.GetValue("gameplay","language","en");
+        // Command-line runs must not depend on the player's saved file: an audit asserts on English strings,
+        // and the locale audit is the one run that asks for Chinese on purpose.
+        var userArgs=OS.GetCmdlineUserArgs();
+        bool localeAudit=userArgs.Contains("--locale-audit");
+        bool commandLineRun=Array.Exists(userArgs,arg=>arg.StartsWith("--",StringComparison.Ordinal));
+        Loc.SetLanguage(localeAudit?GameLanguage.SimplifiedChinese:
+            commandLineRun?GameLanguage.English:Loc.Parse(languagePreference.AsString()));
+        GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
         foreach(string cue in new[]{"click","ready","warning","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
             cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
@@ -236,7 +264,7 @@ public partial class Main
     {
         GetTree().AutoAcceptQuit=false;
         GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
-        quitDialog=new ConfirmationDialog{Title="Quit Signal Front",OkButtonText="Quit game",CancelButtonText="Keep playing",Exclusive=true};
+        quitDialog=new ConfirmationDialog{Title=Loc.T("Quit Signal Front"),OkButtonText=Loc.T("Quit game"),CancelButtonText=Loc.T("Keep playing"),Exclusive=true};
         AddChild(quitDialog);
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
@@ -249,19 +277,23 @@ public partial class Main
         LabelAt(box,"Music volume",new(30,158),new(510,26),14);
         var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,198),Size=new(510,30),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
         musicSlider.ValueChanged+=v=>{musicVolume=(float)v;UpdateMusic(0);};
-        var mute=new CheckButton{Text="Mute all game audio",Position=new(30,248),Size=new(300,32),ButtonPressed=mutedAudio};box.AddChild(mute);
+        var mute=new CheckButton{Text=Loc.T("Mute all game audio"),Position=new(30,248),Size=new(300,32),ButtonPressed=mutedAudio};box.AddChild(mute);
         mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();UpdateMusic(0);};
         ButtonAt(box,"Test sound",new(340,248),new(200,32),()=>PlayCue("ready"));
-        var focus=new CheckButton{Text="Pause when window loses focus",Position=new(30,292),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
-        focus.TooltipText="Pause local matches when switching apps. Resume manually with Pause.";
+        var focus=new CheckButton{Text=Loc.T("Pause when window loses focus"),Position=new(30,292),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
+        focus.TooltipText=Loc.T("Pause local matches when switching apps. Resume manually with Pause.");
         focus.Toggled+=v=>pauseWhenUnfocused=v;
-        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,338),new(510,36),ToggleFullscreen);
-        displayModeButton.TooltipText="Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.";
+        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,338),new(300,36),ToggleFullscreen);
+        displayModeButton.TooltipText=Loc.T("Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.");
         UpdateDisplayModeLabel();
+        languageButton=new Button{Text="",Position=new(340,338),Size=new(200,36),FocusMode=Control.FocusModeEnum.None};
+        languageButton.Pressed+=()=>{ToggleLanguage();PlayCue("click");};box.AddChild(languageButton);
+        languageButton.TooltipText=Loc.T("Switch between English and Simplified Chinese. The change applies immediately and is saved with the other settings.");
+        UpdateLanguageLabel();
         settingsSaveStatus=LabelAt(box,"",new(30,382),new(510,24),13);
         ButtonAt(box,"Save and close",new(30,414),new(180,40),CloseAudioSettings);
         var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,414),new(145,40),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
-        closeUnsaved.TooltipText="Keep changes for this session without saving them for the next launch.";
+        closeUnsaved.TooltipText=Loc.T("Keep changes for this session without saving them for the next launch.");
         ButtonAt(box,"Quit game",new(375,414),new(165,40),RequestQuit);
     }
     private void ToggleAudioSettings()
@@ -274,10 +306,10 @@ public partial class Main
         =>SaveAndCloseAudioSettings("user://settings.cfg");
     private void SaveAndCloseAudioSettings(string path)
     {
-        using var config=new ConfigFile();config.Load(path);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);
+        using var config=new ConfigFile();config.Load(path);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
         if(config.Save(path)!=Error.Ok)
         {
-            settingsSaveStatus.Text="Could not save settings. Check free disk space and try again.";
+            settingsSaveStatus.Text=Loc.T("Could not save settings. Check free disk space and try again.");
             return;
         }
         settingsSaveStatus.Text="";

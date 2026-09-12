@@ -44,7 +44,7 @@ public partial class Main
             var k=kind;var d=Content.Get(k);
             var button=ButtonAt(troopsList,"",new((row%2)*120,(row/2)*96),new(114,90),()=>{
                 if(!running||BattleSuspended||sim.Finished)return;
-                var b=Producer(k,true);if(b==null){lastEvent="Build "+Content.Get(d.Producer!.Value).Name+" first.";return;}
+                var b=Producer(k,true);if(b==null){lastEvent=Loc.F("Build {0} first.",Content.DisplayName(d.Producer!.Value));return;}
                 sim.Enqueue(0,k,b.Id,out lastEvent);selected.Clear();selected.Add(b.Id);
             });
             row++;trainButtons[k]=button;StyleCatalogButton(button,k);button.TooltipText=Combat.Role(k)+(k==Kind.Harvester?"\nWith no refinery selected, recruitment favors a reachable field with fewer assigned or queued workers. Select a refinery to choose the production site. Right-click a nearby ore field to direct its new harvesters; right-click the refinery to restore automatic mining.":"");
@@ -61,7 +61,7 @@ public partial class Main
             foreach(var unit in units){unit.AiLevel=next;unit.Revision++;}
             lastEvent=next==1?"Selected units: Tactical AI.":"Selected units: Basic AI.";
         });
-        unitAiLevelButton.TooltipText="Set Basic or Tactical AI. Idle Tactical rifle squads, rockets and tanks defend the core from visible ground raids. Manual orders remain active.";
+        unitAiLevelButton.TooltipText=Loc.T("Set Basic or Tactical AI. Idle Tactical rifle squads, rockets and tanks defend the core from visible ground raids. Manual orders remain active.");
         retreatPolicyButton=ButtonAt(sidebar,"Retreat: 25%",new(150,649),new(124,30),()=>{
             if(!running||sim.Finished||BattleSuspended)return;
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
@@ -69,13 +69,13 @@ public partial class Main
             foreach(var unit in units){unit.RetreatPolicy=policy;unit.Revision++;}
             lastEvent=$"Retreat policy: {policy}. Tactical AI only; manual orders stay in control.";
         });
-        retreatPolicyButton.TooltipText="Balanced 25%, Cautious 45%, Aggressive 15%. Tactical AI only; manual orders take priority.";
+        retreatPolicyButton.TooltipText=Loc.T("Balanced 25%, Cautious 45%, Aggressive 15%. Tactical AI only; manual orders take priority.");
         repairControlButton=ButtonAt(sidebar,"Repair",new(18,610),new(124,30),()=>{
             if(!running||sim.Finished||BattleSuspended)return;var b=SelectedBuilding();
             if(b!=null&&b.Ready){b.RepairEnabled=!b.RepairEnabled;lastEvent=b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.";}
         });
         salvageControlButton=ButtonAt(sidebar,"Salvage",new(150,610),new(124,30),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellBuilding(b,out lastEvent);});
-        salvageControlButton.TooltipText="Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.";
+        salvageControlButton.TooltipText=Loc.T("Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.");
         cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(18,649),new(256,30),()=>{
             if(BattleSuspended)return;var b=SelectedBuilding();if(b==null)return;
             if(!b.Ready)sim.CancelBuilding(b,out lastEvent);
@@ -120,7 +120,7 @@ public partial class Main
         if(fieldManualButton!=null)fieldManualButton.Visible=running;
         var e=sim.Teams[0];
         hud.Text=running?$"CREDITS  ${(int)e.Credits}     POWER  {sim.Demand(0)}/{sim.Supply(0)}     UNITS  {sim.MobileCount(0)}/{Simulation.UnitCap}\n{(BattleSuspended?"PAUSED":$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}")}  /  {Maps.All[sim.MapIndex].Name}  /  {Difficulties.Get(sim.Difficulty).Name}  /  CORE {(int)Math.Max(0,sim.Base(0).Hp)}":"SIGNAL FRONT   /   BASE OPERATIONS";
-        economyHint.Text=placing.HasValue?$"PLACE {Content.Get(placing.Value).Name.ToUpperInvariant()}\nClick terrain / Esc to cancel":EconomyGuidance();
+        economyHint.Text=placing.HasValue?$"PLACE {Content.DisplayName(placing.Value).ToUpperInvariant()}\nClick terrain / Esc to cancel":EconomyGuidance();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle
@@ -131,7 +131,7 @@ public partial class Main
             var d=Content.Get(pair.Key);var factory=Producer(pair.Key);
             string requirement=sim.RecruitmentRequirement(0,pair.Key,factory?.Id??-1);
             string status=BattleSuspended?"Paused":requirement=="Insufficient credits."?$"Need ${Math.Ceiling(d.Cost-e.Credits)} more":
-                factory==null?$"Needs completed {Content.Get(d.Producer!.Value).Name}":
+                factory==null?$"Needs completed {Content.DisplayName(d.Producer!.Value)}":
                 requirement==$"Unit limit reached ({Simulation.UnitCap})."?"Unit cap includes queued units":
                 requirement!=""?requirement:factory.DisabledUntil>sim.Time?"BLACKOUT / orders will wait":
                 sim.BuildingEfficiency(factory)<1?"LOW POWER / 35% speed":$"{d.Seconds}s / Queue {factory.Queue.Count}/5";
@@ -139,7 +139,7 @@ public partial class Main
             {
                 catalogTrainStatus[pair.Key]=status;
                 SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[0].Faction),d.Cost,status,requirement!=""||BattleSuspended);
-                pair.Value.TooltipText=$"{status}\n{Combat.Role(pair.Key)}\n{d.Seconds}s / Requires {Content.Get(d.Producer!.Value).Name}";
+                pair.Value.TooltipText=$"{status}\n{Combat.Role(pair.Key)}\n{d.Seconds}s / Requires {Content.DisplayName(d.Producer!.Value)}";
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
             var activeJob=factory!=null&&factory.Queue.Count>0?factory.Queue[0]:null;
@@ -166,7 +166,7 @@ public partial class Main
             if(!catalogBuildStatus.TryGetValue(pair.Key,out var priorBuildStatus)||priorBuildStatus!=line)
             {
                 catalogBuildStatus[pair.Key]=line;
-                SetCatalogContent(pair.Value,d.Name,d.Cost,line,requirement!=""||BattleSuspended);
+                SetCatalogContent(pair.Value,Content.DisplayName(pair.Key),d.Cost,line,requirement!=""||BattleSuspended);
                 string tooltip=requirement!=""?requirement:"Select, then click a valid construction site.";
                 if(pair.Key==Kind.Aegis)tooltip+="\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.";
                 if(pair.Key==Kind.DroneBay)tooltip+="\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.";
@@ -199,8 +199,8 @@ public partial class Main
         queueInfo.Text=ProductionSummary(producer);
         network.Text=model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA");
         network.TooltipText=$"{model} / {status} / Orders {sim.Applied}";
-        if(placing!=null)feed.Text=$"PLACE {Content.Get(placing.Value).Name.ToUpper()} / "+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?reason:"Left-click to build. Esc cancels.");
-        else if(attackMove)feed.Text="ATTACK MOVE / Right-click a destination. Esc cancels.";
+        if(placing!=null)feed.Text=$"PLACE {Content.DisplayName(placing.Value).ToUpper()} / "+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?reason:"Left-click to build. Esc cancels.");
+        else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Right-click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
         if(profileAllocations)allocEconomyDetails+=GC.GetAllocatedBytesForCurrentThread()-economyMark;
     }

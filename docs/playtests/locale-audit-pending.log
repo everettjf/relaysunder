@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=230 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=zh_Hans saved=en
+LOCALE_FONT_OK: bundled face is the default font and carries CJK glyphs
+WINDOW_FOCUS_LOST running=False enabled=True at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+LOCALE_ROUNDTRIP_OK: 110 bound controls returned to their English source
+LOCALE_CHROME_OK: 110 bound controls, every menu, briefing and manual string translated
+LOCALE_MATCH_PENDING missing=0 (sidebar tooltips, HUD and narration templates)
+LOCALE_MANUAL_PENDING pages=6 (field-manual bodies are still English)
+System.Exception: The match interface reported no gap; the audit did not reach it
+   at SignalFront.Main.AuditLocale() in /Users/eevv/github/game/ra7/Scripts/LocaleAudit.cs:line 60

@@ -102,7 +102,7 @@ public partial class BattlefieldPreview : Control
         {
             var p=Point(tile);
             DrawCircle(p,10,new Color("111a23"));DrawCircle(p,6.5f,color);DrawArc(p,10,0,Mathf.Tau,24,color,1.5f,true);
-            DrawString(ThemeDB.FallbackFont,p+new Vector2(13,-10),label,HorizontalAlignment.Left,-1,10,color);
+            DrawString(Loc.File,p+new Vector2(13,-10),label,HorizontalAlignment.Left,-1,10,color);
         }
         if(map.PlayerStart is Vector2 allied)Core(allied,new Color("91bcf3"),"YOU");
         if(map.EnemyStart is Vector2 enemy)Core(enemy,new Color("f38d88"),"ENEMY");

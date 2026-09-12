@@ -24,11 +24,12 @@ public partial class Main
         for(int index=0;index<Maps.All.Length;index++)
         {
             int captured=index;
-            var row=ButtonAt(pickerBox,$"{Maps.All[index].Name}  /  {Maps.All[index].Width} x {Maps.All[index].Height}",
+            var row=ButtonAt(pickerBox,"",
                 new(28,106+index*PickerListRow),new(PickerListWidth,PickerListRow-4),()=>MapPickerSelect(captured));
+            Loc.BindRender(row,()=>$"{Maps.DisplayName(captured)}  /  {Maps.All[captured].Width} x {Maps.All[captured].Height}");
             row.ToggleMode=true;row.Alignment=HorizontalAlignment.Left;
             row.AddThemeFontSizeOverride("font_size",12);
-            row.TooltipText=Maps.All[index].Description;
+            row.TooltipText=Maps.DisplayDescription(index);
             mapPickerRows[index]=row;
         }
         pickerSize=MenuLabel(pickerBox,"",new(352,86),new(800,18),11,muted);
@@ -41,9 +42,9 @@ public partial class Main
         MenuLabel(pickerBox,"Blue: your core   /   Red: enemy core   /   Gold: ore field\nWhite ring: relay   /   Shaded: ridges   /   Faint grid: every 8 tiles",
             new(28,470),new(PickerListWidth,40),10,muted);
         ButtonAt(pickerBox,"Cancel  [Esc]",new(752,690),new(180,30),MapPickerCancel)
-            .TooltipText="Keep the battlefield that is already selected.";
+            .TooltipText=Loc.T("Keep the battlefield that is already selected.");
         ButtonAt(pickerBox,"DEPLOY ON THIS MAP  →",new(942,690),new(210,30),MapPickerConfirm)
-            .TooltipText="Use this battlefield, then press START SKIRMISH on the home page.";
+            .TooltipText=Loc.T("Use this battlefield, then press START SKIRMISH on the home page.");
     }
     private void ShowMapPicker()
     {
@@ -58,13 +59,15 @@ public partial class Main
         var map=Maps.All[index];
         for(int i=0;i<mapPickerRows.Length;i++)mapPickerRows[i].ButtonPressed=i==index;
         pickerPreview.Map=map;pickerPreview.QueueRedraw();
-        pickerTitle.Text=map.Name.ToUpperInvariant();
-        pickerDescription.Text=map.Description;
+        pickerTitle.Text=Maps.DisplayName(index).ToUpperInvariant();
+        pickerDescription.Text=Maps.DisplayDescription(index);
         float separation=map.PlayerStart!.Value.DistanceTo(map.EnemyStart!.Value);
         int water=map.Water?.Length??0;
-        pickerSize.Text=$"MAP {index+1} OF {Maps.All.Length}";
-        pickerStats.Text=$"{map.Width} x {map.Height} tiles   ·   core separation {separation:0} tiles   ·   {map.Ore.Length} ore fields   ·   {(water>0?$"coastal ({water} water tiles)":"landlocked")}";
-        pickerFacts.Text=$"Terrain style: {map.Style}   ·   ridge cover: {map.Rocks.Length} tiles   ·   {(water>0?"ships and shipyards available":"no naval access")}";
+        pickerSize.Text=Loc.F("MAP {0} OF {1}",index+1,Maps.All.Length);
+        pickerStats.Text=Loc.F("{0} x {1} tiles   ·   core separation {2:0} tiles   ·   {3} ore fields   ·   ",map.Width,map.Height,separation,map.Ore.Length)
+            +(water>0?Loc.F("coastal ({0} water tiles)",water):Loc.T("landlocked"));
+        pickerFacts.Text=Loc.F("Terrain style: {0}   ·   ridge cover: {1} tiles   ·   ",Loc.T(map.Style.ToString()),map.Rocks.Length)
+            +Loc.T(water>0?"ships and shipyards available":"no naval access");
     }
     private void MapPickerConfirm()
     {
@@ -80,8 +83,8 @@ public partial class Main
     {
         if(mapEntryButton==null)return;
         var map=Maps.All[mapChoice.Selected];
-        mapEntryButton.Text=$"{map.Name}   /   {map.Width} x {map.Height}   ·   change";
-        mapEntryButton.TooltipText=map.Description+"\nClick to open the battlefield list and briefing.";
-        if(mapHint!=null)mapHint.Text=map.Description;
+        mapEntryButton.Text=$"{Maps.DisplayName(mapChoice.Selected)}   /   {map.Width} x {map.Height}   ·   change";
+        mapEntryButton.TooltipText=Maps.DisplayDescription(mapChoice.Selected)+"\n"+Loc.T("Click to open the battlefield list and briefing.");
+        if(mapHint!=null)mapHint.Text=Maps.DisplayDescription(mapChoice.Selected);
     }
 }

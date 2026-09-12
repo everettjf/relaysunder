@@ -34,19 +34,19 @@ public partial class Main
             ReplayRowLabels[index]="";
         }
         ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
-            .TooltipText="Copies the recording to your Desktop and opens the folder, so it can be shared.";
+            .TooltipText=Loc.T("Copies the recording to your Desktop and opens the folder, so it can be shared.");
         ButtonAt(replayBrowserBox,"Diff newest two",new(176,474),new(150,26),ShowReplayDiff)
-            .TooltipText="Diffs the two newest recordings sample by sample and names the first tick that differs.";
+            .TooltipText=Loc.T("Diffs the two newest recordings sample by sample and names the first tick that differs.");
         ButtonAt(replayBrowserBox,"Clean up old files",new(16,474),new(150,26),PruneReplayFolders)
-            .TooltipText="Keeps the newest 50 recordings and 20 diagnostics, diffs and comparisons; nothing else is touched.";
+            .TooltipText=Loc.T("Keeps the newest 50 recordings and 20 diagnostics, diffs and comparisons; nothing else is touched.");
         ButtonAt(replayBrowserBox,"Compare newest two",new(216,510),new(150,30),CompareNewestReplays)
-            .TooltipText="Compares the two newest recordings and writes a report.";
+            .TooltipText=Loc.T("Compares the two newest recordings and writes a report.");
         ButtonAt(replayBrowserBox,"Diagnostics",new(374,510),new(96,30),()=>ShowReplayDiagnostics())
-            .TooltipText="Shows the newest replay diagnostics bundle, written when a replay stops reproducing.";
+            .TooltipText=Loc.T("Shows the newest replay diagnostics bundle, written when a replay stops reproducing.");
         ButtonAt(replayBrowserBox,"Copy details",new(478,510),new(96,30),CopySelectedReplayDetails)
-            .TooltipText="Puts a summary line with the file checksum on the clipboard.";
+            .TooltipText=Loc.T("Puts a summary line with the file checksum on the clipboard.");
         ButtonAt(replayBrowserBox,"Delete  [Del]",new(582,510),new(96,30),DeleteSelectedReplay)
-            .TooltipText="Removes the highlighted recording from disk after a confirmation.";
+            .TooltipText=Loc.T("Removes the highlighted recording from disk after a confirmation.");
         // Retention is editable here rather than only in the config file; a change is written immediately and
         // the usage line (including what the next cleanup would remove) refreshes with it.
         replayKeepOption=new OptionButton{Position=new(280,474),Size=new(120,26)};
@@ -156,7 +156,7 @@ public partial class Main
         if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text="Select a recording first.";return;}
         var entry=replayEntries[replaySelected];
         var log=entry.Log;
-        string line=$"Signal Front replay: {Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
+        string line=$"Signal Front replay: {Maps.DisplayName(Math.Clamp(log.MapIndex,0,Maps.All.Length-1))}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
         DisplayServer.ClipboardSet(line+" / file sha256 "+ReplayIO.FileSha256(entry.Path));
         replaySummary.Text="Details copied to the clipboard.";
         lastEvent="Replay details copied to the clipboard.";

@@ -15,7 +15,7 @@ public sealed partial class DestructionPreview : Node2D
     public override void _Draw()
     {
         DrawRect(new Rect2(0,0,1280,800),new Color("0b141c"));
-        var font=ThemeDB.FallbackFont;
+        var font=Loc.File;
         DrawString(font,new(90,110),"COMBAT FEEDBACK / VISUAL PREVIEW",HorizontalAlignment.Left,-1,28,new Color("61e5cc"));
         DrawString(font,new(90,150),"Space: play/pause. 1: flash / 2: smoke / 3: fade. Visual-only samples; no AI.",HorizontalAlignment.Left,-1,18,new Color("8ea7b5"));
         Kind[] kinds={Kind.Infantry,Kind.Tank,Kind.Factory};string[] names={"INFANTRY","VEHICLE","STRUCTURE"};

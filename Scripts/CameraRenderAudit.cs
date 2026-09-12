@@ -791,7 +791,7 @@ public partial class Main
             if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
             {
                 ShowMenu();models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
-                connection.Text="Rules-only skirmish is ready. A local model is optional.";
+                connection.Text=Loc.T("Rules-only skirmish is ready. A local model is optional.");
                 _Process(0);await Capture("main-menu");
                 if(menuBackdrop==null||hud.Visible||bottomHud.Visible||sidebar.Visible)throw new Exception("Menu backdrop or battle HUD visibility failed");
                 if(OS.GetCmdlineUserArgs().Contains("--menu-fit-render"))

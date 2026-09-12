@@ -14,7 +14,7 @@ public partial class Main
             var save=SaveGame.ReadWithBackup(path,out bool recovered);
             loadMenuButton.Disabled=false;
             loadMenuButton.Text=$"{(recovered?"Recover backup":"Continue")} / {(int)save.Time/60:00}:{(int)save.Time%60:00}";
-            loadMenuButton.TooltipText=$"{Maps.All[save.MapIndex].Name} / {Difficulties.Get(save.Difficulty).Name}\n"+
+            loadMenuButton.TooltipText=$"{Maps.DisplayName(save.MapIndex)} / {Difficulties.Get(save.Difficulty).Name}\n"+
                 $"Credits ${(int)save.Teams[0].Credits} / {(save.Model==RulesOnlyModel?"Local rules":"Hybrid AI")}\n"+
                 (recovered?"The main save is unavailable. Load the previous backup; the primary file is kept.":"Load your saved skirmish. The battle starts paused.");
         }

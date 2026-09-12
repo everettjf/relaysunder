@@ -9,6 +9,14 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 - Source and packaged builds: `TESTS_OK 1044`, plus UI, music, quit, tutorial (twenty map/faction cases),
   naval training, terrain, camera, replay and routing audits. The packaged macOS app runs its own suite from
   inside its verified archive (`ARCHIVE_OK`).
+- **Bilingual interface**: English and Simplified Chinese, switchable live from the F10 settings row and
+  remembered in `settings.cfg`. `--locale-audit` presses the language control, proves all 110 bound controls
+  return to English byte for byte and back, requires the menu, briefing, settings and manual chrome to be fully
+  translated, checks the bundled CJK face through the engine, then starts a live match: `LOCALE_AUDIT_OK
+  language=zh_Hans translated=238 bound=110`. `tools/verify_locale.py` fails on duplicate, empty, stale or
+  non-Chinese entries and on any character the shipped face cannot draw (`LOCALE_OK table=238 glyphs=44810
+  pending=205`), and the 205 in-match readout strings still to translate are counted rather than claimed;
+  `LocalizationTests` adds 20 rule checks to the suite (`TESTS_OK 1097`). See `docs/LOCALIZATION.md`.
 - macOS package: re-exported and repackaged this session — universal `arm64` + `x86_64`, .NET 8.0.25 runtimes
 - The current macOS package has also been verified with its native branch (`verify_macos_archive.py --native`):
   drone cached and direct, rotation cached and direct (15 roles, two teams, 360 headings, 240 critical views),
@@ -24,12 +32,12 @@ This is a release objective, not a relabeling of the prototype. Completion requi
   (`removed_result_lines=0`). Its balance is untuned: the scripted player loses both new matches.
 - Documentation consistency: `tools/verify_docs.py` reads every markdown document and fails if a documented
 - **One sweep, one answer**: `tools/verify_release.py --determinism` runs every gate in order — asset
-  inventory, sprite assets, documentation, flag index, `TESTS_OK 1044`, replay benchmark, UI layout, terrain,
-  camera render, twenty tutorial cases, naval training, music, quit flow, the packaged archive (`ARCHIVE_OK`)
-  and the two-run byte-identical check — and prints `RELEASE_SWEEP_OK 15/15`. Its first run failed on a stale
+  inventory, sprite assets, documentation, localization, flag index, `TESTS_OK 1097`, replay benchmark, UI
+  layout, terrain, camera render, twenty tutorial cases, naval training, music, quit flow, the packaged archive
+  (`ARCHIVE_OK`) and the two-run byte-identical check — and prints `RELEASE_SWEEP_OK 16/16`. Its first run failed on a stale
   packaged `READ_ME.md` after two rounds of documentation edits without repackaging, which is exactly the class
   of drift it exists to catch (`playtests/release-sweep-caught-stale-archive.log`).
-- Every developer flag is indexed: `docs/DEVELOPER_FLAGS.md` is generated from the source (176 flags with the
+- Every developer flag is indexed: `docs/DEVELOPER_FLAGS.md` is generated from the source (184 flags with the
   files that handle them and the documentation that describes them) and `tools/verify_docs.py
   --require-flag-index` fails when it is out of date, so a new or retired flag cannot go unnoticed.
 - Documentation reconciled where prose contradicted the code: the OpenRA reference no longer says replays do

@@ -70,14 +70,14 @@ public partial class Main
     }
     private void SetupBattleOptions()
     {
-        battleOptions=new MenuButton{Text="Menu",Position=new(219,20),Size=new(55,26),FocusMode=Control.FocusModeEnum.None};
+        battleOptions=new MenuButton{Text=Loc.T("Menu"),Position=new(219,20),Size=new(55,26),FocusMode=Control.FocusModeEnum.None};
         battleOptions.AddThemeFontSizeOverride("font_size",11);sidebar.AddChild(battleOptions);
         battleOptions.AboutToPopup+=()=>{dragging=false;panningBattle=false;};
         var popup=battleOptions.GetPopup();popup.AddThemeFontSizeOverride("font_size",13);
         popup.FocusExited+=()=>Callable.From(CheckBattleMenuFocus).CallDeferred();
-        popup.AddItem("Pause / resume   Pause",0);popup.AddSeparator();
-        popup.AddItem("Save game   F5",1);popup.AddItem("Load game   F9",2);popup.AddItem("Settings   F10",3);
-        popup.AddSeparator();popup.AddItem("Main menu",4);popup.AddItem("Surrender",5);popup.AddItem("Quit game",6);
+        popup.AddItem(Loc.T("Pause / resume   Pause"),0);popup.AddSeparator();
+        popup.AddItem(Loc.T("Save game   F5"),1);popup.AddItem(Loc.T("Load game   F9"),2);popup.AddItem(Loc.T("Settings   F10"),3);
+        popup.AddSeparator();popup.AddItem(Loc.T("Main menu"),4);popup.AddItem(Loc.T("Surrender"),5);popup.AddItem(Loc.T("Quit game"),6);
         popup.IdPressed+=id=>{switch(id){case 0:TogglePause();break;case 1:QuickSave();break;case 2:QuickLoad();break;case 3:ToggleAudioSettings();break;case 4:RequestMainMenu();break;case 5:if(running&&!sim.Finished)sim.Surrender(0);break;case 6:RequestQuit();break;}};
     }
     private void UpdateSidebarSelection()

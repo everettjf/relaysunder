@@ -61,6 +61,10 @@ public static class Maps
     }
     // Coordinates and IDs of the original maps remain available for version 1/2 saves.
     public static MapDefinition Get(int index,bool expanded)=>expanded?All[index]:Legacy[index];
+    // Display helpers: the recorded Name stays English because replay filenames, benchmark reports and the
+    // world hash are derived from it, so translation happens only where a person reads it.
+    public static string DisplayName(int index)=>Loc.T(All[index].Name);
+    public static string DisplayDescription(int index)=>Loc.T(All[index].Description);
     public static readonly MapDefinition[] All={
         new("Ashen Crossing","48 x 36 / Wide flanks, central relay and distant command sectors.",
             Enumerable.Range(5,8).Select(y=>new Vector2I(22,y)).Concat(Enumerable.Range(23,8).Select(y=>new Vector2I(25,y))).ToArray(),

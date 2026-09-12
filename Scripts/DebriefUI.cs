@@ -40,7 +40,7 @@ public partial class Main
         debriefReason.Text=sim.EndReason;
         debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}     /     UNITS BUILT  {sim.Teams[0].Produced}\nCREDITS EARNED  ${sim.Teams[0].Earned:0}     /     MODEL ORDERS  {sim.Applied}";
         debriefSkirmish.Visible=graduate;
-        debriefSkirmish.Text=$"Start skirmish / {Maps.All[sim.MapIndex].Name}  →";
+        debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",Maps.DisplayName(sim.MapIndex));
         debriefComparison.Visible=debriefAdvice.Visible=!training;
         string TeamSummary(int team)
         {
@@ -51,7 +51,7 @@ public partial class Main
         }
         if(!training)
         {
-            debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}  /  {sim.Map.Name}  /  {Difficulties.Get(sim.Difficulty).Name}\nMODEL ORDERS (BOTH SIDES)  {sim.Applied}";
+            debriefStats.Text=$"TIME  {(int)sim.Time/60:00}:{(int)sim.Time%60:00}  /  {Maps.DisplayName(sim.MapIndex)}  /  {Difficulties.Get(sim.Difficulty).Name}\nMODEL ORDERS (BOTH SIDES)  {sim.Applied}";
             debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
             debriefAdvice.Text=sim.Winner==1
                 ?"Next battle: keep a reserve near your core while expanding. Home returns the camera to your base."

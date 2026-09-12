@@ -16,9 +16,31 @@ The user has resumed the full macOS release-readiness objective. All release gat
 
 ## Current user direction
 
-Increase map choice and strategic space. Add larger maps while preserving old saves, and halve the default visible tile size without shrinking the UI. Notarization execution is explicitly deferred; keep its status transparent and continue game work.
+Support Simplified Chinese alongside English, then plan and build more aircraft and superweapons in the
+spirit of Red Alert 2 (lightning storm, tactical warhead). Notarization execution stays explicitly deferred:
+keep its status transparent and continue game work.
+
+Delivered for the language direction: English plus Simplified Chinese, live switch from F10, saved in
+`settings.cfg`; 238 translated entries; bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in
+`Assets/Fonts/PROVENANCE.md`); 20 new rule checks plus `--locale-audit` and `tools/verify_locale.py` as gates;
+`docs/LOCALIZATION.md` records the design and the measured gaps. Remaining: in-match readout templates
+(`pending=205`), the six field-manual bodies, and the model-list sentinel label.
+
+Planned for the aircraft/superweapon direction: `docs/SUPERWEAPONS.md` (Skyhammer, Marauder, Lifter, Condor;
+lightning storm, tactical warhead, chrono shift, Aegis field; prerequisites, charge timers, targeting,
+counterplay, AI use, four implementation phases). Implementation starts with the prerequisite field plus
+the lightning storm end to end.
 
 ## P0 — before calling it release-ready
+
+- [ ] Finish the Chinese interface: convert the in-match readout templates (sidebar details, event feed,
+  AI report, debrief rows, training narration) to `Loc.F` and translate them, then translate the six
+  field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel.
+  Measure with `python3 tools/verify_locale.py --show 40`; the current count is 205 and `--strict`
+  becomes the gate when it reaches zero.
+- [ ] Build the first superweapon end to end: a `prerequisite` field on `Definition`, per-team charge
+  state, the lightning storm with its Storm Conduit, telegraph, counterplay and AI policy, per
+  `docs/SUPERWEAPONS.md` phase 1.
 
 - [x] Repair edge-on turret/frigate geometry and complete the repaired Tempest hybrid rerun: both cached/direct all-heading native sweeps pass; packaged qwen2.5:7b match ends at 368.70 seconds with 118 applied decisions, clean rendering/shutdown and real replay. See `docs/playtests/tempest-repaired-hybrid.md`.
 

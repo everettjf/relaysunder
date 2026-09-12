@@ -30,9 +30,9 @@ public partial class Main
         replayDiagnosticsList=new Control{CustomMinimumSize=new(590,0)};
         replayDiagnosticsScroll.AddChild(replayDiagnosticsList);
         ButtonAt(box,"Copy summary",new(16,436),new(150,26),CopyReplayDiagnosticsSummary)
-            .TooltipText="Puts a one-line description of this bundle on the clipboard.";
+            .TooltipText=Loc.T("Puts a one-line description of this bundle on the clipboard.");
         ButtonAt(box,"Open file",new(176,436),new(120,26),()=>{if(replayDiagnosticsPath.Length>0)OS.ShellOpen("file://"+Uri.EscapeDataString(replayDiagnosticsPath));})
-            .TooltipText="Opens the bundle's folder so the file can be attached to a report.";
+            .TooltipText=Loc.T("Opens the bundle's folder so the file can be attached to a report.");
         ButtonAt(box,"Close  [K]",new(506,436),new(118,26),()=>{replayDiagnosticsVisible=false;replayDiagnosticsPanel.Visible=false;});
     }
     // Show the newest bundle, or a specific one.

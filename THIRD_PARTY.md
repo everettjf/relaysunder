@@ -10,6 +10,7 @@ This file records what the project depends on, what informed its design, and wha
 | [Godot Engine](https://github.com/godotengine/godot) (.NET) | 4.7.2 | MIT | The packager copies the MIT notice and copyright into `Licenses/` (`Godot-LICENSE.txt`, `Godot-COPYRIGHT.txt`). |
 | [.NET runtime](https://github.com/dotnet/runtime) | 8.0.25 (arm64 and x86_64) | MIT | The packager copies each bundled runtime's own `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT`. |
 | Godot.NET.Sdk / .NET SDK | build-time only | MIT | Not redistributed; notices kept anyway. |
+| [Noto Sans CJK SC](https://github.com/googlefonts/noto-cjk) | 2.004 | SIL OFL 1.1 | `Assets/Fonts/NotoSansCJKsc-Regular.otf` is bundled unmodified as the interface font so Simplified Chinese can be drawn; the license text ships in `Licenses/OFL-NotoSansCJK.txt` and the file's hash and provenance are recorded in `Assets/Fonts/PROVENANCE.md`. |
 
 There are no NuGet runtime dependencies: `RA7.csproj` references only `Godot.NET.Sdk`. A package added
 later must be listed here, with its license, before it is merged.

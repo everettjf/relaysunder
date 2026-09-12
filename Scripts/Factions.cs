@@ -5,13 +5,13 @@ namespace SignalFront;
 public enum Faction { Legacy, Bastion, Veil }
 public static class Factions
 {
-    public static string Name(Faction faction)=>faction switch{Faction.Bastion=>"Bastion Union",Faction.Veil=>"Veil Directorate",_=>"Independent"};
-    public static string Description(Faction faction)=>faction==Faction.Bastion?
+    public static string Name(Faction faction)=>Loc.T(faction switch{Faction.Bastion=>"Bastion Union",Faction.Veil=>"Veil Directorate",_=>"Independent"});
+    public static string Description(Faction faction)=>Loc.T(faction==Faction.Bastion?
         "Bastion: +15% health for tanks, repair rovers, siege crawlers, missile carriers and frigates. Stronger rover repairs. Siege Pulse support.":
-        "Veil: +15% movement speed for combat troops, aircraft and frigates; harvesters keep normal speed. Blackout Field disables enemy buildings.";
-    public static string Ability(Faction faction)=>faction==Faction.Veil?"Blackout Field":"Siege Pulse";
-    public static string UnitName(Kind kind,Faction faction)=>kind switch
-    {Kind.Tank when faction==Faction.Bastion=>"Bulwark tank",Kind.Tank when faction==Faction.Veil=>"Strider tank",Kind.Medic when faction==Faction.Bastion=>"Field repair rover",Kind.Medic when faction==Faction.Veil=>"Relay rover",_=>Content.Get(kind).Name};
+        "Veil: +15% movement speed for combat troops, aircraft and frigates; harvesters keep normal speed. Blackout Field disables enemy buildings.");
+    public static string Ability(Faction faction)=>Loc.T(faction==Faction.Veil?"Blackout Field":"Siege Pulse");
+    public static string UnitName(Kind kind,Faction faction)=>Loc.T(kind switch
+    {Kind.Tank when faction==Faction.Bastion=>"Bulwark tank",Kind.Tank when faction==Faction.Veil=>"Strider tank",Kind.Medic when faction==Faction.Bastion=>"Field repair rover",Kind.Medic when faction==Faction.Veil=>"Relay rover",_=>Content.Get(kind).Name});
 }
 public sealed record SupportStrike(int Team,int Caster,Vector2 Target,Faction Faction,float Activates);
 public sealed partial class Simulation

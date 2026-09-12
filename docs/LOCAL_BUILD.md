@@ -41,6 +41,7 @@ current). The ones used most:
 | `--prune-recordings=<dir>[,keep[,maxMB]]` | applies the retention policy to any folder |
 | `--routing-benchmark --routing-units=64` | pathfinding at the unit cap, cold and sustained |
 | `--ui-layout-audit` | menu, sidebar, replay panels, resize sweep and the real-key paths, headless-capable |
+| `--locale-audit` | runs the interface in Simplified Chinese, presses the language control, then starts a live match; `python3 tools/verify_locale.py` checks the table, its glyph coverage and the remaining English literals |
 | `--native-match-audit` | a full 4K native match with per-frame pacing, slow-frame attribution and CPU/memory samples |
 | `--terrain-audit` | terrain geometry and height invariants, optionally with captures |
 | `--camera-render-audit` | camera, zoom and render captures; `--expanded-map-render`, `--map-picker-render`, `--rotation-render-audit`, `--drone-detail-render` select fixtures |

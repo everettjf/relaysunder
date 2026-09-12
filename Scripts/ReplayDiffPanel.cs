@@ -29,7 +29,7 @@ public partial class Main
         replayDiffJump=MenuLabel(box,"",new(16,398),new(620,16),11,cyan);
         replayDiffPath=MenuLabel(box,"",new(16,416),new(620,14),10,muted);
         ButtonAt(box,"Jump to divergence",new(16,436),new(160,26),JumpToReplayDivergence)
-            .TooltipText="Starts the newer recording and seeks to the first tick that differs.";
+            .TooltipText=Loc.T("Starts the newer recording and seeks to the first tick that differs.");
         ButtonAt(box,"Copy summary",new(186,436),new(130,26),CopyReplayDiffSummary);
         ButtonAt(box,"Close  [Y]",new(524,436),new(120,26),()=>{replayDiffVisible=false;replayDiffPanel.Visible=false;});
     }

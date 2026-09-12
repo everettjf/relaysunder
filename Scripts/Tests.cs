@@ -70,6 +70,7 @@ public static class Tests
             SkirmishCompareTests.Run(Check);
             ReplayDiffTests.Run(Check);
             PlateauAuthoringTests.Run(Check);
+            LocalizationTests.Run(Check);
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);
