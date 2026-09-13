@@ -13,3 +13,5 @@ A separate instrumented diagnostic attributed about 2.52 ms/frame to tank draw c
 Evidence: `compact-full-load.log`, `expanded-full-load.log`, `expanded-full-load-profile.log`, `rejected-topology-experiment.log`. Full M4 performance acceptance remains open. These repeating synthetic workloads do not replace a complete match, model-concurrent run, or final exported package verification.
 
 Follow-up: [tank batching](tank-batch-review.md) reduces mean unit drawing to 4.68 ms and complete-interval P95 to 20.10–20.22 ms in two runs. The target remains open.
+
+Further follow-up: [frigate batching](frigate-batch-review.md) lowers unit submission to about 4.51 ms; P95 19.97–20.08 ms remains marginal and does not close the broader gate.

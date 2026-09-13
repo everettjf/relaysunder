@@ -140,6 +140,8 @@ public partial class Main
         {for(int i=1;i<count-1;i++){indices.Add(offset);indices.Add(offset+i);indices.Add(offset+i+1);}offset+=count;}
         return indices.ToArray();
     }
+    private readonly ProjectedQuadBatch frigateBridgeBatch=new(3);
+    private readonly Vector2[] frigateLaunchLines=new Vector2[8];
     private void DrawFrigate(Unit ship,Vector2 p,Color color)
     {
         var heading=ship.Path.Count>0&&(ship.Action is "move" or "retreat")?ship.Path[0]-ship.Position:ship.Facing;
@@ -159,16 +161,23 @@ public partial class Main
         DrawLine(P(11,-7,3),P(-19,-7,3),trim,1,true);
         DrawLine(P(11,7,3),P(-19,7,3),color,1.5f,true);
         // Raised armored bridge, with glazed forward face and radar mast.
-        DrawProjectedQuad(this,trim,P(-10,-4,3),P(-2,-4,3),P(-2,-4,10),P(-10,-4,10));
-        DrawProjectedQuad(this,new Color("536e76"),P(-2,-4,3),P(-2,4,3),P(-2,4,10),P(-2,-4,10));
-        DrawColoredPolygon(new[]{P(-10,-4,10),P(-2,-4,10),P(-2,4,10),P(-10,4,10)},armor);
+        frigateBridgeBatch.Add(trim,P(-10,-4,3),P(-2,-4,3),P(-2,-4,10),P(-10,-4,10));
+        frigateBridgeBatch.Add(new Color("536e76"),P(-2,-4,3),P(-2,4,3),P(-2,4,10),P(-2,-4,10));
+        frigateBridgeBatch.Add(armor,P(-10,-4,10),P(-2,-4,10),P(-2,4,10),P(-10,4,10));
+        frigateBridgeBatch.Flush(this);
         DrawLine(P(-1.8f,-3,8),P(-1.8f,3,8),new Color("77dfe5"),2,true);
         DrawLine(P(-8,0,10),P(-8,0,18),dark,2,true);
         DrawLine(P(-8,-4,17),P(-8,4,17),trim,2,true);
         DrawCircle(P(-8,0,18),1.3f,color);
         // Recessed launch cells and aft propulsion strips.
-        foreach(float x in new[]{-17f,-14f})foreach(float y in new[]{-2f,2f})
-            DrawLine(P(x,y-1,4),P(x,y+1,4),trim,2,true);
+        int launchPoint=0;
+        for(int column=0;column<2;column++)for(int row=0;row<2;row++)
+        {
+            float x=-17+column*3,y=-2+row*4;
+            frigateLaunchLines[launchPoint++]=P(x,y-1,4);
+            frigateLaunchLines[launchPoint++]=P(x,y+1,4);
+        }
+        DrawMultiline(frigateLaunchLines,trim,2,true);
         DrawLine(P(-23,-3,3),P(-23,3,3),new Color("80eaff"),2,true);
         var turret=P(7,0,6);DrawCircle(turret+new Vector2(0,1),4.7f,dark);DrawCircle(turret,3.7f,armor);
         var aim=Screen(ship.Facing.Normalized()).Normalized();
