@@ -261,6 +261,13 @@ public partial class Main
             if(!details.Text.Contains("Cruise missiles")||details.Text.Contains("set rally"))throw new Exception("Aegis selected panel shows wrong role");
             GD.Print("AEGIS_BUILD_OK: last build row visible, button placement and construction cost");
             AuditCameraOrders();
+            if(DisplayServer.GetName()!="headless")
+            {
+                GetWindow().GrabFocus();
+                await ToSignal(GetTree().CreateTimer(.25),SceneTreeTimer.SignalName.Timeout);
+                if(!GetWindow().HasFocus())
+                    throw new Exception("Native control audit requires a focused window; the display did not grant focus after GrabFocus. Edge-scroll behavior is not certified.");
+            }
             AuditRa2Controls();
             AuditRecruitmentStates();
             AuditProductionFeedback();

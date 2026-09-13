@@ -61,7 +61,7 @@ public partial class Main
             // Edge scrolling: only the battlefield edge moves the view, and never while suspended.
             battleOffset=Vector2.Zero;
             EdgeScrollAt(new Vector2(2,400),.5f);
-            if(battleOffset.X<=0||MathF.Abs(battleOffset.Y)>0.01f)throw new Exception("Left edge did not scroll left");
+            if(battleOffset.X<=0||MathF.Abs(battleOffset.Y)>0.01f)throw new Exception($"Left edge did not scroll left: focused={GetWindow().HasFocus()} running={running} finished={sim.Finished} suspended={BattleSuspended} paused={paused} offset={battleOffset} viewport={ScreenSize} battleRight={BattleRight} battleBottom={BattleBottom} minimap={MinimapPanel}");
             battleOffset=Vector2.Zero;
             EdgeScrollAt(new Vector2(BattleRight-2,400),.5f);
             if(battleOffset.X>=0)throw new Exception("Right edge did not scroll right");
