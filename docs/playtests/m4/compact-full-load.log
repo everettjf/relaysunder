@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=694 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.006 meshSubmitMs=0.013 shoreMs=0.012 rippleMs=0.036
+DRAW_PHASE_MEANS waterMs=0.085 unitsMs=5.940 effectsFogMs=0.882 labelsMs=0.249; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=9.304 p95Ms=9.691 maxMs=10.660; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=16.63 p95Ms=19.14 maxMs=23.90 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=28.11 p95Ms=31.64 maxMs=31.64 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=30 medianMs=16.76 p95Ms=20.05 maxMs=20.30 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1761 medianMs=16.63 p95Ms=19.13 maxMs=23.90 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=127.8 maxOrdinaryAllocatedKB=1094.5; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_SLOW_FRAME frame=44 intervalMs=23.90 processMs=9.47 drawMs=7.86 accountedMs=17.32 restMs=6.58; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=792 intervalMs=23.78 processMs=8.89 drawMs=9.25 accountedMs=18.14 restMs=5.64; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1692 intervalMs=23.54 processMs=8.74 drawMs=9.68 accountedMs=18.42 restMs=5.12; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=972 intervalMs=23.32 processMs=8.78 drawMs=9.34 accountedMs=18.12 restMs=5.20; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=252 intervalMs=23.31 processMs=8.81 drawMs=8.24 accountedMs=17.05 restMs=6.26; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=1.17 ordinaryMeanDrawMs=9.12 ordinaryMeanIntervalMs=16.61; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=48 of 1791 meanIntervalMs=20.65 meanProcessMs=6.62 meanDrawMs=8.99; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.63 p95Ms=19.19 maxMs=31.64 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=1.133 processP95Ms=4.850 simulationSeconds=30.01 audioActiveFrames=1800 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=16.62 p95Ms=19.18 maxMs=23.89 window=(3840, 2160) alive=130 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.500 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

@@ -9,29 +9,32 @@ namespace SignalFront;
 
 public static class SwarmBenchmark
 {
-    internal static Simulation FullArmyFixture(bool autonomousScouts=false,bool defenseHeavy=false)
+    internal static Simulation FullArmyFixture(bool autonomousScouts=false,bool defenseHeavy=false,bool expandedTheater=false)
     {
-        var sim=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=250};
+        var sim=new Simulation(expandedTheater?5:2,expandedMap:expandedTheater){ComputerEnabled=false,Time=250};
         sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         for(int team=0;team<2;team++)
         {
-            float home=team==0?4:19;
-            sim.Spawn(team,Kind.PowerPlant,new(home,12));sim.Spawn(team,Kind.PowerPlant,new(home,14));
-            sim.Spawn(team,Kind.Factory,new(home,10));sim.Spawn(team,Kind.DroneBay,new(home,8));
-            sim.Spawn(team,Kind.Shipyard,new(home,5));
+            float shift=expandedTheater?36:0,landShift=expandedTheater?20:0;
+            float home=(team==0?4:19)+shift;
+            sim.Spawn(team,Kind.PowerPlant,new(home,12+landShift));sim.Spawn(team,Kind.PowerPlant,new(home,14+landShift));
+            sim.Spawn(team,Kind.Factory,new(home,10+landShift));sim.Spawn(team,Kind.DroneBay,new(home,8+landShift));
+            sim.Spawn(team,Kind.Shipyard,new(home,expandedTheater?20:5));
             if(defenseHeavy)
             {
-                for(int i=0;i<4;i++)sim.Spawn(team,Kind.PowerPlant,new(team==0?1:22,7+i*3));
-                for(int i=0;i<8;i++)sim.Spawn(team,Kind.Sentinel,new(team==0?8+i%2*2:13+i%2*2,6+i/2*3));
+                for(int i=0;i<4;i++)sim.Spawn(team,Kind.PowerPlant,new((team==0?1:22)+shift,7+i*3+landShift));
+                for(int i=0;i<8;i++)sim.Spawn(team,Kind.Sentinel,new((team==0?8+i%2*2:13+i%2*2)+shift,6+i/2*3+landShift));
             }
             for(int i=0;i<Simulation.UnitCap;i++)
             {
                 Kind kind=i<16?Kind.Hornet:i<32?Kind.Kestrel:i<40?Kind.Wisp:i<56?(i%2==0?Kind.Tank:Kind.Rocket):Kind.Tidebreaker;
                 float x=team==0?6+(i%4)*.65f:15-(i%4)*.65f;
-                var position=new Vector2(x,i>=56?1+(i%4)*.8f:6+(i/4%4)*.9f);
+                var position=new Vector2(x+shift,i>=56?(expandedTheater?16:1)+(i%4)*.8f:6+(i/4%4)*.9f+landShift);
+                if(expandedTheater&&autonomousScouts&&kind==Kind.Wisp)
+                    position=sim.Base(team).Position+new Vector2(i%4,i/4%2+4);
                 var unit=sim.Spawn(team,kind,position);
                 if(autonomousScouts&&kind==Kind.Wisp){unit.AiLevel=1;unit.Source="Pending";}
-                else sim.Order(unit,"advance",-1,new Vector2(team==0?13:8,i>=56?2:8),"Full-army benchmark",true);
+                else sim.Order(unit,"advance",-1,new Vector2((team==0?13:8)+shift,i>=56?(expandedTheater?17:2):8+landShift),"Full-army benchmark",true);
             }
         }
         sim.RefreshVision();return sim;

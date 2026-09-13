@@ -179,7 +179,12 @@ public partial class Main
             bool performance=OS.GetCmdlineUserArgs().Contains("--render-performance");
             bool fullArmies=OS.GetCmdlineUserArgs().Contains("--full-armies");
             bool tempestPerformance=OS.GetCmdlineUserArgs().Contains("--tempest-performance");
-            if(performance&&fullArmies){sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"));selected.Clear();}
+            if(performance&&fullArmies)
+            {
+                bool expandedTheater=OS.GetCmdlineUserArgs().Contains("--expanded-theater");
+                sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"),expandedTheater);selected.Clear();
+                if(expandedTheater){battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(48,27));}
+            }
             else if(performance&&!naval)
             {
                 sim=SwarmBenchmark.Fixture(64).Sim;selected.Clear();
