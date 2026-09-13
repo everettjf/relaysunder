@@ -60,6 +60,14 @@ public partial class Main
         battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(16,13));
         for(int turn=0;turn<4;turn++)
         {await Heading(turn*Mathf.Pi/2);await capture($"strike-air-heading-{turn}");}
+        foreach(var transport in aircraft.Where(u=>u.Kind==Kind.Lifter))
+        {
+            var troops=Enumerable.Range(0,4).Select(_=>sim.Spawn(transport.Team,Kind.Infantry,transport.Position)).ToArray();
+            if(!sim.LoadTransport(transport.Team,transport,troops,out var reason))
+                throw new Exception("Loaded transport render setup failed: "+reason);
+        }
+        for(int turn=0;turn<4;turn++)
+        {await Heading(turn*Mathf.Pi/2);await capture($"strike-air-loaded-{turn}");}
         GD.Print($"ROTATION_RENDER_OK roles={roster.Length} teams=2 headings=360 criticalViews={critical}; actual rendered coverage, check engine log for errors");
     }
 }

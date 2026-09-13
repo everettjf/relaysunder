@@ -132,25 +132,27 @@ public partial class Main
     // A twin-rotor airlift silhouette, with the cargo bay open while it carries troops.
     private void DrawLifter(Unit u,Vector2 p,Color color)
     {
-        var body=new Color("a9b7c4");var dark=new Color("2b3a46");
+        var body=new Color("d2c6ac");var dark=new Color("29383e");
         var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
         var side=new Vector2(-nose.Y,nose.X);
-        DrawMultiline(new[]{p+nose*17,p-nose*17},dark,7,true);
-        DrawMultiline(new[]{p+nose*15,p-nose*14},body,4,true);
+        Vector2 P(float x,float y)=>p+nose*x+side*y;
+        DrawColoredPolygon(new[]{P(18,0),P(12,-5),P(-12,-5),P(-17,-3),P(-17,3),P(-12,5),P(12,5)},dark);
+        DrawColoredPolygon(new[]{P(16,0),P(10,-3.5f),P(-12,-3.5f),P(-15,0),P(-12,3.5f),P(10,3.5f)},body);
+        DrawMultiline(new[]{P(-10,-4),P(7,-4),P(-10,4),P(7,4)},color,1.5f,true);
         DrawMultiline(new[]{p-side*17,p+side*17},dark,3,true);
-        DrawMultiline(new[]{p-side*4,p-side*15},new Color("7f8f9c"),2.4f,true);
-        DrawMultiline(new[]{p+side*4,p+side*15},new Color("7f8f9c"),2.4f,true);
+        DrawMultiline(new[]{p-side*4,p-side*15},new Color("9b907b"),2.4f,true);
+        DrawMultiline(new[]{p+side*4,p+side*15},new Color("9b907b"),2.4f,true);
         foreach(var rotor in new[]{p-side*17,p+side*17})
         {
             DrawCircle(rotor,6,new Color("1b2731"));
-            DrawArc(rotor,5.6f,0,Mathf.Tau,20,new Color("cfdae3"),1.2f,true);
+            DrawArc(rotor,5.6f,0,Mathf.Tau,20,new Color("d9ceb7"),1.2f,true);
             DrawLine(rotor-new Vector2(4,0),rotor+new Vector2(4,0),new Color("5c6f7d"),.9f,true);
         }
         DrawLine(p-nose*6,p+nose*10,new Color("18232c"),2,true);
         if(u.Passengers.Count>0)
         {
             // The bay glows amber while it carries troops and shows their number as pips.
-            DrawRect(new Rect2(p-nose*8+side*3,new Vector2(6,4)),new Color("ffd19a"));
+            DrawColoredPolygon(new[]{P(-9,-2),P(-3,-2),P(-3,2),P(-9,2)},new Color("ffd19a"));
             for(int i=0;i<u.Passengers.Count;i++)
                 DrawCircle(p-side*6+side*i*3.4f+nose*2,1.4f,new Color("ffd19a"));
         }
