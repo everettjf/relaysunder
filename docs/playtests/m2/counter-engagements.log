@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"type":"counter","faction":"Bastion","reverse":false,"seconds":9.466666,"sides":[{"team":0,"kind":"Infantry","count":18,"spent":1260,"survivors":17,"hp":1067},{"team":1,"kind":"Rocket","count":11,"spent":1320,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Veil","reverse":false,"seconds":9.866667,"sides":[{"team":0,"kind":"Infantry","count":18,"spent":1260,"survivors":17,"hp":1083},{"team":1,"kind":"Rocket","count":11,"spent":1320,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Bastion","reverse":true,"seconds":9.8,"sides":[{"team":0,"kind":"Rocket","count":11,"spent":1320,"survivors":0,"hp":0},{"team":1,"kind":"Infantry","count":18,"spent":1260,"survivors":16,"hp":1072}]}
+{"type":"counter","faction":"Veil","reverse":true,"seconds":9.733334,"sides":[{"team":0,"kind":"Rocket","count":11,"spent":1320,"survivors":0,"hp":0},{"team":1,"kind":"Infantry","count":18,"spent":1260,"survivors":16,"hp":1096}]}
+{"type":"counter","faction":"Bastion","reverse":false,"seconds":13.633333,"sides":[{"team":0,"kind":"Rocket","count":11,"spent":1320,"survivors":3,"hp":117},{"team":1,"kind":"Tank","count":6,"spent":1320,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Veil","reverse":false,"seconds":10.3,"sides":[{"team":0,"kind":"Rocket","count":11,"spent":1320,"survivors":5,"hp":247},{"team":1,"kind":"Tank","count":6,"spent":1320,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Bastion","reverse":true,"seconds":11.7,"sides":[{"team":0,"kind":"Tank","count":6,"spent":1320,"survivors":0,"hp":0},{"team":1,"kind":"Rocket","count":11,"spent":1320,"survivors":5,"hp":195}]}
+{"type":"counter","faction":"Veil","reverse":true,"seconds":9.733334,"sides":[{"team":0,"kind":"Tank","count":6,"spent":1320,"survivors":0,"hp":0},{"team":1,"kind":"Rocket","count":11,"spent":1320,"survivors":4,"hp":208}]}
+{"type":"counter","faction":"Bastion","reverse":false,"seconds":10.933333,"sides":[{"team":0,"kind":"Tank","count":6,"spent":1320,"survivors":5,"hp":1185},{"team":1,"kind":"Infantry","count":18,"spent":1260,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Veil","reverse":false,"seconds":10.933333,"sides":[{"team":0,"kind":"Tank","count":6,"spent":1320,"survivors":5,"hp":972},{"team":1,"kind":"Infantry","count":18,"spent":1260,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Bastion","reverse":true,"seconds":10.9,"sides":[{"team":0,"kind":"Infantry","count":18,"spent":1260,"survivors":0,"hp":0},{"team":1,"kind":"Tank","count":6,"spent":1320,"survivors":6,"hp":1170}]}
+{"type":"counter","faction":"Veil","reverse":true,"seconds":10.9,"sides":[{"team":0,"kind":"Infantry","count":18,"spent":1260,"survivors":0,"hp":0},{"team":1,"kind":"Tank","count":6,"spent":1320,"survivors":5,"hp":972}]}
+{"type":"counter","faction":"Bastion","reverse":false,"seconds":6.633333,"sides":[{"team":0,"kind":"Kestrel","count":4,"spent":1120,"survivors":4,"hp":560},{"team":1,"kind":"Hornet","count":8,"spent":1200,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Veil","reverse":false,"seconds":6.6,"sides":[{"team":0,"kind":"Kestrel","count":4,"spent":1120,"survivors":4,"hp":560},{"team":1,"kind":"Hornet","count":8,"spent":1200,"survivors":0,"hp":0}]}
+{"type":"counter","faction":"Bastion","reverse":true,"seconds":6.633333,"sides":[{"team":0,"kind":"Hornet","count":8,"spent":1200,"survivors":0,"hp":0},{"team":1,"kind":"Kestrel","count":4,"spent":1120,"survivors":4,"hp":560}]}
+{"type":"counter","faction":"Veil","reverse":true,"seconds":6.6,"sides":[{"team":0,"kind":"Hornet","count":8,"spent":1200,"survivors":0,"hp":0},{"team":1,"kind":"Kestrel","count":4,"spent":1120,"survivors":4,"hp":560}]}
+COUNTER_BENCHMARK_OK cases=16 budget=1320 per side; basic direct orders, no production or model

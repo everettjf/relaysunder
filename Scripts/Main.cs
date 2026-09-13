@@ -57,6 +57,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--support-model-benchmark")){SetProcess(false);_=AiSupportBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-army-benchmark")){SetProcess(false);_=AiBenchmark.PackedGroundArmy(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-benchmark")){SetProcess(false);_=AiBenchmark.PackedGround(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--counter-benchmark")){SetProcess(false);CounterBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--skirmish-benchmark")){SetProcess(false);SkirmishBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-model-audit")){SetProcess(false);_=NavalModelAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--economy-progression-audit")){SetProcess(false);EconomyProgressionAudit.Run(GetTree());return;}
