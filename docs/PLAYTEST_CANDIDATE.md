@@ -19,6 +19,10 @@ Evidence: [archive log](playtests/m4/archive-23410bd.log). The earlier failed ar
 
 This is not a claim that every M1–M4 requirement is complete. Remaining gates include roster-wide visual quality, balance/route acceptance, broader sustained dense/model-concurrent performance and human feel. Recent source-native 7B/1.5B complete-match measurements belong to source `971a82a`, not a full-match measurement of this exact archive. Another physical Mac has not been tested here.
 
+## Full sweep status
+
+The subsequent complete source/archive sweep finished 21/22: native UI edge-scroll assertion failed; all other gates, including two-run determinism, passed. Focus is a possible cause, not proven. See [full sweep review](playtests/m4/full-sweep-review.md). This candidate is not fully accepted.
+
 ## Short player check when ready
 
 1. Extract the ZIP, open the app, choose Rules only and finish Guided Training. Check text, mouse/trackpad, sound and fullscreen/window switching.
