@@ -22,6 +22,7 @@ public partial class Main
             theme.SetColor("font_color",type,new Color(text));
             theme.SetColor("default_color",type,new Color(text));
             theme.SetColor("font_hover_color",type,new Color(text));
+            theme.SetColor("font_focus_color",type,new Color(text));
             theme.SetColor("font_pressed_color",type,new Color(text));
             theme.SetColor("font_disabled_color",type,new Color(secondary));
         }
@@ -45,6 +46,7 @@ public partial class Main
             theme.SetColor("font_color",type,new Color(text));
             theme.SetColor("font_hover_color",type,new Color(text));
             theme.SetColor("font_pressed_color",type,new Color(UiPalette.Ink));
+            theme.SetColor("font_focus_color",type,new Color(text));
             theme.SetColor("font_disabled_color",type,new Color(secondary));
             theme.SetColor("icon_normal_color",type,new Color(text));
             theme.SetColor("icon_hover_color",type,new Color(text));
@@ -93,7 +95,7 @@ public partial class Main
         button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Orange,"b54f1e",6));
         button.AddThemeStyleboxOverride("hover",InterfaceSurface("ffa15f","a4481c",6));
         button.AddThemeStyleboxOverride("pressed",InterfaceSurface("f18a48","a4481c",6));
-        foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color"})
+        foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color"})
             button.AddThemeColorOverride(state,new Color(UiPalette.Ink));
     }
 }
