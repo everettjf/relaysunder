@@ -12,6 +12,8 @@ Steam, Windows, notarization, multiplayer, campaign, a public map/mod editor and
 
 ## Baseline
 
+Latest update: runtime `0e5055b` passes 1310 rules and ends all 18 focus difficulty cases after strike-mission repairs. See [current results](playtests/m2/focus-difficulty-recovered.md). The baseline below is historical; native focus/performance and final candidate gates remain open.
+
 The reviewed source is `3eca1a5`; the latest recorded export is `23410bd`. Current source and package are not interchangeable. See sections 3 and 13 of [the detailed plan](DEVELOPMENT_PLAN_V1.md) for evidence and the ordered remaining work.
 
 The focus difficulty sweep ended 17 of 18 matches; Relaxed / Mesa Shelf / Veil remains reproducibly stalled. The full release sweep passed 21 of 22 gates, with native focus-dependent interaction still open. Recent strike-aircraft performance samples were entirely unfocused and do not certify the target. Material improvements and model match completions are partial evidence, not milestone completion.

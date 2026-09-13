@@ -4,6 +4,12 @@
 
 The active scope is the local macOS first version defined in [the unified development plan](docs/DEVELOPMENT_PLAN_V1.md), updated 2026-09-13. Follow its M1–M4 milestones and acceptance criteria. Steam, Windows, notarization, multiplayer and other future distribution tasks below are deferred, not current completion gates. Optional provider support and historical test results do not establish whole-game acceptance. Keep Godot .NET / C#, local versus AI and English as the default game language; retain existing translations.
 
+## Latest M1/M2 recovery evidence (2026-09-13)
+
+- [x] Computer Skyhammer/Marauder receive offline missions after production; bombing passes preserve and resume their original destination, including across save/load. Source `0e5055b`, 1310 rules pass.
+- [x] The previously stalled Relaxed / Mesa / Veil full match ends at 545 seconds. All 18 focus-map/faction/difficulty cases finish; see [current matrix](docs/playtests/m2/focus-difficulty-recovered.md).
+- [ ] Complete remaining balance/visual feedback, focused native input and dense performance, then rebuild and verify the exact final candidate. These scripted completions do not close all M1–M4 gates; dist still predates both gameplay fixes.
+
 ## Current UI work (2026-09-12)
 
 The sunset-drone theme plan is `docs/FIRST_RELEASE_UI_PLAN.md`. Warm menu, HUD, dialog and replay changes are implemented; the 99b6872 candidate passed the full 22-gate native sweep. Human acceptance remains pending. The latest local ZIP can lag source changes; consult `dist/BUILD.json` for its exact identity. Public release remains unaccepted.

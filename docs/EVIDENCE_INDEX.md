@@ -22,6 +22,15 @@
 - `docs/BUILD_CHECKPOINT.json`: current package identity.
 - `.build-cache/*` and `dist/*` (local only): generated evidence produced during source verification.
 
+## Current M1–M4 evidence
+
+- [Unified scope and gates](DEVELOPMENT_PLAN_V1.md).
+- [Bombing mission recovery](playtests/m1/bombing-mission-recovery.md): 1310 rules and saved in-flight mission recovery.
+- [Recovered difficulty matrix](playtests/m2/focus-difficulty-recovered.md): 18/18 focus cases finish on source `0e5055b`.
+- [Open native focus gate](playtests/m4/edge-focus-review.md) and [unfocused strike workload](playtests/m4/strike-workload-review.md).
+
+The reports below are historical; their pass counts do not certify the current candidate.
+
 ## Latest release-work evidence
 
 - `docs/playtests/macos-archive-verification.log`: the freshly exported package verified from inside its own archive — `TESTS_OK 1007`, UI/music/quit audits, all twenty training cases, the naval training lifecycle and `ARCHIVE_OK`, plus the four documented signing gates the preflight still reports.
