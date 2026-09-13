@@ -98,6 +98,8 @@ public static class SkirmishBenchmark
                         foreach(int team in new[]{0,1})
                         {
                             Mark($"team{team}CoreDamage",sim.Base(team).Hp<sim.Base(team).MaxHp);
+                            Mark($"team{team}MobileDamage",sim.Units.Any(u=>u.Team==team&&!u.Building&&u.Hp<u.MaxHp));
+                            Mark($"team{team}MobileLoss",sim.Units.Any(u=>u.Team==team&&!u.Building&&!u.Alive));
                             foreach(var kind in new[]{Kind.Turret,Kind.DroneBay,Kind.Hornet,Kind.Atlas,Kind.Shipyard,Kind.Tidebreaker})
                                 Mark($"team{team}{kind}",sim.Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==kind));
                             Mark($"team{team}EightHornets",sim.Units.Count(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Hornet)>=8);
