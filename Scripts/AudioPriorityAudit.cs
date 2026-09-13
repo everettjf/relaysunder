@@ -7,6 +7,7 @@ public partial class Main
     private void AuditAudioPriority()
     {
         bool previousMute=mutedAudio;float previousVolume=effectsVolume;
+        var previousCueTimes=cueNextAt.ToArray();cueNextAt.Clear();
         try
         {
             foreach(var voice in voices)voice.Stop();
@@ -16,6 +17,15 @@ public partial class Main
                 if(!voices.Any(v=>v.Playing&&v.Stream==cues[cue]))throw new Exception("Role-specific audio stream did not start: "+cue);
             foreach(var voice in voices)voice.Stop();
             GD.Print("ROLE_AUDIO_OK photon, repair and airborne streams play");
+            foreach(string cue in new[]{"incoming","missile","naval","explosion","explosion_big"})
+            {
+                foreach(var channel in voices)channel.Stop();cueNextAt.Clear();
+                for(int i=0;i<20;i++)PlayCue(cue);
+                if(voices.Count(v=>v.Playing&&v.Stream==cues[cue])!=1)
+                    throw new Exception("Simultaneous repeated audio was not coalesced: "+cue);
+            }
+            cueNextAt.Clear();
+            GD.Print("AUDIO_BURST_LIMIT_OK incoming, missile, naval and explosion bursts each use one voice");
             for(int i=0;i<voices.Count;i++)PlayCue("shot");
             if(voices.Any(v=>!v.Playing))throw new Exception("Audio pressure fixture did not fill channels");
             PlayCue("warning");
@@ -54,6 +64,7 @@ public partial class Main
         {
             foreach(var voice in voices)voice.Stop();
             voicePriorities.Clear();mutedAudio=previousMute;effectsVolume=previousVolume;
+            cueNextAt.Clear();foreach(var entry in previousCueTimes)cueNextAt[entry.Key]=entry.Value;
         }
     }
 }

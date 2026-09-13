@@ -194,9 +194,10 @@ public partial class Main
         // Sustained fire would otherwise stack one voice per shot into a wall of noise; rapid weapon
         // cues are spaced so the mix stays readable.
         double now=Time.GetTicksMsec()/1000.0;
-        double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,_=>0};
+        double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,
+            "photon"=>.08,"repair"=>.12,"rocket"=>.09,"naval"=>.09,"arty"=>.1,
+            "incoming"=>.25,"missile"=>.3,"explosion"=>.08,"explosion_big"=>.18,_=>0};
         if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return;
-        if(spacing>0)cueNextAt[cue]=now+spacing;
         int priority=priorityOverride??(cue switch{"victory" or "defeat"=>3,"warning" or "incoming" or "explosion_big"=>2,"click" or "ready" or "explosion"=>1,_=>0});
         var voice=voices.FirstOrDefault(v=>!v.Playing);
         if(voice==null)
@@ -208,6 +209,9 @@ public partial class Main
         }
         voicePriorities[voice]=priority;
         voice.Stream=stream;voice.VolumeDb=Mathf.LinearToDb(effectsVolume);voice.Play();
+        // Only accepted playback starts the interval. A saturated low-priority
+        // attempt must not silence the next audible opportunity.
+        if(spacing>0)cueNextAt[cue]=now+spacing;
     }
     private void UpdateAudio()
     {
