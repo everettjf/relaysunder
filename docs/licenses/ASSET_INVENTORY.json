@@ -127,6 +127,17 @@
         "Assets/Menu/PROVENANCE.md",
         "Assets/Menu/sunset-command-v1.prompt.txt"
       ]
+    },
+    {
+      "path": "Assets/Brand/drone-sunset-v2.png",
+      "sha256": "e353da81d21e4cb0332ac00653ff3d80ba1f8d9c045552420928b7bc3f88dc7a",
+      "bytes": 2254864,
+      "type": "generated raster (recorded), local alpha derivative",
+      "evidence": [
+        "Assets/Brand/PROVENANCE.md",
+        "Assets/Brand/drone-sunset-v1.prompt.txt",
+        "tools/prepare_icon_alpha.py"
+      ]
     }
   ]
 }

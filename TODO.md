@@ -8,7 +8,7 @@ The user has resumed the full macOS release-readiness objective. All release gat
 
 The sunset-drone theme plan is `docs/FIRST_RELEASE_UI_PLAN.md`. Menu and HUD samples are implemented; dialog and replay layout fixes are being verified. The latest local ZIP can lag source changes; consult `dist/BUILD.json` for its exact identity. Public release remains unaccepted.
 
-- [ ] Resolve icon exterior black corners after the pending image-processing choice.
+- [x] Resolve icon exterior black corners using the user-authorized deterministic alpha extraction; source RGB unchanged, light/dark and small-size previews checked. Exported icon verification is recorded in the release plan.
 - [x] Run the warm-theme candidate through the windowed release sweep: 99b6872 passed 22/22 with native archive and determinism. Remaining arbitrary dynamic text and human visual acceptance stay open below.
 - [ ] Reconcile source SPDX headers naming GPL with README rights-retained wording and the absent root LICENSE before distribution. Existing notices are preserved until provenance is established.
 - [ ] User visual and full-match acceptance, external-machine checks, then distribution preparation.

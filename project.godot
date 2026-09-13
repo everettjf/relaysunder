@@ -2,7 +2,7 @@ config_version=5
 [application]
 config/name="RA7 · Signal Front"
 config/version="0.1.0"
-config/icon="res://Assets/Brand/drone-sunset-v1.png"
+config/icon="res://Assets/Brand/drone-sunset-v2.png"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 [display]
