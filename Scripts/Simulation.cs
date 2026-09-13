@@ -579,6 +579,7 @@ public sealed partial class Simulation
     {
         if(!ComputerEnabled||Time<directorAt)return;var pressure=Difficulties.Get(Difficulty);directorAt=Time+pressure.DirectorInterval;
         const int team=1;
+        if(FundRelayRecovery())return;
         if(TryRecoverMiningExpansion(team))return;
         bool recovering=ReserveRecoveryFunds(team);
         if(!recovering&&RecruitRecoveryMedic(team,pressure.ArmyTarget,pressure.QueueDepth))return;

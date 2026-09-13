@@ -19,13 +19,21 @@ public static class SkirmishBenchmark
             float sampleInterval=OS.GetCmdlineUserArgs().Contains("--economy-trace")?30:120;
             var clearanceArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--building-clearance="));
             float clearance=clearanceArg==null?Simulation.BuildingClearance:float.Parse(clearanceArg["--building-clearance=".Length..],System.Globalization.CultureInfo.InvariantCulture);
-            if(!float.IsFinite(clearance)||clearance<2||clearance>3)throw new Exception("Diagnostic building clearance must be between 2 and 3 tiles");
+            if(!float.IsFinite(clearance)||clearance<2||clearance>4)throw new Exception("Diagnostic building clearance must be between 2 and 4 tiles");
             bool support=OS.GetCmdlineUserArgs().Contains("--support-player");
             bool defend=siege||OS.GetCmdlineUserArgs().Contains("--defensive-player");
             bool allDifficulties=OS.GetCmdlineUserArgs().Contains("--all-difficulties");
             var difficulties=allDifficulties?new[]{OpponentDifficulty.Relaxed,OpponentDifficulty.Standard,OpponentDifficulty.Veteran}:new[]{OpponentDifficulty.Standard};
+            var maps=OS.GetCmdlineUserArgs().Contains("--focus-maps")?new[]{3,5,10}:Enumerable.Range(0,Maps.All.Length).ToArray();
+            var mapArgument=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--benchmark-map="));
+            if(mapArgument!=null)
+            {
+                if(!int.TryParse(mapArgument["--benchmark-map=".Length..],out int selectedMap)||selectedMap<0||selectedMap>=Maps.All.Length)
+                    throw new Exception("Benchmark map index is invalid");
+                maps=new[]{selectedMap};
+            }
             foreach(var difficulty in difficulties)
-            for(int map=0;map<Maps.All.Length;map++)
+            foreach(int map in maps)
             foreach(var faction in new[]{Faction.Bastion,Faction.Veil})
             {
                 var enemy=faction==Faction.Bastion?Faction.Veil:Faction.Bastion;
@@ -137,7 +145,14 @@ public static class SkirmishBenchmark
                     }
                     catch(Exception error){GD.PrintErr("Replay recording failed: "+error.Message);}
                 }
+                var snapshots=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--record-snapshots="))?["--record-snapshots=".Length..];
+                if(snapshots!=null)
+                {
+                    System.IO.Directory.CreateDirectory(snapshots);
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(snapshots,$"map-{map}-{faction}-{difficulty}.json"),SaveGame.Encode(sim.Snapshot()));
+                }
                 GD.Print(JsonSerializer.Serialize(new{type="result",threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
+                    sim.RelayOwner,oreMemory=sim.Ores.Select(o=>new{o.Id,o.Amount,known=Enumerable.Range(0,2).Select(t=>sim.KnownOreAmount(t,o))}),
                     missileLaunches=Enumerable.Range(0,2).Select(team=>observedMissiles.Count(s=>s.Team==team)),
                     supportEnabled=support,supportCasts=Enumerable.Range(0,2).Select(team=>observedSupports.Count(s=>s.Team==team)),blackoutGeneratorSeconds,
                     missileObservations=new{lateSamples,knownStructureSamples,missileBudgetSamples,missileAffordableSamples,baseRaidSamples},
@@ -155,7 +170,7 @@ public static class SkirmishBenchmark
                         active=sim.Units.Where(u=>u.Team==team&&u.Ready&&!u.Building).Select(u=>new{u.Id,kind=u.Kind.ToString(),u.Hp,u.Action,u.Source,u.Reason,u.Target,
                             x=u.Position.X,y=u.Position.Y,goalX=u.Goal.X,goalY=u.Goal.Y,path=u.Path.Count})})}));
             }
-            GD.Print($"SKIRMISH_BENCHMARK_COMPLETE: {difficulties.Length*Maps.All.Length*2} matches across {difficulties.Length} difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input");
+            GD.Print($"SKIRMISH_BENCHMARK_COMPLETE: {difficulties.Length*maps.Length*2} matches across {difficulties.Length} difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input");
             tree.Quit();
         }
         catch(Exception error){GD.PrintErr(error);tree.Quit(1);}

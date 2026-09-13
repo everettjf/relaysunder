@@ -36,5 +36,20 @@ public static class GroundRelayMissionTests
         var overridden=Fixture();overridden.TickGroundStandingOrders();var controlled=overridden.Units.First(u=>u.Kind==Kind.Infantry);
         overridden.Order(controlled,"hold",-1,controlled.Position,"Explicit model defense");overridden.RelayOwner=1;overridden.TickGroundStandingOrders();
         check(controlled.Source=="Ollama"&&controlled.Action=="hold","relay mission: capture completion preserves explicit model replacement");
+        var depleted=Fixture();depleted.DiagnosticRelayAssault=false;depleted.RelayOwner=0;
+        var survivor=depleted.Units.First(u=>u.Kind==Kind.Infantry);
+        depleted.Units.RemoveAll(u=>!u.Building&&u!=survivor);
+        depleted.Spawn(1,Kind.Harvester,depleted.Base(1).Position+Vector2.Down);
+        foreach(var ore in depleted.Ores)ore.Amount=0;
+        depleted.Ores[2].Amount=8000;depleted.Spawn(1,Kind.Wisp,depleted.Ores[2].Position);depleted.RefreshVision();
+        var unscouted=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(depleted.Snapshot())));
+        Array.Clear(unscouted.Explored);unscouted.TickGroundStandingOrders();
+        check(unscouted.Get(survivor.Id)!.Action=="hold","relay recovery: an unseen resource cannot trigger an economic mission");
+        var productive=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(depleted.Snapshot())));
+        productive.Ores[1].Amount=8000;productive.Units.First(u=>u.Kind==Kind.Harvester).Position=productive.Ores[1].Position;
+        productive.RefreshVision();productive.TickGroundStandingOrders();
+        check(productive.Get(survivor.Id)!.Action=="hold","relay recovery: a productive home economy retains ordinary squad assembly");
+        depleted.TickGroundStandingOrders();
+        check(survivor.Action=="capture"&&survivor.Target==20000,"relay recovery: a depleted economy does not wait for four troops it cannot afford");
     }
 }

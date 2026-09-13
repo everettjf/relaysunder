@@ -27,5 +27,10 @@ public static class ModelMiningRecoveryTests
         check(b.miner.Action=="retreat"&&b.miner.Source=="Player","model mining: player retreat is not overridden by expiry");
         var c=Fixture();c.sim.Spawn(1,Kind.Tank,c.miner.Position+Vector2.Right*2);c.sim.RefreshVision();c.sim.Time=250;c.sim.TickHybridAi();
         check(c.miner.Action=="retreat","model mining: current incoming threat prevents return to mining");
+        var standby=Fixture();standby.sim.Order(standby.miner,"hold",-1,standby.miner.Position,"Model standby");
+        standby.sim.Time=239;standby.sim.TickHybridAi();
+        check(standby.miner.Source=="Ollama"&&standby.miner.Action=="hold","model mining: fresh standby is preserved");
+        standby.sim.Time=241;standby.sim.TickHybridAi();
+        check(standby.miner.Source=="Economy"&&standby.miner.Action=="harvest","model mining: expired standby resumes local mining without a provider");
     }
 }

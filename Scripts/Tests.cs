@@ -13,6 +13,8 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            var recoverySnapshot=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--economy-recovery-snapshot="));
+            if(recoverySnapshot!=null){EconomyRecoverySnapshotAudit.Run(Check,recoverySnapshot["--economy-recovery-snapshot=".Length..]);GD.Print($"ECONOMY_RECOVERY_SNAPSHOT_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--provider-live")){await ModelProviderTests.RunLive(Check);GD.Print($"PROVIDER_LIVE_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--expansion-only")){ExpansionRecoveryTests.Run(Check);GD.Print($"EXPANSION_TESTS_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--traffic-only")){MiningTrafficTests.Run(Check);GD.Print($"TRAFFIC_TESTS_OK {count}");tree.Quit();return;}
@@ -80,6 +82,7 @@ public static class Tests
             ShellEvasionTests.Run(Check);
             GroundStandingOrdersTests.Run(Check);
             GroundRelayMissionTests.Run(Check);
+            RelayRecoveryBudgetTests.Run(Check);
             DefenseCoverageTests.Run(Check);
             ArtilleryRallyTests.Run(Check);
             ExpandedMapTests.Run(Check);

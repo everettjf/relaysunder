@@ -15,11 +15,13 @@ public sealed partial class Simulation
              (u.Source=="Rally"&&u.Action=="move"&&u.Position.DistanceTo(u.Goal)<=1.5f)||
              (u.Source=="Rules"&&u.Reason==GroundRegroupReason&&u.Action=="move"&&u.Path.Count==0)))
             .OrderBy(u=>u.Id).ToArray();
+        if(waiting.Length==0)return;
+        bool miningRecovery=NeedsRelayMiningRecovery();
         foreach(var leader in waiting)
         {
             var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=4).Take(6).ToArray();
-            if(squad.Length<4)continue;
-            if(AssignRelayAssault(squad))return;
+            if(squad.Length<4&&!(miningRecovery&&squad.Any(u=>u.Kind is Kind.Infantry or Kind.Rocket)))continue;
+            if(AssignRelayAssault(squad,miningRecovery))return;
             foreach(var unit in squad)
                 RuleOrder(unit,"advance",Base(0).Position,"Standing mission: advance with ground strike group");
             return;

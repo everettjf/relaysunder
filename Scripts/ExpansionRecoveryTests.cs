@@ -42,7 +42,10 @@ internal static class ExpansionRecoveryTests
             check(structures.All(u=>u.Alive)&&world.Teams[1].Spent==0,
                 "expansion recovery: no liquidation "+condition);
         }
-        var rights=Fixture();rights.RelayOwner=-1;Preserved(rights,"without construction rights");
+        var rights=Fixture();rights.RelayOwner=-1;rights.Tick(.1f);
+        check(!rights.Units.Any(u=>u.Team==1&&u.Kind==Kind.Refinery&&u.Construction>0)&&
+            rights.Units.Any(u=>u.Team==1&&u.Kind==Kind.Barracks&&u.Queue.Any(q=>q.Kind==Kind.Infantry)),
+            "expansion recovery: missing rights funds a capturer instead of illegal forward construction");
         var unknown=Fixture();unknown.RelayOwner=-1;Array.Clear(unknown.Explored);Preserved(unknown,"for an unscouted remote field");
         var poor=Fixture();poor.Units.RemoveAll(u=>u.Kind is Kind.Factory or Kind.Barracks);Preserved(poor,"when refunds cannot fund a working replacement");
         var restricted=Fixture();restricted.Units.Single(u=>u.Kind==Kind.Harvester).HarvestRadius=1;Preserved(restricted,"when worker settings cannot service the planned field");

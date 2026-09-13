@@ -33,7 +33,8 @@ public sealed partial class Simulation
             // strand the economy if the provider stops responding. Fresh model
             // intentions keep their grace period; manual locks are filtered above.
             bool expiredModelRetreat=u.Source=="Ollama"&&u.LastDecisionAt>=0&&Time-u.LastDecisionAt>=20;
-            if(u.Kind==Kind.Harvester&&(u.Source=="Rules"||expiredModelRetreat)&&u.Action=="retreat"&&u.Path.Count==0&&!PathPending(u)&&
+            bool idleMiner=u.Action=="hold"&&u.Source=="Pending";
+            if(u.Kind==Kind.Harvester&&((u.Source=="Rules"||expiredModelRetreat)&&u.Action=="retreat"||idleMiner)&&u.Path.Count==0&&!PathPending(u)&&
                OllamaBrain.IncomingThreats(this,u)==0)
             {
                 var ore=PreferredOre(u);

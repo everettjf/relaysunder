@@ -24,4 +24,12 @@ BlockedAdvanceTests constructs a command core enclosed by buildings with artille
 
 The original code fails the first approach assertion. Revised pathing keeps the advance goal and finds the nearest reachable perimeter when the goal is enclosed. ComputePath renews the retry deadline, preventing a failed route from being searched every tick after the initial deadline.
 
-Remaining: exact historical native hybrid workload rerun, economy recovery evidence, crowd/transport checks, provider failure checks and full M1 acceptance. A small deterministic reproduction is evidence for this defect, not a substitute for the historical match.
+The native Frontier hybrid rerun completed with a destroyed command core and a successful debrief/restart check; its log is `playtests/m1/frontier-hybrid-recovery.log`. Concurrent offline work means this run is behavioral evidence, not an isolated performance baseline. Crowd/transport checks, provider failure checks and full M1 acceptance remain outstanding.
+
+## Depleted economy and relay recovery
+
+When known home resources are exhausted and a known forward field needs relay construction rights, the computer may send a surviving eligible capturer without waiting for a four-unit squad. Unknown fields cannot trigger this mission. A returning ore load or productive home work area suppresses it.
+
+If no healthy or queued capturer exists and credits cannot buy infantry, the computer may salvage one unthreatened specialist facility to pay for infantry. It retains the core, power, refinery and barracks, checks population capacity before selling, and uses actual salvage refunds. This is a limited recovery decision, not a free resource grant. Existing unit orders are not changed by the budget action.
+
+Safe idle miners released from expired model standby resume their local harvesting duties. Fresh model decisions and explicit player commands remain protected. The recorded coastal snapshot demonstrates recovered relay ownership and actual new ore income; fresh whole-match runs are still required because a different combat trajectory may expose another failure.
