@@ -12,9 +12,9 @@ Steam, Windows, notarization, multiplayer, campaign, a public map/mod editor and
 
 ## Baseline
 
-The reviewed source is `a21a013`; uncommitted tank batching work remains experimental. The latest recorded export is still `e19f40a`, so source checks do not certify that package. Current evidence and remaining gates are summarized in section 3 of [the detailed plan](DEVELOPMENT_PLAN_V1.md).
+The reviewed source is `3eca1a5`; the latest recorded export is `23410bd`. Current source and package are not interchangeable. See sections 3 and 13 of [the detailed plan](DEVELOPMENT_PLAN_V1.md) for evidence and the ordered remaining work.
 
-Recovery fixes, six focus map/faction completions, material/UI/audio checks and a native coastal match have evidence. Full milestone acceptance remains open. The expanded dense workload measured P95 22.56 ms against a 20 ms target; final model-concurrent checks, visual acceptance and refreshed package regression remain necessary.
+The focus difficulty sweep ended 17 of 18 matches; Relaxed / Mesa Shelf / Veil remains reproducibly stalled. The full release sweep passed 21 of 22 gates, with native focus-dependent interaction still open. Recent strike-aircraft performance samples were entirely unfocused and do not certify the target. Material improvements and model match completions are partial evidence, not milestone completion.
 
 ## Stage 1 — reliable matches (pending)
 
@@ -70,4 +70,4 @@ Feedback should include build, map/faction/difficulty, rules/model mode, reprodu
 
 ## Execution order
 
-Stage 1 → Stage 2 → Stage 3 → Stage 4. Commit reviewable fixes with evidence, update this plan at stage boundaries and keep optional additions in TODO.md. Next implementation action: validate the uncommitted drawing experiment against the expanded workload, then close remaining AI, balance and presentation gates before freezing a candidate. This planning update does not claim implementation work is complete.
+Stage 1 → Stage 2 → Stage 3 → Stage 4. Commit reviewable fixes with evidence, update this plan at stage boundaries and keep optional additions in TODO.md. Next implementation action: restore the Mesa stall snapshot, establish and fix its recovery failure, then repeat the difficulty matrix before closing balance, presentation and focused native performance gates. This planning update does not claim implementation work is complete.

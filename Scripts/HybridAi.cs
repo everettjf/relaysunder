@@ -55,6 +55,13 @@ public sealed partial class Simulation
                u.Path.Count==0&&!critical&&!Shells.Any(s=>s.Team!=u.Team&&s.Impact>Time&&IsVisible(u.Team,s.To)&&u.Position.DistanceTo(s.To)<2.5f))
                 RuleOrder(u,"advance",Base(0).Position,"Resume ground strike after artillery evasion");
             FinishGroundRecovery(u);
+            // Computer strike aircraft need an offline mission after production too.
+            // Rally clearance can stop an aircraft just outside the exact rally point.
+            bool strikeReady=u.Team==1&&ComputerEnabled&&u.Kind is Kind.Skyhammer or Kind.Marauder&&
+                (u.Source=="Pending"&&u.Action=="hold"||u.Source=="Rally"&&u.Action=="move"&&
+                 u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<=1.5f);
+            if(strikeReady&&Time>=150&&!critical&&OllamaBrain.TargetsInRange(this,u)==0)
+                RuleOrder(u,"advance",Base(0).Position,"Standing mission: strike enemy sector");
             bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
             if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&OllamaBrain.TargetsInRange(this,u)==0)
                 RuleOrder(u,"advance",Base(1-u.Team).Position,"Standing mission: raid enemy sector");

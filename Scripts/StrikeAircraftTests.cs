@@ -20,6 +20,23 @@ public static class StrikeAircraftTests
     }
     public static void Run(Action<bool,string> check)
     {
+        foreach(var kind in new[]{Kind.Skyhammer,Kind.Marauder})
+        {
+            var mission=new Simulation{ComputerEnabled=true,Time=160};
+            var aircraft=mission.Spawn(1,kind,mission.Base(1).Position);
+            aircraft.Source="Rally";aircraft.Action="move";
+            aircraft.Goal=aircraft.Position+new Vector2(.6f,0);aircraft.Path.Clear();
+            mission.TickHybridAi();
+            check(aircraft.Source=="Rules"&&aircraft.Action=="advance"&&aircraft.Goal==mission.Base(0).Position,
+                $"strike mission: {kind} leaves a completed production rally without a model");
+            mission.Order(aircraft,"hold",-1,aircraft.Position,"Player hold",true);
+            mission.TickHybridAi();
+            check(aircraft.Action=="hold",$"strike mission: {kind} preserves player hold");
+            aircraft.LockUntil=0;aircraft.Source="Rally";aircraft.Action="move";aircraft.Path.Clear();
+            aircraft.Goal=aircraft.Position;aircraft.Hp=1;
+            mission.TickHybridAi();
+            check(aircraft.Action!="advance",$"strike mission: {kind} does not raid at critical health");
+        }
         // 1. Both are drone-bay aircraft with a second tech gate, and both are in the recruit catalog.
         check(Content.Get(Kind.Skyhammer).Producer==Kind.DroneBay&&Content.Get(Kind.Marauder).Producer==Kind.DroneBay,
             "strike aircraft: both are produced by the drone bay");
