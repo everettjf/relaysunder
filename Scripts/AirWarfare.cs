@@ -69,15 +69,19 @@ public partial class Main
     // A swept-wing strike fighter: it banks along its heading and shows an afterburner while it runs.
     private void DrawSkyhammer(Unit u,Vector2 p,Color color)
     {
-        var body=new Color("8fa4b6");var dark=new Color("263441");
+        var body=new Color("b7ab92");var dark=new Color("29383e");
         var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
+        if(nose.LengthSquared()<.1f)nose=Vector2.Right;
         var side=new Vector2(-nose.Y,nose.X);
-        DrawMultiline(new[]{p+nose*16,p+nose*2,p-side*13-nose*4,p-side*10-nose*8},body,2.6f,true);
-        DrawMultiline(new[]{p+nose*16,p+nose*2,p+side*13-nose*4,p+side*10-nose*8},body,2.6f,true);
-        DrawMultiline(new[]{p+nose*10+nose*6,p-nose*9},dark,4,true);
-        DrawMultiline(new[]{p+nose*15,p+nose*4,p-side*6-nose*3,p-side*5-nose*6},new Color("b9c9d6"),1.4f,true);
-        DrawMultiline(new[]{p+nose*15,p+nose*4,p+side*6-nose*3,p+side*5-nose*6},new Color("b9c9d6"),1.4f,true);
-        DrawColoredPolygon(new[]{p+nose*16,p-side*3+nose*4,p+side*3+nose*4},new Color("172b3c"));
+        Vector2 P(float x,float y)=>p+nose*x+side*y;
+        // Broad swept wings distinguish the strike fighter from the interceptor's
+        // narrow dart profile and remain visible at ordinary battlefield zoom.
+        DrawColoredPolygon(new[]{P(17,0),P(4,-3),P(-5,-16),P(-10,-16),P(-7,-4),
+            P(-13,-6),P(-11,0),P(-13,6),P(-7,4),P(-10,16),P(-5,16),P(4,3)},body);
+        DrawColoredPolygon(new[]{P(17,0),P(4,-2.5f),P(-10,-2.5f),P(-12,0),P(-10,2.5f),P(4,2.5f)},new Color("e0d3b7"));
+        DrawMultiline(new[]{P(-7,-14),P(-3,-6),P(-7,14),P(-3,6)},color,2.2f,true);
+        DrawMultiline(new[]{P(-10,-5),P(-7,-3),P(-10,5),P(-7,3)},dark,1.3f,true);
+        DrawLine(P(5,0),P(11,0),new Color("244653"),2.7f,true);
         // The pass reads at a glance: a bright exhaust while the run lasts.
         if(sim!=null&&u.PassUntil>sim.Time)
         {
