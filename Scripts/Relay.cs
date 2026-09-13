@@ -55,7 +55,10 @@ public partial class Main
             DrawRect(new Rect2(p+new Vector2(-18,16),new(36*Mathf.Clamp(sim.RelayProgress/8,0,1),3)),signal);
         }
         string label=sim.RelayContested?"CONTESTED":sim.RelayCapturing>=0?$"CAPTURING {sim.RelayProgress/8*100:F0}%":sim.RelayOwner<0?"RELAY / INFANTRY CAPTURE":sim.RelayOwner==0?"RELAY / ALLIED":"RELAY / ENEMY";
-        WorldLabel(p+new Vector2(0,25),label,12,signal,p);
+        bool inspect=RelayHit(GetViewport().GetMousePosition())||
+            selected.Any(id=>sim.Get(id) is { Action: "capture" });
+        if(inspect||sim.RelayContested||sim.RelayCapturing>=0)
+            WorldLabel(p+new Vector2(0,25),label,12,signal,p);
 
     }
 }
