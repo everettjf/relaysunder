@@ -201,6 +201,7 @@ public partial class Main : Node2D
         if(interval==null||requestGapLabel==null)return;
         bool hybrid=models.Selected>=0&&ModelChoiceName(models.Selected)!=RulesOnlyModel;
         interval.Editable=hybrid;interval.Visible=hybrid;
+        models.TooltipText=Loc.T("Optional local AI: start with a small model. Larger models can slow the game while generating. Choose Rules only for offline play without model load.");
         Loc.Bind(requestGapLabel,hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests");
         requestGapLabel.Size=new Vector2(MenuContentWidth,18);
         interval.TooltipText=Loc.T("Minimum gap between local model requests. Unit reactions continue between requests.");
