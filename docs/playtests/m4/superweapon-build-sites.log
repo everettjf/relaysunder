@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+SUPERWEAPON_AUDIT_DETAILS storm=300s/6t/120d warhead=420s/8s flight/7t/600d radiation=15s chrono=240s/2s build-up field=180s/12s dome/4t
+SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter

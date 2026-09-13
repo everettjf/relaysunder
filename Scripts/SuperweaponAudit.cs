@@ -60,8 +60,15 @@ public partial class Main
                 throw new Exception($"The conduit should require a plant: {gate}");
             // The whole tech chain is walked through the real build path - the factory itself needs a barracks -
             // trying the cells around the core until one is free and inside the build area.
-            var sites=new[]{new Vector2(3,0),new Vector2(3,3),new Vector2(0,3),new Vector2(-3,0),
-                new Vector2(-3,3),new Vector2(3,-3),new Vector2(0,-3),new Vector2(-3,-3)};
+            // Search the actual construction area rather than eight old three-cell
+            // offsets: wider building spacing can exhaust that tiny sample.
+            int radius=(int)MathF.Ceiling(sim.CoreBuildRadius);
+            var sites=(from x in Enumerable.Range(-radius,radius*2+1)
+                       from y in Enumerable.Range(-radius,radius*2+1)
+                       let site=new Vector2(x,y)
+                       where site.LengthSquared()<=radius*radius
+                       orderby site.LengthSquared(),x,y
+                       select site).ToArray();
             Unit Construct(Kind kind,bool complete=true)
             {
                 var requirement=sim.BuildRequirement(0,kind);
