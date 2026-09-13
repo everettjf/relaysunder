@@ -38,9 +38,9 @@ public partial class Main
         }
         void Box(float x,float y,float z,float w,float d,float h)
         {
-            Quad(P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h),Shade("344952"));
-            Quad(P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h),Shade("23363e"));
-            Quad(P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h),Shade("889895"));
+            Quad(P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h),Shade("998a71"));
+            Quad(P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h),Shade("615d55"));
+            Quad(P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h),Shade("e4d4b5"));
         }
         Box(-17,-17,0,34,34,5);
         Box(-10,-10,5,20,20,11);
@@ -59,12 +59,23 @@ public partial class Main
         // Faceted sensor crown replaces the old flat antenna symbol.
         Box(-7,-7,36,14,14,5);
         RenderingServer.CanvasItemAddTriangleArray(canvas.GetCanvasItem(),sentinelIndices,sentinelVertices,sentinelColors);
+        // Recessed magazine panels and cooling slots break up the broad armor faces.
+        for(int side=-1;side<=1;side+=2)
+        {
+            float x=side<0?-19:8;
+            canvas.DrawLine(P(x+1,8.1f,29),P(x+10,8.1f,29),Shade("f3e6cd"),1.2f,true);
+            canvas.DrawLine(P(x+1,8.1f,16),P(x+1,8.1f,28),Shade("514e49"),1.2f,true);
+            canvas.DrawLine(P(x+10,8.1f,16),P(x+10,8.1f,28),Shade("bca887"),1.2f,true);
+            for(int slot=0;slot<3;slot++)
+                canvas.DrawLine(P(x+3,8.2f,18+slot*2),P(x+8,8.2f,18+slot*2),Shade("39454a"),1.4f,true);
+            canvas.DrawLine(P(x+11.1f,-6,17),P(x+11.1f,6,17),Shade("c4b08e"),1.2f,true);
+        }
         canvas.DrawLine(P(-17,8,25),P(-10,8,25),team,2,true);
         canvas.DrawLine(P(10,8,25),P(17,8,25),team,2,true);
         canvas.DrawLine(P(-6,7,38),P(6,7,38),Shade("142c35"),3,true);
         var light=active?team:new Color("4a585e");
         canvas.DrawLine(P(-4,7.2f,38),P(4,7.2f,38),light,1.5f,true);
-        canvas.DrawLine(P(0,0,41),P(0,0,51),Shade("a8b7b5"),1.5f,true);
+        canvas.DrawLine(P(0,0,41),P(0,0,51),Shade("f0e3c9"),1.5f,true);
         canvas.DrawCircle(P(0,0,51),1.6f,light);
         canvas.DrawLine(P(-12,17,3),P(12,17,3),team,2,true);
     }

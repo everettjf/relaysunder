@@ -68,6 +68,17 @@ public partial class Main
         }
         for(int turn=0;turn<4;turn++)
         {await Heading(turn*Mathf.Pi/2);await capture($"strike-air-loaded-{turn}");}
+        // Isolated support/defense sheet keeps both teams visible in small windows.
+        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);actors.Clear();
+        var reviewKinds=new[]{Kind.Infantry,Kind.Rocket,Kind.Turret,Kind.Sentinel,Kind.PhotonArray,Kind.Aegis};
+        for(int team=0;team<2;team++)for(int role=0;role<reviewKinds.Length;role++)
+        {
+            var actor=sim.Spawn(team,reviewKinds[role],new Vector2(12+role*2,9+team*4));
+            actors.Add(actor);
+        }
+        battleZoom=1.8f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(17,11));
+        for(int turn=0;turn<4;turn++)
+        {await Heading(turn*Mathf.Pi/2);await capture($"infantry-defense-heading-{turn}");}
         GD.Print($"ROTATION_RENDER_OK roles={roster.Length} teams=2 headings=360 criticalViews={critical}; actual rendered coverage, check engine log for errors");
     }
 }

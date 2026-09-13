@@ -24,8 +24,8 @@ public partial class Main
         bool launcher=unit.Kind==Kind.Rocket;
         var direction=InfantryAim(unit.Facing);
         var side=new Vector2(-direction.Y,direction.X);
-        var metal=new Color("9eaba5");var edge=new Color("d1d7c9");
-        var dark=new Color("26333c");var mid=new Color("566873");
+        var metal=new Color("c9b99a");var edge=new Color("f0e3c9");
+        var dark=new Color("26333c");var mid=new Color("827c70");
         void Line(Vector2 a,Vector2 b,Color color,float width)=>canvas.DrawLine(p+a,p+b,color,width,true);
         void Weapon()
         {

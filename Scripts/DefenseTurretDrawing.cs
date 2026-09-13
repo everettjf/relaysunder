@@ -30,14 +30,14 @@ public partial class Main
             var a=rim[edge];var b=rim[(edge+1)%6];
             var worldEdge=forward*(b.X-a.X)+side*(b.Y-a.Y);
             var normal=new Vector2(worldEdge.Y,-worldEdge.X).Normalized();
-            var surface=Shade("84908f").Darkened(Mathf.Clamp(.22f+normal.Dot(new Vector2(.6f,.8f))*.18f,0,.4f));
+            var surface=Shade("c4b393").Darkened(Mathf.Clamp(.22f+normal.Dot(new Vector2(.6f,.8f))*.18f,0,.4f));
             DrawProjectedQuad(canvas,surface,P(a.X,a.Y),P(b.X,b.Y),P(b.X,b.Y,7),P(a.X,a.Y,7));
         }
-        canvas.DrawColoredPolygon(new[]{P(-9,-6,7),P(7,-6,7),P(12,0,7),P(7,6,7),P(-9,6,7),P(-12,0,7)},Shade("b9bcb7"));
-        canvas.DrawLine(P(-9,6),P(-9,6,7),Shade("707c83"),2,true);
+        canvas.DrawColoredPolygon(new[]{P(-9,-6,7),P(7,-6,7),P(12,0,7),P(7,6,7),P(-9,6,7),P(-12,0,7)},Shade("e6d7bb"));
+        canvas.DrawLine(P(-9,6),P(-9,6,7),Shade("978974"),2,true);
         canvas.DrawMultiline(new[]{P(-7,-4,8),P(-2,-4,8),P(-7,0,8),P(-2,0,8),P(-7,4,8),P(-2,4,8)},Shade("485762"),1.5f,true);
         canvas.DrawLine(P(3,0,8),origin+TurretMuzzleOffset(unit.Facing),Shade("273740"),6,true);
-        canvas.DrawLine(P(5,0,10),P(28,0,11),Shade("b4c4ca"),2.3f,true);
+        canvas.DrawLine(P(5,0,10),P(28,0,11),Shade("eadfc9"),2.3f,true);
         canvas.DrawMultiline(new[]{P(11,-2,10),P(26,-2,11),P(11,2,10),P(26,2,11)},team,1,true);
         canvas.DrawLine(P(-7,-5,8),P(3,-5,8),team,2,true);
         canvas.DrawCircle(P(5,4,9),1.5f,new Color("c9f0ef")*tint);
