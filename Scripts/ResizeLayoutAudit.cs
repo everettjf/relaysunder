@@ -12,6 +12,8 @@ public partial class Main
     private async System.Threading.Tasks.Task AuditResizeLayout()
     {
         var window=GetWindow();
+        bool previousFocusPreference=pauseWhenUnfocused;
+        pauseWhenUnfocused=false; // Window resizing is separate from the dedicated focus-pause audit.
         var previousSize=window.Size;var previousMode=window.Mode;
         // Headless runs (the packaged archive verification) have no real window: the mode cannot leave
         // Minimized and sizes do not apply, so those runs verify the panels and the click mapping at the
@@ -127,6 +129,7 @@ public partial class Main
         }
         finally
         {
+            pauseWhenUnfocused=previousFocusPreference;
             if(!headless)
             {
                 await WaitForWindowMode(previousMode);

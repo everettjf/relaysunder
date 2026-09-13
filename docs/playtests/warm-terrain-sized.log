@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=696 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=1 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+TERRAIN_FRAME terrain-occlusion-no-rock (3840, 2160)
+TERRAIN_FRAME terrain-occlusion-rock (3840, 2160)
+TERRAIN_OCCLUSION_OK behind=2775/5740 front=0/144 opaque armor pixels (absence control verified) scale=2.25
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=1 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+TERRAIN_FRAME terrain-occlusion-no-rock (1600, 1000)
+TERRAIN_FRAME terrain-occlusion-rock (1600, 1000)
+TERRAIN_OCCLUSION_OK behind=577/1216 front=0/30 opaque armor pixels (absence control verified) scale=1.04
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=4 highRuns=2 ramps=22 roads=3 decals=69 base=263d40
+TERRAIN_FRAME terrain-height-levels (1600, 1000)
+TERRAIN_HEIGHT_OK raisedRuns=2 runs=4 ramps=22
+TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels

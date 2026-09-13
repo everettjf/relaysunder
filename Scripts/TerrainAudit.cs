@@ -114,6 +114,14 @@ public partial class Main
         try
         {
             await AuditTerrainOcclusion();
+            await WaitForWindowMode(Window.ModeEnum.Windowed);
+            GetWindow().Size=new Vector2I(1600,1000);
+            for(int settle=0;settle<10;settle++)
+                await ToSignal(GetTree().CreateTimer(.1),SceneTreeTimer.SignalName.Timeout);
+            if(GetWindow().Size!=new Vector2I(1600,1000))
+                throw new Exception($"Terrain audit did not reach 1600x1000: {GetWindow().Size}");
+            ApplyResponsiveLayout();
+            await AuditTerrainOcclusion();
             await AuditTerrainHeightCapture();
             GD.Print("TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels");
         }
@@ -191,7 +199,18 @@ public partial class Main
             // Sprite-local boxes (unzoomed pixels) that the artwork fills solidly, so a difference can
             // only come from something drawn over the sprite.
             var behindBox=SpriteBox(behind,new Rect2(-22,-18,26,22),pixelScale,rocky);
-            var frontBox=SpriteBox(front,new Rect2(-4.5f,-16,9,17),pixelScale,rocky);
+            // The old full silhouette rectangle included background and anti-aliased shoulder edges.
+            // Sample the opaque inner chest plate; verify the sample with the soldier removed as well.
+            var frontBox=SpriteBox(front,new Rect2(-2,-13,4,4),pixelScale,rocky);
+            sim.Units.Remove(front);
+            using var withoutFront=await TerrainShot();
+            sim.Units.Add(front);
+            int coverage=0;
+            for(int y=frontBox.Position.Y;y<frontBox.End.Y;y++)
+            for(int x=frontBox.Position.X;x<frontBox.End.X;x++)
+                if(rocky.GetPixel(x,y)!=withoutFront.GetPixel(x,y))coverage++;
+            if(coverage!=frontBox.Size.X*frontBox.Size.Y||coverage==0)
+                throw new Exception($"Front soldier sample does not cover opaque armor: {coverage}/{frontBox.Size.X*frontBox.Size.Y}");
             int behindChanged=0,behindPixels=0;
             for(int y=behindBox.Position.Y;y<behindBox.End.Y;y++)
             for(int x=behindBox.Position.X;x<behindBox.End.X;x++)
@@ -206,7 +225,7 @@ public partial class Main
             if(behindChanged==0)throw new Exception($"A plateau did not occlude the structure behind it behind={behindBox} scale={pixelScale}");
             if(behindChanged>=behindPixels)throw new Exception($"A plateau swallowed the whole structure instead of its top edge behind={behindBox}");
             if(frontChanged!=0)throw new Exception($"A plateau painted over the soldier in front of it front={frontBox} changed={frontChanged}");
-            GD.Print($"TERRAIN_OCCLUSION_OK behind={behindChanged}/{behindPixels} front=0 pixels scale={pixelScale:F2}");
+            GD.Print($"TERRAIN_OCCLUSION_OK behind={behindChanged}/{behindPixels} front=0/{coverage} opaque armor pixels (absence control verified) scale={pixelScale:F2}");
         }
         finally
         {
