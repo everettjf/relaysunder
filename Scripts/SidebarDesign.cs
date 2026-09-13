@@ -15,9 +15,9 @@ public partial class Main
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
-            var surface=InterfaceSurface(state switch{"hover"=>"2c394c","pressed"=>"213754","disabled"=>"191f29",_=>"202732"},"00000000",4);
+            var surface=InterfaceSurface(state switch{"hover"=>UiPalette.Hover,"pressed"=>"3e463f","disabled"=>UiPalette.Surface,_=>UiPalette.Raised},"00000000",4);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
-            surface.BorderColor=new Color(state is "hover" or "pressed"?"91bcf3":"303c4e");
+            surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:UiPalette.Border);
             button.AddThemeStyleboxOverride(state,surface);
         }
         button.AddThemeColorOverride("font_disabled_color",new Color("778394"));
@@ -31,9 +31,9 @@ public partial class Main
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter=Control.MouseFilterEnum.Ignore});
         else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(8,6),Size=new(34,25),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(8,35),new(98,30),10,new Color("e0e7f2"));
+        var name=LabelAt(button,"",new(8,35),new(98,30),10,UiPalette.Foreground);
         name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(54,9),new(52,18),10,cyan);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var price=LabelAt(button,"",new(54,9),new(52,18),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
         var status=LabelAt(button,"",new(8,68),new(98,14),9,Colors.White);
         status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(98,14);
         var progress=new CatalogProgress{Position=new(8,86),Size=new(98,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};

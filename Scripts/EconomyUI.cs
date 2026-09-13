@@ -13,11 +13,11 @@ public partial class Main
     private readonly Dictionary<Kind,Button> buildButtons=new();
     private void SetupEconomyUI()
     {
-        sidebar=Panel(ui,new(988,0),new(292,800),new Color("171c25"));
-        LabelAt(sidebar,"SIGNAL FRONT",new(18,20),new(195,26),16,new Color("edf2fa"));
+        sidebar=Panel(ui,new(988,0),new(292,800),UiPalette.Panel);
+        LabelAt(sidebar,"SIGNAL FRONT",new(18,20),new(195,26),16,UiPalette.Foreground);
         LabelAt(sidebar,"COMMAND / LOCAL",new(18,51),new(240,18),10,muted);
         SetupBattleOptions();
-        economyHint=LabelAt(sidebar,"",new(18,80),new(256,30),11,cyan);
+        economyHint=LabelAt(sidebar,"",new(18,80),new(256,30),11,UiPalette.Technology);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(18,122),new(124,32),()=>{buildTab.Visible=true;trainTab.Visible=false;});
         trainModeButton=ButtonAt(sidebar,"RECRUIT",new(150,122),new(124,32),()=>{buildTab.Visible=false;trainTab.Visible=true;placing=null;});
         buildTab=new Control{Position=new(18,166),Size=new(256,390),MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(buildTab);
@@ -83,7 +83,7 @@ public partial class Main
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(18,710),new(256,30),SelectAll);
         network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
-        var bottom=Panel(ui,new(20,680),new(944,107),new Color("171c25"));bottomHud=bottom;
+        var bottom=Panel(ui,new(20,680),new(944,107),UiPalette.Panel);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
         feed=LabelAt(bottom,"",new(14,61),new(916,35),11,cyan);
     }

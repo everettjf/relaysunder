@@ -23,7 +23,8 @@ public partial class Main
     private const string AdvancedLabel="Advanced settings  >",QuickLabel="<  Quick start";
     private void SetupMainMenu()
     {
-        menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),ink);
+        menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),new Color(UiPalette.Paper));
+        menu.Theme=CreateInterfaceTheme(true);
         MenuLabel(menu,"SIGNAL FRONT",new(MenuPad,20),new(MenuContentWidth,36),30);
         MenuLabel(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(MenuPad,56),new(MenuContentWidth,16),10,cyan);
         MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,74),new(MenuContentWidth,18),11,muted);
@@ -32,9 +33,10 @@ public partial class Main
         BuildQuickPage();
         BuildAdvancedPage();
         // Shared by both pages, so switching pages can never move the primary action or the way out.
-        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,488),new(MenuContentWidth,40),StartMatch);start.Disabled=true;
+        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,488),new(MenuContentWidth,40),StartMatch);start.Disabled=true;StylePrimaryAction(start);
         start.TooltipText=Loc.T("Begin a standard skirmish on the selected battlefield.");
         menuStartHint=MenuLabel(menu,"",new(MenuPad,532),new(MenuContentWidth,26),11,muted);
+        menuStartHint.MaxLinesVisible=1;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         menuStartHint.TooltipText=Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.");
         pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,566),new(MenuHalfButton,26),()=>SelectMenuTab(!menuAdvancedTab));
         pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, the optional local model and the training drills.");
@@ -44,7 +46,7 @@ public partial class Main
         ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,598),new(MenuHalfButton,26),ToggleFieldManual).TooltipText=Loc.T("Controls, economy, capture, air, sea, missiles and unit AI.");
         SyncMapEntry();
         RefreshSaveEntry();
-        SelectMenuTab(false);
+        SelectMenuTab(false);RefreshMenuLanguage();
     }
     private void PlaceMenu()
     {
@@ -57,7 +59,8 @@ public partial class Main
     // re-flowed text really fits it.
     private Label MenuLabel(Control parent,string text,Vector2 position,Vector2 size,int fontSize,Color? color=null)
     {
-        var label=LabelAt(parent,text,position,size,fontSize,color);
+        var menuColor=color==muted?new Color(UiPalette.PaperMuted):color==cyan?new Color("006e82"):color??new Color(UiPalette.Ink);
+        var label=LabelAt(parent,text,position,size,fontSize,menuColor);
         label.Size=size;
         return label;
     }
@@ -122,13 +125,23 @@ public partial class Main
         ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad,MenuPageTop+340),new(MenuContentWidth,28),ToggleAiMonitor)
             .TooltipText=Loc.T("Live local-AI report and request history.");
     }
+    private void RefreshMenuLanguage()
+    {
+        foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())
+            difficultyChoice.SetItemText((int)difficulty,Difficulties.Get(difficulty).Name);
+        factionChoice.SetItemText(0,Loc.T("Bastion Union / armor & repair"));
+        factionChoice.SetItemText(1,Loc.T("Veil Directorate / mobility"));
+        level.SetItemText(0,Loc.T("Tactical unit AI / retreat enabled"));
+        level.SetItemText(1,Loc.T("Basic unit AI / attack and repair"));
+        SyncMapEntry();SelectMenuTab(menuAdvancedTab);
+    }
     private void SelectMenuTab(bool advanced)
     {
         menuAdvancedTab=advanced;
         if(menuQuickPage==null)return;
         menuQuickPage.Visible=!advanced;
         menuAdvancedPage.Visible=advanced;
-        pageSwitchButton.Text=advanced?QuickLabel:AdvancedLabel;
+        Loc.Bind(pageSwitchButton,advanced?QuickLabel:AdvancedLabel);
         pageSwitchButton.TooltipText=advanced
             ?"Back to the battlefield, opponent and start button."
             :"Faction, unit AI level, the optional local model and the training drills.";

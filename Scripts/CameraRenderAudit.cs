@@ -266,6 +266,9 @@ public partial class Main
             {
                 // Home screen review: both pages, the tab switch and the quit path through real buttons.
                 running=false;paused=false;ShowMenu();SetProcess(false);
+                models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
+                connection.Text=Loc.T("Rules-only skirmish is ready. A local model is optional.");
+                _Process(0);
                 // Captures stall if the window is unfocused while the frame callbacks are awaited.
                 GetWindow().GrabFocus();
                 for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -284,6 +287,24 @@ public partial class Main
                 for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 if(!menu.Visible||running)throw new Exception("Cancelling the quit dialog left the home screen");
                 await Capture("menu-quick-after-quit-cancel");
+                if(OS.GetCmdlineUserArgs().Contains("--menu-fit-render"))
+                {
+                    var originalLanguage=Loc.Language;
+                    GetWindow().Mode=Window.ModeEnum.Windowed;
+                    await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
+                    foreach(var size in new[]{new Vector2I(1280,800),new Vector2I(1920,1080),new Vector2I(1920,810)})
+                    {
+                        GetWindow().Size=size;
+                        for(int settle=0;settle<8;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+                        {
+                            Loc.SetLanguage(language,ui);RefreshMenuLanguage();SelectMenuTab(false);_Process(0);
+                            await Capture($"menu-{size.X}x{size.Y}-{language}");
+                            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(menu.GetGlobalRect()))throw new Exception("Menu leaves viewport at "+size);
+                        }
+                    }
+                    Loc.SetLanguage(originalLanguage,ui);RefreshMenuLanguage();SelectMenuTab(false);
+                }
                 GD.Print("MENU_RENDER_OK quick/advanced pages captured, tab switch isolated, quit asks for confirmation and cancels back to the home screen");
                 QuitWithAudio();return;
             }
@@ -786,27 +807,6 @@ public partial class Main
                 await Capture("drone-detail");
                 if(!OS.GetCmdlineUserArgs().Contains("--direct-drone-bodies")&&droneCacheDraws==priorCacheDraws)throw new Exception("Detail fixture fell back instead of exercising cached bodies");
                 GD.Print($"DRONE_DETAIL_OK maxZoom=2.5 bothTeams=true cachedDraws={droneCacheDraws-priorCacheDraws} pixelsPerUnit={GetWindow().Size.X/ScreenSize.X*battleZoom}");
-                await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
-            }
-            if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
-            {
-                ShowMenu();models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
-                connection.Text=Loc.T("Rules-only skirmish is ready. A local model is optional.");
-                _Process(0);await Capture("main-menu");
-                if(menuBackdrop==null||hud.Visible||bottomHud.Visible||sidebar.Visible)throw new Exception("Menu backdrop or battle HUD visibility failed");
-                if(OS.GetCmdlineUserArgs().Contains("--menu-fit-render"))
-                {
-                    GetWindow().Mode=Window.ModeEnum.Windowed;
-                    await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
-                    foreach(var size in new[]{new Vector2I(1600,1000),new Vector2I(1600,900),new Vector2I(1920,810)})
-                    {
-                        GetWindow().Size=size;
-                        for(int i=0;i<8;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                        _Process(0);await Capture($"main-menu-{size.X}x{size.Y}");
-                        if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(menu.GetGlobalRect()))throw new Exception("Menu leaves viewport at "+size);
-                    }
-                }
-                GD.Print("MENU_RENDER_OK");
                 await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--production-progress-render"))

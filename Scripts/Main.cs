@@ -38,7 +38,7 @@ public partial class Main : Node2D
     private string model="qwen2.5:7b",status="Not connected",lastEvent="Select a unit to inspect its intent and orders.";
     private bool tactical=true;
     private float decisionInterval=1;
-    private readonly Color cyan=new("91bcf3"),red=new("ef967d"),ink=new("11151d"),muted=new("98a5b7");
+    private readonly Color cyan=new("91bcf3"),red=new("ef967d"),ink=new(UiPalette.Surface),muted=new(UiPalette.Muted);
     private Texture2D commandHub=null!,groundTexture=null!,photonTexture=null!,fusionTexture=null!,refineryTexture=null!,factoryTexture=null!,barracksTexture=null!,droneBayTexture=null!,turretPlatformTexture=null!;
     private Vector2 drawingOrigin;
     private Vector2 ViewportOrigin()
@@ -148,10 +148,10 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }
     private Control Panel(Control parent,Vector2 p,Vector2 size,Color color)
-    {var c=new Panel{Position=p,Size=size};var s=new StyleBoxFlat{BgColor=color,BorderColor=new Color("303947"),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6};c.AddThemeStyleboxOverride("panel",s);parent.AddChild(c);return c;}
+    {var c=new Panel{Position=p,Size=size};var s=new StyleBoxFlat{BgColor=color,BorderColor=new Color(UiPalette.Border),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6};c.AddThemeStyleboxOverride("panel",s);parent.AddChild(c);return c;}
     private Font font=>Loc.File;
     private Label LabelAt(Control parent,string text,Vector2 p,Vector2 size,int fs,Color? color=null)
-    {var l=new Label{Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",color??new Color("dce4ef"));parent.AddChild(l);Loc.Bind(l,text);return l;}
+    {var l=new Label{Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",color??UiPalette.Foreground);parent.AddChild(l);Loc.Bind(l,text);return l;}
     private Button ButtonAt(Control parent,string text,Vector2 p,Vector2 size,Action action)
     {var b=new Button{Position=p,Size=size,FocusMode=Control.FocusModeEnum.None};b.Pressed+=()=>{action();PlayCue("click");};parent.AddChild(b);Loc.Bind(b,text);return b;}
     private const string RulesOnlyModel="Rules only (no model)";

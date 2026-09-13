@@ -165,7 +165,7 @@ public partial class Main
     private void ToggleLanguage()
     {
         Loc.SetLanguage(Loc.Language==GameLanguage.SimplifiedChinese?GameLanguage.English:GameLanguage.SimplifiedChinese,ui);
-        UpdateLanguageLabel();UpdateDisplayModeLabel();
+        UpdateLanguageLabel();UpdateDisplayModeLabel();RefreshMenuLanguage();
         SetSettingTooltips();
     }
     private void SetSettingTooltips()

@@ -83,7 +83,7 @@ public partial class Main
     {
         if(mapEntryButton==null)return;
         var map=Maps.All[mapChoice.Selected];
-        mapEntryButton.Text=$"{Maps.DisplayName(mapChoice.Selected)}   /   {map.Width} x {map.Height}   ·   change";
+        mapEntryButton.Text=Loc.F("{0}   /   {1} x {2}   ·   change",Maps.DisplayName(mapChoice.Selected),map.Width,map.Height);
         mapEntryButton.TooltipText=Maps.DisplayDescription(mapChoice.Selected)+"\n"+Loc.T("Click to open the battlefield list and briefing.");
         if(mapHint!=null)mapHint.Text=Maps.DisplayDescription(mapChoice.Selected);
     }

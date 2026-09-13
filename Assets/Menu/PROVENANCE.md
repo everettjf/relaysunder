@@ -1,3 +1,7 @@
 # Original menu background
 
 frontier-menu-v1.png was generated in this project session using the built-in image generation tool at the user’s authorization to generate resources. The complete prompt is retained in frontier-menu-v1.prompt.txt. No reference images were supplied. The prompt requested original fictional designs, no franchise branding, text or watermarks. Source output: exec-201e550a-39b1-410b-afcf-ca4c79f16bbf.png. The generated raster is 1672 × 941; it is not native 4K despite the requested preferred resolution. The runtime fills the display while preserving aspect ratio. Visual inspection of the generated image confirmed the intended composition; a native 3840 × 2160 menu capture confirmed full-screen coverage and readable controls. Other aspect ratios are checked by the menu-fit render audit.
+
+## Sunset command backdrop
+
+`sunset-command-v1.png` is built-in image_gen output `exec-440694db-37cd-4a97-aa96-ae61d9330687.png`, generated 2026-09-12 for the user-approved orange/cyan UI direction. Actual source is 1672 x 941, not native 4K. Adjacent prompt file retains the generation brief. No input reference images were supplied to this background generation.
