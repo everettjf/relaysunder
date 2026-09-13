@@ -445,6 +445,10 @@ public static class Tests
             Check((destructionWorld.Destructions.Last().SeenBy&1)==0,"unseen enemy destruction stays unannounced to the player");
             Step(destructionWorld,2.6f);
             Check(destructionWorld.Destructions.Count==0,"transient destruction events expire during play");
+            Check(destructionWorld.BattleScars.Any(e=>e.Id==casualty.Id),"ground casualty leaves a scar after smoke expires");
+            Check(destructionWorld.BattleScars.Where(e=>e.Id==hiddenCasualty.Id).All(e=>(e.SeenBy&1)==0),"battle scars preserve destruction visibility");
+            destructionWorld.Time+=91;destructionWorld.Tick(.01f);
+            Check(destructionWorld.BattleScars.Count==0,"old battle scars expire instead of accumulating indefinitely");
             var threatWorld=new Simulation(expandedMap:false){ComputerEnabled=false};
             foreach(var unit in threatWorld.Units.Where(u=>!u.Building))unit.Hp=0;
             var exposedTank=threatWorld.Spawn(0,Kind.Tank,new(16,10));

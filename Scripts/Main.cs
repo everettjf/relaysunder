@@ -826,6 +826,7 @@ public partial class Main : Node2D
         long phaseStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWater();RecordDrawPhase("water",phaseStart);
+        DrawBattleScars();
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawEconomy();RecordDrawPhase("economy",phaseStart);

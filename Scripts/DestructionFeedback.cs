@@ -6,6 +6,7 @@ public sealed record Destruction(int Id,Vector2 Position,Kind Kind,bool Building
 public sealed partial class Simulation
 {
     public readonly List<Destruction> Destructions=new();
+    public readonly List<Destruction> BattleScars=new();
     internal void ApplyDamage(Unit unit,float amount)
     {
         if(!unit.Alive||amount<=0)return;
@@ -18,6 +19,11 @@ public sealed partial class Simulation
         if(unit.Passengers.Count>0)unit.Passengers.Clear();
         int seen=(CanSee(0,unit)?1:0)|(CanSee(1,unit)?2:0);
         Destructions.Add(new(unit.Id,unit.Position,unit.Kind,unit.Building,Time,seen));
+        if(!unit.Airborne&&Terrain(Cell(unit.Position)))
+        {
+            BattleScars.Add(new(unit.Id,unit.Position,unit.Kind,unit.Building,Time,seen));
+            if(BattleScars.Count>96)BattleScars.RemoveAt(0);
+        }
         if(Destructions.Count>64)Destructions.RemoveAt(0);
     }
 }
@@ -60,6 +66,31 @@ public partial class Main
     private float destructionAfterEnd;
     private bool pauseOnDestruction;
     private readonly Dictionary<Vector2I,int> smokeDensity=new();
+    private readonly Vector2[] scarOutline=new Vector2[12];
+    private void DrawBattleScars()
+    {
+        foreach(var scar in sim.BattleScars)
+        {
+            float age=sim.Time-scar.At;
+            if(age<.25f||age>=90||(scar.SeenBy&1)==0||!sim.IsVisible(0,scar.Position))continue;
+            var point=Project(scar.Position);
+            float radius=scar.Building?27:scar.Kind is Kind.Infantry or Kind.Rocket?7:15;
+            float fade=Mathf.Min(1,(90-age)/20)*Mathf.Min(1,age);
+            for(int i=0;i<scarOutline.Length;i++)
+            {
+                float angle=i*Mathf.Tau/scarOutline.Length;
+                float rough=1+((scar.Id+i*7)%5-2)*.07f;
+                scarOutline[i]=point+new Vector2(Mathf.Cos(angle)*radius,Mathf.Sin(angle)*radius*.48f)*rough;
+            }
+            DrawColoredPolygon(scarOutline,new Color(.18f,.13f,.10f,.42f*fade));
+            for(int i=0;i<4;i++)
+            {
+                float angle=(scar.Id%11)*.4f+i*1.7f;
+                var offset=new Vector2(Mathf.Cos(angle)*radius*.55f,Mathf.Sin(angle)*radius*.24f);
+                DrawLine(point+offset,point+offset+new Vector2(3,-1),new Color(.54f,.40f,.27f,.55f*fade),1.2f,true);
+            }
+        }
+    }
     private void DrawDestructions()
     {
         smokeDensity.Clear();

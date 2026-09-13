@@ -674,6 +674,7 @@ public sealed partial class Simulation
     {
         trafficMovers.Clear();
         if(Finished)return;Time+=dt;TickStormCharge(dt);TickStorms();TickNukeCharge(dt);TickRadiation(dt);
+        BattleScars.RemoveAll(e=>Time-e.At>=90);
         TickChronoFieldCharges(dt);TickChronoShifts();TickFields();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
