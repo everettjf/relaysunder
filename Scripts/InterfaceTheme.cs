@@ -17,6 +17,24 @@ public partial class Main
         string secondary=light?UiPalette.PaperMuted:UiPalette.Muted;
         string focusColor=light?"006e82":UiPalette.Signal;
         string border=light?"75838e":UiPalette.Border;
+        foreach(var type in new[]{"Label","RichTextLabel","CheckBox","CheckButton"})
+        {
+            theme.SetColor("font_color",type,new Color(text));
+            theme.SetColor("default_color",type,new Color(text));
+            theme.SetColor("font_hover_color",type,new Color(text));
+            theme.SetColor("font_pressed_color",type,new Color(text));
+            theme.SetColor("font_disabled_color",type,new Color(secondary));
+        }
+        foreach(var type in new[]{"CheckBox","CheckButton"})
+        {
+            theme.SetStylebox("focus",type,InterfaceSurface("00000000",focusColor));
+            // Checked controls retain readable text; the switch/check mark conveys their state.
+            theme.SetStylebox("normal",type,InterfaceSurface(raised,border));
+            theme.SetStylebox("hover",type,InterfaceSurface(hover,focusColor));
+            theme.SetStylebox("pressed",type,InterfaceSurface(raised,focusColor));
+            theme.SetStylebox("hover_pressed",type,InterfaceSurface(hover,focusColor));
+            theme.SetStylebox("disabled",type,InterfaceSurface(surface,border));
+        }
         foreach(var type in new[]{"Button","OptionButton","MenuButton"})
         {
             theme.SetStylebox("normal",type,InterfaceSurface(raised,border));
@@ -28,6 +46,9 @@ public partial class Main
             theme.SetColor("font_hover_color",type,new Color(text));
             theme.SetColor("font_pressed_color",type,new Color(UiPalette.Ink));
             theme.SetColor("font_disabled_color",type,new Color(secondary));
+            theme.SetColor("icon_normal_color",type,new Color(text));
+            theme.SetColor("icon_hover_color",type,new Color(text));
+            theme.SetColor("icon_pressed_color",type,new Color(UiPalette.Ink));
         }
         theme.SetStylebox("panel","PopupMenu",InterfaceSurface(surface,border,7));
         theme.SetStylebox("hover","PopupMenu",InterfaceSurface(hover,focusColor,3));
@@ -38,12 +59,14 @@ public partial class Main
         theme.SetFontSize("font_size","TooltipLabel",12);
         theme.SetColor("font_color","TooltipLabel",new Color(text));
         theme.SetStylebox("panel","Panel",InterfaceSurface(surface,border,7));
+        theme.SetStylebox("panel","AcceptDialog",InterfaceSurface(surface,border,7));
         foreach(var type in new[]{"LineEdit","TextEdit"})
         {
             theme.SetStylebox("normal",type,InterfaceSurface(raised,border));
             theme.SetStylebox("focus",type,InterfaceSurface("00000000",focusColor));
             theme.SetStylebox("read_only",type,InterfaceSurface(surface,border));
             theme.SetColor("font_color",type,new Color(text));
+            theme.SetColor("font_placeholder_color",type,new Color(secondary));
             theme.SetColor("caret_color",type,new Color(focusColor));
             theme.SetColor("selection_color",type,new Color(light?"addce4":"225b66"));
         }

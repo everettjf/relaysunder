@@ -266,6 +266,7 @@ public partial class Main
         GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
         quitDialog=new ConfirmationDialog{Title=Loc.T("Quit Signal Front"),OkButtonText=Loc.T("Quit game"),CancelButtonText=Loc.T("Keep playing"),Exclusive=true};
         AddChild(quitDialog);
+        quitDialog.Theme=CreateInterfaceTheme();
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);

@@ -13,6 +13,7 @@ public partial class Main
     {
         providerDialog=new AcceptDialog{Title=Loc.T("Optional OpenAI-compatible API"),Size=new(620,390),Exclusive=true};
         AddChild(providerDialog);providerDialog.GetOkButton().Text=Loc.T("Apply API settings");
+        providerDialog.Theme=CreateInterfaceTheme();
         providerDialog.DialogHideOnOk=false;
         var form=new VBoxContainer();providerDialog.AddChild(form);
         form.AddChild(new Label{Text=Loc.T("Base URL (include /v1 if required by your server)")});

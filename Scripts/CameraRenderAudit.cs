@@ -275,6 +275,20 @@ public partial class Main
                 if(menuQuickPage==null||!menuQuickPage.Visible||menuAdvancedPage.Visible)throw new Exception("Home screen did not open on quick start");
                 SelectMenuTab(false);
                 await Capture("menu-quick");
+                if(OS.GetCmdlineUserArgs().Contains("--overlay-render"))
+                {
+                    ToggleAudioSettings();
+                    await Capture("overlay-settings");
+                    // Close without saving: rendering must not change player preferences.
+                    audioSettings.Visible=false;paused=settingsWasPaused;
+                    ShowModelProvider();
+                    await Capture("overlay-provider");
+                    providerDialog.Hide();
+                    ShowManualPage(0);ToggleFieldManual();
+                    await Capture("overlay-manual");
+                    ToggleFieldManual();
+                    // The normal menu audit below still exercises quit cancellation.
+                }
                 SelectMenuTab(true);
                 await Capture("menu-advanced");
                 SelectMenuTab(false);
