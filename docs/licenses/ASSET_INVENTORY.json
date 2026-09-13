@@ -107,6 +107,16 @@
         "Assets/Menu/PROVENANCE.md",
         "Assets/Menu/frontier-menu-v1.prompt.txt"
       ]
+    },
+    {
+      "path": "Assets/Brand/drone-sunset-v1.png",
+      "sha256": "325b3b9094e3d4c2479ccbcd97e2b754be8a0ea0dc5b1b08b1161346aca42e3a",
+      "bytes": 1946011,
+      "type": "generated raster (recorded)",
+      "evidence": [
+        "Assets/Brand/PROVENANCE.md",
+        "Assets/Brand/drone-sunset-v1.prompt.txt"
+      ]
     }
   ]
 }
