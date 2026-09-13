@@ -2,13 +2,12 @@
 
 This is a local development build, not the finished public release. The app bundles Apple Silicon and Intel binaries plus its own .NET runtime. Native testing covers Apple Silicon; Intel and clean-machine compatibility remain unverified. This archive contains no Steam or Windows installer.
 
-The archive includes BUILD.json for the package identity and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
+The archive includes BUILD.json with the exported source revision, source fingerprint, build timestamps and application file hashes and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
 ## Rebuilding this package
 
 ```
-godot --headless --path . --export-release "macOS Local Test" "dist/Signal Front.app"
-python3 tools/package_macos.py       # asset gate, notices, BUILD.json, archive, SHA256SUMS
+./export-macos.command              # uses cached templates; captures source identity, exports and packages
 python3 tools/verify_macos_archive.py # extracts outside the repository and runs the packaged app's audits
 python3 tools/verify_macos_archive.py --native   # …plus the native render captures and rotation audit
 python3 tools/check_macos_release.py  # the five distribution checks
@@ -31,7 +30,7 @@ current). The ones used most:
 | Flag | What it does |
 | --- | --- |
 | `--self-test` | runs the whole rule suite headlessly and prints `TESTS_OK <n>` |
-| `--skirmish-benchmark` | twenty scripted matches; add `--record-replays=<dir>` to keep a recording per match |
+| `--skirmish-benchmark` | 22 scripted map/faction matches; add `--record-replays=<dir>` to keep a recording per match |
 | `--replay-benchmark` | records, replays and hash-verifies three long matches, then writes one recording to disk |
 | `--replay-verify=<file>` | replays one recording headlessly, reporting the first divergent tick and writing a diagnostics bundle |
 | `--replay-diff=<a>,<b>` | compares two recordings sample by sample (exit 0 identical, 2 divergent) |
@@ -45,15 +44,15 @@ current). The ones used most:
 | `--native-match-audit` | a full 4K native match with per-frame pacing, slow-frame attribution and CPU/memory samples |
 | `--terrain-audit` | terrain geometry and height invariants, optionally with captures |
 | `--camera-render-audit` | camera, zoom and render captures; `--expanded-map-render`, `--map-picker-render`, `--rotation-render-audit`, `--drone-detail-render` select fixtures |
-| `--tutorial-flow-audit` | twenty map/faction guided-training cases through the real handlers |
+| `--tutorial-flow-audit` | 22 map/faction guided-training cases through the real handlers |
 | `--naval-training-audit` | the naval drill's build, sail, combat, paid repair and graduation path |
 | `--music-audit` | the score's layers, ducking, transitions and clean shutdown |
 | `--quit-flow-audit` | three immediate startup/confirmed-exit runs without retained audio objects |
 | `--draw-phases` | breaks the draw callback into sections for the first three frames |
 
 The last two commands are the acceptance evidence: the archive verification prints `ARCHIVE_OK` after the
-extracted app passes its own `TESTS_OK`, the UI, music and quit audits, all twenty training cases, the naval
-training lifecycle and — with `--native` — the drone, rotation and ten-map preview captures. The preflight
+extracted app passes its own `TESTS_OK`, the UI, music and quit audits, all 22 training cases, the naval
+training lifecycle and — with `--native` — the drone, rotation and 11-map preview captures. The preflight
 reports `bundle_signature_valid` true and the four signing/notarization gates false for this ad-hoc build; see
 `docs/SIGNING.md` to close them.
 
@@ -61,7 +60,7 @@ reports `bundle_signature_valid` true and the four signing/notarization gates fa
 
 Open Signal Front.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
-For a regular match, choose a battlefield, faction and difficulty, then **Deploy Squad**. Destroy the enemy command core while protecting your own core and ore income. Eleven maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. All game text is English.
+For a regular match, choose a battlefield, faction and difficulty, then **START SKIRMISH**. Destroy the enemy command core while protecting your own core and ore income. Eleven maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. English is the default; Settings (F10) also offers Simplified Chinese, including all six field manual chapters.
 
 | Battlefield | Size | Layout |
 | --- | --- | --- |
@@ -87,12 +86,12 @@ Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver 
 - Select troops to configure Basic/Tactical AI and retreat policy. Select structures for repair, salvage or queue cancellation.
 - BUILD and RECRUIT share the sidebar catalog. Menu contains pause, save/load, settings, main menu, surrender and quit.
 - When your command core takes damage, a warning appears above the minimap. Click it to center the camera on your core. Repeated warning sounds are limited.
-- Opening Menu temporarily pauses the battle. Closing it restores your prior pause state. Space toggles explicit pause.
+- Opening Menu temporarily pauses the battle. Closing it restores your prior pause state. Use the Pause key or Menu → Pause / resume to toggle explicit pause. Space jumps to the last event.
 - F1 opens the scrolling field manual; F8 shows AI status; F10 opens settings. Mac function keys may require Fn.
 
-Choose **Preview map** in the setup screen to inspect starting cores, ore fields, ridges and sea lanes for the selected battlefield. Press Esc to return to setup. macOS Cmd+Q and window close ask before exiting, just like Quit game; Keep playing preserves the current pause state.
+Choose the **Battlefield** row (marked **change**) in the setup screen to inspect starting cores, ore fields, ridges and sea lanes for the selected battlefield. Press Esc to return to setup. macOS Cmd+Q and window close ask before exiting, just like Quit game; Keep playing preserves the current pause state.
 
-The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. The three compact 48 × 36 maps open at 1.0× zoom and the large maps at 0.35×; the HUD keeps its own size. Wheel or + / - zooms, right-drag or middle-drag or the battlefield edge pans, arrow keys pan and Home returns to your base. Right-click orders units and holding it scrolls; Space jumps to the last event, Pause pauses and Esc opens the battle menu. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters, Ctrl/Cmd + right-click forces fire, Ctrl/Cmd + 0–9 stores groups and double-clicking a unit takes every unit of that type on screen. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
+The game starts in fullscreen with HiDPI rendering. The logical canvas expands to fill wider screens; it is not a fixed low-resolution framebuffer. F11 or Settings → Display switches to a screen-fitted window. The opening camera adapts to the battlefield; zooming changes the world view while the HUD keeps its own size. Wheel or + / - zooms, right-drag or middle-drag or the battlefield edge pans, arrow keys pan and Home returns to your base. Right-click orders units and holding it scrolls; Space jumps to the last event, Pause pauses and Esc opens the battle menu. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters, Ctrl/Cmd + right-click forces fire, Ctrl/Cmd + 0–9 stores groups and double-clicking a unit takes every unit of that type on screen. Click the minimap to look elsewhere without issuing orders. Pause on focus loss is enabled by default and can be changed in settings.
 
 ## Combined arms
 
@@ -124,7 +123,7 @@ AI level controls the selected units' behavior independently of opponent difficu
 
 The application is ad-hoc signed and not notarized. Public signing, clean-machine/Intel testing, Steam work, full-match human acceptance, final art/audio, accessibility and balance remain open. Do not disable system security settings to install it. Runtime versions and bundle metadata are in BUILD.json; license notices accompany the archive.
 
-The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI/music lifecycle checks, all twelve map/faction guided-training walkthroughs and naval training outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
+The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI/music lifecycle checks, all 22 map/faction guided-training walkthroughs and naval training outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
 
 To rebuild from source, use Godot 4.7.2 .NET and a compatible .NET SDK:
 

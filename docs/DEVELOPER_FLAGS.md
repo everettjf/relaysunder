@@ -171,7 +171,7 @@ Flags: 189.
 | `--siege-player` | `Scripts/SkirmishBenchmark.cs` | not described in prose yet |
 | `--sign` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
-| `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | twenty scripted matches; add --record-replays=<dir> to keep a recording per match | |
+| `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | 22 scripted map/faction matches; add --record-replays=<dir> to keep a recording per match | |
 | `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py`, `tools/verify_release.py` | strings assigned to interface controls that are not in the table yet (--show N lists them, --strict |
 | `--strike-air-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | computer use, procedural art and 26 rule checks plus --strike-air-audit. --rotation-render-audit derives |
 | `--superweapon-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | and leaves radiation for fifteen seconds. --superweapon-audit plays both superweapons through the real |
@@ -190,7 +190,7 @@ Flags: 189.
 | `--threat-aware-player` | `Scripts/SkirmishBenchmark.cs` | not described in prose yet |
 | `--timestamp` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--traffic-only` | `Scripts/Tests.cs` | not described in prose yet |
-| `--tutorial-flow-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | | --tutorial-flow-audit | twenty map/faction guided-training cases through the real handlers | |
+| `--tutorial-flow-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | | --tutorial-flow-audit | 22 map/faction guided-training cases through the real handlers | |
 | `--type` | `tools/check_macos_release.py` | not described in prose yet |
 | `--ui-layout-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | [x] Replay as a player feature: F6 records a match (starting world, external inputs, a world hash every thirty ticks) into a JSON file beside the player's settings, F7 plays the ne… |
 | `--unit` | `tools/probe_ai_schema.py` | not described in prose yet |

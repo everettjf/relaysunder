@@ -1,0 +1,15 @@
+{
+  "source": {
+    "revision": "99b6872c085371937bd6ce63e434bdd01c42db15",
+    "dirty": false,
+    "files_sha256": "a8c8ef79ec917d25c380b125b0fdf2f8991908f8333ba04875f1916f5bc06663",
+    "file_count": 1862
+  },
+  "original_tested_archive_sha256": "fa971d6aaa392aaa21d8da6e6e8dbdc91e5d03edc454cb1525ea0a1447f09a14",
+  "release_sweep": "22/22 passed; native and determinism enabled",
+  "self_tests": 1260,
+  "scope": "same Mac; automated fixtures and extracted app, not user acceptance or legal clearance",
+  "notarized": false,
+  "documentation_repackage_sha256": "fc679aeb65ebc97c82752b1f58b24aa1be39479369c7038205f48561bc36e67e",
+  "documentation_repackage_checks": "CRC, exact README, checksum, and all extracted app hashes match the original tested application"
+}
