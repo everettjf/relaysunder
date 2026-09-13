@@ -254,7 +254,7 @@ public partial class Main
                 var boundary=Enumerable.Range(0,49).Select(i=>Project(neighbor.Position+Vector2.FromAngle(i*Mathf.Tau/48)*clearance)).ToArray();
                 DrawPolyline(boundary,new Color(overlaps?red:cyan,overlaps?.65f:.18f),overlaps?1.5f:1,true);
             }
-            var ring=Enumerable.Range(0,65).Select(i=>Project(sim.Base(0).Position+Vector2.FromAngle(i*Mathf.Tau/64)*6.5f)).ToArray();DrawPolyline(ring,new Color(cyan,.35f),1,true);
+            var ring=Enumerable.Range(0,65).Select(i=>Project(sim.Base(0).Position+Vector2.FromAngle(i*Mathf.Tau/64)*sim.CoreBuildRadius)).ToArray();DrawPolyline(ring,new Color(cyan,.35f),1,true);
             if(sim.RelayOwner==0){var forward=Enumerable.Range(0,65).Select(i=>Project(sim.RelayPosition+Vector2.FromAngle(i*Mathf.Tau/64)*6)).ToArray();DrawPolyline(forward,new Color(cyan,.55f),2,true);}
         }
         var b=SelectedBuilding();if(b!=null&&(b.Queue.Count>0||b.Kind==Kind.Refinery&&b.MiningRally>=0)){var p=Project(b.Rally);DrawArc(p,9,0,Mathf.Tau,24,cyan,1);DrawLine(Project(b.Position),p,new Color(cyan,.3f),1);}

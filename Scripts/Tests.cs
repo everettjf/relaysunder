@@ -44,6 +44,7 @@ public static class Tests
             ModernFactionTests.Run(Check);
             NavalRepairTests.Run(Check);
             ComputerNavyTests.Run(Check);
+            CoastalBuildSpaceTests.Run(Check);
             ComputerTechnologyBudgetTests.Run(Check);
             ComputerMiningTests.Run(Check);
             MiningProductionTests.Run(Check);

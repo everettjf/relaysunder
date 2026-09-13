@@ -1,0 +1,35 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+internal static class CoastalBuildSpaceTests
+{
+    internal static void Run(Action<bool,string> check)
+    {
+        // Recorded mature Tempest layout: the central shoreline is occupied by
+        // the drone bay, leaving port sites only beyond the old 6.5-tile radius.
+        var sim=new Simulation(5){Time=240};sim.Units.RemoveAll(u=>!u.Building);
+        foreach(var entry in new[]{(Kind.Refinery,new Vector2(82,29)),(Kind.PowerPlant,new Vector2(82,23)),
+            (Kind.Barracks,new Vector2(87,23)),(Kind.Factory,new Vector2(87,29)),
+            (Kind.Sentinel,new Vector2(80,26)),(Kind.PowerPlant,new Vector2(89,26)),(Kind.DroneBay,new Vector2(85,20))})
+            sim.Spawn(1,entry.Item1,entry.Item2);
+        sim.Spawn(1,Kind.Harvester,new(82,30));sim.Spawn(1,Kind.Harvester,new(83,30));
+        sim.Teams[1].Credits=2000;sim.RefreshVision();
+        var sites=Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height).Select(y=>new Vector2(x,y)))
+            .Where(p=>sim.CanBuild(1,Kind.Shipyard,p)=="").ToArray();
+        check(sites.Length>0&&sites.All(p=>p.DistanceTo(sim.Base(1).Position)>6.5f),
+            "coastal space: established spaced base retains legal outer shoreline for a port");
+        var site=sites[0];
+        Array.Clear(sim.Visible);
+        check(sim.CanBuild(1,Kind.Shipyard,site).Contains("Scout"),
+            "coastal space: outer construction still requires current allied vision");
+        sim.RefreshVision();
+        check(sim.IsVisible(1,site)&&sim.Build(1,Kind.Shipyard,site,out _),
+            "coastal space: visible outer shoreline accepts actual paid construction");
+        check(!sim.InBuildArea(1,sim.Base(1).Position+Vector2.Down*9.1f),
+            "coastal space: expanded home construction remains bounded");
+        var compact=new Simulation(2,expandedMap:false);
+        check(!compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*7),
+            "coastal space: compact legacy construction radius is preserved");
+    }
+}

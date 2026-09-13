@@ -4,7 +4,8 @@ using System.Linq;
 namespace SignalFront;
 public sealed partial class Simulation
 {
-    public bool InBuildArea(int team,Vector2 point)=>point.DistanceTo(Base(team).Position)<=6.5f || RelayOwner==team&&point.DistanceTo(RelayPosition)<=6;
+    public float CoreBuildRadius=>ExpandedMap?9:6.5f;
+    public bool InBuildArea(int team,Vector2 point)=>point.DistanceTo(Base(team).Position)<=CoreBuildRadius || RelayOwner==team&&point.DistanceTo(RelayPosition)<=6;
     public bool InHarvestArea(Unit miner,Vector2 point)=>point.DistanceTo(Base(miner.Team).Position)<=miner.HarvestRadius || Units.Any(b=>b.Team==miner.Team&&b.Kind==Kind.Refinery&&b.Ready&&point.DistanceTo(b.Position)<=Math.Min(5,miner.HarvestRadius));
     private void ExpandComputer(int team)
     {

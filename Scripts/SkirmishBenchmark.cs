@@ -51,6 +51,7 @@ public static class SkirmishBenchmark
                 }
                 sim.DiagnosticRelayAssault=OS.GetCmdlineUserArgs().Contains("--relay-objective");
                 var observedDefenseShots=new System.Collections.Generic.HashSet<Shot>();
+                var observedNavalShots=new System.Collections.Generic.HashSet<Shot>();
                 var defenseShots=new System.Collections.Generic.Dictionary<int,int>();
                 var observedMissiles=new System.Collections.Generic.HashSet<Shell>();
                 var observedSupports=new System.Collections.Generic.HashSet<SupportStrike>();
@@ -79,6 +80,7 @@ public static class SkirmishBenchmark
                         if(combined)CombinedArmsPlayer.Tick(sim,fortified,OS.GetCmdlineUserArgs().Contains("--threat-aware-player"));else PlayerCommands(sim,defend,siege);commandAt=sim.Time+3;
                     }
                     sim.TickHybridAi();sim.Tick(1f/30);
+                    foreach(var shot in sim.Shots.Where(s=>s.SourceKind==Kind.Tidebreaker))observedNavalShots.Add(shot);
                     if(replayDirectory!=null&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
                         replayHashes.Add((sim.TickIndex,sim.WorldHash()));
                     foreach(var shot in sim.Shots.Where(s=>s.SourceKind is Kind.Sentinel or Kind.Turret))
@@ -153,6 +155,7 @@ public static class SkirmishBenchmark
                 }
                 GD.Print(JsonSerializer.Serialize(new{type="result",threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
                     sim.RelayOwner,oreMemory=sim.Ores.Select(o=>new{o.Id,o.Amount,known=Enumerable.Range(0,2).Select(t=>sim.KnownOreAmount(t,o))}),
+                    navalShots=observedNavalShots.Count,
                     missileLaunches=Enumerable.Range(0,2).Select(team=>observedMissiles.Count(s=>s.Team==team)),
                     supportEnabled=support,supportCasts=Enumerable.Range(0,2).Select(team=>observedSupports.Count(s=>s.Team==team)),blackoutGeneratorSeconds,
                     missileObservations=new{lateSamples,knownStructureSamples,missileBudgetSamples,missileAffordableSamples,baseRaidSamples},
