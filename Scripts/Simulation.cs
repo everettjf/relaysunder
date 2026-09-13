@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter }
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
@@ -24,6 +24,9 @@ public sealed class Unit
     public float Hp, Cooldown, LockUntil, LastRequest = -100, Construction, RepathAt;
     // A strike fighter releases on a pass and keeps flying: the heading it will leave on and how long that
     // run lasts. Deterministic (a heading, not a random spread), so a replay agrees.
+    // Riders inside a lifter: they are out of `Units`, so nothing in the world can see, target or damage
+    // them until they are unloaded.
+    public List<Unit> Passengers = new();
     public float PassUntil;
     public Vector2 PassHeading = Vector2.Right;
     public bool RepairEnabled;
@@ -41,8 +44,8 @@ public sealed class Unit
     public bool Armed => Content.Get(Kind).Targets!=CombatLayer.None;
     public bool Ready => Alive && Construction <= 0;
     public float MaxHp => Content.Get(Kind).Health*(Faction==Faction.Bastion&&Kind is Kind.Tank or Kind.Medic or Kind.Artillery or Kind.Atlas or Kind.Tidebreaker?1.15f:1);
-    public float Speed => (Faction==Faction.Veil&&Kind!=Kind.Harvester?1.15f:1)*(Building ? 0 : Kind == Kind.Tidebreaker ? 1.1f : Kind == Kind.Atlas ? .65f : Kind == Kind.Kestrel ? 3.2f : Kind == Kind.Skyhammer ? 2.88f : Kind == Kind.Marauder ? 1.44f : Kind == Kind.Wisp ? 2.1f : Kind == Kind.Hornet ? 1.8f : Kind == Kind.Artillery ? .7f : Kind == Kind.Rocket ? 1.1f : Kind == Kind.Tank ? 1.05f : Kind == Kind.Harvester ? 1.25f : 1.4f);
-    public float Range => Kind switch { Kind.Skyhammer => 3.2f, Kind.Marauder => 4.4f, Kind.Tidebreaker => 7, Kind.Aegis => 4.5f, Kind.Atlas => 10, Kind.Kestrel => 4.6f, Kind.PhotonArray => 5, Kind.Sentinel => 5.8f, Kind.Rocket => 4.2f, Kind.Artillery => 6.5f, Kind.Base => 3.3f, Kind.Tank => 3.7f, Kind.Turret => 4.1f, Kind.Medic => 2.3f, _ => 2.8f };
+    public float Speed => (Faction==Faction.Veil&&Kind!=Kind.Harvester?1.15f:1)*(Building ? 0 : Kind == Kind.Tidebreaker ? 1.1f : Kind == Kind.Atlas ? .65f : Kind == Kind.Kestrel ? 3.2f : Kind == Kind.Lifter ? 2.2f : Kind == Kind.Skyhammer ? 2.88f : Kind == Kind.Marauder ? 1.44f : Kind == Kind.Wisp ? 2.1f : Kind == Kind.Hornet ? 1.8f : Kind == Kind.Artillery ? .7f : Kind == Kind.Rocket ? 1.1f : Kind == Kind.Tank ? 1.05f : Kind == Kind.Harvester ? 1.25f : 1.4f);
+    public float Range => Kind switch { Kind.Lifter => 0, Kind.Skyhammer => 3.2f, Kind.Marauder => 4.4f, Kind.Tidebreaker => 7, Kind.Aegis => 4.5f, Kind.Atlas => 10, Kind.Kestrel => 4.6f, Kind.PhotonArray => 5, Kind.Sentinel => 5.8f, Kind.Rocket => 4.2f, Kind.Artillery => 6.5f, Kind.Base => 3.3f, Kind.Tank => 3.7f, Kind.Turret => 4.1f, Kind.Medic => 2.3f, _ => 2.8f };
     public float MinRange => Kind == Kind.Atlas ? 4 : Kind == Kind.Artillery ? 2.5f : Kind == Kind.Skyhammer ? 1.2f : 0;
     public bool Alive => Hp > 0;
     public string Name => Factions.UnitName(Kind,Faction);
@@ -613,6 +616,7 @@ public sealed partial class Simulation
         TickComputerStorm();
         TickComputerWarhead();
         TickComputerChronoField();
+        TickComputerTransport();
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
         int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);

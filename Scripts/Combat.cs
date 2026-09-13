@@ -3,7 +3,7 @@ public static class Combat
 {
     public static bool Supports(CombatLayer weapons,CombatLayer target)=>target!=CombatLayer.None&&(weapons&target)==target;
     public static bool CanTarget(Unit attacker,Unit target)=>Supports(Content.Get(attacker.Kind).Targets,target.Layer);
-    public static float Reload(Kind kind)=>kind switch { Kind.Tidebreaker=>1.8f,Kind.Atlas=>9,Kind.Kestrel=>.9f,Kind.Skyhammer=>14,Kind.Marauder=>.55f,Kind.PhotonArray=>2.8f,Kind.Hornet=>1,Kind.Rocket=>1.8f,Kind.Artillery=>3.2f,Kind.Tank=>1.1f,_=>.7f };
+    public static float Reload(Kind kind)=>kind switch { Kind.Tidebreaker=>1.8f,Kind.Atlas=>9,Kind.Kestrel=>.9f,Kind.Skyhammer=>14,Kind.Marauder=>.55f,Kind.Lifter=>1,Kind.PhotonArray=>2.8f,Kind.Hornet=>1,Kind.Rocket=>1.8f,Kind.Artillery=>3.2f,Kind.Tank=>1.1f,_=>.7f };
     public static float Damage(Unit attacker,Unit target)
     {
         if(!CanTarget(attacker,target))return 0;
@@ -12,7 +12,7 @@ public static class Combat
         {
             Kind.Tidebreaker=>target.Building?36:infantry?14:32,
             Kind.Atlas=>target.Building?180:infantry?35:80,
-            Kind.Kestrel=>24,
+            Kind.Kestrel=>24,Kind.Lifter=>0,
             Kind.Skyhammer=>target.Building?90:infantry?45:70,
             Kind.Marauder=>infantry?22:target.Building?10:26,
             Kind.PhotonArray=>infantry?30:80,
@@ -40,6 +40,7 @@ public static class Combat
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
         Kind.Harvester=>"Economy / carries 160 credits",
         Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Aegis fire tear it apart, so scout first.",
+        Kind.Lifter=>"Transport / carries four infantry over water, cliffs and walls / unarmed\nRight-click it with infantry selected to load them and press U to unload. Any interceptor can shoot it down and the passengers are lost with it.",
         Kind.Marauder=>"Gunship / sustained anti-vehicle and anti-infantry fire / no minimum range / cannot fight air\nNeeds a barracks as well as a drone bay. Kestrels and Sentinel arrays are its counter.",
         Kind.StormConduit=>"Bastion superweapon / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory and is Bastion technology only. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
         Kind.MissileSilo=>"Veil superweapon / charges for seven minutes / launches an interceptable tactical warhead\nNeeds a vehicle factory and is Veil technology only. The missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",

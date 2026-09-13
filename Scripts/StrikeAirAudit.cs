@@ -108,8 +108,39 @@ public partial class Main
                 throw new Exception("A strike aircraft can attack an interceptor");
             QueueRedraw();await DrawFrame();
 
+            // 6. The lifter: load through the real right-click path, carry troops out of the world, unload.
+            var lifter=sim.Spawn(0,Kind.Lifter,sim.Base(0).Position+new Vector2(-8,10));lifter.Construction=0;
+            var riders=new Unit[5];
+            for(int i=0;i<riders.Length;i++)riders[i]=sim.Spawn(0,Kind.Infantry,sim.Base(0).Position+new Vector2(-8+i%3,11+i/3));
+            sim.RefreshVision();
+            selected.Clear();selected.Add(lifter.Id);selected.Add(riders[0].Id);selected.Add(riders[1].Id);
+            UpdateTransportButton();
+            if(!transportButton.Visible)throw new Exception("The unload button is hidden while a lifter is selected");
+            if(!transportButton.Disabled)throw new Exception("An empty lifter should not offer to unload");
+            if(!TryLoadOnto(lifter))throw new Exception("Right-clicking the lifter did not load the selected troops");
+            if(lifter.Passengers.Count!=2)throw new Exception($"The lifter took {lifter.Passengers.Count} of the 2 selected troops");
+            // Only this section's riders are counted: the earlier sections left infantry of their own on the map.
+            int Standing()=>riders.Count(r=>sim.Units.Contains(r));
+            if(Standing()!=riders.Length-2)
+                throw new Exception($"Boarded troops are still standing in the world ({Standing()} of {riders.Length} left)");
+            selected.Clear();selected.Add(lifter.Id);UpdateTransportButton();
+            if(transportButton.Disabled||!transportButton.Text.Contains("2/"))
+                throw new Exception($"The unload button does not report the cargo: {transportButton.Text}");
+            QueueRedraw();await DrawFrame();
+            _UnhandledInput(new InputEventKey{Keycode=Key.U,Pressed=true});
+            if(lifter.Passengers.Count!=0)throw new Exception("U did not unload the lifter");
+            if(Standing()!=riders.Length)
+                throw new Exception($"Unloading did not return the passengers to the world ({Standing()} of {riders.Length})");
+            // A full lifter: four is the capacity, and the fifth waits.
+            selected.Clear();foreach(var rider in riders.Where(r=>sim.Units.Contains(r)))selected.Add(rider.Id);
+            if(!TryLoadOnto(lifter))throw new Exception("The lifter refused a second load");
+            if(lifter.Passengers.Count!=Simulation.LifterCapacity)
+                throw new Exception($"The lifter carried {lifter.Passengers.Count} instead of {Simulation.LifterCapacity}");
+            QueueRedraw();await DrawFrame();
+
             GD.Print($"STRIKE_AIR_AUDIT_DETAILS skyhammer={fighter.Speed:F2} speed/{Combat.Reload(Kind.Skyhammer):F0}s reload/{fighter.MinRange:F1}t min marauder={gunship.Speed:F2} speed/{Combat.Reload(Kind.Marauder):F2}s burst/{gunship.MaxHp:F0}hp pass={distanceAtRelease:F1}t->{distanceAfter:F1}t bursts={bursts}");
-            GD.Print("STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay and the drawn art path");
+            GD.Print($"STRIKE_AIR_AUDIT_DETAILS lifter={Simulation.LifterCapacity} capacity loaded={lifter.Passengers.Count}");
+            GD.Print("STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three");
             running=false;
             QuitWithAudio();
         }

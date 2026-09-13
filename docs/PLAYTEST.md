@@ -1879,3 +1879,15 @@ assertions rather than player-facing text. Before those fixes the report listed 
 already translated, and a worklist nobody trusts is worse than none. The same pass caught one real gap the
 runtime audit could not reach: the AI report body is only written while its panel is open, so the audit never
 looked it up.
+
+**The Lifter.** `--strike-air-audit` now ends with the transport and prints
+`STRIKE_AIR_AUDIT_DETAILS lifter=4 capacity loaded=4`: it selects two infantry with the lifter, loads them
+through the same right-click path a player uses, checks that they are gone from the world (counting only that
+section's riders, because earlier sections left infantry of their own on the map), checks the button reads
+`cargo 2/4`, presses `U`, checks they are back, then loads four of the five and checks the capacity holds.
+
+The design decision worth remembering is that carried units are *removed* from `Units` rather than flagged as
+aboard. That makes "inside the transport" mean what it says for every rule that walks the world - vision,
+targeting, damage, pathfinding, the minimap, the AI - instead of requiring each of them to remember to skip a
+passenger. The cost is that their ids have to be counted when the next one is allocated and validated on load,
+which the save format and its checks now do.

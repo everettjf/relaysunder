@@ -39,6 +39,11 @@ public partial class Main
     private void DrawWisp(Unit u,Vector2 p,Color color)
     {
         if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
+        if(u.Kind==Kind.Lifter)
+        {
+            DrawLifter(u,p,color);
+            return;
+        }
         if(u.Kind==Kind.Skyhammer)
         {
             DrawSkyhammer(u,p,color);

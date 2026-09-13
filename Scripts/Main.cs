@@ -99,6 +99,7 @@ public partial class Main : Node2D
         SetupStormButton();
         SetupWarheadButton();
         SetupChronoFieldButtons();
+        SetupTransportButton();
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
@@ -371,6 +372,7 @@ public partial class Main : Node2D
         UpdateStormButton();
         UpdateWarheadButton();
         UpdateChronoFieldButtons();
+        UpdateTransportButton();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
@@ -530,6 +532,7 @@ public partial class Main : Node2D
         if(StormInput(e))return;
         if(WarheadInput(e))return;
         if(ChronoFieldInput(e))return;
+        if(TransportInput(e))return;
         if(!paused&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
@@ -592,6 +595,10 @@ public partial class Main : Node2D
                 // steps the unit can finish.
                 bool queue=b.ShiftPressed;
                 var target=PickBattleUnit(sim.Units.Where(u=>u.Team==1&&(force||sim.CanSee(0,u))),b.Position);
+                // Right-clicking a friendly lifter with troops selected boards them, which is the order a
+                // transport game expects; the troops never receive a move order in that case.
+                var ownLifter=target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
+                if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
                 if(target==null&&!sim.InAirBounds(p))return;
                 var oreTarget=sim.Ores.Where(o=>sim.IsExplored(0,o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
                 var ordered=sim.Units.Where(u=>u.Alive&&!u.Building&&selected.Contains(u.Id)).ToArray();

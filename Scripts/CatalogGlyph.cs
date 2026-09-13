@@ -67,6 +67,13 @@ public partial class CatalogGlyph : Control
                 DrawArc(new(17,22),12,Mathf.Pi,Mathf.Tau,24,color,2,true);
                 Line(5,22,29,22);Line(17,10,17,24);Line(9,13,17,24);Line(25,13,17,24);
                 break;
+            case Kind.Lifter:
+                // A twin-rotor airlift with an open bay.
+                Line(4,16,30,16);Line(13,10,13,22,2);Line(21,10,21,22,2);
+                DrawArc(new(9,16),4,0,Mathf.Tau,16,color,1.4f,true);
+                DrawArc(new(25,16),4,0,Mathf.Tau,16,color,1.4f,true);
+                DrawRect(new Rect2(14,18,4,5),color);
+                break;
             case Kind.MissileSilo:
                 // Blast doors, a rail and a nose cone: a silo at catalog size.
                 Line(4,24,30,24,2);Line(4,24,4,14);Line(30,24,30,14);

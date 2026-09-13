@@ -257,6 +257,13 @@ in which friendly units and buildings take no damage at all - from shells, a sto
 **Missile Silo**'s warhead is described above. Charges are owned by their buildings: a blackout pauses them and
 losing the building loses the charge, which is the counter every time.
 
+### Airlift
+
+The **Lifter** (300 credits, needs a barracks) carries four infantry over water, cliffs and walls. Select
+troops and right-click a friendly lifter to board them, then press `U` (or use the sidebar button) to unload
+them onto the nearest clear ground. Passengers are genuinely inside: nothing on the battlefield can see,
+target or damage them until they are dropped, and if the lifter is shot down they are lost with it.
+
 ### Faction superweapons
 
 The four superweapons are faction technology rather than shared content: **Bastion Union** builds the storm

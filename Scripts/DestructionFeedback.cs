@@ -13,6 +13,9 @@ public sealed partial class Simulation
         if(Fielded(unit))return;
         unit.Hp-=amount;
         if(unit.Alive)return;
+        // A transport goes down with its passengers: they were never in the world, and clearing the list is
+        // what makes them unrecoverable rather than a ghost that could be unloaded later.
+        if(unit.Passengers.Count>0)unit.Passengers.Clear();
         int seen=(CanSee(0,unit)?1:0)|(CanSee(1,unit)?2:0);
         Destructions.Add(new(unit.Id,unit.Position,unit.Kind,unit.Building,Time,seen));
         if(Destructions.Count>64)Destructions.RemoveAt(0);

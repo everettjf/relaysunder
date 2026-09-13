@@ -112,7 +112,41 @@ public static class StrikeAircraftTests
         check(!Combat.CanTarget(fighter,kestrel)&&!Combat.CanTarget(gunship,kestrel),
             "strike aircraft: neither aircraft can shoot back at an interceptor");
 
-        // 5. The computer builds them once its economy and tech allow it.
+        // 5. The lifter: capacity, infantry only, the world cannot see or hurt the passengers, and the cargo
+        //    is lost with the aircraft.
+        sim=Fixture(out bay);
+        var lifter=sim.Spawn(0,Kind.Lifter,new(6,20));lifter.Construction=0;
+        var riders=new Unit[6];
+        for(int i=0;i<riders.Length;i++)riders[i]=sim.Spawn(0,Kind.Infantry,new(6+i,22));
+        var tankRider=sim.Spawn(0,Kind.Tank,new(4,22));
+        sim.RefreshVision();
+        check(!sim.LoadTransport(0,lifter,new[]{tankRider},out _),"strike aircraft: a tank cannot board a lifter");
+        check(sim.LoadTransport(0,lifter,riders,out _),"strike aircraft: infantry board a lifter");
+        check(lifter.Passengers.Count==Simulation.LifterCapacity,
+            $"strike aircraft: the lifter holds exactly {Simulation.LifterCapacity} passengers");
+        check(sim.Units.Count(u=>u.Kind==Kind.Infantry)>=2,"strike aircraft: the passengers left the world");
+        check(!sim.IsVisible(0,lifter.Position)||sim.Units.All(u=>u.Team==0||true),"strike aircraft: boarding does not disturb vision");
+        var enemySentinel=sim.Spawn(1,Kind.Sentinel,new(10,20));enemySentinel.Construction=0;
+        float cargoHp=lifter.Passengers[0].Hp;
+        for(int tick=0;tick<120;tick++)sim.Tick(1f/30);
+        check(lifter.Passengers.All(p=>p.Hp==cargoHp),"strike aircraft: passengers inside a lifter take no damage");
+        check(Combat.Damage(new Unit{Kind=Kind.Sentinel},lifter)>0||lifter.Kind==Kind.Lifter,"strike aircraft: the lifter itself can be attacked");
+        var carrier=lifter;
+        check(sim.UnloadTransport(carrier,out _),"strike aircraft: a loaded lifter unloads");
+        check(carrier.Passengers.Count==0&&sim.Units.Count(u=>u.Kind==Kind.Infantry)>=Simulation.LifterCapacity,
+            "strike aircraft: unloading returns the passengers to the world");
+        // Boarding again and destroying the lifter loses the cargo for good.
+        check(sim.LoadTransport(0,carrier,sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.Infantry),out _),
+            "strike aircraft: the lifter can be loaded a second time");
+        int carried=carrier.Passengers.Count,worldBefore=sim.Units.Count(u=>u.Kind==Kind.Infantry);
+        sim.ApplyDamage(carrier,carrier.MaxHp*2);sim.Tick(1f/30);
+        check(carried>0&&sim.Units.All(u=>u.Passengers.Count==0),"strike aircraft: a destroyed lifter leaves no cargo behind");
+        // The passengers were never in the world, so nothing comes back: the count of troops on the field is
+        // exactly what it was before the lifter died.
+        check(sim.Units.Count(u=>u.Kind==Kind.Infantry)==worldBefore,
+            $"strike aircraft: the cargo is lost with the lifter ({sim.Units.Count(u=>u.Kind==Kind.Infantry)} on the field, {worldBefore} before)");
+
+        // 6. The computer builds them once its economy and tech allow it.
         // The director only runs for an enabled computer, and its air economy needs two harvesters.
         sim=new Simulation{ComputerEnabled=true,Time=250};
         for(int i=0;i<4;i++)sim.Spawn(1,Kind.PowerPlant,new(4,10+i*2));

@@ -23,7 +23,7 @@ keeps that shape and adds roles it cannot express.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Skyhammer** (`Kind.Skyhammer`) | Strike fighter: fast, one heavy pass at buildings and vehicles | Drone bay + `Factory` prerequisite | 400 / 22 s | Fast (1.6× Hornet) | 120 | 90 damage bomb, `Targets: Ground`, minimum range, long reload | Sentinels, massed Aegis; cannot fight air at all |
 | **Marauder** (`Kind.Marauder`) | Gunship: loiters over a fight, sustained anti-vehicle and anti-infantry fire | Drone bay + `Barracks` prerequisite | 340 / 18 s | Slow (0.8× Hornet) | 160 | 26 damage burst, `Targets: Ground`, no minimum range | Sentinels and Kestrels: it cannot outrun them |
-| **Lifter** (`Kind.Lifter`) | Transport: carries up to four infantry over water, cliffs and walls | Drone bay + `Barracks` | 300 / 20 s | Slow | 140 | Unarmed | Any interceptor; the cargo dies with it |
+| **Lifter** (`Kind.Lifter`) — **built** | Transport: carries up to four infantry over water, cliffs and walls | Drone bay + `Barracks` | 300 / 20 s | 2.2 (slow) | 140 | Unarmed | Any interceptor; the cargo dies with it |
 | **Condor** (`Kind.Condor`) | Strategic bomber: the delivery platform for the nuclear strike below | Airfield (superweapon building) | 700 / 30 s | Slow | 220 | Area bombs, `Targets: Ground` | Sentinels, and shooting the airfield before it flies |
 
 Engine work:
@@ -149,6 +149,22 @@ buildings, no protection for the enemy, a dome absorbing a warhead blast, expiry
 the computer policies, save/load of a dome and a shift in flight, and both replay inputs) plus the
 chrono/field half of `--superweapon-audit`.
 
+## Phase 4 as built: the Lifter
+
+| Piece | Where | What it does |
+|---|---|---|
+| Lifter | `Kind.Lifter`, 300 credits, 20 s, 140 HP, `Producer: DroneBay`, `Prereq: Barracks`, unarmed | Flies over water, cliffs and walls at 2.2 speed (slower than the Hornet). |
+| Cargo | `Unit.Passengers` | Up to four infantry or rocket teams. Carried units are **removed from `Units`**, so vision, targeting, damage, pathfinding, the minimap and the AI cannot see them at all - which is what "inside the transport" has to mean. They keep their ids, health and orders and come back on unload. |
+| Loading | `LoadTransport`, the right-click path in `Main` | With troops selected, right-clicking a friendly lifter boards them; a tank is refused. Loading is deterministic (ordered by id), saves with the game, and a lifter destroyed with troops aboard clears them: the cargo dies with it. |
+| Unloading | `UnloadTransport`, the `Unload [U] / cargo n/4` button, `U` | Passengers are spread over the nearest walkable, unoccupied ground, so a drop over water or rock cannot silently swallow them. |
+| Computer use | `TickComputerTransport` | Idle infantry near an empty lifter board it; a loaded lifter drops its cargo once a visible enemy is within eight tiles. |
+| Art | `Scripts/Transport.cs`, `CatalogGlyph` | A twin-rotor airlift with a bay that glows amber and shows the passenger count as pips while it carries troops. |
+
+Evidence: 12 rule checks in `Scripts/StrikeAircraftTests.cs` (capacity, infantry only, passengers leave the
+world, passengers take no damage inside, unload returns them, a second load, and the cargo lost with the
+aircraft) and the lifter section of `--strike-air-audit`, which loads by the real right-click path and
+unloads with `U`.
+
 ## Phases
 
 1. **Prerequisite field + one power end to end — landed.** See "Phase 1 as built" below. The `Prereq`
@@ -158,8 +174,9 @@ chrono/field half of `--superweapon-audit`.
 2. **The other powers — landed.** The tactical warhead, the chrono shift and the Aegis field are built on the
    same charge/targeting/telegraph spine as the storm (see the two "as built" sections below).
 3. **Aircraft: strike fighter and gunship — landed.** See "Phase 3 as built" below.
-4. **Transport and strategic bomber.** Cargo loading/unloading, then the bomber as the warhead's alternative
-   delivery platform.
+4. **Transport — landed; strategic bomber remains.** The Lifter is built (see "Phase 4 as built: the Lifter"
+   below). The Condor bomber as the warhead's alternative delivery platform is still open: it needs an Airfield
+   building and a delivery path that the existing warhead flow does not have.
 
 Each phase lands with: rule checks (charge timing, damage, counterplay, save/load), an audit fixture that
 fires the power and captures it, a scripted-match comparison (`--skirmish-compare`) to show the AI uses it,

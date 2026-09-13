@@ -68,6 +68,8 @@ public static class SaveGame
             }
             if(u.Action=="scout"&&(u.Kind!=Kind.Wisp||u.Target<30000||u.Target>30004))throw new InvalidDataException("Invalid scout mission.");
             if(u.ServiceBay < -1 || u.ServiceBay>=0&&(!(u.Airborne||u.Seaborne)||!s.Units.Any(b=>b.Id==u.ServiceBay&&b.Kind==(u.Seaborne?Kind.Shipyard:Kind.DroneBay)&&b.Team==u.Team)))throw new InvalidDataException("Invalid drone service assignment.");
+            if(u.Passengers.Any(rider=>rider==null||rider.Id<0||rider.Id>1_000_000||rider.Team!=u.Team||!Fin(rider.Hp)||rider.Hp<=0))
+                throw new InvalidDataException("Invalid transport cargo.");
             foreach(var q in u.Queue)if(q==null||!Enum.IsDefined(q.Kind)||Content.Get(q.Kind).Producer!=u.Kind||!Fin(q.Remaining))throw new InvalidDataException("Invalid production queue.");
         }
         for(int team=0;team<2;team++)if(s.Units.Count(u=>u.Team==team&&u.Kind==Kind.Base)!=1||!s.Units.Any(u=>u.Team==team&&u.Kind==Kind.Base&&u.Alive))throw new InvalidDataException("Save has no active command core.");
@@ -127,7 +129,9 @@ public sealed partial class Simulation
     public static Simulation Restore(SavedGame s)
     {
         var sim=new Simulation(s.MapIndex,expandedMap:s.Version>=3&&s.ExpandedMap){Difficulty=s.Difficulty,Time=s.Time,directorAt=s.DirectorAt,Applied=s.Applied,ComputerEnabled=s.ComputerEnabled,RelayOwner=s.RelayOwner,RelayCapturing=s.RelayCapturing,RelayProgress=s.RelayProgress,RelayContested=s.RelayContested};
-        sim.Units.Clear();sim.Units.AddRange(s.Units);sim.nextId=sim.Units.Max(u=>u.Id)+1;
+        sim.Units.Clear();sim.Units.AddRange(s.Units);// A lifter holds its passengers outside `Units`, so their ids count when the next one is allocated.
+        var allIds=sim.Units.Select(u=>u.Id).Concat(sim.Units.SelectMany(u=>u.Passengers).Select(p=>p.Id)).ToArray();
+        sim.nextId=(allIds.Length==0?0:allIds.Max())+1;
         foreach(var u in sim.Units){u.Revision++;u.LastRequest=-100;u.SchedulingStartedAt=s.Time;}
         sim.Ores.Clear();sim.Ores.AddRange(s.Ores);sim.Shells.Clear();sim.Shells.AddRange(s.Shells);sim.Supports.AddRange(s.Supports);
 sim.Storms.Clear();foreach(var storm in s.Storms)sim.Storms.Add(storm);

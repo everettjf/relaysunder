@@ -66,8 +66,12 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
   computer use, procedural art and 26 rule checks plus `--strike-air-audit`. `--rotation-render-audit` derives
   its roster from `Content.Troops`, so the new roles are in it; the windowed audit must be re-run with a
   display to confirm the pixels.
-- [ ] Phase 4: the Lifter cargo transport (load/unload, the largest single item in the plan) and the Condor
-  bomber as the warhead's alternative delivery platform.
+- [x] Phase 4a: the Lifter transport (300 credits, four infantry, carried units removed from the world so
+  nothing can see or hurt them, right-click to load, `U` to unload onto clear ground, cargo lost with the
+  aircraft, a simple computer airlift). 12 rule checks and the lifter section of `--strike-air-audit`.
+- [ ] Phase 4b: the Condor strategic bomber as the warhead's alternative delivery platform. It needs an
+  Airfield building and a delivery path the current warhead flow does not have, so it is a small project of
+  its own rather than a variant of the Skyhammer.
 - [ ] Storm balance pass with the owner: 300 s charge, radius 6, 120/60 damage and the 8 s blackout are first
   passes, and the scripted baseline has not been re-measured with the conduit in the computer's build plan.
 - [ ] Re-run `python3 tools/verify_release.py --determinism` **with a display** before calling a build
