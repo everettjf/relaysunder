@@ -1,5 +1,13 @@
 # Store artwork drafts
 
+## Portrait v1
+
+`signal-front-portrait-v1.png`: 1146 × 1372, SHA-256 `4728f81f52370d0a09f6e64c5f4086c948f455758534dc7e23ede3978ebbc1bf`. Generated through the built-in image tool from landscape v1 as the style/identity reference; exact prompt retained in `portrait-v1.prompt.txt`. Copied unchanged from `exec-e7f1b307-85f4-4c96-880b-104f05a2d8f9.png`.
+
+Inspected: complete SIGNAL FRONT title, intact twin-rotor drone, warm cloud backdrop and distant anti-aircraft towers. This is a portrait master draft, not yet an exact 748 × 896 store export or a 600 × 900 library export. Owner approval and final-size checks remain pending.
+
+## Landscape v1
+
 Dimensions: 1774 × 887 pixels. SHA-256: `4e240c2b7168b119e1e62ddefed33d16aca6913402406b049ced93958c33ab4c`.
 
 `signal-front-landscape-v1.png` is illustrated promotional key art, not a gameplay screenshot. It has not been uploaded or approved as final store artwork. Final storefront sizes, small-size legibility, vertical compositions and owner acceptance remain pending.

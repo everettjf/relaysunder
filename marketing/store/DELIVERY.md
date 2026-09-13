@@ -9,7 +9,7 @@ Dimensions checked against Valve's [Graphical Assets Overview](https://partner.s
 | Store header capsule | 920 × 430 | Landscape reference available; final composition/export missing |
 | Small capsule | 462 × 174 | Missing; prioritize title readability at 120 × 45 and 184 × 69 |
 | Main capsule | 1232 × 706 | Landscape reference available; final composition/export missing |
-| Vertical capsule | 748 × 896 | Missing; needs a separate portrait composition |
+| Vertical capsule | 748 × 896 | Portrait v1 master available; exact-size export and acceptance pending |
 | Gameplay screenshots | 1920 × 1080 minimum, 16:9 | Final accepted-build captures missing |
 | Shortcut icon | 256 × 256 PNG or ICO | Approved drone identity exists; Steam export missing |
 | App icon | 184 × 184 JPG | Approved drone identity exists; Steam export missing |
