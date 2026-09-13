@@ -13,7 +13,7 @@ public partial class Main
     private readonly Dictionary<Kind,Button> buildButtons=new();
     private void SetupEconomyUI()
     {
-        sidebar=Panel(ui,new(988,0),new(292,800),UiPalette.Panel);
+        sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Paper));sidebar.Theme=CreateInterfaceTheme(true);sidebar.SetMeta("paper_surface",true);
         LabelAt(sidebar,"SIGNAL FRONT",new(18,20),new(195,26),16,UiPalette.Foreground);
         LabelAt(sidebar,"COMMAND / LOCAL",new(18,51),new(240,18),10,muted);
         SetupBattleOptions();
@@ -83,7 +83,7 @@ public partial class Main
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(18,710),new(256,30),SelectAll);
         network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
-        var bottom=Panel(ui,new(20,680),new(944,107),UiPalette.Panel);bottomHud=bottom;
+        var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Paper));bottom.Theme=CreateInterfaceTheme(true);bottom.SetMeta("paper_surface",true);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
         feed=LabelAt(bottom,"",new(14,61),new(916,35),11,cyan);
     }

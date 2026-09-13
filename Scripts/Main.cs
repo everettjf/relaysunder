@@ -94,7 +94,7 @@ public partial class Main : Node2D
         SetupAudio();
         DisplayServer.WindowSetTitle("SIGNAL FRONT - Local Intelligence");
         ui=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Theme=CreateInterfaceTheme()};AddChild(ui);
-        hud=LabelAt(ui,"",new(28,22),new(920,48),13);
+        hud=LabelAt(ui,"",new(28,22),new(920,48),13,new Color(UiPalette.Ink));
         SetupEconomyUI();
         SetupStormButton();
         SetupWarheadButton();
@@ -150,8 +150,16 @@ public partial class Main : Node2D
     private Control Panel(Control parent,Vector2 p,Vector2 size,Color color)
     {var c=new Panel{Position=p,Size=size};var s=new StyleBoxFlat{BgColor=color,BorderColor=new Color(UiPalette.Border),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6};c.AddThemeStyleboxOverride("panel",s);parent.AddChild(c);return c;}
     private Font font=>Loc.File;
+    private Color PaperLabelColor(Node parent,Color? color)
+    {
+        for(Node? node=parent;node!=null;node=node.GetParent())
+            if(node.HasMeta("paper_surface"))
+                return color==muted?new Color(UiPalette.PaperMuted):color==cyan||color==UiPalette.Technology?new Color("086777")
+                    :color==red?new Color("a43d2d"):new Color(UiPalette.Ink);
+        return color??UiPalette.Foreground;
+    }
     private Label LabelAt(Control parent,string text,Vector2 p,Vector2 size,int fs,Color? color=null)
-    {var l=new Label{Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",color??UiPalette.Foreground);parent.AddChild(l);Loc.Bind(l,text);return l;}
+    {var l=new Label{Position=p,Size=size,AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);l.AddThemeColorOverride("font_color",PaperLabelColor(parent,color));parent.AddChild(l);Loc.Bind(l,text);return l;}
     private Button ButtonAt(Control parent,string text,Vector2 p,Vector2 size,Action action)
     {var b=new Button{Position=p,Size=size,FocusMode=Control.FocusModeEnum.None};b.Pressed+=()=>{action();PlayCue("click");};parent.AddChild(b);Loc.Bind(b,text);return b;}
     private const string RulesOnlyModel="Rules only (no model)";
@@ -884,7 +892,8 @@ public partial class Main : Node2D
         if(measureDrawSubmission)drawPhaseMilliseconds.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         drawingBattle=false;
         DrawSetTransform(Vector2.Zero);
-        DrawRect(new Rect2(0,0,BattleRight+8,88),ink);
+        DrawRect(new Rect2(0,0,BattleRight+8,88),new Color(UiPalette.Paper));
+        DrawRect(new Rect2(0,85,BattleRight+8,3),UiPalette.Accent);
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawMinimap();RecordDrawPhase("minimap",phaseStart);
         DrawDefenseCoverageLegend();

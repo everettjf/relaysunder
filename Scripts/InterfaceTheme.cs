@@ -12,11 +12,11 @@ public partial class Main
         var theme=new Theme{DefaultFontSize=11};
         string surface=light?UiPalette.Paper:UiPalette.Surface;
         string raised=light?UiPalette.PaperRaised:UiPalette.Raised;
-        string hover=light?"dbe4e9":UiPalette.Hover;
+        string hover=light?"f8d6ad":UiPalette.Hover;
         string text=light?UiPalette.Ink:UiPalette.Text;
         string secondary=light?UiPalette.PaperMuted:UiPalette.Muted;
         string focusColor=light?"006e82":UiPalette.Signal;
-        string border=light?"75838e":UiPalette.Border;
+        string border=light?"9c7961":UiPalette.Border;
         foreach(var type in new[]{"Label","RichTextLabel","CheckBox","CheckButton"})
         {
             theme.SetColor("font_color",type,new Color(text));

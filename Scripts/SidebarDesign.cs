@@ -15,7 +15,7 @@ public partial class Main
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
-            var surface=InterfaceSurface(state switch{"hover"=>UiPalette.Hover,"pressed"=>"3e463f","disabled"=>UiPalette.Surface,_=>UiPalette.Raised},"00000000",4);
+            var surface=InterfaceSurface(state switch{"hover"=>"f8d6ad","pressed"=>"f9bb80","disabled"=>"e1d2bd",_=>UiPalette.PaperRaised},"00000000",4);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
             surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:UiPalette.Border);
             button.AddThemeStyleboxOverride(state,surface);
@@ -47,8 +47,9 @@ public partial class Main
         button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
         var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=compact;
         // The warning colour keys off the template, not the rendered words, so it survives a language switch.
-        labels.Status.Modulate=unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color("d7b783"):muted;
-        labels.Name.Modulate=labels.Price.Modulate=unavailable?new Color(.58f,.63f,.72f):Colors.White;
+        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color("8e431f"):new Color(UiPalette.PaperMuted));
+        labels.Name.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.PaperMuted:UiPalette.Ink));
+        labels.Price.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.PaperMuted:"086777"));
     }
     // A catalog line is a template plus its values: the button needs the short form, the tooltip needs the
     // full one, and both have to be rendered in the language that is active when they are drawn.

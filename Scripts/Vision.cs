@@ -59,13 +59,13 @@ public partial class Main
                 while(++x<sim.Width&&!sim.Visible[0,x,y]&&sim.Explored[0,x,y]==explored){}
                 var first=Project(new(start,y));var last=Project(new(x-1,y));
                 DrawColoredPolygon(new[]{first+new Vector2(0,sim.ExpandedMap?-12:-12.5f),last+new Vector2(sim.ExpandedMap?21:21.5f,0),last+new Vector2(0,sim.ExpandedMap?12:12.5f),first+new Vector2(sim.ExpandedMap?-21:-21.5f,0)},
-                    sim.ExpandedMap?new Color(.10f,.15f,.21f,explored?.38f:.58f):
-                    explored?new Color(.025f,.045f,.06f,.7f):new Color("19212d"));
+                    sim.ExpandedMap?new Color(.25f,.18f,.14f,explored?.38f:.58f):
+                    explored?new Color(.13f,.09f,.07f,.7f):new Color("594b43"));
             }
         }
         var mapEdge=new[]{Project(new(-.5f,-.5f)),Project(new(sim.Width-.5f,-.5f)),
             Project(new(sim.Width-.5f,sim.Height-.5f)),Project(new(-.5f,sim.Height-.5f)),Project(new(-.5f,-.5f))};
-        DrawPolyline(mapEdge,new Color("354151"),1,true);
+        DrawPolyline(mapEdge,new Color("a4876c"),1,true);
         foreach(var ore in sim.Ores.Where(o=>sim.IsExplored(0,o.Position)))
         {
             int amount=sim.KnownOreAmount(0,ore);

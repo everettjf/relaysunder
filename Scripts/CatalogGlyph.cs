@@ -7,7 +7,7 @@ public partial class CatalogGlyph : Control
     public Texture2D? TurretPlatform { get; set; }
     public override void _Draw()
     {
-        var color=new Color("9bb9da");
+        var color=new Color("47666c");
         if(Kind is Kind.Infantry or Kind.Rocket)
         {
             DrawSetTransform(new Vector2(12,22),0,new Vector2(.9f,.9f));
