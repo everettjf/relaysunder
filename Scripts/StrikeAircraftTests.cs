@@ -57,6 +57,24 @@ public static class StrikeAircraftTests
         check(gate.RecruitmentRequirement(0,Kind.Marauder,gate.Units.First(u=>u.Kind==Kind.DroneBay).Id)=="",
             "strike aircraft: barracks plus drone bay is enough for the gunship");
 
+        foreach(var action in new[]{"move","advance"})
+        {
+            var pass=Fixture(out _);
+            var runner=pass.Spawn(0,Kind.Skyhammer,new(5,20));
+            var obstacle=pass.Spawn(1,Kind.Tank,new(8,20));
+            var destination=new Vector2(20,20);
+            pass.Order(runner,action,-1,destination,"Player transit",true);pass.RefreshVision();
+            pass.Tick(1f/30);
+            check(runner.PassUntil>pass.Time,$"strike pass: {action} encounters and bombs a target");
+            check(runner.Goal==destination,$"strike pass: {action} keeps its original destination during breakaway");
+            obstacle.Hp=0;
+            pass=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(pass.Snapshot())));
+            runner=pass.Get(runner.Id)!;
+            for(int tick=0;tick<300;tick++)pass.Tick(1f/30);
+            check(runner.Position.DistanceTo(destination)<1&&runner.Goal==destination,
+                $"strike pass: saved {action} resumes and reaches its original destination");
+        }
+
         // 2. The flight model: the fighter is fast with a long reload and a minimum range, the gunship slow,
         //    tough and firing in bursts with no minimum range.
         var sim=Fixture(out var bay);

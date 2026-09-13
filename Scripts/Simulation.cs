@@ -763,7 +763,13 @@ public sealed partial class Simulation
             {
                 var exit=u.Position+u.PassHeading*7f;
                 exit=new(Math.Clamp(exit.X,0.5f,Width-.5f),Math.Clamp(exit.Y,0.5f,Height-.5f));
-                u.Path.Clear();u.Path.Add(exit);u.Goal=exit;u.RepathAt=Time+.5f;
+                u.Path.Clear();u.Path.Add(exit);u.RepathAt=Time+.5f;
+            }
+            else if(u.Kind==Kind.Skyhammer&&u.PassUntil>0)
+            {
+                // The bombing pass is temporary steering, not a replacement mission.
+                u.PassUntil=0;u.Path.Clear();u.RepathAt=Time;
+                if(u.Action is "move" or "advance" or "retreat")RequestPath(u);
             }
             if(u.Building||u.Action=="hold")continue;
             if(target!=null&&(u.Action=="repair"||(u.Action=="attack"&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)))&&Time>=u.RepathAt)Destination(u,target.Position);
