@@ -43,15 +43,29 @@ public partial class Main
         for(int sign=-1;sign<=1;sign+=2)
         {
             float inner=sign*7,outer=sign*12;
-            HullFace(new Color("172b33"),P(-14,inner,2),P(13,inner,2),P(17,outer,2),P(12,outer),P(-15,outer),P(-18,inner));
-            HullFace(new Color("6e797f"),P(-15,inner,5),P(12,inner,5),P(16,sign*10,5),P(12,outer,5),P(-14,outer,5),P(-17,sign*10,5));
+            HullFace(new Color("292b2b"),P(-14,inner,2),P(13,inner,2),P(17,outer,2),P(12,outer),P(-15,outer),P(-18,inner));
+            HullFace(new Color("968b76"),P(-15,inner,5),P(12,inner,5),P(16,sign*10,5),P(12,outer,5),P(-14,outer,5),P(-17,sign*10,5));
         }
-        HullFace(new Color("899594"),P(-14,-7,5),P(13,-7,5),P(18,0,5),P(13,7,5),P(-14,7,5),P(-17,0,5));
+        HullFace(new Color("c1b49a"),P(-14,-7,5),P(13,-7,5),P(18,0,5),P(13,7,5),P(-14,7,5),P(-17,0,5));
         // Preserve face order while submitting the hull as one colored triangle array.
         if(indexCount==tankHullIndices.Length)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices,tankHullVertices,tankHullColors);
         else if(indexCount>0)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices[..indexCount],tankHullVertices,tankHullColors);
+        // Raised outer armor walls give the drive pods real depth. Draw only
+        // camera-facing walls so rear faces never paint across the deck.
+        void PodWall(float ax,float ay,float bx,float by)
+        {
+            var normal=forward*(by-ay)-side*(bx-ax);
+            if(normal.X+normal.Y<=0)return;
+            DrawProjectedQuad(this,normal.X>normal.Y?new Color("887c65"):new Color("5b5549"),
+                P(ax,ay,1),P(bx,by,1),P(bx,by,5),P(ax,ay,5));
+            DrawLine(P(ax,ay,5),P(bx,by,5),new Color("d7c7a7"),.65f,true);
+        }
+        PodWall(-14,-12,12,-12);PodWall(12,-12,16,-10);PodWall(16,-10,12,-7);
+        PodWall(12,7,16,10);PodWall(16,10,12,12);PodWall(12,12,-14,12);
+        PodWall(-14,12,-17,10);PodWall(-17,10,-15,7);
+        PodWall(-15,-7,-17,-10);PodWall(-17,-10,-14,-12);
         tankTrackRail[0]=P(-12,-9,6);tankTrackRail[1]=P(3,-9,6);tankTrackRail[2]=P(-12,9,6);tankTrackRail[3]=P(3,9,6);
         DrawMultiline(tankTrackRail,teamColor,2.5f,true);
         // Recessed rear cooling deck, raised faceted turret and a split rail barrel.
@@ -65,9 +79,10 @@ public partial class Main
                 for(int panel=0;panel<3;panel++)
                 {
                     float x=-12+panel*8;
-                    DrawProjectedQuad(this,new Color(panel==2?"a1aba6":"85928f"),
+                    DrawProjectedQuad(this,new Color(panel==2?"ddd0b4":"bdaf94"),
                         P(x,sign*7.5f,5.6f),P(x+6,sign*7.5f,5.6f),P(x+5,sign*11,5.6f),P(x-1,sign*11,5.6f));
-                    DrawLine(P(x,sign*8,5.8f),P(x+5,sign*8,5.8f),new Color("c1c6b9"),.65f,true);
+                    DrawLine(P(x,sign*8,5.8f),P(x+5,sign*8,5.8f),new Color("eee1c5"),.65f,true);
+                    DrawLine(P(x+6,sign*7.5f,5.7f),P(x+5,sign*11,5.7f),new Color("544d43"),.65f,true);
                 }
                 DrawLine(P(-13,sign*9,6),P(-10,sign*9,6),new Color("e5ad66"),1.2f,true);
                 DrawLine(P(10,sign*8,6),P(13,sign*8,6),teamColor.Lightened(.3f),1.5f,true);
@@ -76,22 +91,22 @@ public partial class Main
                 DrawLine(P(-13+vent*1.3f,-4,6.2f),P(-13+vent*1.3f,4,6.2f),new Color("182d37"),.8f,true);
         }
         tankTurretBase[0]=P(-7,-5,8);tankTurretBase[1]=P(6,-5,8);tankTurretBase[2]=P(10,0,8);tankTurretBase[3]=P(6,5,8);tankTurretBase[4]=P(-7,5,8);tankTurretBase[5]=P(-10,0,8);
-        DrawColoredPolygon(tankTurretBase,new Color("314b57"));
+        DrawColoredPolygon(tankTurretBase,new Color("4c4a42"));
         tankTurretTop[0]=P(-7,-5,11);tankTurretTop[1]=P(5,-5,11);tankTurretTop[2]=P(9,0,11);tankTurretTop[3]=P(5,5,11);tankTurretTop[4]=P(-7,5,11);tankTurretTop[5]=P(-10,0,11);
-        DrawColoredPolygon(tankTurretTop,new Color("b5beb6"));
+        DrawColoredPolygon(tankTurretTop,new Color("e3d7bd"));
         // Faceted turret walls retain volume when the view turns side-on.
         void TurretWall(float ax,float ay,float bx,float by)
         {
             var normal=forward*(by-ay)-side*(bx-ax);
             if(normal.X+normal.Y<=0)return;
-            var shade=normal.X>normal.Y?new Color("56646b"):new Color("374851");
+            var shade=normal.X>normal.Y?new Color("9b907b"):new Color("6d6455");
             DrawProjectedQuad(this,shade,P(ax,ay,8),P(bx,by,8),P(bx,by,11),P(ax,ay,11));
         }
         TurretWall(-7,-5,5,-5);TurretWall(5,-5,9,0);TurretWall(9,0,5,5);
         TurretWall(5,5,-7,5);TurretWall(-7,5,-10,0);TurretWall(-10,0,-7,-5);
         if(battleZoom>=.7f)
         {
-            DrawProjectedQuad(this,new Color("657575"),P(-3,-3,11.2f),P(3,-3,11.2f),P(5,0,11.2f),P(-2,0,11.2f));
+            DrawProjectedQuad(this,new Color("a5987e"),P(-3,-3,11.2f),P(3,-3,11.2f),P(5,0,11.2f),P(-2,0,11.2f));
             DrawLine(P(-2,-2.5f,11.5f),P(2,-2.5f,11.5f),new Color("d1d3c5"),.7f,true);
             DrawProjectedQuad(this,new Color("31444e"),P(-6,1,11.5f),P(-2,1,11.5f),P(-2,3.5f,11.5f),P(-6,3.5f,11.5f));
             DrawLine(P(-5,2,12),P(-3,2,12),teamColor.Lightened(.35f),1,true);

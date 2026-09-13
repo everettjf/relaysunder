@@ -1,0 +1,7 @@
+# Tank material reference v2
+
+Generated with the built-in image_gen tool on 2026-09-13. Original copied unchanged. RGBA 1254×1254 with alpha range 0–255; the image has visible colored edge flecks, so it is a material reference, not an approved production sprite. It is excluded from game export by art/.gdignore.
+
+The attempted clean eight-direction redraw produced an RGB checkerboard image and was rejected. This single-direction reference improves the ivory/graphite material separation, but neither result completes the direction-atlas requirement. No local pixel edits were performed.
+
+Prompt: One isolated futuristic RTS battle tank sprite on a genuine transparent background (RGBA alpha). Exactly ONE tank, no grid, no checkerboard, no backdrop, no floor or shadow, no labels or text. Orthographic isometric game view pitched 35 degrees downward, tank facing diagonally down-right. Compact broad tracked hull, substantial height and normal realistic proportions, faceted raised turret with a forward railgun. Warm ivory ceramic armor and champagne metal, dark graphite recessed tracks, subtle cyan sensor, tiny amber running lights. High-quality prerendered 2D strategy-game asset matching detailed industrial futuristic buildings. Crisp clean silhouette and anti-aliased transparent edges, no neon outline, no gritty speckles outside the object. Tank occupies central 70 percent of a square canvas with ample empty transparent margin around barrel and tracks. Consistent soft light from upper left. This is a production transparent sprite, not an illustration or icon.
