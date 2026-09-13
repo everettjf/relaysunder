@@ -2,6 +2,10 @@
 
 This report records repository evidence. It does not clear the source for distribution or change any license notice.
 
+## Current priority — owner decision
+
+The owner requested that provenance investigation be paused and development continue as closed source, with open sourcing reconsidered later if needed. Keep existing notices and this unresolved record; do not treat the priority decision as a finding about code origin. Resume review when preparing public distribution or reconsidering the project license. This investigation is not a gate for ongoing local development and playtesting.
+
 ## Intended policy and conflicting files
 
 `docs/OPENRA_REFERENCE.md` records the project decision to remain closed source and use OpenRA only as a design reference. `THIRD_PARTY.md` also describes OpenRA as reviewed only. The README describes a rights-retained repository, with no root `LICENSE` file.
