@@ -21,7 +21,7 @@ This is not a claim that every M1–M4 requirement is complete. Remaining gates 
 
 ## Full sweep status
 
-The historical complete sweep on source `993538b` and archive `23410bd` finished 21/22. A later targeted diagnostic confirmed the edge-scroll failure occurred without window focus. Native focused interaction remains unverified. This new archive suite passes, but the entire current-source release sweep and focused dense performance have not yet been repeated. See [full sweep review](playtests/m4/full-sweep-review.md). This candidate is not fully accepted.
+Current source `ff840b9` / runtime `f340887` completed the full native/determinism sweep with **21/22 gates passed**, exit 1. The native UI window did not gain focus after GrabFocus, so focused edge scrolling remains uncertified. Every other gate passed, including extracted archive and two-run determinism (87 result lines byte-identical). See [current review](playtests/m4/current-sweep-review.md). Focused dense performance and human experience remain open; this candidate is not fully accepted.
 
 ## Short player check when ready
 
