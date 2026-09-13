@@ -207,3 +207,7 @@ implemented and measured; it is **worse** on these open maps (22.8–48.4 ms per
 default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
 `playtests/routing-flat-at-cap.log`, `playtests/routing-hierarchical-at-cap.log` and
 `playtests/routing-burst-smoothed-at-cap.log`.
+
+## Current isolated coastal match (30f19e2)
+
+A full native 4K Tempest Coast match on Apple M3 Pro completed with 53 peak mobile units and four naval units. Median frame interval was 16.66 ms and P95 17.08 ms; raw maximum 1659.64 ms includes synchronous audit screenshots. All four intervals above 33 ms are recorded and discussed in [the run report](playtests/m4/native-coast-performance.md). This is local-rules battle evidence, not full-cap or model-concurrent certification, and it predates the final exported candidate.
