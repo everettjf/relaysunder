@@ -368,5 +368,4 @@ No Command & Conquer or Red Alert asset, brand or audio file is included. Comman
 Command & Conquer: Red Alert™ are trademarks or registered trademarks of Electronic Arts Inc.; this is an
 independent project that is not affiliated with, endorsed by or supported by Electronic Arts Inc.
 
-The repository is **not** currently licensed for reuse: the copyright holder retains all rights. If that
-changes, the license will be stated here and in a `LICENSE` file.
+The intended project policy is closed source / rights retained. Some source files currently contain conflicting license headers referring to an absent `LICENSE` file; their provenance and notices are under review in [SOURCE_LICENSE_REVIEW.md](docs/SOURCE_LICENSE_REVIEW.md). Do not treat this README as resolving or overriding those file notices. Public distribution clearance remains open.
