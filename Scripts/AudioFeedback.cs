@@ -133,21 +133,10 @@ public partial class Main
     }
     private void ToggleFullscreen()
     {
-        var window=GetWindow();
-        if(window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen)
-        {
-            var usable=DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
-            window.Mode=Window.ModeEnum.Windowed;
-            if(usable.Size.X>0&&usable.Size.Y>0)
-            {
-                // Leave room for the desktop and title bar; both APIs use screen pixels.
-                int height=Math.Max(1,(int)Math.Min(usable.Size.Y*.85,usable.Size.X*.85/1.6));
-                window.Size=new Vector2I((int)(height*1.6),height);
-                window.Position=usable.Position+(usable.Size-window.Size)/2;
-            }
-        }
-        else window.Mode=Window.ModeEnum.Fullscreen;
-        UpdateDisplayModeLabel();
+        if(!displayModeTransition.IsCompleted)return;
+        var target=GetWindow().Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen
+            ?Window.ModeEnum.Windowed:Window.ModeEnum.Fullscreen;
+        displayModeTransition=ChangeDisplayMode(target);
     }
     // The label names the mode the window is in right now, so it is bound as a renderer: switching language
     // re-reads the sentence and toggling fullscreen re-reads the state.

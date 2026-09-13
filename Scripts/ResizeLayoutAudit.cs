@@ -29,13 +29,24 @@ public partial class Main
             // is asserted.
             if(!headless)
             {
-                for(int attempt=0;attempt<5&&window.Mode!=Window.ModeEnum.Windowed;attempt++)
-                {
-                    window.Mode=Window.ModeEnum.Windowed;
-                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                }
+                await WaitForWindowMode(Window.ModeEnum.Fullscreen);
+                displayModeButton.EmitSignal(Button.SignalName.Pressed);
+                var transition=displayModeTransition;
+                ToggleFullscreen();
+                if(!ReferenceEquals(transition,displayModeTransition))
+                    throw new Exception("Repeated fullscreen input started a competing transition");
+                await transition;
                 if(window.Mode!=Window.ModeEnum.Windowed)
-                    throw new Exception($"Resize audit could not leave fullscreen mode (mode={window.Mode})");
+                    throw new Exception("Fullscreen control did not reach windowed mode");
+                displayModeButton.EmitSignal(Button.SignalName.Pressed);
+                await displayModeTransition;
+                if(window.Mode!=Window.ModeEnum.Fullscreen)
+                    throw new Exception("Display control did not return to fullscreen");
+                displayModeButton.EmitSignal(Button.SignalName.Pressed);
+                await displayModeTransition;
+                if(window.Mode!=Window.ModeEnum.Windowed||displayModeButton.Disabled)
+                    throw new Exception("Display control did not finish its second windowed transition");
+                GD.Print("DISPLAY_TRANSITION_OK: actual display control roundtrip, repeated input serialized");
             }
             running=true;paused=false;menu.Visible=false;sidebar.Visible=true;result.Visible=false;
             var applied=new System.Collections.Generic.List<string>();
@@ -116,7 +127,11 @@ public partial class Main
         }
         finally
         {
-            if(!headless){window.Size=previousSize;window.Mode=previousMode;}
+            if(!headless)
+            {
+                await WaitForWindowMode(previousMode);
+                if(previousMode==Window.ModeEnum.Windowed)window.Size=previousSize;
+            }
             for(int settle=0;settle<6;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             ApplyResponsiveLayout();
             if(Math.Abs(ScreenSize.X-previousSize.X)>2||Math.Abs(ScreenSize.Y-previousSize.Y)>2)
