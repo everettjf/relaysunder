@@ -43,3 +43,7 @@ Do not derive siege DPS simply from Combat.Damage: moving shells, area resolutio
 For each map run Bastion and Veil, record policy/seed/build, first meaningful contact, expansion, income, army composition, major losses, support use and match end. Compare cause before changing values. Existing scripted-player policies are not human strength ratings.
 
 Pending M2 outputs: actual six-combination review, targeted counter-engagements where uncertainty persists, any justified data/layout changes and user pacing feedback. This baseline does not close M2.
+
+## Follow-up evidence
+
+The [18-case difficulty matrix](playtests/m2/focus-difficulty-recovered.md) now completes after strike-mission fixes. [Basic counters](playtests/m2/counter-engagements.md) and [mixed drone escort](playtests/m2/mixed-drone-counter.md) support existing roles without changing values. These supersede the earlier pending automated evidence, while real-play pacing, terrain tactics and subjective faction balance remain unverified.
