@@ -18,6 +18,9 @@ public partial class Main
     private readonly Vector2[] tankBarrelRail=new Vector2[4];
     private readonly Vector2[] tankTurretBase=new Vector2[6];
     private readonly Vector2[] tankTurretTop=new Vector2[6];
+    private readonly ProjectedQuadBatch tankFaceBatch=new(10);
+    private readonly Vector2[] tankPodEdges=new Vector2[20];
+    private readonly Vector2[] tankArmorHighlights=new Vector2[12],tankArmorSeams=new Vector2[12],tankCoolingLines=new Vector2[8];
     private void DrawBattleTank(Unit unit,Vector2 position,Color teamColor)
     {
         var forward=unit.Facing.Normalized();
@@ -54,18 +57,21 @@ public partial class Main
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),tankHullIndices[..indexCount],tankHullVertices,tankHullColors);
         // Raised outer armor walls give the drive pods real depth. Draw only
         // camera-facing walls so rear faces never paint across the deck.
+        int podEdgeCount=0;
         void PodWall(float ax,float ay,float bx,float by)
         {
             var normal=forward*(by-ay)-side*(bx-ax);
             if(normal.X+normal.Y<=0)return;
-            DrawProjectedQuad(this,normal.X>normal.Y?new Color("887c65"):new Color("5b5549"),
+            tankFaceBatch.Add(normal.X>normal.Y?new Color("887c65"):new Color("5b5549"),
                 P(ax,ay,1),P(bx,by,1),P(bx,by,5),P(ax,ay,5));
-            DrawLine(P(ax,ay,5),P(bx,by,5),new Color("d7c7a7"),.65f,true);
+            tankPodEdges[podEdgeCount++]=P(ax,ay,5);tankPodEdges[podEdgeCount++]=P(bx,by,5);
         }
         PodWall(-14,-12,12,-12);PodWall(12,-12,16,-10);PodWall(16,-10,12,-7);
         PodWall(12,7,16,10);PodWall(16,10,12,12);PodWall(12,12,-14,12);
         PodWall(-14,12,-17,10);PodWall(-17,10,-15,7);
         PodWall(-15,-7,-17,-10);PodWall(-17,-10,-14,-12);
+        tankFaceBatch.Flush(this);
+        for(int i=0;i<podEdgeCount;i+=2)DrawLine(tankPodEdges[i],tankPodEdges[i+1],new Color("d7c7a7"),.65f,true);
         tankTrackRail[0]=P(-12,-9,6);tankTrackRail[1]=P(3,-9,6);tankTrackRail[2]=P(-12,9,6);tankTrackRail[3]=P(3,9,6);
         DrawMultiline(tankTrackRail,teamColor,2.5f,true);
         // Recessed rear cooling deck, raised faceted turret and a split rail barrel.
@@ -73,22 +79,30 @@ public partial class Main
         DrawMultiline(tankDeckRail,new Color("273f49"),2,true);
         if(battleZoom>=.7f)
         {
+            int armorEdge=0;
             // Armor islands and dark seams break up the toy-like flat roof.
             for(int sign=-1;sign<=1;sign+=2)
             {
                 for(int panel=0;panel<3;panel++)
                 {
                     float x=-12+panel*8;
-                    DrawProjectedQuad(this,new Color(panel==2?"ddd0b4":"bdaf94"),
+                    tankFaceBatch.Add(new Color(panel==2?"ddd0b4":"bdaf94"),
                         P(x,sign*7.5f,5.6f),P(x+6,sign*7.5f,5.6f),P(x+5,sign*11,5.6f),P(x-1,sign*11,5.6f));
-                    DrawLine(P(x,sign*8,5.8f),P(x+5,sign*8,5.8f),new Color("eee1c5"),.65f,true);
-                    DrawLine(P(x+6,sign*7.5f,5.7f),P(x+5,sign*11,5.7f),new Color("544d43"),.65f,true);
+                    tankArmorHighlights[armorEdge]=P(x,sign*8,5.8f);tankArmorHighlights[armorEdge+1]=P(x+5,sign*8,5.8f);
+                    tankArmorSeams[armorEdge]=P(x+6,sign*7.5f,5.7f);tankArmorSeams[armorEdge+1]=P(x+5,sign*11,5.7f);armorEdge+=2;
                 }
+            }
+            tankFaceBatch.Flush(this);
+            DrawMultiline(tankArmorHighlights,new Color("eee1c5"),.65f,true);
+            DrawMultiline(tankArmorSeams,new Color("544d43"),.65f,true);
+            for(int sign=-1;sign<=1;sign+=2)
+            {
                 DrawLine(P(-13,sign*9,6),P(-10,sign*9,6),new Color("e5ad66"),1.2f,true);
                 DrawLine(P(10,sign*8,6),P(13,sign*8,6),teamColor.Lightened(.3f),1.5f,true);
             }
             for(int vent=0;vent<4;vent++)
-                DrawLine(P(-13+vent*1.3f,-4,6.2f),P(-13+vent*1.3f,4,6.2f),new Color("182d37"),.8f,true);
+            {tankCoolingLines[vent*2]=P(-13+vent*1.3f,-4,6.2f);tankCoolingLines[vent*2+1]=P(-13+vent*1.3f,4,6.2f);}
+            DrawMultiline(tankCoolingLines,new Color("182d37"),.8f,true);
         }
         tankTurretBase[0]=P(-7,-5,8);tankTurretBase[1]=P(6,-5,8);tankTurretBase[2]=P(10,0,8);tankTurretBase[3]=P(6,5,8);tankTurretBase[4]=P(-7,5,8);tankTurretBase[5]=P(-10,0,8);
         DrawColoredPolygon(tankTurretBase,new Color("4c4a42"));
@@ -100,10 +114,11 @@ public partial class Main
             var normal=forward*(by-ay)-side*(bx-ax);
             if(normal.X+normal.Y<=0)return;
             var shade=normal.X>normal.Y?new Color("9b907b"):new Color("6d6455");
-            DrawProjectedQuad(this,shade,P(ax,ay,8),P(bx,by,8),P(bx,by,11),P(ax,ay,11));
+            tankFaceBatch.Add(shade,P(ax,ay,8),P(bx,by,8),P(bx,by,11),P(ax,ay,11));
         }
         TurretWall(-7,-5,5,-5);TurretWall(5,-5,9,0);TurretWall(9,0,5,5);
         TurretWall(5,5,-7,5);TurretWall(-7,5,-10,0);TurretWall(-10,0,-7,-5);
+        tankFaceBatch.Flush(this);
         if(battleZoom>=.7f)
         {
             DrawProjectedQuad(this,new Color("a5987e"),P(-3,-3,11.2f),P(3,-3,11.2f),P(5,0,11.2f),P(-2,0,11.2f));

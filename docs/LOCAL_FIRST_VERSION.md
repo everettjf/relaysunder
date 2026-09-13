@@ -12,9 +12,9 @@ Steam, Windows, notarization, multiplayer, campaign, a public map/mod editor and
 
 ## Baseline
 
-The latest recorded exported source is e19f40a, with 1,265 rule checks, 22 tutorial cases and native placement-preview evidence. It includes destruction scars, the full-height layout and wider construction spacing. A full release sweep has not been repeated for this successor. Exact package identity is in PLAYTEST_CANDIDATE.md and package BUILD.json.
+The reviewed source is `a21a013`; uncommitted tank batching work remains experimental. The latest recorded export is still `e19f40a`, so source checks do not certify that package. Current evidence and remaining gates are summarized in section 3 of [the detailed plan](DEVELOPMENT_PLAN_V1.md).
 
-Still open: hybrid long-match stalls, real-match balance, mixed unit/building artwork, isolated scar/depth review, complete controls/audio acceptance and final package regression. Report stages as pending, implemented, verified or awaiting player feedback, with evidence. Do not invent a completion percentage.
+Recovery fixes, six focus map/faction completions, material/UI/audio checks and a native coastal match have evidence. Full milestone acceptance remains open. The expanded dense workload measured P95 22.56 ms against a 20 ms target; final model-concurrent checks, visual acceptance and refreshed package regression remain necessary.
 
 ## Stage 1 — reliable matches (pending)
 
@@ -70,4 +70,4 @@ Feedback should include build, map/faction/difficulty, rules/model mode, reprodu
 
 ## Execution order
 
-Stage 1 → Stage 2 → Stage 3 → Stage 4. Commit reviewable fixes with evidence, update this plan at stage boundaries and keep optional additions in TODO.md. Next implementation action: reproduce the documented hybrid late-game stall. This planning update does not claim implementation work is complete.
+Stage 1 → Stage 2 → Stage 3 → Stage 4. Commit reviewable fixes with evidence, update this plan at stage boundaries and keep optional additions in TODO.md. Next implementation action: validate the uncommitted drawing experiment against the expanded workload, then close remaining AI, balance and presentation gates before freezing a candidate. This planning update does not claim implementation work is complete.
