@@ -286,7 +286,7 @@ public static class ReplayRunner
 // silent mismatch. Run with `--replay-benchmark`.
 public static class ReplayBenchmark
 {
-    public static void Run(SceneTree tree)
+    public static int Run()
     {
         int failures=0;
         foreach(int map in new[]{Maps.DefaultIndex,7,9})
@@ -326,7 +326,7 @@ public static class ReplayBenchmark
             }
         }
         GD.Print(failures==0?"REPLAY_BENCHMARK_OK":"REPLAY_BENCHMARK_FAILED");
-        tree.Quit(failures==0?0:1);
+        return failures==0?0:1;
     }
     private static Simulation Create(int map)=>new Simulation(map,Faction.Bastion,Faction.Veil){Difficulty=OpponentDifficulty.Standard};
 }

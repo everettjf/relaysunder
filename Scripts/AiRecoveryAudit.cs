@@ -48,6 +48,10 @@ public partial class Main
             ToggleAiMonitor();
             if(!aiPanel.Visible||nextAiDiagnosticsAt!=0)throw new Exception("Opening monitor does not request immediate refresh");
             ResetAiMetrics();var slowReply=new TaskCompletionSource<BrainResult>();pending=slowReply.Task;inferenceStarted=1000;
+            float pendingStart=sim.Time;int pendingRevision=unit.Revision;
+            for(int frame=0;frame<60;frame++)_Process(1d/30);
+            if(sim.Time<pendingStart+1.9f||pending!=slowReply.Task||unit.Revision!=pendingRevision||unit.Source!="Player")
+                throw new Exception("An unresolved model request blocked live simulation or changed a manual order");
             UpdateAiDiagnostics(10999);
             if(aiStatusButton.Text.Contains("delayed"))throw new Exception("Fast pending request labeled delayed");
             UpdateAiDiagnostics(11000);
@@ -62,6 +66,7 @@ public partial class Main
             ResetAiMetrics();UpdateAiStatus(11003);
             if(aiStatusButton.Text.Contains("delayed"))throw new Exception("Session reset retained delay warning");
             Godot.GD.Print("AI_DELAY_FEEDBACK_OK pending threshold, completed reply, queue delay, offline priority and reset");
+            Godot.GD.Print("AI_PENDING_SIMULATION_OK sixty live frames progress while the model task remains unresolved; manual order preserved");
             Godot.GD.Print("AI_MONITOR_CADENCE_OK closed monitor capped at 4 Hz; eligibility/death refreshed; opening bypasses cooldown");
             Godot.GD.Print("AI_RECOVERY_OK 5/10/20/30s capped backoff, live rules/manual orders, pause, recovery and session reset; injected responses, no HTTP");
         }
