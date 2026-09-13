@@ -2,18 +2,20 @@
 
 ## Exact build
 
-- Exported source: `b76c14c0adeac66dc3d8ebbc79e760c52742fc2f`; clean source snapshot: `True`.
+- Exported source: `23410bd23442abd8cd47e2af2c70232ccd397c4f`; clean source snapshot: `True`.
 - App: `dist/Signal Front.app`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256: `aaf6077d83e07981e6a4c573a1302fb94fed45cd99c66d5e8678244dac90ec61`.
-- Packaged UTC: `2026-09-13T09:59:39.200286+00:00`.
+- ZIP SHA-256: `3c6f960d9adf94658900bfb99f051bac990447e8ae4a9b0fc235e1293b4c5fb7`.
+- Packaged UTC: `2026-09-13T10:22:58.847875+00:00`.
 - BUILD.json in the archive identifies the app. Later documentation commits do not change that binary. This is local, ad-hoc signed and not notarized; no Steam/public publication.
+
+This build includes the Skyhammer/Marauder/Lifter body visibility repair, removal of inappropriate drone overlays, and the render-dispatch regression guard.
 
 ## Verified for this archive
 
 The extracted archive suite with `--native` exited 0. It ran outside the repository with a system-only PATH and external .NET variables removed. Checks passed: 1298 rules, basic UI, 695-entry localization, all four superweapons, strike aircraft and transport, music controls, three clean immediate exits, all 22 map/faction tutorials, naval training, cached/direct drone controls, both render paths across 360 headings and 240 critical views, and 11 map previews. Checksum, CRC, required files and bundle signature passed.
 
-Evidence: [archive log](playtests/m4/archive-b76c14c.log). The earlier failed archive exposed an outdated eight-position superweapon fixture; this build contains its repair using the real legal construction path.
+Evidence: [archive log](playtests/m4/archive-23410bd.log). The earlier failed archive exposed an outdated eight-position superweapon fixture; this build contains its repair using the real legal construction path.
 
 This is not a claim that every M1–M4 requirement is complete. Remaining gates include roster-wide visual quality, balance/route acceptance, broader sustained dense/model-concurrent performance and human feel. Recent source-native 7B/1.5B complete-match measurements belong to source `971a82a`, not a full-match measurement of this exact archive. Another physical Mac has not been tested here.
 
