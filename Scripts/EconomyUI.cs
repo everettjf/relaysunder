@@ -246,6 +246,14 @@ public partial class Main
         {
             var goal=(Vector2)Simulation.Cell(Unproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
             Diamond(Project(goal),27,16,new Color(ok?cyan:red,.6f));
+            // Show actual exclusion distances around neighboring structures, not sprite bounds.
+            foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&sim.CanSee(0,u)&&u.Position.DistanceTo(goal)<8))
+            {
+                float clearance=sim.BuildingSeparation(placing.Value,neighbor.Kind);
+                bool overlaps=neighbor.Position.DistanceTo(goal)<clearance;
+                var boundary=Enumerable.Range(0,49).Select(i=>Project(neighbor.Position+Vector2.FromAngle(i*Mathf.Tau/48)*clearance)).ToArray();
+                DrawPolyline(boundary,new Color(overlaps?red:cyan,overlaps?.65f:.18f),overlaps?1.5f:1,true);
+            }
             var ring=Enumerable.Range(0,65).Select(i=>Project(sim.Base(0).Position+Vector2.FromAngle(i*Mathf.Tau/64)*6.5f)).ToArray();DrawPolyline(ring,new Color(cyan,.35f),1,true);
             if(sim.RelayOwner==0){var forward=Enumerable.Range(0,65).Select(i=>Project(sim.RelayPosition+Vector2.FromAngle(i*Mathf.Tau/64)*6)).ToArray();DrawPolyline(forward,new Color(cyan,.55f),2,true);}
         }

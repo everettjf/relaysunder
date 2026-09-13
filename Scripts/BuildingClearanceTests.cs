@@ -7,10 +7,17 @@ internal static class BuildingClearanceTests
     internal static void Run(Action<bool,string> check)
     {
         var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var current=new Simulation(){ComputerEnabled=false};
+        current.Units.RemoveAll(u=>!u.Building);current.Rocks.Clear();current.Water.Clear();
+        var center=current.Base(0).Position;
+        check(current.BuildSiteRequirement(0,Kind.PowerPlant,center+new Vector2(3,0))=="Leave more space between buildings.",
+            "building clearance: current maps reserve a wider three-tile boundary");
+        check(current.BuildSiteRequirement(0,Kind.PowerPlant,center+new Vector2(4,0))=="",
+            "building clearance: four-tile spacing permits current-map construction");
         var credits=s.Teams[0].Credits;
         check(!s.Build(0,Kind.PowerPlant,new(4,10),out _)&&s.Teams[0].Credits==credits,
             "building clearance: crowded placement rejected without spending credits");
-        check(s.Build(0,Kind.PowerPlant,new(4,12),out _),"building clearance: diagonal clearance still permits a real paid build");
+        check(s.Build(0,Kind.PowerPlant,new(5,12),out _),"building clearance: diagonal clearance still permits a real paid build");
         // Existing saves may contain the former legal two-tile spacing. Keep them
         // playable; only future placement uses the new clearance.
         var old=new Simulation(expandedMap:false){ComputerEnabled=false};old.Units.RemoveAll(u=>!u.Building);old.Rocks.Clear();

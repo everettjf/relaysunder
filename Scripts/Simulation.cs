@@ -71,12 +71,14 @@ public sealed partial class Simulation
     public bool ExpandedMap {get;}
     public MapDefinition Map=>Maps.Get(MapIndex,ExpandedMap);
     public const int UnitCap = 64;
-    public const float BuildingClearance=2.5f;
+    public const float BuildingClearance=3.5f;
     internal float DiagnosticBuildingClearance=BuildingClearance;
-    private float BuildingSeparation(Kind first,Kind second)
+    internal float BuildingSeparation(Kind first,Kind second)
     {
         bool Compact(Kind kind)=>kind is Kind.Turret or Kind.Sentinel or Kind.Aegis or Kind.PhotonArray;
-        return Compact(first)||Compact(second)?2:DiagnosticBuildingClearance;
+        // Archived compact maps have too little shoreline/build area for the new spacing.
+        if(!ExpandedMap)return Compact(first)||Compact(second)?2:2.5f;
+        return Compact(first)&&Compact(second)?2.5f:DiagnosticBuildingClearance;
     }
     public readonly List<Unit> Units = new();
     public readonly List<Shot> Shots = new();
