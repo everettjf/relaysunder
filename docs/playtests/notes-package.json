@@ -1,0 +1,13 @@
+{
+  "source": {
+    "revision": "b4b360da15103db553765cc78efc3b5762d83f67",
+    "dirty": false,
+    "files_sha256": "131c906b3c1992efaf85ccde99bd4a865ff2805a2fa9e49f3e5b1a091e291b57",
+    "file_count": 1881
+  },
+  "zip_sha256": "e95095dfe870890c2ba052febc60a154052b5b3a46d2a68ab21bc3c1b893178d",
+  "crc": "passed",
+  "release_notes": "exact source bytes",
+  "resume_instructions": "corrected",
+  "scope": "Documentation-only repackage; application verified against existing export seal by packaging tool."
+}

@@ -34,4 +34,4 @@ Use **F1** for the manual and **F10** for settings. **F11** changes display mode
 
 First, spend ten minutes checking whether the text is comfortable and the next action is clear. Then try one complete match with each faction, including a coastal map. Report the first confusing or broken step, your Mac model and macOS version, map, faction and difficulty. Include the build revision from `BUILD.json`, reproduction steps, and a screenshot or replay when available.
 
-The exact current package revision, checksum and verification scope are maintained in [PLAYTEST_CANDIDATE.md](PLAYTEST_CANDIDATE.md). Automated checks are not a substitute for your judgment of the game's pace and feel.
+The included `BUILD.json` identifies the application revision, and `READ_ME.md` provides installation and control details. Automated checks are not a substitute for your judgment of the game's pace and feel.

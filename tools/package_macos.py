@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
     verified_identity(stage / app.name)
     shutil.copy(root / 'docs/LOCAL_BUILD.md', stage / 'READ_ME.md')
+    shutil.copy(root / 'docs/RELEASE_NOTES_0.1.0.md', stage / 'RELEASE_NOTES.md')
     notices = stage / 'Licenses'
     shutil.copytree(root / 'docs/licenses', notices)
     shutil.copy(root / 'THIRD_PARTY.md', stage / 'THIRD_PARTY.md')

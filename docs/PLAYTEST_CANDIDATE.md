@@ -6,7 +6,7 @@ This is a local macOS test build, not a published release. Notarization is defer
 
 - Exported game source: `b4b360da15103db553765cc78efc3b5762d83f67`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256: `e2e054d1ddfabf2b99ca665bd31131ba98c15981c9c5ec0aa4049e95099cfed7`.
+- ZIP SHA-256: `e95095dfe870890c2ba052febc60a154052b5b3a46d2a68ab21bc3c1b893178d`.
 - `BUILD.json` inside the ZIP identifies the exported application. Later documentation commits do not change that application's revision.
 - The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. The current successor includes menu button keyboard-focus support and readable focus text. It passed 1260 export self-tests, asset/signature checks and native UI regression; the full sweep was not repeated. Icon alpha/size evidence belongs to the preceding fd0b73d export. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
 
@@ -45,3 +45,5 @@ Test installation and startup without Godot or a .NET SDK installed. Record the 
 ## Remaining release decisions
 
 The exported icon now has verified transparent exterior corners. Source files with GPL notices conflict with the repository's rights-retained description; their introduction history is recorded in `playtests/license-header-history.json`, without a claim of clearance. Human playability and art/audio acceptance, broader hybrid-AI late-game behavior, external hardware and the distribution account/destination remain open. Steam materials are drafts in `STORE_DRAFT.md`; nothing has been uploaded or published.
+
+Documentation-only repackage: the current ZIP includes `RELEASE_NOTES.md` and corrected load/resume instructions, verified byte-for-byte against source with ZIP CRC passing. Application identity remains b4b360d; no gameplay retest is claimed for the documentation change.
