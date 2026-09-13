@@ -262,6 +262,8 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
             {await AuditRotationRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--coastal-space-render"))
+            {await AuditCoastalSpace(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--review-ui-render"))
             {await AuditReviewInterface(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--menu-render"))

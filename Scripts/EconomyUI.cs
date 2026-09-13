@@ -210,7 +210,7 @@ public partial class Main
         queueInfo.Text=ProductionSummary(producer);
         network.Text=Loc.T(model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA"));
         network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
-        if(placing!=null)feed.Text=Loc.F("PLACE {0} / ",Content.DisplayName(placing.Value).ToUpper())+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels."));
+        if(placing!=null)feed.Text=sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Right-click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
         selectionCaption.TooltipText=details.Text;feed.TooltipText=feed.Text;

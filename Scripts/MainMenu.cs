@@ -36,7 +36,7 @@ public partial class Main
         start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,488),new(MenuContentWidth,40),StartMatch);start.Disabled=true;StylePrimaryAction(start);
         start.TooltipText=Loc.T("Begin a standard skirmish on the selected battlefield.");
         menuStartHint=MenuLabel(menu,"",new(MenuPad,532),new(MenuContentWidth,26),11,muted);
-        menuStartHint.MaxLinesVisible=1;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        menuStartHint.MaxLinesVisible=2;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         menuStartHint.TooltipText=Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.");
         pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,566),new(MenuHalfButton,26),()=>SelectMenuTab(!menuAdvancedTab));
         pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, the optional local model and the training drills.");
@@ -167,8 +167,8 @@ public partial class Main
         string setting=mode==RulesOnlyModel?Loc.T("local rules, no model"):Loc.F("model: {0}",mode);
         // Until the manual's review page has been opened once, the hint also says how to find it.
         string firstRun=SavedManualTipSeen?"":Loc.T("   ·   F1 opens the manual (Replays & review covers recording)");
-        menuStartHint.Text=Loc.F("{0} / {1} / {2} / {3}   ·   first: power plant, refinery, barracks{4}",
-            Maps.DisplayName(mapChoice.Selected),side,opponent,setting,firstRun);
+        menuStartHint.Text=Loc.F("{0} / {1} / {2}\n{3}",Maps.DisplayName(mapChoice.Selected),side,opponent,setting);
+        menuStartHint.TooltipText=menuStartHint.Text+"\n"+Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.")+firstRun;
     }
     // The home screen must stay scannable: the quick page is the default, the start button and the
     // utility row are always visible, the panel stays on the right, and no two interactive controls

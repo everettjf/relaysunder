@@ -56,12 +56,12 @@ public partial class Main
                 if(!manualText.Text.Contains(key))throw new Exception($"The replay review page does not mention {key}");
             // First-run tip: shown until the review page has been opened, gone afterwards.
             SavedManualTipSeen=false;UpdateMenuStartHint();
-            if(!menuStartHint.Text.Contains("F1 opens the manual"))
+            if(!menuStartHint.TooltipText.Contains("F1 opens the manual"))
                 throw new Exception($"The first-run tip is missing from the start hint: {menuStartHint.Text}");
             manualTabs[5].EmitSignal(Button.SignalName.Pressed);
             if(!SavedManualTipSeen)throw new Exception("Opening the review page did not record the tip as seen");
             UpdateMenuStartHint();
-            if(menuStartHint.Text.Contains("F1 opens the manual"))
+            if(menuStartHint.TooltipText.Contains("F1 opens the manual"))
                 throw new Exception($"The first-run tip survived opening the manual: {menuStartHint.Text}");
             var manualBox=fieldManual.GetChildren().OfType<Control>().First().GetGlobalRect();
             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(manualBox))
