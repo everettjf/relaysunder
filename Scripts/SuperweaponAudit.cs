@@ -12,6 +12,7 @@ public partial class Main
 {
     private async Task AuditSuperweapon()
     {
+        bool priorFocusPreference=pauseWhenUnfocused;
         try
         {
             // A headless run has no renderer, so waiting for a drawn frame would hang: the pixel-level check of
@@ -26,6 +27,9 @@ public partial class Main
                 if(headless){await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);return;}
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             }
+            // This fixture tests weapon interaction; focus-pause behavior has its own UI audit.
+            // A window-manager focus event may arrive after any awaited frame.
+            pauseWhenUnfocused=false;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
             StartMatch();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -33,6 +37,8 @@ public partial class Main
             // The audit talks to the rules directly, so the match must not be in the paused "battle suspended"
             // state where the sidebar deliberately refuses every order.
             paused=false;sim.ComputerEnabled=false;
+            PauseForLostFocus();
+            if(paused)throw new Exception("Focus loss suspended the weapon fixture");
 
             // 1. Catalog and gate.
             if(!buildButtons.ContainsKey(Kind.StormConduit))
@@ -298,5 +304,6 @@ public partial class Main
             QuitWithAudio();
         }
         catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
+        finally{pauseWhenUnfocused=priorFocusPreference;}
     }
 }
