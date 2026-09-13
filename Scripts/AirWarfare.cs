@@ -38,7 +38,6 @@ public partial class Main
     private static readonly Vector2[] RotorOffsets={new(-12,-5),new(12,5),new(-12,5),new(12,-5)};
     private void DrawWisp(Unit u,Vector2 p,Color color)
     {
-        if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
         if(u.Kind==Kind.Lifter)
         {
             DrawLifter(u,p,color);
@@ -54,6 +53,7 @@ public partial class Main
             DrawMarauder(u,p,color);
             return;
         }
+        if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
         if(u.Kind==Kind.Hornet)
         {
             var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();

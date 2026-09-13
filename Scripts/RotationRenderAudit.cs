@@ -44,6 +44,18 @@ public partial class Main
         }
         battleZoom=1.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(17,13));
         await Heading(Mathf.Pi/4);await capture("rotation-diagonal");
+        // The full roster extends beyond a small window. Isolate strike aircraft
+        // so their appearance is inspectable, not just present in the actor list.
+        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base&&!new[]{Kind.Skyhammer,Kind.Marauder,Kind.Lifter}.Contains(u.Kind));
+        var aircraft=sim.Units.Where(u=>!u.Building).ToArray();
+        for(int i=0;i<aircraft.Length;i++)
+        {
+            aircraft[i].Position=new Vector2(13+i%3*3,11+i/3*4);
+            aircraft[i].PassUntil=sim.Time+10;
+        }
+        battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(16,13));
+        for(int turn=0;turn<4;turn++)
+        {await Heading(turn*Mathf.Pi/2);await capture($"strike-air-heading-{turn}");}
         GD.Print($"ROTATION_RENDER_OK roles={roster.Length} teams=2 headings=360 criticalViews={critical}; actual rendered coverage, check engine log for errors");
     }
 }

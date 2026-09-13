@@ -855,7 +855,7 @@ public partial class Main : Node2D
             else if(u.Kind==Kind.Tank)DrawBattleTank(u,p,color);
             else if(u.Kind==Kind.Artillery)DrawSiegeCrawler(u,p,color);
             else if(u.Kind is Kind.Harvester or Kind.Medic)DrawUtilityVehicle(u,p,color);
-            else if(u.Kind is Kind.Wisp or Kind.Hornet)DrawWisp(u,p,color);
+            else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter)DrawWisp(u,p,color);
             else if(u.Kind==Kind.Base)
             {DrawBuildingSprite(Kind.Base,p,u.Team==0?Colors.White:new Color(1,.75f,.68f));DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)DrawStructure(u,p,color);
