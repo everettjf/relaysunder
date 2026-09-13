@@ -4,13 +4,15 @@ This is a local macOS test build, not a published release. Notarization is defer
 
 ## Identify this build
 
-- Exported game source: `fd0b73d429bad1136dce0ba35c8a96f7c9be38b7`.
+- Exported game source: `a66c6524df47951bc49b4228ec6fbea2e79b1494`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256 after the installation-guide update: `a0afbf0fc5410fc49e7b7c61096ea893103d02aff59a8b4b25c57f68e1996811`.
+- ZIP SHA-256: `d38cc6f53f3876adc900a5e3be2652f05c83ed140409affce2ff326a7986150e`.
 - `BUILD.json` inside the ZIP identifies the exported application. Later documentation commits do not change that application's revision.
-- The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. This icon-only successor passed 1260 export self-tests, asset/signature/ZIP checks and decoded icon alpha/size checks; the full sweep was not repeated. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
+- The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. The current successor also includes menu button keyboard-focus support. It passed 1260 export self-tests, asset/signature checks and native UI regression; the full sweep was not repeated. Icon alpha/size evidence belongs to the preceding fd0b73d export. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
 
 ## First session: appearance and learning
+
+Current package verification: `playtests/menu-focus-native.log` records the source native UI audit; `playtests/menu-focus-archive.log` records the extracted ZIP checks (checksum, CRC, notices, signature, standalone runtime, all 22 tutorial cases, naval training and immediate exits). The archive run did not use `--native`; it does not establish native keyboard end-to-end navigation or another Mac's compatibility.
 
 1. Open the extracted app and keep rules-only AI selected. Open Guided Training and follow it through one battle.
 2. Check the warm cream resource bar, production cards, selected-unit panel, orange buttons and dark warm settings panels. Note any text that is difficult to read or any element that looks unrelated to the cover.
