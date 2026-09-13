@@ -1,0 +1,94 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS Photon beams select distinct audio
+PASS Photon contributors do not multiply firing cues
+PASS Repair does not sound like production completion
+PASS Airborne guns select shorter firing audio
+PASS Distinct combat cues have distinct PCM
+PASS Weapon classes map to distinct firing cues instead of one generic shot
+PASS Shell launches, incoming warnings and impacts carry their own samples
+PASS expansion recovery: construction is paid entirely by actual salvage refunds
+PASS expansion recovery: saved construction resumes without duplicate rebuilding or repeated liquidation
+EXPANSION_RECOVERY earned=1120 credits=95 refineries=(25, 14)
+PASS expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+EXPANSION_TECH time=573.3577 factory=True earned=4320
+PASS expansion recovery: income recovery also restores operational vehicle production
+PASS expansion recovery: missing rights funds a capturer instead of illegal forward construction
+PASS expansion recovery: no liquidation for an unscouted remote field
+PASS expansion recovery: no liquidation when refunds cannot fund a working replacement
+PASS expansion recovery: no liquidation when worker settings cannot service the planned field
+PASS expansion recovery: no liquidation while the existing mining area still has ore
+PASS expansion recovery: no liquidation while a worker is carrying income home
+PASS expansion recovery: no liquidation inside an observed hostile firing sector
+PASS expansion recovery: no liquidation when the known field is unreachable
+PASS exhaustion: confirmed empty mines do not trigger salvage of combat infrastructure
+PASS exhaustion: no replacement miner ordered after confirmed depletion
+PASS exhaustion: hidden depletion cannot suppress recovery using unexplored deposits
+PASS exhaustion: carried ore still triggers refinery recovery
+PASS exhaustion: no empty-economy refinery rebuild without ore or cargo
+PASS air targeting does not implicitly grant missile interception
+PASS model attack rejects visible incompatible air target
+PASS incompatible direct damage is zero
+PASS ground weapons do not inflate aircraft threat facts
+PASS automatic fire skips incompatible manual target and hits eligible ground enemy
+PASS ground shell splash excludes airborne target
+PASS explicit air capability participates in threat evaluation
+PASS explicit air capability permits actual weapon fire
+PASS swarm production: 64 drones complete through paid timed production
+PASS swarm production: all 64 drones paid at normal price
+PASS swarm production: 65th order refused without charging
+PASS swarm production: full army survives validated save round trip with cap intact
+PASS swarm production: casualty frees one replacement slot
+PASS swarm production: queued replacement reserves the final slot
+PASS swarm production: cancellation releases capacity and refunds replacement
+PASS swarm production: standard and veteran can target the same army size as the player
+PASS drone bay has tech prerequisite
+PASS Wisp enters drone bay production queue
+PASS air production exits over blocked ground terrain
+PASS newly produced Wisp receives airborne rally over rock terrain
+PASS Wisp flies directly across rock terrain
+PASS air group movement can select a rock-covered destination
+PASS air formation rejects off-map destination
+PASS drone rally permits rock terrain and rejects fractional off-map coordinates
+PASS ground producer rally still rejects rock terrain
+PASS mixed formation gives air exact rock destination and ground reachable terrain
+PASS air scout reveals terrain beyond rock obstruction
+PASS distant enemy does not gain vision from allied drone
+PASS Wisp accepts public sector scout mission
+PASS Wisp rejects entity-id scout targets and capture
+PASS adaptive batches separate air reconnaissance from ground roles
+PASS aircraft mission and producer survive version-two save restore
+PASS version-one ground save remains loadable
+PASS Sentinel detects and damages visible nearby Wisp
+PASS computer does not build reactive anti-air from hidden drone knowledge
+PASS computer builds anti-air after observing an airborne intruder
+PASS Sentinel cannot damage ground armor
+PASS Standard computer builds and caps recon production including queues
+PASS Standard recon respects total army budget
+PASS Standard computer produces bounded attack drones after opening phase
+PASS Relaxed computer builds and caps recon production including queues
+PASS Relaxed recon respects total army budget
+PASS Relaxed computer produces bounded attack drones after opening phase
+PASS Veteran computer builds and caps recon production including queues
+PASS Veteran recon respects total army budget
+PASS Veteran computer produces bounded attack drones after opening phase
+PASS computer does not spend recovery reserve on reconnaissance
+PASS computer salvages air infrastructure to replace its last miner
+PASS click on raised drone selects only drone over its building
+PASS building remains selectable beneath airborne drone
+PASS empty click does not select distant unit
+PASS equal-distance click follows air foreground independent of enumeration
+PASS destroyed drone does not intercept building selection
+PASS air formation: full-cap swarm gets unique valid slots at map corner
+PASS air formation: assignment is stable under selection order and duplicate input
+PASS air formation: one aircraft retains exact fractional destination over rocks
+AIR_FORMATION_ARRIVAL []
+PASS air formation: 64 aircraft complete actual flight into their assigned slots
+PASS air formation: arriving swarm stays separated
+PASS air formation: full swarm completes edge-to-edge movement within bounds
+PASS air formation: full swarm completes edge-to-edge movement within bounds
+MIXED_AIR_ARRIVAL [{"Id":11,"kind":"Skyhammer","Action":"hold","Reason":"Bomb released / breaking away","PassUntil":184.27673,"path":1,"position":"(23.454876, 9.50808)","goal":"(8, 2.25)","slot":"(8, 2.25)"}]
+TESTS_FAILED System.Exception: air formation: different aircraft speeds still complete a shared formation move
+   at SignalFront.Tests.<>c__DisplayClass0_0.<Run>g__Check|0(Boolean ok, String name) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 12
+   at SignalFront.AirFormationTests.Run(Action`2 check) in /Users/eevv/github/game/ra7/Scripts/AirFormationTests.cs:line 37
+   at SignalFront.Tests.Run(SceneTree tree, Boolean live) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 40

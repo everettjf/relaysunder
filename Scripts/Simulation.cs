@@ -792,7 +792,7 @@ public sealed partial class Simulation
                 float waypointTolerance=u.Path.Count>1&&!u.Airborne?.42f:.08f;
                 if(u.Position.DistanceTo(u.Path[0])<waypointTolerance)u.Path.RemoveAt(0);
             }
-            if(float.IsPositiveInfinity(u.LockUntil)&&!PathPending(u)
+            if(float.IsPositiveInfinity(u.LockUntil)&&!PathPending(u)&&!(u.Kind==Kind.Skyhammer&&u.PassUntil>Time)
                 &&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
             {
                 // A queued plan continues from here; without one the unit stops and stays player-locked.

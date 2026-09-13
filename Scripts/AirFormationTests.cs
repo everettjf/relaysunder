@@ -27,10 +27,13 @@ public static class AirFormationTests
             for(int frame=0;frame<1500;frame++)sim.Tick(1f/30);
             check(drones.All(u=>sim.InAirBounds(u.Position)&&u.Path.Count==0&&u.Position.DistanceTo(edgeSlots[u.Id])<.35f),"air formation: full swarm completes edge-to-edge movement within bounds");
         }
-        for(int i=0;i<drones.Length;i++)drones[i].Kind=i%3==0?Kind.Kestrel:i%3==1?Kind.Hornet:Kind.Wisp;
+        var airKinds=new[]{Kind.Kestrel,Kind.Hornet,Kind.Wisp,Kind.Skyhammer,Kind.Marauder,Kind.Lifter};
+        for(int i=0;i<drones.Length;i++)drones[i].Kind=airKinds[i%airKinds.Length];
         var mixedSlots=sim.FormationSlots(drones,new Vector2(8,6));sim.Base(1).Hp=100000;
         foreach(var drone in drones)sim.Order(drone,"move",-1,mixedSlots[drone.Id],"Player mixed aircraft movement",true);
         for(int frame=0;frame<1500;frame++)sim.Tick(1f/30);
+        GD.Print("MIXED_AIR_ARRIVAL "+System.Text.Json.JsonSerializer.Serialize(drones.Where(u=>u.Path.Count>0||u.Position.DistanceTo(mixedSlots[u.Id])>=.35f)
+            .Select(u=>new{u.Id,kind=u.Kind.ToString(),u.Action,u.Reason,u.PassUntil,path=u.Path.Count,position=u.Position.ToString(),goal=u.Goal.ToString(),slot=mixedSlots[u.Id].ToString()})));
         check(drones.All(u=>u.Path.Count==0&&u.Position.DistanceTo(mixedSlots[u.Id])<.35f),"air formation: different aircraft speeds still complete a shared formation move");
 
     }
