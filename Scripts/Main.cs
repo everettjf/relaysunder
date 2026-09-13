@@ -860,6 +860,7 @@ public partial class Main : Node2D
             {DrawBuildingSprite(Kind.Base,p,u.Team==0?Colors.White:new Color(1,.75f,.68f));DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)DrawStructure(u,p,color);
             else if(u.Kind is Kind.Infantry or Kind.Rocket)DrawInfantry(u,p,color);
+            else missingBodyRenderers?.Add(u.Kind);
 
             if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));

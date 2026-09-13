@@ -5,8 +5,10 @@ using System.Threading.Tasks;
 namespace SignalFront;
 public partial class Main
 {
+    private System.Collections.Generic.HashSet<Kind>? missingBodyRenderers;
     private async Task AuditRotationRendering(Func<string,Task> capture)
     {
+        missingBodyRenderers=new();
         sim=new Simulation(2){ComputerEnabled=false,Time=100};
         sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
         var roster=Content.Troops.Concat(new[]{Kind.Turret,Kind.Sentinel,Kind.PhotonArray,Kind.Aegis}).ToArray();
@@ -24,6 +26,8 @@ public partial class Main
         {
             foreach(var unit in actors)unit.Facing=Vector2.FromAngle(angle);
             QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            if(missingBodyRenderers.Count>0)
+                throw new Exception("Missing unit body render dispatch: "+string.Join(", ",missingBodyRenderers));
         }
         await Heading(0);await capture("rotation-zero");
         for(int degree=0;degree<360;degree++)await Heading(Mathf.DegToRad(degree));

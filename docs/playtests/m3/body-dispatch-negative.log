@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+System.Exception: Missing unit body render dispatch: Marauder, Lifter, Skyhammer
+   at SignalFront.Main.<>c__DisplayClass747_0.<<AuditRotationRendering>g__Heading|1>d.MoveNext() in /Users/eevv/github/game/ra7/Scripts/RotationRenderAudit.cs:line 30
+--- End of stack trace from previous location ---
+   at SignalFront.Main.AuditRotationRendering(Func`2 capture) in /Users/eevv/github/game/ra7/Scripts/RotationRenderAudit.cs:line 32
+   at SignalFront.Main.AuditCameraRendering() in /Users/eevv/github/game/ra7/Scripts/CameraRenderAudit.cs:line 269
