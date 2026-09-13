@@ -45,15 +45,29 @@ public partial class Main
             if(start.X>=BattleRight||start.Y<80||start.Y>=BattleBottom)
                 throw new Exception($"Control audit point {start} is outside the battlefield (right={BattleRight} bottom={BattleBottom})");
             _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
-            _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
+            _UnhandledInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Right,Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
             _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(40,0),ButtonIndex=MouseButton.Right,Pressed=false});
             if(tank.Revision!=revisions)throw new Exception("Right drag issued an order");
             if(MathF.Abs(battleOffset.X-40)>0.01f||MathF.Abs(battleOffset.Y)>0.01f)throw new Exception("Right drag did not scroll the view");
 
+            // A release consumed by the sidebar still clears the drag in _Input.
+            RightButtonPressed(start);
+            CameraInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Right,Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
+            _Input(new InputEventMouseButton{Position=new Vector2(BattleRight+10,400),ButtonIndex=MouseButton.Right,Pressed=false});
+            var stoppedOffset=battleOffset;
+            CameraInput(new InputEventMouseMotion{Position=start,Relative=new Vector2(-30,10)});
+            if(rightButtonHeld||panningBattle||battleOffset!=stoppedOffset)throw new Exception("Sidebar release left camera dragging");
+            // Missing releases must recover from the next motion's real button mask.
+            RightButtonPressed(start);
+            CameraInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Right,Position=start+new Vector2(40,0),Relative=new Vector2(40,0)});
+            stoppedOffset=battleOffset;
+            CameraInput(new InputEventMouseMotion{Position=start,Relative=new Vector2(-30,10)});
+            if(rightButtonHeld||panningBattle||battleOffset!=stoppedOffset)throw new Exception("Missing release left camera dragging");
+
             // A drag that returns inside the threshold still orders.
             battleOffset=Vector2.Zero;revisions=tank.Revision;
             _UnhandledInput(new InputEventMouseButton{Position=start,ButtonIndex=MouseButton.Right,Pressed=true});
-            _UnhandledInput(new InputEventMouseMotion{Position=start+new Vector2(2,0),Relative=new Vector2(2,0)});
+            _UnhandledInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Right,Position=start+new Vector2(2,0),Relative=new Vector2(2,0)});
             _UnhandledInput(new InputEventMouseButton{Position=start+new Vector2(2,0),ButtonIndex=MouseButton.Right,Pressed=false});
             if(tank.Revision==revisions)
                 throw new Exception($"A sub-threshold drag cancelled the order (point={start} right={BattleRight} bottom={BattleBottom} held={rightButtonHeld} dragged={rightButtonDragged} offset={battleOffset})");

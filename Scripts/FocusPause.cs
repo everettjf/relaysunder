@@ -22,7 +22,7 @@ public partial class Main
     private void PauseForLostFocus()
     {
         GD.Print($"WINDOW_FOCUS_LOST running={running} enabled={pauseWhenUnfocused} at={sim.Time:F2}");
-        dragging=false;panningBattle=false;
+        dragging=false;panningBattle=false;rightButtonHeld=false;rightButtonDragged=false;
         if(!pauseWhenUnfocused||!running||sim.Finished)return;
         if(audioSettings.Visible)settingsWasPaused=true;
         if(fieldManual.Visible)manualWasPaused=true;

@@ -103,7 +103,7 @@ public partial class Main
             if(battleZoom<=zoomBefore||Project(worldPoint).DistanceTo(before)>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
                 throw new Exception("Camera zoom anchor or world picking changed");
             CameraInput(new InputEventMouseButton{Position=before,ButtonIndex=MouseButton.Middle,Pressed=true});
-            CameraInput(new InputEventMouseMotion{Position=before+new Vector2(30,20),Relative=new Vector2(30,20)});
+            CameraInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Middle,Position=before+new Vector2(30,20),Relative=new Vector2(30,20)});
             CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Middle,Pressed=false});
             if(Project(worldPoint).DistanceTo(before+new Vector2(30,20))>.01f||Unproject(Project(worldPoint)).DistanceTo(worldPoint)>.01f)
                 throw new Exception("Camera pan or picking failed");

@@ -55,11 +55,24 @@ public partial class Main
     }
     public override void _Input(InputEvent input)
     {
+        // GUI controls may consume releases before _UnhandledInput sees them.
+        if(input is InputEventMouseButton released&&!released.Pressed)
+        {
+            if(released.ButtonIndex==MouseButton.Right&&RightButtonReleased())
+            {GetViewport().SetInputAsHandled();return;}
+            if(released.ButtonIndex==MouseButton.Middle)panningBattle=false;
+        }
         if(!battleOptions.GetPopup().Visible&&running&&!sim.Finished&&!audioSettings.Visible&&!fieldManual.Visible&&!quitDialog.Visible&&input is InputEventKey&&CameraInput(input))
             GetViewport().SetInputAsHandled();
     }
     private bool CameraInput(InputEvent input)
     {
+        // Recover even when a release happened outside the window or over a popup.
+        if(input is InputEventMouseMotion state)
+        {
+            if((state.ButtonMask&MouseButtonMask.Right)==0)RightButtonReleased();
+            if((state.ButtonMask&(MouseButtonMask.Right|MouseButtonMask.Middle))==0)panningBattle=false;
+        }
         if(input is InputEventGesture gesture)
         {
             var point=gesture.Position;
