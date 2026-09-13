@@ -197,6 +197,12 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
         shutil.copyfile(direct_image, root / '.build-cache/archive-native-drone-direct.png')
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
+        # Match RotationRenderAudit's roster: every current mobile role plus four procedural defenses.
+        # A literal 15 became stale when Skyhammer, Marauder and Lifter were added.
+        troops = re.search(r'Kind\[\]\s+Troops\s*=\s*\{([^}]+)\}', (root / 'Scripts/Content.cs').read_text())
+        if troops is None:
+            raise SystemExit('Cannot determine the current mobile roster for rotation verification')
+        expected_roles = len(re.findall(r'Kind\.\w+', troops.group(1))) + 4
         for mode, extra in [('cached', []), ('direct', ['--direct-drone-bodies'])]:
             rotation_captures = captures / f'rotation-{mode}'
             rotation_result = run_game([*launch,
@@ -205,14 +211,14 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
                                              cwd=temporary, capture_output=True, text=True, timeout=900)
             rotation_output = rotation_result.stdout + rotation_result.stderr
             (root / f'.build-cache/archive-rotation-{mode}.log').write_text(rotation_output)
-            marker = 'ROTATION_RENDER_OK roles=15 teams=2 headings=360 criticalViews=240'
+            marker = f'ROTATION_RENDER_OK roles={expected_roles} teams=2 headings=360 criticalViews=240'
             if (rotation_result.returncode or marker not in rotation_output or
                     'ERROR:' in rotation_output or 'SCRIPT ERROR:' in rotation_output or
                     'ObjectDB instances were leaked' in rotation_output):
                 raise SystemExit(f'Extracted {mode} rotation audit failed: {rotation_output[-4000:]}')
             for frame in ('rotation-zero.png', 'rotation-diagonal.png'):
                 shutil.copyfile(rotation_captures / frame, root / f'.build-cache/archive-{mode}-{frame}')
-            print(f'ARCHIVE_ROTATION_OK: {mode} rendering, 15 roles, two teams, 360 headings and 240 critical views')
+            print(f'ARCHIVE_ROTATION_OK: {mode} rendering, {expected_roles} roles, two teams, 360 headings and 240 critical views')
         # The map preview audit is the current equivalent of the removed "map briefing" render pass: it
         # opens the picker over the home screen for every battlefield and captures each preview.
         picker_captures = captures / 'picker'

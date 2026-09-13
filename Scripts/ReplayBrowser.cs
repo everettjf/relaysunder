@@ -20,53 +20,53 @@ public partial class Main
     private void SetupReplayBrowser()
     {
         replayBrowser=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.88f),Visible=false};ui.AddChild(replayBrowser);
-        replayBrowserBox=Panel(replayBrowser,Vector2.Zero,new(880,560),ink);
+        replayBrowserBox=Panel(replayBrowser,Vector2.Zero,new(880,620),ink);
         MenuLabel(replayBrowserBox,"REPLAYS",new(28,22),new(600,34),26,cyan);
         MenuLabel(replayBrowserBox,"Recorded matches are re-simulated from their starting snapshot and checked hash by hash.",new(28,58),new(820,18),12,muted);
-        replaySummary=MenuLabel(replayBrowserBox,"",new(28,510),new(600,20),12,muted);
+        replaySummary=MenuLabel(replayBrowserBox,"",new(28,560),new(824,40),12,muted);
         for(int index=0;index<ReplayRowsShown;index++)
         {
             int captured=index;
-            var row=ButtonAt(replayBrowserBox,"",new(28,92+index*38),new(824,34),()=>PlayReplayAt(captured));
+            var row=ButtonAt(replayBrowserBox,"",new(28,92+index*32),new(824,30),()=>PlayReplayAt(captured));
             row.Alignment=HorizontalAlignment.Left;
             row.AddThemeFontSizeOverride("font_size",13);
             replayRows.Add(row);
             ReplayRowLabels[index]="";
         }
-        ButtonAt(replayBrowserBox,"Export selected",new(28,510),new(180,30),()=>ExportSelectedReplay())
+        ButtonAt(replayBrowserBox,"Export selected",new(28,468),new(198,32),()=>ExportSelectedReplay())
             .TooltipText=Loc.T("Copies the recording to your Desktop and opens the folder, so it can be shared.");
-        ButtonAt(replayBrowserBox,"Diff newest two",new(176,474),new(150,26),ShowReplayDiff)
+        ButtonAt(replayBrowserBox,"Diff newest two",new(200,426),new(164,30),ShowReplayDiff)
             .TooltipText=Loc.T("Diffs the two newest recordings sample by sample and names the first tick that differs.");
-        ButtonAt(replayBrowserBox,"Clean up old files",new(16,474),new(150,26),PruneReplayFolders)
+        ButtonAt(replayBrowserBox,"Clean up old files",new(28,426),new(164,30),PruneReplayFolders)
             .TooltipText=Loc.T("Keeps the newest 50 recordings and 20 diagnostics, diffs and comparisons; nothing else is touched.");
-        ButtonAt(replayBrowserBox,"Compare newest two",new(216,510),new(150,30),CompareNewestReplays)
+        ButtonAt(replayBrowserBox,"Compare newest two",new(236,468),new(198,32),CompareNewestReplays)
             .TooltipText=Loc.T("Compares the two newest recordings and writes a report.");
-        ButtonAt(replayBrowserBox,"Diagnostics",new(374,510),new(96,30),()=>ShowReplayDiagnostics())
+        ButtonAt(replayBrowserBox,"Diagnostics",new(444,468),new(198,32),()=>ShowReplayDiagnostics())
             .TooltipText=Loc.T("Shows the newest replay diagnostics bundle, written when a replay stops reproducing.");
-        ButtonAt(replayBrowserBox,"Copy details",new(478,510),new(96,30),CopySelectedReplayDetails)
+        ButtonAt(replayBrowserBox,"Copy details",new(652,468),new(198,32),CopySelectedReplayDetails)
             .TooltipText=Loc.T("Puts a summary line with the file checksum on the clipboard.");
-        ButtonAt(replayBrowserBox,"Delete  [Del]",new(582,510),new(96,30),DeleteSelectedReplay)
+        ButtonAt(replayBrowserBox,"Delete  [Del]",new(28,512),new(198,32),DeleteSelectedReplay)
             .TooltipText=Loc.T("Removes the highlighted recording from disk after a confirmation.");
         // Retention is editable here rather than only in the config file; a change is written immediately and
         // the usage line (including what the next cleanup would remove) refreshes with it.
-        replayKeepOption=new OptionButton{Position=new(280,474),Size=new(120,26)};
+        replayKeepOption=new OptionButton{Position=new(380,426),Size=new(120,30)};
         foreach(var keep in new[]{20,50,100,200,500})replayKeepOption.AddItem(Loc.F("keep {0}",keep));
         replayKeepOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {KeepReplays=new[]{20,50,100,200,500}[index]});ShowReplayBrowser();};
         replayBrowserBox.AddChild(replayKeepOption);
-        replayLimitOption=new OptionButton{Position=new(408,474),Size=new(150,26)};
+        replayLimitOption=new OptionButton{Position=new(512,426),Size=new(150,30)};
         foreach(var limit in new[]{0,250,1000,4000})replayLimitOption.AddItem(limit==0?Loc.T("no size limit"):Loc.F("limit {0} MB",limit));
         replayLimitOption.ItemSelected+=index=>{var policy=ReplayStorage.LoadPolicy();ReplayStorage.SavePolicy(policy with {MaxBytes=new long[]{0,250,1000,4000}[index]*1048576L});ShowReplayBrowser();};
         replayBrowserBox.AddChild(replayLimitOption);
-        ButtonAt(replayBrowserBox,"Close  [Esc]",new(648,510),new(204,30),()=>{replayBrowser.Visible=false;});
+        ButtonAt(replayBrowserBox,"Close  [Esc]",new(652,512),new(198,32),()=>{replayBrowser.Visible=false;});
     }
     private readonly List<(string Path,ReplayLog Log,DateTime Modified)> replayEntries=new();
     private int replaySelected=-1;
-    private void ShowReplayBrowser()
+    private void ShowReplayBrowser(string? directoryPath=null)
     {
         replayEntries.Clear();replayPaths.Clear();
         try
         {
-            var directory=new DirectoryInfo(ReplayIO.Directory);
+            var directory=new DirectoryInfo(directoryPath??ReplayIO.Directory);
             if(directory.Exists)
             {
                 foreach(var file in directory.GetFiles("*.json").OrderByDescending(f=>f.LastWriteTimeUtc).Take(ReplayRowsShown*4))

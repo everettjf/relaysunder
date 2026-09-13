@@ -23,9 +23,11 @@ public partial class Main
         ui.AddChild(replayDiagnosticsPanel);
         var box=Panel(replayDiagnosticsPanel,new(24,44),new(640,470),ink);
         replayDiagnosticsTitle=MenuLabel(box,"REPLAY DIAGNOSTICS",new(16,10),new(400,24),16,cyan);
-        replayDiagnosticsSummary=MenuLabel(box,"",new(16,36),new(600,32),11,muted);
-        replayDiagnosticsKey=MenuLabel(box,"",new(16,68),new(600,16),11,cyan);
-        replayDiagnosticsScroll=new ScrollContainer{Position=new(16,90),Size=new(608,336),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        replayDiagnosticsSummary=MenuLabel(box,"",new(16,36),new(600,60),11,muted);
+        replayDiagnosticsSummary.MaxLinesVisible=3;replayDiagnosticsSummary.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        replayDiagnosticsKey=MenuLabel(box,"",new(16,108),new(600,20),11,cyan);
+        replayDiagnosticsKey.MaxLinesVisible=1;replayDiagnosticsKey.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        replayDiagnosticsScroll=new ScrollContainer{Position=new(16,136),Size=new(608,290),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         box.AddChild(replayDiagnosticsScroll);
         replayDiagnosticsList=new Control{CustomMinimumSize=new(590,0)};
         replayDiagnosticsScroll.AddChild(replayDiagnosticsList);
@@ -51,11 +53,13 @@ public partial class Main
             replayDiagnosticsTitle.Text=Loc.F("REPLAY DIAGNOSTICS / {0}",bundle.Map.ToUpperInvariant());
             replayDiagnosticsSummary.Text=Loc.F("{0}\nreason: {1} / written {2} / file {3}",bundle.Summary(),bundle.Reason,bundle.GeneratedUtc,Path.GetFileName(path));
             replayDiagnosticsKey.Text=Loc.F("diverged at {0} — expected {1} actual {2}{3}",ReplayDiagnosticsBundle.TimeText(bundle.DivergentTick),bundle.ExpectedHash[..Math.Min(16,bundle.ExpectedHash.Length)],bundle.ActualHash[..Math.Min(16,bundle.ActualHash.Length)],bundle.DivergenceContext);
-            foreach(var row in replayDiagnosticsList.GetChildren().OfType<Button>())row.QueueFree();
+            replayDiagnosticsSummary.TooltipText=replayDiagnosticsSummary.Text;
+            replayDiagnosticsKey.TooltipText=replayDiagnosticsKey.Text;
+            foreach(var row in replayDiagnosticsList.GetChildren())row.QueueFree();
             float y=0;
             void Line(string text,Color color)
             {
-                var label=new Label{Text=text,Position=new(4,y),Size=new(580,18)};
+                var label=new Label{Text=text,TooltipText=text,Position=new(4,y),Size=new(580,18),ClipText=true,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};
                 label.AddThemeFontSizeOverride("font_size",11);label.AddThemeColorOverride("font_color",color);
                 replayDiagnosticsList.AddChild(label);y+=18;
             }

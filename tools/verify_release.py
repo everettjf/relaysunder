@@ -9,12 +9,29 @@ Exit 0 only when every gate passed.
 """
 import argparse
 import datetime
+import json
 import pathlib
+import re
 import subprocess
 import sys
 import time
 
 GODOT = "/Applications/Godot_mono.app/Contents/MacOS/Godot"
+
+
+def benchmark_lines(path, returncode):
+    """Reject two equally empty or equally truncated runs before comparing determinism."""
+    output = path.read_text()
+    marker = re.search(r"^SKIRMISH_BENCHMARK_COMPLETE: (\d+) matches", output, re.MULTILINE)
+    lines = [line for line in output.splitlines() if line.startswith("{")]
+    if returncode != 0 or marker is None or not lines:
+        raise ValueError(f"{path}: benchmark did not finish successfully (exit {returncode})")
+    results = [row for row in map(json.loads, lines) if row.get("type") == "result"]
+    expected = int(marker.group(1))
+    cases = {(row["map"], row["faction"], row["difficulty"]) for row in results}
+    if expected <= 0 or len(results) != expected or len(cases) != expected:
+        raise ValueError(f"{path}: expected {expected} distinct matches, got {len(results)} results / {len(cases)} cases")
+    return lines
 
 
 def gate(name, command, timeout, headless, root, cwd=None):
@@ -76,6 +93,15 @@ def main():
     else:
         results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
         results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
+    for name, flags in (("menu and overlays", ["--menu-render", "--menu-fit-render", "--overlay-render"]),
+                        ("review panels", ["--review-ui-render"]), ("debrief", ["--debrief-render"])):
+        if args.no_display:
+            print(f"GATE SKIP {name} (--no-display: rendered interface needs a window)")
+            skipped.append(name)
+        else:
+            captures = root / ".build-cache" / ("release-" + name.replace(" ", "-"))
+            results[name] = gate(name, [args.godot, "--path", ".", "--", "--camera-render-audit",
+                                       "--native-resolution", *flags, f"--capture-dir={captures}"], 600, False, root)
     results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 2400, args.no_display, root)
     results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)
     results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)
@@ -86,14 +112,20 @@ def main():
         import tempfile
         first = pathlib.Path(tempfile.mkdtemp(prefix="ra7-determinism-")) / "a.log"
         second = first.with_name("b.log")
+        runs = []
         for target in (first, second):
             with target.open("w") as handle:
-                subprocess.run([args.godot, "--headless", "--path", ".", "--", "--skirmish-benchmark"],
+                run = subprocess.run([args.godot, "--headless", "--path", ".", "--", "--skirmish-benchmark"],
                                stdout=handle, stderr=subprocess.STDOUT, cwd=str(root), timeout=1800)
-        lines = lambda path: [line for line in path.read_text().splitlines() if line.startswith("{")]
-        identical = lines(first) == lines(second)
-        print(f"GATE {'PASS' if identical else 'FAIL'} determinism {len(lines(first))} scripted result lines "
-              f"{'byte-identical' if identical else 'DIFFER'}")
+            runs.append((target, run.returncode))
+        try:
+            a, b = [benchmark_lines(path, code) for path, code in runs]
+            identical = a == b
+            print(f"GATE {'PASS' if identical else 'FAIL'} determinism {len(a)} scripted result lines "
+                  f"{'byte-identical' if identical else 'DIFFER'}")
+        except (ValueError, KeyError) as error:
+            identical = False
+            print(f"GATE FAIL determinism {error}")
         results["determinism"] = identical
     passed = sum(1 for value in results.values() if value)
     suffix = f" (skipped without a display: {', '.join(skipped)})" if skipped else ""

@@ -35,11 +35,11 @@ public partial class Main
         var box=Panel(replayOrdersPanel,new(28,52),new(560,420),ink);
         MenuLabel(box,"RECORDED ORDERS",new(16,10),new(300,24),16,cyan);
         replayOrdersSummary=MenuLabel(box,"",new(16,34),new(520,16),11,muted);
-        replayOrdersScroll=new ScrollContainer{Position=new(16,56),Size=new(528,318),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        replayOrdersScroll=new ScrollContainer{Position=new(16,78),Size=new(528,296),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         box.AddChild(replayOrdersScroll);
         replayOrdersList=new Control{CustomMinimumSize=new(510,0)};
         replayOrdersScroll.AddChild(replayOrdersList);
-        replayOrdersFilter=MenuLabel(box,"",new(16,44),new(520,14),10,cyan);
+        replayOrdersFilter=MenuLabel(box,"",new(16,56),new(520,16),10,cyan);
         ButtonAt(box,"Close  [L]",new(420,384),new(124,26),()=>{replayOrdersVisible=false;replayOrdersPanel.Visible=false;});
     }
     private void ToggleReplayOrders()

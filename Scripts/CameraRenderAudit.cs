@@ -262,6 +262,8 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
             {await AuditRotationRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--review-ui-render"))
+            {await AuditReviewInterface(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--menu-render"))
             {
                 // Home screen review: both pages, the tab switch and the quit path through real buttons.

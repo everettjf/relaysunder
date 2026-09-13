@@ -22,7 +22,7 @@ public partial class Main
         MenuLabel(box,"Compares the two newest recordings: orders per minute, action mix, gaps and outcome.",new(16,34),new(620,18),11,muted);
         var scroll=new ScrollContainer{Position=new(16,58),Size=new(628,364),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         box.AddChild(scroll);
-        replayComparisonText=new Label{Size=new(610,360),AutowrapMode=TextServer.AutowrapMode.WordSmart};
+        replayComparisonText=new Label{CustomMinimumSize=new(610,0),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,AutowrapMode=TextServer.AutowrapMode.WordSmart};
         replayComparisonText.AddThemeFontSizeOverride("font_size",11);
         scroll.AddChild(replayComparisonText);
         replayComparisonPath=MenuLabel(box,"",new(16,428),new(620,16),10,muted);

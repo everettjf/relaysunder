@@ -2,16 +2,25 @@
 
 ## Active release work
 
-The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game remains English-only, Godot .NET / C#, local versus AI.
+The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game supports English and Simplified Chinese, using Godot .NET / C#, local versus AI. The six manual bodies and rules-only display label still require localization.
+
+## Current UI work (2026-09-12)
+
+The sunset-drone theme plan is `docs/FIRST_RELEASE_UI_PLAN.md`. Menu and HUD samples are implemented; dialog and replay layout fixes are being verified. The latest local ZIP can lag source changes; consult `dist/BUILD.json` for its exact identity. Public release remains unaccepted.
+
+- [ ] Resolve icon exterior black corners after the pending image-processing choice.
+- [ ] Complete theme checks across languages, long content, minimum and wide viewports; run the windowed release sweep against the new package.
+- [ ] Reconcile source SPDX headers naming GPL with README rights-retained wording and the absent root LICENSE before distribution. Existing notices are preserved until provenance is established.
+- [ ] User visual and full-match acceptance, external-machine checks, then distribution preparation.
 
 ## Accepted development checkpoint
 
 - Version 0.1.0; current local package identity is retained in [docs/BUILD_CHECKPOINT.json](docs/BUILD_CHECKPOINT.json).
-- Ten selectable skirmish maps with terrain/core/ore briefing previews and a distinct ground palette each (snow strait, desert pass, oil plain, volcanic atoll alongside the six shipped battlefields), including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry) and appending maps never moves an existing index.
+- Eleven selectable skirmish maps with terrain/core/ore briefing previews and a distinct ground palette each (snow strait, desert pass, oil plain, volcanic atoll alongside the six earlier battlefields and Mesa Shelf), including 80 × 60 and 96 × 72 theaters with 61–75-tile core separation; old compact saves remain supported (schema 3 supports expanded geometry) and appending maps never moves an existing index.
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
-- Source tree now passes 949 rule checks, music controls/clean shutdown, UI/lifecycle, all twelve map/faction guided tutorials and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
+- The latest exported theme checkpoint passes 1259 rule checks, music controls/clean shutdown, UI/lifecycle, historical map/faction guided tutorial runs and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
 - Last package: `dist/Signal Front.app` and `dist/Signal Front-macOS-local.zip` (local only; ignored by Git). Package validation is evidence for this development build, not public-release certification.
 
 ## Current user direction
@@ -21,7 +30,7 @@ spirit of Red Alert 2 (lightning storm, tactical warhead). Notarization executio
 keep its status transparent and continue game work.
 
 Delivered for the language direction: English plus Simplified Chinese, live switch from F10, saved in
-`settings.cfg`; 469 translated entries covering menus, briefings, the sidebar, HUD, event feed, AI report,
+`settings.cfg`; 689 translated entries covering menus, briefings, the sidebar, HUD, event feed, AI report,
 selection details, debrief, training narration and the superweapon; bundled Noto Sans CJK SC face (SIL OFL
 1.1, recorded in `Assets/Fonts/PROVENANCE.md`); 22 new rule checks plus `--locale-audit` and
 `tools/verify_locale.py` as gates; `docs/LOCALIZATION.md` records the design and the measured gaps.
@@ -83,16 +92,11 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 
 ## P0 — before calling it release-ready
 
-- [ ] Finish the Chinese interface: convert the in-match readout templates (sidebar details, event feed,
-  AI report, debrief rows, training narration) to `Loc.F` and translate them, then translate the six
-  field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel.
-  Measure with `python3 tools/verify_locale.py --show 40`; the current count is 143 and `--strict`
-  becomes the gate when it reaches zero.
+- [ ] Finish Chinese coverage: translate the six field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel. The current literal worklist is zero and `--strict` is active; this does not prove coverage of unrecognized dynamic text. Runtime audit currently reports 689 entries and zero missing lookups, while explicitly reporting the six manual bodies as pending.
 - [x] Build the first superweapon end to end: `Prereq` on `Definition`, per-team charge state, the lightning
   storm with its Storm Conduit, telegraph, counterplay, computer use, recording, 33 rule checks and
   `--superweapon-audit` (`SUPERWEAPON_AUDIT_OK`). See `docs/SUPERWEAPONS.md` "Phase 1 as built".
-- [ ] Superweapon phase 2: the other three powers (tactical warhead with interception, chrono shift, Aegis
-  field), which share the charge, targeting and telegraph code the storm established.
+- [x] Superweapon phase 2 is implemented: tactical warhead with interception, chrono shift and Aegis field. See the completed phase 2a/2b entries above; balance and player acceptance remain separate gates.
 
 - [x] Repair edge-on turret/frigate geometry and complete the repaired Tempest hybrid rerun: both cached/direct all-heading native sweeps pass; packaged qwen2.5:7b match ends at 368.70 seconds with 118 applied decisions, clean rendering/shutdown and real replay. See `docs/playtests/tempest-repaired-hybrid.md`.
 

@@ -1,0 +1,32 @@
+{
+  "scope": "sunset interface development checkpoint; not a release candidate",
+  "build": {
+    "placeholder_assets": 0,
+    "version": "0.1.0",
+    "bundle_identifier": "local.ra7.signalfront",
+    "built_utc": "2026-09-13T03:16:46.718598+00:00",
+    "engine": "Godot 4.7.2 .NET",
+    "runtime_versions": {
+      "arm64": "8.0.25",
+      "x86_64": "8.0.25"
+    },
+    "signing": "local ad-hoc; not notarized",
+    "status": "development test build; release gates incomplete",
+    "godot_notices_source": "https://github.com/godotengine/godot/tree/4.7.2-stable"
+  },
+  "archive_sha256": "661958ad587b224a44e14ab6dc940fbf18e8504c58edc6de382540d82ebc5506",
+  "sweep": "20/21; stale fixed role-count assertion failed the packaged gate",
+  "targeted_recheck": "ARCHIVE_OK with current roster; same package, no game code changed after sweep",
+  "evidence": [
+    "sunset-release-sweep.log",
+    "sunset-archive-recheck.log"
+  ],
+  "pending": [
+    "icon exterior",
+    "remaining localization",
+    "user playtest",
+    "clean machine and Intel",
+    "source notice reconciliation",
+    "public submission"
+  ]
+}

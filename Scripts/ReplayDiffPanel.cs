@@ -18,12 +18,12 @@ public partial class Main
     {
         replayDiffPanel=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.6f),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
         ui.AddChild(replayDiffPanel);
-        var box=Panel(replayDiffPanel,new(24,44),new(660,460),ink);
+        var box=Panel(replayDiffPanel,new(24,44),new(660,478),ink);
         MenuLabel(box,"REPLAY DIFF",new(16,10),new(400,24),16,cyan);
         MenuLabel(box,"Diffs the two newest recordings sample by sample and names the first tick that differs.",new(16,34),new(620,18),11,muted);
         var scroll=new ScrollContainer{Position=new(16,58),Size=new(628,336),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         box.AddChild(scroll);
-        replayDiffText=new Label{Size=new(610,330),AutowrapMode=TextServer.AutowrapMode.WordSmart};
+        replayDiffText=new Label{CustomMinimumSize=new(610,0),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,AutowrapMode=TextServer.AutowrapMode.WordSmart};
         replayDiffText.AddThemeFontSizeOverride("font_size",11);
         scroll.AddChild(replayDiffText);
         replayDiffJump=MenuLabel(box,"",new(16,398),new(620,16),11,cyan);

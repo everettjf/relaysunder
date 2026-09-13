@@ -49,10 +49,13 @@ public partial class Main
     private void SetupAiDiagnostics()
     {
         aiStatusButton=ButtonAt(ui,"AI monitor [F8]",new(520,105),new(190,32),ToggleAiMonitor);
-        aiPanel=Panel(ui,new(220,270),new(560,300),ink);aiPanel.Visible=false;
+        aiPanel=Panel(ui,new(220,270),new(560,350),ink);aiPanel.Visible=false;
         LabelAt(aiPanel,"LOCAL AI / LIVE MONITOR",new(22,15),new(516,28),21,cyan);
-        aiReport=LabelAt(aiPanel,"",new(22,55),new(516,195),16);
-        ButtonAt(aiPanel,"Close [F8] / match continues while open",new(22,254),new(516,30),()=>aiPanel.Visible=false);
+        var scroll=new ScrollContainer{Position=new(22,55),Size=new(516,240),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        aiPanel.AddChild(scroll);
+        aiReport=LabelAt(scroll,"",Vector2.Zero,new(498,0),14);
+        aiReport.CustomMinimumSize=new(498,0);
+        ButtonAt(aiPanel,"Close [F8] / match continues while open",new(22,304),new(516,30),()=>aiPanel.Visible=false);
     }
     private void UpdateAiDiagnostics(ulong? observedAt=null)
     {
