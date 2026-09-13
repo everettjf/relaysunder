@@ -5,7 +5,7 @@ Review base: runtime `0006b7e`, rendering audit `4b8c246`. This is an evidence m
 | Requirement | Evidence | Remaining |
 | --- | --- | --- |
 | Rules + optional model, manual order priority, recovery | 1310 rules; strike/boundary regressions; historical actual 1.5B/7B full matches | Current focused model-concurrent acceptance |
-| Complete local matches | 18 focus difficulty cases end; Mesa causal regressions preserved | Human pacing and AI-pressure judgment; latest small boundary fix is rule-tested, matrix predates it |
+| Complete local matches | 18 focus difficulty cases end; Mesa causal regressions preserved | Human pacing and AI-pressure judgment; current matrix after the boundary fix also passes (playtests/m2/current-focus-matches.md) |
 | Map variety, spacing, sea/land/air, two factions | Eleven map previews, coastal legal construction and frigate fire, balance baseline, basic and mixed counter experiments | Route/faction preference and naturally occurring tactical issues from play |
 | Current visuals and English-first UI | Roster rotation, warm infantry/defense materials, sidebar contexts, relay labels, actual 64-aircraft formation captures | Subjective full-battle readability and art judgment; no claim every overlapping aircraft remains individually visible |
 | Teaching, saves/replays, settings, sound, exit | Current rule suite, package tutorials, archive UI/music/quit; historical full sweep 21/22 | Final candidate user save/reopen session and subjective mix |
