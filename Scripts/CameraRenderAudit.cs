@@ -182,7 +182,7 @@ public partial class Main
             if(performance&&fullArmies)
             {
                 bool expandedTheater=OS.GetCmdlineUserArgs().Contains("--expanded-theater");
-                sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"),expandedTheater);selected.Clear();
+                sim=SwarmBenchmark.FullArmyFixture(OS.GetCmdlineUserArgs().Contains("--autonomous-scouts"),OS.GetCmdlineUserArgs().Contains("--defense-heavy"),expandedTheater,OS.GetCmdlineUserArgs().Contains("--strike-air-workload"));selected.Clear();
                 if(expandedTheater){battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(48,27));}
             }
             else if(performance&&!naval)
@@ -1085,8 +1085,12 @@ public partial class Main
                     peakResident=Math.Max(peakResident,resident);peakManaged=Math.Max(peakManaged,managed);
                     GD.Print($"RENDER_MEMORY frame={frame} residentMB={resident/1048576.0:F2} managedMB={managed/1048576.0:F2} gen2Collections={GC.CollectionCount(2)}; sampled RSS and live managed allocation, no forced collection");
                 }
+                int focusedSamples=0;
+                GetWindow().GrabFocus();
                 for(int i=-30;i<durations.Length;i++)
                 {
+                    if(i>=0&&i%300==0)GetWindow().GrabFocus();
+                    if(i>=0&&GetWindow().HasFocus())focusedSamples++;
                     if(endurance&&i==0)MemorySample(0);
                     if(i==0){unitDrawTotals.Clear();unitAllocTotals.Clear();profileUnitDrawing=OS.GetCmdlineUserArgs().Contains("--profile-unit-draw");allocProcessSim=allocProcessUi=allocProcessOther=allocDraw=allocDrawUnits=allocDrawFog=0;allocUiAudio=allocUiAlert=allocUiEconomy=allocUiSupport=allocUiAi=0;allocEconomyHeader=allocEconomyTrain=allocEconomyBuild=allocEconomyDetails=0;allocFrames=0;}
                     if(i>=0)
@@ -1237,6 +1241,7 @@ public partial class Main
                 var doubleTick=ordinaryIntervals.Where(s=>simulationCosts[s.Frame]>5).ToArray();
                 GD.Print($"RENDER_DOUBLE_TICK frames={doubleTick.Length} of {ordinaryIntervals.Count} meanIntervalMs={(doubleTick.Length==0?0:doubleTick.Average(s=>s.Ms)):F2} meanProcessMs={(doubleTick.Length==0?0:doubleTick.Average(s=>simulationCosts[s.Frame])):F2} meanDrawMs={(doubleTick.Length==0?0:doubleTick.Average(s=>drawCosts[s.Frame])):F2}; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame");
                 Array.Sort(completeIntervals);
+                GD.Print($"RENDER_FOCUS focusedSamples={focusedSamples} samples={samples}");
                 GD.Print($"RENDER_COMPLETE_INTERVAL samples={samples} medianMs={completeIntervals[median]:F2} p95Ms={completeIntervals[p95]:F2} maxMs={completeIntervals[^1]:F2} over33ms={over33} over50ms={over50} over100ms={over100}; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps");
                 Array.Sort(durations);
                 Array.Sort(simulationCosts);Array.Sort(uiCosts);

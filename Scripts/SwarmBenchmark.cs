@@ -9,7 +9,7 @@ namespace SignalFront;
 
 public static class SwarmBenchmark
 {
-    internal static Simulation FullArmyFixture(bool autonomousScouts=false,bool defenseHeavy=false,bool expandedTheater=false)
+    internal static Simulation FullArmyFixture(bool autonomousScouts=false,bool defenseHeavy=false,bool expandedTheater=false,bool strikeAircraft=false)
     {
         var sim=new Simulation(expandedTheater?5:2,expandedMap:expandedTheater){ComputerEnabled=false,Time=250};
         sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
@@ -28,6 +28,7 @@ public static class SwarmBenchmark
             for(int i=0;i<Simulation.UnitCap;i++)
             {
                 Kind kind=i<16?Kind.Hornet:i<32?Kind.Kestrel:i<40?Kind.Wisp:i<56?(i%2==0?Kind.Tank:Kind.Rocket):Kind.Tidebreaker;
+                if(strikeAircraft&&i<16)kind=(i%4) switch{0=>Kind.Hornet,1=>Kind.Skyhammer,2=>Kind.Marauder,_=>Kind.Lifter};
                 float x=team==0?6+(i%4)*.65f:15-(i%4)*.65f;
                 var position=new Vector2(x+shift,i>=56?(expandedTheater?16:1)+(i%4)*.8f:6+(i/4%4)*.9f+landShift);
                 if(expandedTheater&&autonomousScouts&&kind==Kind.Wisp)
