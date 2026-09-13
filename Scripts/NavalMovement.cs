@@ -149,7 +149,7 @@ public partial class Main
         heading=heading.Normalized();var lateral=new Vector2(-heading.Y,heading.X);
         Vector2 Screen(Vector2 v)=>new(v.X-v.Y,(v.X+v.Y)*.57f);
         Vector2 P(float x,float y,float z=0)=>p+Screen(heading*x+lateral*y)-new Vector2(0,z);
-        var dark=new Color("263941");var armor=new Color("b2c1bd");var trim=new Color("789395");
+        var dark=new Color("29383e");var armor=new Color("d2c6ac");var trim=new Color("9b907b");
         void Face(int offset,Color fill,params Vector2[] points)
         {for(int i=0;i<points.Length;i++){frigateHullVertices[offset+i]=points[i];frigateHullColors[offset+i]=fill;}}
         Face(7,dark,P(23,0),P(12,-8),P(-19,-8),P(-24,-5),P(-24,5),P(-19,8),P(12,8));
@@ -161,11 +161,21 @@ public partial class Main
         DrawLine(P(11,-7,3),P(-19,-7,3),trim,1,true);
         DrawLine(P(11,7,3),P(-19,7,3),color,1.5f,true);
         // Raised armored bridge, with glazed forward face and radar mast.
-        frigateBridgeBatch.Add(trim,P(-10,-4,3),P(-2,-4,3),P(-2,-4,10),P(-10,-4,10));
-        frigateBridgeBatch.Add(new Color("536e76"),P(-2,-4,3),P(-2,4,3),P(-2,4,10),P(-2,-4,10));
+        // Select camera-facing walls after rotation; fixed local sides leave the
+        // bridge open when the ship turns away from its initial heading.
+        void BridgeWall(float ax,float ay,float bx,float by)
+        {
+            var normal=heading*(by-ay)-lateral*(bx-ax);
+            if(normal.X+normal.Y<=0)return;
+            frigateBridgeBatch.Add(normal.X>normal.Y?trim:new Color("6d6455"),
+                P(ax,ay,3),P(bx,by,3),P(bx,by,10),P(ax,ay,10));
+        }
+        BridgeWall(-10,-4,-2,-4);BridgeWall(-2,-4,-2,4);
+        BridgeWall(-2,4,-10,4);BridgeWall(-10,4,-10,-4);
         frigateBridgeBatch.Add(armor,P(-10,-4,10),P(-2,-4,10),P(-2,4,10),P(-10,4,10));
         frigateBridgeBatch.Flush(this);
-        DrawLine(P(-1.8f,-3,8),P(-1.8f,3,8),new Color("77dfe5"),2,true);
+        if(heading.X+heading.Y>0)
+            DrawLine(P(-1.8f,-3,8),P(-1.8f,3,8),new Color("77dfe5"),2,true);
         DrawLine(P(-8,0,10),P(-8,0,18),dark,2,true);
         DrawLine(P(-8,-4,17),P(-8,4,17),trim,2,true);
         DrawCircle(P(-8,0,18),1.3f,color);
