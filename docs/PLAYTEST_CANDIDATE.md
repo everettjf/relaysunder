@@ -4,9 +4,11 @@ This is a local macOS test build, not a published release. Notarization is defer
 
 ## Identify this build
 
-- Exported game source: `b4b360da15103db553765cc78efc3b5762d83f67`.
+Latest layout: the left battlefield uses the full window height. Resources and event text are in the right sidebar; old top/bottom information bars are removed. Current export passed 1263 rule checks, asset/signature checks and ZIP CRC; native layout and screenshots passed before export. Historical checks below belong to their named older candidates, not a full sweep of this successor.
+
+- Exported game source: `5619d0ca68b0336f5ae2f5351e95f4479bf67b12`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256: `e95095dfe870890c2ba052febc60a154052b5b3a46d2a68ab21bc3c1b893178d`.
+- ZIP SHA-256: `20142ab9c5a32defb29d66b560a21d0595dffa0108ed9b48d13711cc07457c5e`.
 - `BUILD.json` inside the ZIP identifies the exported application. Later documentation commits do not change that application's revision.
 - The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. The current successor includes menu button keyboard-focus support and readable focus text. It passed 1260 export self-tests, asset/signature checks and native UI regression; the full sweep was not repeated. Icon alpha/size evidence belongs to the preceding fd0b73d export. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
 
