@@ -4,12 +4,12 @@ using System.Linq;
 namespace SignalFront;
 public partial class Main
 {
-    private readonly StyleBoxFlat pauseCardStyle=InterfaceSurface("171e29","43516a",8);
+    private readonly StyleBoxFlat pauseCardStyle=InterfaceSurface(UiPalette.Paper,"b78052",8);
     private Rect2 PauseBounds=>new(0,88,BattleRight,Mathf.Max(0,BattleBottom-88));
     private void DrawPauseOverlay()
     {
         var bounds=PauseBounds;
-        DrawRect(bounds,new Color(0.035f,.045f,.065f,.68f));
+        DrawRect(bounds,new Color(.16f,.10f,.07f,.58f));
         var center=bounds.GetCenter();
         var card=new Rect2(center-new Vector2(160,49),new Vector2(320,98));
         DrawStyleBox(pauseCardStyle,card);
@@ -18,8 +18,8 @@ public partial class Main
             float width=font.GetStringSize(text,HorizontalAlignment.Left,-1,size).X;
             DrawString(font,new Vector2(center.X-width*.5f,y),text,HorizontalAlignment.Left,-1,size,color);
         }
-        CenterText("BATTLE PAUSED",center.Y-8,21,cyan);
-        CenterText("Pause to resume, or Esc for the menu",center.Y+19,12,muted);
+        CenterText("BATTLE PAUSED",center.Y-8,21,new Color(UiPalette.Ink));
+        CenterText("Pause to resume, or Esc for the menu",center.Y+19,12,new Color(UiPalette.PaperMuted));
     }
     private void AuditPauseInteraction()
     {

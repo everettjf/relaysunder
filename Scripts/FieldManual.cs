@@ -29,7 +29,7 @@ public partial class Main
             tab.ToggleMode=true;manualTabs[i]=tab;
         }
         manualText=new RichTextLabel{Position=new(24,132),Size=new(1130,390),BbcodeEnabled=true,ScrollActive=true};
-        manualText.AddThemeFontSizeOverride("normal_font_size",16);manualText.AddThemeFontSizeOverride("bold_font_size",16);manualText.AddThemeColorOverride("default_color",new Color("c6d1df"));manualText.AddThemeConstantOverride("line_separation",3);box.AddChild(manualText);
+        manualText.AddThemeFontSizeOverride("normal_font_size",16);manualText.AddThemeFontSizeOverride("bold_font_size",16);manualText.AddThemeColorOverride("default_color",UiPalette.Foreground);manualText.AddThemeConstantOverride("line_separation",3);box.AddChild(manualText);
         ButtonAt(box,"Close [F1 / Esc]",new(24,540),new(1130,38),ToggleFieldManual);ShowManualPage(0);
     }
     private void ShowManualPage(int page)
