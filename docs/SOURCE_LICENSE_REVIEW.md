@@ -14,9 +14,19 @@ Every one of the 33 files first appears with its notice already present. They we
 
 For example, commit `40deb1a8bbfc2f717bb32f962bc1b7eedb4e9540` describes `HierarchicalPath.cs` as an independent HPA* implementation from the published algorithm, while its newly added file starts with a GPL header. That is a conflict between two records in the project, not evidence that either record may be discarded.
 
-The reference document names a historical OpenRA checkout and revision. That checkout was not present at its documented `.build-cache/openra` path during this review, so this report contains no comparison against that checkout. Git author fields and feature descriptions do not establish whether text was copied from another source.
+Git author fields and feature descriptions do not establish whether text was copied from another source.
+
+## Upstream screening
+
+The original checkout was absent, so a fresh temporary checkout was obtained from the public OpenRA repository. Its full revision is `f3ec7f8e1593b482f85fd101652deb740c33dee6`, matching the reference document. Screening the 33 affected files against 1,309 C# files in `OpenRA.Game` and `OpenRA.Mods.Common` found no exact matching windows of eight retained lines after whitespace normalization. The reproducible command is `python3 tools/screen_openra_source.py /path/to/OpenRA`; results and exclusions are in `playtests/openra-source-screen.json`.
+
+This is limited evidence against long, unchanged copies from those two directories. It does not detect renamed, rewritten, reordered or shorter fragments, cover other projects, or prove authorship. It does not justify deleting the notices.
+
+The unmerged GPL proposal `e3af8ec` uses a different two-line notice (`GPL-3.0-or-later` plus a contributors copyright line). The current disputed headers include `(see LICENSE)`. The proposal's existence alone therefore does not establish how these later notices arose.
 
 ## Required resolution
+
+The owner confirmed that other AI models participated in development, but does not know the specific code origins. This explains the development workflow; it neither confirms third-party copying nor establishes that the notices were inserted in error. Do not treat this reply as clearance to remove the headers.
 
 For each affected file, establish the actual creation source (original implementation, imported/ported code, or mixed) using the original development record or identified upstream source. Where code was imported, retain the applicable upstream attribution and resolve the intended distribution policy before shipping. Where the header was inserted in error into original code, record the evidence for that conclusion before correcting it. A spelling correction alone does not resolve ownership or intended licensing.
 

@@ -1,0 +1,174 @@
+{
+  "upstream_url": "https://github.com/OpenRA/OpenRA",
+  "upstream_revision": "f3ec7f8e1593b482f85fd101652deb740c33dee6",
+  "upstream_cs_files": 1309,
+  "method": "Exact windows of 8 consecutive retained lines after whitespace and // suffix removal; omit short (<12 characters), using, namespace and block-comment-prefix lines. Identifiers and literals remain unchanged. Heuristic screening only, not a full parser or provenance clearance.",
+  "limitations": "Does not detect renamed, rewritten, reordered or shorter copied fragments, other upstream projects, or establish original authorship.",
+  "files": [
+    {
+      "path": "Scripts/ChronoFieldTests.cs",
+      "compared_lines": 163,
+      "matches": []
+    },
+    {
+      "path": "Scripts/HierarchicalPath.cs",
+      "compared_lines": 203,
+      "matches": []
+    },
+    {
+      "path": "Scripts/HierarchicalPathTests.cs",
+      "compared_lines": 48,
+      "matches": []
+    },
+    {
+      "path": "Scripts/Localization.cs",
+      "compared_lines": 96,
+      "matches": []
+    },
+    {
+      "path": "Scripts/LocalizationTests.cs",
+      "compared_lines": 54,
+      "matches": []
+    },
+    {
+      "path": "Scripts/PathBurstTests.cs",
+      "compared_lines": 36,
+      "matches": []
+    },
+    {
+      "path": "Scripts/PlateauAuthoringTests.cs",
+      "compared_lines": 52,
+      "matches": []
+    },
+    {
+      "path": "Scripts/PlateauTests.cs",
+      "compared_lines": 55,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayAudit.cs",
+      "compared_lines": 288,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayBrowser.cs",
+      "compared_lines": 125,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayComparison.cs",
+      "compared_lines": 112,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayComparisonPanel.cs",
+      "compared_lines": 42,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayDiagnostics.cs",
+      "compared_lines": 99,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayDiagnosticsPanel.cs",
+      "compared_lines": 65,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayDiff.cs",
+      "compared_lines": 64,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayDiffPanel.cs",
+      "compared_lines": 72,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayDiffTests.cs",
+      "compared_lines": 52,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayFileTests.cs",
+      "compared_lines": 104,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayOrdersPanel.cs",
+      "compared_lines": 97,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ReplayStorage.cs",
+      "compared_lines": 115,
+      "matches": []
+    },
+    {
+      "path": "Scripts/ResizeLayoutAudit.cs",
+      "compared_lines": 96,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SessionSettings.cs",
+      "compared_lines": 42,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SkirmishCompare.cs",
+      "compared_lines": 117,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SkirmishCompareTests.cs",
+      "compared_lines": 52,
+      "matches": []
+    },
+    {
+      "path": "Scripts/StrikeAirAudit.cs",
+      "compared_lines": 104,
+      "matches": []
+    },
+    {
+      "path": "Scripts/StrikeAircraftTests.cs",
+      "compared_lines": 127,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SuperweaponAudit.cs",
+      "compared_lines": 223,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SuperweaponPowers.cs",
+      "compared_lines": 218,
+      "matches": []
+    },
+    {
+      "path": "Scripts/SuperweaponTests.cs",
+      "compared_lines": 134,
+      "matches": []
+    },
+    {
+      "path": "Scripts/Superweapons.cs",
+      "compared_lines": 141,
+      "matches": []
+    },
+    {
+      "path": "Scripts/Transport.cs",
+      "compared_lines": 95,
+      "matches": []
+    },
+    {
+      "path": "Scripts/Warhead.cs",
+      "compared_lines": 146,
+      "matches": []
+    },
+    {
+      "path": "Scripts/WarheadTests.cs",
+      "compared_lines": 112,
+      "matches": []
+    }
+  ]
+}
