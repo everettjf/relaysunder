@@ -60,6 +60,7 @@ public static class Tests
             HybridAiTests.Run(Check);
             await ModelProviderTests.Run(Check);
             ArtilleryTargetingTests.Run(Check);
+            BlockedAdvanceTests.Run(Check);
             RepairStandingOrdersTests.Run(Check);
             QueueOrderTests.Run(Check);
             ReplayTests.Run(Check);

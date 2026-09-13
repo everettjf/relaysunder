@@ -204,7 +204,7 @@ public sealed partial class Simulation
     public long DrainSuperseded,DrainGone,DrainAlready,DrainGoalChanged;
     public void ResetPathPlanning(){pendingRepathOrder.Clear();pendingRepathGoals.Clear();repathBudget=MaxRepathsPerTick;}
     public long PathSearches,PathExpansions;
-    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null)
+    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
         if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return result;
@@ -230,20 +230,25 @@ public sealed partial class Simulation
             return pathBlockedStamp[p.Y*Width+p.X]==pathBlockedVisit;
         }
         bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
-        if(!CanEnter(end))return result;
+        if(end.X<0||end.Y<0||end.X>=Width||end.Y>=Height)return result;
+        bool endOpen=CanEnter(end);
+        if(!endOpen&&!partial)return result;
         int startIndex=start.Y*Width+start.X,endIndex=end.Y*Width+end.X;
+        int closest=startIndex;float closestDistance=start.DistanceSquaredTo(end);
         // One queue reused for every search: an identical heap with identical insertion order, so routes
         // are unchanged, but a whole-army burst no longer allocates a fresh queue per path.
         var queue=pathQueue;queue.Clear();
         pathVisitedStamp[startIndex]=visit;pathCost[startIndex]=0;queue.Enqueue(startIndex,0);
         while(queue.TryDequeue(out var index,out _))
         {
-            if(index==endIndex)
+            var p=new Vector2I(index%Width,index/Width);
+            float distance=p.DistanceSquaredTo(end);
+            if(distance<closestDistance){closest=index;closestDistance=distance;}
+            if(index==endIndex||partial&&!endOpen&&distance==1)
             {
                 while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
                 result.Reverse();return result;
             }
-            var p=new Vector2I(index%Width,index/Width);
             LastPathExpansions++;PathExpansions++;
             float next=pathCost[index]+1;
             // A tile already reached passed CanEnter when it was added, and terrain cannot change
@@ -260,6 +265,13 @@ public sealed partial class Simulation
                 pathVisitedStamp[nIndex]=visit;pathCost[nIndex]=next;pathPrevious[nIndex]=index;
                 queue.Enqueue(nIndex,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
             }
+        }
+        // Attack-move can reach a defensive perimeter even when the destination is
+        // enclosed. Keep the original mission; ordinary combat still requires vision.
+        if(partial)
+        {
+            while(closest!=startIndex){result.Add(new Vector2I(closest%Width,closest/Width));closest=pathPrevious[closest];}
+            result.Reverse();
         }
         return result;
     }
@@ -298,7 +310,11 @@ public sealed partial class Simulation
     public bool PathPending(Unit u)=>pendingRepathGoals.ContainsKey(u.Id);
     private void ComputePath(Unit u)
     {
-        u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):PlanPath(u.Position,Approach(u.Goal,u.Position));
+        u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
+            u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));
+        // Failed/partial routes must not retry every simulation tick once the
+        // original order's deadline has passed.
+        u.RepathAt=Time+1.2f;
         RepathComputations++;
     }
     // Serve the deferred requests from this tick's budget, dropping anything a newer order replaced.

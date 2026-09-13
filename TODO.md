@@ -2,7 +2,7 @@
 
 ## Active release work
 
-The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game supports English and Simplified Chinese, using Godot .NET / C#, local versus AI. The six manual bodies and rules-only display label are localized; broader dynamic text and user acceptance remain under review.
+The active scope is the local macOS first version defined in [the unified development plan](docs/DEVELOPMENT_PLAN_V1.md), updated 2026-09-13. Follow its M1–M4 milestones and acceptance criteria. Steam, Windows, notarization, multiplayer and other future distribution tasks below are deferred, not current completion gates. Optional provider support and historical test results do not establish whole-game acceptance. Keep Godot .NET / C#, local versus AI and English as the default game language; retain existing translations.
 
 ## Current UI work (2026-09-12)
 
