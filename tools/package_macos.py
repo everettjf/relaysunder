@@ -10,10 +10,13 @@ import subprocess
 import sys
 import tempfile
 
+from build_identity import verified_identity
+
 root = pathlib.Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py'), '--release'], check=True)
 app = root / 'dist/Signal Front.app'
 archive = root / 'dist/Signal Front-macOS-local.zip'
+identity = verified_identity(app)
 with (app / 'Contents/Info.plist').open('rb') as source:
     info = plistlib.load(source)
 packages = pathlib.Path(os.environ.get('NUGET_PACKAGES', str(pathlib.Path.home() / '.nuget/packages')))
@@ -21,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     stage = pathlib.Path(temporary) / 'SignalFrontLocal'
     stage.mkdir()
     subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
+    verified_identity(stage / app.name)
     shutil.copy(root / 'docs/LOCAL_BUILD.md', stage / 'READ_ME.md')
     notices = stage / 'Licenses'
     shutil.copytree(root / 'docs/licenses', notices)
@@ -40,7 +44,8 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
         'placeholder_assets': sum(1 for record in inventory['assets'] if record.get('origin') == 'third-party-placeholder'),
         'version': info['CFBundleShortVersionString'],
         'bundle_identifier': info['CFBundleIdentifier'],
-        'built_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'packaged_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        **identity,
         'engine': 'Godot 4.7.2 .NET',
         'runtime_versions': versions,
         'signing': 'local ad-hoc; not notarized',

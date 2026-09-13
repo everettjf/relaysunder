@@ -30,6 +30,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         shutil.copyfileobj(source,target)
 PY
 fi
+python3 tools/build_identity.py begin
 dotnet build --nologo
 "$ra7_engine" --headless --path . --editor --import
 "$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Signal Front.app' > .build-cache/export.log 2>&1
@@ -52,5 +53,6 @@ if result.returncode or 'TESTS_OK' not in result.stdout or 'ERROR:' in result.st
 print(result.stdout.splitlines()[-1])
 PY_CHECK
 /usr/bin/codesign --verify --deep --strict 'dist/Signal Front.app'
+python3 tools/build_identity.py seal
 python3 tools/package_macos.py
 echo 'Local build ready in dist. This is not a notarized public release.'
