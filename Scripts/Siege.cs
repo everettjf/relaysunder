@@ -52,8 +52,13 @@ public partial class Main
             var p=Project(shell.To);float remaining=System.Math.Clamp((shell.Impact-sim.Time)/System.Math.Max(.001f,shell.Impact-shell.Fired),0,1);
             var color=shell.Team==0?new Color("f5d68a"):new Color("ff756d");
             var ring=Enumerable.Range(0,33).Select(i=>Project(shell.To+Vector2.FromAngle(i*Mathf.Tau/32)*.85f)).ToArray();
-            DrawPolyline(ring,color,2,true);DrawArc(p,7+remaining*15,0,Mathf.Tau,32,color,2,true);
-            WorldLabel(p+new Vector2(0,-22),shell.CruiseMissile?"MISSILE INBOUND":"INCOMING",12,color);
+            DrawPolyline(ring,new Color(color,.7f),1.2f,true);
+            // A small clock keeps timing readable without a second large circle
+            // obscuring the troops inside the projected impact perimeter.
+            var clock=p+new Vector2(0,-7);
+            DrawArc(clock,3.5f,-Mathf.Pi/2,-Mathf.Pi/2+Mathf.Tau*remaining,24,color,1.5f,true);
+            if(shell.CruiseMissile||shell.Team!=0)
+                WorldLabel(p+new Vector2(0,-20),shell.CruiseMissile?"MISSILE INBOUND":"INCOMING",10,color);
         }
     }
 }

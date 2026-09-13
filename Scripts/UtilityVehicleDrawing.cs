@@ -24,10 +24,14 @@ public partial class Main
         }
         void Box(float x,float y,float width,float depth,float bottom,float top,Color color)
         {
-            utilityBoxVertices[0]=P(x,y,bottom);utilityBoxVertices[1]=P(x+width,y,bottom);
-            utilityBoxVertices[2]=P(x+width,y,top);utilityBoxVertices[3]=P(x,y,top);
-            utilityBoxVertices[4]=P(x+width,y,bottom);utilityBoxVertices[5]=P(x+width,y+depth,bottom);
-            utilityBoxVertices[6]=P(x+width,y+depth,top);utilityBoxVertices[7]=P(x+width,y,top);
+            // Choose the two camera-facing walls after rotating the vehicle.
+            // Fixed local walls exposed hollow boxes in the opposite headings.
+            float nearY=side.X+side.Y>=0?y+depth:y;
+            float nearX=forward.X+forward.Y>=0?x+width:x;
+            utilityBoxVertices[0]=P(x,nearY,bottom);utilityBoxVertices[1]=P(x+width,nearY,bottom);
+            utilityBoxVertices[2]=P(x+width,nearY,top);utilityBoxVertices[3]=P(x,nearY,top);
+            utilityBoxVertices[4]=P(nearX,y,bottom);utilityBoxVertices[5]=P(nearX,y+depth,bottom);
+            utilityBoxVertices[6]=P(nearX,y+depth,top);utilityBoxVertices[7]=P(nearX,y,top);
             utilityBoxVertices[8]=P(x,y,top);utilityBoxVertices[9]=P(x+width,y,top);
             utilityBoxVertices[10]=P(x+width,y+depth,top);utilityBoxVertices[11]=P(x,y+depth,top);
             for(int i=0;i<12;i++)utilityBoxColors[i]=i<4?color.Darkened(.3f):i<8?color.Darkened(.48f):color;
@@ -38,15 +42,15 @@ public partial class Main
         // Protected crawler pods and articulated tread shoes remain readable at game zoom.
         foreach(int sign in new[]{-1,1})
         {
-            Box(-13,sign<0?-10:7,26,3,0,4,new Color("26333c"));
+            Box(-13,sign<0?-10:7,26,3,0,4,new Color("303330"));
             DrawLine(P(-12,sign*8.5f,4.5f),P(12,sign*8.5f,4.5f),new Color("829298"),1.2f,true);
             for(int x=-11;x<=11;x+=4)
                 DrawLine(P(x,sign*7.2f,4.6f),P(x,sign*9.6f,4.6f),new Color("4f646d"),1.2f,true);
         }
-        Box(-12,-7,25,14,2,6,new Color("74858b"));
-        DrawMultiline(new[]{P(-10,-6,6.2f),P(11,-6,6.2f),P(-10,6,6.2f),P(11,6,6.2f)},new Color("b7c0bc"),1,true);
+        Box(-12,-7,25,14,2,6,new Color("b1a38b"));
+        DrawMultiline(new[]{P(-10,-6,6.2f),P(11,-6,6.2f),P(-10,6,6.2f),P(11,6,6.2f)},new Color("e5d7ba"),1,true);
         Box(3,-6,9,12,6,10,new Color("465962"));
-        var armor=new Color(mining?"b5a27c":"a8b8b9");
+        var armor=new Color(mining?"d7bc86":"e3dccb");
         Face(armor.Darkened(.22f),P(3,-6,9),P(13,-6,9),P(10,-5,13),P(5,-5,13));
         Face(armor.Darkened(.3f),P(13,-6,9),P(13,6,9),P(10,5,13),P(10,-5,13));
         Face(armor.Darkened(.12f),P(13,6,9),P(3,6,9),P(5,5,13),P(10,5,13));
@@ -79,8 +83,8 @@ public partial class Main
                 Face(new Color("c79b55"),c,d,tip);
                 Face(new Color("f0d299"),d,a,tip);
             }
-            Box(-12,-7,15,1.5f,6,10,new Color("7f8c8d"));
-            Box(-12,5.5f,15,1.5f,6,10,new Color("7f8c8d"));
+            Box(-12,-7,15,1.5f,6,10,new Color("ab9879"));
+            Box(-12,5.5f,15,1.5f,6,10,new Color("ab9879"));
             for(int x=-10;x<=0;x+=5)
                 DrawMultiline(new[]{P(x,-7,7),P(x,-7,10.4f),P(x,7,7),P(x,7,10.4f)},team.Darkened(.15f),1.4f,true);
             DrawMultiline(new[]{P(13,-5,4),P(18,-5,2),P(13,5,4),P(18,5,2),P(18,-5,2),P(18,5,2)},new Color("d6b77d"),2,true);
