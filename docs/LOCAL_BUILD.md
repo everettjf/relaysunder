@@ -105,7 +105,7 @@ Bastion favors armor and repair and uses Siege Pulse. Veil favors combat mobilit
 
 ## Saves and settings
 
-F5 saves an active skirmish. F9 or Load restores it paused; Space resumes. Saves and settings live in Godot's application-data folder for **RA7 · Signal Front**, shared with development runs.
+F5 saves an active skirmish. F9 or Load restores it paused; use Pause or Menu → Pause / resume to continue. Saves and settings live in Godot's application-data folder for **RA7 · Signal Front**, shared with development runs.
 
 There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. The current save format is version 3. Older version 1/2 saves retain their original compact map geometry when loaded.
 
