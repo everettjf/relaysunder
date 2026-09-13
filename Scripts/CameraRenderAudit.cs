@@ -904,8 +904,19 @@ public partial class Main
                 await Capture("sidebar-build");
                 if(!aiControlButton.Visible||repairControlButton.Visible||!unitAiLevelButton.Visible)
                     throw new Exception("Troop context contains building actions");
-                if(Mathf.Abs(sidebar.GetRect().End.X-ScreenSize.X)>.1f||Mathf.Abs(bottomHud.GetRect().End.X-(BattleRight-16))>.1f)
+                if(Mathf.Abs(sidebar.GetRect().End.X-ScreenSize.X)>.1f||bottomHud.Visible||Mathf.Abs(BattleBottom-ScreenSize.Y)>.1f)
                     throw new Exception("Responsive HUD is not aligned to viewport");
+                var oldSelection=selected.ToArray();selected.Clear();
+                var mixedA=sim.Spawn(0,Kind.Hornet,new(8,8));
+                var mixedB=sim.Spawn(0,Kind.Kestrel,new(9,8));
+                selected.Add(mixedA.Id);selected.Add(mixedB.Id);UpdateEconomyUI();
+                if(selectionCaption.TooltipText!=$"1 × {mixedA.Name}\n1 × {mixedB.Name}")
+                    throw new Exception("Mixed selection summary does not name both unit groups");
+                mixedB.Hp=0;UpdateEconomyUI();
+                if(selectionCaption.TooltipText.Contains(mixedB.Name)||!selectionCaption.TooltipText.Contains(mixedA.Name))
+                    throw new Exception("Selection summary retains a dead unit");
+                sim.Units.Remove(mixedA);sim.Units.Remove(mixedB);selected.Clear();
+                foreach(var id in oldSelection)selected.Add(id);UpdateEconomyUI();
                 var cameraPoint=new Vector2(BattleRight-24,360);var anchor=Unproject(cameraPoint);
                 if(!CameraInput(new InputEventMouseButton{Position=cameraPoint,ButtonIndex=MouseButton.WheelUp,Pressed=true})||Project(anchor).DistanceTo(cameraPoint)>.1f)
                     throw new Exception("Expanded battlefield camera/picking is misaligned");
