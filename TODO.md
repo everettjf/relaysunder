@@ -2,7 +2,7 @@
 
 ## Active release work
 
-The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game supports English and Simplified Chinese, using Godot .NET / C#, local versus AI. The six manual bodies and rules-only display label still require localization.
+The user has resumed the full macOS release-readiness objective. All release gates below are active; optional provider support was completed separately and did not establish whole-game acceptance. macOS remains first priority; Windows is deferred. The game supports English and Simplified Chinese, using Godot .NET / C#, local versus AI. The six manual bodies and rules-only display label are localized; broader dynamic text and user acceptance remain under review.
 
 ## Current UI work (2026-09-12)
 
@@ -20,7 +20,7 @@ The sunset-drone theme plan is `docs/FIRST_RELEASE_UI_PLAN.md`. Menu and HUD sam
 - Bastion/Veil faction variants; land, naval and aerial roles, drones, conventional missiles, photon defenses and support powers.
 - Paid economy, expansion, production, combat, victory/defeat, tutorials, pause, settings and safe save/load.
 - Offline rules plus optional Ollama or OpenAI-compatible API decisions; configurable per-unit Basic/Tactical behavior and retreat thresholds; direct orders retain priority.
-- The latest exported theme checkpoint passes 1259 rule checks, music controls/clean shutdown, UI/lifecycle, historical map/faction guided tutorial runs and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
+- The latest exported theme checkpoint passes 1260 rule checks, music controls/clean shutdown, UI/lifecycle, historical map/faction guided tutorial runs and naval training. Utility-vehicle native 4K audit covers both teams, eight headings and cargo states with zero renderer errors.
 - Last package: `dist/Signal Front.app` and `dist/Signal Front-macOS-local.zip` (local only; ignored by Git). Package validation is evidence for this development build, not public-release certification.
 
 ## Current user direction
@@ -30,7 +30,7 @@ spirit of Red Alert 2 (lightning storm, tactical warhead). Notarization executio
 keep its status transparent and continue game work.
 
 Delivered for the language direction: English plus Simplified Chinese, live switch from F10, saved in
-`settings.cfg`; 689 translated entries covering menus, briefings, the sidebar, HUD, event feed, AI report,
+`settings.cfg`; 696 translated entries covering menus, briefings, the sidebar, HUD, event feed, AI report,
 selection details, debrief, training narration and the superweapon; bundled Noto Sans CJK SC face (SIL OFL
 1.1, recorded in `Assets/Fonts/PROVENANCE.md`); 22 new rule checks plus `--locale-audit` and
 `tools/verify_locale.py` as gates; `docs/LOCALIZATION.md` records the design and the measured gaps.
@@ -54,10 +54,8 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
   every overlay, both drills and one of every content kind and fails on any lookup that falls back; the
   literal counter is a worklist rather than a gate, because it cannot tell an interpolated fragment from a
   string a player reads.
-- [ ] Field-manual bodies: the six pages are still English (tab names, panel title and close button are
-  translated). `--locale-audit` prints `LOCALE_MANUAL_PENDING pages=6`.
-- [ ] The `Rules only (no model)` model-list entry doubles as a logic sentinel (`model == RulesOnlyModel`), so
-  its label is untranslated. Split the display label from the sentinel, then translate it.
+- [x] Field-manual bodies: all six pages are translated and switch live; `--locale-audit` requires `LOCALE_MANUAL_OK pages=6`. Native chapter captures cover both languages and minimum viewport.
+- [x] Rules-only model label is translated separately from its metadata identifier. Saves, list refresh, match start and API choices use the canonical identifier; `LOCALE_MODEL_ID_OK` checks language roundtrip and rules mode.
 - [x] Superweapon phase 2a: the tactical warhead (Missile Silo, 1400 / 45 s / -175 power, seven-minute
   charge, eight-second visible and interceptable flight, 600-to-120 blast over seven tiles with the air
   factor, fifteen seconds of radiation, computer use, replay recording). 39 rule checks (`TESTS_OK 1171`)
@@ -92,7 +90,8 @@ recording of both support and storm casts, 33 rule checks (`TESTS_OK 1132`) and 
 
 ## P0 — before calling it release-ready
 
-- [ ] Finish Chinese coverage: translate the six field-manual bodies and split the `Rules only (no model)` display label from its logic sentinel. The current literal worklist is zero and `--strict` is active; this does not prove coverage of unrecognized dynamic text. Runtime audit currently reports 689 entries and zero missing lookups, while explicitly reporting the six manual bodies as pending.
+- [x] Close the six-manual-page and rules-only-label localization tasks. The table has 696 entries, the literal worklist is zero, and runtime audit reports zero missing lookups.
+- [ ] Review dynamic text, tooltips, errors and long model names in actual play; static and runtime coverage are bounded and do not prove every possible sentence.
 - [x] Build the first superweapon end to end: `Prereq` on `Definition`, per-team charge state, the lightning
   storm with its Storm Conduit, telegraph, counterplay, computer use, recording, 33 rule checks and
   `--superweapon-audit` (`SUPERWEAPON_AUDIT_OK`). See `docs/SUPERWEAPONS.md` "Phase 1 as built".

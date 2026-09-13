@@ -43,7 +43,7 @@ public partial class Main
                 var saved=new ConfigFile();saved.SetValue("api","base_url",brain.CompatibleBaseUrl);saved.SetValue("api","model",providerName.Text.Trim());saved.SetValue("api","json_mode",providerJson.ButtonPressed);
                 var savedResult=saved.Save(ProviderConfigPath);
                 compatibleModelName=providerName.Text.Trim();
-                for(int i=models.ItemCount-1;i>=0;i--)if(models.GetItemText(i).StartsWith(OllamaBrain.CompatiblePrefix))models.RemoveItem(i);
+                for(int i=models.ItemCount-1;i>=0;i--)if(ModelChoiceName(i).StartsWith(OllamaBrain.CompatiblePrefix))models.RemoveItem(i);
                 ++modelRefreshRevision;EnsureCompatibleModel(true);UpdateMenuAiControls();
                 connection.Text=Loc.T(savedResult==Error.Ok?"API selected. Local rules remain active while waiting.":"API selected for this session; settings could not be saved.");
                 providerDialog.Hide();
@@ -55,19 +55,19 @@ public partial class Main
     {
         if(string.IsNullOrWhiteSpace(compatibleModelName))return;
         string name=OllamaBrain.CompatiblePrefix+compatibleModelName;
-        int index=-1;for(int i=0;i<models.ItemCount;i++)if(models.GetItemText(i)==name){index=i;break;}
-        if(index<0){models.AddItem(name);index=models.ItemCount-1;}
+        int index=-1;for(int i=0;i<models.ItemCount;i++)if(ModelChoiceName(i)==name){index=i;break;}
+        if(index<0){AddModelChoice(name);index=models.ItemCount-1;}
         if(select)models.Select(index);
     }
     private async System.Threading.Tasks.Task AuditModelProviderUI()
     {
         try
         {
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             compatibleModelName="test-compatible-model";EnsureCompatibleModel(true);UpdateMenuAiControls();
-            if(models.GetItemText(models.Selected)!="API / test-compatible-model"||!interval.Editable)throw new Exception("API selection failed");
+            if(ModelChoiceName(models.Selected)!="API / test-compatible-model"||!interval.Editable)throw new Exception("API selection failed");
             ApplyModelList(++modelRefreshRevision,new[]{"local-test-model"});
-            if(models.GetItemText(models.Selected)!="API / test-compatible-model")throw new Exception("Ollama refresh lost API selection");
+            if(ModelChoiceName(models.Selected)!="API / test-compatible-model")throw new Exception("Ollama refresh lost API selection");
             ShowModelProvider();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             providerUrl.Text="bad-url";providerDialog.EmitSignal(AcceptDialog.SignalName.Confirmed);

@@ -55,7 +55,7 @@ public partial class Main
             config.SetValue("setup","map",mapChoice.Selected);
             config.SetValue("setup","faction",factionChoice.Selected);
             config.SetValue("setup","difficulty",difficultyChoice.Selected);
-            config.SetValue("setup","model_name",models.Selected>=0?models.GetItemText(models.Selected):SavedModelName);
+            config.SetValue("setup","model_name",models.Selected>=0?ModelChoiceName(models.Selected):SavedModelName);
             config.SetValue("setup","level",level.Selected);
             config.SetValue("setup","interval",(float)interval.Value);
             config.SetValue("firstRun","manualTipSeen",SavedManualTipSeen);

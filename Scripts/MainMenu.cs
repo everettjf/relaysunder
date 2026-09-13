@@ -130,6 +130,7 @@ public partial class Main
     }
     private void RefreshMenuLanguage()
     {
+        RefreshModelChoiceLabels();
         foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())
             difficultyChoice.SetItemText((int)difficulty,Difficulties.Get(difficulty).Name);
         factionChoice.SetItemText(0,Loc.T("Bastion Union / armor & repair"));
@@ -156,7 +157,7 @@ public partial class Main
     {
         if(menuStartHint==null)return;
         if(mapChoice==null||difficultyChoice==null||models==null||factionChoice==null)return;
-        string mode=models.Selected<0?RulesOnlyModel:models.GetItemText(models.Selected);
+        string mode=models.Selected<0?RulesOnlyModel:ModelChoiceName(models.Selected);
         string opponent=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Name;
         string side=Loc.T(factionChoice.Selected==0?"Bastion":"Veil");
         string setting=mode==RulesOnlyModel?Loc.T("local rules, no model"):Loc.F("model: {0}",mode);

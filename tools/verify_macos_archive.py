@@ -96,6 +96,8 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
             'LOCALE_FONT_OK' not in locale_output or 'LOCALE_CHROME_OK' not in locale_output or
             'LOCALE_MATCH_OK' not in locale_output or 'ERROR:' in locale_output or 'SCRIPT ERROR:' in locale_output):
         raise SystemExit(f'Extracted application locale audit failed: {locale_output[-4000:]}')
+    if any(marker not in locale_output for marker in ('LOCALE_MANUAL_OK pages=6', 'LOCALE_MODEL_ID_OK')):
+        raise SystemExit('Extracted application omitted manual translation or model identity verification')
     print(next(line for line in locale_output.splitlines() if line.startswith('LOCALE_AUDIT_OK')))
     # The packaged build is also where the superweapon runs: the same audit from inside the archive.
     weapon_result = run_game([*launch,

@@ -100,7 +100,7 @@ Flags: 189.
 | `--live-ollama` | `Scripts/Main.cs` | not described in prose yet |
 | `--locale-audit` | `Scripts/AudioFeedback.cs`, `Scripts/Main.cs` | (pending=143 English strings in the in-match readouts at this checkpoint); --locale-audit runs the whole |
 | `--long-performance` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
-| `--manual-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
+| `--manual-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | warhead charge. --manual-render captures six chapters in both languages and the 1280×800 layout. |
 | `--map-picker-render` | `Scripts/CameraRenderAudit.cs` | | --camera-render-audit | camera, zoom and render captures; --expanded-map-render, --map-picker-render, --rotation-render-audit, --drone-detail-render select fixtures | |
 | `--menu-fit-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | not described in prose yet |
 | `--menu-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | 退出确认与 API 配置窗口显式接入统一主题；补齐复选框、开关、普通文字和输入框提示色。原生截图发现选中开关继承橙底白字后，已改为石墨灰底、青蓝边框；4K 设置、API 配置和帮助页面已截图检查。新增 --menu-render --overlay-render 检查路径，不保存设置、不提交 API 配置。源码编译、UI 布局检查及原生菜单/弹窗检查通过，日… |
@@ -172,7 +172,7 @@ Flags: 189.
 | `--sign` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skirmish-benchmark` | `Scripts/Main.cs`, `tools/verify_release.py` | | --skirmish-benchmark | twenty scripted matches; add --record-replays=<dir> to keep a recording per match | |
-| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py`, `tools/verify_release.py` | [ ] Finish Chinese coverage: translate the six field-manual bodies and split the Rules only (no model) display label from its logic sentinel. The current literal worklist is zero a… |
+| `--strict` | `tools/check_macos_release.py`, `tools/sign_and_notarize_macos.py`, `tools/verify_release.py` | strings assigned to interface controls that are not in the table yet (--show N lists them, --strict |
 | `--strike-air-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | computer use, procedural art and 26 rule checks plus --strike-air-audit. --rotation-render-audit derives |
 | `--superweapon-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | and leaves radiation for fifteen seconds. --superweapon-audit plays both superweapons through the real |
 | `--support-cohort-benchmark` | `Scripts/Main.cs` | not described in prose yet |

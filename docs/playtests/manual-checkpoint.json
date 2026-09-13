@@ -1,0 +1,11 @@
+{
+  "scope": "bilingual manual and model-label development checkpoint",
+  "archive_sha256": "346adb6baf2f477fe48e9d14059aea8d45c9e0bb617f9ea35bd2a88122ae4388",
+  "self_tests": 1260,
+  "translation_entries": 696,
+  "manual_chapters": 6,
+  "native_captures": "English and Chinese chapter pages plus 1280x800; captured before the later English free-text lookup correction",
+  "extracted_package": "checksum, CRC, system-only PATH, locale and UI audits passed on final ZIP",
+  "full_release_sweep": "not repeated in this checkpoint",
+  "notarized": false
+}

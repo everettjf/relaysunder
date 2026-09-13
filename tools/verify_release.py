@@ -94,7 +94,8 @@ def main():
         results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
         results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
     for name, flags in (("menu and overlays", ["--menu-render", "--menu-fit-render", "--overlay-render"]),
-                        ("review panels", ["--review-ui-render"]), ("debrief", ["--debrief-render"])):
+                        ("review panels", ["--review-ui-render"]), ("debrief", ["--debrief-render"]),
+                        ("field manual", ["--manual-render"])):
         if args.no_display:
             print(f"GATE SKIP {name} (--no-display: rendered interface needs a window)")
             skipped.append(name)

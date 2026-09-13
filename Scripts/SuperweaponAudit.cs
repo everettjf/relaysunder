@@ -26,7 +26,7 @@ public partial class Main
                 if(headless){await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);return;}
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             }
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
             StartMatch();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             if(!running||sim==null)throw new Exception("The superweapon audit could not start a match");

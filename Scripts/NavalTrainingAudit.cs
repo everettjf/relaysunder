@@ -9,7 +9,7 @@ public partial class Main
     {
         try
         {
-            models.Clear();models.AddItem("audit-model-no-network");models.Select(0);mapChoice.Select(0);factionChoice.Select(1);
+            models.Clear();AddModelChoice("audit-model-no-network");models.Select(0);mapChoice.Select(0);factionChoice.Select(1);
             // The entry lives on the menu's advanced page, so the lookup walks the whole menu tree instead
             // of assuming a flat list; this broke silently when the home screen was reorganised.
             MenuButton("Naval drill").EmitSignal(Button.SignalName.Pressed);

@@ -271,7 +271,7 @@ public partial class Main
             AuditReplayPlayback();
             AuditAiRecovery();
             await AuditNavalControls();
-            if(models.ItemCount==0)models.AddItem("audit-model-no-network");
+            if(models.ItemCount==0)AddModelChoice("audit-model-no-network");
             models.Select(0);StartMatch();
             model=RulesOnlyModel;_Process(1f/30);
             if(pending!=null||requests!=0||sim.Time<=0)throw new Exception("Rules-only mode requested inference or failed to advance");
@@ -282,7 +282,7 @@ public partial class Main
             ApplyLoadedGame(rulesSave);
             if(commandFeedbackUntil>=sim.Time)throw new Exception("Loading earlier save retained previous-world command feedback");
             GD.Print("LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared");
-            if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||models.GetItemText(models.Selected)!=RulesOnlyModel)
+            if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||ModelChoiceName(models.Selected)!=RulesOnlyModel)
                 throw new Exception("Loaded match settings were not synchronized for rematch");
             if(model!=RulesOnlyModel||!paused||selected.Count!=0||battleZoom!=DefaultBattleZoom||Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f||lastEvent.Contains("reconnect"))
                 throw new Exception("Rules-only load lost mode or retained old view/control state");
@@ -309,11 +309,11 @@ public partial class Main
                 throw new Exception("Result menu transition retained battle UI or inference");
             GD.Print("MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests");
             AuditTutorialModes();
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             int refresh=++modelRefreshRevision;ApplyModelList(refresh,new[]{"qwen2.5:7b","qwen2.5:7b"});
             if(models.Selected!=0||models.ItemCount!=2)throw new Exception("Model discovery changed rules choice or duplicated entries");
             models.Select(1);ApplyModelList(refresh,new[]{"another-model","qwen2.5:7b"});
-            if(models.GetItemText(models.Selected)!="qwen2.5:7b")throw new Exception("Refresh lost selected model");
+            if(ModelChoiceName(models.Selected)!="qwen2.5:7b")throw new Exception("Refresh lost selected model");
             ApplyModelList(refresh-1,Array.Empty<string>());
             if(models.ItemCount!=3)throw new Exception("Stale model refresh replaced current results");
             models.Select(1);models.EmitSignal(OptionButton.SignalName.ItemSelected,1L);

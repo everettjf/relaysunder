@@ -8,7 +8,7 @@ public partial class Main
     {
         foreach(bool rulesOnly in new[]{true,false})
         {
-            models.Clear();models.AddItem(rulesOnly?RulesOnlyModel:"audit-model-no-network");models.Select(0);
+            models.Clear();AddModelChoice(rulesOnly?RulesOnlyModel:"audit-model-no-network");models.Select(0);
             StartTutorial();
             if(tutorial==null||sim.ComputerEnabled)throw new Exception("Tutorial initialization failed");
             var guard=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry);selected.Add(guard.Id);

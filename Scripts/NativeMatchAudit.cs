@@ -49,7 +49,7 @@ public partial class Main
             bool hybrid=auditModel!=RulesOnlyModel;
             if(hybrid&&!(await brain.Models(lifetime.Token)).Contains(auditModel))
                 throw new Exception("Requested audit model is not installed locally");
-            models.Clear();models.AddItem(auditModel);models.Select(0);
+            models.Clear();AddModelChoice(auditModel);models.Select(0);
             string Choice(string name,string fallback)=>OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(name+"=")) is { } arg?arg[(name.Length+1)..]:fallback;
             int auditMap=Choice("--audit-map","ashen") switch{"ashen"=>0,"split"=>1,"tidal"=>2,"frontier"=>3,"iron"=>4,"tempest"=>5,_=>throw new Exception("Unknown audit map; use ashen, split, tidal, frontier, iron or tempest")};
             int auditFaction=Choice("--audit-faction","bastion") switch{"bastion"=>0,"veil"=>1,_=>throw new Exception("Unknown audit faction; use bastion or veil")};

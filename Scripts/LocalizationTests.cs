@@ -75,5 +75,7 @@ public static class LocalizationTests
         check(Loc.MissingKeysSeen.Count==counted+1,"localization: a fallback is recorded once so the audit can report it");
         root.Free();
         Loc.Load(GameLanguage.English);
+        check(Loc.Maybe("Repair")=="Repair"&&Loc.Maybe("hold")=="hold",
+            "localization: English unit actions and reasons must not pick up Chinese translations");
     }
 }

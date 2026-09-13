@@ -16,7 +16,7 @@ public partial class Main
     };
     private void StartNavalTraining()
     {
-        if(models.ItemCount==0){models.AddItem(RulesOnlyModel);models.Select(0);}
+        if(models.ItemCount==0){AddModelChoice(RulesOnlyModel);models.Select(0);}
         int previousMap=mapChoice.Selected;mapChoice.Select(2);StartMatch();mapChoice.Select(previousMap);
         sim=new Simulation(2,sim.Teams[0].Faction,sim.Teams[1].Faction,expandedMap:false);
         RefreshTerrainStyle();ResetBattleCamera();

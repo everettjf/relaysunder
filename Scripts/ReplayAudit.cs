@@ -22,7 +22,7 @@ public partial class Main
         catch(Exception){}
         try
         {
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             mapChoice.Select(0);StartMatch();SetProcess(false);
             if(!running||sim.Finished)throw new Exception("Replay audit could not start a match");
             _UnhandledInput(new InputEventKey{Keycode=Key.F6,Pressed=true});

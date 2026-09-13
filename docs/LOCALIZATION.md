@@ -14,7 +14,7 @@ label.Text = Loc.F("MAP {0} OF {1}", index + 1, Maps.All.Length);
 |---|---|---|
 | `Loc.T(english)` | `Scripts/Localization.cs` | Returns the Chinese entry for an English key, or the key itself when the language is English or the entry is missing. Every fallback is recorded. |
 | `Loc.F(template, args)` | `Scripts/Localization.cs` | Same, for sentences with live numbers; `{0}` placeholders are formatted after translation. |
-| `localization/zh_Hans.json` | shipped resource | Flat English-to-Chinese object, 469 entries. Adding a language means adding one file and one `GameLanguage` member. |
+| `localization/zh_Hans.json` | shipped resource | Flat English-to-Chinese object, 696 entries. Adding a language means adding one file and one `GameLanguage` member. |
 | `Loc.Bind(control, english)` | `Scripts/Main.cs` helpers | Called by `LabelAt` and `ButtonAt`, so every label and button created through the shared helpers carries its English source in metadata. |
 | `Loc.BindRender(control, () => …)` | e.g. the display-mode and map-row labels | For text that mixes a translation with live state; switching language re-runs the sentence instead of freezing it. |
 | `Loc.Refresh(root)` | `Scripts/Localization.cs` | Walks the interface and re-reads every bound control, which is what makes the language control take effect without a restart. |
@@ -54,23 +54,20 @@ the check with `--strict`, so a new English string in the interface fails the ga
 fixtures are excluded, because their text is never shown to a player, and the scan reads a whole file rather
 than a line so a sentence spanning two source lines is not mistaken for two fragments.
 
-## Known gaps (measured, not hidden)
+## Current coverage and limits
 
-- **Nothing outstanding in the table.** Every user-visible literal the worklist can find is translated and
-  every lookup the coverage audit reaches resolves. The paragraphs below are kept as the record of how the
-  remaining surfaces were closed out.
-- **In-match readouts, done.** The sidebar headline, catalog cards and tooltips, selection details for
-  every kind, placement and attack-move hints, event feed, AI monitor, save entry, debrief and the training
-  narration are translated and verified by the match phase of `--locale-audit` (`LOCALE_MATCH_OK`), which now
-  visits every overlay, both drills and every content kind. What remains is the same treatment for the
-  strings `tools/verify_locale.py --show 60` lists (139 at the last run): mostly the replay browser's own
-  list lines, the save panel's status text and the longer event-feed sentences in `Main.cs`.
-- **Simulation messages.** Messages the rules compose for the player are translated where they are written
-  (`Loc.T`/`Loc.F` in `Simulation.cs`, `Factions.cs`), while stored data such as a unit's `Reason` or `Action`
-  stays English and is translated at display through `Loc.Maybe`, which never records free text as a miss.
-- **Field-manual bodies.** The six manual pages are long English documents; the tab names, the panel title
-  and the close button are translated. `--locale-audit` prints
-  `LOCALE_MANUAL_PENDING pages=6` for this reason.
-- **Model list.** The `Rules only (no model)` entry doubles as a logic sentinel (`model == RulesOnlyModel`)
-  across the AI scheduling code, so its label is not translated yet; model IDs themselves are not
-  translated either. Splitting the display label from the sentinel is the fix.
+The table contains 696 entries. All six field-manual bodies now bind their English source through
+`Loc.Bind`, so live language changes update the visible chapter without losing the source. English
+instructions were corrected to eleven maps, selecting the Lifter before unloading, and power loss pausing
+warhead charge. `--manual-render` captures six chapters in both languages and the 1280×800 layout.
+
+Model choices now carry their stable identifier in OptionButton metadata. Only the rules-only display
+label is translated; provider model IDs and saved model names retain their original values. The runtime
+checks assert the translated label, English roundtrip, unchanged sentinel and no inference in rules mode.
+
+`--locale-audit` now requires `LOCALE_MANUAL_OK pages=6` and `LOCALE_MODEL_ID_OK` instead of reporting
+manual translation as pending. The extracted-package verifier also requires both markers.
+
+The static literal worklist is zero, but it cannot recognize every dynamically constructed sentence.
+Free model text and stored actions/reasons are not automatically proof of Chinese coverage. Continue
+checking long labels, errors, tooltips and real play; these measurements do not establish human acceptance.

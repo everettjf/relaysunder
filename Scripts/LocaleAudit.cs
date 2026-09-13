@@ -31,7 +31,13 @@ public partial class Main
             for(int index=0;index<Maps.All.Length;index++){MapPickerSelect(index);await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);}
             MapPickerCancel();
             int manualPages=manualTabs.Length;
-            for(int page=0;page<manualPages;page++)ShowManualPage(page);
+            for(int page=0;page<manualPages;page++)
+            {
+                ShowManualPage(page);
+                if(!Loc.Has(ManualPages[page])||manualText.Text==ManualPages[page])
+                    throw new Exception($"Manual page {page} has no Chinese body");
+                if(manualText.Text!=Loc.T(ManualPages[page]))throw new Exception($"Manual page {page} did not use its translation");
+            }
             if(running||sidebar.Visible)throw new Exception("The locale audit disturbed the menu state");
             ShowManualPage(0);
             // The language control is the player's route into all of this, so it is pressed for real: English
@@ -71,8 +77,18 @@ public partial class Main
             // The match is started for real so the sidebar, event feed and AI report fill themselves in: any
             // string there that goes through the table must be translated too. Literals still written in
             // English are counted by tools/verify_locale.py, which can see them; a runtime lookup cannot.
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
+            if(models.GetItemText(0)!=Loc.T(RulesOnlyModel)||ModelChoiceName(0)!=RulesOnlyModel||interval.Editable)
+                throw new Exception("Localized rules-only label changed its model identity or enabled requests");
+            languageButton.EmitSignal(Button.SignalName.Pressed);
+            if(models.GetItemText(0)!=RulesOnlyModel||ModelChoiceName(0)!=RulesOnlyModel)
+                throw new Exception("Rules-only model label did not return to English");
+            languageButton.EmitSignal(Button.SignalName.Pressed);
+            if(models.GetItemText(0)==RulesOnlyModel||ModelChoiceName(0)!=RulesOnlyModel)
+                throw new Exception("Rules-only display and identity were not separated after language switch");
+            GD.Print("LOCALE_MODEL_ID_OK: translated rules label, stable identity, no model requests");
             StartMatch();
+            if(model!=RulesOnlyModel)throw new Exception("Localized rules-only selection started a model match");
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             UpdateEconomyUI();UpdateAiDiagnostics();
@@ -111,7 +127,7 @@ public partial class Main
             int matchMissing=Loc.MissingKeysSeen.Count;
             if(matchMissing!=0){Loc.Report();throw new Exception($"{matchMissing} match strings have no Chinese translation");}
             GD.Print($"LOCALE_MATCH_OK: sidebar, HUD, feed, AI report, save entry, narration and debrief run in Chinese");
-            GD.Print($"LOCALE_MANUAL_PENDING pages={manualPages} (field-manual bodies are still English)");
+            GD.Print($"LOCALE_MANUAL_OK pages={manualPages}: translated bodies and live language roundtrip");
             running=false;
             Loc.Report();
             GD.Print($"LOCALE_AUDIT_OK language={Loc.Store(Loc.Language)} translated={Loc.Translated} bound={bound}");

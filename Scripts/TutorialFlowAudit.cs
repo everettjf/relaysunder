@@ -10,7 +10,7 @@ public partial class Main
         try
         {
             pauseWhenUnfocused=false;
-            models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             for(int map=0;map<Maps.All.Length;map++)for(int faction=0;faction<2;faction++)
             {
                 mapChoice.Select(map);factionChoice.Select(faction);

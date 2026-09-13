@@ -268,7 +268,7 @@ public partial class Main
             {
                 // Home screen review: both pages, the tab switch and the quit path through real buttons.
                 running=false;paused=false;ShowMenu();SetProcess(false);
-                models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
+                models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();start.Disabled=false;
                 connection.Text=Loc.T("Rules-only skirmish is ready. A local model is optional.");
                 _Process(0);
                 // Captures stall if the window is unfocused while the frame callbacks are awaited.
@@ -360,7 +360,7 @@ public partial class Main
             if(OS.GetCmdlineUserArgs().Contains("--expanded-map-render"))
             {
                 SetProcessInput(false);SetProcessUnhandledInput(false);
-                models.Clear();models.AddItem(RulesOnlyModel);models.Select(0);
+                models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
                 for(int map=0;map<Maps.All.Length;map++)
                 {
                     mapChoice.Select(map);StartMatch();SetProcess(false);selected.Add(sim.Base(0).Id);
@@ -863,16 +863,28 @@ public partial class Main
             if(OS.GetCmdlineUserArgs().Contains("--manual-render"))
             {
                 ToggleFieldManual();
-                for(int page=0;page<ManualPages.Length;page++)
+                var languageBefore=Loc.Language;
+                foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
                 {
-                    manualText.GetVScrollBar().Value=manualText.GetVScrollBar().MaxValue;
-                    manualTabs[page].EmitSignal(Button.SignalName.Pressed);
-                    await Capture("field-manual-"+page);
-                    if(manualTabs.Count(tab=>tab.ButtonPressed)!=1||!manualTabs[page].ButtonPressed||manualText.Text!=ManualPages[page])
-                        throw new Exception("Manual tab does not match displayed chapter");
-                    if(manualText.GetVScrollBar().Value>.1)throw new Exception("Chapter switch retained old scroll position");
+                    Loc.SetLanguage(language,ui);
+                    for(int page=0;page<ManualPages.Length;page++)
+                    {
+                        manualText.GetVScrollBar().Value=manualText.GetVScrollBar().MaxValue;
+                        manualTabs[page].EmitSignal(Button.SignalName.Pressed);
+                        await Capture("field-manual-"+page+(language==GameLanguage.English?"":"-zh"));
+                        if(manualTabs.Count(tab=>tab.ButtonPressed)!=1||!manualTabs[page].ButtonPressed||manualText.Text!=Loc.T(ManualPages[page]))
+                            throw new Exception("Manual tab does not match displayed chapter");
+                        if(manualText.GetVScrollBar().Value>.1)throw new Exception("Chapter switch retained old scroll position");
+                    }
                 }
-                GD.Print("FIELD_MANUAL_RENDER_OK");QuitWithAudio();return;
+                DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1280,800));
+                await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
+                ShowManualPage(0);await Capture("field-manual-1280-zh");
+                var manualBox=fieldManual.GetChildren().OfType<Control>().First();
+                if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(manualBox.GetGlobalRect()))throw new Exception("Manual leaves minimum viewport");
+                Loc.SetLanguage(GameLanguage.English,ui);await Capture("field-manual-1280-en");
+                Loc.SetLanguage(languageBefore,ui);
+                GD.Print("FIELD_MANUAL_RENDER_OK: six chapters in both languages, scroll reset and minimum viewport");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--sidebar-render"))
             {

@@ -67,7 +67,7 @@ public partial class Main
     {
         mapChoice.Select(sim.MapIndex);
         for(int i=0;i<models.ItemCount;i++)
-            if(models.GetItemText(i)==model){models.Select(i);StartMatch();return;}
-        models.AddItem(model);models.Select(models.ItemCount-1);StartMatch();
+            if(ModelChoiceName(i)==model){models.Select(i);StartMatch();return;}
+        AddModelChoice(model);models.Select(models.ItemCount-1);StartMatch();
     }
 }

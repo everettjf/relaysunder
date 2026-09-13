@@ -155,26 +155,45 @@ public partial class Main : Node2D
     private Button ButtonAt(Control parent,string text,Vector2 p,Vector2 size,Action action)
     {var b=new Button{Position=p,Size=size,FocusMode=Control.FocusModeEnum.None};b.Pressed+=()=>{action();PlayCue("click");};parent.AddChild(b);Loc.Bind(b,text);return b;}
     private const string RulesOnlyModel="Rules only (no model)";
+    // Stored model identifiers remain stable across language switches and old saves.
+    private void AddModelChoice(string name)
+    {
+        models.AddItem(name==RulesOnlyModel?Loc.T(RulesOnlyModel):name);
+        models.SetItemMetadata(models.ItemCount-1,name);
+    }
+    private string ModelChoiceName(int index)
+    {
+        var metadata=models.GetItemMetadata(index);
+        return metadata.VariantType==Variant.Type.String?metadata.AsString():models.GetItemText(index);
+    }
+    private void RefreshModelChoiceLabels()
+    {
+        for(int index=0;index<models.ItemCount;index++)
+        {
+            string name=ModelChoiceName(index);
+            models.SetItemText(index,name==RulesOnlyModel?Loc.T(RulesOnlyModel):name);
+        }
+    }
     private int modelRefreshRevision;
     private void ApplyModelList(int revision,string[] list)
     {
         if(revision!=modelRefreshRevision)return;
-        string selectedMode=models.Selected>=0?models.GetItemText(models.Selected):RulesOnlyModel;
-        models.Clear();models.AddItem(RulesOnlyModel);
-        foreach(var name in list.Where(name=>!string.IsNullOrWhiteSpace(name)&&name!=RulesOnlyModel).Distinct())models.AddItem(name);
+        string selectedMode=models.Selected>=0?ModelChoiceName(models.Selected):RulesOnlyModel;
+        models.Clear();AddModelChoice(RulesOnlyModel);
+        foreach(var name in list.Where(name=>!string.IsNullOrWhiteSpace(name)&&name!=RulesOnlyModel).Distinct())AddModelChoice(name);
         EnsureCompatibleModel();models.Select(0);
         // A session restore wins over the previous in-memory selection: the list only exists now.
         string wanted=SavedModelName.Length>0&&SavedModelName!=RulesOnlyModel?SavedModelName:selectedMode;
-        for(int i=1;i<models.ItemCount;i++)if(models.GetItemText(i)==wanted){models.Select(i);break;}
+        for(int i=1;i<models.ItemCount;i++)if(ModelChoiceName(i)==wanted){models.Select(i);break;}
         start.Disabled=false;UpdateMenuAiControls();
         connection.Text=Loc.T(models.ItemCount>1?"Choose rules only, Ollama, or a configured API.":"No local model found. Rules-only skirmish is ready.");
     }
     private void UpdateMenuAiControls()
     {
         if(interval==null||requestGapLabel==null)return;
-        bool hybrid=models.Selected>=0&&models.GetItemText(models.Selected)!=RulesOnlyModel;
+        bool hybrid=models.Selected>=0&&ModelChoiceName(models.Selected)!=RulesOnlyModel;
         interval.Editable=hybrid;interval.Visible=hybrid;
-        requestGapLabel.Text=Loc.T(hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests");
+        Loc.Bind(requestGapLabel,hybrid?"Request gap (0.5 - 5s)":"Local rules / No model requests");
         requestGapLabel.Size=new Vector2(MenuContentWidth,18);
         interval.TooltipText=Loc.T("Minimum gap between local model requests. Unit reactions continue between requests.");
         UpdateMenuStartHint();
@@ -182,7 +201,7 @@ public partial class Main : Node2D
     private async Task RefreshModels()
     {
         int revision=++modelRefreshRevision;
-        if(models.ItemCount==0){models.AddItem(RulesOnlyModel);models.Select(0);}
+        if(models.ItemCount==0){AddModelChoice(RulesOnlyModel);models.Select(0);}
         EnsureCompatibleModel();start.Disabled=false;UpdateMenuAiControls();connection.Text="Play is available. Checking optional Ollama models...";
         try{ApplyModelList(revision,await brain.Models(lifetime.Token));}
         catch(Exception e)
@@ -197,7 +216,7 @@ public partial class Main : Node2D
         if(models.ItemCount==0)return;
         airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
         session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,(Faction)(factionChoice.Selected+1),(Faction)(2-factionChoice.Selected)){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
-        model=models.GetItemText(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
+        model=ModelChoiceName(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
         running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=Loc.T(model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions");lastEvent=Loc.T("Right-click to command. Q returns AI control.");
         ResetBattleCamera();
         // Building the terrain caches here rather than on the first battle draw keeps a one-off ~18 ms build

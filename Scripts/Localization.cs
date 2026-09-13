@@ -153,7 +153,7 @@ public static class Loc
     public static bool Has(string english)=>Table.ContainsKey(english);
     // Free text (a model's own wording, or a status the game stores as data) is translated only when the
     // table knows the exact phrase: an unknown value is shown as written instead of being recorded as a miss.
-    public static string Maybe(string english)=>Table.TryGetValue(english,out var translated)?translated:english;
+    public static string Maybe(string english)=>IsChinese&&Table.TryGetValue(english,out var translated)?translated:english;
     public static GameLanguage Parse(string value)=>value.Trim().ToLowerInvariant() switch
     {
         "zh" or "zh_cn" or "zh-hans" or "zh_hans" or "simplifiedchinese" or "chinese" or "简体中文"=>GameLanguage.SimplifiedChinese,

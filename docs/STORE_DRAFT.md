@@ -35,8 +35,8 @@ recordings to inspect orders and battle outcomes.
 
 - Single-player local skirmishes against the computer; macOS is the first delivery target.
 - Eleven selectable maps, two factions, configurable unit tactics and four faction-owned superweapons.
-- English and Simplified Chinese UI exist; Chinese manual and remaining display coverage must be completed
-  and verified before claiming full Chinese support on the final page.
+- English and Simplified Chinese UI and all six manual chapters exist. Remaining dynamic display coverage
+  and user readability must be reviewed before claiming full Chinese support on the final page.
 - Keyboard/mouse controls. Trackpad support has checks, but user comfort still needs playtesting.
 - Do not list multiplayer, campaign missions, Steam achievements, Steam Cloud, controller support,
   a Windows release or Condor bombers as shipped features.

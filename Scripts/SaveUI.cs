@@ -78,8 +78,8 @@ public partial class Main
         mapChoice.Select(sim.MapIndex);level.Select(tactical?0:1);interval.Value=decisionInterval;
         if(sim.Teams[0].Faction is Faction.Bastion or Faction.Veil)factionChoice.Select((int)sim.Teams[0].Faction-1);
         int savedModelIndex=-1;
-        for(int i=0;i<models.ItemCount;i++)if(models.GetItemText(i)==model){savedModelIndex=i;break;}
-        if(savedModelIndex<0){models.AddItem(model);savedModelIndex=models.ItemCount-1;}
+        for(int i=0;i<models.ItemCount;i++)if(ModelChoiceName(i)==model){savedModelIndex=i;break;}
+        if(savedModelIndex<0){AddModelChoice(model);savedModelIndex=models.ItemCount-1;}
         models.Select(savedModelIndex);
         selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;attackMove=false;dragging=false;accumulator=0;nextDecision=sim.Time;requests=0;ResetAiMetrics();
         targetingSupport=false;tutorial=null;drillMode=false;navalTraining=false;running=true;paused=true;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
