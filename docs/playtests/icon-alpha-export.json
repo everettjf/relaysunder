@@ -1,0 +1,124 @@
+{
+  "source": {
+    "revision": "fd0b73d429bad1136dce0ba35c8a96f7c9be38b7",
+    "dirty": false,
+    "files_sha256": "7b2b8734f67342cf13a9bf4de98c063a70a01e11095dfc66e63a1702e15ffcc0",
+    "file_count": 1869
+  },
+  "archive_sha256": "a0afbf0fc5410fc49e7b7c61096ea893103d02aff59a8b4b25c57f68e1996811",
+  "icon_sha256": "0fd70f5866a34aae627147a92e359d7cf79c14baad00d896d4b9cf11f860b4e8",
+  "sizes": [
+    {
+      "file": "icon_128x128.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_128x128@2x.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_16x16.png",
+      "size": [
+        16,
+        16
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_16x16@2x.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_256x256.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_256x256@2x.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_32x32.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_32x32@2x.png",
+      "size": [
+        64,
+        64
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_512x512.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "icon_512x512@2x.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha_range": [
+        0,
+        255
+      ]
+    }
+  ],
+  "self_tests": 1260,
+  "scope": "export self-tests, asset inventory, signature, ZIP CRC, archive icon identity and decoded alpha; full sweep not repeated after icon-only change"
+}

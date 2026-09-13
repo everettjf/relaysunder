@@ -4,11 +4,11 @@ This is a local macOS test build, not a published release. Notarization is defer
 
 ## Identify this build
 
-- Exported game source: `99b6872c085371937bd6ce63e434bdd01c42db15`.
+- Exported game source: `fd0b73d429bad1136dce0ba35c8a96f7c9be38b7`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256 after the installation-guide update: `fc679aeb65ebc97c82752b1f58b24aa1be39479369c7038205f48561bc36e67e`.
+- ZIP SHA-256 after the installation-guide update: `a0afbf0fc5410fc49e7b7c61096ea893103d02aff59a8b4b25c57f68e1996811`.
 - `BUILD.json` inside the ZIP identifies the exported application. Later documentation commits do not change that application's revision.
-- Full local sweep: 22/22 passed, including 1260 self-tests, native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. Repackaging the guide preserved all 379 application file hashes. Evidence: `playtests/candidate-99b6872.json` and `playtests/candidate-99b6872-release.log`.
+- The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. This icon-only successor passed 1260 export self-tests, asset/signature/ZIP checks and decoded icon alpha/size checks; the full sweep was not repeated. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
 
 ## First session: appearance and learning
 
@@ -40,4 +40,4 @@ Test installation and startup without Godot or a .NET SDK installed. Record the 
 
 ## Remaining release decisions
 
-The source icon now has transparent exterior corners; this document's identified candidate predates that icon-only update. Source files with GPL notices conflict with the repository's rights-retained description; their introduction history is recorded in `playtests/license-header-history.json`, without a claim of clearance. Human playability and art/audio acceptance, broader hybrid-AI late-game behavior, external hardware and the distribution account/destination remain open. Steam materials are drafts in `STORE_DRAFT.md`; nothing has been uploaded or published.
+The exported icon now has verified transparent exterior corners. Source files with GPL notices conflict with the repository's rights-retained description; their introduction history is recorded in `playtests/license-header-history.json`, without a claim of clearance. Human playability and art/audio acceptance, broader hybrid-AI late-game behavior, external hardware and the distribution account/destination remain open. Steam materials are drafts in `STORE_DRAFT.md`; nothing has been uploaded or published.
