@@ -4,15 +4,17 @@ This is a local macOS test build, not a published release. Notarization is defer
 
 ## Identify this build
 
-- Exported game source: `a66c6524df47951bc49b4228ec6fbea2e79b1494`.
+- Exported game source: `b4b360da15103db553765cc78efc3b5762d83f67`.
 - ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256: `d38cc6f53f3876adc900a5e3be2652f05c83ed140409affce2ff326a7986150e`.
+- ZIP SHA-256: `e2e054d1ddfabf2b99ca665bd31131ba98c15981c9c5ec0aa4049e95099cfed7`.
 - `BUILD.json` inside the ZIP identifies the exported application. Later documentation commits do not change that application's revision.
-- The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. The current successor also includes menu button keyboard-focus support. It passed 1260 export self-tests, asset/signature checks and native UI regression; the full sweep was not repeated. Icon alpha/size evidence belongs to the preceding fd0b73d export. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
+- The preceding game candidate 99b6872 passed 22/22 local gates, including native interface checks, 22 tutorial cases, extracted application and deterministic scripted matches. The current successor includes menu button keyboard-focus support and readable focus text. It passed 1260 export self-tests, asset/signature checks and native UI regression; the full sweep was not repeated. Icon alpha/size evidence belongs to the preceding fd0b73d export. Evidence: `playtests/candidate-99b6872.json`, `playtests/candidate-99b6872-release.log` and `playtests/icon-alpha-export.json`.
+
+Current b4b360d export passed 1260 self-tests, asset/signature checks and ZIP CRC; identity is in `playtests/focus-color-candidate.json`. Native interactive focus-color verification is in `playtests/menu-keyboard-interactive.md`. The complete archive suite and full sweep were not repeated for this color-only successor.
 
 ## First session: appearance and learning
 
-Current package verification: `playtests/menu-focus-native.log` records the source native UI audit; `playtests/menu-focus-archive.log` records the extracted ZIP checks (checksum, CRC, notices, signature, standalone runtime, all 22 tutorial cases, naval training and immediate exits). The archive run did not use `--native`; it does not establish native keyboard end-to-end navigation or another Mac's compatibility.
+Preceding a66c652 package verification: `playtests/menu-focus-native.log` records the source native UI audit; `playtests/menu-focus-archive.log` records the extracted ZIP checks (checksum, CRC, notices, signature, standalone runtime, all 22 tutorial cases, naval training and immediate exits). The archive run did not use `--native`; it does not establish native keyboard end-to-end navigation or another Mac's compatibility.
 
 1. Open the extracted app and keep rules-only AI selected. Open Guided Training and follow it through one battle.
 2. Check the warm cream resource bar, production cards, selected-unit panel, orange buttons and dark warm settings panels. Note any text that is difficult to read or any element that looks unrelated to the cover.
