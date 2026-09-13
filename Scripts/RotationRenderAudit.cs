@@ -79,6 +79,22 @@ public partial class Main
         battleZoom=1.8f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(17,11));
         for(int turn=0;turn<4;turn++)
         {await Heading(turn*Mathf.Pi/2);await capture($"infantry-defense-heading-{turn}");}
+        sim=new Simulation(3,expandedMap:true){ComputerEnabled=false};
+        sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+        var airKinds=new[]{Kind.Wisp,Kind.Hornet,Kind.Kestrel,Kind.Skyhammer,Kind.Marauder,Kind.Lifter};
+        var formation=Enumerable.Range(0,64).Select(i=>sim.Spawn(0,airKinds[i%6],new Vector2(35+i%8*1.25f,20+i/8*1.25f))).ToArray();
+        var slots=sim.FormationSlots(formation,new Vector2(48,30));
+        foreach(var actor in formation)sim.Order(actor,"move",-1,slots[actor.Id],"Player formation review",true);
+        for(int tick=0;tick<1200;tick++)sim.Tick(1f/30);
+        if(formation.Any(u=>u.Path.Count>0||u.Position.DistanceTo(slots[u.Id])>=.35f))
+            throw new Exception("Native formation review did not arrive through actual movement");
+        foreach(var actor in formation)selected.Add(actor.Id);
+        foreach(float zoom in new[]{1f,1.8f})
+        {
+            battleZoom=zoom;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(48,30));
+            await capture($"air-formation-{zoom:F1}");
+        }
+        GD.Print("AIR_FORMATION_RENDER_OK 64 aircraft, six roles, actual formation movement, selected at two zooms");
         GD.Print($"ROTATION_RENDER_OK roles={roster.Length} teams=2 headings=360 criticalViews={critical}; actual rendered coverage, check engine log for errors");
     }
 }
