@@ -202,7 +202,7 @@ public partial class Main
             else {GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().Size=new(1280,800);}
             await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
             if(!nativeResolution){GetWindow().Size=new(1280,800);}
-            for(int i=0;i<10;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            for(int i=0;i<10;i++){QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
             if(naval||cruise||OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
             {
                 buildTab.Visible=false;trainTab.Visible=true;

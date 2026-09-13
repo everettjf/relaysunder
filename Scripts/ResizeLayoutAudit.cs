@@ -87,8 +87,8 @@ public partial class Main
                 // The battlefield rectangle must stay usable and the bottom HUD must not cover it.
                 if(BattleRight<360||BattleBottom<240)
                     throw new Exception($"At {size.X}x{size.Y} the battlefield collapsed to {BattleRight}x{BattleBottom}");
-                if(bottomHud.GetGlobalRect().Position.Y<BattleBottom)
-                    throw new Exception($"At {size.X}x{size.Y} the bottom HUD overlaps the battlefield");
+                if(bottomHud.Visible||Mathf.Abs(BattleBottom-ScreenSize.Y)>.1f)
+                    throw new Exception($"At {size.X}x{size.Y} the battlefield is not full-height or the retired bottom HUD is visible");
                 // Mouse to world and back must round-trip, and a right click there must still reach the
                 // unit: this is the mapping a player actually uses after resizing the window.
                 var probe=new Vector2(BattleRight*.5f,80+(BattleBottom-80)*.5f);

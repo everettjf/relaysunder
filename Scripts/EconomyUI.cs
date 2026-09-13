@@ -15,7 +15,8 @@ public partial class Main
     {
         sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Paper));sidebar.Theme=CreateInterfaceTheme(true);sidebar.SetMeta("paper_surface",true);
         LabelAt(sidebar,"SIGNAL FRONT",new(18,20),new(195,26),16,UiPalette.Foreground);
-        LabelAt(sidebar,"COMMAND / LOCAL",new(18,51),new(240,18),10,muted);
+        // Resources occupy the sidebar header; the battlefield has no header bar.
+        hud.Reparent(sidebar);
         SetupBattleOptions();
         economyHint=LabelAt(sidebar,"",new(18,80),new(256,30),11,UiPalette.Technology);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(18,122),new(124,32),()=>{buildTab.Visible=true;trainTab.Visible=false;});
@@ -85,7 +86,7 @@ public partial class Main
         network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
         var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Paper));bottom.Theme=CreateInterfaceTheme(true);bottom.SetMeta("paper_surface",true);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
-        feed=LabelAt(bottom,"",new(14,61),new(916,35),11,cyan);
+        feed=LabelAt(ui,"",new(14,61),new(256,35),10,new Color(UiPalette.Ink));
     }
     private Unit? SelectedBuilding()=>sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==0&&u.Building&&selected.Contains(u.Id));
     private Simulation? miningProducerWorld;
@@ -116,10 +117,12 @@ public partial class Main
         long economyMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         ApplyResponsiveLayout();
         UpdateSidebarSelection();
-        bottomHud.Visible=running;hud.Visible=running;
+        bottomHud.Visible=false;hud.Visible=running;feed.Visible=running;
         if(fieldManualButton!=null)fieldManualButton.Visible=running;
         var e=sim.Teams[0];
         hud.Text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",(int)e.Credits,sim.Demand(0),sim.Supply(0),sim.MobileCount(0),Simulation.UnitCap,BattleSuspended?Loc.T("PAUSED"):$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",Maps.DisplayName(sim.MapIndex),Difficulties.Get(sim.Difficulty).Name,(int)Math.Max(0,sim.Base(0).Hp)):Loc.T("SIGNAL FRONT   /   BASE OPERATIONS");
+        hud.TooltipText=hud.Text;hud.Text=string.Join("\n",hud.Text.Split('\n')[0].Split("     "));
+        hud.AddThemeFontSizeOverride("font_size",11);
         economyHint.Text=placing.HasValue?Loc.F("PLACE {0}\nClick terrain / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
@@ -210,6 +213,7 @@ public partial class Main
         if(placing!=null)feed.Text=Loc.F("PLACE {0} / ",Content.DisplayName(placing.Value).ToUpper())+(sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels."));
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Right-click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
+        selectionCaption.TooltipText=details.Text;feed.TooltipText=feed.Text;
         if(profileAllocations)allocEconomyDetails+=GC.GetAllocatedBytesForCurrentThread()-economyMark;
     }
     private bool EconomyInput(InputEvent e)
@@ -238,7 +242,7 @@ public partial class Main
             int known=sim.KnownOreAmount(0,ore);
             DrawOreDeposit(Project(ore.Position),known==0);
         }
-        if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>100&&mouse.Y<BattleBottom)
+        if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {
             var goal=(Vector2)Simulation.Cell(Unproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
             Diamond(Project(goal),27,16,new Color(ok?cyan:red,.6f));

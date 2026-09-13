@@ -5,7 +5,7 @@ namespace SignalFront;
 public partial class Main
 {
     private readonly StyleBoxFlat pauseCardStyle=InterfaceSurface(UiPalette.Paper,"b78052",8);
-    private Rect2 PauseBounds=>new(0,88,BattleRight,Mathf.Max(0,BattleBottom-88));
+    private Rect2 PauseBounds=>new(0,0,BattleRight,BattleBottom);
     private void DrawPauseOverlay()
     {
         var bounds=PauseBounds;

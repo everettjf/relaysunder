@@ -28,7 +28,7 @@ public partial class Main
             _Process(.1);
             _Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
             _UnhandledInput(new InputEventKey{Keycode=Key.Space,Pressed=true});
-            if(sim.Time!=time||sim.Teams[0].Credits!=credits||battleZoom!=zoom||paused||!hud.Text.Contains("PAUSED"))throw new Exception("Menu leaked simulation/input or pause feedback");
+            if(sim.Time!=time||sim.Teams[0].Credits!=credits||battleZoom!=zoom||paused||!hud.TooltipText.Contains("PAUSED"))throw new Exception("Menu leaked simulation/input or pause feedback");
             popup.Hide();_Process(.1);
             if(BattleSuspended||sim.Time<=time||sim.Time>time+.101f)throw new Exception("Menu close did not resume at ordinary speed");
             paused=true;time=sim.Time;battleOptions.ShowPopup();popup.Hide();_Process(.1);

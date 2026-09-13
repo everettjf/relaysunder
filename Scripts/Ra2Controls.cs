@@ -105,12 +105,12 @@ public partial class Main
     private void EdgeScrollAt(Vector2 pointer,float delta)
     {
         if(!running||sim.Finished||BattleSuspended||!GetWindow().HasFocus())return;
-        if(pointer.X<0||pointer.X>=BattleRight||pointer.Y<88||pointer.Y>=BattleBottom)return;
+        if(pointer.X<0||pointer.X>=BattleRight||pointer.Y<0||pointer.Y>=BattleBottom)return;
         if(MinimapPanel.HasPoint(pointer))return;
         var direction=Vector2.Zero;
         if(pointer.X<EdgeScrollMargin)direction.X=1;
         else if(pointer.X>BattleRight-EdgeScrollMargin)direction.X=-1;
-        if(pointer.Y<88+EdgeScrollMargin)direction.Y=1;
+        if(pointer.Y<0+EdgeScrollMargin)direction.Y=1;
         else if(pointer.Y>BattleBottom-EdgeScrollMargin)direction.Y=-1;
         if(direction==Vector2.Zero)return;
         battleOffset+=direction*(EdgeScrollPixelsPerSecond*delta);
@@ -123,14 +123,14 @@ public partial class Main
         foreach(var candidate in sim.Units.Where(u=>u.Team==0&&u.Alive&&u.Kind==unit.Kind&&!u.Building))
         {
             var point=UnitScreen(candidate);
-            if(point.X<0||point.X>=BattleRight||point.Y<88||point.Y>=BattleBottom)continue;
+            if(point.X<0||point.X>=BattleRight||point.Y<0||point.Y>=BattleBottom)continue;
             selected.Add(candidate.Id);
         }
     }
 
     private void RightButtonPressed(Vector2 position)
     {
-        if(position.X>=BattleRight||position.Y<80||position.Y>=BattleBottom)return;
+        if(position.X>=BattleRight||position.Y<0||position.Y>=BattleBottom)return;
         rightButtonHeld=true;rightButtonDragged=false;rightButtonPressAt=position;
     }
 

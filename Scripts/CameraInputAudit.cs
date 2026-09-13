@@ -81,7 +81,7 @@ public partial class Main
             _UnhandledInput(new InputEventPanGesture{Position=point,Delta=delta});
             if(battleOffset.DistanceTo(offset-delta*35)>.01f)throw new Exception("Trackpad pan failed");
             offset=battleOffset;float zoom=battleZoom;
-            foreach(var excluded in new[]{new Vector2(BattleRight+20,300),new Vector2(300,30),minimapOrigin+new Vector2(10,10),new Vector2(300,BattleBottom+10)})
+            foreach(var excluded in new[]{new Vector2(BattleRight+20,300),new Vector2(300,-1),minimapOrigin+new Vector2(10,10),new Vector2(300,BattleBottom+10)})
             {
                 _UnhandledInput(new InputEventPanGesture{Position=excluded,Delta=delta});
                 _UnhandledInput(new InputEventMagnifyGesture{Position=excluded,Factor=1.2f});

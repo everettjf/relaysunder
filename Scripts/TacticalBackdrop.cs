@@ -18,11 +18,5 @@ public partial class Main
                 DrawLine(new(x-3,y),new(x+3,y),new Color("cfab8050"),1);
                 DrawLine(new(x,y-3),new(x,y+3),new Color("cfab8050"),1);
             }
-        if(running)
-        {
-            DrawRect(new Rect2(20,14,BattleRight-36,64),new Color("171c25"));
-            DrawLine(new(20,78),new(BattleRight-16,78),new Color("354254"),1);
-            DrawLine(new(20,14),new(20,78),new Color("91bcf3"),2);
-        }
     }
 }

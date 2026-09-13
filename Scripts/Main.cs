@@ -652,7 +652,7 @@ public partial class Main : Node2D
     // cannot land somewhere other than the track that is drawn. A match of an hour would otherwise crowd
     // hundreds of order marks into a few hundred pixels, so the track can zoom to a window around the
     // playhead; the whole recording stays visible as a thin context strip above it.
-    private Rect2 ReplayTimelineRect=>new(8,BattleBottom+2,Mathf.Max(48,BattleRight-16),5);
+    private Rect2 ReplayTimelineRect=>new(8,BattleBottom-7,Mathf.Max(48,BattleRight-16),5);
     private Rect2 ReplayContextRect=>new(8,BattleBottom-6,Mathf.Max(48,BattleRight-16),3);
     private int replayZoomLevel;
     private int ReplayDuration=>replaySession?.DurationTicks??0;
@@ -738,7 +738,7 @@ public partial class Main : Node2D
     private void DrawReplayTimeline()
     {
         if(replaySession==null||!running)return;
-        float left=8,right=Mathf.Max(left+40,BattleRight-8),y=BattleBottom+2,height=5;
+        float left=8,right=Mathf.Max(left+40,BattleRight-8),y=BattleBottom-7,height=5;
         var track=new Rect2(left,y,right-left,height);
         int duration=ReplayDuration,span=ReplaySpan,viewStart=ReplayViewStart;
         // Whole-recording context strip with a bracket for the visible window.
@@ -893,8 +893,6 @@ public partial class Main : Node2D
         if(measureDrawSubmission)drawPhaseMilliseconds.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         drawingBattle=false;
         DrawSetTransform(Vector2.Zero);
-        DrawRect(new Rect2(0,0,BattleRight+8,88),new Color(UiPalette.Paper));
-        DrawRect(new Rect2(0,85,BattleRight+8,3),UiPalette.Accent);
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawMinimap();RecordDrawPhase("minimap",phaseStart);
         DrawDefenseCoverageLegend();

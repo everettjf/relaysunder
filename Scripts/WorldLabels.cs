@@ -8,7 +8,7 @@ public partial class Main
     private readonly System.Collections.Generic.List<Rect2> placedWorldLabels=new();
     private readonly System.Collections.Generic.List<(Vector2 From,Vector2 To)> labelLeaders=new();
     private static readonly Vector2[] LabelDirections={Vector2.Left,Vector2.Right,Vector2.Down,Vector2.Up,new(-1,-1),new(1,-1),new(-1,1),new(1,1)};
-    private Rect2 LabelArea=>new(8,90,BattleRight-18,BattleBottom-96);
+    private Rect2 LabelArea=>new(8,8,BattleRight-18,BattleBottom-16);
     private int hoveredBuildingLabel=-1;
     private bool TopHudContains(Vector2 point)=>coreAlertButton?.Visible==true&&coreAlertButton.GetGlobalRect().HasPoint(point)||fieldManualButton!=null&&fieldManualButton.GetGlobalRect().HasPoint(point)||aiStatusButton!=null&&aiStatusButton.GetGlobalRect().HasPoint(point);
     private bool TopHudIntersects(Rect2 box)=>coreAlertButton?.Visible==true&&coreAlertButton.GetGlobalRect().Intersects(box)||fieldManualButton!=null&&fieldManualButton.GetGlobalRect().Intersects(box)||aiStatusButton!=null&&aiStatusButton.GetGlobalRect().Intersects(box);

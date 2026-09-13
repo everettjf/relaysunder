@@ -20,7 +20,7 @@ public partial class Main
     private bool drawingBattle,panningBattle;
     private static readonly Vector2 minimapOrigin=new(28,120);
     private Vector2 minimapCell=>new(144f/sim.Width,100f/sim.Height);
-    private Vector2 battleCenter=>new(BattleRight*.5f,(80+BattleBottom)*.5f);
+    private Vector2 battleCenter=>new(BattleRight*.5f,BattleBottom*.5f);
     private Rect2 MinimapBounds=>new(minimapOrigin,new Vector2(sim.Width,sim.Height)*minimapCell);
     private static Rect2 MinimapPanel=>new(minimapOrigin-new Vector2(6,20),new(156,132));
     private Vector2 CameraPoint(Vector2 point)=>point*battleZoom+battleOffset;
@@ -63,7 +63,7 @@ public partial class Main
         if(input is InputEventGesture gesture)
         {
             var point=gesture.Position;
-            if(point.X<0||point.X>=BattleRight||point.Y<88||point.Y>=BattleBottom||MinimapPanel.HasPoint(point))return false;
+            if(point.X<0||point.X>=BattleRight||point.Y<0||point.Y>=BattleBottom||MinimapPanel.HasPoint(point))return false;
             if(gesture is InputEventMagnifyGesture magnify){ZoomBattleBy(point,magnify.Factor);return true;}
             if(gesture is InputEventPanGesture pan)
             {
@@ -94,7 +94,7 @@ public partial class Main
                 }
                 return true;
             }
-            if(button.Position.X>=BattleRight||button.Position.Y<80||button.Position.Y>=BattleBottom)return false;
+            if(button.Position.X>=BattleRight||button.Position.Y<0||button.Position.Y>=BattleBottom)return false;
             // Red Alert 2 scrolling: the right button orders on a click and scrolls on a drag. The
             // press is recorded here and the order is issued on release only if the pointer never
             // crossed the drag threshold.
