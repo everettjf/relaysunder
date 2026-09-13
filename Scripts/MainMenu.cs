@@ -33,9 +33,9 @@ public partial class Main
         BuildQuickPage();
         BuildAdvancedPage();
         // Shared by both pages, so switching pages can never move the primary action or the way out.
-        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,488),new(MenuContentWidth,40),StartMatch);start.Disabled=true;StylePrimaryAction(start);
+        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,480),new(MenuContentWidth,40),StartMatch);start.Disabled=true;StylePrimaryAction(start);
         start.TooltipText=Loc.T("Begin a standard skirmish on the selected battlefield.");
-        menuStartHint=MenuLabel(menu,"",new(MenuPad,532),new(MenuContentWidth,26),11,muted);
+        menuStartHint=MenuLabel(menu,"",new(MenuPad,524),new(MenuContentWidth,34),11,muted);
         menuStartHint.MaxLinesVisible=2;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         menuStartHint.TooltipText=Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.");
         pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,566),new(MenuHalfButton,26),()=>SelectMenuTab(!menuAdvancedTab));
