@@ -39,7 +39,7 @@ public static class Combat
         Kind.Tank=>"Frontline / vulnerable to rockets",
         Kind.Medic=>"Repair support / repairs consume credits and require clear terrain line\nLocal AI assists nearby wounded surface allies. Aircraft use drone bays.",
         Kind.Harvester=>"Economy / carries 160 credits",
-        Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Aegis fire tear it apart, so scout first.",
+        Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Kestrel interceptors counter it, so scout first.",
         Kind.Lifter=>"Transport / carries four infantry over water, cliffs and walls / unarmed\nRight-click it with infantry selected to load them and press U to unload. Any interceptor can shoot it down and the passengers are lost with it.",
         Kind.Marauder=>"Gunship / sustained anti-vehicle and anti-infantry fire / no minimum range / cannot fight air\nNeeds a barracks as well as a drone bay. Kestrels and Sentinel arrays are its counter.",
         Kind.StormConduit=>"Bastion superweapon / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory and is Bastion technology only. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
