@@ -47,6 +47,10 @@ public partial class Main
         SyncMapEntry();
         RefreshSaveEntry();
         SelectMenuTab(false);RefreshMenuLanguage();
+        // Menu actions must be reachable with Tab/Shift+Tab and activated with Enter/Space.
+        // Battle buttons deliberately keep their separate, shortcut-oriented focus policy.
+        foreach(var button in Descendants(menu).OfType<Button>())
+            button.FocusMode=Control.FocusModeEnum.All;
     }
     private void PlaceMenu()
     {
@@ -177,6 +181,9 @@ public partial class Main
             foreach(bool advanced in new[]{false,true})
             {
                 SelectMenuTab(advanced);
+                foreach(var button in Descendants(menu).OfType<Button>().Where(b=>b.IsVisibleInTree()&&!b.Disabled))
+                    if(button.FocusMode!=Control.FocusModeEnum.All)
+                        throw new Exception($"Menu action cannot receive keyboard focus: {button.Text}");
                 var page=advanced?menuAdvancedPage:menuQuickPage;
                 var boxes=new List<(string Name,Rect2 Rect)>();
                 foreach(var control in page.GetChildren().OfType<Control>())
