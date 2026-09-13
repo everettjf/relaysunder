@@ -93,13 +93,19 @@ public partial class Main
     // The gunship: the shared rotor body with stub wings and a chin gun, so it reads as a flying gun platform.
     private void DrawMarauder(Unit u,Vector2 p,Color color)
     {
-        if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
         var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
-        var side=new Vector2(-nose.Y,nose.X)*1.9f;
-        DrawMultiline(new[]{p+side*3,p+side*13},new Color("4a6072"),3,true);
-        DrawMultiline(new[]{p-side*3,p-side*13},new Color("4a6072"),3,true);
-        DrawMultiline(new[]{p+side*13,p+side*13+nose*5},new Color("2f3f4d"),2,true);
-        DrawMultiline(new[]{p-side*13,p-side*13+nose*5},new Color("2f3f4d"),2,true);
+        if(nose.LengthSquared()<.1f)nose=Vector2.Right;
+        var side=new Vector2(-nose.Y,nose.X);
+        Vector2 P(float x,float y)=>p+nose*x+side*y;
+        // Short armored wings and twin weapon pods sit below the rotor body.
+        for(int sign=-1;sign<=1;sign+=2)
+        {
+            DrawProjectedQuad(this,new Color("9b907b"),P(-4,sign*4),P(2,sign*4),P(0,sign*22),P(-5,sign*22));
+            DrawProjectedQuad(this,new Color("29383e"),P(-6,sign*18),P(7,sign*18),P(7,sign*23),P(-6,sign*23));
+            DrawLine(P(-4,sign*20.5f),P(3,sign*20.5f),new Color("d2c6ac"),2,true);
+            DrawLine(P(5,sign*19),P(5,sign*22),color,1.3f,true);
+        }
+        if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
         DrawLine(p+nose*2,p+nose*11,new Color("22303c"),2.4f,true);
         DrawCircle(p+nose*11,1.6f,new Color("ffd19a"));
     }
