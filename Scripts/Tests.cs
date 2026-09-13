@@ -58,6 +58,7 @@ public static class Tests
             ComputerMissileTests.Run(Check);
             ScoutStandingOrdersTests.Run(Check);
             HybridAiTests.Run(Check);
+            ModelMiningRecoveryTests.Run(Check);
             await ModelProviderTests.Run(Check);
             ArtilleryTargetingTests.Run(Check);
             BlockedAdvanceTests.Run(Check);

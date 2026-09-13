@@ -23,5 +23,15 @@ public static class GroundRecoveryTests
         check(player.Action=="hold"&&player.Source=="Rules","ground recovery: player unit awaits orders instead of attacking automatically");
         sim.Order(player,"retreat",-1,player.Position,"Player retreat",true);player.Path.Clear();sim.TickHybridAi();
         check(player.Action=="retreat"&&player.Source=="Player","ground recovery: explicit player retreat remains untouched");
+        var model=new Simulation(expandedMap:false){Time=220};model.Rocks.Clear();model.Units.RemoveAll(u=>!u.Building);
+        var reserves=Enumerable.Range(0,4).Select(i=>model.Spawn(1,Kind.Tank,new(18+i%2,10+i/2))).ToArray();
+        foreach(var u in reserves){model.Order(u,"retreat",-1,u.Position,"Model regroup retreat");u.LastDecisionAt=220;}
+        model.Time=239;model.TickHybridAi();
+        check(reserves.All(u=>u.Action=="retreat"&&u.Source=="Ollama"),"ground recovery: fresh model retreat remains authoritative");
+        model.Time=241;model.TickHybridAi();model.TickHybridAi();
+        check(reserves.All(u=>u.Action=="advance"&&u.Source=="Rules"),"ground recovery: expired safe model retreat returns the squad to local operations");
+        var wounded=model.Spawn(1,Kind.Tank,new(20,12));wounded.Hp=wounded.MaxHp*.3f;
+        model.Order(wounded,"retreat",-1,wounded.Position,"Model recovery");wounded.LastDecisionAt=200;model.TickHybridAi();
+        check(wounded.Action=="retreat","ground recovery: model expiry does not send a critically wounded survivor back to battle");
     }
 }

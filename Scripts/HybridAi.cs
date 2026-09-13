@@ -29,7 +29,11 @@ public sealed partial class Simulation
                 if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position+new Vector2(u.Team==0?1:-1,2),"Emergency: critical health under threat");
                 continue;
             }
-            if(u.Kind==Kind.Harvester&&u.Source=="Rules"&&u.Action=="retreat"&&u.Path.Count==0&&
+            // A model retreat is temporary too: after reaching safety it must not
+            // strand the economy if the provider stops responding. Fresh model
+            // intentions keep their grace period; manual locks are filtered above.
+            bool expiredModelRetreat=u.Source=="Ollama"&&u.LastDecisionAt>=0&&Time-u.LastDecisionAt>=20;
+            if(u.Kind==Kind.Harvester&&(u.Source=="Rules"||expiredModelRetreat)&&u.Action=="retreat"&&u.Path.Count==0&&!PathPending(u)&&
                OllamaBrain.IncomingThreats(this,u)==0)
             {
                 var ore=PreferredOre(u);

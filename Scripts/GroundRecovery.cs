@@ -5,8 +5,9 @@ public sealed partial class Simulation
 {
     private void FinishGroundRecovery(Unit unit)
     {
-        if(unit.Building||unit.Airborne||unit.Seaborne||unit.Kind==Kind.Harvester||unit.Source!="Rules"||
-            unit.Action!="retreat"||unit.ResumeGroundAdvance||unit.Path.Count>0||
+        bool expiredModel=unit.Source=="Ollama"&&unit.LastDecisionAt>=0&&Time-unit.LastDecisionAt>=20;
+        if(unit.Building||unit.Airborne||unit.Seaborne||unit.Kind==Kind.Harvester||unit.Source!="Rules"&&!expiredModel||
+            unit.Action!="retreat"||unit.ResumeGroundAdvance||unit.Path.Count>0||PathPending(unit)&&unit.Position.DistanceTo(unit.Goal)>.6f||
             unit.Hp<unit.MaxHp*Math.Max(.6f,unit.RetreatThreshold)||OllamaBrain.IncomingThreats(this,unit)>0||
             Shells.Any(s=>s.Team!=unit.Team&&s.Impact>Time&&IsVisible(unit.Team,s.To)&&unit.Position.DistanceTo(s.To)<2.5f))return;
         // A completed retreat must not permanently consume an army slot after repair.
