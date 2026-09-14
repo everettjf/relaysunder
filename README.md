@@ -10,6 +10,16 @@ Development has resumed toward macOS release readiness from the playable 0.1.0 c
 
 ## Play
 
+From a terminal in the project directory, run:
+
+```sh
+./run
+```
+
+This rebuilds the current source with compiler optimization, imports assets, and starts the game. Requires the .NET SDK and Godot **4.7.2 .NET** at `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different location. Run `./run --help` for usage. You can also double-click `run-macos.command` in Finder.
+
+During a player-controlled match, press `/`, finish typing `/money`, and press Enter to add **10,000 credits**. Repeat as needed; the command is recorded in replays and the balance is saved.
+
 A standalone macOS development build is available locally at `dist/Signal Front.app`, with an archive at `dist/Signal Front-macOS-local.zip`. See [local build instructions](docs/LOCAL_BUILD.md) for Ollama setup, rebuilding and distribution limitations. This is version 0.1.0 for testing; release gates remain incomplete.
 
 New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.

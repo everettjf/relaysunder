@@ -217,6 +217,12 @@ public static class ReplayRunner
     }
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {
+        if(entry.Action=="cheat-money")
+        {
+            if(entry.Owner!=entry.UnitId||entry.Target!=Simulation.MoneyCommandAmount||!sim.ExecuteSuperCommand("/money",entry.Owner))
+                throw new InvalidDataException("Invalid recorded money command.");
+            return;
+        }
         if(entry.Action=="guard-reactions")
         {
             if(sim.Participants==null||sim.Get(entry.UnitId) is not {} guard||!guard.Alive||guard.Team!=entry.Owner)

@@ -173,6 +173,12 @@ public partial class Main : Node2D
             catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
             return;
         }
+        if(OS.GetCmdlineUserArgs().Contains("--super-command-audit"))
+        {
+            SetProcess(false);
+            try{AuditSuperCommand();QuitWithAudio();}catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
+            return;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return;}
@@ -463,6 +469,9 @@ public partial class Main : Node2D
     }
     public override void _UnhandledInput(InputEvent e)
     {
+        if(superCommandDialog?.Visible==true)return;
+        if(e is InputEventKey commandKey&&commandKey.Pressed&&!commandKey.Echo&&commandKey.Keycode==Key.Slash&&!commandKey.ShiftPressed)
+        {OpenSuperCommand();GetViewport().SetInputAsHandled();return;}
         if(battleOptions.GetPopup().Visible)return;
         // During playback the only controls are pause, speed, hash status and exit: a recorded match has
         // to run exactly as recorded, so orders, selection and camera keys are ignored.

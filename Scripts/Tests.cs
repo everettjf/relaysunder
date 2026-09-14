@@ -18,6 +18,16 @@ public static class Tests
             if(OS.GetCmdlineUserArgs().Contains("--provider-live")){await ModelProviderTests.RunLive(Check);GD.Print($"PROVIDER_LIVE_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--expansion-only")){ExpansionRecoveryTests.Run(Check);GD.Print($"EXPANSION_TESTS_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--traffic-only")){MiningTrafficTests.Run(Check);GD.Print($"TRAFFIC_TESTS_OK {count}");tree.Quit();return;}
+            var moneyWorld=new Simulation(participants:MatchParticipants.FreeForAll(3,true));
+            var moneyReplay=new ReplayLog{Version=2,InitialSnapshot=SaveGame.Encode(moneyWorld.Snapshot())};
+            var moneyPlayback=ReplayRunner.CreateWorld(moneyReplay);float beforeMoney=moneyWorld.Teams[0].Credits;
+            moneyWorld.Recording=true;
+            Check(moneyWorld.ExecuteSuperCommand(" /MoNeY ",0)&&moneyWorld.Teams[0].Credits==beforeMoney+10000,"money command adds 10000 and accepts case/whitespace");
+            Check(!moneyWorld.ExecuteSuperCommand("/money 5",0)&&!moneyWorld.ExecuteSuperCommand("/money",1)&&moneyWorld.Teams[0].Credits==beforeMoney+10000,"money command rejects unknown arguments and computer owners");
+            foreach(var entry in moneyWorld.Replay)ReplayRunner.ApplyEntry(moneyPlayback,entry);
+            Check(moneyWorld.Replay.Count==1&&moneyPlayback.WorldHash()==moneyWorld.WorldHash(),"money command replay preserves the credited world");
+            Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(moneyWorld.Snapshot()))).Teams[0].Credits==beforeMoney+10000,"money command balance survives save/load");
+            Check(moneyWorld.ExecuteSuperCommand("/money",0)&&moneyWorld.Teams[0].Credits==beforeMoney+20000,"money command can be repeated");
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,Photon:true))=="photon","Photon beams select distinct audio");
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,false,0,Photon:true,PhotonLink:true))==null,"Photon contributors do not multiply firing cues");
             Check(SoundSynthesis.ShotCue(new Shot(Vector2.Zero,Vector2.One,true,0))=="repair","Repair does not sound like production completion");
