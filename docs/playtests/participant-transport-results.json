@@ -1,0 +1,36 @@
+{
+  "scope": "Transport player controls and participant replay",
+  "selfTests": 1460,
+  "nativeControls": [
+    "right-click load",
+    "U unload",
+    "button unload",
+    "paused button preserves cargo"
+  ],
+  "replayTests": [
+    "initially empty cargo",
+    "initially loaded cargo",
+    "file roundtrip",
+    "seek",
+    "foreign passenger rejection",
+    "passenger payload digest"
+  ],
+  "existingLiveReplay": {
+    "entries": 598,
+    "hashes": 869,
+    "ticks": 26014,
+    "verified": true
+  },
+  "limitations": [
+    "Native audit invokes game input and button signal, not OS mouse coordinates.",
+    "Existing full replay verifier reports four ObjectDB instances leaked at exit.",
+    "This is not full multiplayer release acceptance."
+  ],
+  "logs": {
+    "transport-controls-build.log": "7e0b0c6016dadbfc543241c449404a7c92d15bcdadf8e7a8249531d979061065",
+    "transport-controls-self-test.log": "d66d04cd8f809a859be2b9e4a7f83d3bbf57dd34e26b72054e0a47d8ab0e277c",
+    "transport-controls-native.log": "db7a62f946639a416128b3e11e30fc4b4e6565a389a7845d12cab292d2b77141",
+    "transport-controls-live-replay.log": "7c43adec06efe8b798af8004b2e585f4f8aa18d4559983bebb7efa3ebf8a2202",
+    "transport-controls-import.log": "1631be3f9af69c772cfdd102bfd19993e9aed8882e730d9dfb5088bde278919c"
+  }
+}

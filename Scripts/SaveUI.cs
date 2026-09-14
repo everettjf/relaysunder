@@ -14,7 +14,8 @@ public partial class Main
             var save=SaveGame.ReadWithBackup(path,out bool recovered);
             loadMenuButton.Disabled=false;
             loadMenuButton.Text=Loc.F("{0} / {1}",Loc.T(recovered?"Recover backup":"Continue"),$"{(int)save.Time/60:00}:{(int)save.Time%60:00}");
-            loadMenuButton.TooltipText=$"{Maps.DisplayName(save.MapIndex)} / {Difficulties.Get(save.Difficulty).Name}\n"+
+            string savedMap=save.Participants==null?Maps.DisplayName(save.MapIndex):Loc.T(save.Battlefield==ParticipantMap.TidalRing?"Tidal Ring":"Convergence");
+            loadMenuButton.TooltipText=$"{savedMap} / {Difficulties.Get(save.Difficulty).Name}\n"+
                 Loc.F("Credits ${0} / {1}\n",(int)save.Teams[0].Credits,Loc.T(save.Model==RulesOnlyModel?"Local rules":"Hybrid AI"))+
                 Loc.T(recovered?"The main save is unavailable. Load the previous backup; the primary file is kept.":"Load your saved skirmish. The battle starts paused.");
         }
@@ -43,6 +44,10 @@ public partial class Main
                 throw new Exception("Backup preview missing or mutated primary save");
             File.WriteAllText(path+".bak","broken");RefreshSaveEntry(path);
             if(!loadMenuButton.Disabled||loadMenuButton.Text!="Save unavailable")throw new Exception("Corrupt save advertised as resumable");
+            var coastal=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(6,true).Players,battlefield:ParticipantMap.TidalRing));
+            SaveGame.WriteAtomic(path,coastal.Snapshot(RulesOnlyModel,true,1));RefreshSaveEntry(path);
+            if(loadMenuButton.Disabled||!loadMenuButton.TooltipText.StartsWith(Loc.T("Tidal Ring")+" /"))
+                throw new Exception("Participant save preview shows a classic map instead of the saved coastal map");
             GD.Print("SAVE_ENTRY_OK: absent, valid summary, backup recovery and unreadable save; temporary files only");
         }
         finally{Directory.Delete(directory,true);RefreshSaveEntry();}
@@ -73,6 +78,11 @@ public partial class Main
     private void ApplyLoadedGame(SavedGame data)
     {
         var restored=Simulation.Restore(data);
+        // Finish the old world's recording only after the incoming save validates,
+        // and before replacing sim; snapshots, events and hashes must share a world.
+        AutoSaveRecording("Save loaded");
+        if(replaySession!=null)StopReplayPlayback();
+        StopParticipantModels();
         session.Cancel();session.Dispose();session=new();pending=null;
         airControlsFixture=false;sim=restored;difficultyChoice.Select((int)sim.Difficulty);model=data.Model;tactical=data.Tactical;decisionInterval=data.Gap;
         mapChoice.Select(sim.MapIndex);level.Select(tactical?0:1);interval.Value=decisionInterval;
@@ -84,6 +94,7 @@ public partial class Main
         selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;attackMove=false;dragging=false;accumulator=0;nextDecision=sim.Time;requests=0;ResetAiMetrics();
         targetingSupport=false;tutorial=null;drillMode=false;navalTraining=false;running=true;paused=true;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
         status=Loc.T("Save loaded / waiting to resume");lastEvent=Loc.T(model==RulesOnlyModel?"Save loaded. Press Pause to resume local rules.":"Save loaded. Press Pause to resume; local AI reconnects on resume.");
+        if(sim.Participants!=null)_=ResumeParticipantProviders(sim);
         ResetBattleCamera();
     }
 

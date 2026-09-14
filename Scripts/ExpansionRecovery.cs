@@ -15,7 +15,7 @@ public sealed partial class Simulation
             .OrderBy(o=>o.Position.DistanceSquaredTo(Base(team).Position)).ToArray();
         if(fields.Length==0)return false;
         if(Units.Any(b=>b.Team==team&&b.Alive&&b.Kind==Kind.Refinery&&b.Construction>0&&fields.Any(o=>b.Position.DistanceTo(o.Position)<5)))return true;
-        var surfaceThreats=Units.Where(u=>u.Team!=team&&u.Ready&&CanSee(team,u)&&Combat.Supports(Content.Get(u.Kind).Targets,CombatLayer.Ground)).ToArray();
+        var surfaceThreats=Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&CanSee(team,u)&&Combat.Supports(Content.Get(u.Kind).Targets,CombatLayer.Ground)).ToArray();
         Vector2? site=null;
         foreach(var field in fields)
         {

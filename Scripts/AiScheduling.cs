@@ -55,12 +55,15 @@ public partial class Main
         aiPanel.AddChild(scroll);
         aiReport=LabelAt(scroll,"",Vector2.Zero,new(498,0),14);
         aiReport.CustomMinimumSize=new(498,0);
-        ButtonAt(aiPanel,"Close [F8] / match continues while open",new(22,304),new(516,30),()=>aiPanel.Visible=false);
+        aiClose=ButtonAt(aiPanel,"Close [F8] / match continues while open",new(22,304),new(516,30),()=>aiPanel.Visible=false);
+        SetupParticipantMonitor();
     }
     private void UpdateAiDiagnostics(ulong? observedAt=null)
     {
         aiStatusButton.Visible=running&&!drillMode&&!sim.Finished;
         if(!running||drillMode||sim.Finished){aiPanel.Visible=false;return;}
+        if(sim.Participants!=null){UpdateParticipantMonitor();return;}
+        aiPanel.Size=new(560,350);aiClose.Position=new(22,304);participantAiActions.Visible=false;
         ulong now=observedAt??Time.GetTicksMsec();
         UpdateAiStatus(now);
         if(model==RulesOnlyModel)

@@ -59,6 +59,8 @@ public static class LocalizationTests
         counter=3;Loc.Load(GameLanguage.SimplifiedChinese);Loc.Refresh(root);
         check(label.Text==Loc.T("Repair")&&rendered.Text==Loc.T("Repair")+" 3"&&dynamicLabel.Text=="live",
             "localization: switching to Chinese re-renders live sentences and leaves dynamic labels alone");
+        foreach(var text in TutorialProgress.Titles.Concat(TutorialProgress.Instructions))
+            check(Loc.T(text).Any(Cjk),"localization: every guided training instruction is translated");
         int bound=0,mismatch=0;Loc.Verify(root,ref bound,ref mismatch);
         check(bound==2&&mismatch==0,$"localization: verification counts bound controls only ({bound} bound, {mismatch} mismatched)");
         // The whole interface is bound, so losing that would silently disable every live switch: the audit

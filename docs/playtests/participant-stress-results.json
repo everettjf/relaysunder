@@ -1,0 +1,135 @@
+{
+  "scope": "Headless six-owner CPU baseline; protected mixed ground armies, no models or rendering",
+  "results": [
+    {
+      "capacity": 32,
+      "owners": 6,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 192,
+      "maximumMobile": 220,
+      "meanMs": 6.400712277777783,
+      "p95Ms": 13.2386,
+      "p99Ms": 15.0307,
+      "maxMs": 21.0114,
+      "over33msPercent": 0,
+      "allocatedBytes": 358892080,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 3927736,
+          "residentBytes": 196100096
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 5272464,
+          "residentBytes": 204898304
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 3993592,
+          "residentBytes": 205258752
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 6274344,
+          "residentBytes": 205307904
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 9961688,
+          "residentBytes": 205324288
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 6233816,
+          "residentBytes": 205340672
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 4227960,
+          "residentBytes": 202899456
+        }
+      ],
+      "damage": 77087,
+      "hash": 6237237257526090236
+    },
+    {
+      "capacity": 64,
+      "owners": 6,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 384,
+      "maximumMobile": 384,
+      "meanMs": 20.993204388888866,
+      "p95Ms": 34.6565,
+      "p99Ms": 35.7425,
+      "maxMs": 42.0395,
+      "over33msPercent": 7.611111111111111,
+      "allocatedBytes": 685053048,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 3660272,
+          "residentBytes": 205881344
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 5731096,
+          "residentBytes": 206831616
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 9056640,
+          "residentBytes": 206848000
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 5152424,
+          "residentBytes": 206880768
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 10975648,
+          "residentBytes": 206946304
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 10075128,
+          "residentBytes": 206929920
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 10043720,
+          "residentBytes": 206913536
+        }
+      ],
+      "damage": 169004,
+      "hash": 4844240258908961023
+    }
+  ],
+  "releasePerformancePassed": false,
+  "interpretation": "384-unit headless CPU P95 exceeds 33.3 ms before rendering. STRESS_OK validates fixture population and completion, not a frame-time gate.",
+  "notes": [
+    "Each configuration measures 1800 ticks after 120 warmup ticks.",
+    "AI production stays enabled; 32-owner starting population grows from 192 to 220 total units.",
+    "Health is protected outside the timed region to maintain sustained load.",
+    "Sequential configurations share one process; memory samples are not independent cold-launch measurements.",
+    "No 20-minute native frame pacing or model latency acceptance yet."
+  ],
+  "logSha256": "5aa809e1d1837e1e13cdd09de148898a422103789f554f7bdf582b2493e375f9"
+}

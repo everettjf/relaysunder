@@ -11,7 +11,7 @@ public sealed partial class Simulation
         bool recovered=ship.Source=="Rules"&&ship.Action=="retreat"&&ship.Path.Count==0;
         bool patrol=ship.Source=="Rules"&&ship.Action=="move";
         if(!firing&&!idle&&!rallied&&!recovered&&!patrol)return;
-        bool Valid(Unit? enemy)=>enemy!=null&&enemy.Ready&&enemy.Team!=ship.Team&&Combat.CanTarget(ship,enemy)&&
+        bool Valid(Unit? enemy)=>enemy!=null&&enemy.Ready&&AreHostile(enemy.Team,ship.Team)&&Combat.CanTarget(ship,enemy)&&
             CanSee(ship.Team,enemy)&&ClearWeaponLine(ship,enemy)&&ship.Position.DistanceTo(enemy.Position)<=ship.Range;
         if(firing&&Valid(Get(ship.Target)))return;
         var target=Units.Where(u=>Valid(u)).OrderBy(u=>u.Seaborne?0:u.Armed?1:2)

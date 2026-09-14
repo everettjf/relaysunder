@@ -228,13 +228,13 @@ public partial class Main
         }
         if(BattleSuspended)return;
         if(sim.Notice!=heardNotice){heardNotice=sim.Notice;PlayCue("ready");}
-        foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&sim.IsVisible(0,shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
+        foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself
         // is reported when the tracked shell leaves the world.
         foreach(var shell in sim.Shells)
         {
-            bool atTarget=sim.IsVisible(0,shell.To),atSource=sim.IsVisible(0,shell.From);
+            bool atTarget=ViewerVisible(shell.To),atSource=ViewerVisible(shell.From);
             if((atTarget||atSource)&&heardShells.Add(shell))
             {
                 if(atTarget)PlayCue(shell.CruiseMissile?"missile":"incoming",2);
@@ -247,9 +247,9 @@ public partial class Main
         foreach(var shell in impactScratch)
         {
             previousShells.Remove(shell);
-            if(sim.Time>=shell.Impact-.1f&&sim.IsVisible(0,shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
+            if(sim.Time>=shell.Impact-.1f&&ViewerVisible(shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
         }
-        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&(effect.SeenBy&1)!=0&&sim.IsVisible(0,effect.Position))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
+        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&(effect.SeenBy&1)!=0&&ViewerVisible(effect.Position))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
         heardDestructions.IntersectWith(sim.Destructions);
         heardShots.IntersectWith(sim.Shots);heardShells.IntersectWith(sim.Shells);
     }

@@ -1,0 +1,22 @@
+{
+  "scope": "Tidal Ring map implementation and initial integration, not complete naval balance or release acceptance",
+  "checks": [
+    "2 through 6 owners: connected water, land starts and ores, legal shipyard site per owner, save terrain and world hash",
+    "Native lobby selection, settings serialization, six spawned ships, save restore",
+    "1505 full self tests passed",
+    "857 locale entries strict verification passed",
+    "Native coastal screenshot inspected"
+  ],
+  "limitations": [
+    "No natural coastal full match yet",
+    "Ground and ship path traversal and combat across all starts still require dedicated coverage",
+    "Cross-process lobby restoration not tested this turn",
+    "No new exported package or performance pass"
+  ],
+  "logs": {
+    "tidal-build.log": "74033173ebf37eb814132b9fbd1e88d84ce107af168d87b903e7d8f5fd4f69f5",
+    "tidal-self-test.log": "bb9489ecfc10725420d7b324c472bf0b366b3f5abe4c7ea2826a83986368da7d",
+    "tidal-lobby.log": "b041b821255e60780338259eb0d66f0360a47aec1d4ca732adf5ad3967b7e079"
+  },
+  "screenshotSha256": "5c5131035c425ce7de8f10e9b51f9051be866b472204d765fc6c82fa28e3d0aa"
+}

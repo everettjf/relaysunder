@@ -35,7 +35,7 @@ public static class ReplayDiagnostics
             reason,
             replayPath,
             replaySha256=replayPath.Length>0&&File.Exists(replayPath)?ReplayIO.FileSha256(replayPath):"",
-            map=Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name,
+            map=ReplayIO.MapName(log),
             playerFaction=((Faction)log.PlayerFaction).ToString(),
             enemyFaction=((Faction)log.EnemyFaction).ToString(),
             difficulty=log.Difficulty.ToString(),
@@ -50,9 +50,9 @@ public static class ReplayDiagnostics
             expectedHash=session.ExpectedHash.ToString("x16"),
             actualHash=session.ActualHash.ToString("x16"),
             divergenceContext=session.DivergenceContext.Trim(),
-            precedingOrders=preceding.Select(entry=>new{entry.Tick,entry.UnitId,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
-            followingOrders=following.Select(entry=>new{entry.Tick,entry.UnitId,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
-            teams=Enumerable.Range(0,2).Select(team=>new
+            precedingOrders=preceding.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
+            followingOrders=following.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
+            teams=Enumerable.Range(0,sim.Teams.Length).Select(team=>new
             {
                 team,
                 faction=sim.Teams[team].Faction.ToString(),

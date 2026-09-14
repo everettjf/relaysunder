@@ -23,7 +23,7 @@ public sealed partial class Simulation
     // The charge belongs to the building: losing it, or building a replacement, starts the timer again.
     private void TickStormCharge(float dt)
     {
-        for(int team=0;team<2;team++)
+        for(int team=0;team<Teams.Length;team++)
         {
             var conduit=PoweredStormConduit(team);
             if(conduit==null){Teams[team].StormCharge=0;Teams[team].StormConduit=-1;Teams[team].StormChargedAt=-1;continue;}
@@ -84,14 +84,14 @@ public sealed partial class Simulation
     {
         var impact=storm.Target+Vector2.FromAngle(storm.Pulses*2.399f)*StormRadius*.45f;
         // Only the caster's enemies are struck: a superweapon that killed its own army would be a trap.
-        foreach(var unit in Units.Where(u=>u.Alive&&u.Team!=storm.Team&&!u.Airborne&&u.Position.DistanceTo(storm.Target)<=StormRadius).ToArray())
+        foreach(var unit in Units.Where(u=>u.Alive&&AreHostile(u.Team,storm.Team)&&!u.Airborne&&u.Position.DistanceTo(storm.Target)<=StormRadius).ToArray())
         {
             if(unit.Building)
             {
                 if(unit.Kind==Kind.PowerPlant)unit.DisabledUntil=Math.Max(unit.DisabledUntil,Time+StormBlackout);
-                ApplyDamage(unit,StormBuildingDamage);
+                ApplyDamage(unit,StormBuildingDamage,storm.Team);
             }
-            else ApplyDamage(unit,StormUnitDamage);
+            else ApplyDamage(unit,StormUnitDamage,storm.Team);
         }
         Shots.Add(new(impact+new Vector2(0,-140),impact,false,Time,true,false,false,false,Kind.StormConduit));
         if(Shots.Count>64)Shots.RemoveAt(0);
@@ -101,7 +101,7 @@ public sealed partial class Simulation
     internal Vector2? ComputerStormTarget(int team)
     {
         if(Finished||!StormReady(team)||Teams[team].StormChargedAt<0||Time<Teams[team].StormChargedAt+5)return null;
-        var visible=Units.Where(u=>u.Alive&&u.Team!=team&&!u.Airborne&&CanSee(team,u)).ToArray();
+        var visible=Units.Where(u=>u.Alive&&AreHostile(u.Team,team)&&!u.Airborne&&CanSee(team,u)).ToArray();
         if(visible.Length==0)return null;
         Vector2? best=null;float bestScore=0;
         foreach(var candidate in visible)
@@ -116,12 +116,12 @@ public sealed partial class Simulation
     // Exposed for the rule suite and the audit: the director calls this on its own cadence during a match.
     internal void TickComputerStormForTest()=>TickComputerStorm();
     internal void TickStormChargeForTest(float dt)=>TickStormCharge(dt);
-    private void TickComputerStorm()
+    private void TickComputerStorm(int team=1)
     {
         // The storm is Bastion technology; a Veil computer never has the conduit to charge.
-        if(Teams[1].Faction!=Faction.Bastion)return;
-        if(ComputerStormTarget(1) is not { } target)return;
-        CastStorm(1,target,out _);
+        if(Teams[team].Faction!=Faction.Bastion)return;
+        if(ComputerStormTarget(team) is not { } target)return;
+        CastStorm(team,target,out _);
     }
 }
 public partial class Main
@@ -200,7 +200,7 @@ public partial class Main
         foreach(var storm in sim.Storms)
         {
             var center=Project(storm.Target);var color=storm.Team==0?new Color("8fd0ff"):new Color("ff9a7a");
-            bool visible=sim.IsVisible(0,storm.Target);
+            bool visible=ViewerVisible(storm.Target);
             var ring=Enumerable.Range(0,65).Select(i=>Project(storm.Target+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.StormRadius)).ToArray();
             if(sim.Time<storm.Activates)
             {

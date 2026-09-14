@@ -16,7 +16,7 @@ public partial class Main
     {
         if(!LabelArea.HasPoint(point)||MinimapPanel.HasPoint(point)||
             TopHudContains(point))return -1;
-        return PickBattleUnit(sim.Units.Where(u=>sim.CanSee(0,u)),point) is { Building:true } unit?unit.Id:-1;
+        return PickBattleUnit(sim.Units.Where(u=>CanView(u)),point) is { Building:true } unit?unit.Id:-1;
     }
     private bool ShowBuildingLabel(Unit unit)=>unit.Construction>0||selected.Contains(unit.Id)||unit.Id==hoveredBuildingLabel;
     private Rect2 BuildingLabelBounds(Kind kind)=>kind==Kind.Sentinel?new Rect2(-35,-54,70,74):BuildingSprite(kind).Bounds;

@@ -1,0 +1,87 @@
+{
+  "scope": "Headless natural mixed-rule coastal matches, no injected assets/resources; not native performance or multi-seed balance acceptance",
+  "matches": [
+    {
+      "result": "multi-participant",
+      "count": 6,
+      "mixed": true,
+      "coastal": true,
+      "navalShots": 248,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 3,
+          "yards": 1,
+          "ships": 1
+        },
+        {
+          "id": 4,
+          "yards": 1,
+          "ships": 0
+        },
+        {
+          "id": 5,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 672.5907,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 16993628435263270293,
+      "logSha256": "0b6a1dcfbd23fa214dad47128e433a8c03fd0d5343c75af57e5c031b8797bc88"
+    },
+    {
+      "result": "multi-participant",
+      "count": 3,
+      "mixed": true,
+      "coastal": true,
+      "navalShots": 114,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 1,
+          "ships": 1
+        },
+        {
+          "id": 1,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 2,
+          "yards": 1,
+          "ships": 2
+        }
+      ],
+      "time": 602.70776,
+      "Finished": true,
+      "Winner": 2,
+      "economies": true,
+      "fighters": true,
+      "hash": 12467283679094014067,
+      "logSha256": "c5636136dfdb43d8d77ea9c3cf84ae1876b69d5cadb2a24a99aa1f64bfb7da17"
+    }
+  ],
+  "limits": [
+    "Shot events are deduplicated by value; aggregate naval firing evidence, not per-owner damage attribution",
+    "Fixed rule/faction/spawn assignment; other counts and rotations remain",
+    "Full coastal replay verification still pending"
+  ]
+}

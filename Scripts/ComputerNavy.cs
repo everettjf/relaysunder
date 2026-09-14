@@ -18,7 +18,7 @@ public sealed partial class Simulation
     }
     private void RecruitComputerNavy(int team,int armyLimit,int queueDepth)
     {
-        int target=Difficulty==OpponentDifficulty.Relaxed?1:2;
+        int target=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
         if(!NavalEconomyReady(team)||CountWithQueues(team,Kind.Tidebreaker)>=target||ReservedMobileCount(team)>=armyLimit||
             Teams[team].Credits<Content.Get(Kind.Tidebreaker).Cost+350)return;
         var yard=Units.FirstOrDefault(u=>u.Ready&&u.Team==team&&u.Kind==Kind.Shipyard&&u.Queue.Count<queueDepth);

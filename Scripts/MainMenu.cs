@@ -98,6 +98,7 @@ public partial class Main
         ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+194),new(MenuContentWidth,34),StartTutorial)
             .TooltipText=Loc.T("Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.");
         loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+238),new(MenuContentWidth,34),QuickLoad);
+        ButtonAt(menuQuickPage,"CUSTOM BATTLE / 2–6 seats",new(MenuPad,MenuPageTop+308),new(MenuContentWidth,34),ShowParticipantLobby);
         MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+280),new(MenuContentWidth,16),11,muted);
     }
     // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.
@@ -134,6 +135,7 @@ public partial class Main
     }
     private void RefreshMenuLanguage()
     {
+        RefreshParticipantLanguage();
         RefreshModelChoiceLabels();
         foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())
             difficultyChoice.SetItemText((int)difficulty,Difficulties.Get(difficulty).Name);

@@ -30,8 +30,8 @@ public sealed partial class Simulation
 
     private void RememberMissileThreat(int team)
     {
-        bool observed=Units.Any(u=>u.Ready&&u.Team!=team&&u.Kind==Kind.Atlas&&CanSee(team,u))||
-            Shells.Any(s=>s.CruiseMissile&&s.Team!=team&&s.Fired<=Time&&s.Impact>Time&&IsVisible(team,
+        bool observed=Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Kind==Kind.Atlas&&CanSee(team,u))||
+            Shells.Any(s=>s.CruiseMissile&&AreHostile(s.Team,team)&&s.Fired<=Time&&s.Impact>Time&&IsVisible(team,
                 s.From.Lerp(s.To,Godot.Mathf.Clamp((Time-s.Fired)/System.Math.Max(.001f,s.Impact-s.Fired),0,1))));
         if(observed)Teams[team].MissileThreatUntil=Time+60;
     }

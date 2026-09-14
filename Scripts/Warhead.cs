@@ -25,7 +25,7 @@ public sealed partial class Simulation
     public bool NukeReady(int team)=>Teams[team].NukeCharge>=NukeChargeSeconds&&PoweredMissileSilo(team)!=null&&Efficiency(team)>=1;
     private void TickNukeCharge(float dt)
     {
-        for(int team=0;team<2;team++)
+        for(int team=0;team<Teams.Length;team++)
         {
             var silo=PoweredMissileSilo(team);
             if(silo==null){Teams[team].NukeCharge=0;Teams[team].NukeSilo=-1;Teams[team].NukeChargedAt=-1;continue;}
@@ -79,7 +79,7 @@ public sealed partial class Simulation
             float fade=1-Mathf.Clamp(unit.Position.DistanceTo(shell.To)/NukeRadius,0,1);
             float damage=NukeEdgeDamage+(NukeCenterDamage-NukeEdgeDamage)*fade;
             if(unit.Airborne)damage*=NukeAirFactor;
-            ApplyDamage(unit,damage);
+            ApplyDamage(unit,damage,shell.Team);
         }
         Radiation.Add(new(shell.To,Time+RadiationSeconds,Time));
         if(Radiation.Count>8)Radiation.RemoveAt(0);
@@ -90,7 +90,7 @@ public sealed partial class Simulation
     internal Vector2? ComputerWarheadTarget(int team)
     {
         if(Finished||!NukeReady(team)||Teams[team].NukeChargedAt<0||Time<Teams[team].NukeChargedAt+5)return null;
-        var visible=Units.Where(u=>u.Alive&&u.Team!=team&&CanSee(team,u)).ToArray();
+        var visible=Units.Where(u=>u.Alive&&AreHostile(u.Team,team)&&CanSee(team,u)).ToArray();
         if(visible.Length==0)return null;
         Vector2? best=null;float bestScore=0;
         foreach(var candidate in visible)
@@ -101,12 +101,12 @@ public sealed partial class Simulation
         }
         return bestScore>=4?best:null;
     }
-    private void TickComputerWarhead()
+    private void TickComputerWarhead(int team=1)
     {
         // The warhead is Veil technology.
-        if(Teams[1].Faction!=Faction.Veil)return;
-        if(ComputerWarheadTarget(1) is not { } target)return;
-        CastWarhead(1,target,out _);
+        if(Teams[team].Faction!=Faction.Veil)return;
+        if(ComputerWarheadTarget(team) is not { } target)return;
+        CastWarhead(team,target,out _);
     }
     internal void TickNukeChargeForTest(float dt)=>TickNukeCharge(dt);
     internal void TickComputerWarheadForTest()=>TickComputerWarhead();
@@ -202,7 +202,7 @@ public partial class Main
             float fade=Mathf.Clamp((radiation.Until-sim.Time)/Simulation.RadiationSeconds,0,1);
             var ring=Enumerable.Range(0,49).Select(i=>Project(radiation.Center+Vector2.FromAngle(i*Mathf.Tau/48)*Simulation.RadiationRadius)).ToArray();
             DrawPolyline(ring,new Color(.62f,.94f,.42f,.5f*fade),2,true);
-            if(sim.IsVisible(0,radiation.Center))
+            if(ViewerVisible(radiation.Center))
                 WorldLabel(Project(radiation.Center)+new Vector2(0,-24),Loc.T("RADIATION"),12,new Color(.62f,.94f,.42f,Mathf.Max(.25f,fade)));
         }
         foreach(var blast in sim.Blasts)

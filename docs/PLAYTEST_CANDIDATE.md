@@ -1,36 +1,40 @@
-# Signal Front — local macOS candidate
+# Signal Front — 多阵营本地试玩包
 
-## Exact build
+当前 `dist/Signal Front.app` 已更新为多阵营版本，可直接打开试玩。它是本地签名的开发测试包，尚未完成正式发布验收。
 
-- Exported source: `4b8c246fa5f31badd061e5a5be8f4cfa1c4e0409`; clean source snapshot: `True`.
-- App: `dist/Signal Front.app`.
-- ZIP: `dist/Signal Front-macOS-local.zip`.
-- ZIP SHA-256: `ad379908c4acc99889d491f08f3c5bf24b4f77b8cf9197052e01a97ae81d0b3b`.
-- Packaged UTC: `2026-09-13T12:04:52.079371+00:00`.
-- BUILD.json in the archive identifies the app. Later documentation commits do not change that binary. This is local, ad-hoc signed and not notarized; no Steam/public publication.
+## 构建身份
 
-This build additionally contains the player aircraft boundary-pass fix, contextual relay labels, mixed selection summaries and the actual 64-aircraft formation render check. It includes offline strike-aircraft missions, bombing-pass mission recovery (including save/load), warm infantry/defense/aircraft materials and the earlier aircraft visibility repair. Its source gameplay passed all 18 focus-map/faction/difficulty matches; this is not a native full-match run of the archive.
+- 打包时间（UTC）：`2026-09-14T00:00:58.332901+00:00`。
+- 应用：`dist/Signal Front.app`。
+- 压缩包：`dist/Signal Front-macOS-local.zip`。
+- ZIP SHA-256：`fb21bdd683d52101e9e2e5876835082d05c51f63716afaeda35233ba8e3a408a`。
+- 源码快照 SHA-256：`09a918b0ab31b53569e78e82ce6b06698c4f4eb70677aaeb9a16590fc0af9bf6`。
+- 基础提交：`94993ab54e2f4cc5b2101d60bd9591d5c88c04f3`，包含未提交改动。
+- `dist/BUILD.json` 保存应用文件哈希。本文更新发生于打包之后，不改变二进制。
 
-## Verified for this archive
+## 本次验证
 
-The extracted archive suite with `--native` exited 0. It ran outside the repository with a system-only PATH and external .NET variables removed. Checks passed: 1310 rules, basic UI, 695-entry localization, all four superweapons, strike aircraft and transport, music controls, three clean immediate exits, all 22 map/faction tutorials, naval training, cached/direct drone controls, both render paths across 360 headings and 240 critical views, and 11 map previews. Checksum, CRC, required files and bundle signature passed.
+导出命令正常退出；导出应用在临时工作目录运行包内自检，`TESTS_OK 1512`；深度严格签名检查、源码前后身份校验与资源清单检查通过。日志：`.build-cache/guard-replay-export.log`、`.build-cache/export-self-test.log`。
 
-Evidence: [archive log](playtests/m4/archive-4b8c246.log). The earlier failed archive exposed an outdated eight-position superweapon fixture; this build contains its repair using the real legal construction path.
+当前包含 2–6 阵营、独立规则与可选模型、两张多阵营地图、联盟、存档和回放。不包含真人联网。
 
-This is not a claim that every M1–M4 requirement is complete. Remaining gates include roster-wide visual quality, balance/route acceptance, broader sustained dense/model-concurrent performance and human feel. Recent source-native 7B/1.5B complete-match measurements belong to source `971a82a`, not a full-match measurement of this exact archive. Another physical Mac has not been tested here.
+## 尚未通过
 
-## Full sweep status
+上一版压缩包已在独立临时目录解压，文件身份和签名验证通过；无窗口双阵营自然对局及 224 样本回放通过，见 [解压包验证](playtests/participant-extracted-package-results.json)。最新导出包的原生完整试玩和性能验收仍需进行。此前源码版 384 单位长测 P95 66.62ms，未达到 33.33ms 目标；不能把自检通过等同于流畅、好玩或可公开发布。尚未公证或公开发布，许可审查未完成。
 
-The previous source `ff840b9` / runtime `f340887` completed the full native/determinism sweep with **21/22 gates passed**, exit 1. The native UI window did not gain focus after GrabFocus, so focused edge scrolling remains uncertified. Every other gate passed, including extracted archive and two-run determinism (87 result lines byte-identical). See [current review](playtests/m4/current-sweep-review.md). Focused dense performance and human experience remain open; this candidate is not fully accepted.
+开始试玩请看 [手测清单](PARTICIPANT_MANUAL_PLAYTEST.md)，完整待办见 [发布验收清单](PARTICIPANT_RELEASE_CHECKLIST.md)。
 
-## Short player check when ready
+## 本次修复
 
-1. Extract the ZIP, open the app, choose Rules only and finish Guided Training. Check text, mouse/trackpad, sound and fullscreen/window switching.
-2. Play both factions, including one Tempest Coast match. Build, expand, use air/naval counters and finish a game. Save, quit, reopen and load once.
-3. Optionally try a small installed local model; if generation causes stutter, compare Rules only. Keep the same map and report the model name.
+已包含 G 键警戒解除锁定的多阵营回放事件，包内自检 1512 项通过。旧录制文件缺失的事件无法自动恢复。当前新版 ZIP 的独立解压验证尚未重跑，上一版结果不能当作本版结果。
 
-Feedback: build / Mac and macOS / map, faction, difficulty / model or rules / steps / expected versus actual / screenshot or replay. Second-Mac startup is useful if available, but is not assumed verified.
+## 当前源码与此包的差异
 
-Development continues against the [unified plan](DEVELOPMENT_PLAN_V1.md); this checklist does not transfer unfinished implementation to the player.
+以下改动晚于本包，尚未重新导出：
 
-Current user-dependent checks: [step-by-step instructions](LOCAL_ACCEPTANCE_STEPS.md). [Requirement status](LOCAL_ACCEPTANCE_STATUS.md) distinguishes automated evidence from unresolved acceptance. The current archive suite passes; a complete sweep of every gate has not been rerun after the boundary-pass/UI changes.
+- 读档前结束并保存旧世界录制；损坏存档不会中断原录制。
+- 回放菜单读档时退出旧回放会话，下一帧保持新世界。
+- 多阵营存档摘要显示实际海岸地图；上述流程已通过无窗口 UI 方法验收，未替代原生按键验证。
+- 坦克固定颜色初始化移出绘制循环：编译通过，画面与整帧收益尚未实测。
+
+正常回放文件已使用数字后缀处理同秒连续保存，本次代码检查未新增改动；这不等同于验证多进程并发写入。

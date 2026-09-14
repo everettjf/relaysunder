@@ -10,8 +10,8 @@ public sealed partial class Simulation
     internal bool ScatterOrder(Unit unit)
     {
         if(unit.Building||!unit.Ready)return false;
-        var threats=Units.Where(u=>u.Alive&&u.Team!=unit.Team&&u.Armed&&CanSee(unit.Team,u)).Select(u=>u.Position)
-            .Concat(Shells.Where(s=>s.Team!=unit.Team&&s.Impact>Time).Select(s=>s.To)).ToArray();
+        var threats=Units.Where(u=>u.Alive&&AreHostile(u.Team,unit.Team)&&u.Armed&&CanSee(unit.Team,u)).Select(u=>u.Position)
+            .Concat(Shells.Where(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time).Select(s=>s.To)).ToArray();
         var origin=Cell(unit.Position);
         bool found=false;Vector2 best=unit.Position;float bestClearance=-1,bestDistance=float.MaxValue;
         for(int x=-2;x<=2;x++)

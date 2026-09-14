@@ -30,9 +30,10 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         shutil.copyfileobj(source,target)
 PY
 fi
+# Import may create source-side .uid files; settle them before capturing inputs.
+"$ra7_engine" --headless --path . --editor --import
 python3 tools/build_identity.py begin
 dotnet build --nologo
-"$ra7_engine" --headless --path . --editor --import
 "$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Signal Front.app' > .build-cache/export.log 2>&1
 python3 - <<'PY_CHECK'
 import pathlib, plistlib, subprocess, tempfile
@@ -45,7 +46,8 @@ if not list(app.rglob('RA7.dll')):
     raise SystemExit('Export did not contain the game assembly.')
 with (app/'Contents/Info.plist').open('rb') as stream:
     executable=plistlib.load(stream)['CFBundleExecutable']
-result=subprocess.run([str(app/'Contents/MacOS'/executable),'--headless','--','--self-test'],cwd=tempfile.gettempdir(),capture_output=True,text=True,timeout=60)
+# The expanded participant suite can exceed one minute on this machine.
+result=subprocess.run([str(app/'Contents/MacOS'/executable),'--headless','--','--self-test'],cwd=tempfile.gettempdir(),capture_output=True,text=True,timeout=300)
 pathlib.Path('.build-cache/export-self-test.log').write_text(result.stdout+result.stderr)
 if result.returncode or 'TESTS_OK' not in result.stdout or 'ERROR:' in result.stdout+result.stderr:
     print(result.stdout[-5000:]+result.stderr[-5000:])

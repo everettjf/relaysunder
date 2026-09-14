@@ -41,7 +41,7 @@ public sealed partial class Simulation
         }
         return new();
     }
-    private Unit[] ScoutThreats(Unit scout)=>Units.Where(u=>u.Ready&&u.Team!=scout.Team&&CanSee(scout.Team,u)&&Combat.CanTarget(u,scout)&&u.DisabledUntil<=Time).ToArray();
+    private Unit[] ScoutThreats(Unit scout)=>Units.Where(u=>u.Ready&&AreHostile(u.Team,scout.Team)&&CanSee(scout.Team,u)&&Combat.CanTarget(u,scout)&&u.DisabledUntil<=Time).ToArray();
     private static bool ScoutSegmentSafe(Unit[] threats,Vector2 a,Vector2 b)=>threats.All(t=>
     {
         float radius=t.Range+.6f,start=a.DistanceTo(t.Position);

@@ -7,21 +7,26 @@ public sealed partial class Simulation
     private float nextBaseDefenseAt;
     private void TickComputerBaseDefense()
     {
-        if(!ComputerEnabled||Time<nextBaseDefenseAt)return;
+        if(Participants!=null){foreach(var player in Participants.Players)if(IsComputer(player.Id))TickComputerBaseDefense(player.Id);return;}
+        TickComputerBaseDefense(1);
+    }
+    private void TickComputerBaseDefense(int team)
+    {
+        if(!ComputerEnabled||Participants==null&&Time<nextBaseDefenseAt)return;
         nextBaseDefenseAt=Time+.5f;
-        var home=Base(1).Position;
-        var threats=Units.Where(u=>u.Team==0&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
-            u.Position.DistanceSquaredTo(home)<=49&&CanSee(1,u)).OrderBy(u=>u.Position.DistanceSquaredTo(home)).ToArray();
+        var home=Base(team).Position;
+        var threats=Units.Where(u=>AreHostile(team,u.Team)&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
+            u.Position.DistanceSquaredTo(home)<=49&&CanSee(team,u)).OrderBy(u=>u.Position.DistanceSquaredTo(home)).ToArray();
         bool Owned(Unit u)=>u.Source=="Rules"&&u.Reason==BaseDefenseReason&&u.Action=="attack";
-        foreach(var guard in Units.Where(u=>u.Team==1&&u.Ready&&Owned(u)&&Time>=u.LockUntil&&Time>=u.DisabledUntil).ToArray())
+        foreach(var guard in Units.Where(u=>u.Team==team&&u.Ready&&Owned(u)&&Time>=u.LockUntil&&Time>=u.DisabledUntil).ToArray())
         {
             if(threats.Any(t=>t.Id==guard.Target))continue;
             // End the defense mission when contact is lost; never chase hidden raiders.
-            if(Time>=150)RuleOrder(guard,"advance",Base(0).Position,"Base secure: resume ground strike");
+            if(Time>=150)RuleOrder(guard,"advance",EnemyBase(team).Position,"Base secure: resume ground strike");
             else {RuleOrder(guard,"hold",guard.Position,"Base secure: await strike group");guard.Source="Pending";}
         }
         if(threats.Length==0)return;
-        var defenders=Units.Where(u=>u.Team==1&&u.Ready&&u.Kind is Kind.Infantry or Kind.Rocket or Kind.Tank&&
+        var defenders=Units.Where(u=>u.Team==team&&u.Ready&&u.Kind is Kind.Infantry or Kind.Rocket or Kind.Tank&&
             Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.Hp>=u.MaxHp*u.RetreatThreshold&&u.Position.DistanceSquaredTo(home)<=64&&
             (u.Source is "Pending" or "Rally"||u.Source=="Rules"&&(u.Action=="advance"||Owned(u)||u.Action=="move"&&u.Reason==GroundRegroupReason)))
             .OrderBy(u=>u.Position.DistanceSquaredTo(home)).ThenBy(u=>u.Id).Take(6);

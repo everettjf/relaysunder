@@ -1,0 +1,551 @@
+{
+  "scope": "Experimental radial building-offset transform, disabled by default; same six cyclic coastal spawn assignments",
+  "runs": [
+    {
+      "rotation": 0,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "navalShots": 150,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 530.32544,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 12989153766455243796
+      },
+      "winnerSlot": 0,
+      "logSha256": "b981d362d71b467138909fc3b23a71bdf00147c472f6da862dd0fde5e12bcea5"
+    },
+    {
+      "rotation": 1,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 1,
+        "radial": true,
+        "navalShots": 114,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 515.4291,
+        "Finished": true,
+        "Winner": 5,
+        "economies": true,
+        "fighters": true,
+        "hash": 16549736739647674895
+      },
+      "winnerSlot": 0,
+      "logSha256": "e6b318b0fa4859e6e7e239426c4eefb616868aadf20cc2faffab3aeedf48ae6b"
+    },
+    {
+      "rotation": 2,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 2,
+        "radial": true,
+        "navalShots": 311,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 2,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 750.4717,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 18274568941894353201
+      },
+      "winnerSlot": 3,
+      "logSha256": "f37bf4fcf0c7c3545079b970358eef9d051b31556940319c6e562ed61e5444f9"
+    },
+    {
+      "rotation": 3,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 3,
+        "radial": true,
+        "navalShots": 180,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 0
+          }
+        ],
+        "time": 560.25146,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 15973656180022906727
+      },
+      "winnerSlot": 3,
+      "logSha256": "5e497db284a72338283de51f64f827200fbc57818dac710a6e9e0d9dec5b5b02"
+    },
+    {
+      "rotation": 4,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 4,
+        "radial": true,
+        "navalShots": 298,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 3
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 696.1516,
+        "Finished": true,
+        "Winner": 2,
+        "economies": true,
+        "fighters": true,
+        "hash": 690426834451839387
+      },
+      "winnerSlot": 0,
+      "logSha256": "d72783a9473f452bfd7afc6cb49078fc7b2a0a25b3b8a10c93b0eb957c208e9c"
+    },
+    {
+      "rotation": 5,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 5,
+        "radial": true,
+        "navalShots": 330,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 670.5912,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 2645931118779218781
+      },
+      "winnerSlot": 0,
+      "logSha256": "b276827f55d1fe5e8806f37348c8bf49fe5126eeb4cf1decfeb9106fc67c0a1b"
+    }
+  ],
+  "earlyEconomy": [
+    {
+      "rotation": 0,
+      "owner": 0,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 0,
+      "owner": 1,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 0,
+      "owner": 2,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 0,
+      "owner": 3,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 0,
+      "owner": 4,
+      "slot": 4,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 0,
+      "owner": 5,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 1,
+      "owner": 0,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 1,
+      "owner": 1,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 1,
+      "owner": 2,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 1,
+      "owner": 3,
+      "slot": 4,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 1,
+      "owner": 4,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 1,
+      "owner": 5,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 2,
+      "owner": 0,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 2,
+      "owner": 1,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 2,
+      "owner": 2,
+      "slot": 4,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 2,
+      "owner": 3,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 2,
+      "owner": 4,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 2,
+      "owner": 5,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 3,
+      "owner": 0,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 3,
+      "owner": 1,
+      "slot": 4,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 3,
+      "owner": 2,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 3,
+      "owner": 3,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 3,
+      "owner": 4,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 3,
+      "owner": 5,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 4,
+      "owner": 0,
+      "slot": 4,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 4,
+      "owner": 1,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 4,
+      "owner": 2,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 4,
+      "owner": 3,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 4,
+      "owner": 4,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 4,
+      "owner": 5,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 5,
+      "owner": 0,
+      "slot": 5,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 5,
+      "owner": 1,
+      "slot": 0,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 5,
+      "owner": 2,
+      "slot": 1,
+      "earnedAt120": 2240
+    },
+    {
+      "rotation": 5,
+      "owner": 3,
+      "slot": 2,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 5,
+      "owner": 4,
+      "slot": 3,
+      "earnedAt120": 2880
+    },
+    {
+      "rotation": 5,
+      "owner": 5,
+      "slot": 4,
+      "earnedAt120": 2240
+    }
+  ],
+  "findings": [
+    "6 of 6 naturally finish with income, production, damage and naval firing",
+    "120-second income range 2240-2880, previous 1280-2880",
+    "Winners still limited to slots 0 and 3; balance not proven"
+  ],
+  "limitations": [
+    "Experimental switch cannot be combined with replay verification because it is not serialized",
+    "Default game and existing replay behavior unchanged",
+    "Needs refinery placement/route diagnostics, further balance checks and versioned rollout"
+  ]
+}

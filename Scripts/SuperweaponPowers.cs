@@ -40,7 +40,7 @@ public sealed partial class Simulation
     }
     private void TickChronoFieldCharges(float dt)
     {
-        for(int team=0;team<2;team++)
+        for(int team=0;team<Teams.Length;team++)
         {
             TickPowerCharge(dt,team,PoweredChamber(team),ref Teams[team].ChronoCharge,ref Teams[team].ChronoChamber,ref Teams[team].ChronoChargedAt,ChronoChargeSeconds);
             TickPowerCharge(dt,team,PoweredEmitter(team),ref Teams[team].FieldCharge,ref Teams[team].FieldEmitter,ref Teams[team].FieldChargedAt,FieldChargeSeconds);
@@ -144,7 +144,7 @@ public sealed partial class Simulation
     {
         if(Finished||!FieldReady(team)||Teams[team].FieldChargedAt<0||Time<Teams[team].FieldChargedAt+5)return null;
         var friendly=Units.Where(u=>u.Alive&&u.Team==team&&!u.Airborne).ToArray();
-        var threats=Units.Where(u=>u.Alive&&u.Team!=team&&u.Armed&&CanSee(team,u)).ToArray();
+        var threats=Units.Where(u=>u.Alive&&AreHostile(u.Team,team)&&u.Armed&&CanSee(team,u)).ToArray();
         Vector2? best=null;float bestScore=0;
         foreach(var candidate in friendly)
         {
@@ -168,11 +168,11 @@ public sealed partial class Simulation
         var target=home+(centre-home)*.35f;
         return Terrain(Cell(target))?target:home;
     }
-    private void TickComputerChronoField()
+    private void TickComputerChronoField(int team=1)
     {
         // Veil owns the chrono chamber, Bastion the field emitter.
-        if(Teams[1].Faction==Faction.Veil&&ComputerChronoTarget(1) is { } chronoTarget)CastChrono(1,chronoTarget,out _);
-        if(Teams[1].Faction==Faction.Bastion&&ComputerFieldTarget(1) is { } fieldTarget)CastField(1,fieldTarget,out _);
+        if(Teams[team].Faction==Faction.Veil&&ComputerChronoTarget(team) is { } chronoTarget)CastChrono(team,chronoTarget,out _);
+        if(Teams[team].Faction==Faction.Bastion&&ComputerFieldTarget(team) is { } fieldTarget)CastField(team,fieldTarget,out _);
     }
     // Advances the clock like Tick does, so a fixture can watch a two-second telegraph without running the
     // whole simulation.
@@ -304,7 +304,7 @@ public partial class Main
                 DrawArc(at,7,0,Mathf.Tau,20,color,2,true);
                 DrawLine(at,Project(shift.Target),color with{ A=(byte)70 },1,true);
             }
-            if(sim.IsVisible(0,shift.Target))WorldLabel(Project(shift.Target)+new Vector2(0,-28),Loc.T("CHRONO ARRIVAL"),13,color);
+            if(ViewerVisible(shift.Target))WorldLabel(Project(shift.Target)+new Vector2(0,-28),Loc.T("CHRONO ARRIVAL"),13,color);
         }
         foreach(var field in sim.Fields)
         {

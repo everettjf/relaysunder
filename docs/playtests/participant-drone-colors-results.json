@@ -1,0 +1,23 @@
+{
+  "scope": "Drone body cache follows participant-selected color",
+  "cacheEntries": 8,
+  "entriesExplanation": "Two legacy colors plus six participant palette colors",
+  "checks": [
+    "non-default owner color maps to matching cache entry",
+    "six selected colors have distinct cached image data",
+    "six participant drones actually rendered through cache",
+    "legacy Wisp and Hornet rotor selection/manual move at three zoom levels",
+    "six-color screenshot inspected"
+  ],
+  "lifecycle": "Cached textures explicitly disposed on exit; async bake validity checks retained.",
+  "performanceClaim": null,
+  "limitations": [
+    "Ground-unit pose caching is not implemented by this change.",
+    "No claim that this resolves the separate replay exit leak warning or full-army frame pacing."
+  ],
+  "logs": {
+    "drone-owner-cache-build.log": "5d3e84c08c7105d68d7ced665256550814bf0b4760ec756588dc6fb830c2992a",
+    "drone-owner-cache-lobby.log": "eec1742fa83c7f5a491fe817fcd5dbaee0398db6213e193c701bf637e342eb50",
+    "drone-owner-cache-detail.log": "0f2d78055bb0e91456d9d68d63757f6303c62b81921a8076e5b4d2ab45301ff0"
+  }
+}

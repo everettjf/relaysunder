@@ -16,7 +16,7 @@ public sealed partial class OllamaBrain
             if(u.Armed)
             {
                 if(sim.Time>=150)choices.Add("advance:-1");
-                choices.AddRange(observed.Select(o=>sim.Get(o.id)).Where(t=>t!=null&&t.Team!=u.Team&&sim.CanSee(u.Team,t)&&Combat.CanTarget(u,t)&&(sim.Time>=150||u.Position.DistanceTo(t.Position)<=4)).Select(t=>$"attack:{t!.Id}"));
+                choices.AddRange(observed.Select(o=>sim.Get(o.id)).Where(t=>t!=null&&sim.AreHostile(t.Team,u.Team)&&sim.CanSee(u.Team,t)&&Combat.CanTarget(u,t)&&(sim.Time>=150||u.Position.DistanceTo(t.Position)<=4)).Select(t=>$"attack:{t!.Id}"));
             }
             return choices.Distinct().ToArray();
         });

@@ -31,6 +31,11 @@ public sealed class ReplayComparison
         // A recording made before the outcome was written has FinalTicks zero, so the last hash sample is the
         // best available length rather than "00:00".
         int ticks=log.FinalTicks>0?log.FinalTicks:log.Hashes.Count==0?0:log.Hashes[^1].Tick;
+        if(log.Version==2&&log.MatchFinished)
+        {
+            var players=SaveGame.Decode(log.InitialSnapshot!).Participants!;
+            return log.Winner>=0&&log.Winner<players.Length?$"alliance {players[log.Winner].AllianceId+1} won after {Time(ticks)}":$"draw after {Time(ticks)}";
+        }
         return !log.MatchFinished?$"unfinished after {Time(ticks)}":$"{(log.Winner==0?"player":log.Winner==1?"enemy":"nobody")} won after {Time(ticks)} ({log.EndReason})";
     }
     public static string Time(int ticks)=>$"{(int)(ticks/30)/60:00}:{(int)(ticks/30)%60:00}";
@@ -81,7 +86,7 @@ public sealed class ReplayComparison
         comparison.Notes=notes.ToArray();
         return comparison;
     }
-    internal static string MapNameOf(ReplayLog log)=>Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
+    internal static string MapNameOf(ReplayLog log)=>ReplayIO.MapName(log);
     private static string MapName(ReplayLog log)=>MapNameOf(log);
     private static double FirstOrder(ReplayLog log)=>log.Entries.Count==0?0:Seconds(log.Entries.Min(entry=>entry.Tick));
     private static double LongestGap(ReplayLog log)

@@ -53,11 +53,30 @@ public partial class Main : Node2D
     private Vector2 Unproject(Vector2 p){p=CameraInverse(p)-origin;return new((p.X/scale.X+p.Y/scale.Y)/2,(p.Y/scale.Y-p.X/scale.X)/2);}
     public override void _Ready()
     {
+        var persistenceStage=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--participant-persistence-audit="));
+        if(persistenceStage!=null)
+        {
+            const string root="/private/tmp/ra7-participant-persistence";System.IO.Directory.CreateDirectory(root);
+            SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
+        }
+        else if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit"))
+        {
+            string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-load-recording-"+Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(root);
+            SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
+        }
+        const string keychainAuditFlag="--participant-keychain-audit";
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(keychainAuditFlag+"=")) is {} keychainAudit)
+        {SetProcess(false);_=ParticipantKeychainAudit.Run(GetTree(),keychainAudit.Split('=',2)[1]);return;}
         if(OS.GetCmdlineUserArgs().Contains("--support-cohort-benchmark")){SetProcess(false);_=AiSupportBenchmark.Cohort(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--support-model-benchmark")){SetProcess(false);_=AiSupportBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-army-benchmark")){SetProcess(false);_=AiBenchmark.PackedGroundArmy(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-benchmark")){SetProcess(false);_=AiBenchmark.PackedGround(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--counter-benchmark")){SetProcess(false);CounterBenchmark.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-provider-live")){SetProcess(false);_=ParticipantProviderLiveAudit.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--skirmish-benchmark")){SetProcess(false);SkirmishBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-model-audit")){SetProcess(false);_=NavalModelAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--economy-progression-audit")){SetProcess(false);EconomyProgressionAudit.Run(GetTree());return;}
@@ -104,6 +123,7 @@ public partial class Main : Node2D
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
+        SetupParticipantLobby();SetupParticipantProfiles();SetupParticipantView();
         sidebar.Visible=false;
         supportButton=ButtonAt(ui,"Support [R]",new(205,105),new(300,32),BeginSupport);supportButton.Visible=false;supportButton.TooltipText=Loc.T("Operational factory, full power, $400. 90s cooldown, 2.5s warning. Interrupt by destroying/disabling the factory or cutting power.");
         SetupAiDiagnostics();
@@ -118,7 +138,7 @@ public partial class Main : Node2D
         LoadSessionSettings();
         SetupCoreAlert();
         SetupFocusPause();
-        _=BakeDroneBodies();
+        droneBodyBakeTask=BakeDroneBodies();
         ApplyResponsiveLayout();
         GetViewport().SizeChanged+=ApplyResponsiveLayout;
         if(OS.GetCmdlineUserArgs().Contains("--naval-training-audit")){SetProcess(false);_=AuditNavalTraining();return;}
@@ -127,20 +147,32 @@ public partial class Main : Node2D
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);QuitWithAudio(ReplayBenchmark.Run());return;}
-        if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);GetTree().Quit(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
-        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--skirmish-compare=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(SkirmishCompare.Run(GD.Print,GD.PrintErr));return;}
-        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--replay-diff=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(ReplayDiffIO.Run(GD.Print,GD.PrintErr));return;}
-        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--prune-recordings=",StringComparison.Ordinal))){SetProcess(false);GetTree().Quit(ReplayStorage.Run(GD.Print,GD.PrintErr));return;}
-        if(OS.GetCmdlineUserArgs().Contains("--replay-storage")){SetProcess(false);GetTree().Quit(ReplayStorage.RunStorage(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);QuitWithAudio(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--skirmish-compare=",StringComparison.Ordinal))){SetProcess(false);QuitWithAudio(SkirmishCompare.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--replay-diff=",StringComparison.Ordinal))){SetProcess(false);QuitWithAudio(ReplayDiffIO.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Any(arg=>arg.StartsWith("--prune-recordings=",StringComparison.Ordinal))){SetProcess(false);QuitWithAudio(ReplayStorage.Run(GD.Print,GD.PrintErr));return;}
+        if(OS.GetCmdlineUserArgs().Contains("--replay-storage")){SetProcess(false);QuitWithAudio(ReplayStorage.RunStorage(GD.Print,GD.PrintErr));return;}
         if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--replay-verify=",StringComparison.Ordinal)) is { } replayVerifyArg)
         {
             SetProcess(false);
             int exit=ReplayFileVerifier.Run(replayVerifyArg["--replay-verify=".Length..],GD.Print,GD.PrintErr);
-            GetTree().Quit(exit);return;
+            QuitWithAudio(exit);return;
         }
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return;}
         if(OS.GetCmdlineUserArgs().Contains("--native-match-audit")){_=AuditNativeMatch();return;}
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--participant-native-stress=")) is {} nativeStress)
+        {SetProcess(false);_=AuditParticipantNativeStress(int.Parse(nativeStress.Split('=')[1]));return;}
+        if(persistenceStage!=null){SetProcess(false);_=AuditParticipantPersistence(persistenceStage.Split('=',2)[1]);return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-lobby-audit")){SetProcess(false);_=AuditParticipantLobby();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-replay-audit")){SetProcess(false);_=AuditParticipantReplay();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit"))
+        {
+            SetProcess(false);
+            try{AuditSaveEntry();AuditParticipantLoadRecording();QuitWithAudio();}
+            catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
+            return;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return;}
@@ -222,6 +254,7 @@ public partial class Main : Node2D
     }
     private void StartMatch()
     {
+        AutoSaveRecording("New match started");
         battleZoom=1;battleOffset=Vector2.Zero;panningBattle=false;
         if(models.ItemCount==0)return;
         airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
@@ -235,7 +268,7 @@ public partial class Main : Node2D
         RefreshTerrainStyle();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){SaveSessionSettings();AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){StopParticipantModels();SaveSessionSettings();AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     private string? replayStartSnapshot;
     // The path of the last recording saved this session, so tests and the event feed can name the file
@@ -248,6 +281,7 @@ public partial class Main : Node2D
         if(!running||sim.Finished){lastEvent=Loc.T("Start a match before recording a replay.");return;}
         if(!replayRecording)
         {
+            if(sim.Participants!=null)sim.ResetPathPlanning();
             sim.Replay.Clear();sim.Recording=true;replayRecording=true;replayStartedUtc=DateTime.UtcNow.ToString("O");
             replayStartSnapshot=SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval));replayHashes.Clear();
             replayRuleLayer=!(airControlsFixture||drillMode||(tutorial!=null&&tutorial.Stage!=10));
@@ -266,8 +300,14 @@ public partial class Main : Node2D
     private void StopReplayRecording(string reason)
     {
         sim.Recording=false;replayRecording=false;
+        if(sim.Participants!=null)
+        {
+            if(replayHashes.Count>0&&replayHashes[^1].Tick==sim.TickIndex)replayHashes.RemoveAt(replayHashes.Count-1);
+            replayHashes.Add((sim.TickIndex,sim.WorldHash()));
+        }
         var log=new ReplayLog
         {
+            Version=sim.Participants==null?1:2,
             CreatedUtc=replayStartedUtc,MapIndex=sim.MapIndex,
             PlayerFaction=(int)sim.Teams[0].Faction,EnemyFaction=(int)sim.Teams[1].Faction,
             Difficulty=sim.Difficulty,Model=model,Tactical=tactical,Gap=decisionInterval,
@@ -294,12 +334,13 @@ public partial class Main : Node2D
     {
         try
         {
+            AutoSaveRecording("Playback started");StopParticipantModels();spectatorOwner=-1;
             replaySession=new ReplaySession(log);
             sim=replaySession.Sim;selected.Clear();groups.Clear();placing=null;pending=null;session.Cancel();
             running=true;paused=false;replayPaused=false;replaySpeed=1;replayScrubbing=false;replayHoverTick=-1;replayZoomLevel=0;replayDiagnosticTick=-1;replayPath=path;menu.Visible=false;result.Visible=false;sidebar.Visible=true;
             airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
             ResetBattleCamera();
-            lastEvent=Loc.F("Replay: {0} / {1} inputs / {2}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.",Maps.DisplayName(log.MapIndex),log.Entries.Count,TimeText(replaySession.DurationTicks));
+            lastEvent=Loc.F("Replay: {0} / {1} inputs / {2}. Space pauses, 1-4 set speed, arrows seek, , and . step orders, Home/End jump, +/- or the wheel zoom the timeline, L lists the recorded orders, D writes a diagnostics bundle, Esc exits.",BattleMapName,log.Entries.Count,TimeText(replaySession.DurationTicks));
             GD.Print($"REPLAY_PLAYING path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
         catch(Exception error){lastEvent="Replay could not be read: "+error.Message;GD.PrintErr(error);}
@@ -309,6 +350,7 @@ public partial class Main : Node2D
     {
         if(replaySession==null)return;
         replaySession.SeekTo(tick);
+        sim=replaySession.Sim;
         lastEvent=Loc.F("{0}: {1} of {2}",label,TimeText(replaySession.Sim.TickIndex),TimeText(replaySession.DurationTicks))+(replaySession.Verified?"":Loc.T(" (hash mismatch)"));
     }
     private static string TimeText(int ticks)=>$"{(int)(ticks/30)/60:00}:{(int)(ticks/30)%60:00}";
@@ -322,13 +364,13 @@ public partial class Main : Node2D
     }
     private void TogglePause(){if(running&&!sim.Finished){paused=!paused;dragging=false;panningBattle=false;if(!paused)lastEvent=Loc.T("Battle resumed.");}}
     private void SelectAll(){selected.Clear();foreach(var u in sim.Units.Where(u=>u.Alive&&u.Team==0&&!u.Building&&u.Armed))selected.Add(u.Id);}
-    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent=Loc.T("Training uses manual control. Right-click to move.");return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){u.Revision++;u.LockUntil=0;u.Orders.Clear();u.Source="Pending";u.Reason=model==RulesOnlyModel?Loc.T("Local reactions enabled; current task continues"):Loc.T("Awaiting next AI decision");}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
+    private void Autonomy(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;if(tutorial!=null)tutorialReleased=true;if(drillMode){lastEvent=Loc.T("Training uses manual control. Right-click to move.");return;}foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.ReturnToAutonomy(u,model==RulesOnlyModel?Loc.T("Local reactions enabled; current task continues"):Loc.T("Awaiting next AI decision"));}nextDecision=0;lastEvent=model==RulesOnlyModel?"Manual lock released. Local reactions active; right-click to direct movement and attacks.":"AI control restored. Current actions continue until new orders arrive.";}
     private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,Loc.T("Holding player position"),true);u.LockUntil=float.PositiveInfinity;}lastEvent=Loc.T("Holding position. Press Q to restore AI control.");}
     public override void _Process(double delta)
     {
         long processCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
-        if(running&&!BattleSuspended&&!sim.Finished)
+        if(running&&!BattleSuspended&&(!sim.Finished||replaySession!=null))
         {
             accumulator+=MathF.Min((float)delta,.1f);
             if(replaySession!=null)
@@ -351,19 +393,23 @@ public partial class Main : Node2D
                 }
                 if(replaySession.Finished)lastEvent=Loc.T(replaySession.Status);
                 string window=ReplaySpan<ReplayDuration?Loc.F(" / view {0}-{1}",TimeText(ReplayViewStart),TimeText(ReplayViewStart+ReplaySpan)):"";
-                hud.Text=Loc.F("REPLAY / {0} / {1} of {2} / {3}% / x{4}{5}{6}",Maps.DisplayName(sim.MapIndex).ToUpperInvariant(),TimeText(sim.TickIndex),TimeText(replaySession.DurationTicks),replaySession.ProgressPercent,replaySpeed,window,Loc.T(replayPaused?" / PAUSED":""))+(replaySession.Verified?"":" / HASH MISMATCH");
+                UpdateParticipantView();
+                hud.Text=Loc.F("REPLAY / {0} / {1} of {2} / {3}% / x{4}{5}{6}",BattleMapName.ToUpperInvariant(),TimeText(sim.TickIndex),TimeText(replaySession.DurationTicks),replaySession.ProgressPercent,replaySpeed,window,Loc.T(replayPaused?" / PAUSED":""))+(replaySession.Verified?"":" / HASH MISMATCH");
                 UpdateEconomyUI();QueueRedraw();return;
             }
             while(accumulator>=1f/30)
             {
+                if(replayRecording&&sim.Participants!=null&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
+                    replayHashes.Add((sim.TickIndex,sim.WorldHash()));
                 if(!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10))sim.TickHybridAi();
                 sim.Tick(1f/30);accumulator-=1f/30;
-                if(replayRecording&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
+                if(replayRecording&&sim.Participants==null&&sim.TickIndex%30==0&&(replayHashes.Count==0||replayHashes[^1].Tick!=sim.TickIndex))
                     replayHashes.Add((sim.TickIndex,sim.WorldHash()));
-                if(pauseOnDestruction&&sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&sim.IsVisible(0,e.Position))){paused=true;pauseOnDestruction=false;accumulator=0;break;}}
+                if(pauseOnDestruction&&sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&ViewerVisible(e.Position))){paused=true;pauseOnDestruction=false;accumulator=0;break;}}
             UpdateSiegeDrill();
             UpdateTutorial();
             UpdateNavalTraining();
+            TickParticipantModels();
             CancelObsoleteRequest();
             if(pending?.IsCompleted==true)
             {
@@ -375,7 +421,7 @@ public partial class Main : Node2D
                 else {bool recovered=consecutiveModelFailures>0;consecutiveModelFailures=0;modelRetryAt=0;if(recovered)lastEvent="Model reconnected. Hybrid tactics restored.";long applyBegan=nativeMatchAudit?System.Diagnostics.Stopwatch.GetTimestamp():0;int count=0;foreach(var d in response.Decisions){bool accepted=sim.Apply(d.Id,d.Revision,d.Action,d.Target,d.Reason,true,out var rejection);AuditSupportDecision(d,accepted);if(accepted)count++;else GD.Print($"OLLAMA_REJECT unit={d.Id} action={d.Action} target={d.Target} reason={rejection}");}if(nativeMatchAudit){double applyMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(applyBegan).TotalMilliseconds;nativeApplyReplies++;nativeApplyMilliseconds+=applyMilliseconds;nativeApplyMaxMilliseconds=Math.Max(nativeApplyMaxMilliseconds,applyMilliseconds);}rejectedOrders+=response.Decisions.Count()-count;status=$"Received {count} / {response.Seconds:F1}s";GD.Print($"OLLAMA_APPLIED {count} latency={response.Seconds:F1} inputTokens={response.PromptTokens} outputTokens={response.OutputTokens} prefill={response.PromptSeconds:F2}s generation={response.OutputSeconds:F2}s total={sim.Applied}");}
                 nextDecision=sim.Time+(obsoleteRequestCancelled?0:decisionInterval);
             }
-            if(model!=RulesOnlyModel&&!sim.Finished&&!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10)&&pending==null&&sim.Time>=nextDecision&&sim.Time>=modelRetryAt)
+            if(sim.Participants==null&&model!=RulesOnlyModel&&!sim.Finished&&!airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10)&&pending==null&&sim.Time>=nextDecision&&sim.Time>=modelRetryAt)
             {
                 bool adaptive=!OS.GetCmdlineUserArgs().Contains("--fixed-batches");
                 bool supportCohorts=OS.GetCmdlineUserArgs().Contains("--support-cohorts");
@@ -404,6 +450,7 @@ public partial class Main : Node2D
         UpdateTransportButton();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiSupport+=allocNow-allocMark;allocMark=allocNow;}
         UpdateAiDiagnostics();
+        UpdateParticipantView();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocUiAi+=allocNow-allocMark;allocMark=allocNow;}
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
@@ -524,7 +571,7 @@ public partial class Main : Node2D
             GetViewport().SetInputAsHandled();
             return;
         }
-        if(quitDialog.Visible||providerDialog.Visible)return;
+        if(quitDialog.Visible||providerDialog.Visible||participantLobby.Visible)return;
         if(mapPicker.Visible)
         {
             if(e is InputEventKey pickerKey&&pickerKey.Pressed&&pickerKey.Keycode==Key.Escape)MapPickerCancel();
@@ -554,7 +601,10 @@ public partial class Main : Node2D
             if(replayHotkey.Keycode==Key.F7){ToggleReplayPlayback();return;}
         }
         if(!running||sim.Finished)return;
+        if(paused&&e is InputEventMouseButton resumeClick&&resumeClick.Pressed&&resumeClick.ButtonIndex==MouseButton.Left&&PauseResumeBounds.HasPoint(resumeClick.Position))
+        {TogglePause();return;}
         if(CameraInput(e))return;
+        if(ParticipantSpectatorInput(e))return;
         if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode==Key.Pause)
         {TogglePause();return;}
         if(SupportInput(e))return;
@@ -623,13 +673,13 @@ public partial class Main : Node2D
                 // Relay capture and mining assignments stay direct orders because they are loops, not
                 // steps the unit can finish.
                 bool queue=b.ShiftPressed;
-                var target=PickBattleUnit(sim.Units.Where(u=>u.Team==1&&(force||sim.CanSee(0,u))),b.Position);
+                var target=PickBattleUnit(sim.Units.Where(u=>sim.AreHostile(0,u.Team)&&(force||CanView(u))),b.Position);
                 // Right-clicking a friendly lifter with troops selected boards them, which is the order a
                 // transport game expects; the troops never receive a move order in that case.
                 var ownLifter=target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
                 if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
                 if(target==null&&!sim.InAirBounds(p))return;
-                var oreTarget=sim.Ores.Where(o=>sim.IsExplored(0,o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
+                var oreTarget=sim.Ores.Where(o=>ViewerExplored(o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
                 var ordered=sim.Units.Where(u=>u.Alive&&!u.Building&&selected.Contains(u.Id)).ToArray();
                 bool relayClicked=RelayHit(b.Position);
                 var movers=ordered.Where(u=>!(relayClicked&&u.Kind is Kind.Infantry or Kind.Rocket)&&!(u.Kind==Kind.Harvester&&oreTarget!=null)).ToArray();
@@ -816,7 +866,6 @@ public partial class Main : Node2D
         long drawAllocatedBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         long phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawTacticalBackdrop();RecordDrawPhase("tacticalBackdrop",phaseStart);
-        DrawReplayTimeline();
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin=ViewportOrigin();drawingBattle=true;
         worldLabels.Clear();
@@ -834,14 +883,18 @@ public partial class Main : Node2D
         DrawEconomy();RecordDrawPhase("economy",phaseStart);
         if(measureDrawSubmission)phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocUnitsBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
+        // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
+        var mobileDrawViewport=new Rect2(Vector2.Zero,ScreenSize).Grow(256*battleZoom);
         foreach(var u in sim.Units.OrderBy(u=>u.Airborne?1:0).ThenBy(u=>u.Position.X+u.Position.Y))
         {
             // Plateaus shallower than this unit are already on the canvas, so a plateau behind the
             // unit is drawn while one beside or in front of it still hides what stands behind it.
             var depthCell=Simulation.Cell(u.Position);
             DrawMesaBodiesBehind(depthCell.X+depthCell.Y);
-            if(!sim.CanSee(0,u))continue;
-            var p=UnitScreen(u);var color=u.Team==0?cyan:red;
+            if(!CanView(u))continue;
+            var p=UnitScreen(u);
+            if(!u.Building&&!mobileDrawViewport.HasPoint(CameraPoint(p)))continue;
+            var color=ParticipantColor(u.Team);
             if(!u.Alive){Diamond(p,9,5,new Color("192b30"));DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
             long unitStarted=profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
             long unitAllocatedBefore=profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
@@ -852,7 +905,7 @@ public partial class Main : Node2D
             if(u.Kind==Kind.Tidebreaker)DrawFrigate(u,p,color);
             else if(u.Kind==Kind.Atlas)DrawAtlas(u,p,color);
             else if(u.Kind==Kind.Kestrel)DrawKestrel(u,p,color);
-            else if(u.Kind==Kind.Tank)DrawBattleTank(u,p,color);
+            else if(u.Kind==Kind.Tank){if(!DrawCachedTank(u,p,color))DrawBattleTank(u,p,color);}
             else if(u.Kind==Kind.Artillery)DrawSiegeCrawler(u,p,color);
             else if(u.Kind is Kind.Harvester or Kind.Medic)DrawUtilityVehicle(u,p,color);
             else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter)DrawWisp(u,p,color);
@@ -901,6 +954,7 @@ public partial class Main : Node2D
         DrawDefenseCoverageLegend();
         if(dragging)DrawRect(new Rect2(dragStart,mouse-dragStart).Abs(),new Color(cyan,.65f),false,1);
         DrawPlacementHint();
+        DrawReplayTimeline();
         if(paused)DrawPauseOverlay();
         RecordDrawPhase("overlays",phaseStart);
         LastDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
@@ -908,5 +962,5 @@ public partial class Main : Node2D
         ReportDrawPhases();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;allocDraw+=GC.GetAllocatedBytesForCurrentThread()-drawAllocatedBefore;}
     }
-    public override void _ExitTree(){AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
+    public override void _ExitTree(){DisposeTankPoses();DisposeDroneBodies();StopParticipantModels();foreach(var provider in participantProviders.Values)provider.Dispose();AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

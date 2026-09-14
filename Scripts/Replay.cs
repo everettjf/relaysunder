@@ -12,6 +12,7 @@ namespace SignalFront;
 public sealed class ReplayLog
 {
     public int Version=1;
+    public int RulesVersion=RuleSets.Version;
     public string CreatedUtc="";
     public int MapIndex;
     public int PlayerFaction=(int)Faction.Bastion;
@@ -71,6 +72,7 @@ public sealed class ReplaySession
     public ReplaySession(ReplayLog log)
     {
         Log=log;
+        ReplayRunner.ValidateVersion(log);
         Sim=ReplayRunner.CreateWorld(log);
     }
     // Rewind to the beginning: the world is rebuilt from the recorded snapshot and the cursors reset, so
@@ -90,6 +92,7 @@ public sealed class ReplaySession
         if(tick<Sim.TickIndex)Restart();
         long guard=(long)DurationTicks+600;
         while(!Finished&&Sim.TickIndex<tick&&Sim.TickIndex<guard)Step();
+        if(Log.Version==2&&!Finished)ApplyParticipantBoundary();
     }
     public void SeekBy(int ticks)=>SeekTo(Math.Max(0,Sim.TickIndex+ticks));
     // The next and previous recorded order, for stepping through the decisions a match actually contains.
@@ -111,6 +114,21 @@ public sealed class ReplaySession
     public void Step()
     {
         if(Finished)return;
+        float timeBefore=Sim.Time;
+        if(Log.Version==2){ApplyParticipantBoundary();if(Finished)return;}
+        else ApplyInputs();
+        if(Log.HybridRuleLayer)Sim.TickHybridAi();
+        Sim.Tick(1f/30);
+        if(Log.Version==2)
+        {
+            if(Sim.Time==timeBefore)throw new InvalidDataException("Replay ended before its recorded final tick.");
+            return;
+        }
+        CheckHashes();
+        if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=DurationTicks)Finish();
+    }
+    private void ApplyInputs()
+    {
         int tick=Sim.TickIndex;
         while(entryCursor<Log.Entries.Count&&Log.Entries[entryCursor].Tick<=tick)
         {
@@ -119,8 +137,15 @@ public sealed class ReplaySession
             if(DropFirstEntry){DropFirstEntry=false;continue;}
             ReplayRunner.ApplyEntry(Sim,entry);
         }
-        if(Log.HybridRuleLayer)Sim.TickHybridAi();
-        Sim.Tick(1f/30);
+    }
+    private void ApplyParticipantBoundary()
+    {
+        ApplyInputs();
+        CheckHashes();
+        if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=DurationTicks)Finish();
+    }
+    private void CheckHashes()
+    {
         if(hashCursor<Log.Hashes.Count&&Sim.TickIndex>=Log.Hashes[hashCursor].Tick)
         {
             var expected=Log.Hashes[hashCursor++];
@@ -140,11 +165,11 @@ public sealed class ReplaySession
                 }
             }
         }
-        if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=(Log.Hashes.Count>0?Log.Hashes[^1].Tick:0))
-        {
-            Finished=true;
-            if(Status.Length==0)Status=$"REPLAY_MATCH_OK ticks={Sim.TickIndex} hashes={hashCursor} appliedOrders={Log.Entries.Count}";
-        }
+    }
+    private void Finish()
+    {
+        Finished=true;
+        if(Status.Length==0)Status=$"REPLAY_MATCH_OK ticks={Sim.TickIndex} hashes={hashCursor} appliedOrders={Log.Entries.Count}";
     }
     public void Step(int ticks){for(int i=0;i<ticks&&!Finished;i++)Step();}
     // " after 00:41 move unit 37 -> (24,18)" for the last recorded order at or before a tick.
@@ -164,11 +189,27 @@ public sealed class ReplaySession
 public static class ReplayRunner
 {
     public const int TickStep=30;
+    public static void ValidateVersion(ReplayLog log)
+    {
+        if(log.Version is not (1 or 2))throw new InvalidDataException("Unsupported replay version.");
+        if(log.Version==2&&(log.RulesVersion!=RuleSets.Version||string.IsNullOrEmpty(log.InitialSnapshot)||SaveGame.Decode(log.InitialSnapshot).Participants==null))
+            throw new InvalidDataException("This participant replay requires its original rules and starting snapshot.");
+        if(log.Version==2)
+        {
+            if(log.Hashes.Count==0||log.Hashes[^1].Tick!=log.FinalTicks||log.Hashes.Any(h=>h.Tick<0)||
+                log.Hashes.Zip(log.Hashes.Skip(1)).Any(pair=>pair.First.Tick>=pair.Second.Tick)||
+                log.Entries.Any(e=>e.Tick<0||e.Tick>log.FinalTicks)||log.Entries.Zip(log.Entries.Skip(1)).Any(pair=>pair.First.Tick>pair.Second.Tick))
+                throw new InvalidDataException("Invalid participant replay timeline.");
+        }
+    }
     public static Simulation CreateWorld(ReplayLog log)
     {
         if(!string.IsNullOrEmpty(log.InitialSnapshot))
         {
             var restored=Simulation.Restore(SaveGame.Decode(log.InitialSnapshot));
+            // Save restore bumps revisions to invalidate live pending requests. Playback
+            // has no providers and needs the recorded revision values exactly.
+            if(log.Version==2)foreach(var unit in restored.Units)unit.Revision--;
             restored.ResetPathPlanning();
             return restored;
         }
@@ -176,6 +217,79 @@ public static class ReplayRunner
     }
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {
+        if(entry.Action=="guard-reactions")
+        {
+            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} guard||!guard.Alive||guard.Team!=entry.Owner)
+                throw new InvalidDataException("Invalid recorded guard owner.");
+            guard.LockUntil=0;return;
+        }
+        if(entry.Action is "transport-load" or "transport-unload")
+        {
+            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} carrier||carrier.Team!=entry.Owner)
+                throw new InvalidDataException("Invalid recorded transport owner.");
+            bool accepted;
+            if(entry.Action=="transport-load")
+            {
+                var ids=entry.PassengerIds;
+                if(ids==null||ids.Length is <1 or >Simulation.LifterCapacity||ids.Distinct().Count()!=ids.Length||
+                    ids.Any(id=>sim.Get(id) is not {} rider||!rider.Alive||rider.Team!=entry.Owner||rider.Kind is not (Kind.Infantry or Kind.Rocket))||carrier.Passengers.Count+ids.Length>Simulation.LifterCapacity)
+                    throw new InvalidDataException("Invalid recorded transport passengers.");
+                accepted=sim.LoadPlayerTransport(entry.Owner,carrier,ids.Select(id=>sim.Get(id)!),out _);
+            }
+            else accepted=sim.UnloadPlayerTransport(carrier,out _);
+            if(!accepted)throw new InvalidDataException("Recorded transport command could not be applied.");
+            return;
+        }
+        if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
+        {
+            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} settingUnit||settingUnit.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded player setting owner.");
+            bool accepted=true;
+            switch(entry.Action)
+            {
+                case "ai-level":sim.SetPlayerAiLevel(settingUnit,entry.Target);break;
+                case "retreat-policy":sim.SetPlayerRetreatPolicy(settingUnit,(RetreatPolicy)entry.Target);break;
+                case "repair-setting":sim.SetPlayerRepair(settingUnit,entry.Target==1);break;
+                case "rally":accepted=sim.SetPlayerRally(settingUnit,new(entry.GoalX,entry.GoalY),out _);break;
+                case "cancel-building":accepted=sim.CancelPlayerBuilding(settingUnit,out _);break;
+                case "cancel-production":accepted=sim.CancelPlayerProduction(settingUnit);break;
+                case "sell-building":accepted=sim.SellPlayerBuilding(settingUnit,out _);break;
+            }
+            if(!accepted)throw new InvalidDataException("Recorded player setting could not be applied.");
+            return;
+        }
+        if(entry.Action=="release-control")
+        {
+            if(sim.Get(entry.UnitId) is not {} controlled||controlled.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded control release.");
+            sim.ReturnToAutonomy(controlled,entry.Reason);return;
+        }
+        if(entry.Action=="surrender")
+        {
+            if(sim.Participants==null||entry.Owner!=entry.UnitId||!sim.Surrender(entry.Owner))throw new InvalidDataException("Invalid recorded surrender.");
+            return;
+        }
+        if(entry.Action=="model-strategy")
+        {
+            var plan=entry.Strategy;
+            if(plan==null||plan.Owner!=entry.Owner||!sim.ApplyStrategy(plan.Owner,plan.Enemy,plan.Production,plan.Expand)||sim.ModelStrategies[plan.Owner].Until!=plan.Until)
+                throw new InvalidDataException("Invalid recorded strategic decision.");
+            return;
+        }
+        if(entry.Action=="model-usage")
+        {
+            var usage=entry.Usage;
+            if(sim.Participants==null||usage==null||usage.Owner!=entry.Owner||usage.Owner<0||usage.Owner>=sim.Teams.Length||usage.Requests<0||usage.Tokens<0||usage.Failures<0)
+                throw new InvalidDataException("Invalid recorded model state.");
+            sim.ModelUsage[usage.Owner]=usage;
+            if(usage.Disabled)sim.ModelStrategies.Remove(usage.Owner);
+            return;
+        }
+        if(entry.ModelOrder)
+        {
+            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} actor||actor.Team!=entry.Owner||
+                !sim.Apply(entry.UnitId,entry.Revision,entry.Action,entry.Target,entry.Reason,true,out _))
+                throw new InvalidDataException("Invalid recorded model order.");
+            return;
+        }
         if(entry.Action.StartsWith("build:",StringComparison.Ordinal))
         {
             sim.Build(entry.UnitId,(Kind)int.Parse(entry.Action["build:".Length..]),new(entry.GoalX,entry.GoalY),out _);
@@ -213,6 +327,7 @@ public static class ReplayRunner
         }
         var unit=sim.Get(entry.UnitId);
         if(unit==null||!unit.Alive)return;
+        if(entry.Owner>=0&&unit.Team!=entry.Owner)throw new InvalidDataException("Recorded order has the wrong owner.");
         sim.Order(unit,entry.Action,entry.Target,new(entry.GoalX,entry.GoalY),entry.Reason,true,entry.Queued);
     }
     // Runs a match while recording, then replays it and reports the first divergent tick.
@@ -220,15 +335,22 @@ public static class ReplayRunner
     {
         var log=new ReplayLog();
         var live=create();
+        log.Version=live.Participants==null?1:2;
         log.InitialSnapshot=SaveGame.Encode(live.Snapshot());
         live.Recording=true;
         var hashes=new List<(int Tick,ulong Hash)>();
-        for(int tick=0;tick<ticks;tick++)
+        for(int tick=0;tick<ticks&&(log.Version==1||!live.Finished);tick++)
         {
             script(live,tick);
+            if(log.Version==2&&live.TickIndex%TickStep==0&&(hashes.Count==0||hashes[^1].Tick!=live.TickIndex))hashes.Add((live.TickIndex,live.WorldHash()));
             perTick(live);
             live.Tick(1f/30);
-            if(tick%TickStep==TickStep-1)hashes.Add((live.TickIndex,live.WorldHash()));
+            if(log.Version==1&&tick%TickStep==TickStep-1)hashes.Add((live.TickIndex,live.WorldHash()));
+        }
+        if(log.Version==2)
+        {
+            if(hashes.Count>0&&hashes[^1].Tick==live.TickIndex)hashes.RemoveAt(hashes.Count-1);
+            hashes.Add((live.TickIndex,live.WorldHash()));
         }
         log.CreatedUtc=DateTime.UtcNow.ToString("O");
         log.HybridRuleLayer=hybridRuleLayer;
@@ -250,7 +372,7 @@ public static class ReplayRunner
             return VerifyWith(log,create(),ticks,perTick,orderOffset,dropOneOrder);
         }
         var session=new ReplaySession(log){SkipEntries=orderOffset,DropFirstEntry=dropOneOrder};
-        session.Step(ticks);
+        session.Step(ticks+(log.Version==2?1:0));
         return session.Status.Length>0?session.Status:$"REPLAY_MATCH_OK ticks={session.Sim.TickIndex} hashes={log.Hashes.Count}";
     }
     // Verification against an explicitly supplied world, used by the fixture checks.
@@ -334,12 +456,19 @@ public static class ReplayBenchmark
 // Reading and writing replay files, and finding the newest one for the in-game player.
 public static class ReplayIO
 {
+    public static string MapName(ReplayLog log)
+    {
+        if(log.Version!=2)return Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
+        if(string.IsNullOrEmpty(log.InitialSnapshot))return "Convergence";
+        using var snapshot=JsonDocument.Parse(log.InitialSnapshot);
+        return snapshot.RootElement.TryGetProperty("Battlefield",out var map)&&map.GetInt32()==(int)ParticipantMap.TidalRing?"Tidal Ring":"Convergence";
+    }
     public static string Directory=>ProjectSettings.GlobalizePath("user://replays");
     public static string NewPath(ReplayLog log)
     {
         System.IO.Directory.CreateDirectory(Directory);
         string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
-        string map=Maps.All[log.MapIndex].Name.Replace(' ','-');
+        string map=MapName(log).Replace(' ','-');
         // Two saves inside the same second (a manual stop plus the automatic one, say) must not overwrite
         // each other, so an existing name gets a numeric suffix instead.
         string path=System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
@@ -359,6 +488,12 @@ public static class ReplayIO
     public static string ComputeDigest(ReplayLog log)
     {
         var payload=new System.Text.StringBuilder();
+        if(log.Version==2)
+        {
+            payload.Append(log.Version).Append('|').Append(log.RulesVersion).Append('|');
+            payload.Append(JsonSerializer.Serialize(log.Entries,SaveGame.Options)).Append('|');
+            payload.Append(log.FinalTicks).Append('|').Append(log.Winner).Append('|').Append(log.MatchFinished).Append('|');
+        }
         payload.Append(log.InitialSnapshot).Append('|').Append(log.MapIndex).Append('|').Append(log.HybridRuleLayer).Append('|');
         foreach(var entry in log.Entries)
             payload.Append(entry.Tick).Append(',').Append(entry.UnitId).Append(',').Append(entry.Action).Append(',')
@@ -378,8 +513,9 @@ public static class ReplayIO
     {
         var log=JsonSerializer.Deserialize<ReplayLog>(System.IO.File.ReadAllText(path),SaveGame.Options)
             ??throw new InvalidDataException("Replay file is empty or unreadable.");
-        if(log.Version!=1||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
+        if(log.Version is not (1 or 2)||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
             throw new InvalidDataException("Replay file is not a Signal Front replay.");
+        ReplayRunner.ValidateVersion(log);
         log.DigestOk=log.InputDigest.Length==0||log.InputDigest==ComputeDigest(log);
         return log;
     }
@@ -403,13 +539,13 @@ public static class ReplayFileVerifier
             var session=new ReplaySession(log);
             long guard=30L*60*60;
             while(!session.Finished&&session.Sim.TickIndex<guard)session.Step();
-            var summary=$"{System.IO.Path.GetFileName(path)} map={Maps.All[log.MapIndex].Name} entries={log.Entries.Count} hashes={log.Hashes.Count} ticks={session.Sim.TickIndex}";
+            var summary=$"{System.IO.Path.GetFileName(path)} map={ReplayIO.MapName(log)} entries={log.Entries.Count} hashes={log.Hashes.Count} ticks={session.Sim.TickIndex}";
             report($"REPLAY_FILE {(session.Verified?"OK":"DIVERGED")} {summary} {session.Status}");
             if(!session.Verified)
             {
                 string bundle=ReplayDiagnostics.Write(session,"replay-verify",path);
                 report($"REPLAY_DIAGNOSTICS path={bundle}");
-                var teams=Enumerable.Range(0,2).Select(team=>$"team{team}=[{session.Sim.Teams[team].Faction} credits={session.Sim.Teams[team].Credits:F0} alive={session.Sim.MobileCount(team)}]").ToArray();
+                var teams=Enumerable.Range(0,session.Sim.Teams.Length).Select(team=>$"team{team}=[{session.Sim.Teams[team].Faction} credits={session.Sim.Teams[team].Credits:F0} alive={session.Sim.MobileCount(team)}]").ToArray();
                 report($"REPLAY_DIAGNOSTICS_SUMMARY divergentTick={session.DivergentTick} inputDigestOk={log.DigestOk} recordedEntries={log.Entries.Count} appliedEntries={session.AppliedEntries} {string.Join(" ",teams)}");
             }
             return session.Verified?0:1;

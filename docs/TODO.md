@@ -5,9 +5,9 @@ Updated 2026-09-13. Source baseline: `a91a031`; exported app/ZIP baseline: `4b8c
 ## Immediate handoff
 
 - [ ] **INPUT-01 — camera release / M4.** The user confirmed edge scrolling works in the running package, then reported the camera following the mouse after returning from the edge. `a91a031` clears right-button releases before GUI consumption, recovers from motion button masks and clears held state on focus loss. Build and headless UI audit passed, including sidebar-release and missed-release regressions. This is a plausible repaired cause, not proof of the user's exact sequence. Retest the fixed build: left/right/top/bottom edge → interior without buttons; ordinary right-click orders; right/middle drag → release over battlefield/sidebar/minimap; alt-tab and return, fullscreen and windowed. Pass when the camera stops immediately as appropriate, orders still work and no unintended follow remains. Record exact steps if it persists. The user's “好了” before requesting Git submission did not explicitly confirm a fixed-build retest.
-- [ ] **BUILD-01 — exact final candidate / M4.** Export app/ZIP after the input repair; do not label the current dist as fixed. Run `bash export-macos.command`, then `python3 tools/verify_macos_archive.py --native` and the full `python3 tools/verify_release.py --native --determinism` against the chosen final source. Keep build identity, checksums and logs; update PLAYTEST_CANDIDATE and acceptance status. Current archive validation is complete for `4b8c246`; the older full sweep was 21/22 because native UI focus was unavailable. Do not bypass that guard. Rebuild/reverify if subsequent runtime fixes change the candidate.
+- [x] **BUILD-01 — exact candidate / M4.** Exported the current camera/tutorial/pause changes and passed the complete native/determinism sweep **22/22**, including independently extracted archive verification. See [candidate](PLAYTEST_CANDIDATE.md) for its exact working-tree identity and [readiness review](playtests/release-readiness-2026-09-13.md) for limits. Rebuild/reverify after subsequent runtime changes.
 
-- [ ] **DOC-01 — generated documentation / M4.** The TODO review ran `python3 tools/verify_docs.py --require-flag-index` and received `FLAG_INDEX_STALE` for DEVELOPER_FLAGS.md. Regenerate with `python3 tools/verify_docs.py --write-flag-index`, review the generated diff and rerun the required-index check before the final sweep. This documentation gate is currently failing; the TODO-only edit does not claim it passed.
+- [x] **DOC-01 — generated documentation / M4.** Refreshed the 194-flag index and passed the required-index/documentation gates on 2026-09-13. See [readiness review](playtests/release-readiness-2026-09-13.md).
 
 ## Remaining milestone acceptance
 
@@ -32,3 +32,8 @@ These are retained requests/ideas, not reasons to keep expanding the local first
 ## Resume order and records
 
 Resume with INPUT-01 and BUILD-01, then focused performance and final-package sessions. AI, movement, balance and presentation findings may require further runtime fixes and a refreshed package. Use [LOCAL_ACCEPTANCE_STATUS.md](LOCAL_ACCEPTANCE_STATUS.md) as the evidence map and [LOCAL_ACCEPTANCE_STEPS.md](LOCAL_ACCEPTANCE_STEPS.md) for user instructions. Do not repeat unchanged unfocused benchmarks or mark user acceptance complete from an ambiguous reply. Retain historical reports through [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); old source numbers and test counts remain historical, not current gates.
+
+## 2026-09-13 follow-up: defense and multi-participant planning
+
+- Defense/counterplay implementation and controlled evidence: [optimization](playtests/defense-optimization-2026-09-13.md). This adds early fog-safe warnings, contextual debriefs and late-game capped-army recovery; it does not certify every strategy or human balance.
+- Multi-participant work is planned, not implemented: [2–6 participant plan](MULTI_PARTICIPANT_PLAN.md). Begin with participant/alliance separation and three-AI simulation before the six-slot lobby; human networking is a separate milestone.

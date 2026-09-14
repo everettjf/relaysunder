@@ -32,6 +32,11 @@ public static class Tests
             Check(new[]{"cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"}
                 .All(cue=>SoundSynthesis.Pcm(cue).Length>0)&&SoundSynthesis.Pcm("explosion_big").Length>SoundSynthesis.Pcm("explosion").Length,
                 "Shell launches, incoming warnings and impacts carry their own samples");
+            MatchParticipantsTests.Run(Check);
+            ParticipantSimulationTests.Run(Check);
+            await ParticipantModelTests.Run(Check);
+            await ParticipantProfileTransactionTests.Run(Check);
+            ParticipantReplayTests.Run(Check);
             ExpansionRecoveryTests.Run(Check);
             ExhaustedEconomyTests.Run(Check);
             CombatLayerTests.Run(Check);
@@ -100,6 +105,7 @@ public static class Tests
             ComputerSupportTests.Run(Check);
             SaveBackupTests.Run(Check);
             CoreAlertTests.Run(Check);
+            DefenseGuidanceTests.Run(Check);
             var s=new Simulation(expandedMap:false){ComputerEnabled=false};
             Check(s.Teams[0].Credits==1200&&s.MobileCount(0)==3,"economy start: core, two guards, one harvester, $1200");
             Check(!s.Has(0,Kind.Refinery),"no free starting refinery");

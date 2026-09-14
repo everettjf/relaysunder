@@ -1,0 +1,11 @@
+{
+  "scope": "Corrupt temporary save rejected while live participant recording remains intact, followed by successful load and verification of old replay",
+  "passed": true,
+  "exitCode": 0,
+  "expectedError": "LOAD_FAILED for deliberately malformed temporary save",
+  "logSha256": "25b48cff2570cb23789dbdf6da0293114301fdcead1a9344ab36760db4a3f64a",
+  "limitations": [
+    "Calls load UI method directly, not native F9 input.",
+    "Not yet exported."
+  ]
+}

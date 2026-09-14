@@ -1,0 +1,62 @@
+{
+  "scope": "Experimental radial rules plus eliminated-core persistent mission retarget; not enabled by default",
+  "cause": "From simulation seconds 720 to 1200 both surviving owners had identical income, mobile counts and combat damage. Their rule advance goals remained eliminated owners core coordinates.",
+  "after": {
+    "result": "multi-participant",
+    "count": 6,
+    "mixed": true,
+    "coastal": true,
+    "rotation": 3,
+    "radial": true,
+    "navalShots": 76,
+    "navy": [
+      {
+        "id": 0,
+        "yards": 1,
+        "ships": 2
+      },
+      {
+        "id": 1,
+        "yards": 0,
+        "ships": 0
+      },
+      {
+        "id": 2,
+        "yards": 0,
+        "ships": 0
+      },
+      {
+        "id": 3,
+        "yards": 1,
+        "ships": 2
+      },
+      {
+        "id": 4,
+        "yards": 1,
+        "ships": 0
+      },
+      {
+        "id": 5,
+        "yards": 0,
+        "ships": 0
+      }
+    ],
+    "time": 426.55075,
+    "Finished": true,
+    "Winner": 3,
+    "economies": true,
+    "fighters": true,
+    "hash": 4459177279917723356
+  },
+  "tests": "1508 passed, including retarget plus locked/model/unrelated-goal preservation",
+  "limitations": [
+    "Requires all rotation reruns and versioned save/replay rollout before default enable",
+    "Only reproduced rotation 3 full match after this change"
+  ],
+  "logs": {
+    "stall-diagnostic.log": "39c2af8019b23a910c2740118a06692c15ff8a4bd31198f0d957d13b728fda4d",
+    "participant-stall-6-3.json": "1b9a699ce0cab715a63337c4738edcd5f69aab48853e89267d245c4b3533676f",
+    "retarget-match.log": "dbf6ca7733f19bc3d5c37371eb7efbf3c03c7daee1facb09ed63fdd2d67c87a5",
+    "retarget-self-test.log": "096451617d17910019d1777f97a9680fe108bb4db6fdaf8b0c99f1f01cb36dc8"
+  }
+}

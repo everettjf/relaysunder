@@ -1,0 +1,29 @@
+{
+  "scope": "Native six-owner coastal replay controls with actual full-match replay; injected keyboard/mouse events use production handlers",
+  "passed": [
+    "Space pause does not advance",
+    "Mouse timeline press/move/release seeks displayed world to 60 percent with hash verification",
+    "Six owner view visibility matches simulation visibility",
+    "Midgame contains live ships",
+    "End verifies final hash",
+    "Home restores coastal initial state",
+    "Space resumes",
+    "Escape exits",
+    "Existing native model replay audit still passes"
+  ],
+  "fix": "Participant BattleMapName used hardcoded Convergence; now reads localized sim.Map.Name and audit asserts coastal title.",
+  "limitations": [
+    "Not a performance benchmark",
+    "Observer indices set directly to test visibility; dropdown click interaction not covered here"
+  ],
+  "build": {
+    "errors": 0,
+    "existingWarnings": 6
+  },
+  "localeEntries": 857,
+  "artifacts": {
+    ".build-cache/coastal-controls-native.log": "ef15ff9c8ecf22f741389f96ba2f3252bd825711b6475744d596b91edd03205f",
+    ".build-cache/coastal-controls-build.log": "0e76547efc1767404830a59499c605b3e391c098d8f0bd33d8647e9ba800e92c",
+    "/private/tmp/ra7-coastal-replay-controls.png": "ab02d37006f1395a6d7e8d00b8f437b2ea81ef151f209e3288b288fffbee24a5"
+  }
+}

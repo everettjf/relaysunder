@@ -16,9 +16,9 @@ public sealed partial class Simulation
     public int PassengerCount(int team)=>Units.Where(u=>u.Team==team&&u.Kind==Kind.Lifter).Sum(u=>u.Passengers.Count);
     public bool LoadTransport(int team,Unit transport,IEnumerable<Unit> troops,out string message)
     {
-        if(Finished||transport.Team!=team||transport.Kind!=Kind.Lifter||!transport.Ready)
+        if(Finished||transport.Team!=team||transport.Kind!=Kind.Lifter||!transport.Ready||!Units.Contains(transport))
         {message=Loc.T("Select a ready lifter to load.");return false;}
-        var riders=troops.Where(u=>u.Alive&&u.Team==team&&CanRide(u)&&!u.Building).OrderBy(u=>u.Id).ToArray();
+        var riders=troops.Where(u=>u.Alive&&u.Team==team&&CanRide(u)&&!u.Building&&Units.Contains(u)).Distinct().OrderBy(u=>u.Id).ToArray();
         if(riders.Length==0){message=Loc.T("Only infantry and rocket teams can board a lifter.");return false;}
         int room=LifterCapacity-transport.Passengers.Count;
         if(room<=0){message=Loc.T("The lifter is full.");return false;}
@@ -31,7 +31,7 @@ public sealed partial class Simulation
     }
     public bool UnloadTransport(Unit transport,out string message)
     {
-        if(Finished||transport.Kind!=Kind.Lifter||transport.Passengers.Count==0)
+        if(Finished||transport.Kind!=Kind.Lifter||!transport.Ready||!Units.Contains(transport)||transport.Passengers.Count==0)
         {message=Loc.T("Select a loaded lifter to unload.");return false;}
         var dropped=new List<Unit>();
         foreach(var rider in transport.Passengers.ToArray())
@@ -39,10 +39,10 @@ public sealed partial class Simulation
             var landing=LandingSpot(transport.Team,transport.Position,dropped.Count);
             if(landing==null)continue;
             rider.Position=landing.Value;rider.Goal=landing.Value;rider.Path.Clear();rider.RepathAt=Time+.5f;
-            rider.Revision++;Units.Add(rider);dropped.Add(rider);
+            rider.Revision++;Units.Add(rider);dropped.Add(rider);transport.Passengers.Remove(rider);
         }
-        transport.Passengers.Clear();transport.Revision++;
         if(dropped.Count==0){message=Loc.T("No clear ground to unload onto.");return false;}
+        transport.Revision++;
         message=Loc.F("Unloaded {0} units.",dropped.Count);
         if(transport.Team==0)Notice=message;
         return true;
@@ -60,17 +60,17 @@ public sealed partial class Simulation
                 var cell=Cell(candidate);
                 if(!Terrain(cell)||Water.Contains(cell))continue;
                 if(!Walkable(cell))continue;
-                if(Units.Any(u=>u.Alive&&!u.Airborne&&u.Position.DistanceTo(candidate)<.5f))continue;
-                return new Vector2(cell.X+.5f,cell.Y+.5f);
+                var landing=new Vector2(cell.X+.5f,cell.Y+.5f);
+                if(Units.Any(u=>u.Alive&&!u.Airborne&&u.Position.DistanceTo(landing)<.5f))continue;
+                return landing;
             }
         }
         return null;
     }
     // The computer uses a lifter as a simple airlift: idle infantry board a lifter standing near them, and a
     // loaded lifter drops its cargo once it is within reach of a visible enemy.
-    private void TickComputerTransport()
+    private void TickComputerTransport(int team=1)
     {
-        int team=1;
         var lifters=Units.Where(u=>u.Team==team&&u.Kind==Kind.Lifter&&u.Ready).ToArray();
         foreach(var lifter in lifters)
         {
@@ -81,7 +81,7 @@ public sealed partial class Simulation
                 if(waiting.Length>=2)LoadTransport(team,lifter,waiting,out _);
                 continue;
             }
-            bool overEnemy=Units.Any(u=>u.Alive&&u.Team!=team&&CanSee(team,u)&&u.Position.DistanceTo(lifter.Position)<=8f);
+            bool overEnemy=Units.Any(u=>u.Alive&&AreHostile(u.Team,team)&&CanSee(team,u)&&u.Position.DistanceTo(lifter.Position)<=8f);
             if(overEnemy)UnloadTransport(lifter,out _);
         }
     }
@@ -93,20 +93,27 @@ public partial class Main
     // Right-clicking a friendly lifter with infantry selected loads them; the sidebar button or U unloads.
     private bool TransportInput(InputEvent e)
     {
-        if(!running||paused||sim.Finished)return false;
+        if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator||replaySession!=null)return false;
         if(e is InputEventKey key&&key.Pressed&&!key.Echo&&key.Keycode==Key.U)
         {
-            var lifter=sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Lifter&&selected.Contains(u.Id));
-            if(lifter!=null&&sim.UnloadTransport(lifter,out string message))lastEvent=message;
+            UnloadSelectedTransport();
             return true;
         }
         return false;
     }
+    private void UnloadSelectedTransport()
+    {
+        if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator||replaySession!=null)return;
+        var lifter=sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Lifter&&selected.Contains(u.Id));
+        if(lifter==null)return;
+        sim.UnloadPlayerTransport(lifter,out string message);lastEvent=message;UpdateTransportButton();
+    }
     // Called from the order path when the player right-clicks a friendly lifter.
     private bool TryLoadOnto(Unit lifter)
     {
+        if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator||replaySession!=null)return false;
         var troops=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Id!=lifter.Id).ToArray();
-        if(!sim.LoadTransport(0,lifter,troops,out string message))return false;
+        if(!sim.LoadPlayerTransport(0,lifter,troops,out string message)){lastEvent=message;return false;}
         selected.Clear();selected.Add(lifter.Id);
         lastEvent=message;
         if(!transportHintShown){transportHintShown=true;lastEvent=message+" "+Loc.T("Press U to unload.");}
@@ -124,10 +131,9 @@ public partial class Main
     private Button transportButton=null!;
     private void SetupTransportButton()
     {
-        transportButton=ButtonAt(ui,"Unload [U]",new(205,275),new(300,32),()=>{ });
+        transportButton=ButtonAt(ui,"Unload [U]",new(205,275),new(300,32),UnloadSelectedTransport);
         transportButton.Visible=false;
         transportButton.TooltipText=Loc.T("Right-click a friendly lifter with infantry to load them (up to four). Press U to unload them onto the nearest clear ground. A lifter is unarmed: if it is shot down the passengers are lost with it.");
-        transportButton.Pressed+=()=>{ };
     }
     // A twin-rotor airlift silhouette, with the cargo bay open while it carries troops.
     private void DrawLifter(Unit u,Vector2 p,Color color)

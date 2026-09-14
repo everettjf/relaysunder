@@ -6,7 +6,8 @@ if ! command -v dotnet >/dev/null; then
   echo 'Install the .NET SDK before running Signal Front.'
   exit 1
 fi
-dotnet build --nologo
+# Rebuild so a previous unoptimized Debug assembly cannot be reused.
+dotnet build --nologo -t:Rebuild -p:Optimize=true
 "$RA7_GODOT" --headless --path "$PWD" --import --editor --quit
 mkdir -p .build-cache
 touch .build-cache/.gdignore

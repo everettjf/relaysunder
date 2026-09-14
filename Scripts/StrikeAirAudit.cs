@@ -136,6 +136,13 @@ public partial class Main
             if(!TryLoadOnto(lifter))throw new Exception("The lifter refused a second load");
             if(lifter.Passengers.Count!=Simulation.LifterCapacity)
                 throw new Exception($"The lifter carried {lifter.Passengers.Count} instead of {Simulation.LifterCapacity}");
+            UpdateTransportButton();
+            paused=true;transportButton.EmitSignal(BaseButton.SignalName.Pressed);
+            if(lifter.Passengers.Count!=Simulation.LifterCapacity)throw new Exception("Paused unload button changed cargo");
+            paused=false;transportButton.EmitSignal(BaseButton.SignalName.Pressed);
+            if(lifter.Passengers.Count!=0||Standing()!=riders.Length)throw new Exception("Unload button did not return every passenger");
+            selected.Clear();foreach(var rider in riders.Where(r=>sim.Units.Contains(r)))selected.Add(rider.Id);
+            if(!TryLoadOnto(lifter))throw new Exception("Cannot reload after button unloading");
             QueueRedraw();await DrawFrame();
 
             GD.Print($"STRIKE_AIR_AUDIT_DETAILS skyhammer={fighter.Speed:F2} speed/{Combat.Reload(Kind.Skyhammer):F0}s reload/{fighter.MinRange:F1}t min marauder={gunship.Speed:F2} speed/{Combat.Reload(Kind.Marauder):F2}s burst/{gunship.MaxHp:F0}hp pass={distanceAtRelease:F1}t->{distanceAfter:F1}t bursts={bursts}");

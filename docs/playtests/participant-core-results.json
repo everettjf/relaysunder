@@ -1,0 +1,45 @@
+{
+  "selfTests": 1398,
+  "releaseExported": false,
+  "runs": [
+    {
+      "run": "multi-three-clean",
+      "engineErrors": 0,
+      "result": "multi-participant",
+      "count": 3,
+      "mixed": false,
+      "time": 440.514,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 15972314557805707843
+    },
+    {
+      "run": "multi-six-clean",
+      "engineErrors": 0,
+      "result": "multi-participant",
+      "count": 6,
+      "mixed": false,
+      "time": 461.04233,
+      "Finished": true,
+      "Winner": 4,
+      "economies": true,
+      "fighters": true,
+      "hash": 11962172932686593248
+    },
+    {
+      "run": "multi-six-mixed-clean",
+      "engineErrors": 0,
+      "result": "multi-participant",
+      "count": 6,
+      "mixed": true,
+      "time": 577.6139,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 13911936344955205764
+    }
+  ]
+}

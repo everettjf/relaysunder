@@ -31,7 +31,7 @@ public partial class Main
         if(musicBed==null||musicPulse==null)return;
         double now=Time.GetTicksMsec()/1000.0;
         if(musicWorld!=sim){musicWorld=sim;musicThreatUntil=0;musicIntensity=0;}
-        if(running&&!sim.Finished&&!BattleSuspended&&sim.Shots.Any(s=>!s.Heal&&sim.IsVisible(0,s.To)))musicThreatUntil=now+8;
+        if(running&&!sim.Finished&&!BattleSuspended&&sim.Shots.Any(s=>!s.Heal&&ViewerVisible(s.To)))musicThreatUntil=now+8;
         float target=running&&!sim.Finished&&!BattleSuspended&&now<musicThreatUntil?1:0;
         musicIntensity=Mathf.Lerp(musicIntensity,target,1-MathF.Exp(-(float)Math.Min(delta,.25)*.7f));
         float gain=mutedAudio?0:musicVolume*(BattleSuspended?.35f:1)*(running&&sim.Finished?.3f:1);

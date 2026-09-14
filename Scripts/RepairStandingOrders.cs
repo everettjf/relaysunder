@@ -14,7 +14,7 @@ public sealed partial class Simulation
         // its own health to recover first deadlocks a lone rover that cannot self-repair.
         bool safeRetreat=rover.Source=="Rules"&&rover.Action=="retreat"&&rover.Path.Count==0&&
             OllamaBrain.IncomingThreats(this,rover)==0&&
-            !Shells.Any(s=>s.Team!=rover.Team&&s.Impact>Time&&IsVisible(rover.Team,s.To)&&rover.Position.DistanceTo(s.To)<2.5f);
+            !Shells.Any(s=>AreHostile(s.Team,rover.Team)&&s.Impact>Time&&IsVisible(rover.Team,s.To)&&rover.Position.DistanceTo(s.To)<2.5f);
         if(!available&&!localRepair&&!safeRetreat)return;
         bool Valid(Unit? u)=>u!=null&&u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&!u.Airborne&&u.Hp<u.MaxHp&&rover.Position.DistanceTo(u.Position)<=6;
         bool Reachable(Unit u)=>u.Position.DistanceTo(rover.Position)<=rover.Range&&ClearShot(rover.Position,u.Position)||FindPath(rover.Position,Approach(u.Position,rover.Position)).Count>0;

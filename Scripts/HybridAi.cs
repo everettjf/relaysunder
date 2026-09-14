@@ -10,7 +10,7 @@ public sealed partial class Simulation
     {
         if(Finished)return;
         ReleaseExpiredModelStandby();
-        TickPlayerBaseDefense();
+        if(Participants==null||Participants.Players[0].Controller==ParticipantController.LocalHuman)TickPlayerBaseDefense();
         TickComputerBaseDefense();
         TickGroundStandingOrders();
         foreach(var u in Units.Where(u=>u.Ready&&!u.Building&&Time>=u.LockUntil&&Time>=u.DisabledUntil))
@@ -51,20 +51,20 @@ public sealed partial class Simulation
             TickScoutStandingOrder(u,critical);
             TickMissileStandingOrder(u,critical);
             TickNavalStandingOrder(u,critical);
-            if(ComputerEnabled&&u.ResumeGroundAdvance&&u.Team==1&&u.Source=="Rules"&&u.Action=="retreat"&&
-               u.Path.Count==0&&!critical&&!Shells.Any(s=>s.Team!=u.Team&&s.Impact>Time&&IsVisible(u.Team,s.To)&&u.Position.DistanceTo(s.To)<2.5f))
-                RuleOrder(u,"advance",Base(0).Position,"Resume ground strike after artillery evasion");
+            if(IsComputer(u.Team)&&u.ResumeGroundAdvance&&u.Source=="Rules"&&u.Action=="retreat"&&
+               u.Path.Count==0&&!critical&&!Shells.Any(s=>AreHostile(s.Team,u.Team)&&s.Impact>Time&&IsVisible(u.Team,s.To)&&u.Position.DistanceTo(s.To)<2.5f))
+                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Resume ground strike after artillery evasion");
             FinishGroundRecovery(u);
             // Computer strike aircraft need an offline mission after production too.
             // Rally clearance can stop an aircraft just outside the exact rally point.
-            bool strikeReady=u.Team==1&&ComputerEnabled&&u.Kind is Kind.Skyhammer or Kind.Marauder&&
+            bool strikeReady=IsComputer(u.Team)&&u.Kind is Kind.Skyhammer or Kind.Marauder&&
                 (u.Source=="Pending"&&u.Action=="hold"||u.Source=="Rally"&&u.Action=="move"&&
                  u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<=1.5f);
             if(strikeReady&&Time>=150&&!critical&&OllamaBrain.TargetsInRange(this,u)==0)
-                RuleOrder(u,"advance",Base(0).Position,"Standing mission: strike enemy sector");
+                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: strike enemy sector");
             bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
             if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&OllamaBrain.TargetsInRange(this,u)==0)
-                RuleOrder(u,"advance",Base(1-u.Team).Position,"Standing mission: raid enemy sector");
+                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: raid enemy sector");
         }
     }
     // Model standby is a short-lived suggestion, not a permanent commander lock.

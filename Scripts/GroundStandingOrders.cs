@@ -5,29 +5,40 @@ public sealed partial class Simulation
     private const string GroundRegroupReason="Standing mission: regroup for ground strike";
     internal void TickGroundStandingOrders()
     {
-        if(!ComputerEnabled||Finished||Time<150)return;
-        ContinueRelayAssault();
+        if(Participants!=null){foreach(var player in Participants.Players)if(IsComputer(player.Id))TickGroundStandingOrders(player.Id);return;}
+        TickGroundStandingOrders(1);
+    }
+    private void TickGroundStandingOrders(int team)
+    {
+        if(!ComputerEnabled||Finished||Time<GroundStrikeAt(team))return;
+        ContinueRelayAssault(team);
         // A standing computer mission fills the gap before a model assigns tactics.
         // Explicit model/player orders and wounded units retain their current task.
-        var waiting=Units.Where(u=>u.Team==1&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&u.Kind!=Kind.Atlas&&
+        var waiting=Units.Where(u=>u.Team==team&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&u.Kind!=Kind.Atlas&&
             Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.Hp>=u.MaxHp*u.RetreatThreshold&&
             ((u.Source=="Pending"&&u.Action=="hold")||
              (u.Source=="Rally"&&u.Action=="move"&&u.Position.DistanceTo(u.Goal)<=1.5f)||
              (u.Source=="Rules"&&u.Reason==GroundRegroupReason&&u.Action=="move"&&u.Path.Count==0)))
-            .OrderBy(u=>u.Id).ToArray();
+            .OrderBy(u=>u.Id).Skip(Time<300?RulesFor(team).HomeGuardCount:0).ToArray();
         if(waiting.Length==0)return;
-        bool miningRecovery=NeedsRelayMiningRecovery();
+        // Support workers and relay guards occupy the same army budget. Once that
+        // budget is full, a late-game group must not wait forever for an impossible
+        // fourth recruit. Keep the opening group size and never send a lone survivor.
+        bool capacityBlocked=Time>=300&&ReservedMobileCount(team)>=Difficulties.Get(DifficultyFor(team)).ArmyTarget&&
+            !Units.Any(u=>u.Team==team&&u.Alive&&u.Queue.Count>0);
+        int minimumSquad=capacityBlocked?System.Math.Clamp(waiting.Length,2,RulesFor(team).SquadSize):RulesFor(team).SquadSize;
+        bool miningRecovery=NeedsRelayMiningRecovery(team);
         foreach(var leader in waiting)
         {
-            var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=4).Take(6).ToArray();
-            if(squad.Length<4&&!(miningRecovery&&squad.Any(u=>u.Kind is Kind.Infantry or Kind.Rocket)))continue;
-            if(AssignRelayAssault(squad,miningRecovery))return;
+            var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=4).Take(RulesFor(team).SquadMaximum).ToArray();
+            if(squad.Length<minimumSquad&&!(miningRecovery&&squad.Any(u=>u.Kind is Kind.Infantry or Kind.Rocket)))continue;
+            if(AssignRelayAssault(squad,miningRecovery,team))return;
             foreach(var unit in squad)
-                RuleOrder(unit,"advance",Base(0).Position,"Standing mission: advance with ground strike group");
+                RuleOrder(unit,"advance",EnemyBase(team).Position,"Standing mission: advance with ground strike group");
             return;
         }
-        if(waiting.Length<4)return;
-        var rendezvous=waiting.OrderBy(u=>u.Position.DistanceSquaredTo(Base(1).Position)).First().Position;
+        if(waiting.Length<minimumSquad)return;
+        var rendezvous=waiting.OrderBy(u=>u.Position.DistanceSquaredTo(Base(team).Position)).First().Position;
         foreach(var unit in waiting)
         {
             if(unit.Position.DistanceTo(rendezvous)<=2.5f)continue;

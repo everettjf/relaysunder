@@ -6,6 +6,26 @@ public static class GroundStandingOrdersTests
 {
     public static void Run(Action<bool,string> check)
     {
+        var capped=new Simulation(expandedMap:false){Time=299,Difficulty=OpponentDifficulty.Relaxed};
+        capped.Rocks.Clear();capped.Units.RemoveAll(u=>!u.Building);
+        var limited=Enumerable.Range(0,3).Select(i=>capped.Spawn(1,Kind.Tank,new Vector2(15+i%2,10+i/2))).ToArray();
+        for(int i=0;i<9;i++)capped.Spawn(1,Kind.Harvester,new Vector2(20,10));
+        capped.TickGroundStandingOrders();
+        check(limited.All(u=>u.Action=="hold"),"ground capacity: small capped group retains the opening assembly window");
+        capped.Time=300;
+        var pending=capped.Spawn(1,Kind.Barracks,new Vector2(20,5));pending.Queue.Add(new Production(Kind.Infantry));
+        capped.TickGroundStandingOrders();
+        check(limited.All(u=>u.Action=="hold"),"ground capacity: a queued reinforcement is allowed to finish");
+        pending.Queue.Clear();limited[2].LockUntil=float.PositiveInfinity;
+        capped.TickGroundStandingOrders();
+        check(limited.Take(2).All(u=>u.Action=="advance")&&limited[2].Action=="hold",
+            "ground capacity: capped reserves launch without overriding a manual hold");
+        var single=new Simulation(expandedMap:false){Time=600,Difficulty=OpponentDifficulty.Relaxed};
+        single.Rocks.Clear();single.Units.RemoveAll(u=>!u.Building);
+        var survivor=single.Spawn(1,Kind.Tank,new Vector2(15,10));
+        for(int i=0;i<11;i++)single.Spawn(1,Kind.Harvester,new Vector2(20,10));
+        single.TickGroundStandingOrders();
+        check(survivor.Action=="hold","ground capacity: a lone survivor is not sent on a forced attack");
         var scattered=new Simulation(expandedMap:false){Time=200};scattered.Rocks.Clear();scattered.Units.RemoveAll(u=>!u.Building);scattered.Teams[1].Credits=0;
         var reserves=new[]{new Vector2(15,5),new Vector2(21,5),new Vector2(15,15),new Vector2(21,15)}
             .Select(p=>scattered.Spawn(1,Kind.Tank,p)).ToArray();

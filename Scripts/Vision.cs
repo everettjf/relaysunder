@@ -36,10 +36,18 @@ public sealed partial class Simulation
             var center=Cell(u.Position);
             for(int x=Math.Max(0,center.X-6);x<=Math.Min(Width-1,center.X+6);x++)
             for(int y=Math.Max(0,center.Y-6);y<=Math.Min(Height-1,center.Y+6);y++)
-            {var p=new Vector2(x,y);if(p.DistanceTo(u.Position)<=radius&&(u.Airborne||ClearShot(u.Position,p))){Visible[u.Team,x,y]=true;Explored[u.Team,x,y]=true;}}
+            {if(Visible[u.Team,x,y])continue;var p=new Vector2(x,y);if(p.DistanceTo(u.Position)<=radius&&(u.Airborne||ClearShot(u.Position,p))){Visible[u.Team,x,y]=true;Explored[u.Team,x,y]=true;}}
         }
         RevealRelay();
-        for(int team=0;team<2;team++)foreach(var ore in Ores)
+        if(Participants is {SharedAllianceVision:true})
+            for(int viewer=0;viewer<Teams.Length;viewer++)
+            for(int owner=0;owner<Teams.Length;owner++)
+            {
+                if(viewer==owner||!AreAllied(viewer,owner))continue;
+                for(int x=0;x<Width;x++)for(int y=0;y<Height;y++)
+                {Visible[viewer,x,y]|=Visible[owner,x,y];Explored[viewer,x,y]|=Explored[owner,x,y];}
+            }
+        for(int team=0;team<Teams.Length;team++)foreach(var ore in Ores)
             if(IsVisible(team,ore.Position))knownOre[(team,ore.Id)]=ore.Amount;
         visionAt=Time+.25f;
     }
@@ -54,9 +62,9 @@ public partial class Main
             int x=0;
             while(x<sim.Width)
             {
-                if(sim.Visible[0,x,y]){x++;continue;}
-                int start=x;bool explored=sim.Explored[0,x,y];
-                while(++x<sim.Width&&!sim.Visible[0,x,y]&&sim.Explored[0,x,y]==explored){}
+                if(ViewerCellVisible(x,y)){x++;continue;}
+                int start=x;bool explored=ViewerCellExplored(x,y);
+                while(++x<sim.Width&&!ViewerCellVisible(x,y)&&ViewerCellExplored(x,y)==explored){}
                 var first=Project(new(start,y));var last=Project(new(x-1,y));
                 DrawColoredPolygon(new[]{first+new Vector2(0,sim.ExpandedMap?-12:-12.5f),last+new Vector2(sim.ExpandedMap?21:21.5f,0),last+new Vector2(0,sim.ExpandedMap?12:12.5f),first+new Vector2(sim.ExpandedMap?-21:-21.5f,0)},
                     sim.ExpandedMap?new Color(.25f,.18f,.14f,explored?.38f:.58f):
@@ -66,19 +74,19 @@ public partial class Main
         var mapEdge=new[]{Project(new(-.5f,-.5f)),Project(new(sim.Width-.5f,-.5f)),
             Project(new(sim.Width-.5f,sim.Height-.5f)),Project(new(-.5f,sim.Height-.5f)),Project(new(-.5f,-.5f))};
         DrawPolyline(mapEdge,new Color("a4876c"),1,true);
-        foreach(var ore in sim.Ores.Where(o=>sim.IsExplored(0,o.Position)))
+        foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
-            int amount=sim.KnownOreAmount(0,ore);
-            WorldLabel(Project(ore.Position)+new Vector2(0,22),amount<0?"?":$"{amount}",12,sim.IsVisible(0,ore.Position)?new Color("e7b967"):new Color("877b62"));
+            int amount=ViewerOreAmount(ore);
+            WorldLabel(Project(ore.Position)+new Vector2(0,22),amount<0?"?":$"{amount}",12,ViewerVisible(ore.Position)?new Color("e7b967"):new Color("877b62"));
         }
     }
-    private int MinimapVisibility(int x,int y)=>!sim.Explored[0,x,y]?(sim.ExpandedMap?(sim.Water.Contains(new(x,y))?5:6):0):(sim.Visible[0,x,y]?2:1)+(sim.Water.Contains(new(x,y))?2:0);
+    private int MinimapVisibility(int x,int y)=>!ViewerCellExplored(x,y)?(sim.ExpandedMap?(sim.Water.Contains(new(x,y))?5:6):0):(ViewerCellVisible(x,y)?2:1)+(sim.Water.Contains(new(x,y))?2:0);
     private void DrawMinimap()
     {
         if(!running)return;
         var corner=minimapOrigin;var cell=minimapCell;
         DrawRect(new Rect2(corner-new Vector2(6,20),new(156,132)),new Color("202732"));
-        DrawString(font,corner-new Vector2(0,5),"MAP / CLICK TO VIEW",HorizontalAlignment.Left,-1,12,cyan);
+        DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,cyan);
         // Adjacent cells with identical visibility form one rectangle. Keep dynamic
         // markers separate so unit movement never needs a terrain texture upload.
         for(int y=0;y<sim.Height;y++)
@@ -92,8 +100,8 @@ public partial class Main
                 DrawRect(new Rect2(corner+new Vector2(start,y)*cell,new Vector2(x-start,1)*cell),color);
             }
         }
-        foreach(var ore in sim.Ores.Where(o=>sim.KnownOreAmount(0,o)!=0&&sim.IsExplored(0,o.Position)))DrawCircle(corner+ore.Position*cell,2,new Color("e7b967"));
-        foreach(var u in sim.Units.Where(u=>u.Alive&&sim.CanSee(0,u))){var position=corner+u.Position*cell;var color=u.Team==0?cyan:red;if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCircle(position,u.Building?3:2,color);}
+        foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))DrawCircle(corner+ore.Position*cell,2,new Color("e7b967"));
+        foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u))){var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCircle(position,u.Building?3:2,color);}
         var relayMarker=corner+sim.RelayPosition*cell;
         var relayColor=sim.RelayContested?new Color("e7b967"):sim.RelayOwner==0?cyan:sim.RelayOwner==1?red:muted;
         DrawRect(new Rect2(relayMarker-new Vector2(3,3),new(6,6)),relayColor);

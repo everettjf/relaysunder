@@ -37,7 +37,7 @@ internal static class CombinedArmsPlayer
         // Only reserve for a legal site; unreachable shoreline/ore must not freeze recruitment.
         if(need.HasValue)
         {
-            var observed=sim.Units.Where(u=>u.Team!=team&&u.Ready&&u.Armed&&sim.CanSee(team,u)&&
+            var observed=sim.Units.Where(u=>sim.AreHostile(u.Team,team)&&u.Ready&&u.Armed&&sim.CanSee(team,u)&&
                 (Content.Get(u.Kind).Targets&CombatLayer.Ground)!=0).ToArray();
             var legal=sites.Where(p=>sim.BuildSiteRequirement(team,need.Value,p)=="")
                 .Where(p=>!threatAware||!observed.Any(u=>u.Position.DistanceTo(p)<=u.Range+1&&(u.Kind==Kind.Atlas||sim.ClearShot(u.Position,p))))
@@ -55,7 +55,7 @@ internal static class CombinedArmsPlayer
         }
         int reserve=need.HasValue?Content.Get(need.Value).Cost:0;
         bool missile=sim.Time>=180&&Count(Kind.Atlas)==0&&sim.Has(team,Kind.Factory)&&
-            sim.Units.Any(u=>u.Team!=team&&u.Ready&&u.Building&&sim.CanSee(team,u));
+            sim.Units.Any(u=>sim.AreHostile(u.Team,team)&&u.Ready&&u.Building&&sim.CanSee(team,u));
         if(missile)reserve=Math.Max(reserve,Content.Get(Kind.Atlas).Cost);
         foreach(var producer in sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Building&&u.Queue.Count==0)
                     .OrderBy(u=>u.Kind==Kind.Refinery?0:u.Kind==Kind.Factory?1:u.Kind==Kind.Shipyard?2:3).ToArray())
@@ -71,7 +71,7 @@ internal static class CombinedArmsPlayer
                 Kind.Factory when Count(Kind.Artillery)<2=>Kind.Artillery,
                 Kind.Shipyard when Count(Kind.Tidebreaker)<2=>Kind.Tidebreaker,
                 Kind.DroneBay when Count(Kind.Wisp)<1=>Kind.Wisp,
-                Kind.DroneBay when Count(Kind.Kestrel)<2&&sim.Units.Any(u=>u.Team!=team&&u.Ready&&u.Airborne&&sim.CanSee(team,u))=>Kind.Kestrel,
+                Kind.DroneBay when Count(Kind.Kestrel)<2&&sim.Units.Any(u=>sim.AreHostile(u.Team,team)&&u.Ready&&u.Airborne&&sim.CanSee(team,u))=>Kind.Kestrel,
                 Kind.DroneBay when Count(Kind.Hornet)<12=>Kind.Hornet,
                 _=>null
             };

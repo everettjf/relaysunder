@@ -9,7 +9,7 @@ public sealed partial class Simulation
         if(Time<nextPlayerDefenseAt)return;
         nextPlayerDefenseAt=Time+.5f;
         var home=Base(0).Position;
-        var threats=Units.Where(u=>u.Team==1&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
+        var threats=Units.Where(u=>AreHostile(0,u.Team)&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
             u.Position.DistanceSquaredTo(home)<=49&&CanSee(0,u)).OrderBy(u=>u.Position.DistanceSquaredTo(home)).ThenBy(u=>u.Id).ToArray();
         bool Owned(Unit u)=>u.Source=="Rules"&&u.Reason==PlayerDefenseReason&&u.Action=="attack";
         foreach(var guard in Units.Where(u=>u.Team==0&&u.Ready&&Owned(u)&&Time>=u.LockUntil&&Time>=u.DisabledUntil).ToArray())

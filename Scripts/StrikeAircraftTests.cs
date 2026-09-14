@@ -181,6 +181,28 @@ public static class StrikeAircraftTests
         check(sim.Units.Count(u=>u.Kind==Kind.Infantry)==worldBefore,
             $"strike aircraft: the cargo is lost with the lifter ({sim.Units.Count(u=>u.Kind==Kind.Infantry)} on the field, {worldBefore} before)");
 
+        // A blocked or partial drop must preserve cargo, including across repeated attempts.
+        var dropSim=Fixture(out _);
+        var dropLifter=dropSim.Spawn(0,Kind.Lifter,new(20.5f,20.5f));dropLifter.Construction=0;
+        var dropRiders=Enumerable.Range(0,4).Select(i=>dropSim.Spawn(0,Kind.Infantry,new(19+i,20))).ToArray();
+        check(dropSim.LoadTransport(0,dropLifter,dropRiders.Concat(dropRiders),out _)&&dropLifter.Passengers.Distinct().Count()==4,
+            "transport: duplicate selection boards each passenger once");
+        int cargoRevision=dropLifter.Revision;
+        for(int x=15;x<=25;x++)for(int y=15;y<=25;y++)dropSim.Water.Add(new(x,y));
+        check(!dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==4&&dropLifter.Revision==cargoRevision,
+            "transport: blocked drop preserves cargo and revision");
+        dropSim.Water.Remove(new(21,20));dropSim.Rocks.Remove(new(21,20));
+        check(dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==3
+            &&dropRiders.Count(r=>dropSim.Units.Contains(r))==1,
+            "transport: one landing cell unloads exactly one passenger");
+        check(!dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==3,
+            "transport: occupied landing cell preserves remaining cargo");
+        for(int x=15;x<=25;x++)for(int y=15;y<=25;y++){dropSim.Water.Remove(new(x,y));dropSim.Rocks.Remove(new(x,y));}
+        check(dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==0
+            &&dropRiders.All(r=>dropSim.Units.Count(u=>u.Id==r.Id)==1)
+            &&dropRiders.Select(r=>r.Position).Distinct().Count()==4,
+            "transport: retry returns all passengers once at distinct landing positions");
+
         // 6. The computer builds them once its economy and tech allow it.
         // The director only runs for an enabled computer, and its air economy needs two harvesters.
         sim=new Simulation{ComputerEnabled=true,Time=250};

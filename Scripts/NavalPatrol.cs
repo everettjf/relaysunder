@@ -5,7 +5,7 @@ public sealed partial class Simulation
 {
     private void TryPatrolComputerNavy(Unit ship)
     {
-        if(!ComputerEnabled||ship.Team!=1||Time<180||Time<ship.RepathAt)return;
+        if(!IsComputer(ship.Team)||Time<180||Time<ship.RepathAt)return;
         ship.RepathAt=Time+3;
         // Scout public coast geometry, never an unseen opponent's unit position.
         var reserved=Units.Where(u=>u.Ready&&u.Team==ship.Team&&u.Seaborne&&u.Id!=ship.Id&&u.Source=="Rules"&&u.Action=="move"&&u.Path.Count>0)
@@ -24,7 +24,7 @@ public sealed partial class Simulation
         // This uses map geometry, not the position of any unseen mobile target.
         var enemyCoast=Water.Where(SeaWalkable)
             .Where(p=>new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right}.Any(d=>Terrain(p+d)))
-            .OrderBy(p=>((Vector2)p).DistanceSquaredTo(Base(1-ship.Team).Position)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
+            .OrderBy(p=>((Vector2)p).DistanceSquaredTo(EnemyBase(ship.Team).Position)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
         foreach(var point in enemyCoast)
         {
             if(ship.Position.DistanceTo(point)<.5f)return;

@@ -699,7 +699,17 @@ public partial class Main
                 }
                 for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
                 battleZoom=2;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(10,10));
-                sim.Time+=.035f;await Capture("tank-fire-headings");
+                sim.Time+=.035f;
+                if(tankPoseCacheEnabled)
+                {
+                    for(int frame=0;frame<80&&tankTextures.Count<8;frame++)
+                    {QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+                    if(tankTextures.Count<8)throw new Exception("Tank pose cache failed to bake eight exact poses");
+                    int hits=tankCacheHits;QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    if(tankCacheHits-hits<8)throw new Exception("Tank pose cache was not used for all eight headings");
+                    GD.Print($"TANK_POSE_CACHE_OK entries={tankTextures.Count} hits={tankCacheHits} bakes={tankCacheBakes}");
+                }
+                await Capture("tank-fire-headings");
                 GD.Print("TANK_FIRE_RENDER_OK eight headings, snapshot tracer origins");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--utility-render"))
@@ -738,7 +748,7 @@ public partial class Main
                 battleZoom=2.5f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(ore.Position);
                 await Capture("ore-deposit");
                 ore.Amount=0;sim.RefreshVision();await Capture("ore-depleted");
-                if(sim.KnownOreAmount(0,ore)!=0)throw new Exception("Visible depleted ore did not update knowledge");
+                if(ViewerOreAmount(ore)!=0)throw new Exception("Visible depleted ore did not update knowledge");
                 GD.Print("ORE_RENDER_OK full and depleted deposit at native maximum zoom");QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--relay-render"))
@@ -795,6 +805,7 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--drone-detail-render"))
             {
+                if(droneBodyBakeTask!=null)await droneBodyBakeTask;
                 sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
                 foreach(int team in new[]{0,1})foreach(var kind in new[]{Kind.Wisp,Kind.Hornet})
                 {
@@ -850,6 +861,14 @@ public partial class Main
                 UpdateCoreAlert();sim.Base(0).Hp-=30;UpdateCoreAlert();await Capture("core-alert");
                 if(!coreAlertButton.Visible)throw new Exception("Core warning missing in native render");
                 if(coreAlertButton.GetGlobalRect().End.Y>100)throw new Exception("Core warning overlaps minimap title");
+                sim=new Simulation(3){ComputerEnabled=false};ResetBattleCamera();
+                sim.Spawn(1,Kind.Hornet,sim.Base(0).Position+new Vector2(5,0));sim.RefreshVision();
+                foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+                {
+                    Loc.SetLanguage(language,ui);UpdateCoreAlert();
+                    await Capture("early-air-warning-"+language);
+                    if(!coreAlertButton.Visible||sim.Base(0).Hp!=sim.Base(0).MaxHp)throw new Exception("Early warning required core damage");
+                }
                 GD.Print("CORE_ALERT_RENDER_OK");await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
             if(OS.GetCmdlineUserArgs().Contains("--debrief-render"))
@@ -864,6 +883,17 @@ public partial class Main
                 sim.Teams[0].Earned=12400;sim.Teams[1].Earned=16800;sim.Teams[1].Produced=36;sim.Teams[1].Credits=730;
                 UpdateDebrief();await Capture("debrief-defeat");
                 if(debriefSkirmish.Visible||outcome.Text!="DEFEAT")throw new Exception("Regular debrief retained training controls");
+                GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().Size=new(1280,800);
+                for(int settle=0;settle<8;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                sim.Spawn(1,Kind.Hornet,sim.Base(0).Position+new Vector2(5,0));sim.RefreshVision();
+                foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+                {
+                    Loc.SetLanguage(language,ui);UpdateDebrief();await Capture("debrief-counter-"+language);
+                    if(debriefAdvice.Text!=DefenseGuidance.Counter(HomeThreat.Aircraft))throw new Exception("Debrief omitted visible air counterplay");
+                    if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(result.GetGlobalRect()))throw new Exception("Debrief exceeds minimum viewport");
+                    if(debriefAdvice.GetGlobalRect().End.Y>debriefReplay.GetGlobalRect().Position.Y)
+                        throw new Exception("Counterplay advice overlaps replay controls");
+                }
                 GD.Print("DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility");
                 await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return;
             }
@@ -1079,7 +1109,7 @@ public partial class Main
                 int scoutRouteFrames=0,maxScoutWaypoints=0;
                 var phaseTotals=Vector4.Zero;var waterTotals=Vector4.Zero;
                 GD.Print($"RENDER_WORKLOAD scenario={(tempestPerformance?"tempest":fullArmies?"full-armies":naval?"naval":"swarm")} waterTiles={sim.Water.Count} initialAir={initialAir} initialSea={initialSea} initialGround={initialGround} initialBuildings={sim.Units.Count(u=>u.Alive&&u.Building)}");
-                GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&sim.CanSee(0,u))}");
+                GD.Print($"DEFENSE_WORKLOAD sentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel)} visibleSentinels={sim.Units.Count(u=>u.Ready&&u.Kind==Kind.Sentinel&&CanView(u))}");
                 GD.Print($"RENDER_ENVIRONMENT frame=begin {EnvironmentReport()}");
                 var simulationCosts=new double[samples];var uiCosts=new double[samples];var drawCosts=new double[samples];
                 measureDrawSubmission=true;

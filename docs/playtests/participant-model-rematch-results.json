@@ -1,0 +1,20 @@
+{
+  "scope": "Native Play again button with in-process controllable model provider; no live external API",
+  "passed": [
+    "Two strategy-enabled owners dispatch before rematch",
+    "One accepted strategy records 123 tokens and is then disabled",
+    "Another old request remains pending until match ends",
+    "Rematch creates new world/runtime and dispatches both owners anew",
+    "Old pending request cancellation requested",
+    "Usage and disable reset; new owner request count is 1",
+    "Old response delivered after rematch cannot add strategy, tokens or applied count"
+  ],
+  "limits": [
+    "Not real network/keychain reauthentication test",
+    "No elapsed budget throttling across restart tested here"
+  ],
+  "sha256": {
+    ".build-cache/model-rematch-native.log": "877e0aeb2fe49c4d33bbce478fe255bff6b77a2678001bff40154a5d7b455e31",
+    ".build-cache/model-rematch-build.log": "5d3e84c08c7105d68d7ced665256550814bf0b4760ec756588dc6fb830c2992a"
+  }
+}

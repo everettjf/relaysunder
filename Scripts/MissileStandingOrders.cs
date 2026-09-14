@@ -11,7 +11,7 @@ public sealed partial class Simulation
         bool positioning=carrier.Source=="Rules"&&carrier.Action=="move";
         if(positioning&&carrier.Path.Count>0)return;
         if(!firing&&!idle&&!rallied&&!positioning)return;
-        bool Valid(Unit? target)=>target!=null&&target.Ready&&target.Team!=carrier.Team&&Combat.CanTarget(carrier,target)&&
+        bool Valid(Unit? target)=>target!=null&&target.Ready&&AreHostile(target.Team,carrier.Team)&&Combat.CanTarget(carrier,target)&&
             CanSee(carrier.Team,target)&&carrier.Position.DistanceTo(target.Position)>=carrier.MinRange&&carrier.Position.DistanceTo(target.Position)<=carrier.Range;
         var current=Get(carrier.Target);
         if(firing&&Valid(current))return;

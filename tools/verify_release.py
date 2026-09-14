@@ -34,7 +34,7 @@ def benchmark_lines(path, returncode):
     return lines
 
 
-def gate(name, command, timeout, headless, root, cwd=None):
+def gate(name, command, timeout, headless, root, cwd=None, required_markers=()):
     printable = " ".join(str(part) for part in command)
     started = time.monotonic()
     process = subprocess.run([str(part) for part in command], capture_output=True, text=True,
@@ -46,7 +46,11 @@ def gate(name, command, timeout, headless, root, cwd=None):
                                        "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
                                        "QUIT_FLOW_OK", "REPLAY_BENCHMARK_OK", "ASSET_INVENTORY_OK",
                                        "DOCS_OK", "FLAG_INDEX_OK", "ARCHIVE_OK", "LOCALE_OK", "SUPERWEAPON_AUDIT_OK", "STRIKE_AIR_AUDIT_OK", "Exception"))), "")
-    passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker
+    # Godot can report runtime/rendering errors and still exit successfully.
+    # A later success marker must never hide an earlier engine error.
+    engine_error = re.search(r"^\s*(?:SCRIPT )?ERROR:", output, re.MULTILINE) is not None
+    passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker and not engine_error
+    passed = passed and all(any(line.startswith(required) for line in output.splitlines()) for required in required_markers)
     print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
     # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
     print(f"--- {name} output ({len(output.splitlines())} lines)")
@@ -77,6 +81,9 @@ def main():
     results["documentation"] = gate("documentation", [python, "tools/verify_docs.py"], 300, True, root)
     results["flag index"] = gate("flag index", [python, "tools/verify_docs.py", "--require-flag-index"], 300, True, root)
     results["rule suite"] = gate("rule suite", [args.godot, "--headless", "--path", ".", "--", "--self-test"], 900, True, root)
+    results["participant save lifecycle"] = gate("participant save lifecycle",
+        [args.godot, "--headless", "--path", ".", "--", "--participant-load-recording-audit"], 300, True, root,
+        required_markers=("SAVE_ENTRY_OK", "PARTICIPANT_REJECTED_LOAD_OK", "PARTICIPANT_LOAD_RECORDING_OK", "PARTICIPANT_LOAD_FROM_REPLAY_OK"))
     results["replay benchmark"] = gate("replay benchmark", [args.godot, "--headless", "--path", ".", "--", "--replay-benchmark"], 1200, True, root)
     # The project path is always passed; --no-display only decides whether the process gets a window.
     launch = [args.godot] + (["--headless"] if args.no_display else []) + ["--path", "."]

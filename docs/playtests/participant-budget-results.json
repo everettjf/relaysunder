@@ -1,0 +1,18 @@
+{
+  "scope": "Per-seat budget editor and persistent model disable; full release still incomplete",
+  "self_tests": 1427,
+  "locale_entries": 818,
+  "native_audit": "passed",
+  "tested": [
+    "independent five-field budget edit",
+    "setup serialization",
+    "cancel discards edits",
+    "disable persists across immediate save and load without extra provider call"
+  ],
+  "logs": {
+    "participant-budget-build.log": "bd4ceb46da93343eca1fc8fbef9f9a41351c8c94383a1f8a5f81ae4bb66bd676",
+    "participant-budget-self-test.log": "a1b085c039dd8e3615460be6e4a352be2e90131aeeb35e1871cb7e31e2f4caa5",
+    "participant-budget-native.log": "15d3f25462664451c148ea5ae26b9d594530d1887015b158cdb0ef516167e5a9",
+    "participant-budget-import.log": "2f97b676e71691fc052ad8b9a34814f691df00f0f2f7329fd732b9a23c9c7d7d"
+  }
+}

@@ -91,7 +91,7 @@ public partial class Main
         popup.AddItem(Loc.T("Pause / resume   Pause"),0);popup.AddSeparator();
         popup.AddItem(Loc.T("Save game   F5"),1);popup.AddItem(Loc.T("Load game   F9"),2);popup.AddItem(Loc.T("Settings   F10"),3);
         popup.AddSeparator();popup.AddItem(Loc.T("Main menu"),4);popup.AddItem(Loc.T("Surrender"),5);popup.AddItem(Loc.T("Quit game"),6);
-        popup.IdPressed+=id=>{switch(id){case 0:TogglePause();break;case 1:QuickSave();break;case 2:QuickLoad();break;case 3:ToggleAudioSettings();break;case 4:RequestMainMenu();break;case 5:if(running&&!sim.Finished)sim.Surrender(0);break;case 6:RequestQuit();break;}};
+        popup.IdPressed+=id=>{switch(id){case 0:TogglePause();break;case 1:QuickSave();break;case 2:QuickLoad();break;case 3:ToggleAudioSettings();break;case 4:RequestMainMenu();break;case 5:if(running&&!sim.Finished&&!IsParticipantSpectator)sim.Surrender(0);break;case 6:RequestQuit();break;}};
     }
     private void UpdateSidebarSelection()
     {

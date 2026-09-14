@@ -38,7 +38,7 @@ public sealed partial class Simulation
             if(caster==null||caster.DisabledUntil>Time||Efficiency(strike.Team)<1){Supports.Remove(strike);if(strike.Team==0)Notice=Loc.T("Support interrupted: factory or power lost.");continue;}
             if(Time<strike.Activates)continue;
             if(strike.Faction==Faction.Veil)
-            {foreach(var b in Units.Where(u=>u.Alive&&u.Team!=strike.Team&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);}
+            {foreach(var b in Units.Where(u=>u.Alive&&AreHostile(u.Team,strike.Team)&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);}
             else
             {for(int i=0;i<3;i++)Shells.Add(new(strike.Team,caster.Position,strike.Target+new Vector2((i-1)*.7f,(i-1)*.4f),Time,Time+.4f+i*.4f));}
             Supports.Remove(strike);
@@ -69,8 +69,8 @@ public partial class Main
     private void DrawSupport()
     {
         if(!running)return;
-        foreach(var strike in sim.Supports.Where(s=>sim.IsVisible(0,s.Target)))DrawSupportRing(strike.Target,strike.Team==0?cyan:red,"SUPPORT INCOMING");
-        foreach(var b in sim.Units.Where(u=>u.Alive&&u.DisabledUntil>sim.Time&&sim.CanSee(0,u)))
+        foreach(var strike in sim.Supports.Where(s=>ViewerVisible(s.Target)))DrawSupportRing(strike.Target,strike.Team==0?cyan:red,"SUPPORT INCOMING");
+        foreach(var b in sim.Units.Where(u=>u.Alive&&u.DisabledUntil>sim.Time&&CanView(u)))
             WorldLabel(Project(b.Position)+new Vector2(0,-48),"BLACKOUT",12,new Color("b7a1ff"));
         if(targetingSupport&&mouse.X<BattleRight)DrawSupportRing(Unproject(mouse),new Color("ecd186"),"CLICK TO CALL / $400");
     }

@@ -11,8 +11,8 @@ public sealed partial class Simulation
         {
             // A superweapon warhead is an area blast with radiation; an ordinary shell hits one target.
             if(shell.Warhead){DetonateWarhead(shell);Shells.Remove(shell);continue;}
-            foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&u.Team!=shell.Team&&u.Position.DistanceTo(shell.To)<=.85f))
-                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery},unit));
+            foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&AreHostile(u.Team,shell.Team)&&u.Position.DistanceTo(shell.To)<=.85f))
+                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery},unit),shell.Team);
             Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
         }
     }
@@ -47,7 +47,7 @@ public partial class Main
     {
         DrawCruiseMissiles();
         DrawSiegeProjectiles();
-        foreach(var shell in sim.Shells.Where(s=>sim.IsVisible(0,s.To)))
+        foreach(var shell in sim.Shells.Where(s=>ViewerVisible(s.To)))
         {
             var p=Project(shell.To);float remaining=System.Math.Clamp((shell.Impact-sim.Time)/System.Math.Max(.001f,shell.Impact-shell.Fired),0,1);
             var color=shell.Team==0?new Color("f5d68a"):new Color("ff756d");

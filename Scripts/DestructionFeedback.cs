@@ -7,17 +7,19 @@ public sealed partial class Simulation
 {
     public readonly List<Destruction> Destructions=new();
     public readonly List<Destruction> BattleScars=new();
-    internal void ApplyDamage(Unit unit,float amount)
+    public readonly Dictionary<(int Attacker,int Defender),float> CombatDamage=new();
+    internal void ApplyDamage(Unit unit,float amount,int attacker=-1)
     {
         if(!unit.Alive||amount<=0)return;
         // A friendly Aegis dome makes everything inside it immune, whatever the source.
         if(Fielded(unit))return;
+        if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
         if(unit.Alive)return;
         // A transport goes down with its passengers: they were never in the world, and clearing the list is
         // what makes them unrecoverable rather than a ghost that could be unloaded later.
         if(unit.Passengers.Count>0)unit.Passengers.Clear();
-        int seen=(CanSee(0,unit)?1:0)|(CanSee(1,unit)?2:0);
+        int seen=0;for(int owner=0;owner<Teams.Length;owner++)if(CanSee(owner,unit))seen|=1<<owner;
         Destructions.Add(new(unit.Id,unit.Position,unit.Kind,unit.Building,Time,seen));
         if(!unit.Airborne&&Terrain(Cell(unit.Position)))
         {
@@ -72,7 +74,7 @@ public partial class Main
         foreach(var scar in sim.BattleScars)
         {
             float age=sim.Time-scar.At;
-            if(age<.25f||age>=90||(scar.SeenBy&1)==0||!sim.IsVisible(0,scar.Position))continue;
+            if(age<.25f||age>=90||(scar.SeenBy&1)==0||!ViewerVisible(scar.Position))continue;
             var point=Project(scar.Position);
             float radius=scar.Building?27:scar.Kind is Kind.Infantry or Kind.Rocket?7:15;
             float fade=Mathf.Min(1,(90-age)/20)*Mathf.Min(1,age);
@@ -95,7 +97,7 @@ public partial class Main
     {
         smokeDensity.Clear();
         Vector2I Sector(Destruction effect)=>new(Mathf.FloorToInt(effect.Position.X/2),Mathf.FloorToInt(effect.Position.Y/2));
-        bool Visible(Destruction effect)=>sim.Time+destructionAfterEnd-effect.At<DestructionDrawing.Duration&&(effect.SeenBy&1)!=0&&sim.IsVisible(0,effect.Position);
+        bool Visible(Destruction effect)=>sim.Time+destructionAfterEnd-effect.At<DestructionDrawing.Duration&&(effect.SeenBy&1)!=0&&ViewerVisible(effect.Position);
         foreach(var effect in sim.Destructions)
             if(Visible(effect)&&sim.Time+destructionAfterEnd-effect.At<DestructionDrawing.SmokeDuration(effect.Kind))
             {var cell=Sector(effect);smokeDensity[cell]=smokeDensity.GetValueOrDefault(cell)+1;}

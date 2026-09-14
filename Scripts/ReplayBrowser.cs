@@ -83,9 +83,9 @@ public partial class Main
             if(index<replayEntries.Count)
             {
                 var entry=replayEntries[index];
-                var map=Maps.All[Math.Clamp(entry.Log.MapIndex,0,Maps.All.Length-1)];
+                var mapName=ReplayIO.MapName(entry.Log);
                 string when=entry.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-                ReplayRowLabels[index]=$"{map.Name}  ·  {when}  ·  {entry.Log.Entries.Count} inputs  ·  {entry.Log.Hashes.Count} hash samples"+(entry.Log.DigestOk?"":"  ·  DAMAGED (checksum mismatch)");
+                ReplayRowLabels[index]=$"{mapName}  ·  {when}  ·  {entry.Log.Entries.Count} inputs  ·  {entry.Log.Hashes.Count} hash samples"+(entry.Log.DigestOk?"":"  ·  DAMAGED (checksum mismatch)");
                 replayRows[index].Text=ReplayRowLabels[index];
                 replayRows[index].Visible=true;
                 replayRows[index].Disabled=false;
@@ -138,7 +138,7 @@ public partial class Main
         {
             string desktop=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory),"Signal Front replays");
             System.IO.Directory.CreateDirectory(desktop);
-            string name=$"{Maps.All[Math.Clamp(entry.Log.MapIndex,0,Maps.All.Length-1)].Name.Replace(' ','-')}-{System.IO.Path.GetFileName(entry.Path)}";
+            string name=$"{ReplayIO.MapName(entry.Log).Replace(' ','-')}-{System.IO.Path.GetFileName(entry.Path)}";
             string target=System.IO.Path.Combine(desktop,name);
             System.IO.File.Copy(entry.Path,target,true);
             string sha=ReplayIO.FileSha256(target);
@@ -156,7 +156,7 @@ public partial class Main
         if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text=Loc.T("Select a recording first.");return;}
         var entry=replayEntries[replaySelected];
         var log=entry.Log;
-        string line=$"Signal Front replay: {Maps.DisplayName(Math.Clamp(log.MapIndex,0,Maps.All.Length-1))}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
+        string line=$"Signal Front replay: {Loc.T(ReplayIO.MapName(log))}, {(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)/60:00}:{(int)((log.Hashes.Count==0?0:log.Hashes[^1].Tick)/30)%60:00}, {log.Entries.Count} inputs, {log.Hashes.Count} hash samples, digest {(log.DigestOk?"ok":"MISMATCH")}";
         DisplayServer.ClipboardSet(line+" / file sha256 "+ReplayIO.FileSha256(entry.Path));
         replaySummary.Text=Loc.T("Details copied to the clipboard.");
         lastEvent=Loc.T("Replay details copied to the clipboard.");

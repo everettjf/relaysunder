@@ -44,8 +44,7 @@ public partial class Main
         int count=0;
         foreach(var unit in SelectedTroops())
         {
-            sim.Order(unit,"hold",-1,unit.Position,"Guarding position",true);
-            unit.LockUntil=0;count++;
+            sim.GuardPlayerUnit(unit);count++;
         }
         lastEvent=count==0?Loc.T("Nothing selected to guard."):Loc.F("Guarding with {0} units. Local reactions stay active.",count);
     }
@@ -92,7 +91,7 @@ public partial class Main
         foreach(var effect in sim.Destructions)
         {
             if(effect.At<=lastTrackedDestructionAt)continue;
-            if((effect.SeenBy&1)==0||!sim.IsVisible(0,effect.Position))continue;
+            if((effect.SeenBy&1)==0||!ViewerVisible(effect.Position))continue;
             lastTrackedDestructionAt=effect.At;lastEventPosition=effect.Position;
         }
     }

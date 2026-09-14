@@ -59,7 +59,7 @@ public partial class Main
             if(!running||sim.Finished||BattleSuspended)return;
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;int next=units.All(u=>u.AiLevel==1)?0:1;
-            foreach(var unit in units){unit.AiLevel=next;unit.Revision++;}
+            foreach(var unit in units){sim.SetPlayerAiLevel(unit,next);}
             lastEvent=Loc.T(next==1?"Selected units: Tactical AI.":"Selected units: Basic AI.");
         });
         unitAiLevelButton.TooltipText=Loc.T("Set Basic or Tactical AI. Idle Tactical rifle squads, rockets and tanks defend the core from visible ground raids. Manual orders remain active.");
@@ -67,20 +67,20 @@ public partial class Main
             if(!running||sim.Finished||BattleSuspended)return;
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;var policy=(RetreatPolicy)(((int)units[0].RetreatPolicy+1)%3);
-            foreach(var unit in units){unit.RetreatPolicy=policy;unit.Revision++;}
+            foreach(var unit in units){sim.SetPlayerRetreatPolicy(unit,policy);}
             lastEvent=Loc.F("Retreat policy: {0}. Tactical AI only; manual orders stay in control.",Loc.T(policy.ToString()));
         });
         retreatPolicyButton.TooltipText=Loc.T("Balanced 25%, Cautious 45%, Aggressive 15%. Tactical AI only; manual orders take priority.");
         repairControlButton=ButtonAt(sidebar,"Repair",new(18,610),new(124,30),()=>{
             if(!running||sim.Finished||BattleSuspended)return;var b=SelectedBuilding();
-            if(b!=null&&b.Ready){b.RepairEnabled=!b.RepairEnabled;lastEvent=Loc.T(b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.");}
+            if(b!=null&&b.Ready){sim.SetPlayerRepair(b,!b.RepairEnabled);lastEvent=Loc.T(b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.");}
         });
-        salvageControlButton=ButtonAt(sidebar,"Salvage",new(150,610),new(124,30),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellBuilding(b,out lastEvent);});
+        salvageControlButton=ButtonAt(sidebar,"Salvage",new(150,610),new(124,30),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellPlayerBuilding(b,out lastEvent);});
         salvageControlButton.TooltipText=Loc.T("Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.");
         cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(18,649),new(256,30),()=>{
             if(BattleSuspended)return;var b=SelectedBuilding();if(b==null)return;
-            if(!b.Ready)sim.CancelBuilding(b,out lastEvent);
-            else if(sim.CancelProduction(b))lastEvent=Loc.T("Last order cancelled. Full refund.");
+            if(!b.Ready)sim.CancelPlayerBuilding(b,out lastEvent);
+            else if(sim.CancelPlayerProduction(b))lastEvent=Loc.T("Last order cancelled. Full refund.");
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(18,710),new(256,30),SelectAll);
         network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
@@ -120,7 +120,7 @@ public partial class Main
         bottomHud.Visible=false;hud.Visible=running;feed.Visible=running;
         if(fieldManualButton!=null)fieldManualButton.Visible=running;
         var e=sim.Teams[0];
-        hud.Text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",(int)e.Credits,sim.Demand(0),sim.Supply(0),sim.MobileCount(0),Simulation.UnitCap,BattleSuspended?Loc.T("PAUSED"):$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",Maps.DisplayName(sim.MapIndex),Difficulties.Get(sim.Difficulty).Name,(int)Math.Max(0,sim.Base(0).Hp)):Loc.T("SIGNAL FRONT   /   BASE OPERATIONS");
+        hud.Text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",(int)e.Credits,sim.Demand(0),sim.Supply(0),sim.MobileCount(0),Simulation.UnitCap,BattleSuspended?Loc.T("PAUSED"):$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",BattleMapName,Difficulties.Get(sim.Difficulty).Name,(int)Math.Max(0,sim.Base(0).Hp)):Loc.T("SIGNAL FRONT   /   BASE OPERATIONS");
         hud.TooltipText=hud.Text;hud.Text=string.Join("\n",hud.Text.Split('\n')[0].Split("     "));
         hud.AddThemeFontSizeOverride("font_size",11);
         economyHint.Text=placing.HasValue?Loc.F("PLACE {0}\nClick terrain / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
@@ -233,15 +233,15 @@ public partial class Main
         // Their combat orders take priority over changing the producer's rally point.
         bool troopsSelected=sim.Units.Any(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
         if(b.Pressed&&b.ButtonIndex==MouseButton.Right&&!troopsSelected&&SelectedBuilding() is { } factory&&IsProductionBuilding(factory)&&factory.Ready)
-        {var p=Unproject(b.Position);if(factory.Kind==Kind.Refinery){sim.SetRefineryRally(factory,p,out lastEvent);return true;}if(sim.CanSetRally(factory,p)){factory.Rally=p;lastEvent=Loc.T("Rally point updated.");}else lastEvent=Loc.T(factory.Kind==Kind.Shipyard?"Choose navigable water connected to this shipyard.":"Choose reachable terrain for the rally point.");return true;}
+        {var p=Unproject(b.Position);sim.SetPlayerRally(factory,p,out lastEvent);return true;}
         return false;
     }
     private void DrawEconomy()
     {
         DrawDefenseCoverage();
-        foreach(var ore in sim.Ores.Where(o=>sim.IsExplored(0,o.Position)))
+        foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
-            int known=sim.KnownOreAmount(0,ore);
+            int known=ViewerOreAmount(ore);
             DrawOreDeposit(Project(ore.Position),known==0);
         }
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
@@ -249,7 +249,7 @@ public partial class Main
             var goal=(Vector2)Simulation.Cell(Unproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
             Diamond(Project(goal),27,16,new Color(ok?cyan:red,.6f));
             // Show actual exclusion distances around neighboring structures, not sprite bounds.
-            foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&sim.CanSee(0,u)&&u.Position.DistanceTo(goal)<8))
+            foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))
             {
                 float clearance=sim.BuildingSeparation(placing.Value,neighbor.Kind);
                 bool overlaps=neighbor.Position.DistanceTo(goal)<clearance;

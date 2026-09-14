@@ -11,13 +11,13 @@ public sealed partial class Simulation
     private void TickRelay(float dt)
     {
         var nearby=Units.Where(u=>u.Ready&&!u.Building&&u.Armed&&u.Position.DistanceTo(RelayPosition)<=1.5f).ToArray();
-        RelayContested=nearby.Any(u=>u.Team==0)&&nearby.Any(u=>u.Team==1);
+        RelayContested=nearby.Select(u=>Participants?.Players[u.Team].AllianceId??u.Team).Distinct().Count()>1;
         if(RelayContested)return;
         var infantry=nearby.FirstOrDefault(u=>u.Kind is Kind.Infantry or Kind.Rocket);
         if(infantry==null){RelayProgress=Math.Max(0,RelayProgress-dt);if(RelayProgress==0)RelayCapturing=-1;return;}
         int team=infantry.Team;
-        if(team==RelayOwner){RelayCapturing=-1;RelayProgress=0;return;}
-        if(RelayCapturing!=team){RelayCapturing=team;RelayProgress=0;}
+        if(AreAllied(team,RelayOwner)){RelayCapturing=-1;RelayProgress=0;return;}
+        if(!AreAllied(RelayCapturing,team)){RelayCapturing=team;RelayProgress=0;}
         RelayProgress+=dt;
         if(RelayProgress>=8){RelayOwner=team;RelayProgress=0;RelayCapturing=-1;Notice=team==0?"Relay secured: vision and forward construction online.":"Enemy secured the relay.";RefreshVision();}
     }
@@ -26,7 +26,7 @@ public sealed partial class Simulation
         if(RelayOwner<0)return;
         for(int x=Math.Max(0,(int)RelayPosition.X-6);x<=Math.Min(Width-1,(int)RelayPosition.X+6);x++)
         for(int y=Math.Max(0,(int)RelayPosition.Y-6);y<=Math.Min(Height-1,(int)RelayPosition.Y+6);y++)
-        {var p=new Vector2(x,y);if(p.DistanceTo(RelayPosition)<=6&&ClearShot(RelayPosition,p)){Visible[RelayOwner,x,y]=true;Explored[RelayOwner,x,y]=true;}}
+        {var p=new Vector2(x,y);if(p.DistanceTo(RelayPosition)<=6&&ClearShot(RelayPosition,p)){foreach(var owner in Enumerable.Range(0,Teams.Length).Where(t=>AreAllied(t,RelayOwner))){Visible[owner,x,y]=true;Explored[owner,x,y]=true;}}}
     }
 }
 public partial class Main

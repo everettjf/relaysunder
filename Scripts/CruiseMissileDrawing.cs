@@ -19,7 +19,7 @@ public partial class Main
         {
             float progress=Mathf.Clamp((sim.Time-missile.Fired)/Mathf.Max(.001f,missile.Impact-missile.Fired),0,1);
             var world=missile.From.Lerp(missile.To,progress);
-            if(missile.Team!=0&&!sim.IsVisible(0,world))continue;
+            if(missile.Team!=0&&!ViewerVisible(world))continue;
             var p=Project(world)+new Vector2(0,-18-Mathf.Sin(progress*Mathf.Pi)*28);
             var direction=(Project(missile.To)-Project(missile.From)).Normalized();
             DrawLine(p-direction*20,p,new Color(1,.65f,.22f,.5f),5,true);

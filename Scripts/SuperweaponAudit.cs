@@ -131,7 +131,7 @@ public partial class Main
             stormButton.EmitSignal(Button.SignalName.Pressed);
             if(!targetingStorm)throw new Exception("The storm button did not start targeting");
             mouse=Project(target);
-            if(!sim.IsVisible(0,target))throw new Exception("The audit target is not visible to the player");
+            if(!ViewerVisible(target))throw new Exception("The audit target is not visible to the player");
             StormInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Left,Position=mouse});
             if(sim.Storms.Count!=1||targetingStorm)
                 throw new Exception($"The targeting click did not cast the storm ({sim.Storms.Count} strikes, targeting={targetingStorm})");
@@ -300,7 +300,7 @@ public partial class Main
             if(!targetingField)throw new Exception("The field button did not start targeting");
             mouse=Project(domeTarget);
             ChronoFieldInput(new InputEventMouseButton{Pressed=true,ButtonIndex=MouseButton.Left,Position=mouse});
-            if(sim.Fields.Count!=1)throw new Exception($"The field click did not raise the dome: {lastEvent} targeting={targetingField} terrain={sim.Terrain(Simulation.Cell(domeTarget))} visible={sim.IsVisible(0,domeTarget)}");
+            if(sim.Fields.Count!=1)throw new Exception($"The field click did not raise the dome: {lastEvent} targeting={targetingField} terrain={sim.Terrain(Simulation.Cell(domeTarget))} visible={ViewerVisible(domeTarget)}");
             sim.ApplyDamage(guarded,300);
             if(guarded.Hp!=guarded.MaxHp)throw new Exception("The dome did not absorb the damage");
             QueueRedraw();await DrawFrame();

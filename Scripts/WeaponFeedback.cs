@@ -6,7 +6,7 @@ public partial class Main
     {
         foreach(var shot in sim.Shots)
         {
-            if(!sim.IsVisible(0,shot.From)||!sim.IsVisible(0,shot.To))continue;
+            if(!ViewerVisible(shot.From)||!ViewerVisible(shot.To))continue;
             float age=sim.Time-shot.At;
             if(age<0||age>=.24f)continue;
             if(shot.Photon)

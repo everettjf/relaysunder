@@ -5,7 +5,7 @@ public sealed partial class Simulation
 {
     private void TickPhotonArray(Unit tower,float dt)
     {
-        bool Valid(Unit? target)=>target!=null&&target.Alive&&target.Team!=tower.Team&&Combat.CanTarget(tower,target)&&CanSee(tower.Team,target)&&tower.Position.DistanceTo(target.Position)<=tower.Range&&ClearShot(tower.Position,target.Position);
+        bool Valid(Unit? target)=>target!=null&&target.Alive&&AreHostile(target.Team,tower.Team)&&Combat.CanTarget(tower,target)&&CanSee(tower.Team,target)&&tower.Position.DistanceTo(target.Position)<=tower.Range&&ClearShot(tower.Position,target.Position);
         if(tower.DisabledUntil>Time||Supply(tower.Team)<Demand(tower.Team))
         {tower.PhotonCharge=0;tower.Target=-1;return;}
         var target=Get(tower.Target);
@@ -26,7 +26,7 @@ public sealed partial class Simulation
             contributor.PhotonCharge=0;contributor.Cooldown=Combat.Reload(contributor.Kind);contributor.Target=-1;
             Shots.Add(new(contributor.Position,tower.Position,false,Time,Photon:true,PhotonLink:true));
         }
-        ApplyDamage(target,Combat.Damage(tower,target)*(1+.5f*contributors.Length));
+        ApplyDamage(target,Combat.Damage(tower,target)*(1+.5f*contributors.Length),tower.Team);
         Shots.Add(new(tower.Position,target.Position,false,Time,Photon:true));
         tower.PhotonCharge=0;tower.Cooldown=Combat.Reload(tower.Kind);
     }

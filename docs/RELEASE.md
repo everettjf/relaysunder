@@ -2,7 +2,11 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
-## Where this build stands
+## Latest local candidate — 2026-09-13
+
+The defense/counterplay candidate passes the full native/determinism sweep **22/22**, with **1348** rules and independently extracted archive verification. Exact identity is in [PLAYTEST_CANDIDATE.md](PLAYTEST_CANDIDATE.md); [optimization evidence](playtests/defense-optimization-2026-09-13.md) records the controlled matches and remaining limits. This supersedes older counts below, which are historical checkpoints. Public distribution and M1–M4 human/hardware acceptance remain open.
+
+## Historical checkpoints
 
 **Verified here, with evidence in this file and `playtests/`**
 

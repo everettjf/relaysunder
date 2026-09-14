@@ -9,6 +9,13 @@ namespace SignalFront;
 public sealed class SavedGame
 {
     public int Version=4;
+    public ParticipantConfig[]? Participants;
+    public List<ParticipantStrategy> ModelStrategies=new();
+    public List<ParticipantModelUsage> ModelUsage=new();
+    public bool SharedAllianceVision;
+    public ParticipantMap Battlefield;
+    public int ParticipantRulesRevision; // Missing in archived records means revision 0.
+    public float[]? ParticipantDirectorTimes;
     public bool ExpandedMap;
     public int MapIndex;
     public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;
@@ -44,21 +51,33 @@ public static class SaveGame
     {
         if(json.Length>4_000_000)throw new InvalidDataException("Save file is too large.");
         var s=JsonSerializer.Deserialize<SavedGame>(json,Options)??throw new InvalidDataException("Empty save file.");
+        if(s.ParticipantRulesRevision is <0 or >1)throw new InvalidDataException("Unsupported participant rules revision.");
         if(!Enum.IsDefined(s.Difficulty))throw new InvalidDataException("Unsupported difficulty.");
         if(s.MapIndex<0||s.MapIndex>=Maps.All.Length)throw new InvalidDataException("Unsupported map.");
-        if(s.Version is not (1 or 2 or 3 or 4))throw new InvalidDataException("Unsupported save version.");
+        if(s.Version is not (1 or 2 or 3 or 4 or 5))throw new InvalidDataException("Unsupported save version.");
         if((s.Version<3||!s.ExpandedMap)&&s.MapIndex>=Maps.LegacyCount)throw new InvalidDataException("Large maps require expanded geometry.");
-        var map=Maps.Get(s.MapIndex,s.Version>=3&&s.ExpandedMap);
+        MatchParticipants? participants=null;
+        if(s.Participants!=null)
+        {
+            if(s.Version!=5||!s.ExpandedMap)throw new InvalidDataException("Participant match requires expanded version 5 save.");
+            try{participants=new MatchParticipants(s.Participants,s.SharedAllianceVision,s.Battlefield);}
+            catch(ArgumentException e){throw new InvalidDataException("Invalid participant configuration.",e);}
+        }
+        int ownerCount=participants?.Players.Count??2;
+        bool Owner(int id)=>id>=0&&id<ownerCount;
+        if(participants!=null&&(s.ParticipantDirectorTimes?.Length!=ownerCount||s.ParticipantDirectorTimes.Any(t=>!float.IsFinite(t)||t<0)))
+            throw new InvalidDataException("Invalid participant director state.");
+        var map=participants==null?Maps.Get(s.MapIndex,s.Version>=3&&s.ExpandedMap):ParticipantBattlefield.Create(ownerCount,participants!.Battlefield);
         bool AirPoint(Vector2 p)=>float.IsFinite(p.X)&&float.IsFinite(p.Y)&&p.X>=0&&p.Y>=0&&p.X<map.Width&&p.Y<map.Height;
         bool Fin(float n)=>float.IsFinite(n);
         bool Point(Vector2 p)=>Fin(p.X)&&Fin(p.Y)&&Math.Abs(p.X)<100&&Math.Abs(p.Y)<100;
-        if(s.Units==null||s.Units.Count is <2 or >2048||s.Teams?.Length!=2||s.Ores==null||s.Ores.Count>64||s.Shells==null||s.Shells.Count>1024||s.Supports==null||s.Supports.Count>32||s.Storms==null||s.Storms.Count>8||s.Radiation==null||s.Radiation.Count>8||s.ChronoShifts==null||s.ChronoShifts.Count>4||s.Fields==null||s.Fields.Count>4||s.Rocks==null||s.Rocks.Count>map.Width*map.Height||s.Explored?.Length!=2*map.Width*map.Height||s.Memory==null||s.Memory.Count>128||!Fin(s.Time)||s.Time<0||!Fin(s.DirectorAt)||!Fin(s.Gap)||s.Gap<.5||s.Gap>5||s.Model==null||s.Model.Length>200||s.RelayOwner is <-1 or >1||s.RelayCapturing is <-1 or >1||!Fin(s.RelayProgress)||s.RelayProgress<0||s.RelayProgress>8)throw new InvalidDataException("Invalid save metadata.");
+        if(s.Units==null||s.Units.Count is <2 or >2048||s.Teams?.Length!=ownerCount||s.Ores==null||s.Ores.Count>64||s.Shells==null||s.Shells.Count>1024||s.Supports==null||s.Supports.Count>32||s.Storms==null||s.Storms.Count>8||s.Radiation==null||s.Radiation.Count>8||s.ChronoShifts==null||s.ChronoShifts.Count>4||s.Fields==null||s.Fields.Count>4||s.Rocks==null||s.Rocks.Count>map.Width*map.Height||s.Explored?.Length!=ownerCount*map.Width*map.Height||s.Memory==null||s.Memory.Count>128||!Fin(s.Time)||s.Time<0||!Fin(s.DirectorAt)||!Fin(s.Gap)||s.Gap<.5||s.Gap>5||s.Model==null||s.Model.Length>200||(s.RelayOwner!=-1&&!Owner(s.RelayOwner))||(s.RelayCapturing!=-1&&!Owner(s.RelayCapturing))||!Fin(s.RelayProgress)||s.RelayProgress<0||s.RelayProgress>8)throw new InvalidDataException("Invalid save metadata.");
         if(s.Units.Any(u=>u==null)||s.Shells.Any(s=>s==null)||s.Memory.Any(m=>m==null))throw new InvalidDataException("Missing save entries.");
         if(s.Units.Select(u=>u.Id).Distinct().Count()!=s.Units.Count)throw new InvalidDataException("Duplicate unit IDs.");
         foreach(var u in s.Units)
         {
             if(u.MiningRally!=-1&&(u.Kind!=Kind.Refinery||!s.Ores.Any(o=>o!=null&&o.Id==u.MiningRally)))throw new InvalidDataException("Invalid refinery ore assignment.");
-            if(u.Id<0||u.Id>1_000_000||u.Team is <0 or >1||!Enum.IsDefined(u.Kind)||!Enum.IsDefined(u.RetreatPolicy)||!Enum.IsDefined(u.Faction)||!Fin(u.PassUntil)||!Point(u.PassHeading)||!Fin(u.LastDecisionAt)||!Fin(u.DisabledUntil)||!Point(u.Position)||!Point(u.Goal)||!Point(u.Rally)||!Point(u.Facing)||!Fin(u.Hp)||!Fin(u.Cooldown)||!Fin(u.Construction)||!Fin(u.Deployed)||!Fin(u.PhotonCharge)||u.PhotonCharge<0||u.PhotonCharge>1||!Fin(u.RepathAt)||!Fin(u.LastRequest)||!Fin(u.HarvestRadius)||u.HarvestRadius<0||u.Cargo is <0 or >160||u.AiLevel is <0 or >1||(!Fin(u.LockUntil)&&!float.IsPositiveInfinity(u.LockUntil))||u.Path==null||u.Path.Count>map.Width*map.Height||u.Path.Any(p=>!Point(p))||u.Queue==null||u.Queue.Count>5||u.Action==null||!new[]{"hold","move","attack","advance","repair","retreat","harvest","capture","scout"}.Contains(u.Action)||u.Reason==null||u.Reason.Length>2000||u.Source==null||u.Source.Length>100)throw new InvalidDataException("Invalid unit state.");
+            if(u.Id<0||u.Id>1_000_000||!Owner(u.Team)||!Enum.IsDefined(u.Kind)||!Enum.IsDefined(u.RetreatPolicy)||!Enum.IsDefined(u.Faction)||!Fin(u.PassUntil)||!Point(u.PassHeading)||!Fin(u.LastDecisionAt)||!Fin(u.DisabledUntil)||!Point(u.Position)||!Point(u.Goal)||!Point(u.Rally)||!Point(u.Facing)||!Fin(u.Hp)||!Fin(u.Cooldown)||!Fin(u.Construction)||!Fin(u.Deployed)||!Fin(u.PhotonCharge)||u.PhotonCharge<0||u.PhotonCharge>1||!Fin(u.RepathAt)||!Fin(u.LastRequest)||!Fin(u.HarvestRadius)||u.HarvestRadius<0||u.Cargo is <0 or >160||u.AiLevel is <0 or >1||(!Fin(u.LockUntil)&&!float.IsPositiveInfinity(u.LockUntil))||u.Path==null||u.Path.Count>map.Width*map.Height||u.Path.Any(p=>!Point(p))||u.Queue==null||u.Queue.Count>5||u.Action==null||!new[]{"hold","move","attack","advance","repair","retreat","harvest","capture","scout"}.Contains(u.Action)||u.Reason==null||u.Reason.Length>2000||u.Source==null||u.Source.Length>100)throw new InvalidDataException("Invalid unit state.");
             if(u.Airborne&&(!AirPoint(u.Position)||!AirPoint(u.Goal)||u.Path.Any(p=>!AirPoint(p))))throw new InvalidDataException("Invalid airborne position.");
             if(u.Seaborne)
             {
@@ -72,16 +91,33 @@ public static class SaveGame
                 throw new InvalidDataException("Invalid transport cargo.");
             foreach(var q in u.Queue)if(q==null||!Enum.IsDefined(q.Kind)||Content.Get(q.Kind).Producer!=u.Kind||!Fin(q.Remaining))throw new InvalidDataException("Invalid production queue.");
         }
-        for(int team=0;team<2;team++)if(s.Units.Count(u=>u.Team==team&&u.Kind==Kind.Base)!=1||!s.Units.Any(u=>u.Team==team&&u.Kind==Kind.Base&&u.Alive))throw new InvalidDataException("Save has no active command core.");
-        if(s.Teams.Any(e=>e==null||!Fin(e.Credits)||e.Credits<0||!Enum.IsDefined(e.Faction)||!Fin(e.SupportReadyAt)||!Fin(e.MissileThreatUntil)||e.MissileThreatUntil<0||e.MissileThreatUntil>s.Time+60.1f||e.DefaultAi is <0 or >1||!Fin(e.StormCharge)||e.StormCharge<0||e.StormCharge>Simulation.StormChargeSeconds+.01f||!Fin(e.StormChargedAt)||e.StormChargedAt<-1||e.StormConduit<-1||e.StormConduit>1_000_000||!Fin(e.NukeCharge)||e.NukeCharge<0||e.NukeCharge>Simulation.NukeChargeSeconds+.01f||!Fin(e.NukeChargedAt)||e.NukeChargedAt<-1||e.NukeSilo<-1||e.NukeSilo>1_000_000||!Fin(e.ChronoCharge)||e.ChronoCharge<0||e.ChronoCharge>Simulation.ChronoChargeSeconds+.01f||!Fin(e.ChronoChargedAt)||e.ChronoChargedAt<-1||e.ChronoChamber<-1||e.ChronoChamber>1_000_000||!Fin(e.FieldCharge)||e.FieldCharge<0||e.FieldCharge>Simulation.FieldChargeSeconds+.01f||!Fin(e.FieldChargedAt)||e.FieldChargedAt<-1||e.FieldEmitter<-1||e.FieldEmitter>1_000_000)||s.Ores.Any(o=>o==null||!Point(o.Position)||o.Amount<0)||s.Ores.Select(o=>o.Id).Distinct().Count()!=s.Ores.Count||s.Rocks.Any(p=>!Point(p))||s.Memory.Any(m=>m.Team is <0 or >1||m.Amount<0||!s.Ores.Any(o=>o.Id==m.Id))||s.Shells.Any(s=>s.Team is <0 or >1||!Point(s.From)||!Point(s.To)||!Fin(s.Fired)||!Fin(s.Impact)||s.Impact<s.Fired))throw new InvalidDataException("Invalid world state.");
-        if(s.Supports.Any(v=>v==null||v.Team is <0 or >1||!Enum.IsDefined(v.Faction)||!Point(v.Target)||!Fin(v.Activates)))throw new InvalidDataException("Invalid support state.");
-        if(s.Storms.Any(v=>v==null||v.Team is <0 or >1||!Point(v.Target)||!Fin(v.Activates)||!Fin(v.Ends)||v.Ends<v.Activates||v.Pulses<0))
+        for(int team=0;team<ownerCount;team++)if(s.Units.Count(u=>u.Team==team&&u.Kind==Kind.Base)!=1||(participants==null&&!s.Units.Any(u=>u.Team==team&&u.Kind==Kind.Base&&u.Alive)))throw new InvalidDataException("Save has no active command core.");
+        if(s.ModelUsage==null||s.ModelUsage.Count>ownerCount||s.ModelUsage.Any(u=>u==null||participants==null||!Owner(u.Owner)||u.Requests<0||u.Requests>100000||u.Tokens<0||u.Failures<0)||
+            s.ModelUsage.Select(u=>u.Owner).Distinct().Count()!=s.ModelUsage.Count)throw new InvalidDataException("Invalid model usage state.");
+        if(s.ModelStrategies==null||s.ModelStrategies.Count>ownerCount||s.ModelStrategies.Any(p=>p==null||!Owner(p.Owner)||!Owner(p.Enemy)||
+            !float.IsFinite(p.Until)||p.Until<0||p.Until>s.Time+45.1f||!new[]{"balanced","armor","siege"}.Contains(p.Production))||
+            s.ModelStrategies.Select(p=>p.Owner).Distinct().Count()!=s.ModelStrategies.Count||
+            s.ModelStrategies.Any(p=>participants==null||!participants.AreHostile(p.Owner,p.Enemy)||!participants.Players[p.Owner].Model.Roles.HasFlag(ModelRole.Strategy)))
+            throw new InvalidDataException("Invalid model strategy state.");
+        if(participants!=null)
+        {
+            foreach(var player in participants.Players)
+            {
+                if(s.Teams[player.Id]==null||s.Teams[player.Id].Faction!=player.Faction)throw new InvalidDataException("Participant faction does not match economy.");
+                if(!s.Units.Single(u=>u.Team==player.Id&&u.Kind==Kind.Base).Alive&&
+                    s.Units.Any(u=>u.Team==player.Id&&(u.Alive||u.Queue.Count>0||u.Passengers.Count>0)))
+                    throw new InvalidDataException("Eliminated owner retains active assets.");
+            }
+        }
+        if(s.Teams.Any(e=>e==null||!Fin(e.Credits)||e.Credits<0||!Enum.IsDefined(e.Faction)||!Fin(e.SupportReadyAt)||!Fin(e.MissileThreatUntil)||e.MissileThreatUntil<0||e.MissileThreatUntil>s.Time+60.1f||e.DefaultAi is <0 or >1||!Fin(e.StormCharge)||e.StormCharge<0||e.StormCharge>Simulation.StormChargeSeconds+.01f||!Fin(e.StormChargedAt)||e.StormChargedAt<-1||e.StormConduit<-1||e.StormConduit>1_000_000||!Fin(e.NukeCharge)||e.NukeCharge<0||e.NukeCharge>Simulation.NukeChargeSeconds+.01f||!Fin(e.NukeChargedAt)||e.NukeChargedAt<-1||e.NukeSilo<-1||e.NukeSilo>1_000_000||!Fin(e.ChronoCharge)||e.ChronoCharge<0||e.ChronoCharge>Simulation.ChronoChargeSeconds+.01f||!Fin(e.ChronoChargedAt)||e.ChronoChargedAt<-1||e.ChronoChamber<-1||e.ChronoChamber>1_000_000||!Fin(e.FieldCharge)||e.FieldCharge<0||e.FieldCharge>Simulation.FieldChargeSeconds+.01f||!Fin(e.FieldChargedAt)||e.FieldChargedAt<-1||e.FieldEmitter<-1||e.FieldEmitter>1_000_000)||s.Ores.Any(o=>o==null||!Point(o.Position)||o.Amount<0)||s.Ores.Select(o=>o.Id).Distinct().Count()!=s.Ores.Count||s.Rocks.Any(p=>!Point(p))||s.Memory.Any(m=>!Owner(m.Team)||m.Amount<0||!s.Ores.Any(o=>o.Id==m.Id))||s.Shells.Any(s=>!Owner(s.Team)||!Point(s.From)||!Point(s.To)||!Fin(s.Fired)||!Fin(s.Impact)||s.Impact<s.Fired))throw new InvalidDataException("Invalid world state.");
+        if(s.Supports.Any(v=>v==null||!Owner(v.Team)||!Enum.IsDefined(v.Faction)||!Point(v.Target)||!Fin(v.Activates)))throw new InvalidDataException("Invalid support state.");
+        if(s.Storms.Any(v=>v==null||!Owner(v.Team)||!Point(v.Target)||!Fin(v.Activates)||!Fin(v.Ends)||v.Ends<v.Activates||v.Pulses<0))
             throw new InvalidDataException("Invalid storm state.");
         if(s.Radiation.Any(v=>v==null||!Point(v.Center)||!Fin(v.Until)||!Fin(v.NextTick)))
             throw new InvalidDataException("Invalid radiation state.");
-        if(s.ChronoShifts.Any(v=>v==null||v.Team is <0 or >1||!Point(v.Target)||!Fin(v.Activates)))
+        if(s.ChronoShifts.Any(v=>v==null||!Owner(v.Team)||!Point(v.Target)||!Fin(v.Activates)))
             throw new InvalidDataException("Invalid chrono state.");
-        if(s.Fields.Any(v=>v==null||v.Team is <0 or >1||!Point(v.Center)||!Fin(v.From)||!Fin(v.Until)||v.Until<v.From))
+        if(s.Fields.Any(v=>v==null||!Owner(v.Team)||!Point(v.Center)||!Fin(v.From)||!Fin(v.Until)||v.Until<v.From))
             throw new InvalidDataException("Invalid field state.");
         return s;
     }
@@ -123,12 +159,12 @@ public sealed partial class Simulation
 {
     public SavedGame Snapshot(string model="qwen2.5:7b",bool tactical=true,float gap=1)
     {
-        var explored=new bool[2*Width*Height];for(int t=0;t<2;t++)for(int x=0;x<Width;x++)for(int y=0;y<Height;y++)explored[(t*Width+x)*Height+y]=Explored[t,x,y];
-        return new(){ExpandedMap=ExpandedMap,Difficulty=Difficulty,MapIndex=MapIndex,Model=model,Tactical=tactical,Gap=gap,Time=Time,DirectorAt=directorAt,Applied=Applied,ComputerEnabled=ComputerEnabled,Units=Units.ToList(),Ores=Ores.ToList(),Shells=Shells.ToList(),Supports=Supports.ToList(),Storms=Storms.ToList(),Radiation=Radiation.ToList(),ChronoShifts=ChronoShifts.ToList(),Fields=Fields.ToList(),Teams=Teams.ToArray(),Rocks=Rocks.Select(r=>(Vector2)r).ToList(),Explored=explored,Memory=knownOre.Select(p=>new OreMemory(p.Key.Team,p.Key.Ore,p.Value)).ToList(),RelayOwner=RelayOwner,RelayCapturing=RelayCapturing,RelayProgress=RelayProgress,RelayContested=RelayContested};
+        var explored=new bool[Teams.Length*Width*Height];for(int t=0;t<Teams.Length;t++)for(int x=0;x<Width;x++)for(int y=0;y<Height;y++)explored[(t*Width+x)*Height+y]=Explored[t,x,y];
+        return new(){ModelUsage=ModelUsage.Values.ToList(),ModelStrategies=ModelStrategies.Values.Where(p=>p.Until>Time).ToList(),Version=Participants==null?4:5,ParticipantRulesRevision=Participants==null?0:ParticipantRulesRevision,Participants=Participants?.Players.ToArray(),SharedAllianceVision=Participants?.SharedAllianceVision??false,Battlefield=Participants?.Battlefield??ParticipantMap.Convergence,ParticipantDirectorTimes=Participants==null?null:directorTimes.ToArray(),ExpandedMap=ExpandedMap,Difficulty=Difficulty,MapIndex=MapIndex,Model=model,Tactical=tactical,Gap=gap,Time=Time,DirectorAt=directorAt,Applied=Applied,ComputerEnabled=ComputerEnabled,Units=Units.ToList(),Ores=Ores.ToList(),Shells=Shells.ToList(),Supports=Supports.ToList(),Storms=Storms.ToList(),Radiation=Radiation.ToList(),ChronoShifts=ChronoShifts.ToList(),Fields=Fields.ToList(),Teams=Teams.ToArray(),Rocks=Rocks.Select(r=>(Vector2)r).ToList(),Explored=explored,Memory=knownOre.Select(p=>new OreMemory(p.Key.Team,p.Key.Ore,p.Value)).ToList(),RelayOwner=RelayOwner,RelayCapturing=RelayCapturing,RelayProgress=RelayProgress,RelayContested=RelayContested};
     }
     public static Simulation Restore(SavedGame s)
     {
-        var sim=new Simulation(s.MapIndex,expandedMap:s.Version>=3&&s.ExpandedMap){Difficulty=s.Difficulty,Time=s.Time,directorAt=s.DirectorAt,Applied=s.Applied,ComputerEnabled=s.ComputerEnabled,RelayOwner=s.RelayOwner,RelayCapturing=s.RelayCapturing,RelayProgress=s.RelayProgress,RelayContested=s.RelayContested};
+        var sim=new Simulation(s.MapIndex,expandedMap:s.Version>=3&&s.ExpandedMap,participants:s.Participants==null?null:new MatchParticipants(s.Participants,s.SharedAllianceVision,s.Battlefield)){ParticipantRulesRevision=s.ParticipantRulesRevision,Difficulty=s.Difficulty,Time=s.Time,directorAt=s.DirectorAt,Applied=s.Applied,ComputerEnabled=s.ComputerEnabled,RelayOwner=s.RelayOwner,RelayCapturing=s.RelayCapturing,RelayProgress=s.RelayProgress,RelayContested=s.RelayContested};
         sim.Units.Clear();sim.Units.AddRange(s.Units);// A lifter holds its passengers outside `Units`, so their ids count when the next one is allocated.
         var allIds=sim.Units.Select(u=>u.Id).Concat(sim.Units.SelectMany(u=>u.Passengers).Select(p=>p.Id)).ToArray();
         sim.nextId=(allIds.Length==0?0:allIds.Max())+1;
@@ -138,10 +174,17 @@ sim.Storms.Clear();foreach(var storm in s.Storms)sim.Storms.Add(storm);
 sim.Radiation.Clear();foreach(var zone in s.Radiation)sim.Radiation.Add(zone);
 sim.ChronoShifts.Clear();foreach(var shift in s.ChronoShifts)sim.ChronoShifts.Add(shift);
 sim.Fields.Clear();foreach(var field in s.Fields)sim.Fields.Add(field);sim.Rocks.Clear();foreach(var p in s.Rocks)sim.Rocks.Add(Cell(p));
-        for(int t=0;t<2;t++){sim.Teams[t]=s.Teams[t];for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Explored[t,x,y]=s.Explored[(t*sim.Width+x)*sim.Height+y];}
+        for(int t=0;t<sim.Teams.Length;t++){sim.Teams[t]=s.Teams[t];for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Explored[t,x,y]=s.Explored[(t*sim.Width+x)*sim.Height+y];}
         sim.knownOre.Clear();foreach(var m in s.Memory)sim.knownOre[(m.Team,m.Id)]=m.Amount;
         // Deferred path requests are transient; a restored unit re-requests its route on the next tick.
         sim.ResetPathPlanning();
+        if(sim.Participants!=null)
+        {
+            Array.Copy(s.ParticipantDirectorTimes!,sim.directorTimes,sim.Teams.Length);
+            sim.ResolveParticipantEliminations();
+            foreach(var plan in s.ModelStrategies)sim.ModelStrategies[plan.Owner]=plan;
+            foreach(var usage in s.ModelUsage)sim.ModelUsage[usage.Owner]=usage;
+        }
         sim.RefreshVision();sim.Notice="Save restored. Press Pause to resume.";return sim;
     }
 }

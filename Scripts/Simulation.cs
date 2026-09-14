@@ -53,7 +53,16 @@ public sealed class Unit
 public sealed class Production(Kind kind) { public Kind Kind = kind; public float Remaining = Content.Get(kind).Seconds; }
 public sealed class QueuedOrder(string action,int target,Vector2 goal) { public string Action = action; public int Target = target; public Vector2 Goal = goal; }
 // One external input, stamped with the tick it arrived on and enough information to replay it.
-public sealed record ReplayEntry(int Tick,int UnitId,string Action,int Target,float GoalX,float GoalY,string Reason,bool Queued);
+public sealed record ReplayEntry(int Tick,int UnitId,string Action,int Target,float GoalX,float GoalY,string Reason,bool Queued)
+{
+    public int Owner {get;init;}=-1;
+    public bool ModelOrder {get;init;}
+    public int Revision {get;init;}=-1;
+    public ParticipantStrategy? Strategy {get;init;}
+    public ParticipantModelUsage? Usage {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int[]? PassengerIds {get;init;}
+}
 public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
 public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil;
     // Superweapon charge, owned by the conduit: StormCharge counts up while it stands powered, StormConduit
@@ -69,7 +78,7 @@ public sealed partial class Simulation
     public int Width=>Map.Width;
     public int Height=>Map.Height;
     public bool ExpandedMap {get;}
-    public MapDefinition Map=>Maps.Get(MapIndex,ExpandedMap);
+    public MapDefinition Map=>participantMap??Maps.Get(MapIndex,ExpandedMap);
     public const int UnitCap = 64;
     public const float BuildingClearance=3.5f;
     internal float DiagnosticBuildingClearance=BuildingClearance;
@@ -89,12 +98,18 @@ public sealed partial class Simulation
     public readonly byte[] Elevation=null!;
     public readonly bool[] RampCell=null!;
     public readonly List<Ore> Ores = new() { new(10000, new(2,3)), new(10001,new(21,17)), new(10002,new(8,17)), new(10003,new(15,3)) };
-    public readonly Economy[] Teams = { new(), new() };
+    public readonly Economy[] Teams;
     public float Time;
     public int Winner = -1, Applied;
     public bool Finished, ComputerEnabled = true;
     public bool Surrender(int team)
     {
+        if(Participants!=null)
+        {
+            bool accepted=SurrenderParticipant(team);
+            if(accepted&&Recording)Replay.Add(new(TickIndex,team,"surrender",-1,0,0,"Surrender",false){Owner=team});
+            return accepted;
+        }
         if(Finished||team<0||team>1)return false;
         Finished=true;Winner=1-team;EndReason=Loc.T(team==0?"You surrendered":"Opponent surrendered");
         return true;
@@ -103,25 +118,34 @@ public sealed partial class Simulation
     private int nextId;
     private float directorAt;
     public int MapIndex {get;private set;}
-    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true)
+    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true,MatchParticipants? participants=null)
     {
         if(mapIndex<0||mapIndex>=Maps.All.Length||!expandedMap&&mapIndex>=Maps.LegacyCount)throw new ArgumentOutOfRangeException(nameof(mapIndex));
-        Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;
+        Participants=participants;
+        Lifecycle=participants==null?null:new ParticipantLifecycle(participants);
+        participantMap=participants==null?null:ParticipantBattlefield.Create(participants.Players.Count,participants.Battlefield);
+        Teams=Enumerable.Range(0,participants?.Players.Count??2).Select(_=>new Economy()).ToArray();
+        directorTimes=new float[Teams.Length];
+        if(participants!=null)foreach(var player in participants.Players)Teams[player.Id].Faction=player.Faction;
+        else {Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;}
         MapIndex=mapIndex;ExpandedMap=expandedMap;var map=Map;
-        Visible=new bool[2,Width,Height];Explored=new bool[2,Width,Height];Elevation=new byte[Width*Height];RampCell=new bool[Width*Height];
+        Visible=new bool[Teams.Length,Width,Height];Explored=new bool[Teams.Length,Width,Height];Elevation=new byte[Width*Height];RampCell=new bool[Width*Height];
         if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
         ApplyMapElevation(map);
-        for(int i=0;i<Ores.Count;i++)Ores[i].Position=map.Ore[i];
-        Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));
-        foreach (int team in new[]{0,1})
+        if(participants!=null){Ores.Clear();for(int i=0;i<map.Ore.Length;i++)Ores.Add(new Ore(10000+i,map.Ore[i]));}
+        else for(int i=0;i<Ores.Count;i++)Ores[i].Position=map.Ore[i];
+        if(participants==null){Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));}
+        else foreach(var player in participants.Players)Spawn(player.Id,Kind.Base,ParticipantBattlefield.Start(participants.Players.Count,player.SpawnSlot));
+        foreach (int team in Enumerable.Range(0,Teams.Length))
         {
+            var initialOre=Ores[participants?.Players[team].SpawnSlot??team];
             var home=Base(team).Position;float x=home.X+(team==0?2:-2);
             Spawn(team,Kind.Infantry,new(x,home.Y-1)); Spawn(team,Kind.Infantry,new(x,home.Y+1));
-            var h=Spawn(team,Kind.Harvester,expandedMap?home+(Ores[team].Position-home).Normalized()*3:new(team==0?2:21,team==0?7:13));
-            Order(h,"harvest",Ores[team].Id,Ores[team].Position,"Initial mining assignment"); h.Source="Economy";
+            var h=Spawn(team,Kind.Harvester,expandedMap?home+(initialOre.Position-home).Normalized()*3:new(team==0?2:21,team==0?7:13));
+            Order(h,"harvest",initialOre.Id,initialOre.Position,"Initial mining assignment"); h.Source="Economy";
         }
         RefreshVision();
-        for(int team=0;team<2;team++){var c=Cell(Ores[team].Position);Explored[team,c.X,c.Y]=true;}
+        for(int team=0;team<Teams.Length;team++){var c=Cell(Ores[participants?.Players[team].SpawnSlot??team].Position);Explored[team,c.X,c.Y]=true;}
     }
     public Unit Spawn(int team, Kind kind, Vector2 p)
     {
@@ -345,10 +369,11 @@ public sealed partial class Simulation
     // Derived from the clock rather than stored, so a restored world reports the same tick as the one
     // that was saved without needing extra serialisation.
     public int TickIndex=>(int)MathF.Round(Time*30f);
-    private void RecordReplay(Unit u,string action,int target,Vector2 goal,string reason,bool queued)
+    private void RecordReplay(Unit u,string action,int target,Vector2 goal,string reason,bool queued,bool modelOrder=false)
     {
         if(!Recording)return;
-        Replay.Add(new ReplayEntry(TickIndex,u.Id,action,target,goal.X,goal.Y,reason.Length>70?reason[..70]:reason,queued));
+        Replay.Add(new ReplayEntry(TickIndex,u.Id,action,target,goal.X,goal.Y,reason.Length>70?reason[..70]:reason,queued)
+            {Owner=Participants==null?-1:u.Team,ModelOrder=Participants!=null&&modelOrder,Revision=Participants!=null&&modelOrder?u.Revision:-1});
     }
     // A stable hash of everything a replay must reproduce. Scheduling bookkeeping (revisions, request
     // ages, decision counters) is deliberately excluded: it does not affect the simulated world and
@@ -361,6 +386,18 @@ public sealed partial class Simulation
         Mix(TickIndex);Mix(RelayOwner);Mix((long)MathF.Round(RelayProgress*1000));
         Mix((long)MathF.Round(Teams[0].Credits));Mix((long)MathF.Round(Teams[1].Credits));
         Mix(Teams[0].Earned);Mix(Teams[1].Earned);Mix(Teams[0].Produced);Mix(Teams[1].Produced);
+        if(Participants!=null)
+        {
+            Mix(Teams.Length);
+            foreach(var player in Participants.Players)
+            {
+                Mix(player.Id);Mix(player.AllianceId);Mix((int)player.RuleSet);Mix((int)player.Controller);Mix((int)player.Difficulty);
+                Mix((long)MathF.Round(Teams[player.Id].Credits*1000));Mix(Teams[player.Id].Earned);Mix(Teams[player.Id].Produced);
+                Mix(Lifecycle!.IsActive(player.Id)?1:0);Mix((long)MathF.Round(directorTimes[player.Id]*1000));
+            }
+        }
+        foreach(var strategy in ModelStrategies.Values.Where(p=>p.Until>Time).OrderBy(p=>p.Owner))
+        {Mix(strategy.Owner);Mix(strategy.Enemy);MixText(strategy.Production);Mix(strategy.Expand?1:0);Mix((long)MathF.Round(strategy.Until*1000));}
         foreach(var ore in Ores.OrderBy(o=>o.Id)){Mix(ore.Id);Mix(ore.Amount);}
         foreach(var unit in Units.OrderBy(u=>u.Id))
         {
@@ -424,7 +461,7 @@ public sealed partial class Simulation
         {
             case "attack":
                 rejection="Attack target unavailable";if(t==null)return false;
-                rejection="Attack target friendly";if(t.Team==u.Team)return false;
+                rejection="Attack target friendly";if(!AreHostile(t.Team,u.Team))return false;
                 rejection="Attack target out of sight";if(!CanSee(u.Team,t))return false;
                 rejection="Unit cannot attack";if(!u.Armed)return false;
                 rejection="Weapon cannot target this layer";if(!Combat.CanTarget(u,t))return false;
@@ -432,14 +469,14 @@ public sealed partial class Simulation
                 goal=t.Position;break;
             case "repair":if(u.Kind!=Kind.Medic||t==null||t.Team!=u.Team||t.Id==u.Id||t.Airborne)return false;goal=t.Position;break;
             case "harvest":var ore=Ores.FirstOrDefault(o=>o.Id==target&&o.Amount>0);if(u.Kind!=Kind.Harvester||ore==null||!InHarvestArea(u,ore.Position)||!IsExplored(u.Team,ore.Position)||KnownOreAmount(u.Team,ore)==0)return false;rejection="No route to ore deposit";if(!CanReachOre(u,ore))return false;goal=ore.Position;break;
-            case "advance":if(!u.Armed||Time<150)return false;goal=Base(1-u.Team).Position;break;
+            case "advance":if(!u.Armed||Time<150)return false;goal=EnemyBase(u.Team).Position;break;
             case "retreat":if(!tactical||u.AiLevel==0)return false;goal=Base(u.Team).Position+new Vector2(u.Team==0?1:-1,2);break;
             case "capture":if(u.Kind is not (Kind.Infantry or Kind.Rocket)||target!=20000)return false;goal=RelayPosition;break;
             case "scout":if(u.Kind!=Kind.Wisp||!TryScoutSite(target,out goal))return false;break;
             case "hold":break;
             default:return false;
         }
-        rejection="";RecordReplay(u,action,target,goal,reason,false);Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
+        rejection="";RecordReplay(u,action,target,goal,reason,false,true);Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
     }
     public string BuildRequirement(int team,Kind kind)
     {
@@ -577,19 +614,32 @@ public sealed partial class Simulation
     internal void RunComputerDirectorForTest()=>ComputerTick();
     private void ComputerTick()
     {
-        if(!ComputerEnabled||Time<directorAt)return;var pressure=Difficulties.Get(Difficulty);directorAt=Time+pressure.DirectorInterval;
-        const int team=1;
-        if(FundRelayRecovery())return;
+        if(!ComputerEnabled)return;
+        if(Participants==null){if(Time<directorAt)return;directorAt=Time+Difficulties.Get(Difficulty).DirectorInterval;ComputerTick(1);return;}
+        foreach(var player in Participants.Players)
+        {
+            int team=player.Id;
+            if(!IsComputer(team)||Time<directorTimes[team])continue;
+            directorTimes[team]=Time+Difficulties.Get(DifficultyFor(team)).DirectorInterval;
+            ComputerTick(team);
+        }
+    }
+    private void ComputerTick(int team)
+    {
+        var pressure=Difficulties.Get(DifficultyFor(team));
+        pressure=pressure with {RecruitAt=Math.Max(10,pressure.RecruitAt+RulesFor(team).RecruitShift)};
+        TryRuleExpansion(team);
+        if(FundRelayRecovery(team))return;
         if(TryRecoverMiningExpansion(team))return;
         bool recovering=ReserveRecoveryFunds(team);
         if(!recovering&&RecruitRecoveryMedic(team,pressure.ArmyTarget,pressure.QueueDepth))return;
         var plan=recovering?new[]{Kind.Refinery,Kind.PowerPlant}:new[]{Kind.PowerPlant,Kind.Refinery,Kind.Barracks,Kind.Factory};
         Kind? need=plan.Where(k=>k!=Kind.Refinery||PotentialMiningIncome(team)||NeedsOreDelivery(team)).Where(k=>!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==k)).Select(k=>(Kind?)k).FirstOrDefault();
         if(need==null&&Supply(team)<Demand(team)+20&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.PowerPlant&&!u.Ready))need=Kind.PowerPlant;
-        if(need==null&&!recovering&&Has(team,Kind.Barracks)&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.Sentinel)&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Airborne&&CanSee(team,u)))need=Kind.Sentinel;
+        if(need==null&&!recovering&&Has(team,Kind.Barracks)&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.Sentinel)&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Airborne&&CanSee(team,u)))need=Kind.Sentinel;
         if(need==null&&!recovering)need=PlannedMissileDefense(team);
         bool airEconomy=!recovering&&Has(team,Kind.Factory)&&CountWithQueues(team,Kind.Harvester)>=2;
-        int scoutTarget=Difficulty==OpponentDifficulty.Relaxed?1:2;
+        int scoutTarget=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
         if(need==null&&airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay))need=Kind.DroneBay;
         if(need==null&&!recovering)need=PlannedShipyard(team);
         if(need==null&&!recovering)need=PlannedPhotonDefense(team);
@@ -615,13 +665,26 @@ public sealed partial class Simulation
         {
             var offsets=new[]{new Vector2(-1,3),new Vector2(-3,3),new Vector2(-3,0),new Vector2(0,-3),new Vector2(-3,-3),new Vector2(-5,1),new Vector2(-5,-2),new Vector2(-1,-5)};
             var home=Base(team).Position;
-            var anchor=need==Kind.PhotonArray?home+(Base(1-team).Position-home).Normalized()*3:home;
+            if(Participants!=null&&RadialBuildSites)
+            {
+                var inward=(RelayPosition-home).Normalized();var tangent=new Vector2(-inward.Y,inward.X);
+                offsets=offsets.Select(off=>inward*off.X+tangent*off.Y).ToArray();
+            }
+            var anchor=need==Kind.PhotonArray?home+(EnemyBase(team).Position-home).Normalized()*3:home;
             var fallback=from x in Enumerable.Range(0,Width)
                          from y in Enumerable.Range(0,Height)
                          let position=new Vector2(x,y)
                          orderby position.DistanceSquaredTo(anchor)
                          select position;
             var sites=need==Kind.Sentinel&&!LegacyAirDefensePlacement?AirDefenseSites(team,fallback):need is Kind.PhotonArray or Kind.Aegis?fallback:offsets.Select(off=>home+off).Concat(fallback);
+            if(Participants!=null&&RadialBuildSites&&need==Kind.Refinery)
+            {
+                // Use only known nonempty deposits; construction legality still protects
+                // mineral clearance, visibility, building spacing and the core radius.
+                var deposit=Ores.Where(o=>IsExplored(team,o.Position)&&KnownOreAmount(team,o)>0)
+                    .OrderBy(o=>o.Position.DistanceSquaredTo(home)).ThenBy(o=>o.Id).FirstOrDefault();
+                if(deposit!=null)sites=fallback.OrderBy(p=>p.DistanceSquaredTo(deposit.Position)).ThenBy(p=>p.DistanceSquaredTo(home));
+            }
             foreach(var site in sites)
             {
                 if(need==Kind.Sentinel&&BuildSiteRequirement(team,need.Value,site)=="")airDefenseReserve=Content.Get(Kind.Sentinel).Cost;
@@ -632,21 +695,22 @@ public sealed partial class Simulation
         int supportReserve=ComputerSupportReserve(team,supportTarget);
         if(supportTarget!=null&&Teams[team].Credits>=400+Math.Max(250,ComputerTechnologyReserve(team))&&
             CastSupport(team,supportTarget.Position,out _))supportReserve=0;
-        TickComputerStorm();
-        TickComputerWarhead();
-        TickComputerChronoField();
-        TickComputerTransport();
+        TickComputerStorm(team);
+        TickComputerWarhead(team);
+        TickComputerChronoField(team);
+        TickComputerTransport(team);
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
-        int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
-        bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Building&&CanSee(team,u));
+        int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
+        bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&CanSee(team,u));
         if(missilePlan&&CountWithQueues(team,Kind.Atlas)<1&&Teams[team].Credits>=Content.Get(Kind.Atlas).Cost+350&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var factory=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.Factory&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(factory!=null)Enqueue(team,Kind.Atlas,factory.Id,out _);
         }
-        bool airThreat=Units.Any(u=>u.Ready&&u.Team!=team&&u.Airborne&&CanSee(team,u));
+        bool airThreat=Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Airborne&&CanSee(team,u));
         int technologyReserve=recovering?0:Math.Max(airDefenseReserve,Math.Max(ComputerTechnologyReserve(team),supportReserve));
+        if(!recovering&&!HomeThreatened(team))technologyReserve=Math.Max(technologyReserve,RulesFor(team).Reserve);
         if(airEconomy&&airThreat&&Time>=180&&Teams[team].Credits>=Content.Get(Kind.Kestrel).Cost+350&&CountWithQueues(team,Kind.Kestrel)<1&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
@@ -658,35 +722,37 @@ public sealed partial class Simulation
             if(bay!=null)Enqueue(team,Kind.Wisp,bay.Id,out _);
         }
         if(airEconomy&&Time>200&&Teams[team].Credits>=Content.Get(Kind.Skyhammer).Cost+Math.Max(400,technologyReserve)&&
-            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&u.Team!=team&&u.Building&&CanSee(team,u))&&
+            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&CanSee(team,u))&&
             ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Factory))
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Skyhammer,bay.Id,out _);
         }
         if(airEconomy&&Time>240&&Teams[team].Credits>=Content.Get(Kind.Marauder).Cost+Math.Max(400,technologyReserve)&&
-            CountWithQueues(team,Kind.Marauder)<1&&Units.Any(u=>u.Ready&&u.Team!=team&&!u.Building&&!u.Airborne&&CanSee(team,u))&&
+            CountWithQueues(team,Kind.Marauder)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&!u.Building&&!u.Airborne&&CanSee(team,u))&&
             ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Barracks))
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Marauder,bay.Id,out _);
         }
-        int plannedRaiders=Difficulty==OpponentDifficulty.Relaxed?1:2;
+        int plannedRaiders=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
         int raiderTarget=Time>150?plannedRaiders:0;
         if(airEconomy&&Teams[team].Credits>=Content.Get(Kind.Hornet).Cost+Math.Max(350,technologyReserve)&&CountWithQueues(team,Kind.Hornet)<raiderTarget&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Hornet,bay.Id,out _);
         }
-        int groundLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(Difficulty==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0)-(missilePlan?Math.Max(0,1-CountWithQueues(team,Kind.Atlas)):0)-(airEconomy&&airThreat&&Time>=180?Math.Max(0,1-CountWithQueues(team,Kind.Kestrel)):0)-(airEconomy?Math.Max(0,scoutTarget-CountWithQueues(team,Kind.Wisp))+Math.Max(0,plannedRaiders-CountWithQueues(team,Kind.Hornet)):0);
+        int groundLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0)-(missilePlan?Math.Max(0,1-CountWithQueues(team,Kind.Atlas)):0)-(airEconomy&&airThreat&&Time>=180?Math.Max(0,1-CountWithQueues(team,Kind.Kestrel)):0)-(airEconomy?Math.Max(0,scoutTarget-CountWithQueues(team,Kind.Wisp))+Math.Max(0,plannedRaiders-CountWithQueues(team,Kind.Hornet)):0);
         int harvesterTarget=ComputerHarvesterTarget(team);
         foreach(var b in Units.Where(u=>u.Team==team&&u.Ready&&u.Queue.Count<pressure.QueueDepth).ToArray())
         {
             if(b.Kind==Kind.Refinery&&PotentialMiningIncome(team)&&CountWithQueues(team,Kind.Harvester)<harvesterTarget&&ReservedMobileCount(team)<pressure.ArmyTarget)Enqueue(team,Kind.Harvester,b.Id,out _);
-            var infantry=Teams[team].Produced%3==2?Kind.Rocket:Kind.Infantry;
+            var infantry=Teams[team].Produced%(RuleSetFor(team)==RuleSet.Counterattack?2:3)==(RuleSetFor(team)==RuleSet.Counterattack?1:2)?Kind.Rocket:Kind.Infantry;
+            if(StrategyFor(team)?.Production=="armor")infantry=Kind.Rocket;
             if(!recovering&&Time>pressure.RecruitAt&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Barracks&&Teams[team].Credits>180&&Teams[team].Credits>=Content.Get(infantry).Cost+technologyReserve)Enqueue(team,infantry,b.Id,out _);
             var vehicle=Teams[team].Produced%5==4?Kind.Medic:Teams[team].Produced%5==3?Kind.Artillery:Kind.Tank;
-            if(!recovering&&(Difficulty==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+technologyReserve)Enqueue(team,vehicle,b.Id,out _);
+            if(StrategyFor(team)?.Production=="siege"&&Teams[team].Produced%3==0)vehicle=Kind.Artillery;
+            if(!recovering&&(DifficultyFor(team)==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+technologyReserve)Enqueue(team,vehicle,b.Id,out _);
         }
     }
     public void Tick(float dt)
@@ -694,7 +760,7 @@ public sealed partial class Simulation
         trafficMovers.Clear();
         if(Finished)return;Time+=dt;TickStormCharge(dt);TickStorms();TickNukeCharge(dt);TickRadiation(dt);
         BattleScars.RemoveAll(e=>Time-e.At>=90);
-        TickChronoFieldCharges(dt);TickChronoShifts();TickFields();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);RememberMissileThreat(0);RememberMissileThreat(1);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        TickChronoFieldCharges(dt);TickChronoShifts();TickFields();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDrawing.Duration);foreach(var owner in Enumerable.Range(0,Teams.Length))RememberMissileThreat(owner);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
             if(!u.Ready)continue;u.Cooldown-=dt;if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;
@@ -707,7 +773,7 @@ public sealed partial class Simulation
             {if(u.Cooldown<=0&&target.Hp<target.MaxHp&&Teams[u.Team].Credits>=3){target.Hp=MathF.Min(target.MaxHp,target.Hp+(u.Faction==Faction.Bastion?12:9));Teams[u.Team].Credits-=3;u.Cooldown=.7f;Shots.Add(new(u.Position,target.Position,true,Time));}continue;}
             if(u.Armed&&!servicedUnits.Contains(u.Id))
             {
-                var enemy=target!=null&&target.Team!=u.Team&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)&&ClearWeaponLine(u,target)&&u.Position.DistanceTo(target.Position)>=u.MinRange?target:null;
+                var enemy=target!=null&&AreHostile(target.Team,u.Team)&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)&&ClearWeaponLine(u,target)&&u.Position.DistanceTo(target.Position)>=u.MinRange?target:null;
                 if(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range)
                 {
                     // Single pass with the cheapest tests first. This replaces a per-unit
@@ -721,7 +787,7 @@ public sealed partial class Simulation
                     for(int i=0;i<Units.Count;i++)
                     {
                         var candidate=Units[i];
-                        if(!candidate.Alive||candidate.Team==u.Team||!Combat.CanTarget(u,candidate))continue;
+                        if(!candidate.Alive||!AreHostile(candidate.Team,u.Team)||!Combat.CanTarget(u,candidate))continue;
                         // The visibility grid lookup is cheap and rejects most candidates, so it
                         // stays ahead of the distance arithmetic; the weapon-line raycast is the
                         // expensive test and stays last, after the range rejection.
@@ -744,7 +810,7 @@ public sealed partial class Simulation
                     {
                         if(u.Kind is Kind.Artillery or Kind.Atlas)
                             Shells.Add(new(u.Team,u.Position,enemy.Position,Time,Time+(u.Kind==Kind.Atlas?3:1.2f),u.Kind==Kind.Atlas));
-                        else {ApplyDamage(enemy,Combat.Damage(u,enemy));Shots.Add(new(u.Position,enemy.Position,false,Time,u.Airborne,enemy.Airborne,SourceKind:u.Kind));}
+                        else {ApplyDamage(enemy,Combat.Damage(u,enemy),u.Team);Shots.Add(new(u.Position,enemy.Position,false,Time,u.Airborne,enemy.Airborne,SourceKind:u.Kind));}
                         u.Cooldown=Combat.Reload(u.Kind)/(u.Building?Efficiency(u.Team):1);
                         if(u.Kind==Kind.Skyhammer)
                         {
@@ -800,6 +866,7 @@ public sealed partial class Simulation
             }
         }
         ResolveCrowding(dt);
+        if(Participants!=null){ResolveParticipantEliminations();return;}
         if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason=Loc.T("Command core destroyed");}
     }
 }

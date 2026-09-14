@@ -109,6 +109,8 @@ public partial class Main
             try{System.IO.File.Delete(fixture);}catch(Exception){}
             Overlays();
             StartTutorial();UpdateTutorialUI();
+            if(economyHint.Text!=Loc.T(TutorialProgress.Titles[0])||feed.Text!=Loc.T(TutorialProgress.Instructions[0]))
+                throw new Exception("Guided training bypassed localization for its live title or instruction");
             result.Visible=true;UpdateDebrief();
             // Both drills build their own HUD lines. They are started while a large battlefield is selected,
             // which is the case that used to throw inside the artillery drill.

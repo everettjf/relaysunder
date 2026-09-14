@@ -14,6 +14,7 @@ public sealed record BrainResult(List<Decision> Decisions,double Seconds,string 
 public sealed partial class OllamaBrain : IDisposable
 {
     private readonly HttpClient http;
+    public IParticipantModel? Provider { get; set; }
     public const string Endpoint="http://127.0.0.1:11434";
     public async Task<string[]> Models(CancellationToken ct)
     {
@@ -31,7 +32,7 @@ public sealed partial class OllamaBrain : IDisposable
         var revisions=batch.ToDictionary(u=>u.Id,u=>u.Revision);
         var allowed=batch.Select(u=>new {id=u.Id,role=u.Kind.ToString(),movement=u.Seaborne?"Water":u.Airborne?"Air":"Land",serviceFacility=u.ServiceBay,layer=u.Layer.ToString(),weaponTargets=Content.Get(u.Kind).Targets.ToString(),faction=Factions.Name(u.Faction),speed=u.Speed,range=u.Range,minRange=u.MinRange,team=u.Team,aiLevel=u.AiLevel==0?"basic":"tactical",hp=(int)u.Hp,maxHp=u.MaxHp,healthPercent=MathF.Round(100*u.Hp/u.MaxHp),criticalHealth=u.Hp<u.MaxHp*u.RetreatThreshold,incomingThreats=IncomingThreats(sim,u),x=MathF.Round(u.Position.X,1),y=MathF.Round(u.Position.Y,1),current=u.Action,cargo=u.Cargo,preferredOre=sim.Ores.Where(o=>sim.KnownOreAmount(u.Team,o)!=0&&sim.IsExplored(u.Team,o.Position)&&sim.InHarvestArea(u,o.Position)).OrderBy(o=>o.Position.DistanceSquaredTo(u.Position)).Select(o=>o.Id).FirstOrDefault(-1)}).ToArray();
         var observed=Observe(sim,batch);
-        object world=WorldPayload(observed,compactWorld,batch[0].Team);
+        object world=WorldPayload(observed,compactWorld,batch[0].Team,sim.Participants);
 
         string[] AvailableActions()=>batch.All(u=>u.Seaborne)?(sim.Time<150?(tactical?new[]{"attack","hold","retreat"}:new[]{"attack","hold"}):(tactical?new[]{"attack","advance","hold","retreat"}:new[]{"attack","advance","hold"})):batch.All(u=>u.Kind==Kind.Wisp)?(tactical?new[]{"scout","hold","retreat"}:new[]{"scout","hold"}):(sim.Time<150?new[]{"capture","attack","hold","repair","harvest","retreat"}:tactical?new[]{"capture","attack","advance","retreat","hold","repair","harvest"}:new[]{"capture","attack","advance","hold","repair","harvest"}).Concat(batch.Any(u=>u.Kind==Kind.Wisp)?new[]{"scout"}:Array.Empty<string>()).ToArray();
         var schema=new {type="object",properties=new {decisions=new {type="array",items=new {type="object",properties=new {id=new{type="integer"},action=new{type="string",@enum=AvailableActions()},target=new{type="integer"},reason=new{type="string"}},required=new[]{"id","action","target","reason"},additionalProperties=false},minItems=batch.Length,maxItems=batch.Length}},required=new[]{"decisions"},additionalProperties=false};
@@ -156,11 +157,20 @@ public sealed partial class OllamaBrain : IDisposable
             requested=ShareRequestedFacts(requested);
             prompt+=" requested has shared attributes and a units array. For EACH unit, combine requested.shared with that unit's own fields to obtain its complete facts. Shared attributes apply equally to every requested unit. Each unit keeps its exact id and independent health, threat and action state.";
         }
-        var body=new{model,stream=false,format=outputSchema,keep_alive="10m",options=new{temperature=0,num_predict=450,num_ctx=4096},messages=new[]{new{role="system",content=prompt},new{role="user",content=JsonSerializer.Serialize(new{time=(int)sim.Time,requested,worldColumns=compactWorld?"id,role,hp,x,y; allies=your team; enemies=opposing team":"named fields",world,relay=new{id=20000,x=sim.RelayPosition.X,y=sim.RelayPosition.Y,owner=sim.RelayOwner,contested=sim.RelayContested},scoutSites=batch.Any(u=>u.Kind==Kind.Wisp)?sim.ScoutSites():Array.Empty<Simulation.ScoutSite>(),ores=sim.Ores.Where(o=>(!leanFacts||batch.Any(u=>u.Kind==Kind.Harvester))&&sim.IsExplored(batch[0].Team,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=sim.KnownOreAmount(batch[0].Team,o),visible=sim.IsVisible(batch[0].Team,o.Position)})})}}};
+        if(sim.Participants!=null)prompt+=" owned units are yours; allies belong to other owners in your alliance. Only owned units may receive orders or repair services. Never attack allied owners. Rules style: "+sim.RuleSetFor(batch[0].Team)+".";
+        var body=new{model,stream=false,format=outputSchema,keep_alive="10m",options=new{temperature=0,num_predict=450,num_ctx=4096},messages=new[]{new{role="system",content=prompt},new{role="user",content=JsonSerializer.Serialize(new{time=(int)sim.Time,requested,worldColumns=compactWorld?(sim.Participants==null?"id,role,hp,x,y; allies=your team; enemies=opposing team":"id,role,hp,x,y; owned=your units; allies=other allied owners; enemies=hostile owners"):"named fields",world,relay=new{id=20000,x=sim.RelayPosition.X,y=sim.RelayPosition.Y,owner=sim.RelayOwner,contested=sim.RelayContested},scoutSites=batch.Any(u=>u.Kind==Kind.Wisp)?sim.ScoutSites():Array.Empty<Simulation.ScoutSite>(),ores=sim.Ores.Where(o=>(!leanFacts||batch.Any(u=>u.Kind==Kind.Harvester))&&sim.IsExplored(batch[0].Team,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=sim.KnownOreAmount(batch[0].Team,o),visible=sim.IsVisible(batch[0].Team,o.Position)})})}}};
         if(Godot.OS.GetCmdlineUserArgs().Contains("--dump-ai-request"))Godot.GD.Print("AI_REQUEST_PAYLOAD "+JsonSerializer.Serialize(body));
         var watch=Stopwatch.StartNew();
         try
         {
+            if(Provider!=null)
+            {
+                var reply=await Provider.Complete(new ModelRequest(body.messages[0].content,body.messages[1].content,
+                    JsonNodeSchema(outputSchema)),ct);
+                if(reply.Error!="")return new(new(),watch.Elapsed.TotalSeconds,reply.Error,reply.InputTokens,reply.OutputTokens);
+                var decoded=packedAir||packedGround?DecodePackedAir(reply.Content,revisions,packedChoices!):keyedOutput?DecodeKeyed(reply.Content,revisions,includeReason):Decode(reply.Content,revisions,compact,includeReason);
+                return new(decoded,watch.Elapsed.TotalSeconds,"",reply.InputTokens,reply.OutputTokens);
+            }
             using var request=CreateDecisionRequest(model,body);
             using var response=await http.SendAsync(request,ct);response.EnsureSuccessStatusCode();
             using var envelope=JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
@@ -175,6 +185,7 @@ public sealed partial class OllamaBrain : IDisposable
         catch(Exception e) when(e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException or ArgumentException or IndexOutOfRangeException)
         {return new(new(),watch.Elapsed.TotalSeconds,ct.IsCancellationRequested?"Cancelled":e.GetType().Name+" (model request failed; local rules remain active)");}
     }
+    private static System.Text.Json.Nodes.JsonNode JsonNodeSchema(object schema)=>System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(schema))!;
     public static System.Text.Json.Nodes.JsonNode ConstrainTargets(object schema,bool compact)
     {
         var root=System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(schema))!;
@@ -196,15 +207,22 @@ public sealed partial class OllamaBrain : IDisposable
         array["items"]=new System.Text.Json.Nodes.JsonObject{["anyOf"]=branches};
         return root;
     }
-    public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>enemy.Alive&&enemy.Team!=unit.Team&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy));
+    public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>enemy.Alive&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy));
     public static int IncomingThreats(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>
-        enemy.Ready&&(!enemy.Building||enemy.DisabledUntil<=sim.Time)&&enemy.Armed&&Combat.CanTarget(enemy,unit)&&enemy.Team!=unit.Team&&sim.CanSee(unit.Team,enemy)&&
+        enemy.Ready&&(!enemy.Building||enemy.DisabledUntil<=sim.Time)&&enemy.Armed&&Combat.CanTarget(enemy,unit)&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&
         (enemy.Kind!=Kind.PhotonArray||sim.Supply(enemy.Team)>=sim.Demand(enemy.Team))&&
         enemy.Position.DistanceTo(unit.Position)>=enemy.MinRange&&enemy.Position.DistanceTo(unit.Position)<=enemy.Range&&
         sim.ClearWeaponLine(enemy,unit));
     public sealed record Observation(int id,int team,string role,int hp,float x,float y,string layer="Ground");
-    public static object WorldPayload(Observation[] observed,bool compact,int team=0)
+    public static object WorldPayload(Observation[] observed,bool compact,int team=0,MatchParticipants? participants=null)
     {
+        if(participants!=null)
+        {
+            object Shape(Observation u)=>compact?new object[]{u.id,u.role,u.hp,u.x,u.y}:u;
+            return new {owned=observed.Where(u=>u.team==team).Select(Shape).ToArray(),
+                allies=observed.Where(u=>u.team!=team&&participants.AreAllied(team,u.team)).Select(Shape).ToArray(),
+                enemies=observed.Where(u=>participants.AreHostile(team,u.team)).Select(Shape).ToArray()};
+        }
         if(!compact)return observed;
         object[] Row(Observation u)=>new object[]{u.id,u.role,u.hp,u.x,u.y};
         return new{allies=observed.Where(u=>u.team==team).Select(Row).ToArray(),enemies=observed.Where(u=>u.team!=team).Select(Row).ToArray()};
@@ -220,7 +238,7 @@ public sealed partial class OllamaBrain : IDisposable
             if(candidate.Id==observer.Target)return 0;
             float distance=observer.Position.DistanceTo(candidate.Position);
             if(observer.Kind==Kind.Medic&&candidate.Team==observer.Team&&candidate.Id!=observer.Id&&candidate.Hp<candidate.MaxHp&&distance<=6)return 1;
-            if(observer.Armed&&Combat.CanTarget(observer,candidate)&&candidate.Team!=observer.Team&&distance>=observer.MinRange&&distance<=observer.Range&&sim.ClearWeaponLine(observer,candidate))
+            if(observer.Armed&&Combat.CanTarget(observer,candidate)&&sim.AreHostile(candidate.Team,observer.Team)&&distance>=observer.MinRange&&distance<=observer.Range&&sim.ClearWeaponLine(observer,candidate))
                 return observer.Kind==Kind.Artillery&&candidate.Building?1:2;
             return 3;
         }

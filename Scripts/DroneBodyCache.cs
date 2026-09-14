@@ -6,11 +6,15 @@ namespace SignalFront;
 public partial class Main
 {
     private int droneCacheDraws;
-    private readonly Texture2D?[] droneBodies=new Texture2D?[2];
+    private readonly Texture2D?[] droneBodies=new Texture2D?[8];
+    private Task? droneBodyBakeTask;
+    private int DroneBodyCacheIndex(Unit unit)=>sim.Participants==null?unit.Team:2+sim.Participants.Players[unit.Team].ColorSlot;
+    private void DisposeDroneBodies()
+    {for(int i=0;i<droneBodies.Length;i++){droneBodies[i]?.Dispose();droneBodies[i]=null;}}
     private async Task BakeDroneBodies()
     {
         if(DisplayServer.GetName()=="headless"||OS.GetCmdlineUserArgs().Contains("--direct-drone-bodies"))return;
-        for(int team=0;team<2;team++)
+        for(int team=0;team<droneBodies.Length;team++)
         {
             if(!GodotObject.IsInstanceValid(this)||!IsInsideTree())return;
             var viewport=new SubViewport{Size=new(512,512),TransparentBg=true,Disable3D=true,
@@ -18,7 +22,7 @@ public partial class Main
             try
             {
                 AddChild(viewport);
-                viewport.AddChild(new DroneBodyDrawing{Position=new(256,256),Scale=new(8,8),BodyColor=team==0?cyan:red});
+                viewport.AddChild(new DroneBodyDrawing{Position=new(256,256),Scale=new(8,8),BodyColor=team<2?(team==0?cyan:red):new Color(ParticipantColors[team-2])});
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 if(!GodotObject.IsInstanceValid(this)||!IsInsideTree())return;
                 using var pixels=viewport.GetTexture().GetImage();
@@ -45,7 +49,9 @@ public partial class Main
     {
         // Keep direct geometry if a future display/zoom combination exceeds the baked resolution.
         float pixelsPerUnit=GetWindow().Size.X/ScreenSize.X*battleZoom;
-        if(unit.Team<0||unit.Team>=droneBodies.Length||pixelsPerUnit>8||droneBodies[unit.Team] is not { } texture)return false;
+        if(unit.Team<0||unit.Team>=sim.Teams.Length||pixelsPerUnit>8)return false;
+        int index=DroneBodyCacheIndex(unit);
+        if(index<0||index>=droneBodies.Length||droneBodies[index] is not {} texture)return false;
         droneCacheDraws++;DrawTextureRect(texture,new Rect2(p-new Vector2(32,32),new Vector2(64,64)),false);return true;
     }
     internal static void DrawDroneBody(CanvasItem canvas,Vector2 p,Color color)

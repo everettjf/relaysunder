@@ -24,6 +24,11 @@
 
 ## Current M1–M4 evidence
 
+- [Defense and counterplay optimization](playtests/defense-optimization-2026-09-13.md): early visible-threat warnings, contextual debriefs and capped-army recovery with controlled match comparisons.
+- [2–6 participant implementation plan](MULTI_PARTICIPANT_PLAN.md): local 1v1–1v5, free-for-all, alliances and AI spectating; networking is a separate planned milestone.
+
+- [2026-09-13 release readiness and playtest](playtests/release-readiness-2026-09-13.md): real-input onboarding findings, Chinese tutorial/pause fixes, 18 complete scripted focus matches and current package verification.
+
 - [Unified scope and gates](DEVELOPMENT_PLAN_V1.md).
 - [Bombing mission recovery](playtests/m1/bombing-mission-recovery.md): 1310 rules and saved in-flight mission recovery.
 - [Recovered difficulty matrix](playtests/m2/focus-difficulty-recovered.md): 18/18 focus cases finish on source `0e5055b`.

@@ -6,13 +6,13 @@ public sealed partial class Simulation
     private void TryPositionMissile(Unit carrier)
     {
         if(Time<carrier.RepathAt)return;
-        if(carrier.Team==1?(!ComputerEnabled||Time<240):carrier.AiLevel<1)return;
+        if((Participants==null?carrier.Team==1:Participants.Players[carrier.Team].Controller==ParticipantController.Computer)?(!ComputerEnabled||Time<240):carrier.AiLevel<1)return;
         carrier.RepathAt=Time+3;
-        var target=Units.Where(u=>u.Ready&&u.Team!=carrier.Team&&u.Building&&CanSee(carrier.Team,u))
+        var target=Units.Where(u=>u.Ready&&AreHostile(u.Team,carrier.Team)&&u.Building&&CanSee(carrier.Team,u))
             .OrderBy(u=>u.Kind==Kind.Base?0:1).ThenBy(u=>carrier.Position.DistanceSquaredTo(u.Position)).FirstOrDefault();
         if(target==null)return;
         float distance=carrier.Position.DistanceTo(target.Position);
-        var threats=Units.Where(u=>u.Ready&&u.Team!=carrier.Team&&Combat.CanTarget(u,carrier)&&CanSee(carrier.Team,u)&&u.DisabledUntil<=Time).ToArray();
+        var threats=Units.Where(u=>u.Ready&&AreHostile(u.Team,carrier.Team)&&Combat.CanTarget(u,carrier)&&CanSee(carrier.Team,u)&&u.DisabledUntil<=Time).ToArray();
         bool Covered(Vector2 point)=>threats.Any(u=>u.Position.DistanceTo(point)<=u.Range+1&&u.Position.DistanceTo(point)>=u.MinRange&&
             (u.Kind==Kind.Atlas||ClearShot(u.Position,point)));
         var positions=from x in Enumerable.Range(0,Width)

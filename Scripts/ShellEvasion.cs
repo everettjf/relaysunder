@@ -6,7 +6,7 @@ public sealed partial class Simulation
     private bool TryEvadeShell(Unit unit)
     {
         if(Shells.Count==0||unit.AiLevel==0||unit.Airborne)return false;
-        var threats=Shells.Where(s=>s.Team!=unit.Team&&s.Impact>Time&&IsVisible(unit.Team,s.To)).ToArray();
+        var threats=Shells.Where(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)).ToArray();
         if(!threats.Any(s=>unit.Position.DistanceTo(s.To)<=.85f))return false;
         if(RuleRetreatInProgress(unit))return true;
         var destinations=from x in Enumerable.Range(-2,5)
@@ -18,7 +18,7 @@ public sealed partial class Simulation
         foreach(var destination in destinations)
         {
             if(FindPath(unit.Position,destination,unit.Seaborne).Count==0)continue;
-            bool resume=unit.Team==1&&unit.Source=="Rules"&&unit.Action=="advance";
+            bool resume=IsComputer(unit.Team)&&unit.Source=="Rules"&&unit.Action=="advance";
             RuleOrder(unit,"retreat",destination,"Emergency: evade incoming artillery");
             unit.ResumeGroundAdvance=resume;return true;
         }

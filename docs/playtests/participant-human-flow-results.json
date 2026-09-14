@@ -1,0 +1,28 @@
+{
+  "scope": "Native local-human UI state transitions; scripted surrender, not natural human gameplay",
+  "passed": [
+    "Lobby presets 1v1 through 1v5 open with human command sidebar",
+    "Surrender shows defeat result",
+    "Play again button signal restores same immutable participant configuration, map and time zero",
+    "Six-way FFA human elimination keeps battle running in spectator mode",
+    "Observer dropdown signal changes viewed owner",
+    "Observer command blocked",
+    "FFA final outcome then rematch restores human control"
+  ],
+  "build": {
+    "errors": 0,
+    "existingWarnings": 6
+  },
+  "limitations": [
+    "Models disabled for these rematch fixtures",
+    "No manual victory or allied-human elimination coverage this turn",
+    "Not a full natural human battle"
+  ],
+  "sha256": {
+    ".build-cache/human-flow-native.log": "2a5b505ca2e5c10139f53e2eb68d832af569cc05d8b845ca0103188c19aa849f",
+    ".build-cache/human-flow-build.log": "d24ddc44e7ed1b20cae66d3b6ef0a697f70b29a39207b92079ac884936d4f14b",
+    "/private/tmp/ra7-participant-human-defeat.png": "bba824113626387bf68d36cc9ca06b99a241253a5523f883428edc0fed5c6944",
+    "/private/tmp/ra7-participant-eliminated-observer.png": "4fceea2e2507804aab4d0a616c3c502eb6e5f3a8cebf0ef2c19196c0d5cae3f0",
+    "/private/tmp/ra7-participant-human-rematch.png": "d4a66f7eed8645c90b1584e16327eb59747cae6e50ececf583b27466aef7f923"
+  }
+}

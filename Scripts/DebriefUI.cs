@@ -24,23 +24,25 @@ public partial class Main
         LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining",new(0,28),new(280,84),13,muted);
         debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,84),13);
         debriefOpponent=LabelAt(debriefComparison,"",new(440,28),new(160,84),13);
-        debriefAdvice=LabelAt(result,"",new(36,359),new(608,42),13,muted);
+        debriefAdvice=LabelAt(result,"",new(36,359),new(608,84),13,muted);
         debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),StartSkirmishAfterTraining);
         debriefSkirmish.Visible=false;
-        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else StartMatch();});
+        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);else StartMatch();});
         debriefMenu=ButtonAt(result,"Main menu",new(352,254),new(292,40),ShowMenu);
     }
     private void UpdateDebrief()
     {
+        if(sim.Participants!=null){UpdateParticipantDebrief();return;}
+        debriefAdvice.Position=new(36,359);debriefAdvice.Size=new(608,84);
         bool training=tutorial!=null||navalTraining||drillMode;
         bool graduate=training&&sim.Winner==0;
         outcome.Text=Loc.T(graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW");
         outcome.Modulate=sim.Winner==1?red:cyan;
-        debriefReason.Text=sim.EndReason;
+        debriefReason.Text=Loc.Maybe(sim.EndReason);
         debriefStats.Text=Loc.F("TIME  {0}     /     UNITS BUILT  {1}\nCREDITS EARNED  ${2}     /     MODEL ORDERS  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",sim.Teams[0].Produced,sim.Teams[0].Earned,sim.Applied);
         debriefSkirmish.Visible=graduate;
-        debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",Maps.DisplayName(sim.MapIndex));
+        debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",BattleMapName);
         debriefComparison.Visible=debriefAdvice.Visible=!training;
         string TeamSummary(int team)
         {
@@ -51,13 +53,11 @@ public partial class Main
         }
         if(!training)
         {
-            debriefStats.Text=Loc.F("TIME  {0}  /  {1}  /  {2}\nMODEL ORDERS (BOTH SIDES)  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",Maps.DisplayName(sim.MapIndex),Difficulties.Get(sim.Difficulty).Name,sim.Applied);
+            debriefStats.Text=Loc.F("TIME  {0}  /  {1}  /  {2}\nMODEL ORDERS (BOTH SIDES)  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",BattleMapName,Difficulties.Get(sim.Difficulty).Name,sim.Applied);
             debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
-            debriefAdvice.Text=sim.Winner==1
-                ?"Next battle: keep a reserve near your core while expanding. Home returns the camera to your base."
-                :"Compare both economies and surviving forces before your next deployment.";
+            debriefAdvice.Text=DefenseGuidance.Debrief(sim,0);
         }
-        int footer=training?(graduate?304:254):414;
+        int footer=training?(graduate?304:254):456;
         result.Size=new(680,footer+76);
         debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
         debriefShade.MoveToFront();result.MoveToFront();

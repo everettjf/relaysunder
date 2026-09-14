@@ -1,0 +1,74 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SignalFront;
+public sealed partial class Simulation
+{
+    public void GuardPlayerUnit(Unit unit)
+    {
+        Order(unit,"hold",-1,unit.Position,"Guarding position",true);
+        unit.LockUntil=0;
+        RecordParticipantControl(unit,"guard-reactions");
+    }
+    public bool LoadPlayerTransport(int owner,Unit transport,IEnumerable<Unit> troops,out string message)
+    {
+        var before=transport.Passengers.Select(p=>p.Id).ToHashSet();
+        if(!LoadTransport(owner,transport,troops,out message))return false;
+        if(Recording&&Participants!=null)Replay.Add(new(TickIndex,transport.Id,"transport-load",0,0,0,"Player transport",false)
+            {Owner=owner,PassengerIds=transport.Passengers.Where(p=>!before.Contains(p.Id)).Select(p=>p.Id).ToArray()});
+        return true;
+    }
+    public bool UnloadPlayerTransport(Unit transport,out string message)
+    {
+        if(!UnloadTransport(transport,out message))return false;
+        RecordParticipantControl(transport,"transport-unload");return true;
+    }
+    private void RecordParticipantControl(Unit unit,string action,int value=0,Vector2 point=default)
+    {
+        if(Recording&&Participants!=null)Replay.Add(new(TickIndex,unit.Id,action,value,point.X,point.Y,"Player setting",false){Owner=unit.Team});
+    }
+    public void SetPlayerAiLevel(Unit unit,int level)
+    {
+        if(level is <0 or >1)throw new ArgumentOutOfRangeException(nameof(level));
+        unit.AiLevel=level;unit.Revision++;RecordParticipantControl(unit,"ai-level",level);
+    }
+    public void SetPlayerRetreatPolicy(Unit unit,RetreatPolicy policy)
+    {
+        if(!Enum.IsDefined(policy))throw new ArgumentOutOfRangeException(nameof(policy));
+        unit.RetreatPolicy=policy;unit.Revision++;RecordParticipantControl(unit,"retreat-policy",(int)policy);
+    }
+    public void SetPlayerRepair(Unit building,bool enabled)
+    {
+        building.RepairEnabled=enabled;RecordParticipantControl(building,"repair-setting",enabled?1:0);
+    }
+    public bool SetPlayerRally(Unit building,Vector2 point,out string message)
+    {
+        bool accepted;
+        if(building.Kind==Kind.Refinery)accepted=SetRefineryRally(building,point,out message);
+        else
+        {
+            accepted=CanSetRally(building,point);
+            if(accepted)building.Rally=point;
+            message=Loc.T(accepted?"Rally point updated.":building.Kind==Kind.Shipyard?"Choose navigable water connected to this shipyard.":"Choose reachable terrain for the rally point.");
+        }
+        if(accepted)RecordParticipantControl(building,"rally",point:point);
+        return accepted;
+    }
+    public bool CancelPlayerBuilding(Unit building,out string message)
+    {
+        if(!CancelBuilding(building,out message))return false;
+        RecordParticipantControl(building,"cancel-building");return true;
+    }
+    public bool CancelPlayerProduction(Unit building)
+    {
+        if(!CancelProduction(building))return false;
+        RecordParticipantControl(building,"cancel-production");return true;
+    }
+    public bool SellPlayerBuilding(Unit building,out string message)
+    {
+        if(!SellBuilding(building,out message))return false;
+        RecordParticipantControl(building,"sell-building");return true;
+    }
+}
