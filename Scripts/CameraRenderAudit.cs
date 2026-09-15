@@ -745,6 +745,36 @@ public partial class Main
                 await Capture("defense-turret-construction");
                 GD.Print("DEFENSE_TURRET_RENDER_OK eight headings, barrel picking, transparent margins, construction");QuitWithAudio();return;
             }
+            if(OS.GetCmdlineUserArgs().Contains("--faction-turret-render"))
+            {
+                // The shared turret fixture alternates two teams of the same faction, so it cannot show a
+                // faction variant. This one renders one row per faction at eight headings each.
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                var factions=new[]{Faction.Bastion,Faction.Veil,Faction.Resonance};
+                for(int f=0;f<factions.Length;f++)
+                for(int heading=0;heading<8;heading++)
+                {
+                    var tower=sim.Spawn(0,Kind.Turret,new(5+heading%4*3,f*5+6+heading/4*3));
+                    tower.Faction=factions[f];
+                    tower.Facing=Vector2.FromAngle(heading*Mathf.Pi/4);
+                }
+                for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;
+                battleZoom=1.35f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9,12));
+                sim.Time+=.035f;await Capture("faction-turret");
+                // One turret at a time, same world cell, same heading, same camera: the three frames are
+                // pixel-aligned, so the only difference left in the crop is the faction silhouette itself.
+                sim.RefreshVision();battleZoom=3.2f;
+                for(int f=0;f<factions.Length;f++)
+                {
+                    sim.Units.RemoveAll(u=>u.Kind==Kind.Turret);
+                    var tower=sim.Spawn(0,Kind.Turret,new(9,12));
+                    tower.Faction=factions[f];tower.Facing=Vector2.FromAngle(Mathf.Pi*0.25f);
+                    sim.RefreshVision();
+                    battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(new(9,12));
+                    sim.Time+=.035f;await Capture("faction-turret-solo-"+factions[f].ToString().ToLowerInvariant());
+                }
+                GD.Print("FACTION_TURRET_RENDER_OK three factions, eight headings each, plus aligned solos");QuitWithAudio();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("--crawler-render"))
             {
                 sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);selected.Clear();sim.Rocks.Clear();
