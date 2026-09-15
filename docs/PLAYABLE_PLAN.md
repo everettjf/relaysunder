@@ -685,6 +685,8 @@ System.Exception: Right-clicking the lifter did not load the selected troops
 
 **诚实的边界**：Veil↔Bastion 是三者里最弱的一对（同为米色，只差炮室宽窄与武器粗细）。要再拉开，最便宜的杠杆是给炮室加一点冷灰偏移，但那就开始回到"重涂 + 引入与队伍色并列的第三条颜色轴"，所以**没有擅自做**。另外这个例外只适用于程序化部件，其余建筑的贴图差异仍然卡在 imagegen。
 
+对照图落在 `docs/art-candidates/faction-turret-compare.png`（上排＝已发布、下排＝变体）与 `docs/art-candidates/faction-turret-gameplay-size.png`（84px 实际尺寸）；两者按该目录 README 的命令可复跑，PNG 本身按仓库既有约定不提交（`docs/**/*.png` 被忽略），**证据是夹具而不是图片**。
+
 ## 附录 B：度量口径
 
 本节的每一条都是踩过的坑。
