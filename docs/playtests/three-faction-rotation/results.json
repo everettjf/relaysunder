@@ -1,0 +1,259 @@
+{
+  "runs": [
+    {
+      "rotation": 0,
+      "winningSpawnSlot": 1,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 268.78928,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 17855507038605426206
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 270,
+        "ticks": 8064,
+        "hash": 17855507038605426206,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-0-ffa-vision-False-rules-Balanced-revision-1-798c1be5c50f4ff3ae3cbac585df9212-replay.json"
+      },
+      "opening120s": [
+        {
+          "id": 0,
+          "Earned": 3360,
+          "Produced": 16,
+          "credits": 334,
+          "alive": true,
+          "units": 19
+        },
+        {
+          "id": 1,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 424,
+          "alive": true,
+          "units": 20
+        },
+        {
+          "id": 2,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 424,
+          "alive": true,
+          "units": 20
+        }
+      ],
+      "logSha256": "742d1c21a5cea5b1ee5c5e6006f166a0d148cf58fcbac1c27324f6e9c3e3cd50"
+    },
+    {
+      "rotation": 1,
+      "winningSpawnSlot": 1,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 265.75668,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 3916558549542100767
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 267,
+        "ticks": 7973,
+        "hash": 3916558549542100767,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-1-ffa-vision-False-rules-Balanced-revision-1-cd542de42bbd416ba335c3abb24e29ed-replay.json"
+      },
+      "opening120s": [
+        {
+          "id": 0,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 427,
+          "alive": true,
+          "units": 20
+        },
+        {
+          "id": 1,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 424,
+          "alive": true,
+          "units": 20
+        },
+        {
+          "id": 2,
+          "Earned": 3360,
+          "Produced": 16,
+          "credits": 334,
+          "alive": true,
+          "units": 19
+        }
+      ],
+      "logSha256": "50c8a36d5dadba0e7a25915a49e05311006b17876efa980def94cd9aa1ed3758"
+    },
+    {
+      "rotation": 2,
+      "winningSpawnSlot": 1,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 2,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 271.35532,
+        "Finished": true,
+        "Winner": 2,
+        "economies": true,
+        "fighters": true,
+        "hash": 1752299786244509412
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 273,
+        "ticks": 8141,
+        "hash": 1752299786244509412,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-2-ffa-vision-False-rules-Balanced-revision-1-6d56d1f25fc04334b10b13a349718cd6-replay.json"
+      },
+      "opening120s": [
+        {
+          "id": 0,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 424,
+          "alive": true,
+          "units": 20
+        },
+        {
+          "id": 1,
+          "Earned": 3360,
+          "Produced": 16,
+          "credits": 334,
+          "alive": true,
+          "units": 19
+        },
+        {
+          "id": 2,
+          "Earned": 3520,
+          "Produced": 17,
+          "credits": 424,
+          "alive": true,
+          "units": 20
+        }
+      ],
+      "logSha256": "c0f2a053257b564945f70f3dd49a3e918ce8c87494a29ac61973345d0f964c09"
+    }
+  ],
+  "finding": "All three winners occupied spawn slot 1 despite faction rotation. This is evidence to investigate positional or interaction bias, not proof of its cause.",
+  "limitations": [
+    "One deterministic run per rotation on one ground map.",
+    "No faction balance conclusion.",
+    "Opening paths, map geometry and multi-party targeting remain possible causes."
+  ]
+}

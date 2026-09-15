@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+CAMERA_FRAME infantry-headings zoom=2.000 size=(1280, 800)
+CAMERA_FRAME infantry-normal zoom=1.000 size=(1280, 800)
+CAMERA_FRAME infantry-Bastion-near zoom=2.000 size=(1280, 800)
+CAMERA_FRAME infantry-Bastion-normal zoom=1.000 size=(1280, 800)
+CAMERA_FRAME infantry-Veil-near zoom=2.000 size=(1280, 800)
+CAMERA_FRAME infantry-Veil-normal zoom=1.000 size=(1280, 800)
+CAMERA_FRAME infantry-Resonance-near zoom=2.000 size=(1280, 800)
+CAMERA_FRAME infantry-Resonance-normal zoom=1.000 size=(1280, 800)
+CAMERA_FRAME infantry-fire-wounded zoom=2.000 size=(1280, 800)
+INFANTRY_ART_RENDER_OK both roles, eight headings, both teams, two zooms, wounded firing and helmet selection at three zooms

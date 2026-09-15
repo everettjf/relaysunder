@@ -1,0 +1,17 @@
+{
+  "testsPassed": 1678,
+  "logSha256": "f4485665cb2257885887f6c7f2a6ebf88e705afa6c57f13bc470a9ad22dfeb59",
+  "scope": [
+    "New appended SignalSpire unit kind; Resonance-exclusive factory prerequisite.",
+    "270-second powered charge, 3-second warning, radius 6, 14-second field, hostile surface weapon recovery at 25 percent.",
+    "Charge saved per building; charge and Resonance field state included in world digest.",
+    "Save restoration, recorded casting, warning and source-destruction counter tested.",
+    "Existing full simulation regression passed."
+  ],
+  "limitations": [
+    "No player firing UI or computer construction/firing integration yet.",
+    "Procedural ring-spire sample not natively reviewed.",
+    "Save format version migration and validation of new support flags still require completion.",
+    "Balance, performance and release package are not verified."
+  ]
+}

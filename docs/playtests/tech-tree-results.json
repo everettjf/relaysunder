@@ -1,0 +1,15 @@
+{
+  "testsPassed": 1615,
+  "sourceLogSha256": "362cbbdf4e7125d717b9a52811d69fa35c1233e223edf898263b38f483b437a2",
+  "scope": [
+    "Building prerequisites moved into Content definitions with existing rejection keys preserved.",
+    "Build availability uses faction roster, preserving Legacy technology access.",
+    "Strategic model observations contain faction-specific roster, roles, costs and producer/prerequisite IDs.",
+    "Full simulation self-test passed including model protocol mocks, combat, save and replay."
+  ],
+  "limitations": [
+    "Third faction and its new mechanics are still pending.",
+    "Actual external-model match and final exported build not revalidated.",
+    "Roster expands strategy-request input size; live token-budget behavior remains to be evaluated."
+  ]
+}

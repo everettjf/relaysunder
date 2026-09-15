@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+CAMERA_FRAME fog-legacy zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-smooth zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+CAMERA_FRAME fog-map-False-0 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-False-0 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-False-0 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Split Basin style=Ashen shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=80 base=3d3c34
+CAMERA_FRAME fog-map-False-1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-False-1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-False-1 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+CAMERA_FRAME fog-map-False-2 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-False-2 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-False-2 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+CAMERA_FRAME fog-map-True-0 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-0 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-0 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+CAMERA_FRAME fog-map-True-1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-1 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+CAMERA_FRAME fog-map-True-2 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-2 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-2 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+CAMERA_FRAME fog-map-True-3 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-3 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-3 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+CAMERA_FRAME fog-map-True-4 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-4 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-4 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+CAMERA_FRAME fog-map-True-5 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-5 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-5 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+CAMERA_FRAME fog-map-True-6 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-6 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-6 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+CAMERA_FRAME fog-map-True-7 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-7 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-7 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+CAMERA_FRAME fog-map-True-8 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-8 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-8 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+CAMERA_FRAME fog-map-True-9 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-9 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-9 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+CAMERA_FRAME fog-map-True-10 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-reveal-True-10 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-memory-True-10 zoom=1.400 size=(1280, 800)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+CAMERA_FRAME fog-viewer-0 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-viewer-1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-viewer-2 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-viewer--1 zoom=1.400 size=(1280, 800)
+CAMERA_FRAME fog-viewer-0 zoom=1.400 size=(1280, 800)
+FOG_RENDER_OK legacy/smooth, maps, reveal/memory, spectator switching, 180896 alpha checks, simulation unchanged

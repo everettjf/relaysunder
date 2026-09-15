@@ -1,0 +1,1531 @@
+{
+  "Version": 2,
+  "RulesVersion": 1,
+  "CreatedUtc": "2026-09-14T14:11:34.2271430Z",
+  "MapIndex": 0,
+  "PlayerFaction": 1,
+  "EnemyFaction": 2,
+  "Difficulty": 0,
+  "Model": "",
+  "Tactical": true,
+  "Gap": 1,
+  "InitialSnapshot": "{\n  \u0022Version\u0022: 7,\n  \u0022PathRequests\u0022: [],\n  \u0022PathBudget\u0022: 6,\n  \u0022Participants\u0022: [\n    {\n      \u0022Id\u0022: 0,\n      \u0022AllianceId\u0022: 0,\n      \u0022Controller\u0022: 1,\n      \u0022Faction\u0022: 1,\n      \u0022ColorSlot\u0022: 0,\n      \u0022SpawnSlot\u0022: 1,\n      \u0022Difficulty\u0022: 0,\n      \u0022RuleSet\u0022: 0,\n      \u0022Model\u0022: {\n        \u0022ProfileId\u0022: \u0022\u0022,\n        \u0022Roles\u0022: 0,\n        \u0022RequestsPerMinute\u0022: 12,\n        \u0022RequestsPerMatch\u0022: 300,\n        \u0022TokensPerMatch\u0022: 100000,\n        \u0022TacticsInterval\u0022: 8,\n        \u0022StrategyInterval\u0022: 25\n      }\n    },\n    {\n      \u0022Id\u0022: 1,\n      \u0022AllianceId\u0022: 1,\n      \u0022Controller\u0022: 1,\n      \u0022Faction\u0022: 3,\n      \u0022ColorSlot\u0022: 1,\n      \u0022SpawnSlot\u0022: 0,\n      \u0022Difficulty\u0022: 0,\n      \u0022RuleSet\u0022: 0,\n      \u0022Model\u0022: {\n        \u0022ProfileId\u0022: \u0022\u0022,\n        \u0022Roles\u0022: 0,\n        \u0022RequestsPerMinute\u0022: 12,\n        \u0022RequestsPerMatch\u0022: 300,\n        \u0022TokensPerMatch\u0022: 100000,\n        \u0022TacticsInterval\u0022: 8,\n        \u0022StrategyInterval\u0022: 25\n      }\n    }\n  ],\n  \u0022ModelStrategies\u0022: [],\n  \u0022ModelUsage\u0022: [],\n  \u0022SharedAllianceVision\u0022: false,\n  \u0022Battlefield\u0022: 0,\n  \u0022ParticipantRulesRevision\u0022: 20,\n  \u0022ParticipantDirectorTimes\u0022: [\n    0,\n    0\n  ],\n  \u0022ExpandedMap\u0022: true,\n  \u0022ExpandingBuildArea\u0022: true,\n  \u0022FastProduction\u0022: false,\n  \u0022DefensiveSuppressionBudget\u0022: true,\n  \u0022StationaryArmorEnabled\u0022: true,\n  \u0022ActualStationaryArmor\u0022: true,\n  \u0022AdaptiveParticipantLayout\u0022: true,\n  \u0022MapIndex\u0022: 0,\n  \u0022Difficulty\u0022: 0,\n  \u0022Model\u0022: \u0022qwen2.5:7b\u0022,\n  \u0022Tactical\u0022: true,\n  \u0022ComputerEnabled\u0022: true,\n  \u0022RelayContested\u0022: false,\n  \u0022Gap\u0022: 1,\n  \u0022Time\u0022: 0,\n  \u0022DirectorAt\u0022: 0,\n  \u0022RelayProgress\u0022: 0,\n  \u0022Applied\u0022: 0,\n  \u0022RelayOwner\u0022: -1,\n  \u0022RelayCapturing\u0022: -1,\n  \u0022Units\u0022: [\n    {\n      \u0022Id\u0022: 0,\n      \u0022Team\u0022: 0,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 3,\n      \u0022Faction\u0022: 1,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        43,\n        28.000002\n      ],\n      \u0022Goal\u0022: [\n        43,\n        28.000002\n      ],\n      \u0022Rally\u0022: [\n        45,\n        28.000002\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        43,\n        28.000002\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 1500,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 1,\n      \u0022Team\u0022: 1,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 3,\n      \u0022Faction\u0022: 3,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        13,\n        27.999998\n      ],\n      \u0022Goal\u0022: [\n        13,\n        27.999998\n      ],\n      \u0022Rally\u0022: [\n        11,\n        27.999998\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        13,\n        27.999998\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 1500,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 2,\n      \u0022Team\u0022: 0,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 0,\n      \u0022Faction\u0022: 1,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        45,\n        27.000002\n      ],\n      \u0022Goal\u0022: [\n        45,\n        27.000002\n      ],\n      \u0022Rally\u0022: [\n        47,\n        27.000002\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        45,\n        27.000002\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 75,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 3,\n      \u0022Team\u0022: 0,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 0,\n      \u0022Faction\u0022: 1,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        45,\n        29.000002\n      ],\n      \u0022Goal\u0022: [\n        45,\n        29.000002\n      ],\n      \u0022Rally\u0022: [\n        47,\n        29.000002\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        45,\n        29.000002\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 75,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 4,\n      \u0022Team\u0022: 0,\n      \u0022Revision\u0022: 1,\n      \u0022Target\u0022: 10001,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 4,\n      \u0022Faction\u0022: 1,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        46,\n        28.000002\n      ],\n      \u0022Goal\u0022: [\n        48,\n        28.000002\n      ],\n      \u0022Rally\u0022: [\n        48,\n        28.000002\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        46,\n        28.000002\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 180,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 1.2,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022harvest\u0022,\n      \u0022Reason\u0022: \u0022Initial mining assignment\u0022,\n      \u0022Source\u0022: \u0022Economy\u0022,\n      \u0022Path\u0022: [\n        [\n          47,\n          28\n        ],\n        [\n          48,\n          28\n        ]\n      ],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 5,\n      \u0022Team\u0022: 1,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 0,\n      \u0022Faction\u0022: 3,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        11,\n        26.999998\n      ],\n      \u0022Goal\u0022: [\n        11,\n        26.999998\n      ],\n      \u0022Rally\u0022: [\n        9,\n        26.999998\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        11,\n        26.999998\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 75,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 6,\n      \u0022Team\u0022: 1,\n      \u0022Revision\u0022: 0,\n      \u0022Target\u0022: -1,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 0,\n      \u0022Faction\u0022: 3,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        11,\n        28.999998\n      ],\n      \u0022Goal\u0022: [\n        11,\n        28.999998\n      ],\n      \u0022Rally\u0022: [\n        9,\n        28.999998\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        11,\n        28.999998\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 75,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 0,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022hold\u0022,\n      \u0022Reason\u0022: \u0022Awaiting local AI orders\u0022,\n      \u0022Source\u0022: \u0022Pending\u0022,\n      \u0022Path\u0022: [],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    },\n    {\n      \u0022Id\u0022: 7,\n      \u0022Team\u0022: 1,\n      \u0022Revision\u0022: 1,\n      \u0022Target\u0022: 10000,\n      \u0022Decisions\u0022: 0,\n      \u0022AiLevel\u0022: 1,\n      \u0022Cargo\u0022: 0,\n      \u0022RetreatPolicy\u0022: 0,\n      \u0022ServiceBay\u0022: -1,\n      \u0022MiningRally\u0022: -1,\n      \u0022HarvestRadius\u0022: 11,\n      \u0022Kind\u0022: 4,\n      \u0022Faction\u0022: 3,\n      \u0022DisabledUntil\u0022: 0,\n      \u0022LastDecisionAt\u0022: -1,\n      \u0022Position\u0022: [\n        10,\n        27.999998\n      ],\n      \u0022Goal\u0022: [\n        8,\n        27.999998\n      ],\n      \u0022Rally\u0022: [\n        8,\n        27.999998\n      ],\n      \u0022Facing\u0022: [\n        1,\n        0\n      ],\n      \u0022Deployed\u0022: 0,\n      \u0022PhotonCharge\u0022: 0,\n      \u0022BraceTimer\u0022: 0,\n      \u0022BracePosition\u0022: [\n        10,\n        27.999998\n      ],\n      \u0022SignalCharge\u0022: 0,\n      \u0022PulseUntil\u0022: 0,\n      \u0022PulseSource\u0022: -1,\n      \u0022PulseCenter\u0022: [\n        0,\n        0\n      ],\n      \u0022Hp\u0022: 180,\n      \u0022Cooldown\u0022: 0,\n      \u0022LockUntil\u0022: 0,\n      \u0022LastRequest\u0022: -100,\n      \u0022Construction\u0022: 0,\n      \u0022RepathAt\u0022: 1.2,\n      \u0022Passengers\u0022: [],\n      \u0022PassUntil\u0022: 0,\n      \u0022PassHeading\u0022: [\n        1,\n        0\n      ],\n      \u0022RepairEnabled\u0022: false,\n      \u0022ResumeGroundAdvance\u0022: false,\n      \u0022Action\u0022: \u0022harvest\u0022,\n      \u0022Reason\u0022: \u0022Initial mining assignment\u0022,\n      \u0022Source\u0022: \u0022Economy\u0022,\n      \u0022Path\u0022: [\n        [\n          9,\n          28\n        ],\n        [\n          8,\n          28\n        ]\n      ],\n      \u0022Queue\u0022: [],\n      \u0022Orders\u0022: []\n    }\n  ],\n  \u0022Ores\u0022: [\n    {\n      \u0022Id\u0022: 10000,\n      \u0022Position\u0022: [\n        8,\n        27.999998\n      ],\n      \u0022Amount\u0022: 8000\n    },\n    {\n      \u0022Id\u0022: 10001,\n      \u0022Position\u0022: [\n        48,\n        28.000002\n      ],\n      \u0022Amount\u0022: 8000\n    },\n    {\n      \u0022Id\u0022: 10002,\n      \u0022Position\u0022: [\n        20.5,\n        28\n      ],\n      \u0022Amount\u0022: 8000\n    },\n    {\n      \u0022Id\u0022: 10003,\n      \u0022Position\u0022: [\n        35.5,\n        28\n      ],\n      \u0022Amount\u0022: 8000\n    }\n  ],\n  \u0022Shells\u0022: [],\n  \u0022Supports\u0022: [],\n  \u0022Storms\u0022: [],\n  \u0022Radiation\u0022: [],\n  \u0022ChronoShifts\u0022: [],\n  \u0022Fields\u0022: [],\n  \u0022Teams\u0022: [\n    {\n      \u0022Faction\u0022: 1,\n      \u0022SupportReadyAt\u0022: 90,\n      \u0022MissileThreatUntil\u0022: 0,\n      \u0022StormCharge\u0022: 0,\n      \u0022StormConduit\u0022: -1,\n      \u0022StormChargedAt\u0022: -1,\n      \u0022NukeCharge\u0022: 0,\n      \u0022NukeSilo\u0022: -1,\n      \u0022NukeChargedAt\u0022: -1,\n      \u0022ChronoCharge\u0022: 0,\n      \u0022ChronoChamber\u0022: -1,\n      \u0022ChronoChargedAt\u0022: -1,\n      \u0022FieldCharge\u0022: 0,\n      \u0022FieldEmitter\u0022: -1,\n      \u0022FieldChargedAt\u0022: -1,\n      \u0022Credits\u0022: 1200,\n      \u0022Earned\u0022: 0,\n      \u0022Spent\u0022: 0,\n      \u0022Produced\u0022: 0,\n      \u0022DefaultAi\u0022: 1\n    },\n    {\n      \u0022Faction\u0022: 3,\n      \u0022SupportReadyAt\u0022: 90,\n      \u0022MissileThreatUntil\u0022: 0,\n      \u0022StormCharge\u0022: 0,\n      \u0022StormConduit\u0022: -1,\n      \u0022StormChargedAt\u0022: -1,\n      \u0022NukeCharge\u0022: 0,\n      \u0022NukeSilo\u0022: -1,\n      \u0022NukeChargedAt\u0022: -1,\n      \u0022ChronoCharge\u0022: 0,\n      \u0022ChronoChamber\u0022: -1,\n      \u0022ChronoChargedAt\u0022: -1,\n      \u0022FieldCharge\u0022: 0,\n      \u0022FieldEmitter\u0022: -1,\n      \u0022FieldChargedAt\u0022: -1,\n      \u0022Credits\u0022: 1200,\n      \u0022Earned\u0022: 0,\n      \u0022Spent\u0022: 0,\n      \u0022Produced\u0022: 0,\n      \u0022DefaultAi\u0022: 1\n    }\n  ],\n  \u0022Rocks\u0022: [],\n  \u0022Explored\u0022: [\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    true,\n    true,\n    true,\n    true,\n    true,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false,\n    false\n  ],\n  \u0022Memory\u0022: [\n    {\n      \u0022Team\u0022: 0,\n      \u0022Id\u0022: 10001,\n      \u0022Amount\u0022: 8000\n    },\n    {\n      \u0022Team\u0022: 1,\n      \u0022Id\u0022: 10000,\n      \u0022Amount\u0022: 8000\n    }\n  ]\n}",
+  "HashInterval": 30,
+  "HybridRuleLayer": true,
+  "InputDigest": "72b1653c213449ba826d6454f2b8f011799efd35af922dd14d20d8e6657d4750",
+  "DigestOk": true,
+  "MatchFinished": true,
+  "Winner": 0,
+  "EndReason": "Command core destroyed",
+  "FinalTicks": 11040,
+  "Entries": [
+    {
+      "Tick": 5620,
+      "UnitId": 1,
+      "Action": "support:0",
+      "Target": 15,
+      "GoalX": 21,
+      "GoalY": 29,
+      "Reason": "Support",
+      "Queued": false,
+      "Owner": -1,
+      "ModelOrder": false,
+      "Revision": -1,
+      "Strategy": null,
+      "Usage": null
+    },
+    {
+      "Tick": 5710,
+      "UnitId": 0,
+      "Action": "support:0",
+      "Target": 14,
+      "GoalX": 15,
+      "GoalY": 25,
+      "Reason": "Support",
+      "Queued": false,
+      "Owner": -1,
+      "ModelOrder": false,
+      "Revision": -1,
+      "Strategy": null,
+      "Usage": null
+    }
+  ],
+  "Hashes": [
+    {
+      "Item1": 0,
+      "Item2": 2835612976119229588
+    },
+    {
+      "Item1": 30,
+      "Item2": 6951496417641103830
+    },
+    {
+      "Item1": 60,
+      "Item2": 15557004359082570550
+    },
+    {
+      "Item1": 90,
+      "Item2": 13091937763800082512
+    },
+    {
+      "Item1": 120,
+      "Item2": 15343225117177246944
+    },
+    {
+      "Item1": 150,
+      "Item2": 10192551174097577042
+    },
+    {
+      "Item1": 180,
+      "Item2": 13698263734581626240
+    },
+    {
+      "Item1": 210,
+      "Item2": 12990746829481461458
+    },
+    {
+      "Item1": 240,
+      "Item2": 147294468802573812
+    },
+    {
+      "Item1": 270,
+      "Item2": 3430930858251307336
+    },
+    {
+      "Item1": 300,
+      "Item2": 11678819298347827844
+    },
+    {
+      "Item1": 330,
+      "Item2": 16792493380267923872
+    },
+    {
+      "Item1": 360,
+      "Item2": 9381399281840926486
+    },
+    {
+      "Item1": 390,
+      "Item2": 14843508465623836820
+    },
+    {
+      "Item1": 420,
+      "Item2": 13859208852413110130
+    },
+    {
+      "Item1": 450,
+      "Item2": 5069815209783507024
+    },
+    {
+      "Item1": 480,
+      "Item2": 3431696621872732734
+    },
+    {
+      "Item1": 510,
+      "Item2": 15095271750597740002
+    },
+    {
+      "Item1": 540,
+      "Item2": 12775137324745023380
+    },
+    {
+      "Item1": 570,
+      "Item2": 14032725574032727554
+    },
+    {
+      "Item1": 600,
+      "Item2": 2298495962695635136
+    },
+    {
+      "Item1": 630,
+      "Item2": 12013043694644419638
+    },
+    {
+      "Item1": 660,
+      "Item2": 3480046765544506836
+    },
+    {
+      "Item1": 690,
+      "Item2": 10422223928410580010
+    },
+    {
+      "Item1": 720,
+      "Item2": 9130259826177570404
+    },
+    {
+      "Item1": 750,
+      "Item2": 12149509891045316003
+    },
+    {
+      "Item1": 780,
+      "Item2": 3096763723006900808
+    },
+    {
+      "Item1": 810,
+      "Item2": 18147475100467609514
+    },
+    {
+      "Item1": 840,
+      "Item2": 6380209527935463980
+    },
+    {
+      "Item1": 870,
+      "Item2": 10310767409601325198
+    },
+    {
+      "Item1": 900,
+      "Item2": 14441845016225850960
+    },
+    {
+      "Item1": 930,
+      "Item2": 16081161812568653970
+    },
+    {
+      "Item1": 960,
+      "Item2": 12877398897857733692
+    },
+    {
+      "Item1": 990,
+      "Item2": 18095135437283294410
+    },
+    {
+      "Item1": 1020,
+      "Item2": 14920284143722447276
+    },
+    {
+      "Item1": 1050,
+      "Item2": 13697213446594006534
+    },
+    {
+      "Item1": 1080,
+      "Item2": 2559833697374639816
+    },
+    {
+      "Item1": 1110,
+      "Item2": 7910952179159168680
+    },
+    {
+      "Item1": 1140,
+      "Item2": 10898827418506884290
+    },
+    {
+      "Item1": 1170,
+      "Item2": 7512236180966550236
+    },
+    {
+      "Item1": 1200,
+      "Item2": 6479639286403150500
+    },
+    {
+      "Item1": 1230,
+      "Item2": 14595895818627605110
+    },
+    {
+      "Item1": 1260,
+      "Item2": 5233680873929913648
+    },
+    {
+      "Item1": 1290,
+      "Item2": 12234067372692034246
+    },
+    {
+      "Item1": 1320,
+      "Item2": 7718668102101101286
+    },
+    {
+      "Item1": 1350,
+      "Item2": 1114904542228704863
+    },
+    {
+      "Item1": 1380,
+      "Item2": 2185502070678397010
+    },
+    {
+      "Item1": 1410,
+      "Item2": 6911152976770116420
+    },
+    {
+      "Item1": 1440,
+      "Item2": 4736091314177917146
+    },
+    {
+      "Item1": 1470,
+      "Item2": 1498016526670950468
+    },
+    {
+      "Item1": 1500,
+      "Item2": 5937246793513428350
+    },
+    {
+      "Item1": 1530,
+      "Item2": 4816686490222376728
+    },
+    {
+      "Item1": 1560,
+      "Item2": 8613707124067417235
+    },
+    {
+      "Item1": 1590,
+      "Item2": 8847934997863908726
+    },
+    {
+      "Item1": 1620,
+      "Item2": 9710837245006779631
+    },
+    {
+      "Item1": 1650,
+      "Item2": 1529111864511519152
+    },
+    {
+      "Item1": 1680,
+      "Item2": 853190333235581826
+    },
+    {
+      "Item1": 1710,
+      "Item2": 13433263702315055215
+    },
+    {
+      "Item1": 1740,
+      "Item2": 11513381741371454161
+    },
+    {
+      "Item1": 1770,
+      "Item2": 12162434570231915469
+    },
+    {
+      "Item1": 1800,
+      "Item2": 866029792412151177
+    },
+    {
+      "Item1": 1830,
+      "Item2": 5569339146404164097
+    },
+    {
+      "Item1": 1860,
+      "Item2": 6684374398644503040
+    },
+    {
+      "Item1": 1890,
+      "Item2": 11040893334683015179
+    },
+    {
+      "Item1": 1920,
+      "Item2": 13983686395361322289
+    },
+    {
+      "Item1": 1950,
+      "Item2": 14067611517040109119
+    },
+    {
+      "Item1": 1980,
+      "Item2": 15741189454508121245
+    },
+    {
+      "Item1": 2010,
+      "Item2": 8160792843546232465
+    },
+    {
+      "Item1": 2040,
+      "Item2": 2499261149361519215
+    },
+    {
+      "Item1": 2070,
+      "Item2": 14911577742522316002
+    },
+    {
+      "Item1": 2100,
+      "Item2": 7552443542752515858
+    },
+    {
+      "Item1": 2130,
+      "Item2": 7921082537038252114
+    },
+    {
+      "Item1": 2160,
+      "Item2": 9388208264341721016
+    },
+    {
+      "Item1": 2190,
+      "Item2": 5538933502760833521
+    },
+    {
+      "Item1": 2220,
+      "Item2": 6883140398982040946
+    },
+    {
+      "Item1": 2250,
+      "Item2": 5168131571004851545
+    },
+    {
+      "Item1": 2280,
+      "Item2": 6128704110944610792
+    },
+    {
+      "Item1": 2310,
+      "Item2": 15219513540010169942
+    },
+    {
+      "Item1": 2340,
+      "Item2": 5906825071268365350
+    },
+    {
+      "Item1": 2370,
+      "Item2": 3500300384401594355
+    },
+    {
+      "Item1": 2400,
+      "Item2": 3394338111717453959
+    },
+    {
+      "Item1": 2430,
+      "Item2": 5219819535926811628
+    },
+    {
+      "Item1": 2460,
+      "Item2": 15264303489500642342
+    },
+    {
+      "Item1": 2490,
+      "Item2": 6415111293716219931
+    },
+    {
+      "Item1": 2520,
+      "Item2": 6953775787251363617
+    },
+    {
+      "Item1": 2550,
+      "Item2": 8959911754882269361
+    },
+    {
+      "Item1": 2580,
+      "Item2": 8853299796319883326
+    },
+    {
+      "Item1": 2610,
+      "Item2": 3516849670408275507
+    },
+    {
+      "Item1": 2640,
+      "Item2": 2949200615784836809
+    },
+    {
+      "Item1": 2670,
+      "Item2": 13713969790076943914
+    },
+    {
+      "Item1": 2700,
+      "Item2": 1668810975180581211
+    },
+    {
+      "Item1": 2730,
+      "Item2": 9681850866333806048
+    },
+    {
+      "Item1": 2760,
+      "Item2": 12263568654113333600
+    },
+    {
+      "Item1": 2790,
+      "Item2": 12233655272348681461
+    },
+    {
+      "Item1": 2820,
+      "Item2": 9343473397222439549
+    },
+    {
+      "Item1": 2850,
+      "Item2": 13898753454733720897
+    },
+    {
+      "Item1": 2880,
+      "Item2": 14719667134443114540
+    },
+    {
+      "Item1": 2910,
+      "Item2": 6075677369500284813
+    },
+    {
+      "Item1": 2940,
+      "Item2": 13915316280273029428
+    },
+    {
+      "Item1": 2970,
+      "Item2": 8904186509332532051
+    },
+    {
+      "Item1": 3000,
+      "Item2": 17146373530113223556
+    },
+    {
+      "Item1": 3030,
+      "Item2": 4027486239163464531
+    },
+    {
+      "Item1": 3060,
+      "Item2": 7296315333572463111
+    },
+    {
+      "Item1": 3090,
+      "Item2": 16968574004401894683
+    },
+    {
+      "Item1": 3120,
+      "Item2": 7167891067719129669
+    },
+    {
+      "Item1": 3150,
+      "Item2": 3429295098342658097
+    },
+    {
+      "Item1": 3180,
+      "Item2": 9661847798064731199
+    },
+    {
+      "Item1": 3210,
+      "Item2": 4499874918980175696
+    },
+    {
+      "Item1": 3240,
+      "Item2": 12665978522489890875
+    },
+    {
+      "Item1": 3270,
+      "Item2": 15066938893598067740
+    },
+    {
+      "Item1": 3300,
+      "Item2": 1237628687876081720
+    },
+    {
+      "Item1": 3330,
+      "Item2": 16767636633767219674
+    },
+    {
+      "Item1": 3360,
+      "Item2": 14998746482031309860
+    },
+    {
+      "Item1": 3390,
+      "Item2": 17127478248536959024
+    },
+    {
+      "Item1": 3420,
+      "Item2": 5234777257577055718
+    },
+    {
+      "Item1": 3450,
+      "Item2": 614117477045805815
+    },
+    {
+      "Item1": 3480,
+      "Item2": 18307836436596430026
+    },
+    {
+      "Item1": 3510,
+      "Item2": 11921010036947087792
+    },
+    {
+      "Item1": 3540,
+      "Item2": 7128092704967921367
+    },
+    {
+      "Item1": 3570,
+      "Item2": 1288224376296791471
+    },
+    {
+      "Item1": 3600,
+      "Item2": 15171041387354396513
+    },
+    {
+      "Item1": 3630,
+      "Item2": 4274295170775045260
+    },
+    {
+      "Item1": 3660,
+      "Item2": 16687596935462410687
+    },
+    {
+      "Item1": 3690,
+      "Item2": 13479055231650735952
+    },
+    {
+      "Item1": 3720,
+      "Item2": 8690156748132276278
+    },
+    {
+      "Item1": 3750,
+      "Item2": 10532338965406871356
+    },
+    {
+      "Item1": 3780,
+      "Item2": 18007043262983200064
+    },
+    {
+      "Item1": 3810,
+      "Item2": 791958730797538346
+    },
+    {
+      "Item1": 3840,
+      "Item2": 18334367935503873389
+    },
+    {
+      "Item1": 3870,
+      "Item2": 13909237057758568484
+    },
+    {
+      "Item1": 3900,
+      "Item2": 8159706667900628372
+    },
+    {
+      "Item1": 3930,
+      "Item2": 17113240886889263889
+    },
+    {
+      "Item1": 3960,
+      "Item2": 4925161852029494712
+    },
+    {
+      "Item1": 3990,
+      "Item2": 15559634437198075448
+    },
+    {
+      "Item1": 4020,
+      "Item2": 16252287737270479504
+    },
+    {
+      "Item1": 4050,
+      "Item2": 1856133867666051933
+    },
+    {
+      "Item1": 4080,
+      "Item2": 13891372997532485328
+    },
+    {
+      "Item1": 4110,
+      "Item2": 3076510485012136853
+    },
+    {
+      "Item1": 4140,
+      "Item2": 11003854509412274345
+    },
+    {
+      "Item1": 4170,
+      "Item2": 6924389717531875287
+    },
+    {
+      "Item1": 4200,
+      "Item2": 3420185175694064423
+    },
+    {
+      "Item1": 4230,
+      "Item2": 2278901354884769791
+    },
+    {
+      "Item1": 4260,
+      "Item2": 11682653594346773592
+    },
+    {
+      "Item1": 4290,
+      "Item2": 18435701007957358330
+    },
+    {
+      "Item1": 4320,
+      "Item2": 7736709202596475940
+    },
+    {
+      "Item1": 4350,
+      "Item2": 18115054596924231294
+    },
+    {
+      "Item1": 4380,
+      "Item2": 16784383296594686970
+    },
+    {
+      "Item1": 4410,
+      "Item2": 11413543813001608380
+    },
+    {
+      "Item1": 4440,
+      "Item2": 7544565678938057490
+    },
+    {
+      "Item1": 4470,
+      "Item2": 4182794800940418351
+    },
+    {
+      "Item1": 4500,
+      "Item2": 15677801403690595786
+    },
+    {
+      "Item1": 4530,
+      "Item2": 6986424088211947624
+    },
+    {
+      "Item1": 4560,
+      "Item2": 5604665347832886742
+    },
+    {
+      "Item1": 4590,
+      "Item2": 2167494917942712209
+    },
+    {
+      "Item1": 4620,
+      "Item2": 75155870537402075
+    },
+    {
+      "Item1": 4650,
+      "Item2": 2782528915453877537
+    },
+    {
+      "Item1": 4680,
+      "Item2": 13252119827015377344
+    },
+    {
+      "Item1": 4710,
+      "Item2": 18282496220277280076
+    },
+    {
+      "Item1": 4740,
+      "Item2": 15005954431854432579
+    },
+    {
+      "Item1": 4770,
+      "Item2": 7615097747609856965
+    },
+    {
+      "Item1": 4800,
+      "Item2": 6092532551303872273
+    },
+    {
+      "Item1": 4830,
+      "Item2": 10942018809658419557
+    },
+    {
+      "Item1": 4860,
+      "Item2": 16584736223787199852
+    },
+    {
+      "Item1": 4890,
+      "Item2": 1499864260851577850
+    },
+    {
+      "Item1": 4920,
+      "Item2": 6065756724611736583
+    },
+    {
+      "Item1": 4950,
+      "Item2": 565782659477538853
+    },
+    {
+      "Item1": 4980,
+      "Item2": 7670615322023334649
+    },
+    {
+      "Item1": 5010,
+      "Item2": 11112143815167033903
+    },
+    {
+      "Item1": 5040,
+      "Item2": 3654581598344834841
+    },
+    {
+      "Item1": 5070,
+      "Item2": 18298233922902555466
+    },
+    {
+      "Item1": 5100,
+      "Item2": 9277092789441223646
+    },
+    {
+      "Item1": 5130,
+      "Item2": 8113245114304817525
+    },
+    {
+      "Item1": 5160,
+      "Item2": 3711785285291446793
+    },
+    {
+      "Item1": 5190,
+      "Item2": 8790662378485781744
+    },
+    {
+      "Item1": 5220,
+      "Item2": 566590116875681121
+    },
+    {
+      "Item1": 5250,
+      "Item2": 11845795052841636998
+    },
+    {
+      "Item1": 5280,
+      "Item2": 1104992583038510053
+    },
+    {
+      "Item1": 5310,
+      "Item2": 9434540295999608090
+    },
+    {
+      "Item1": 5340,
+      "Item2": 17808768717053562688
+    },
+    {
+      "Item1": 5370,
+      "Item2": 8879143660050064189
+    },
+    {
+      "Item1": 5400,
+      "Item2": 8692184611105500232
+    },
+    {
+      "Item1": 5430,
+      "Item2": 6757064333983971316
+    },
+    {
+      "Item1": 5460,
+      "Item2": 14477426509720349113
+    },
+    {
+      "Item1": 5490,
+      "Item2": 1428176295972219588
+    },
+    {
+      "Item1": 5520,
+      "Item2": 10970001800359698265
+    },
+    {
+      "Item1": 5550,
+      "Item2": 10581075212402663602
+    },
+    {
+      "Item1": 5580,
+      "Item2": 11435156849432369012
+    },
+    {
+      "Item1": 5610,
+      "Item2": 6549740135159851509
+    },
+    {
+      "Item1": 5640,
+      "Item2": 11254440462631271775
+    },
+    {
+      "Item1": 5670,
+      "Item2": 13437583162329046394
+    },
+    {
+      "Item1": 5700,
+      "Item2": 16742201850463797384
+    },
+    {
+      "Item1": 5730,
+      "Item2": 13691091637874276092
+    },
+    {
+      "Item1": 5760,
+      "Item2": 17293990935627390393
+    },
+    {
+      "Item1": 5790,
+      "Item2": 10066226100170908284
+    },
+    {
+      "Item1": 5820,
+      "Item2": 9004461939815002534
+    },
+    {
+      "Item1": 5850,
+      "Item2": 7931144187479513171
+    },
+    {
+      "Item1": 5880,
+      "Item2": 628463458928621479
+    },
+    {
+      "Item1": 5910,
+      "Item2": 3268144584833031680
+    },
+    {
+      "Item1": 5940,
+      "Item2": 13498845719933793224
+    },
+    {
+      "Item1": 5970,
+      "Item2": 15362129294003816375
+    },
+    {
+      "Item1": 6000,
+      "Item2": 9880211624464722314
+    },
+    {
+      "Item1": 6030,
+      "Item2": 7361351555733438438
+    },
+    {
+      "Item1": 6060,
+      "Item2": 6068661411144517654
+    },
+    {
+      "Item1": 6090,
+      "Item2": 11729925351237897189
+    },
+    {
+      "Item1": 6120,
+      "Item2": 2859884065716777094
+    },
+    {
+      "Item1": 6150,
+      "Item2": 16941917800699050751
+    },
+    {
+      "Item1": 6180,
+      "Item2": 17294817744836701570
+    },
+    {
+      "Item1": 6210,
+      "Item2": 8670658147939411022
+    },
+    {
+      "Item1": 6240,
+      "Item2": 16697429334874601636
+    },
+    {
+      "Item1": 6270,
+      "Item2": 3828480216469922774
+    },
+    {
+      "Item1": 6300,
+      "Item2": 429164679623381268
+    },
+    {
+      "Item1": 6330,
+      "Item2": 11822020431992998805
+    },
+    {
+      "Item1": 6360,
+      "Item2": 690860647413146595
+    },
+    {
+      "Item1": 6390,
+      "Item2": 6457384297369507158
+    },
+    {
+      "Item1": 6420,
+      "Item2": 6610777176277349162
+    },
+    {
+      "Item1": 6450,
+      "Item2": 1512313383725137913
+    },
+    {
+      "Item1": 6480,
+      "Item2": 6681576333453408079
+    },
+    {
+      "Item1": 6510,
+      "Item2": 14810420510650582693
+    },
+    {
+      "Item1": 6540,
+      "Item2": 9755020669003900426
+    },
+    {
+      "Item1": 6570,
+      "Item2": 5458154094041690038
+    },
+    {
+      "Item1": 6600,
+      "Item2": 18079592036843897756
+    },
+    {
+      "Item1": 6630,
+      "Item2": 598151980897295670
+    },
+    {
+      "Item1": 6660,
+      "Item2": 14360996021081993992
+    },
+    {
+      "Item1": 6690,
+      "Item2": 2542463262349680515
+    },
+    {
+      "Item1": 6720,
+      "Item2": 8992123412712546110
+    },
+    {
+      "Item1": 6750,
+      "Item2": 12591290939268561714
+    },
+    {
+      "Item1": 6780,
+      "Item2": 13253164553947937960
+    },
+    {
+      "Item1": 6810,
+      "Item2": 1979803237312021198
+    },
+    {
+      "Item1": 6840,
+      "Item2": 15859391014665117103
+    },
+    {
+      "Item1": 6870,
+      "Item2": 7576191045304040267
+    },
+    {
+      "Item1": 6900,
+      "Item2": 15595113996876790260
+    },
+    {
+      "Item1": 6930,
+      "Item2": 4942309222046340726
+    },
+    {
+      "Item1": 6960,
+      "Item2": 16255336522152640472
+    },
+    {
+      "Item1": 6990,
+      "Item2": 8906042678210477376
+    },
+    {
+      "Item1": 7020,
+      "Item2": 5196966934497504717
+    },
+    {
+      "Item1": 7050,
+      "Item2": 14365902141203956418
+    },
+    {
+      "Item1": 7080,
+      "Item2": 4327391001751358510
+    },
+    {
+      "Item1": 7110,
+      "Item2": 12414879925240669647
+    },
+    {
+      "Item1": 7140,
+      "Item2": 10824544378856018039
+    },
+    {
+      "Item1": 7170,
+      "Item2": 3285921410446341958
+    },
+    {
+      "Item1": 7200,
+      "Item2": 80821304465167515
+    },
+    {
+      "Item1": 7230,
+      "Item2": 103684871742301822
+    },
+    {
+      "Item1": 7260,
+      "Item2": 5811570018414730159
+    },
+    {
+      "Item1": 7290,
+      "Item2": 10195355957800084714
+    },
+    {
+      "Item1": 7320,
+      "Item2": 12087244567283838049
+    },
+    {
+      "Item1": 7350,
+      "Item2": 15639932061939617609
+    },
+    {
+      "Item1": 7380,
+      "Item2": 14676755533248526582
+    },
+    {
+      "Item1": 7410,
+      "Item2": 7662867913577158504
+    },
+    {
+      "Item1": 7440,
+      "Item2": 14339562879601101554
+    },
+    {
+      "Item1": 7470,
+      "Item2": 12968204880887096780
+    },
+    {
+      "Item1": 7500,
+      "Item2": 12767612507201900349
+    },
+    {
+      "Item1": 7530,
+      "Item2": 15805042483217831598
+    },
+    {
+      "Item1": 7560,
+      "Item2": 4050278875777882524
+    },
+    {
+      "Item1": 7590,
+      "Item2": 3915108024651040799
+    },
+    {
+      "Item1": 7620,
+      "Item2": 9332114943466247178
+    },
+    {
+      "Item1": 7650,
+      "Item2": 4027455755933455808
+    },
+    {
+      "Item1": 7680,
+      "Item2": 7610306994818296669
+    },
+    {
+      "Item1": 7710,
+      "Item2": 16429557719547391083
+    },
+    {
+      "Item1": 7740,
+      "Item2": 1204434364065000211
+    },
+    {
+      "Item1": 7770,
+      "Item2": 15114898639963692897
+    },
+    {
+      "Item1": 7800,
+      "Item2": 5210077874594155625
+    },
+    {
+      "Item1": 7830,
+      "Item2": 6386736522653020314
+    },
+    {
+      "Item1": 7860,
+      "Item2": 13037671687193803961
+    },
+    {
+      "Item1": 7890,
+      "Item2": 6633699749239782780
+    },
+    {
+      "Item1": 7920,
+      "Item2": 5410561786909579302
+    },
+    {
+      "Item1": 7950,
+      "Item2": 14589800512905278932
+    },
+    {
+      "Item1": 7980,
+      "Item2": 2553769672400623351
+    },
+    {
+      "Item1": 8010,
+      "Item2": 17476829474709549846
+    },
+    {
+      "Item1": 8040,
+      "Item2": 7874844282103291537
+    },
+    {
+      "Item1": 8070,
+      "Item2": 614322531094639164
+    },
+    {
+      "Item1": 8100,
+      "Item2": 5586610389007857773
+    },
+    {
+      "Item1": 8130,
+      "Item2": 1212447316746813335
+    },
+    {
+      "Item1": 8160,
+      "Item2": 16697828569904932459
+    },
+    {
+      "Item1": 8190,
+      "Item2": 7844186631580555578
+    },
+    {
+      "Item1": 8220,
+      "Item2": 14480452840297501879
+    },
+    {
+      "Item1": 8250,
+      "Item2": 17161930224635730347
+    },
+    {
+      "Item1": 8280,
+      "Item2": 11923676510560486831
+    },
+    {
+      "Item1": 8310,
+      "Item2": 5799153978426329907
+    },
+    {
+      "Item1": 8340,
+      "Item2": 6132201295772631436
+    },
+    {
+      "Item1": 8370,
+      "Item2": 5939984225283042661
+    },
+    {
+      "Item1": 8400,
+      "Item2": 138675853705412330
+    },
+    {
+      "Item1": 8430,
+      "Item2": 3425472269661511932
+    },
+    {
+      "Item1": 8460,
+      "Item2": 15612407013765610480
+    },
+    {
+      "Item1": 8490,
+      "Item2": 10407837706806507615
+    },
+    {
+      "Item1": 8520,
+      "Item2": 3554081706187243516
+    },
+    {
+      "Item1": 8550,
+      "Item2": 7667735170506137365
+    },
+    {
+      "Item1": 8580,
+      "Item2": 1701376546537558374
+    },
+    {
+      "Item1": 8610,
+      "Item2": 9423158721908109539
+    },
+    {
+      "Item1": 8640,
+      "Item2": 10890972286074690402
+    },
+    {
+      "Item1": 8670,
+      "Item2": 12019250691610609189
+    },
+    {
+      "Item1": 8700,
+      "Item2": 11298421142273127739
+    },
+    {
+      "Item1": 8730,
+      "Item2": 2505690400567577068
+    },
+    {
+      "Item1": 8760,
+      "Item2": 5994536280200413157
+    },
+    {
+      "Item1": 8790,
+      "Item2": 8349997662038690046
+    },
+    {
+      "Item1": 8820,
+      "Item2": 6534747675961665773
+    },
+    {
+      "Item1": 8850,
+      "Item2": 13928377026348598256
+    },
+    {
+      "Item1": 8880,
+      "Item2": 10739205435417069581
+    },
+    {
+      "Item1": 8910,
+      "Item2": 6409376952175607538
+    },
+    {
+      "Item1": 8940,
+      "Item2": 13717399003167846067
+    },
+    {
+      "Item1": 8970,
+      "Item2": 10644451338187224993
+    },
+    {
+      "Item1": 9000,
+      "Item2": 5944827515055998077
+    },
+    {
+      "Item1": 9030,
+      "Item2": 9311727387254901845
+    },
+    {
+      "Item1": 9060,
+      "Item2": 6685600344972089495
+    },
+    {
+      "Item1": 9090,
+      "Item2": 12287650442243813447
+    },
+    {
+      "Item1": 9120,
+      "Item2": 13972486508829630320
+    },
+    {
+      "Item1": 9150,
+      "Item2": 17406460378904516507
+    },
+    {
+      "Item1": 9180,
+      "Item2": 16653576480568429275
+    },
+    {
+      "Item1": 9210,
+      "Item2": 7468857496286109262
+    },
+    {
+      "Item1": 9240,
+      "Item2": 10175763818524968443
+    },
+    {
+      "Item1": 9270,
+      "Item2": 7021336218063340064
+    },
+    {
+      "Item1": 9300,
+      "Item2": 12879526773135644491
+    },
+    {
+      "Item1": 9330,
+      "Item2": 7709470053248877014
+    },
+    {
+      "Item1": 9360,
+      "Item2": 7654022930816760968
+    },
+    {
+      "Item1": 9390,
+      "Item2": 17068306072231259791
+    },
+    {
+      "Item1": 9420,
+      "Item2": 3598873167699774278
+    },
+    {
+      "Item1": 9450,
+      "Item2": 8058519571492823737
+    },
+    {
+      "Item1": 9480,
+      "Item2": 16976266858332512350
+    },
+    {
+      "Item1": 9510,
+      "Item2": 5096173475149938849
+    },
+    {
+      "Item1": 9540,
+      "Item2": 8050552179289164716
+    },
+    {
+      "Item1": 9570,
+      "Item2": 2964276605859161287
+    },
+    {
+      "Item1": 9600,
+      "Item2": 1705123442472847670
+    },
+    {
+      "Item1": 9630,
+      "Item2": 16839414528071131795
+    },
+    {
+      "Item1": 9660,
+      "Item2": 298970722338301719
+    },
+    {
+      "Item1": 9690,
+      "Item2": 4838153291198296860
+    },
+    {
+      "Item1": 9720,
+      "Item2": 8677741464232652546
+    },
+    {
+      "Item1": 9750,
+      "Item2": 690054963803019672
+    },
+    {
+      "Item1": 9780,
+      "Item2": 5290465346963706470
+    },
+    {
+      "Item1": 9810,
+      "Item2": 15426622275809687783
+    },
+    {
+      "Item1": 9840,
+      "Item2": 1525744397809636015
+    },
+    {
+      "Item1": 9870,
+      "Item2": 14002063271876846506
+    },
+    {
+      "Item1": 9900,
+      "Item2": 9581690094142407257
+    },
+    {
+      "Item1": 9930,
+      "Item2": 14745723177729894282
+    },
+    {
+      "Item1": 9960,
+      "Item2": 9397391405006061934
+    },
+    {
+      "Item1": 9990,
+      "Item2": 13661909794211468031
+    },
+    {
+      "Item1": 10020,
+      "Item2": 7380901930132900421
+    },
+    {
+      "Item1": 10050,
+      "Item2": 4149740803161135367
+    },
+    {
+      "Item1": 10080,
+      "Item2": 5432117196388151755
+    },
+    {
+      "Item1": 10110,
+      "Item2": 9377111174319904925
+    },
+    {
+      "Item1": 10140,
+      "Item2": 11158610909916549887
+    },
+    {
+      "Item1": 10170,
+      "Item2": 7441427513124046263
+    },
+    {
+      "Item1": 10200,
+      "Item2": 9854557479561530237
+    },
+    {
+      "Item1": 10230,
+      "Item2": 15394882145444697076
+    },
+    {
+      "Item1": 10260,
+      "Item2": 8247188125759978170
+    },
+    {
+      "Item1": 10290,
+      "Item2": 3498278383285661816
+    },
+    {
+      "Item1": 10320,
+      "Item2": 1117043194845531708
+    },
+    {
+      "Item1": 10350,
+      "Item2": 1320886573701703780
+    },
+    {
+      "Item1": 10380,
+      "Item2": 4530686610481455017
+    },
+    {
+      "Item1": 10410,
+      "Item2": 16130377555519152119
+    },
+    {
+      "Item1": 10440,
+      "Item2": 1868956633276334626
+    },
+    {
+      "Item1": 10470,
+      "Item2": 11442482311636259777
+    },
+    {
+      "Item1": 10500,
+      "Item2": 17443282970899992914
+    },
+    {
+      "Item1": 10530,
+      "Item2": 4999963992359896511
+    },
+    {
+      "Item1": 10560,
+      "Item2": 12739332629480816615
+    },
+    {
+      "Item1": 10590,
+      "Item2": 17528445745331534156
+    },
+    {
+      "Item1": 10620,
+      "Item2": 6626254091886219572
+    },
+    {
+      "Item1": 10650,
+      "Item2": 17962423287999076614
+    },
+    {
+      "Item1": 10680,
+      "Item2": 9762962735894243988
+    },
+    {
+      "Item1": 10710,
+      "Item2": 3312873813175190417
+    },
+    {
+      "Item1": 10740,
+      "Item2": 1427359023143308380
+    },
+    {
+      "Item1": 10770,
+      "Item2": 6317419120453080028
+    },
+    {
+      "Item1": 10800,
+      "Item2": 13509305918757758825
+    },
+    {
+      "Item1": 10830,
+      "Item2": 4246141684880296714
+    },
+    {
+      "Item1": 10860,
+      "Item2": 689234847954710474
+    },
+    {
+      "Item1": 10890,
+      "Item2": 2565753827469731334
+    },
+    {
+      "Item1": 10920,
+      "Item2": 2451361724811050703
+    },
+    {
+      "Item1": 10950,
+      "Item2": 13022525490846369431
+    },
+    {
+      "Item1": 10980,
+      "Item2": 1289680755063578805
+    },
+    {
+      "Item1": 11010,
+      "Item2": 1388850381234484153
+    },
+    {
+      "Item1": 11040,
+      "Item2": 8364574718440324175
+    }
+  ]
+}

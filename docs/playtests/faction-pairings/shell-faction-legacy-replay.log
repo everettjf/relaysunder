@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=886 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+REPLAY_FILE OK veil-skirmish-r10.json map=Convergence entries=1 hashes=220 ticks=6544 REPLAY_MATCH_OK ticks=6544 hashes=220 appliedOrders=1

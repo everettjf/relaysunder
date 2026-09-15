@@ -1,0 +1,772 @@
+{
+  "scope": "ten deterministic coastal configurations, rule revision 5; functionality/replay only, not balance or frame performance",
+  "cases": [
+    {
+      "log": "naval-opening-six.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 157.40466,
+        "firstOwnerCombat": [
+          166.94003,
+          162.03899,
+          157.40466,
+          166.57329,
+          162.03899,
+          159.20505
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 201,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 334.1733,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 15846941995437174026
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/naval-opening-six.json",
+        "sha256": "c576ed94c19390a4aaf1159017e72361a75a11916929ecfa4896b29312417f07",
+        "ticks": 10025,
+        "samples": 336
+      }
+    },
+    {
+      "log": "naval-opening-three.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 164.1061,
+        "firstOwnerCombat": [
+          164.1061,
+          164.2728,
+          164.9396
+        ],
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 116,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 320.44333,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 10274041538097545074
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/naval-opening-three.json",
+        "sha256": "e67b69f837e525caad89c74a93719c31e8914c40e90e46b7e826a2777fb2891e",
+        "ticks": 9613,
+        "samples": 322
+      }
+    },
+    {
+      "log": "revision5-3-0-ffa.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 154.33734,
+        "firstOwnerCombat": [
+          154.33734,
+          162.83916,
+          163.10588
+        ],
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 125,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 318.77707,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 6158769155086580463
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-3-0-ffa.json",
+        "sha256": "b83858ffd899e7edd05173295988b48c093fb2765d5ad5bf08afc37e93c02c65",
+        "ticks": 9563,
+        "samples": 320
+      }
+    },
+    {
+      "log": "revision5-3-2-ffa.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 154.33734,
+        "firstOwnerCombat": [
+          166.20654,
+          154.33734,
+          160.50533
+        ],
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 2,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 257,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 529.1924,
+        "Finished": true,
+        "Winner": 2,
+        "economies": true,
+        "fighters": true,
+        "hash": 3523332850356002067
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-3-2-ffa.json",
+        "sha256": "9721ea944ccaa7199e1fbbc94db544432ac948152723e1d7640961e81701145f",
+        "ticks": 15876,
+        "samples": 531
+      }
+    },
+    {
+      "log": "revision5-6-0-teams.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 157.47134,
+        "firstOwnerCombat": [
+          160.97209,
+          173.37474,
+          157.47134,
+          160.97209,
+          175.10844,
+          160.17192
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "teams",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 131,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 316.87753,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 16347337615955718700
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-6-0-teams.json",
+        "sha256": "f05a91b61a5a43582194f59b50878b34942e25a808987169fe950f8de3ee3d45",
+        "ticks": 9506,
+        "samples": 318
+      }
+    },
+    {
+      "log": "revision5-6-4-ffa.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 161.07211,
+        "firstOwnerCombat": [
+          162.139,
+          162.00565,
+          167.30678,
+          162.139,
+          161.07211,
+          166.30656
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 4,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 323,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 455.4437,
+        "Finished": true,
+        "Winner": 5,
+        "economies": true,
+        "fighters": true,
+        "hash": 3842343222199165377
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-6-4-ffa.json",
+        "sha256": "03b5639264641a6c6579136bdd7fbcf7ab1a40674d512054d3710a2f5894a92a",
+        "ticks": 13663,
+        "samples": 457
+      }
+    },
+    {
+      "log": "revision5-6-5-ffa.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 159.30507,
+        "firstOwnerCombat": [
+          159.30507,
+          166.73999,
+          162.97252,
+          161.73892,
+          165.03963,
+          162.93918
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 5,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 281,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 370.33115,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 8687063839887294740
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-6-5-ffa.json",
+        "sha256": "28cdba9289cdfd4c00f32a475018c8382eb02555c3ec2e8054b2825172451328",
+        "ticks": 11110,
+        "samples": 372
+      }
+    },
+    {
+      "log": "revision5-six-1.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 159.97188,
+        "firstOwnerCombat": [
+          162.139,
+          159.97188,
+          166.0065,
+          162.139,
+          162.00565,
+          167.30678
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 297,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 404.82272,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 13018131163747053480
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-six-1.json",
+        "sha256": "fedb874a820e69d18c6a7d7a35c9f05b655b0ac8ad83f4de276a6476212aa2d5",
+        "ticks": 12145,
+        "samples": 406
+      }
+    },
+    {
+      "log": "revision5-six-2.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 158.6716,
+        "firstOwnerCombat": [
+          159.5718,
+          164.37282,
+          162.97252,
+          158.6716,
+          167.47348,
+          162.93918
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 2,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 357,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 409.155,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 14430876092167252452
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-six-2.json",
+        "sha256": "0596d87eabd35147e3bf8ebb1c57acaa24a0795a6991f7a49d938ccd84845af2",
+        "ticks": 12275,
+        "samples": 411
+      }
+    },
+    {
+      "log": "revision5-six-3.log",
+      "passed": true,
+      "match": {
+        "result": "multi-participant",
+        "adaptive": true,
+        "width": 80,
+        "height": 80,
+        "firstCombat": 157.20462,
+        "firstOwnerCombat": [
+          169.3072,
+          162.03899,
+          157.40466,
+          167.37346,
+          162.03899,
+          157.20462
+        ],
+        "count": 6,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 3,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 225,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 352.1356,
+        "Finished": true,
+        "Winner": 3,
+        "economies": true,
+        "fighters": true,
+        "hash": 11020578370461204836
+      },
+      "replay": {
+        "path": "docs/playtests/adaptive-layout/replays/revision5-six-3.json",
+        "sha256": "e79cf4bdfd221a6149e3469f710f1e3e9ede4e9d5f3dc73e90887e1272dfcf3d",
+        "ticks": 10564,
+        "samples": 354
+      }
+    }
+  ]
+}

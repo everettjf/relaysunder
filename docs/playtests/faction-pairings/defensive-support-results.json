@@ -1,0 +1,314 @@
+[
+  {
+    "log": "defensive-support-radius.log",
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 46.559998
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 158.53824,
+      "firstOwnerCombat": [
+        158.57158,
+        158.53824
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 256.05905,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 11974931622339831838
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 64.03333333333322,
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "replay": "docs/playtests/faction-pairings/replays/defensive-support-radius.json",
+    "samples": 258,
+    "ticks": 7682
+  },
+  {
+    "log": "defensive-support-bastion-rotation1.log",
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 8.28
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 242.88959,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 15238912899859656350
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 47.53333333333364,
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "replay": "docs/playtests/faction-pairings/replays/defensive-support-bastion-rotation1.json",
+    "samples": 244,
+    "ticks": 7287
+  },
+  {
+    "log": "defensive-support-veil-rotation0.log",
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 324.57565,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 2239907267391831487
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 43.4333333333334,
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "replay": "docs/playtests/faction-pairings/replays/defensive-support-veil-rotation0.json",
+    "samples": 326,
+    "ticks": 9737
+  },
+  {
+    "log": "defensive-support-veil-rotation1.log",
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 273.15488,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 4163629609990782786
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 26.06666666666671,
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "replay": "docs/playtests/faction-pairings/replays/defensive-support-veil-rotation1.json",
+    "samples": 275,
+    "ticks": 8195
+  }
+]

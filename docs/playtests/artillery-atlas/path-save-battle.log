@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=594b43
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=299 base=594b43
+TERRAIN_FRAME faction-artillery-procedural (1600, 1000)
+TERRAIN_FRAME faction-artillery-atlas (1600, 1000)
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_FRAME faction-artillery-near (1600, 1000)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME artillery-live-shot-0 (1600, 1000)
+TERRAIN_FRAME artillery-live-shot-1 (1600, 1000)
+TERRAIN_FRAME artillery-live-shot-2 (1600, 1000)
+TERRAIN_FRAME artillery-live-impact (1600, 1000)
+FACTION_ARTILLERY_BATTLE_OK three deployed launches, actual recoil, target damage, 120 save/render hash matches
+FACTION_ARTILLERY_AUDIT_OK 663552 alpha samples, independent hull and turret, three factions, sixteen directions, unchanged simulation under rendering

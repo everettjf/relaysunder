@@ -1,0 +1,370 @@
+{
+  "scope": "Native protected 384-unit ground fixture, rules only, real-time simulation and rendering",
+  "viewOwner": 0,
+  "smoothFog": true,
+  "artilleryAtlasEnabled": true,
+  "tankAtlasEnabled": true,
+  "factions": [
+    "Bastion",
+    "Veil",
+    "Resonance",
+    "Bastion",
+    "Veil",
+    "Resonance"
+  ],
+  "tankCache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "bakes": 0,
+    "evictions": 0,
+    "entries": 0,
+    "failedPoses": 0
+  },
+  "environment": {
+    "window": "(1600, 1000)",
+    "vsync": "Enabled",
+    "maxFps": 0,
+    "refreshHz": 60
+  },
+  "requestedSeconds": 30,
+  "wallSeconds": 35.001874,
+  "gameSeconds": 35.26647,
+  "frames": 4317,
+  "minimum": 384,
+  "maximum": 384,
+  "p95Ms": 12.3476,
+  "p99Ms": 13.8083,
+  "maxMs": 52.0853,
+  "over33msPercent": 0.06949270326615706,
+  "focusedPercent": 0,
+  "focusBreakdown": {
+    "classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed",
+    "focused": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    },
+    "unfocused": {
+      "frames": 4317,
+      "p95Ms": 12.3476,
+      "p99Ms": 13.8083,
+      "maxMs": 52.0853,
+      "over33msPercent": 0.06949270326615706
+    },
+    "transition": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    }
+  },
+  "samples": [
+    {
+      "wall": 0.0951799,
+      "game": 0.36666667,
+      "mobile": 384,
+      "managedBytes": 29922232,
+      "residentBytes": 517586944,
+      "textureBytes": 146300672,
+      "focused": false,
+      "processMs": 75.2534,
+      "drawMs": 6.0354,
+      "engineRenderCpuMs": 0,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 564,
+      "primitives": 22368,
+      "phases": {
+        "waterMs": 0.0016,
+        "unitsMs": 1.3685,
+        "effectsFogMs": 1.9216,
+        "labelsMs": 0.1668
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 12
+        },
+        {
+          "owner": 1,
+          "count": 36
+        },
+        {
+          "owner": 2,
+          "count": 64
+        },
+        {
+          "owner": 3,
+          "count": 64
+        },
+        {
+          "owner": 4,
+          "count": 64
+        },
+        {
+          "owner": 5,
+          "count": 64
+        }
+      ],
+      "PathSearches": 107,
+      "PathExpansions": 12146
+    },
+    {
+      "wall": 7.500383,
+      "game": 7.7666607,
+      "mobile": 384,
+      "managedBytes": 12824544,
+      "residentBytes": 506363904,
+      "textureBytes": 96853376,
+      "focused": false,
+      "processMs": 0.1938,
+      "drawMs": 2.9126,
+      "engineRenderCpuMs": 0.33799999952316284,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.002,
+      "drawCalls": 548,
+      "primitives": 22006,
+      "phases": {
+        "waterMs": 0.0009,
+        "unitsMs": 1.0445,
+        "effectsFogMs": 0.395,
+        "labelsMs": 0.0946
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 489,
+      "PathExpansions": 64308
+    },
+    {
+      "wall": 15.0013071,
+      "game": 15.266757,
+      "mobile": 384,
+      "managedBytes": 15868608,
+      "residentBytes": 507576320,
+      "textureBytes": 96853376,
+      "focused": false,
+      "processMs": 0.1765,
+      "drawMs": 3.1687,
+      "engineRenderCpuMs": 0.3540000021457672,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.002,
+      "drawCalls": 547,
+      "primitives": 21648,
+      "phases": {
+        "waterMs": 0.0007,
+        "unitsMs": 1.1134,
+        "effectsFogMs": 0.4639,
+        "labelsMs": 0.0523
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 565,
+      "PathExpansions": 64562
+    },
+    {
+      "wall": 22.5056593,
+      "game": 22.766663,
+      "mobile": 384,
+      "managedBytes": 9770968,
+      "residentBytes": 510492672,
+      "textureBytes": 97000832,
+      "focused": false,
+      "processMs": 0.2463,
+      "drawMs": 3.814,
+      "engineRenderCpuMs": 0.5080000162124634,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 757,
+      "primitives": 31404,
+      "phases": {
+        "waterMs": 0.0007,
+        "unitsMs": 1.4309,
+        "effectsFogMs": 0.5786,
+        "labelsMs": 0.1012
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 693,
+      "PathExpansions": 65059
+    },
+    {
+      "wall": 30.0050097,
+      "game": 30.266548,
+      "mobile": 384,
+      "managedBytes": 10442456,
+      "residentBytes": 514703360,
+      "textureBytes": 97000832,
+      "focused": false,
+      "processMs": 6.6953,
+      "drawMs": 5.1834,
+      "engineRenderCpuMs": 0.6800000071525574,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 988,
+      "primitives": 41928,
+      "phases": {
+        "waterMs": 0.001,
+        "unitsMs": 2.1352,
+        "effectsFogMs": 0.802,
+        "labelsMs": 0.085
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 860,
+      "PathExpansions": 65397
+    }
+  ],
+  "unitDrawingIncludingWarmup": [
+    {
+      "kind": "Harvester",
+      "totalMs": 643.1896000000054,
+      "draws": 10140
+    },
+    {
+      "kind": "Infantry",
+      "totalMs": 2041.5633000001226,
+      "draws": 118920
+    },
+    {
+      "kind": "Rocket",
+      "totalMs": 1801.8962000001648,
+      "draws": 104228
+    },
+    {
+      "kind": "Tank",
+      "totalMs": 872.6916000000946,
+      "draws": 97352
+    },
+    {
+      "kind": "Artillery",
+      "totalMs": 665.3921000000329,
+      "draws": 82482
+    },
+    {
+      "kind": "Base",
+      "totalMs": 76.62520000000013,
+      "draws": 5070
+    },
+    {
+      "kind": "Refinery",
+      "totalMs": 132.6470999999998,
+      "draws": 5069
+    },
+    {
+      "kind": "PowerPlant",
+      "totalMs": 97.30969999999974,
+      "draws": 4730
+    },
+    {
+      "kind": "Barracks",
+      "totalMs": 103.36570000000003,
+      "draws": 4163
+    },
+    {
+      "kind": "Factory",
+      "totalMs": 69.41729999999991,
+      "draws": 2087
+    }
+  ],
+  "hash": 4522091923614254467
+}

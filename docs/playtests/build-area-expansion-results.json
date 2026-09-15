@@ -1,0 +1,11 @@
+{
+  "testsPassed": 1524,
+  "scope": "Completed owner structures extend build range; construction/destruction/chain/save/legacy behavior",
+  "sourceLogSha256": "664e36950cbb1e01915b35c2cfdb5fba738772f5eda5565237c12a2d712a8a04",
+  "packageZipSha256": "93d44fe607b81cb357ab367081d08b5c7901e797cf5a5cb43fd8bcecf29b01a5",
+  "packagedTestsPassed": 1524,
+  "limitations": [
+    "Native mouse placement not retested.",
+    "Building art overlaps and blocked terrain remain independent placement constraints."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "scope": "384 frozen tanks, UI and draw, ABBA; excludes simulation and model work",
+  "resolution": "(3840, 2160)",
+  "rounds": [
+    {
+      "atlas": false,
+      "frames": 180,
+      "meanMs": 56.297516111111115,
+      "p95Ms": 58.0621,
+      "p99Ms": 58.8814,
+      "textureBytes": 85955328,
+      "drawCalls": 5186
+    },
+    {
+      "atlas": true,
+      "frames": 180,
+      "meanMs": 16.669068333333332,
+      "p95Ms": 16.9682,
+      "p99Ms": 17.0264,
+      "textureBytes": 85955328,
+      "drawCalls": 2484
+    },
+    {
+      "atlas": true,
+      "frames": 180,
+      "meanMs": 16.667408888888875,
+      "p95Ms": 16.9485,
+      "p99Ms": 17.0845,
+      "textureBytes": 85955328,
+      "drawCalls": 2484
+    },
+    {
+      "atlas": false,
+      "frames": 180,
+      "meanMs": 56.98901277777777,
+      "p95Ms": 57.7825,
+      "p99Ms": 58.7262,
+      "textureBytes": 85955328,
+      "drawCalls": 5186
+    }
+  ]
+}

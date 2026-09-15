@@ -1,0 +1,185 @@
+{
+  "rulesRevision": 2,
+  "selfTestsPassed": 1696,
+  "runs": [
+    {
+      "rotation": 0,
+      "winningSlot": 0,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 207.34866,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 17365314314945138170
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 209,
+        "ticks": 6220,
+        "hash": 17365314314945138170,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-0-ffa-vision-False-rules-Balanced-revision-2-14e6e67de9af445a996c4743171cca44-replay.json"
+      }
+    },
+    {
+      "rotation": 1,
+      "winningSlot": 1,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 209.18239,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 2301075164482977366
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 211,
+        "ticks": 6275,
+        "hash": 2301075164482977366,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-1-ffa-vision-False-rules-Balanced-revision-2-cf79ba4b70004a4385aa3b4ba721b23a-replay.json"
+      }
+    },
+    {
+      "rotation": 2,
+      "winningSlot": 2,
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": false,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 2,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": "Balanced",
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 212.04967,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 3121827364000238029
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 214,
+        "ticks": 6361,
+        "hash": 3121827364000238029,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-2-ffa-vision-False-rules-Balanced-revision-2-c9d573eb815f42ff853138e66b3ea9aa-replay.json"
+      }
+    }
+  ],
+  "findings": [
+    "Revision 1 chose two attackers against physical slot 0 and none against slot 1 in every rotation.",
+    "Revision 2 gives each equidistant core one clockwise initial opponent and preserves explicit model targets.",
+    "All three revised matches finish with matching complete replays.",
+    "Bastion wins all three revised matches; positional targeting defect is resolved, faction balance is not proven."
+  ],
+  "limitations": [
+    "Only one three-owner map and one rule set in this comparison.",
+    "Revisions 0/1 retain original target selection for archived replay behavior.",
+    "Faction matchup testing, ability usage and remaining map/performance acceptance still pending."
+  ]
+}

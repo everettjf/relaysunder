@@ -1,0 +1,289 @@
+{
+  "runs": [
+    {
+      "scenario": "3",
+      "match": {
+        "result": "multi-participant",
+        "count": 3,
+        "mixed": true,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 483.27023,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 11900539352989861467
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 3,
+        "coastal": false,
+        "samples": 485,
+        "ticks": 14498,
+        "hash": 11900539352989861467,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-3-rotation-0-ffa-vision-False-rules-mixed-revision-1-07e5b42e67074f8cb340aa99d3858ce2-replay.json"
+      },
+      "logSha256": "a7806b44a49a5ad4e8b342797fa6a0d5177508b2946279e8d3e4c29fd4091ad5"
+    },
+    {
+      "scenario": "6",
+      "match": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 398.92416,
+        "Finished": true,
+        "Winner": 3,
+        "economies": true,
+        "fighters": true,
+        "hash": 284967004126625485
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 6,
+        "coastal": false,
+        "samples": 400,
+        "ticks": 11968,
+        "hash": 284967004126625485,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-6-rotation-0-ffa-vision-False-rules-mixed-revision-1-9b18a82b48134d6b9ef337f1e1e0b374-replay.json"
+      },
+      "logSha256": "20c5d3c08bc4fb71dfdd21357af0e86b069874b6a503f0da307587dd9e7c773d"
+    },
+    {
+      "scenario": "teams",
+      "match": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "teams",
+        "sharedVision": true,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 571.3154,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 6629534138460542986
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 6,
+        "coastal": false,
+        "samples": 573,
+        "ticks": 17139,
+        "hash": 6629534138460542986,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-6-rotation-0-teams-vision-True-rules-mixed-revision-1-c69b79f74d9b435881430749e658298a-replay.json"
+      },
+      "logSha256": "7d9f934410a1d2a4ab1aec9c49b427a61ddc1c4c025f86aaf5d41bdbe5c19e6a"
+    },
+    {
+      "scenario": "coast",
+      "match": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "threeFactions": true,
+        "factions": [
+          "Bastion",
+          "Veil",
+          "Resonance",
+          "Bastion",
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 45,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 397.6578,
+        "Finished": true,
+        "Winner": 3,
+        "economies": true,
+        "fighters": true,
+        "hash": 11357019345875120085
+      },
+      "replay": {
+        "result": "participant-replay",
+        "count": 6,
+        "coastal": true,
+        "samples": 399,
+        "ticks": 11930,
+        "hash": 11357019345875120085,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-coastal-6-rotation-0-ffa-vision-False-rules-mixed-revision-1-44ccaf2593b04e2abd7e4116a30f0798-replay.json"
+      },
+      "logSha256": "db99f62506b6683793c8bffe47026222ed54548c77a62a680f8989967e677984"
+    }
+  ],
+  "limitations": [
+    "Single deterministic run per configuration, no balanced win-rate claim.",
+    "Mixed rule sets differ across seats; spawn rotation not covered here.",
+    "Matches end before a newly built signal spire could complete its normal charge; no natural superweapon-use claim.",
+    "Headless simulation does not measure native full-frame rendering or visual quality.",
+    "Coastal run observes fleet fire overall, not naval production by every faction."
+  ]
+}

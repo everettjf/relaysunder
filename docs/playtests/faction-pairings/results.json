@@ -1,0 +1,880 @@
+[
+  {
+    "case": "Bastion-Bastion-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Bastion",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "1": 166.79997,
+        "0": 108.800026
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 158.53824,
+      "firstOwnerCombat": [
+        158.57158,
+        158.53824
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Bastion"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 341.5715,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 11100706586193703326
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 343,
+      "ticks": 10247,
+      "hash": 11100706586193703326,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Bastion-0.json"
+    }
+  },
+  {
+    "case": "Bastion-Bastion-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Bastion",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "1": 137.20001,
+        "0": 86.000015
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Bastion"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 351.56906,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 12209161653594158436
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 353,
+      "ticks": 10547,
+      "hash": 12209161653594158436,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Bastion-1.json"
+    }
+  },
+  {
+    "case": "Bastion-Veil-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Veil",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 58.40001
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 338.43893,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 4225783213408393422
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 340,
+      "ticks": 10153,
+      "hash": 4225783213408393422,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Veil-0.json"
+    }
+  },
+  {
+    "case": "Bastion-Veil-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Veil",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 118.400024
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.60535,
+      "firstOwnerCombat": [
+        160.60535,
+        160.60535
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 310.97897,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 8089835337439970235
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 312,
+      "ticks": 9329,
+      "hash": 8089835337439970235,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Veil-1.json"
+    }
+  },
+  {
+    "case": "Bastion-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 19.279999
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 158.53824,
+      "firstOwnerCombat": [
+        158.57158,
+        158.53824
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 252.625,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 12875871293857512434
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 254,
+      "ticks": 7579,
+      "hash": 12875871293857512434,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Resonance-0.json"
+    }
+  },
+  {
+    "case": "Bastion-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 8.28
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 242.88959,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 3940423451560682307
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 244,
+      "ticks": 7287,
+      "hash": 3940423451560682307,
+      "path": "docs/playtests/faction-pairings/replays/Bastion-Resonance-1.json"
+    }
+  },
+  {
+    "case": "Veil-Veil-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Veil",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.438,
+      "firstOwnerCombat": [
+        157.438,
+        157.438
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 378.56247,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 10222514361808392721
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 380,
+      "ticks": 11357,
+      "hash": 10222514361808392721,
+      "path": "docs/playtests/faction-pairings/replays/Veil-Veil-0.json"
+    }
+  },
+  {
+    "case": "Veil-Veil-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Veil",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 159.9052,
+      "firstOwnerCombat": [
+        159.93854,
+        159.9052
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 324.04245,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 9686964780227293481
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 326,
+      "ticks": 9721,
+      "hash": 9686964780227293481,
+      "path": "docs/playtests/faction-pairings/replays/Veil-Veil-1.json"
+    }
+  },
+  {
+    "case": "Veil-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 380.0621,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 11602839022225978782
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 382,
+      "ticks": 11402,
+      "hash": 11602839022225978782,
+      "path": "docs/playtests/faction-pairings/replays/Veil-Resonance-0.json"
+    }
+  },
+  {
+    "case": "Veil-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 235.55469,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 2367977308638971823
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 237,
+      "ticks": 7067,
+      "hash": 2367977308638971823,
+      "path": "docs/playtests/faction-pairings/replays/Veil-Resonance-1.json"
+    }
+  },
+  {
+    "case": "Resonance-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Resonance,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 158.53824,
+      "firstOwnerCombat": [
+        158.57158,
+        158.53824
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Resonance",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 295.11618,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 5581734379962827784
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 297,
+      "ticks": 8853,
+      "hash": 5581734379962827784,
+      "path": "docs/playtests/faction-pairings/replays/Resonance-Resonance-0.json"
+    }
+  },
+  {
+    "case": "Resonance-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Resonance,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Resonance",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 383.06137,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 13333442791879823822
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 385,
+      "ticks": 11492,
+      "hash": 13333442791879823822,
+      "path": "docs/playtests/faction-pairings/replays/Resonance-Resonance-1.json"
+    }
+  }
+]

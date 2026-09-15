@@ -1,0 +1,49 @@
+[
+  {
+    "rotation": 0,
+    "seconds": 249.45766,
+    "winner": 1,
+    "armorPrevented": {},
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 251,
+      "ticks": 7484,
+      "hash": 13663935834566399995,
+      "path": "docs/playtests/stationary-armor/replays/rotation-0.json"
+    }
+  },
+  {
+    "rotation": 1,
+    "seconds": 201.94751,
+    "winner": 0,
+    "armorPrevented": {},
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 203,
+      "ticks": 6058,
+      "hash": 1557626766370335511,
+      "path": "docs/playtests/stationary-armor/replays/rotation-1.json"
+    }
+  },
+  {
+    "rotation": 2,
+    "seconds": 237.22171,
+    "winner": 1,
+    "armorPrevented": {
+      "0": 2
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 239,
+      "ticks": 7117,
+      "hash": 7301136007213610548,
+      "path": "docs/playtests/stationary-armor/replays/rotation-2.json"
+    }
+  }
+]

@@ -1,0 +1,216 @@
+[
+  {
+    "multi-participant": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 203.11443,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 11018757581032572157
+    },
+    "participant-abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "raiderShots": {
+        "0": 20,
+        "1": 40
+      },
+      "raiderFocusShots": {},
+      "raiderFocusRawBonus": {},
+      "fragmentHits": {},
+      "fragmentDamage": {},
+      "orbitDistance": {
+        "0": 9.245739
+      },
+      "mobileRepairDistance": {},
+      "repairLinkHealing": {
+        "1": 39.5
+      },
+      "repairLinkCredits": {
+        "1": 13.166666
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "participant-replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 205,
+      "ticks": 6093,
+      "hash": 11018757581032572157,
+      "path": "repair-metrics-natural-replay.json"
+    }
+  },
+  {
+    "multi-participant": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 457.50986,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 8228270668902254922
+    },
+    "participant-abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 32.60000000000007,
+      "focusShots": {
+        "1": 12
+      },
+      "focusRawBonus": {
+        "1": 38.699993
+      },
+      "raiderShots": {
+        "0": 29,
+        "1": 143
+      },
+      "raiderFocusShots": {
+        "1": 12
+      },
+      "raiderFocusRawBonus": {
+        "1": 38.699993
+      },
+      "fragmentHits": {},
+      "fragmentDamage": {},
+      "orbitDistance": {
+        "0": 45.882023
+      },
+      "mobileRepairDistance": {
+        "0": 58.49666
+      },
+      "repairLinkHealing": {
+        "1": 819.00385
+      },
+      "repairLinkCredits": {
+        "1": 273.00128
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "participant-replay": {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 459,
+      "ticks": 13725,
+      "hash": 8228270668902254922,
+      "path": "repair-metrics-natural-rot1-replay.json"
+    }
+  }
+]

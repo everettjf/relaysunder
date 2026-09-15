@@ -1,0 +1,9 @@
+{
+  "testsPassed": 1663,
+  "logSha256": "e193626b8cf5a00345e1c946b484cfc9033df3216a097526b2f32e0b1a71fea9",
+  "scope": "Computer superweapon selection now reads faction-specific plans; Bastion, Veil and Legacy priorities preserved; Resonance no longer falls through to foreign silo/chrono construction. Full simulation regression passed.",
+  "limitations": [
+    "Resonance superweapon is not implemented, so its computer superweapon plan remains empty.",
+    "No native render or performance claim from this logic-only verification."
+  ]
+}

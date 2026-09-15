@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=884 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=291 base=594b43
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_FRAME faction-tanks-procedural (3840, 2160)
+TERRAIN_FRAME faction-tanks-atlas (3840, 2160)
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_FRAME faction-tanks-near (3840, 2160)
+TERRAIN_FRAME faction-tanks-moving-fire (3840, 2160)
+FACTION_TANK_AUDIT_OK three factions, sixteen directions, unchanged simulation under rendering

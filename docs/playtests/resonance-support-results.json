@@ -1,0 +1,17 @@
+{
+  "testsPassed": 1659,
+  "logSha256": "0c3bad85f0a13a31a7dabbc544d4f53e17d6921507101a498593e87ec106342d",
+  "implemented": [
+    "Resonance stable faction ID 3; previous IDs preserved.",
+    "2.5-second warning followed by eight-second area suppression, 400 credits and 90-second cooldown.",
+    "Halves hostile armed surface weapon recovery; movement and orders remain available.",
+    "Exit, source destruction, source disable, expiry counters validated.",
+    "Support replay command, active save restore, deterministic expiry and actual cooldown tick verified.",
+    "Resonance mobile direct damage reduced by 10 percent; balance provisional."
+  ],
+  "limitations": [
+    "Lobby selection, exclusive superweapons, full faction unit variants and art are not yet implemented.",
+    "Native suppression visuals and player usability not yet checked.",
+    "Natural faction match balance, performance and exported package remain unverified."
+  ]
+}

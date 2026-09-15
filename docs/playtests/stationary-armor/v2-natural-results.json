@@ -1,0 +1,386 @@
+[
+  {
+    "case": "natural-v2-0",
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 99.87995
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 136.53354,
+      "firstOwnerCombat": [
+        139.33414,
+        136.53354,
+        166.47327
+      ],
+      "count": 3,
+      "mixed": false,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 239.8556,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 16691698778132881334
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 241,
+      "ticks": 7196,
+      "hash": 16691698778132881334,
+      "path": "docs/playtests/stationary-armor/replays/natural-v2-0.json"
+    }
+  },
+  {
+    "case": "natural-v2-1",
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 10.4
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 136.30016,
+      "firstOwnerCombat": [
+        136.30016,
+        164.53952,
+        166.73999
+      ],
+      "count": 3,
+      "mixed": false,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 201.94751,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 5596050366827839163
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 203,
+      "ticks": 6058,
+      "hash": 5596050366827839163,
+      "path": "docs/playtests/stationary-armor/replays/natural-v2-1.json"
+    }
+  },
+  {
+    "case": "natural-v2-2",
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 84.16
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 136.30016,
+      "firstOwnerCombat": [
+        167.80688,
+        167.44014,
+        136.30016
+      ],
+      "count": 3,
+      "mixed": false,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 2,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 235.52135,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 8547938124609831085
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": false,
+      "samples": 237,
+      "ticks": 7066,
+      "hash": 8547938124609831085,
+      "path": "docs/playtests/stationary-armor/replays/natural-v2-2.json"
+    }
+  },
+  {
+    "case": "six-ground",
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "3": 72.479996,
+        "0": 104.80001
+      },
+      "adaptive": true,
+      "width": 80,
+      "height": 80,
+      "firstCombat": 137.76714,
+      "firstOwnerCombat": [
+        166.27322,
+        165.20633,
+        137.76714,
+        166.63997,
+        162.73914,
+        163.97273
+      ],
+      "count": 6,
+      "mixed": false,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance",
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 3,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 4,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 5,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 296.68246,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 12678656277374005418
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 6,
+      "coastal": false,
+      "samples": 298,
+      "ticks": 8900,
+      "hash": 12678656277374005418,
+      "path": "docs/playtests/stationary-armor/replays/six-ground.json"
+    }
+  },
+  {
+    "case": "six-coastal",
+    "result": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "3": 77.759995,
+        "0": 10
+      },
+      "adaptive": true,
+      "width": 80,
+      "height": 80,
+      "firstCombat": 157.40466,
+      "firstOwnerCombat": [
+        166.94003,
+        162.03899,
+        157.40466,
+        166.57329,
+        162.03899,
+        159.20505
+      ],
+      "count": 6,
+      "mixed": false,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance",
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": true,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 241,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 1,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 2,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 3,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 4,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 5,
+          "yards": 1,
+          "ships": 2
+        }
+      ],
+      "time": 341.4382,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 7362398894816415354
+    },
+    "replay": {
+      "result": "participant-replay",
+      "count": 6,
+      "coastal": true,
+      "samples": 343,
+      "ticks": 10243,
+      "hash": 7362398894816415354,
+      "path": "docs/playtests/stationary-armor/replays/six-coastal.json"
+    }
+  }
+]

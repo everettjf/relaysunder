@@ -1,0 +1,66 @@
+{
+  "scope": "384 Hornets, protected ground targets, one fixed simulation tick plus UI/render per frame, ABBA; 60 warmup \u002B 300 measured frames each; both asset sets resident; not real-time long-match acceptance",
+  "resolution": "(3840, 2160)",
+  "rounds": [
+    {
+      "atlas": false,
+      "frames": 300,
+      "meanMs": 19.825037333333317,
+      "p95Ms": 20.3191,
+      "p99Ms": 20.6758,
+      "maxMs": 26.8545,
+      "focusedPercent": 100,
+      "simulationSeconds": 12.000047,
+      "shots": 2745,
+      "totalTravel": 4563.934,
+      "hash": 13509032459842719053,
+      "textureBytes": 105173760,
+      "drawCalls": 2650
+    },
+    {
+      "atlas": true,
+      "frames": 300,
+      "meanMs": 22.531471000000003,
+      "p95Ms": 23.0149,
+      "p99Ms": 23.444,
+      "maxMs": 24.1844,
+      "focusedPercent": 100,
+      "simulationSeconds": 12.000047,
+      "shots": 2745,
+      "totalTravel": 4563.934,
+      "hash": 13509032459842719053,
+      "textureBytes": 105173760,
+      "drawCalls": 2906
+    },
+    {
+      "atlas": true,
+      "frames": 300,
+      "meanMs": 22.602953,
+      "p95Ms": 23.071,
+      "p99Ms": 23.2805,
+      "maxMs": 24.3899,
+      "focusedPercent": 100,
+      "simulationSeconds": 12.000047,
+      "shots": 2745,
+      "totalTravel": 4563.934,
+      "hash": 13509032459842719053,
+      "textureBytes": 105173760,
+      "drawCalls": 2906
+    },
+    {
+      "atlas": false,
+      "frames": 300,
+      "meanMs": 19.993859000000004,
+      "p95Ms": 20.3946,
+      "p99Ms": 20.6198,
+      "maxMs": 20.823,
+      "focusedPercent": 100,
+      "simulationSeconds": 12.000047,
+      "shots": 2745,
+      "totalTravel": 4563.934,
+      "hash": 13509032459842719053,
+      "textureBytes": 105173760,
+      "drawCalls": 2650
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 81.20002
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 328.54135,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 16735682899221259370
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Veil",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "tank-r10-Bastion-Veil-1.log",
+    "replay": "docs/playtests/faction-pairings/replays/tank-r10-Bastion-Veil-1.json",
+    "samples": 330
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 202.3476,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 14770568857178712569
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "tank-r10-Veil-Resonance-0.log",
+    "replay": "docs/playtests/faction-pairings/replays/tank-r10-Veil-Resonance-0.json",
+    "samples": 204
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 232.48737,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 6937974805749956632
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 64.96666666666648,
+      "focusShots": {
+        "1": 3
+      },
+      "focusRawBonus": {
+        "1": 17.550001
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "tank-r10-Veil-Resonance-1.log",
+    "replay": "docs/playtests/faction-pairings/replays/tank-r10-Veil-Resonance-1.json",
+    "samples": 234
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.438,
+      "firstOwnerCombat": [
+        157.438,
+        157.438
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 323.20932,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 1137386634430420737
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Veil",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "tank-r10-Veil-Veil-0.log",
+    "replay": "docs/playtests/faction-pairings/replays/tank-r10-Veil-Veil-0.json",
+    "samples": 325
+  }
+]

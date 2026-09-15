@@ -1,0 +1,144 @@
+[
+  {
+    "factions": [
+      "Bastion",
+      "Veil"
+    ],
+    "unchangedHash": 8798752868070879683,
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "raiderShots": {
+        "0": 41,
+        "1": 17
+      },
+      "raiderFocusShots": {},
+      "raiderFocusRawBonus": {},
+      "fragmentHits": {
+        "0": 11
+      },
+      "fragmentDamage": {
+        "0": 44
+      },
+      "orbitDistance": {
+        "1": 24.769299
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    }
+  },
+  {
+    "factions": [
+      "Bastion",
+      "Resonance"
+    ],
+    "unchangedHash": 1914383182680160168,
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 54.36666666666673,
+      "focusShots": {
+        "1": 4
+      },
+      "focusRawBonus": {
+        "1": 19.800003
+      },
+      "raiderShots": {
+        "0": 40,
+        "1": 35
+      },
+      "raiderFocusShots": {},
+      "raiderFocusRawBonus": {},
+      "fragmentHits": {
+        "0": 6
+      },
+      "fragmentDamage": {
+        "0": 24
+      },
+      "orbitDistance": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    }
+  },
+  {
+    "factions": [
+      "Veil",
+      "Resonance"
+    ],
+    "unchangedHash": 15277899483772209360,
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "raiderShots": {
+        "0": 19,
+        "1": 39
+      },
+      "raiderFocusShots": {},
+      "raiderFocusRawBonus": {},
+      "fragmentHits": {},
+      "fragmentDamage": {},
+      "orbitDistance": {
+        "0": 9.245739
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    }
+  }
+]

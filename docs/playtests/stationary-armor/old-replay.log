@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+REPLAY_FILE OK coastal-rotation-3.json map=Tidal Ring entries=2 hashes=326 ticks=9748 REPLAY_MATCH_OK ticks=9748 hashes=326 appliedOrders=2

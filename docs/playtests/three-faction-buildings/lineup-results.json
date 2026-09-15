@@ -1,0 +1,32 @@
+{
+  "scope": "Three faction core, factory and main superweapon building artwork samples",
+  "nativeExitCode": 0,
+  "alphaHitChecks": 1458,
+  "zoomLevels": [
+    0.85,
+    1.4
+  ],
+  "captureResolution": [
+    3840,
+    2160
+  ],
+  "distinctTextures": 9,
+  "chargedFixtureReadyAssertions": [
+    "StormReady(0)",
+    "NukeReady(1)",
+    "ReadySignalSpire(2) != null"
+  ],
+  "catalogFactionSwitch": "factory icon verified for all three factions after each UI refresh",
+  "captures": {
+    "lineup-charged.png": "94d58b42f5065c8161df68ba2adbe8f215635db337fe78fb84faf74cde266ffb",
+    "lineup-near.png": "7ebeae6f7e3a48b5beec31b3dce32af29e4e0eba101b6dafa031ab5d84324a47",
+    "lineup-normal.png": "82bedd869c449e110b836cbad6ee5ef093bbccd44f7ef83b641fc5a67a086bd4"
+  },
+  "limitations": [
+    "Static manually arranged scene, not natural construction spacing.",
+    "Alpha tests sample imported texture through BattleHit, not full mouse input selection.",
+    "No complete firing-animation acceptance, memory, load-time or frame-time benchmark.",
+    "Sidebar still displays prior signal input fixture until final catalog test.",
+    "Tank/aircraft artwork, secondary superweapon buildings and full roster still incomplete."
+  ]
+}

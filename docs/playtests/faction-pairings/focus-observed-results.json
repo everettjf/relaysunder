@@ -1,0 +1,322 @@
+[
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 2
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 158.53824,
+      "firstOwnerCombat": [
+        158.57158,
+        158.53824
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 207.01526,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 17223704133641907725
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 53.53333333333339,
+      "focusShots": {
+        "1": 6
+      },
+      "focusRawBonus": {
+        "1": 29.700005
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "focus-observed-Bastion-0.log",
+    "replay": "replays/focus-observed-Bastion-0.json"
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "0": 54.480003
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Bastion",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 279.35336,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 10453673227010735562
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 53.46666666666661,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "focus-observed-Bastion-1.log",
+    "replay": "replays/focus-observed-Bastion-1.json"
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 157.93811,
+      "firstOwnerCombat": [
+        157.97145,
+        157.93811
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 204.44804,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 13824892034839303115
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 0,
+      "focusShots": {},
+      "focusRawBonus": {},
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "focus-observed-Veil-0.log",
+    "replay": "replays/focus-observed-Veil-0.json"
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 302.71432,
+      "Finished": true,
+      "Winner": 0,
+      "economies": true,
+      "fighters": true,
+      "hash": 757488415382556008
+    },
+    "abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 72.86666666666633,
+      "focusShots": {
+        "1": 6
+      },
+      "focusRawBonus": {
+        "1": 32.4
+      },
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "log": "focus-observed-Veil-1.log",
+    "replay": "replays/focus-observed-Veil-1.json"
+  }
+]
