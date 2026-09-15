@@ -113,9 +113,8 @@ public partial class Main
                     explored?new Color(.13f,.09f,.07f,.7f):new Color("594b43"));
             }
         }
-        var mapEdge=new[]{Project(new(-.5f,-.5f)),Project(new(sim.Width-.5f,-.5f)),
-            Project(new(sim.Width-.5f,sim.Height-.5f)),Project(new(-.5f,sim.Height-.5f)),Project(new(-.5f,-.5f))};
-        DrawPolyline(mapEdge,new Color("a4876c"),1,true);
+        // The operational boundary is drawn by the terrain pass instead of here: it has to keep the same
+        // weight on screen from 0.2x to 2.5x, and a width-1 line in this pass vanished when zoomed out.
         foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
             int amount=ViewerOreAmount(ore);

@@ -37,6 +37,17 @@ internal static class TerrainPalette
         TerrainStyle.Highland=>new Color("8a7857"),
         _=>new Color("526667")
     };
+    // The operational boundary is drawn on top of the ground at every zoom and has to hold against the
+    // playable surface AND against the muted surface outside it, so each style gets a pale tone that reads
+    // on its own ground; the wire is also drawn over a dark outline rather than relying on that alone.
+    internal static Color Border(TerrainStyle style)=>style switch
+    {
+        TerrainStyle.Snow=>new Color("f2f7fb"),
+        TerrainStyle.Desert=>new Color("f6e7c4"),
+        TerrainStyle.Oil=>new Color("d8c9a8"),
+        TerrainStyle.Volcanic=>new Color("e8cdb4"),
+        _=>new Color("e6eadf")
+    };
     // Water is darker and cooler than land on every map, with a lighter shelf near the coast.
     internal static (Color Deep,Color Shelf) Water(TerrainStyle style)=>style switch
     {

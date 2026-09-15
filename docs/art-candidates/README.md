@@ -31,3 +31,13 @@ macOS does not mask app icons, so the artwork has to be the rounded shape, inset
     python3 tools/prepare_app_icon.py --measure /System/Applications/Notes.app/Contents/Resources/AppIcon.icns
 
 `--verify` checks any icon against the same numbers, and the packaged archive gate calls it on the `CFBundleIconFile` inside the exported `.app`, so full-bleed artwork cannot reach a build again. The old full-bleed file is worth keeping as a known-bad input: `--verify Assets/Brand/drone-sunset-v2.png` fails with `face is 0.9880 of the canvas inset 0.0056`, which is the defect stated as a number.
+
+# Battlefield boundary — terrain to the screen edge
+
+`map-extent-before-after.png` is the reported defect and the fix at the opening view and at 0.5x zoom. On the left the map reads as a bright diamond floating on empty page; on the right the same ground continues to all four screen edges and the operational limit is a drawn line.
+
+macOS-style pixel evidence is not enough on its own here, because the mistake that cost the most time in this change was a fixture that lied: it captured the battlefield without revealing the map, so every cell sat under the warm unexplored fog and the map looked warm brown while the ground beyond it looked teal. They were the same surface. The fixture now reveals the map and asserts on the rendered frame:
+
+    /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --native-resolution --map-extent-render --capture-dir=.build-cache/map-extent
+
+`MAP_EXTENT_EDGE_OK` reports the out-of-bounds ground colour and how many samples along the boundary's own projected path found the wire. Both halves were checked in both directions: removing the out-of-bounds fill raises the block from 0.086 to 0.122 and fails the first assertion, and removing the boundary line drops the wire hits from 69/75 to 2/75 and fails the second. This runs as the `map extent` gate in the release sweep.

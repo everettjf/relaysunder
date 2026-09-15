@@ -106,9 +106,12 @@ def main():
     else:
         results["terrain audit"] = gate("terrain audit", [args.godot, "--path", ".", "--", "--terrain-audit"], 600, False, root)
         results["camera render audit"] = gate("camera render audit", [args.godot, "--path", ".", "--", "--camera-render-audit"], 900, False, root)
+    # The battlefield has to read as ground to the screen edge with a visible operational boundary, not as a
+    # bright diamond floating on the page. That was only ever visible in pixels, so this gate is a display
+    # gate and asserts on the rendered frame rather than on the geometry that was supposed to produce it.
     for name, flags in (("menu and overlays", ["--menu-render", "--menu-fit-render", "--overlay-render"]),
                         ("review panels", ["--review-ui-render"]), ("debrief", ["--debrief-render"]),
-                        ("field manual", ["--manual-render"])):
+                        ("field manual", ["--manual-render"]), ("map extent", ["--map-extent-render"])):
         if args.no_display:
             print(f"GATE SKIP {name} (--no-display: rendered interface needs a window)")
             skipped.append(name)
