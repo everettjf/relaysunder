@@ -21,3 +21,13 @@ Regenerate both with a window, then crop around the turret — the three solo fr
     /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --defense-turret-render
 
 `DEFENSE_TURRET_RENDER_OK` is the gate that keeps the picture and `TurretGunHit` agreeing: it fails if the drawn barrel can no longer be selected. The PNGs here are not committed — `docs/**/*.png` is ignored on purpose, so the fixture is the evidence, not the image.
+
+# macOS app icon — the grid, and why the old icon was too big
+
+`app-icon-dock-comparison.png` is the reported defect: at Dock size, left is a system icon, middle is the shipped full-bleed artwork (visibly larger, with a corner radius the painted artwork happened to leave behind) and right is the composed grid. `app-icon-shipped-vs-system.png` compares the frames inside the packed application's own `icon.icns` against a system icon at 32/64/128/256.
+
+macOS does not mask app icons, so the artwork has to be the rounded shape, inset, with the shadow baked in. `tools/prepare_app_icon.py` composes that from the alpha-extracted artwork; it measures the grid from an installed system icon rather than assuming it, and that measurement is re-runnable:
+
+    python3 tools/prepare_app_icon.py --measure /System/Applications/Notes.app/Contents/Resources/AppIcon.icns
+
+`--verify` checks any icon against the same numbers, and the packaged archive gate calls it on the `CFBundleIconFile` inside the exported `.app`, so full-bleed artwork cannot reach a build again. The old full-bleed file is worth keeping as a known-bad input: `--verify Assets/Brand/drone-sunset-v2.png` fails with `face is 0.9880 of the canvas inset 0.0056`, which is the defect stated as a number.

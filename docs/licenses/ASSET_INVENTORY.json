@@ -24,6 +24,16 @@
       ]
     },
     {
+      "path": "Assets/Brand/drone-sunset-v3.png",
+      "sha256": "25207bd4297f7b28fbce9f8768a08161c9b934e8fc1ec88492bc7809a82aeea4",
+      "bytes": 1098630,
+      "type": "generated raster (recorded), local grid derivative",
+      "evidence": [
+        "Assets/Brand/PROVENANCE.md",
+        "tools/prepare_app_icon.py"
+      ]
+    },
+    {
       "path": "Assets/Buildings/barracks-v1.png",
       "sha256": "560a04f2627fa89aae0ff75e3ff130ea501f410013e2df9311f5753fcee84802",
       "bytes": 1849024,

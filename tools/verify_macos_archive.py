@@ -8,6 +8,7 @@ import pathlib
 import plistlib
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -61,6 +62,18 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
     if shipped_manifest.get('placeholder_assets') != 0:
         raise SystemExit('Archive was built with placeholder assets; replace them before release')
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    # macOS does not mask app icons, so the shipped artwork has to carry the icon grid itself: the rounded
+    # face inset on the canvas. Full-bleed artwork draws larger than every system icon beside it in the
+    # Dock, which is what this app did before tools/prepare_app_icon.py composed the grid. The geometry
+    # lives with the composer so the packed application is held to the numbers that produced the asset,
+    # rather than to a second copy of them that could drift away from it.
+    icon = app / 'Contents/Resources' / info['CFBundleIconFile']
+    icon_check = subprocess.run([sys.executable, 'tools/prepare_app_icon.py', '--verify', str(icon)],
+                                cwd=root, capture_output=True, text=True)
+    if 'APP_ICON_GRID_OK' not in icon_check.stdout:
+        raise SystemExit('Shipped icon does not match the macOS icon grid:\n'
+                         f'{icon_check.stdout}{icon_check.stderr}')
+    print(next(line for line in icon_check.stdout.splitlines() if line.startswith('APP_ICON_GRID_OK')))
     launch = (["/usr/bin/arch", "-" + arguments.architecture] if arguments.architecture else []) + [str(app / 'Contents/MacOS' / info['CFBundleExecutable'])]
     print(f'ARCHIVE_RUNTIME architecture={arguments.architecture or "host-default"} PATH=system-only external-dotnet-variables=removed')
     result = run_game([*launch,

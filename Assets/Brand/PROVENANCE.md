@@ -7,3 +7,13 @@ The full final edit prompt is retained in `drone-sunset-v1.prompt.txt`. The old 
 ## Transparent-corner derivative
 
 `drone-sunset-v2.png` is a deterministic local derivative of v1. The user explicitly authorized local exterior-black-pixel removal in this conversation. `tools/prepare_icon_alpha.py` flood-fills only edge-connected near-black neutral pixels (maximum RGB <=24, channel spread <=12), setting their alpha to zero. All RGB values are unchanged; interior pixels remain opaque. 130,560 exterior pixels were removed from the 1254-square image. The original remains retained. Light/dark composites and 16/32/64/128 pixel previews were inspected. Two built-in transparency attempts yielded opaque checkerboard artwork and were rejected; they are not source inputs to v2.
+
+## macOS icon-grid derivative
+
+`drone-sunset-v3.png` is the icon the project actually ships (`project.godot`, `export_presets.cfg`). v2 has no margin: its alpha bounding box is (7,2)-(1246,1244) of a 1254-square, so in the Dock it drew visibly larger than every system icon beside it, and its corner radius was whatever the painted artwork's dark corners happened to leave behind.
+
+macOS does not mask app icons, so the artwork has to *be* the rounded shape, inset on the grid, with the shadow baked in. `tools/prepare_app_icon.py` composes that from v2: it scales the artwork to the measured face size, masks it to a superellipse and bakes a shadow. Nothing is redrawn.
+
+The geometry is measured from an installed system icon rather than assumed, and the measurement is re-runnable with `--measure /System/Applications/Notes.app/Contents/Resources/AppIcon.icns`: on that icon's 256px representation the opaque face is 0.7969 of the canvas inset 0.1016, the silhouette is a superellipse with exponent 5.2 (IoU 0.9954 against the measured mask), and the baked shadow fits a Gaussian of radius 4.5px offset 2px down at 26% opacity (RMSE 0.93 of 255). Scaled to 1024 that is an 816px face at inset 104 with radius 18, offset 8, opacity 0.26 - the constants in the script. This is platform geometry, not artwork from another product.
+
+The script asserts the result: the face lands on the measured grid, its ratio matches, and **every pixel on all four canvas borders is transparent**, which is the specific defect being fixed. v1 and v2 remain retained and unshipped.
