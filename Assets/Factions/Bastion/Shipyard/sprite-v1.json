@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "unit": "Shipyard",
+  "width": 287,
+  "height": 250,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 24,
+  "projectionYRatio": 0.57,
+  "cameraOrthoSize": 6.8
+}
