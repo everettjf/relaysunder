@@ -120,8 +120,8 @@ Flags: 230.
 | `--locale-audit` | `Scripts/AudioFeedback.cs`, `Scripts/Main.cs` | (pending=143 English strings in the in-match readouts at this checkpoint); --locale-audit runs the whole |
 | `--long-performance` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
 | `--manual-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | warhead charge. --manual-render captures six chapters in both languages and the 1280×800 layout. |
-| `--map-extent-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | not described in prose yet |
-| `--map-picker-render` | `Scripts/CameraRenderAudit.cs` | | --camera-render-audit | camera, zoom and render captures; --expanded-map-render, --map-picker-render, --rotation-render-audit, --drone-detail-render select fixtures | |
+| `--map-extent-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | 门禁。** --map-extent-render 不只是出图，它在渲染帧上断言两件事，并且**两个方向都验证过会失败**： |
+| `--map-picker-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | | --camera-render-audit | camera, zoom and render captures; --expanded-map-render, --map-picker-render, --rotation-render-audit, --drone-detail-render select fixtures | |
 | `--menu-fit-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | not described in prose yet |
 | `--menu-render` | `Scripts/CameraRenderAudit.cs`, `tools/verify_release.py` | 退出确认与 API 配置窗口显式接入统一主题；补齐复选框、开关、普通文字和输入框提示色。原生截图发现选中开关继承橙底白字后，已改为石墨灰底、青蓝边框；4K 设置、API 配置和帮助页面已截图检查。新增 --menu-render --overlay-render 检查路径，不保存设置、不提交 API 配置。源码编译、UI 布局检查及原生菜单/弹窗检查通过，日… |
 | `--minimal` | `tools/probe_ai_schema.py` | not described in prose yet |

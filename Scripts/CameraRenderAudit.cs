@@ -217,6 +217,8 @@ public partial class Main
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
             UpdateEconomyUI();
+            static bool Near(Color a,Color b,float tolerance)
+                =>Mathf.Abs(a.R-b.R)<tolerance&&Mathf.Abs(a.G-b.G)<tolerance&&Mathf.Abs(a.B-b.B)<tolerance;
             async Task Capture(string name)
             {
                 UpdateEconomyUI();
@@ -351,6 +353,42 @@ public partial class Main
                     if(!pickerStats.Text.Contains($"{Maps.All[index].Width} x {Maps.All[index].Height}"))throw new Exception("Map picker stats do not describe the previewed map");
                     GetWindow().GrabFocus();
                     await Capture($"map-picker-{index}");
+                    // The briefing has to show the terrain the map actually carries. A flat fill passed every
+                    // structural check in this fixture while showing a player nothing, so the shapes are
+                    // counted in the rendered preview against the same palette the preview draws with.
+                    using(var shot=GetViewport().GetTexture().GetImage())
+                    {
+                        if(shot==null||shot.IsEmpty())throw new Exception("Renderer returned no image");
+                        float shotScale=shot.GetWidth()/(float)ScreenSize.X;
+                        var rect=pickerPreview.GetGlobalRect();
+                        int x0=(int)(rect.Position.X*shotScale),y0=(int)(rect.Position.Y*shotScale);
+                        int x1=(int)(rect.End.X*shotScale),y1=(int)(rect.End.Y*shotScale);
+                        var map=Maps.All[index];
+                        bool water=map.Water is{Length:>0};
+                        int raised=map.Rocks.Length+(map.Plateaus??System.Array.Empty<Plateau>()).Sum(plateau=>plateau.Width*plateau.Height);
+                        var (deep,shelf)=TerrainPalette.Water(map.Style);
+                        // The exact shades the preview paints, with a tight tolerance: a coastal map's land is
+                        // close to its own deep-water tone, and a loose match counted the ground as sea, which
+                        // made this half of the check pass with the water switched off entirely.
+                        var shades=new[]{shelf,shelf.Lerp(deep,.55f),deep,deep.Darkened(.20f)};
+                        var crest=TerrainPalette.Rock(map.Style).Lightened(.22f);
+                        var accent=TerrainPalette.Accent(map.Style);
+                        int waterPixels=0,crestPixels=0,groundPixels=0,accentPixels=0;
+                        for(int y=y0;y<y1;y+=2)
+                        for(int x=x0;x<x1;x+=2)
+                        {
+                            var c=shot.GetPixel(x,y);
+                            if(shades.Any(shade=>Near(c,shade,.045f)))waterPixels++;
+                            if(Near(c,crest,.12f))crestPixels++;
+                            if(Near(c,new Color(map.GroundA),.16f))groundPixels++;
+                            if(Near(c,accent,.10f))accentPixels++;
+                        }
+                        if(groundPixels<400)throw new Exception($"Map {index} preview does not draw its ground: {groundPixels} pixels");
+                        if(water&&waterPixels<400)
+                            throw new Exception($"Map {index} preview hides its {map.Water!.Length} water tiles: {waterPixels} water pixels");
+                        if(raised>=20&&crestPixels<40)
+                            throw new Exception($"Map {index} preview hides its {raised} raised tiles: {crestPixels} crest pixels");
+                    }
                     _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
                     if(mapPicker.Visible||!menu.Visible||running)throw new Exception("Map picker failed to close back to the home screen");
                 }

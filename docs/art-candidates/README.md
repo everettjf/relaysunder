@@ -41,3 +41,13 @@ macOS-style pixel evidence is not enough on its own here, because the mistake th
     /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --native-resolution --map-extent-render --capture-dir=.build-cache/map-extent
 
 `MAP_EXTENT_EDGE_OK` reports the out-of-bounds ground colour and how many samples along the boundary's own projected path found the wire. Both halves were checked in both directions: removing the out-of-bounds fill raises the block from 0.086 to 0.122 and fails the first assertion, and removing the boundary line drops the wire hits from 69/75 to 2/75 and fails the second. This runs as the `map extent` gate in the release sweep.
+
+# Battlefield briefing map — mountains and rivers
+
+`map-preview-before-after.png` is the reported defect and the fix for three maps. On the left every map was one flat ground colour with ridges as flat grey bars and a sea drawn as a filled rectangle; on the right the same map data is charted: ridges are drawn as peaks with a lit face, a shadowed face and a crest, water carries a shelf, a depth gradient, a shore line and wave dashes, and a legend reports how much sea and ridge the map actually carries.
+
+The data never changed. Canyon Pass always had two ridgelines with three crossings each, Glacier Strait always had its strait, and Ashfall Atoll always had its crater ring; the old renderer drew all of it as rectangles on a flat fill, which is why the previews read as unfinished sketches.
+
+    /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --native-resolution --map-picker-render --capture-dir=.build-cache/map-picker
+
+The fixture asserts on each rendered preview, against the same palette the preview draws with, that the ground is drawn, that a map with water shows water, and that a map with raised tiles shows crests. Both halves were checked in both directions: rendering the preview as a flat fill fails with `Map 1 preview hides its 24 raised tiles: 0 crest pixels`, and switching the water fill off fails with `Map 2 preview hides its 480 water tiles: 123 water pixels`. It runs as the `map picker` gate in the release sweep.

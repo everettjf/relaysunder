@@ -48,6 +48,19 @@ internal static class TerrainPalette
         TerrainStyle.Volcanic=>new Color("e8cdb4"),
         _=>new Color("e6eadf")
     };
+    // Surface character per style: the tone that tells snow from sand from grass at a glance when the
+    // ground is small. Used for briefing-map texture and its legend; shape comes from the map data.
+    internal static Color Accent(TerrainStyle style)=>style switch
+    {
+        TerrainStyle.Snow=>new Color("f4fbff"),
+        TerrainStyle.Desert=>new Color("f0d49a"),
+        TerrainStyle.Oil=>new Color("7a6a4e"),
+        TerrainStyle.Volcanic=>new Color("c2542f"),
+        TerrainStyle.Coast=>new Color("9fc48a"),
+        TerrainStyle.Basin=>new Color("b4c07e"),
+        TerrainStyle.Highland=>new Color("c2b07a"),
+        _=>new Color("8fa08c")
+    };
     // Water is darker and cooler than land on every map, with a lighter shelf near the coast.
     internal static (Color Deep,Color Shelf) Water(TerrainStyle style)=>style switch
     {

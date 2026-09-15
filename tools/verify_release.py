@@ -111,7 +111,8 @@ def main():
     # gate and asserts on the rendered frame rather than on the geometry that was supposed to produce it.
     for name, flags in (("menu and overlays", ["--menu-render", "--menu-fit-render", "--overlay-render"]),
                         ("review panels", ["--review-ui-render"]), ("debrief", ["--debrief-render"]),
-                        ("field manual", ["--manual-render"]), ("map extent", ["--map-extent-render"])):
+                        ("field manual", ["--manual-render"]), ("map extent", ["--map-extent-render"]),
+                        ("map picker", ["--map-picker-render"])):
         if args.no_display:
             print(f"GATE SKIP {name} (--no-display: rendered interface needs a window)")
             skipped.append(name)
