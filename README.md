@@ -18,7 +18,11 @@ From a terminal in the project directory, run:
 
 This rebuilds the current source with compiler optimization, imports assets, and starts the game. Requires the .NET SDK and Godot **4.7.2 .NET** at `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different location. Run `./run --help` for usage. You can also double-click `run-macos.command` in Finder.
 
-During a player-controlled match, press `/`, finish typing `/money`, and press Enter to add **10,000 credits**. Repeat as needed; the command is recorded in replays and the balance is saved.
+Press **F1 → Unit encyclopedia** to browse each faction’s units and buildings, artwork, costs, production requirements and abilities. In a running battle, abilities follow that battle’s saved rules.
+
+During a player-controlled match, press `/`, finish typing `/money`, and press Enter to add **10,000 credits**. Repeat as needed; the command is recorded in replays and the balance is saved. Use `/fast` to toggle instant construction and production for your own faction only; computers keep normal timing. Existing and future jobs finish on the next simulation tick (one unit per producer per tick), subject to power and available exits. Costs and prerequisites remain unchanged. The toggle is saved and recorded in replays.
+
+Modern faction tanks now use offline-rendered hull and turret direction atlases, with independent aiming, ownership stripes and recoil. `--legacy-tank-art` restores the previous renderer for comparison. `--faction-tank-audit` captures all three factions and headings; add `--tank-atlas-benchmark` for the frozen 384-tank ABBA draw comparison. See [the tank atlas pipeline](Assets/Factions/TANK_ATLAS_PIPELINE.md). Full battle performance remains below the release target. `--faction-art-load-audit` checks runtime resource loading, including from an exported PCK.
 
 A standalone macOS development build is available locally at `dist/Signal Front.app`, with an archive at `dist/Signal Front-macOS-local.zip`. See [local build instructions](docs/LOCAL_BUILD.md) for Ollama setup, rebuilding and distribution limitations. This is version 0.1.0 for testing; release gates remain incomplete.
 
@@ -59,7 +63,7 @@ You begin with $1200, a core, two guards and a harvester. **Build Power → Refi
 
 ### Build and recruit
 
-- BUILD: choose a structure, then left-click a free tile within the core's highlighted radius or the captured relay's forward radius. Esc/right-click cancels placement. Construction takes time and occupies a navigation cell.
+- BUILD: choose a structure, then left-click a free tile within the core's highlighted radius, 4.5 tiles of a completed friendly structure, or the captured relay's forward radius. Esc/right-click cancels placement. Construction takes time and occupies a navigation cell.
 - Completed power plants provide supply. If demand exceeds supply, production and powered defenses operate at 35% rate.
 - RECRUIT: enqueue units at their required producer. Clicking a unit button automatically selects the appropriate completed building, preferring the current selection.
 - Select a building and right-click ground to set its rally point. Up to five items per producer; 64 mobile units per team including reserved queued units.
