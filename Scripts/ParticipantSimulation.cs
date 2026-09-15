@@ -8,32 +8,37 @@ namespace SignalFront;
 // archived two-player map catalogue so old saves retain their authored terrain.
 public static class ParticipantBattlefield
 {
-    public static Vector2 Start(int count,int slot)=>new Vector2(32,32)+Vector2.FromAngle(Mathf.Tau*slot/count+Mathf.Pi)*23;
-    public static MapDefinition Create(int count,ParticipantMap battlefield=ParticipantMap.Convergence)
+    public static float Radius(int count,bool adaptive=false)=>adaptive?15/Mathf.Sin(Mathf.Pi/count):23;
+    public static int Size(int count,bool adaptive=false)=>adaptive?(int)MathF.Ceiling((Radius(count,true)+10)*2/8)*8:64;
+    public static Vector2 Center(int count,bool adaptive=false)=>Vector2.One*(Size(count,adaptive)/2f);
+    public static Vector2 Start(int count,int slot,bool adaptive=false)=>Center(count,adaptive)+Vector2.FromAngle(Mathf.Tau*slot/count+Mathf.Pi)*Radius(count,adaptive);
+    public static MapDefinition Create(int count,ParticipantMap battlefield=ParticipantMap.Convergence,bool adaptive=false)
     {
         if(count<2||count>6||!Enum.IsDefined(battlefield))throw new ArgumentOutOfRangeException();
-        var starts=Enumerable.Range(0,count).Select(i=>Start(count,i)).ToArray();
-        var ores=starts.Select(p=>p+(p-new Vector2(32,32)).Normalized()*5)
-            .Concat(starts.Select(p=>new Vector2(32,32)+(p-new Vector2(32,32))*.5f)).ToArray();
+        var starts=Enumerable.Range(0,count).Select(i=>Start(count,i,adaptive)).ToArray();
+        var center=Center(count,adaptive);int size=Size(count,adaptive);float coast=Radius(count,adaptive)+6;
+        var ores=starts.Select(p=>p+(p-center).Normalized()*5)
+            .Concat(starts.Select(p=>center+(p-center)*.5f)).ToArray();
         if(battlefield==ParticipantMap.TidalRing)
         {
-            var water=Enumerable.Range(0,64).SelectMany(x=>Enumerable.Range(0,64)
-                .Where(y=>new Vector2(x,y).DistanceSquaredTo(new(32,32))>=29*29)
+            var water=Enumerable.Range(0,size).SelectMany(x=>Enumerable.Range(0,size)
+                .Where(y=>new Vector2(x,y).DistanceSquaredTo(center)>=coast*coast)
                 .Select(y=>new Vector2I(x,y))).ToArray();
             return new("Tidal Ring","A shared inland battlefield surrounded by a continuous naval route.",Array.Empty<Vector2I>(),ores,
-                "746d50","81795b",Water:water,Width:64,Height:64,PlayerStart:starts[0],EnemyStart:starts[1],Relay:new(32,32),Style:TerrainStyle.Coast);
+                "746d50","81795b",Water:water,Width:size,Height:size,PlayerStart:starts[0],EnemyStart:starts[1],Relay:center,Style:TerrainStyle.Coast);
         }
         return new("Convergence","Equal starting sectors around a central relay.",Array.Empty<Vector2I>(),ores,
-            "594b43","615249",Width:64,Height:64,PlayerStart:starts[0],EnemyStart:starts[1],Relay:new(32,32));
+            "594b43","615249",Width:size,Height:size,PlayerStart:starts[0],EnemyStart:starts[1],Relay:center);
     }
 }
 
 public sealed partial class Simulation
 {
-    // Revision 0 reconstructs archived participant matches. New matches use revision 1.
-    internal int ParticipantRulesRevision { get; set; }=1;
-    internal bool RadialBuildSites {get=>Participants!=null&&ParticipantRulesRevision>=1;set=>ParticipantRulesRevision=value?1:0;}
+    // Revisions 0/1 preserve archived behavior; revision 2 resolves near-equal core distances by spawn order.
+    internal int ParticipantRulesRevision { get; set; }=3;
+    internal bool RadialBuildSites {get=>Participants!=null&&ParticipantRulesRevision>=1;set=>ParticipantRulesRevision=value?Math.Max(1,ParticipantRulesRevision):0;}
     public MatchParticipants? Participants { get; }
+    public bool AdaptiveParticipantLayout { get; }
     public ParticipantLifecycle? Lifecycle { get; }
     private readonly MapDefinition? participantMap;
     private readonly float[] directorTimes;
@@ -43,8 +48,20 @@ public sealed partial class Simulation
     public OpponentDifficulty DifficultyFor(int owner)=>Participants?.Players[owner].Difficulty??Difficulty;
     // Public spawn locations, never hidden enemy resources or army strength.
     // Stable tie-breaks keep equal-distance choices reproducible.
-    public Unit EnemyBase(int owner)=>Units.Where(u=>u.Kind==Kind.Base&&u.Alive&&AreHostile(owner,u.Team))
-        .OrderBy(u=>StrategyFor(owner)?.Enemy==u.Team?0:1).ThenBy(u=>u.Position.DistanceSquaredTo(Base(owner).Position)).ThenBy(u=>u.Team).FirstOrDefault()??Base(owner);
+    public Unit EnemyBase(int owner)
+    {
+        var enemies=Units.Where(u=>u.Kind==Kind.Base&&u.Alive&&AreHostile(owner,u.Team));
+        if(Participants==null||ParticipantRulesRevision<2)
+            return enemies.OrderBy(u=>StrategyFor(owner)?.Enemy==u.Team?0:1).ThenBy(u=>u.Position.DistanceSquaredTo(Base(owner).Position)).ThenBy(u=>u.Team).FirstOrDefault()??Base(owner);
+        var candidates=enemies.ToArray();if(candidates.Length==0)return Base(owner);
+        if(StrategyFor(owner) is {} strategy&&candidates.FirstOrDefault(u=>u.Team==strategy.Enemy) is {} preferred)return preferred;
+        var home=Base(owner).Position;float nearest=candidates.Min(u=>u.Position.DistanceSquaredTo(home));
+        int slot=Participants.Players[owner].SpawnSlot,count=Participants.Players.Count;
+        // Trigonometric coordinates differ by floating-point noise even on an equilateral map.
+        // Equal neighbours use clockwise spawn order, not owner ID or an accidental float ordering.
+        return candidates.Where(u=>u.Position.DistanceSquaredTo(home)<=nearest+.01f)
+            .OrderBy(u=>(Participants.Players[u.Team].SpawnSlot-slot+count)%count).ThenBy(u=>u.Team).First();
+    }
     private bool SurrenderParticipant(int owner)
     {
         if(Lifecycle==null||Finished||!Lifecycle.IsActive(owner))return false;

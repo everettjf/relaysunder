@@ -59,7 +59,7 @@ public partial class Main : Node2D
             const string root="/private/tmp/ra7-participant-persistence";System.IO.Directory.CreateDirectory(root);
             SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
         }
-        else if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit"))
+        else if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit")||OS.GetCmdlineUserArgs().Contains("--three-faction-ui-audit")||OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")||OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")||OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")||OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")||OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--participant-native-stress=")))
         {
             string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-load-recording-"+Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(root);
@@ -77,6 +77,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--playtest-suite")){SetProcess(false);PlaytestSuite.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--skirmish-benchmark")){SetProcess(false);SkirmishBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-model-audit")){SetProcess(false);_=NavalModelAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--economy-progression-audit")){SetProcess(false);EconomyProgressionAudit.Run(GetTree());return;}
@@ -110,6 +111,51 @@ public partial class Main : Node2D
         fusionTexture=GD.Load<Texture2D>("res://Assets/Buildings/fusion-plant-v1.png");
         turretPlatformTexture=GD.Load<Texture2D>("res://Assets/Buildings/turret-platform-v1.png");
         groundTexture=GD.Load<Texture2D>("res://Assets/Terrain/earth-v1.png");
+        LoadFactionArt();LoadFactionTankAtlases();LoadFactionAircraftAtlases();LoadFactionArtilleryAtlases();LoadFactionRepairAtlases();LoadFactionHarvesterAtlases();
+        if(OS.GetCmdlineUserArgs().Contains("--faction-art-load-audit"))
+        {
+            SetProcess(false);
+            bool loaded=factionBuildingArt.Count==23&&factionBuildingArt.Values.All(t=>t!=null&&t.GetWidth()>0)&&factionTankAtlases.Count==3&&factionAircraftAtlases.Count==3&&factionArtilleryAtlases.Count==3&&factionRepairAtlases.Count==3&&factionHarvesterAtlases.Count==3&&
+                factionRenderedBodies.Count==Factions.Playable.Count*RenderedBodies.Length;
+            // Counts only prove that the sets which were expected did load. This proves the other direction:
+            // every kind a playable faction can own reaches the screen with art, so a new Kind cannot ship
+            // invisible while every count above still matches. Infantry and rockets are drawn procedurally
+            // with a stride and an independent aim, which a static atlas would lose, so they are the two
+            // deliberate exceptions rather than an omission.
+            bool HasArt(Faction faction,Kind kind)
+            {
+                if(factionRenderedBodies.ContainsKey((faction,kind)))return true;
+                if(FactionBuildingTexture(kind,faction)!=null)return true;
+                // Structure sprites that are shared by every faction live in their own fields, reached
+                // through RawBuildingSprite, not in the per-faction building dictionary.
+                if(RawBuildingSprite(kind).Texture!=null)return true;
+                // The five original unit categories still keep a dictionary each rather than the shared
+                // keyed set, and two infantry kinds are drawn procedurally on purpose: an animated stride
+                // and an independent aim are things a static direction atlas would lose.
+                return kind switch
+                {
+                    Kind.Tank=>factionTankAtlases.ContainsKey(faction),
+                    Kind.Artillery=>factionArtilleryAtlases.ContainsKey(faction),
+                    Kind.Medic=>factionRepairAtlases.ContainsKey(faction),
+                    Kind.Harvester=>factionHarvesterAtlases.ContainsKey(faction),
+                    Kind.Hornet=>factionAircraftAtlases.ContainsKey(faction),
+                    Kind.Infantry or Kind.Rocket=>true,
+                    _=>false,
+                };
+            }
+            var unartworked=new List<string>();int checkedPairs=0;
+            foreach(var kind in Enum.GetValues<Kind>())
+            foreach(var faction in Factions.Playable)
+            {
+                if(!FactionRoster.Get(faction,kind).Available)continue;
+                checkedPairs++;
+                if(!HasArt(faction,kind))unartworked.Add($"{faction}/{kind}");
+            }
+            loaded=loaded&&unartworked.Count==0;
+            GD.Print(loaded?$"FACTION_ART_LOAD_OK every kind a faction can own has art ({checkedPairs} faction/kind pairs checked): twenty-three structure sprites, three tank, three aircraft, three artillery, three repair, three harvester and {factionRenderedBodies.Count} rendered bodies":
+                $"FACTION_ART_LOAD_FAILED strike={factionRenderedBodies.Count}/{Factions.Playable.Count*RenderedBodies.Length} unartworked=[{string.Join(", ",unartworked)}]");
+            GetTree().Quit(loaded?0:1);return;
+        }
         commandHub=GD.Load<Texture2D>("res://Assets/Buildings/command-hub-v1.png");
         SetupAudio();
         DisplayServer.WindowSetTitle("SIGNAL FRONT - Local Intelligence");
@@ -145,6 +191,10 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--tutorial-flow-audit")){SetProcess(false);_=AuditTutorialFlow();return;}
         if(OS.GetCmdlineUserArgs().Contains("--quit-flow-audit"))
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
+        if(OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")){SetProcess(false);_=AuditAircraftPerformance();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")){SetProcess(false);_=AuditFactionAircraft();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")){SetProcess(false);_=AuditFactionArtillery();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")){SetProcess(false);_=AuditFactionTanks();return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);QuitWithAudio(ReplayBenchmark.Run());return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);QuitWithAudio(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
@@ -164,6 +214,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--participant-native-stress=")) is {} nativeStress)
         {SetProcess(false);_=AuditParticipantNativeStress(int.Parse(nativeStress.Split('=')[1]));return;}
         if(persistenceStage!=null){SetProcess(false);_=AuditParticipantPersistence(persistenceStage.Split('=',2)[1]);return;}
+        if(OS.GetCmdlineUserArgs().Contains("--three-faction-ui-audit")){SetProcess(false);_=AuditThreeFactionUI();return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-lobby-audit")){SetProcess(false);_=AuditParticipantLobby();return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-replay-audit")){SetProcess(false);_=AuditParticipantReplay();return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit"))
@@ -264,7 +315,7 @@ public partial class Main : Node2D
         battleZoom=1;battleOffset=Vector2.Zero;panningBattle=false;
         if(models.ItemCount==0)return;
         airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
-        session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,(Faction)(factionChoice.Selected+1),(Faction)(2-factionChoice.Selected)){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
+        session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,Factions.FromChoice(factionChoice.Selected),Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected))){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
         model=ModelChoiceName(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
         running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=Loc.T(model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions");lastEvent=Loc.T("Right-click to command. Q returns AI control.");
         ResetBattleCamera();
@@ -846,11 +897,15 @@ public partial class Main : Node2D
     // Per-frame callback costs, recorded unconditionally (two timestamp reads) so the native match audit can
     // say whether a slow frame was spent in the update callback or in drawing.
     public double LastProcessMilliseconds,LastDrawMilliseconds;
+    private Vector4 drawAdditionalPhaseMilliseconds;
+    private Vector4 minimapPhaseMilliseconds;
     // `--draw-phases` records where the first frames are spent: the battle draw builds several caches on
     // first use, and guessing which one costs tens of milliseconds has already proved a waste of time.
     private readonly System.Collections.Generic.List<(string Name,double Ms)> drawPhaseTotals=new();
     private int drawPhaseFrames;
-    private bool MeasureDrawPhases=>OS.GetCmdlineUserArgs().Contains("--draw-phases");
+    private readonly bool MeasureDrawPhases=OS.GetCmdlineUserArgs().Contains("--draw-phases");
+    // Reused by every frame; cleared and refilled in _Draw so the sort never allocates.
+    private readonly System.Collections.Generic.List<Unit> DrawOrder=new();
     private void RecordDrawPhase(string name,long started)
     {
         if(!MeasureDrawPhases||drawPhaseFrames>=3)return;
@@ -882,7 +937,9 @@ public partial class Main : Node2D
         healthOverlays.Clear();
         DrawSetTransform(battleOffset,0,Vector2.One*battleZoom);
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        if(measureDrawSubmission)drawAdditionalPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
         DrawBattleTerrain();RecordDrawPhase("battleTerrain",phaseStart);
+        if(measureDrawSubmission)drawAdditionalPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStart).TotalMilliseconds;
         long phaseStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWater();RecordDrawPhase("water",phaseStart);
@@ -890,11 +947,26 @@ public partial class Main : Node2D
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawEconomy();RecordDrawPhase("economy",phaseStart);
+        if(measureDrawSubmission)drawAdditionalPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStart).TotalMilliseconds;
         if(measureDrawSubmission)phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocUnitsBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
         var mobileDrawViewport=new Rect2(Vector2.Zero,ScreenSize).Grow(256*battleZoom);
-        foreach(var u in sim.Units.OrderBy(u=>u.Airborne?1:0).ThenBy(u=>u.Position.X+u.Position.Y))
+        // Sorted into a reused buffer instead of a fresh LINQ query every frame. The order is
+        // identical (aircraft last, then back-to-front by depth), but the previous form allocated a
+        // sorted copy and its iterators on every draw: the 90-unit native sample spends about a third
+        // of its 3.3 ms draw submission in this pass alone.
+        DrawOrder.Clear();DrawOrder.AddRange(sim.Units);
+        DrawOrder.Sort(static (left,right)=>
+        {
+            int air=left.Airborne.CompareTo(right.Airborne);
+            if(air!=0)return air;
+            int depth=(left.Position.X+left.Position.Y).CompareTo(right.Position.X+right.Position.Y);
+            // List.Sort is unstable and the query it replaces was not, so equal-depth units keep the
+            // creation order that the original stable sort preserved.
+            return depth!=0?depth:left.Id.CompareTo(right.Id);
+        });
+        foreach(var u in DrawOrder)
         {
             // Plateaus shallower than this unit are already on the canvas, so a plateau behind the
             // unit is drawn while one beside or in front of it still hides what stands behind it.
@@ -911,15 +983,20 @@ public partial class Main : Node2D
                 buildingLabelObstacles.Add(new Rect2(CameraPoint(p+labelBounds.Position),labelBounds.Size*battleZoom));
             if(selected.Contains(u.Id))DrawSelectionMarker(u,p);
             DrawContactShadow(u);
-            if(u.Kind==Kind.Tidebreaker)DrawFrigate(u,p,color);
+            // Rendered bodies are tried first for every kind that has an atlas, so the procedural
+            // drawing below is the fallback rather than a second code path that can drift.
+            if(u.Kind==Kind.Tidebreaker&&DrawRenderedBody(u,p,color)){ }
+            else if(u.Kind==Kind.Tidebreaker)DrawFrigate(u,p,color);
+            else if(u.Kind==Kind.Atlas&&DrawRenderedBody(u,p,color)){ }
             else if(u.Kind==Kind.Atlas)DrawAtlas(u,p,color);
+            else if(u.Kind==Kind.Kestrel&&DrawRenderedBody(u,p,color)){ }
             else if(u.Kind==Kind.Kestrel)DrawKestrel(u,p,color);
-            else if(u.Kind==Kind.Tank){if(!DrawCachedTank(u,p,color))DrawBattleTank(u,p,color);}
+            else if(u.Kind==Kind.Tank){if(!DrawFactionTank(u,p,color)&&!DrawCachedTank(u,p,color))DrawBattleTank(u,p,color);DrawStationaryArmor(u,p,color);DrawSignalFocus(u,p,color);}
             else if(u.Kind==Kind.Artillery)DrawSiegeCrawler(u,p,color);
             else if(u.Kind is Kind.Harvester or Kind.Medic)DrawUtilityVehicle(u,p,color);
-            else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter)DrawWisp(u,p,color);
+            else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter){DrawWisp(u,p,color);if(u.Kind==Kind.Hornet)DrawSignalFocus(u,p,color);}
             else if(u.Kind==Kind.Base)
-            {DrawBuildingSprite(Kind.Base,p,u.Team==0?Colors.White:new Color(1,.75f,.68f));DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
+            {DrawBuildingSprite(Kind.Base,p,u.Faction==Faction.Legacy&&u.Team!=0?new Color(1,.75f,.68f):Colors.White,u.Faction);DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)DrawStructure(u,p,color);
             else if(u.Kind is Kind.Infantry or Kind.Rocket)DrawInfantry(u,p,color);
             else missingBodyRenderers?.Add(u.Kind);
@@ -956,16 +1033,21 @@ public partial class Main : Node2D
         if(measureDrawSubmission){drawPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;phaseStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         DrawWorldLabels();
         if(measureDrawSubmission)drawPhaseMilliseconds.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
+        long overlayStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         drawingBattle=false;
         DrawSetTransform(Vector2.Zero);
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawMinimap();RecordDrawPhase("minimap",phaseStart);
+        long remainingOverlayStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         DrawDefenseCoverageLegend();
         if(dragging)DrawRect(new Rect2(dragStart,mouse-dragStart).Abs(),new Color(cyan,.65f),false,1);
         DrawPlacementHint();
         DrawReplayTimeline();
-        if(paused)DrawPauseOverlay();
+        DrawOvertimeBanner();
+        if(paused&&!terrainComparisonCapture)DrawPauseOverlay();
+        if(measureDrawSubmission)minimapPhaseMilliseconds.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(remainingOverlayStarted).TotalMilliseconds;
         RecordDrawPhase("overlays",phaseStart);
+        if(measureDrawSubmission)drawAdditionalPhaseMilliseconds.W=(float)System.Diagnostics.Stopwatch.GetElapsedTime(overlayStarted).TotalMilliseconds;
         LastDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
         if(MeasureDrawPhases)drawPhaseFrames++;
         ReportDrawPhases();

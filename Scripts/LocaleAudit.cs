@@ -42,18 +42,27 @@ public partial class Main
             ShowManualPage(0);
             // The language control is the player's route into all of this, so it is pressed for real: English
             // must restore every bound string byte for byte, and Chinese must come back.
+            void CheckResonanceChoice()
+            {
+                int previous=factionChoice.Selected;factionChoice.Select(2);UpdateMenuStartHint();
+                if(factionChoice.GetItemText(2)!=Loc.T("Resonance Collective / area control")||!menuStartHint.Text.Contains(Loc.T("Resonance")))throw new Exception("Quick battle Resonance selection failed language refresh");
+                factionChoice.Select(previous);UpdateMenuStartHint();
+            }
             int englishBound=0,englishMismatch=0;
             languageButton.EmitSignal(Button.SignalName.Pressed);
             if(Loc.Language!=GameLanguage.English)throw new Exception("The language control did not switch to English");
-            Loc.Verify(ui,ref englishBound,ref englishMismatch);
+            CheckResonanceChoice();Loc.Verify(ui,ref englishBound,ref englishMismatch);
             if(englishMismatch!=0)throw new Exception($"{englishMismatch} of {englishBound} bound controls did not return to English: {Loc.MismatchSample}");
             GD.Print($"LOCALE_ROUNDTRIP_OK: {englishBound} bound controls returned to their English source");
             languageButton.EmitSignal(Button.SignalName.Pressed);
             if(Loc.Language!=GameLanguage.SimplifiedChinese)throw new Exception("The language control did not switch back to Chinese");
-            int bound=0,mismatch=0;
+            CheckResonanceChoice();int bound=0,mismatch=0;
             Loc.Verify(ui,ref bound,ref mismatch);
             if(mismatch!=0)throw new Exception($"{mismatch} of {bound} bound controls are not in the table: {Loc.MismatchSample}");
             if(bound<100)throw new Exception($"Only {bound} controls are bound to the translation table");
+            foreach(var row in participantRows)for(int index=0;index<Factions.Playable.Count;index++)
+                if(row.Faction.GetItemText(index)!=Factions.Name(Factions.Playable[index]))throw new Exception("Participant faction choice failed language round trip");
+            if(profileService.GetItemText(0)!="OpenAI"||profileService.GetItemText(2)!="Ollama")throw new Exception("Model brands changed identity during localization");
             int missing=Loc.MissingKeysSeen.Count;
             if(missing!=0){Loc.Report();throw new Exception($"{missing} interface strings reached by the audit have no Chinese translation");}
             GD.Print($"LOCALE_CHROME_OK: {bound} bound controls, every menu, briefing and manual string translated");

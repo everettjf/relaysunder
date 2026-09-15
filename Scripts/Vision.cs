@@ -54,10 +54,52 @@ public sealed partial class Simulation
 }
 public partial class Main
 {
+    private ImageTexture? fogOverlay;
+    private Image? fogPixels;
+    private readonly Vector2[] fogVertices=new Vector2[4];
+    private byte[] fogStates=Array.Empty<byte>();
+    private bool fogExpanded;
+    private bool smoothFogEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-fog-art");
+    private readonly Vector2[] fogUvs={Vector2.Zero,Vector2.Right,Vector2.One,Vector2.Down};
+    private readonly Color[] fogColors={Colors.White,Colors.White,Colors.White,Colors.White};
+    private Color FogColor(bool explored)=>sim.ExpandedMap?new Color(.25f,.18f,.14f,explored?.38f:.58f):
+        explored?new Color(.13f,.09f,.07f,.7f):new Color("594b43");
+    private void DrawSmoothFog()
+    {
+        bool resize=fogOverlay==null||fogOverlay.GetWidth()!=sim.Width||fogOverlay.GetHeight()!=sim.Height;
+        if(resize)
+        {
+            fogStates=new byte[sim.Width*sim.Height];fogPixels?.Dispose();
+            fogPixels=Image.CreateEmpty(sim.Width,sim.Height,false,Image.Format.Rgba8);
+        }
+        bool changed=resize||fogExpanded!=sim.ExpandedMap;fogExpanded=sim.ExpandedMap;
+        int viewer=ViewOwner;
+        for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+        {
+            byte state=viewer<0||sim.Visible[viewer,x,y]?(byte)0:sim.Explored[viewer,x,y]?(byte)1:(byte)2;
+            int index=y*sim.Width+x;if(fogStates[index]!=state){fogStates[index]=state;changed=true;}
+        }
+        if(changed)
+        {
+            var pixels=fogPixels!;
+            for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+            {
+                byte state=fogStates[y*sim.Width+x];
+                pixels.SetPixel(x,y,state==0?new Color(.25f,.18f,.14f,0):FogColor(state==1));
+            }
+            if(resize){fogOverlay?.Dispose();fogOverlay=ImageTexture.CreateFromImage(pixels);}else fogOverlay!.Update(pixels);
+        }
+        // Texture pixel centres coincide with logical cells; linear filtering softens only terrain shading.
+        // Entity visibility, targeting, exploration and minimap remain governed by the original discrete grid.
+        fogVertices[0]=Project(new(-.5f,-.5f));fogVertices[1]=Project(new(sim.Width-.5f,-.5f));
+        fogVertices[2]=Project(new(sim.Width-.5f,sim.Height-.5f));fogVertices[3]=Project(new(-.5f,sim.Height-.5f));
+        DrawPolygon(fogVertices,fogColors,fogUvs,fogOverlay);
+    }
     private void DrawFogAndMinimap()
     {
         if(!running)return;
-        for(int y=0;y<sim.Height;y++)
+        if(smoothFogEnabled)DrawSmoothFog();
+        else for(int y=0;y<sim.Height;y++)
         {
             int x=0;
             while(x<sim.Width)
@@ -80,33 +122,66 @@ public partial class Main
             WorldLabel(Project(ore.Position)+new Vector2(0,22),amount<0?"?":$"{amount}",12,ViewerVisible(ore.Position)?new Color("e7b967"):new Color("877b62"));
         }
     }
-    private int MinimapVisibility(int x,int y)=>!ViewerCellExplored(x,y)?(sim.ExpandedMap?(sim.Water.Contains(new(x,y))?5:6):0):(ViewerCellVisible(x,y)?2:1)+(sim.Water.Contains(new(x,y))?2:0);
+    private int MinimapVisibility(int x,int y)=>MinimapVisibility(x,y,ViewOwner);
+    private int MinimapVisibility(int x,int y,int viewer)=>!(viewer<0||sim.Explored[viewer,x,y])?(sim.ExpandedMap?(sim.Water.Contains(new(x,y))?5:6):0):(viewer<0||sim.Visible[viewer,x,y]?2:1)+(sim.Water.Contains(new(x,y))?2:0);
+    private static readonly Color[] MinimapPalette={new("0a151d"),new("2c3544"),new("46546a"),new("193c52"),new("28799a"),new("173343"),new("303b40")};
+    private ImageTexture? minimapTerrain;
+    private Image? minimapPixels;
+    private byte[] minimapStates=Array.Empty<byte>();
+    private void DrawMinimapTerrain(Rect2 bounds,int viewer)
+    {
+        bool resize=minimapTerrain==null||minimapTerrain.GetWidth()!=sim.Width||minimapTerrain.GetHeight()!=sim.Height;
+        if(resize)
+        {
+            minimapStates=new byte[sim.Width*sim.Height];
+            minimapPixels?.Dispose();minimapPixels=Image.CreateEmpty(sim.Width,sim.Height,false,Image.Format.Rgba8);
+        }
+        bool changed=resize;
+        // Compare current logical states even after a same-size match or observer switch.
+        // Moving markers remain separate; unchanged terrain never uploads a texture.
+        for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+        {
+            int index=y*sim.Width+x;byte state=(byte)MinimapVisibility(x,y,viewer);
+            if(!resize&&minimapStates[index]==state)continue;
+            minimapStates[index]=state;minimapPixels!.SetPixel(x,y,MinimapPalette[state]);changed=true;
+        }
+        if(resize){minimapTerrain?.Dispose();minimapTerrain=ImageTexture.CreateFromImage(minimapPixels!);}
+        else if(changed)minimapTerrain!.Update(minimapPixels!);
+        DrawTextureRect(minimapTerrain!,bounds,false);
+    }
+    private ImageTexture? cachedCircleTexture;
+    private void DrawCachedDot(Vector2 center,float radius,Color color)
+    {
+        if(cachedCircleTexture==null)
+        {
+            using var pixels=Image.CreateEmpty(16,16,false,Image.Format.Rgba8);
+            for(int y=0;y<16;y++)for(int x=0;x<16;x++)
+            {
+                float distance=new Vector2(x+.5f-8,y+.5f-8).Length();
+                pixels.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp(8-distance,0,1)));
+            }
+            cachedCircleTexture=ImageTexture.CreateFromImage(pixels);
+        }
+        DrawTextureRect(cachedCircleTexture,new Rect2(center-Vector2.One*radius,Vector2.One*radius*2),false,color);
+    }
     private void DrawMinimap()
     {
         if(!running)return;
-        var corner=minimapOrigin;var cell=minimapCell;
+        long sectionStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
+        var corner=minimapOrigin;var cell=minimapCell;int viewer=ViewOwner;
         DrawRect(new Rect2(corner-new Vector2(6,20),new(156,132)),new Color("202732"));
         DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,cyan);
-        // Adjacent cells with identical visibility form one rectangle. Keep dynamic
-        // markers separate so unit movement never needs a terrain texture upload.
-        for(int y=0;y<sim.Height;y++)
-        {
-            int x=0;
-            while(x<sim.Width)
-            {
-                int start=x,state=MinimapVisibility(x,y);
-                while(++x<sim.Width&&MinimapVisibility(x,y)==state){}
-                var color=state switch {6=>new Color("303b40"),5=>new Color("173343"),4=>new Color("28799a"),3=>new Color("193c52"),2=>new Color("46546a"),1=>new Color("2c3544"),_=>new Color("0a151d")};
-                DrawRect(new Rect2(corner+new Vector2(start,y)*cell,new Vector2(x-start,1)*cell),color);
-            }
-        }
-        foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))DrawCircle(corner+ore.Position*cell,2,new Color("e7b967"));
-        foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u))){var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCircle(position,u.Building?3:2,color);}
+        DrawMinimapTerrain(new Rect2(corner,new Vector2(sim.Width,sim.Height)*cell),viewer);
+        if(measureDrawSubmission){minimapPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
+        foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))DrawCachedDot(corner+ore.Position*cell,2,new Color("e7b967"));
+        foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u))){var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCachedDot(position,u.Building?3:2,color);}
+        if(measureDrawSubmission){minimapPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         var relayMarker=corner+sim.RelayPosition*cell;
         var relayColor=sim.RelayContested?new Color("e7b967"):sim.RelayOwner==0?cyan:sim.RelayOwner==1?red:muted;
         DrawRect(new Rect2(relayMarker-new Vector2(3,3),new(6,6)),relayColor);
         var center=Unproject(battleCenter);
         if(center.X>=0&&center.Y>=0&&center.X<sim.Width&&center.Y<sim.Height)
             DrawArc(corner+center*cell,4,0,Mathf.Tau,16,Colors.White,1,true);
+        if(measureDrawSubmission)minimapPhaseMilliseconds.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;
     }
 }

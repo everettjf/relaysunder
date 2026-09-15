@@ -78,6 +78,7 @@ public partial class Main
     private void ApplyLoadedGame(SavedGame data)
     {
         var restored=Simulation.Restore(data);
+        restored.ExpandingBuildArea=true;
         // Finish the old world's recording only after the incoming save validates,
         // and before replacing sim; snapshots, events and hashes must share a world.
         AutoSaveRecording("Save loaded");
@@ -86,7 +87,7 @@ public partial class Main
         session.Cancel();session.Dispose();session=new();pending=null;
         airControlsFixture=false;sim=restored;difficultyChoice.Select((int)sim.Difficulty);model=data.Model;tactical=data.Tactical;decisionInterval=data.Gap;
         mapChoice.Select(sim.MapIndex);level.Select(tactical?0:1);interval.Value=decisionInterval;
-        if(sim.Teams[0].Faction is Faction.Bastion or Faction.Veil)factionChoice.Select((int)sim.Teams[0].Faction-1);
+        if(sim.Teams[0].Faction!=Faction.Legacy)factionChoice.Select(Factions.ChoiceOf(sim.Teams[0].Faction));
         int savedModelIndex=-1;
         for(int i=0;i<models.ItemCount;i++)if(ModelChoiceName(i)==model){savedModelIndex=i;break;}
         if(savedModelIndex<0){AddModelChoice(model);savedModelIndex=models.ItemCount-1;}

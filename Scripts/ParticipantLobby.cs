@@ -20,7 +20,7 @@ public partial class Main
     private static OptionButton LobbyChoice(string[] choices,float width)
     {
         var option=new OptionButton{CustomMinimumSize=new(width,34),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
-        foreach(var choice in choices)option.AddItem(Loc.T(choice));option.SetMeta("participant_choices",choices);return option;
+        foreach(var choice in choices)option.AddItem(ParticipantChoiceText(choice));option.SetMeta("participant_choices",choices);return option;
     }
     private void SetupParticipantLobby()
     {
@@ -41,7 +41,7 @@ public partial class Main
         for(int id=0;id<6;id++)
         {
             var row=new HBoxContainer();form.AddChild(row);row.AddChild(new Label{Text=(id+1).ToString(),CustomMinimumSize=new(widths[0],34),Modulate=new Color(ParticipantColors[id])});
-            var faction=LobbyChoice(new[]{"Bastion Union","Veil Directorate"},widths[1]);faction.Select(id%2);row.AddChild(faction);
+            var faction=LobbyChoice(Factions.Playable.Select(Factions.SourceName).ToArray(),widths[1]);faction.Select(id%Factions.Playable.Count);row.AddChild(faction);
             var alliance=LobbyChoice(new[]{"1","2","3","4","5","6"},widths[2]);alliance.Select(id);row.AddChild(alliance);
             var rules=LobbyChoice(new[]{"Balanced","Rush","Counterattack","Expansion"},widths[3]);row.AddChild(rules);
             var difficulty=LobbyChoice(Enum.GetValues<OpponentDifficulty>().Select(d=>d.ToString()).ToArray(),widths[4]);row.AddChild(difficulty);
@@ -117,7 +117,7 @@ public partial class Main
     {
         return new(participantRows.Take(participantCount.Selected+2).Select((r,id)=>new ParticipantConfig(id,r.Alliance.Selected,
             id==0&&participantHuman.ButtonPressed?ParticipantController.LocalHuman:ParticipantController.Computer,
-            r.Faction.Selected==0?Faction.Bastion:Faction.Veil,participantColors[id],participantSpawns[id],(OpponentDifficulty)r.Difficulty.Selected)
+            Factions.FromChoice(r.Faction.Selected),participantColors[id],participantSpawns[id],(OpponentDifficulty)r.Difficulty.Selected)
             {RuleSet=(RuleSet)r.Rules.Selected,Model=participantBudgetSettings[id] with{ProfileId=r.Profile.GetItemMetadata(r.Profile.Selected).AsString(),Roles=(ModelRole)r.Roles.Selected}}),participantShared.ButtonPressed,(ParticipantMap)participantBattlefield.Selected);
     }
     private void ShowParticipantLobby()
@@ -143,7 +143,7 @@ public partial class Main
     {
         StopParticipantModels();lastParticipantMatch=config;
         // Share ordinary battle reset paths; replace the world before the next frame.
-        StartMatch();sim=new Simulation(participants:config);model=RulesOnlyModel;
+        StartMatch();sim=new Simulation(participants:config,adaptiveParticipantLayout:true);model=RulesOnlyModel;
         spectatorOwner=-1;selected.Clear();placing=null;ResetBattleCamera();RefreshTerrainStyle();
         SaveParticipantSetup(config);UpdateParticipantView();
     }

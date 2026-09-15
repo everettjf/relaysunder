@@ -106,8 +106,8 @@ public partial class Main
     {
         MenuLabel(menuAdvancedPage,"PLAYER & UNIT AI",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
         factionChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+22),Size=new(MenuContentWidth,34)};
-        factionChoice.AddItem(Loc.T("Bastion Union / armor & repair"));factionChoice.AddItem(Loc.T("Veil Directorate / mobility"));
-        factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil);
+        factionChoice.AddItem(Loc.T("Bastion Union / armor & repair"));factionChoice.AddItem(Loc.T("Veil Directorate / mobility"));factionChoice.AddItem(Loc.T("Resonance Collective / area control"));
+        factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil)+"\n"+Factions.Description(Faction.Resonance);
         factionChoice.ItemSelected+=_=>UpdateMenuStartHint();
         menuAdvancedPage.AddChild(factionChoice);
         level=new OptionButton{Position=new(MenuPad,MenuPageTop+62),Size=new(MenuContentWidth,34)};
@@ -141,6 +141,7 @@ public partial class Main
             difficultyChoice.SetItemText((int)difficulty,Difficulties.Get(difficulty).Name);
         factionChoice.SetItemText(0,Loc.T("Bastion Union / armor & repair"));
         factionChoice.SetItemText(1,Loc.T("Veil Directorate / mobility"));
+        factionChoice.SetItemText(2,Loc.T("Resonance Collective / area control"));
         level.SetItemText(0,Loc.T("Tactical unit AI / retreat enabled"));
         level.SetItemText(1,Loc.T("Basic unit AI / attack and repair"));
         SyncMapEntry();SelectMenuTab(menuAdvancedTab);
@@ -165,7 +166,7 @@ public partial class Main
         if(mapChoice==null||difficultyChoice==null||models==null||factionChoice==null)return;
         string mode=models.Selected<0?RulesOnlyModel:ModelChoiceName(models.Selected);
         string opponent=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Name;
-        string side=Loc.T(factionChoice.Selected==0?"Bastion":"Veil");
+        string side=Loc.T(Factions.FromChoice(factionChoice.Selected) switch{Faction.Bastion=>"Bastion",Faction.Veil=>"Veil",_=>"Resonance"});
         string setting=mode==RulesOnlyModel?Loc.T("local rules, no model"):Loc.F("model: {0}",mode);
         // Until the manual's review page has been opened once, the hint also says how to find it.
         string firstRun=SavedManualTipSeen?"":Loc.T("   ·   F1 opens the manual (Replays & review covers recording)");

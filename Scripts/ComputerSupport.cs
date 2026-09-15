@@ -3,11 +3,47 @@ using System.Linq;
 namespace SignalFront;
 public sealed partial class Simulation
 {
+    public bool DefensiveSuppressionBudget=true;
+    internal bool DefensiveSuppression(int team,Unit? target)=>DefensiveSuppressionBudget&&Teams[team].Faction==Faction.Resonance&&
+        target is {Alive:true,Building:false,Armed:true}&&AreHostile(team,target.Team)&&CanSee(team,target)&&
+        target.Position.DistanceSquaredTo(Base(team).Position)<MathF.Pow(7+SignalSuppressionRadius,2)&&
+        Units.Count(u=>u.Team==team&&u.Ready&&!u.Building&&u.Armed&&u.Position.DistanceSquaredTo(target.Position)<=64)>=4;
+    internal int SupportCastBudget(int team,Unit? target)=>DefensiveSuppression(team,target)?400:400+Math.Max(250,ComputerTechnologyReserve(team));
     internal Unit? ComputerSupportTarget(int team)
     {
         if(Finished||Time<Difficulties.Get(DifficultyFor(team)).SupportAt||Time<Teams[team].SupportReadyAt||
             Efficiency(team)<1||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2||
             !Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Factory&&u.DisabledUntil<=Time))return null;
+        if(Teams[team].Faction==Faction.Resonance&&ParticipantRulesRevision>=3)
+        {
+            var threats=Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&!u.Building&&!u.Airborne&&u.Armed&&CanSee(team,u)).ToArray();
+            // Coverage depends on the threatened unit, not on the candidate field center.
+            // Cache it for this decision instead of repeating the whole army scan for every overlap.
+            var coverage=new int[threats.Length];
+            if(ParticipantRulesRevision>=9)
+            {
+                var tanks=Units.Where(a=>a.Ready&&a.Kind==Kind.Tank&&a.Faction==Faction.Resonance&&AreAllied(a.Team,team)).ToArray();
+                for(int index=0;index<threats.Length;index++)
+                {
+                    var threat=threats[index];
+                    foreach(var tank in tanks)
+                        if(CanSee(tank.Team,threat)&&tank.Position.DistanceSquaredTo(threat.Position)<=tank.Range*tank.Range&&ClearWeaponLine(tank,threat))coverage[index]++;
+                }
+            }
+            Unit? best=null;int bestCount=0,bestCoverage=0;
+            foreach(var candidate in threats)
+            {
+                if(!Terrain(Cell(candidate.Position))||!Units.Any(a=>a.Ready&&a.Armed&&AreAllied(a.Team,team)&&a.Position.DistanceSquaredTo(candidate.Position)<=64))continue;
+                int count=0,tankCoverage=0;
+                for(int index=0;index<threats.Length;index++)
+                    if(threats[index].Position.DistanceSquaredTo(candidate.Position)<=SignalSuppressionRadius*SignalSuppressionRadius)
+                    {count++;tankCoverage+=coverage[index];}
+                if(count<2)continue;
+                if(best==null||count>bestCount||count==bestCount&&(tankCoverage>bestCoverage||tankCoverage==bestCoverage&&candidate.Id<best.Id))
+                {best=candidate;bestCount=count;bestCoverage=tankCoverage;}
+            }
+            return best;
+        }
         bool blackout=Teams[team].Faction==Faction.Veil;
         // Only current vision informs targeting; do not spend a field on already disabled buildings.
         return Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&CanSee(team,u)&&(!blackout||u.DisabledUntil<=Time))
@@ -16,6 +52,7 @@ public sealed partial class Simulation
     }
     internal int ComputerSupportReserve(int team,Unit? target)
     {
+        if(DefensiveSuppression(team,target))return 400;
         if(target==null||ComputerTechnologyReserve(team)>0||
             Units.Count(u=>u.Team==team&&u.Ready&&!u.Building&&u.Armed)<4)return 0;
         if(Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&!u.Building&&u.Armed&&CanSee(team,u)&&

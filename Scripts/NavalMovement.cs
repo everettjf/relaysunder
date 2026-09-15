@@ -32,8 +32,8 @@ public partial class Main
     private void PrepareWaterGeometry()
     {
         // Saves, map changes and diagnostic edits can replace equal-sized topology.
-        if(waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water)&&cachedWaterRocks.SetEquals(sim.Rocks))return;
-        waterWorldOwner=sim;cachedWater.Clear();cachedWater.UnionWith(sim.Water);
+        if(waterLegacyPresentation==legacyTerrainBands&&waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water)&&cachedWaterRocks.SetEquals(sim.Rocks))return;
+        waterLegacyPresentation=legacyTerrainBands;waterWorldOwner=sim;cachedWater.Clear();cachedWater.UnionWith(sim.Water);
         cachedWaterRocks.Clear();cachedWaterRocks.UnionWith(sim.Rocks);waterShore.Clear();
         var positions=new System.Collections.Generic.List<Vector2>();
         var baseColors=new System.Collections.Generic.List<Color>();
@@ -65,6 +65,7 @@ public partial class Main
             foreach(var direction in ShoreDirections)if(sim.Terrain(tile+direction))waterShore.Add((tile,direction));
         }
         waterWorld=positions.ToArray();waterBaseColors=baseColors.ToArray();
+        PrepareCoastPresentation();
         waterVertices=new Vector2[waterWorld.Length];waterColors=new Color[waterWorld.Length];
         waterRippleSegments=new Vector2[sim.Water.Count*8];waterRippleColors=new Color[sim.Water.Count*4];
     }
@@ -81,8 +82,9 @@ public partial class Main
         for(int i=0;i<waterWorld.Length;i++)
         {
             var position=waterWorld[i];
-            float swell=Mathf.Sin(position.X*1.7f+position.Y*.8f-sim.Time*.35f)*.035f
-                +Mathf.Sin(position.X*.6f-position.Y*2.1f+sim.Time*.23f)*.025f;
+            float swell=legacyTerrainBands
+                ?Mathf.Sin(position.X*1.7f+position.Y*.8f-sim.Time*.35f)*.035f+Mathf.Sin(position.X*.6f-position.Y*2.1f+sim.Time*.23f)*.025f
+                :Mathf.Sin(position.X*.32f+position.Y*.18f-sim.Time*.35f)*.025f+Mathf.Sin(position.X*.16f-position.Y*.29f+sim.Time*.23f)*.02f;
             waterColors[i]=waterBaseColors[i].Lightened(swell);
         }
         if(measureDrawSubmission){waterPhaseCosts.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
@@ -92,7 +94,8 @@ public partial class Main
         // can extend beyond a tile center. Panning/zooming always uses current bounds.
         float margin=48*battleZoom;
         var view=new Rect2(new Vector2(-margin,-margin),ScreenSize+new Vector2(margin*2,margin*2));
-        foreach(var shore in waterShore)
+        if(!legacyTerrainBands)DrawContinuousCoast();
+        else foreach(var shore in waterShore)
         {
             var p=Project(shore.Tile);
             if(!view.HasPoint(CameraPoint(p)))continue;

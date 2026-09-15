@@ -1,9 +1,38 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 namespace SignalFront;
 public sealed partial class Simulation
 {
+    internal Unit? NearbyAirFocusTarget(Unit aircraft)
+    {
+        if(ParticipantRulesRevision<17||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Resonance||
+            aircraft.Source!="Rules"||aircraft.Action!="advance"||aircraft.Target>=0||aircraft.ServiceBay>=0||
+            aircraft.Hp<aircraft.MaxHp*.5f||aircraft.DisabledUntil>Time)return null;
+        foreach(var target in Units.Where(t=>t.Alive&&t.Position.DistanceSquaredTo(aircraft.Position)<=Mathf.Pow(aircraft.Range+1.2f,2)&&
+            CanSee(aircraft.Team,t)&&ResonanceFocusActive(aircraft,t)&&ClearWeaponLine(aircraft,t))
+            .OrderBy(t=>t.Position.DistanceSquaredTo(aircraft.Position)).ThenBy(t=>t.Id))
+        {
+            var approach=aircraft.Position.MoveToward(target.Position,Math.Max(0,aircraft.Position.DistanceTo(target.Position)-aircraft.Range*.9f));
+            bool unsafeApproach=Units.Any(e=>e.Ready&&e.DisabledUntil<=Time&&AreHostile(aircraft.Team,e.Team)&&Combat.CanTarget(e,aircraft)&&CanSee(aircraft.Team,e)&&
+                Geometry2D.GetClosestPointToSegment(e.Position,aircraft.Position,approach).DistanceTo(e.Position)<=e.Range+.5f);
+            if(!unsafeApproach)return target;
+        }
+        return null;
+    }
+    // Fragmentation is part of the same simultaneous volley as the raider's direct hit, so it is
+    // queued with it rather than applied inside the firing unit's own turn.
+    private void QueueFragmentation(Unit aircraft,Unit primary)
+    {
+        if(ParticipantRulesRevision<15||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Bastion)return;
+        foreach(var victim in Units.Where(u=>u.Alive&&u.Id!=primary.Id&&u.Kind is Kind.Infantry or Kind.Rocket&&
+            AreHostile(aircraft.Team,u.Team)&&u.Position.DistanceSquaredTo(primary.Position)<=.65f*.65f).ToArray())
+        {
+            QueueFragmentationDamage(victim,Combat.Damage(aircraft,victim)*.5f,aircraft.Team);
+            Shots.Add(new(victim.Position,victim.Position,false,Time,false,false,SourceKind:Kind.Hornet,SourceFaction:aircraft.Faction));
+        }
+    }
     public int CountWithQueues(int team,Kind kind)=>Units.Where(u=>u.Alive&&u.Team==team).Sum(u=>(u.Kind==kind?1:0)+u.Queue.Count(q=>q.Kind==kind));
     private bool ProductionExitReaches(Kind kind,Vector2 from,Vector2 point)
     {
@@ -38,6 +67,13 @@ public partial class Main
     private static readonly Vector2[] RotorOffsets={new(-12,-5),new(12,5),new(-12,5),new(12,-5)};
     private void DrawWisp(Unit u,Vector2 p,Color color)
     {
+        if(u.Kind==Kind.Hornet)
+        {
+            if(DrawFactionAircraft(u,p,color))return;
+            aircraftArtDrawCount++;
+        }
+        // Rendered strike and transport bodies, when the offline atlas exists for this faction.
+        if((u.Kind is Kind.Skyhammer or Kind.Marauder or Kind.Lifter or Kind.Wisp)&&DrawRenderedBody(u,p,color))return;
         if(u.Kind==Kind.Lifter)
         {
             DrawLifter(u,p,color);

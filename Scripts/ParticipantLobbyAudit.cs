@@ -262,7 +262,7 @@ public partial class Main
                     throw new Exception("Cross-process profile metadata failed to restore");
                 if(!await PrepareParticipantProviders(loaded))throw new Exception("Restored connection preparation failed");
                 StartParticipantMatch(loaded);
-                if(sim.Participants!=loaded||sim.Base(0).Position!=ParticipantBattlefield.Start(6,3)||!participantProviders.ContainsKey("persistence-local"))
+                if(sim.Participants!=loaded||sim.Base(0).Position!=ParticipantBattlefield.Start(6,3,sim.AdaptiveParticipantLayout)||!participantProviders.ContainsKey("persistence-local"))
                     throw new Exception("Restored setup did not reach the new match");
                 StopParticipantModels();
                 GD.Print("PARTICIPANT_PERSISTENCE_READ_OK independent process, exact lobby roundtrip, model metadata/client preparation, coastal match spawn; no network requests");

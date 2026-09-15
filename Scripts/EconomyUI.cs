@@ -112,6 +112,7 @@ public partial class Main
     private readonly System.Collections.Generic.Dictionary<Kind,string> catalogBuildStatus=new();
     private readonly System.Collections.Generic.Dictionary<Kind,Unit> catalogConstruction=new();
     private bool catalogBuildSuspended;
+    private Faction? catalogFaction;
     private void UpdateEconomyUI()
     {
         long economyMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
@@ -128,7 +129,7 @@ public partial class Main
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle
         // forces one full refresh of both catalogs.
-        if(catalogBuildSuspended!=BattleSuspended){catalogBuildSuspended=BattleSuspended;catalogTrainStatus.Clear();catalogBuildStatus.Clear();}
+        if(catalogBuildSuspended!=BattleSuspended||catalogFaction!=e.Faction){catalogBuildSuspended=BattleSuspended;catalogFaction=e.Faction;catalogTrainStatus.Clear();catalogBuildStatus.Clear();}
         foreach(var pair in trainButtons)
         {
             var d=Content.Get(pair.Key);var factory=Producer(pair.Key);
@@ -149,7 +150,7 @@ public partial class Main
             {
                 catalogTrainStatus[pair.Key]=rendered;
                 SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[0].Faction),d.Cost,status,requirement!=""||BattleSuspended);
-                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,Combat.Role(pair.Key),d.Seconds,Content.DisplayName(d.Producer!.Value));
+                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,string.Join("\n",new[]{sim.UnitRoleDescription(sim.Teams[0].Faction,pair.Key)}.Concat(sim.UnitAbilities(sim.Teams[0].Faction,pair.Key).Select(Loc.T))),d.Seconds,Content.DisplayName(d.Producer!.Value));
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
             var activeJob=factory!=null&&factory.Queue.Count>0?factory.Queue[0]:null;
@@ -247,6 +248,7 @@ public partial class Main
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {
             var goal=(Vector2)Simulation.Cell(Unproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
+            DrawBuildingSprite(placing.Value,Project(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[0].Faction);
             Diamond(Project(goal),27,16,new Color(ok?cyan:red,.6f));
             // Show actual exclusion distances around neighboring structures, not sprite bounds.
             foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))
@@ -256,8 +258,11 @@ public partial class Main
                 var boundary=Enumerable.Range(0,49).Select(i=>Project(neighbor.Position+Vector2.FromAngle(i*Mathf.Tau/48)*clearance)).ToArray();
                 DrawPolyline(boundary,new Color(overlaps?red:cyan,overlaps?.65f:.18f),overlaps?1.5f:1,true);
             }
-            var ring=Enumerable.Range(0,65).Select(i=>Project(sim.Base(0).Position+Vector2.FromAngle(i*Mathf.Tau/64)*sim.CoreBuildRadius)).ToArray();DrawPolyline(ring,new Color(cyan,.35f),1,true);
-            if(sim.RelayOwner==0){var forward=Enumerable.Range(0,65).Select(i=>Project(sim.RelayPosition+Vector2.FromAngle(i*Mathf.Tau/64)*6)).ToArray();DrawPolyline(forward,new Color(cyan,.55f),2,true);}
+            foreach(var area in sim.BuildAreas(0))
+            {
+                var ring=Enumerable.Range(0,65).Select(i=>Project(area.Center+Vector2.FromAngle(i*Mathf.Tau/64)*area.Radius)).ToArray();
+                DrawPolyline(ring,new Color(cyan,.35f),1,true);
+            }
         }
         var b=SelectedBuilding();if(b!=null&&(b.Queue.Count>0||b.Kind==Kind.Refinery&&b.MiningRally>=0)){var p=Project(b.Rally);DrawArc(p,9,0,Mathf.Tau,24,cyan,1);DrawLine(Project(b.Position),p,new Color(cyan,.3f),1);}
     }
@@ -265,25 +270,29 @@ public partial class Main
     {
         var spriteTint=u.Team==0?Colors.White:new Color(1,.75f,.68f);
         if(u.Construction>0){spriteTint*=new Color(.5f,.6f,.68f);color=color.Darkened(.3f);}
-        var dark=color.Darkened(.6f);if(u.Kind is not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
+        var dark=color.Darkened(.6f);if(FactionBuildingTexture(u.Kind,u.Faction)==null&&u.Kind is not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
+        // Rendered structure bodies are preferred over the procedural drawing for these four kinds;
+        // the charge arc and marker lines below stay, because they carry state rather than silhouette.
+        bool renderedBody=FactionBuildingTexture(u.Kind,u.Faction)!=null;
         if(u.Kind==Kind.PhotonArray)
-        {DrawTextureRect(photonTexture,new Rect2(p+new Vector2(-43,-105),new Vector2(86,116)),false,spriteTint);if(u.PhotonCharge>0)DrawArc(p+new Vector2(0,-66),15+u.PhotonCharge*6,0,Mathf.Tau*u.PhotonCharge,32,new Color("b4ffff"),2,true);}
+        {if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawTextureRect(photonTexture,new Rect2(p+new Vector2(-43,-105),new Vector2(86,116)),false,spriteTint);if(u.PhotonCharge>0)DrawArc(p+new Vector2(0,-66),15+u.PhotonCharge*6,0,Mathf.Tau*u.PhotonCharge,32,new Color("b4ffff"),2,true);}
         else if(u.Kind==Kind.PowerPlant)
         {DrawBuildingSprite(Kind.PowerPlant,p,spriteTint);DrawLine(p+new Vector2(-13,12),p+new Vector2(13,12),color,2);}
         else if(u.Kind==Kind.Refinery)
         {DrawBuildingSprite(Kind.Refinery,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Factory)
-        {DrawBuildingSprite(Kind.Factory,p,spriteTint);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
+        {DrawBuildingSprite(Kind.Factory,p,FactionBuildingTexture(u.Kind,u.Faction)!=null?Colors.White:spriteTint,u.Faction);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
         else if(u.Kind==Kind.Barracks)
         {DrawBuildingSprite(Kind.Barracks,p,spriteTint);DrawLine(p+new Vector2(-13,14),p+new Vector2(13,14),color,2);}
+        else if(u.Kind==Kind.SignalSpire)DrawSignalSpire(u,p,color);
         else if(u.Kind==Kind.StormConduit)DrawStormConduit(u,p,color,spriteTint);
         else if(u.Kind==Kind.MissileSilo)DrawMissileSilo(u,p,color,spriteTint);
-        else if(u.Kind==Kind.ChronoChamber)DrawChronoChamber(u,p,color,spriteTint);
-        else if(u.Kind==Kind.FieldEmitter)DrawFieldEmitter(u,p,color,spriteTint);
-        else if(u.Kind==Kind.Shipyard)DrawShipyard(u,p,color);
-        else if(u.Kind==Kind.Aegis)DrawAegis(u,p,color);
+        else if(u.Kind==Kind.ChronoChamber){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawChronoChamber(u,p,color,spriteTint);}
+        else if(u.Kind==Kind.FieldEmitter){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawFieldEmitter(u,p,color,spriteTint);}
+        else if(u.Kind==Kind.Shipyard){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawShipyard(u,p,color);}
+        else if(u.Kind==Kind.Aegis){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawAegis(u,p,color);}
         else if(u.Kind==Kind.Sentinel)
-        {DrawSentinelArray(u,p,color);}
+        {if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawSentinelArray(u,p,color);}
         else if(u.Kind==Kind.DroneBay)
         {DrawBuildingSprite(Kind.DroneBay,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Turret)
@@ -292,13 +301,14 @@ public partial class Main
         {DrawRect(new Rect2(p+new Vector2(-23,-24),new(46,27)),dark);Diamond(p+new Vector2(0,-24),30,12,color);DrawRect(new Rect2(p+new Vector2(-12,-16),new(24,19)),new Color("13252c"));for(int i=0;i<3;i++)DrawLine(p+new Vector2(-11,-12+i*5),p+new Vector2(11,-12+i*5),color.Darkened(.25f),1);}
         if(u.Construction>0)DrawConstructionSite(u,p);
         if(u.Queue.Count>0){float f=1-u.Queue[0].Remaining/Content.Get(u.Queue[0].Kind).Seconds;DrawRect(new Rect2(p+new Vector2(-20,16),new(40*f,3)),cyan);}
+        if(!ShowBuildingLabel(u))return;
         var labelBounds=BuildingLabelBounds(u.Kind);
         var labelOwner=labelBounds.HasArea()?p+labelBounds.Position+labelBounds.Size*new Vector2(.5f,.4f):p;
-        var buildingName=u.Kind switch{Kind.ChronoChamber=>"CHRONO CHAMBER",Kind.FieldEmitter=>"FIELD EMITTER",Kind.MissileSilo=>"MISSILE SILO",Kind.StormConduit=>"STORM CONDUIT",Kind.Shipyard=>"SHIPYARD",Kind.Aegis=>"POINT DEFENSE",Kind.PhotonArray=>"PHOTON ARRAY",Kind.PowerPlant=>"POWER",Kind.Refinery=>"REFINERY",Kind.Barracks=>"BARRACKS",Kind.Factory=>"FACTORY",Kind.DroneBay=>"DRONE BAY",Kind.Sentinel=>"ANTI-AIR",_=>"TURRET"};
+        var buildingName=u.Kind switch{Kind.SignalSpire=>"SIGNAL SPIRE",Kind.ChronoChamber=>"CHRONO CHAMBER",Kind.FieldEmitter=>"FIELD EMITTER",Kind.MissileSilo=>"MISSILE SILO",Kind.StormConduit=>"STORM CONDUIT",Kind.Shipyard=>"SHIPYARD",Kind.Aegis=>"POINT DEFENSE",Kind.PhotonArray=>"PHOTON ARRAY",Kind.PowerPlant=>"POWER",Kind.Refinery=>"REFINERY",Kind.Barracks=>"BARRACKS",Kind.Factory=>"FACTORY",Kind.DroneBay=>"DRONE BAY",Kind.Sentinel=>"ANTI-AIR",_=>"TURRET"};
         // The label is on the battlefield, so it follows the language like every other readout.
         buildingName=Loc.T(buildingName);
         if(u.Construction>0)buildingName+=Loc.F(" / BUILDING {0:F0}%",Mathf.Clamp(1-u.Construction/Content.Get(u.Kind).Seconds,0,1)*100);
-        if(ShowBuildingLabel(u))WorldLabel(p+new Vector2(0,32),buildingName,12,u.Construction>0?new Color("edc780"):color,labelOwner);
+        WorldLabel(p+new Vector2(0,32),buildingName,12,u.Construction>0?new Color("edc780"):color,labelOwner);
     }
     private void DrawEllipse(Vector2 p,Vector2 radius,Color color)=>DrawColoredPolygon(Enumerable.Range(0,24).Select(i=>p+Vector2.FromAngle(i*Mathf.Tau/24)*radius).ToArray(),color);
 }

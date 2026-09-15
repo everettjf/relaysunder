@@ -92,6 +92,7 @@ public sealed partial class Simulation
             {
                 var angle=i*Mathf.Tau/Math.Max(1,movers.Length);
                 var landing=shift.Target+Vector2.FromAngle(angle)*Math.Min(2f,1f+i*.2f);
+                if(StationaryArmorEnabled)movers[i].BraceTimer=0;
                 movers[i].Position=landing;movers[i].Goal=landing;movers[i].Path.Clear();
                 movers[i].Rally=landing;movers[i].RepathAt=Time+.5f;
                 // Arrivals are briefly stunned by the displacement; a manual order overrides it as usual.

@@ -4,14 +4,48 @@ namespace SignalFront;
 public partial class CatalogGlyph : Control
 {
     public Kind Kind { get; set; }
+    public Faction Faction { get; set; }
     public Texture2D? TurretPlatform { get; set; }
+    public Texture2D? AtlasBody { get; private set; }
+    public Texture2D? AtlasTurret { get; private set; }
+    private int atlasFrame;
+    public Rect2 AtlasRegion { get; private set; }
+    private static readonly System.Collections.Generic.Dictionary<(Texture2D,Texture2D?,int),Rect2> atlasRegions=new();
+    private static Rect2 VisibleRegion(Texture2D body,Texture2D? turret,int frame)
+    {
+        var key=(body,turret,frame);
+        if(atlasRegions.TryGetValue(key,out var cached))return cached;
+        using var hull=body.GetImage();using var gun=turret?.GetImage();
+        int left=frame,top=frame,right=-1,bottom=-1;
+        for(int y=0;y<frame;y++)for(int x=0;x<frame;x++)
+            if(hull.GetPixel(x,y).A>=.15f||(gun!=null&&gun.GetPixel(x,y).A>=.15f))
+            {left=System.Math.Min(left,x);top=System.Math.Min(top,y);right=System.Math.Max(right,x);bottom=System.Math.Max(bottom,y);}
+        var region=right<0?new Rect2(0,0,frame,frame):new Rect2(left,top,right-left+1,bottom-top+1).Grow(2).Intersection(new Rect2(0,0,frame,frame));
+        atlasRegions[key]=region;return region;
+    }
+    public void SetAtlas(Texture2D? body,Texture2D? turret,int frame)
+    {
+        if(AtlasBody==body&&AtlasTurret==turret&&atlasFrame==frame)return;
+        AtlasBody=body;AtlasTurret=turret;atlasFrame=frame;
+        AtlasRegion=body==null?default:VisibleRegion(body,turret,frame);QueueRedraw();
+    }
     public override void _Draw()
     {
+        if(AtlasBody!=null)
+        {
+            var source=AtlasRegion;
+            float scale=Mathf.Min(38/source.Size.X,28/source.Size.Y);
+            var size=source.Size*scale;
+            var bounds=new Rect2(new Vector2(17,13)-size*.5f,size);
+            DrawTextureRectRegion(AtlasBody,bounds,source);
+            if(AtlasTurret!=null)DrawTextureRectRegion(AtlasTurret,bounds,source);
+            return;
+        }
         var color=new Color("47666c");
         if(Kind is Kind.Infantry or Kind.Rocket)
         {
             DrawSetTransform(new Vector2(12,22),0,new Vector2(.9f,.9f));
-            Main.DrawInfantryArt(this,new Unit{Kind=Kind,Facing=Vector2.Right},Vector2.Zero,color);
+            Main.DrawInfantryArt(this,new Unit{Kind=Kind,Faction=Faction,Facing=Vector2.Right},Vector2.Zero,color);
             DrawSetTransform(Vector2.Zero);return;
         }
         if(Kind==Kind.Aegis)

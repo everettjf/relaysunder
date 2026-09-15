@@ -16,7 +16,7 @@ public sealed partial class Simulation
             OllamaBrain.IncomingThreats(this,rover)==0&&
             !Shells.Any(s=>AreHostile(s.Team,rover.Team)&&s.Impact>Time&&IsVisible(rover.Team,s.To)&&rover.Position.DistanceTo(s.To)<2.5f);
         if(!available&&!localRepair&&!safeRetreat)return;
-        bool Valid(Unit? u)=>u!=null&&u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&!u.Airborne&&u.Hp<u.MaxHp&&rover.Position.DistanceTo(u.Position)<=6;
+        bool Valid(Unit? u)=>u!=null&&u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&!u.Airborne&&(u.Hp<u.MaxHp||NeedsEngineeringReset(rover,u))&&rover.Position.DistanceTo(u.Position)<=6;
         bool Reachable(Unit u)=>u.Position.DistanceTo(rover.Position)<=rover.Range&&ClearShot(rover.Position,u.Position)||FindPath(rover.Position,Approach(u.Position,rover.Position)).Count>0;
         var current=Get(rover.Target);
         if(localRepair&&Valid(current)&&(Time<rover.RepathAt||Reachable(current!)))return;

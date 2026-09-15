@@ -2,18 +2,24 @@ using Godot;
 using System;
 using System.Linq;
 namespace SignalFront;
-public enum Faction { Legacy, Bastion, Veil }
+public enum Faction { Legacy=0, Bastion=1, Veil=2, Resonance=3 }
 public static class Factions
 {
-    public static string Name(Faction faction)=>Loc.T(faction switch{Faction.Bastion=>"Bastion Union",Faction.Veil=>"Veil Directorate",_=>"Independent"});
-    public static string Description(Faction faction)=>Loc.T(faction==Faction.Bastion?
+    public static readonly System.Collections.Generic.IReadOnlyList<Faction> Playable=Array.AsReadOnly(new[]{Faction.Bastion,Faction.Veil,Faction.Resonance});
+    public static Faction FromChoice(int index)=>Playable[Math.Clamp(index,0,Playable.Count-1)];
+    public static int ChoiceOf(Faction faction)=>faction switch{Faction.Veil=>1,Faction.Resonance=>2,_=>0};
+    public static Faction DefaultOpponent(Faction faction)=>faction==Faction.Bastion?Faction.Veil:Faction.Bastion;
+    public static string SourceName(Faction faction)=>faction switch{Faction.Bastion=>"Bastion Union",Faction.Veil=>"Veil Directorate",Faction.Resonance=>"Resonance Collective",_=>"Independent"};
+    public static string Name(Faction faction)=>Loc.T(SourceName(faction));
+    public static string Description(Faction faction)=>Loc.T(faction==Faction.Resonance?
+        "Resonance: weaker direct fire. Signal suppression halves hostile surface weapon recovery in a marked area for eight seconds. Leave the area or destroy its factory to end the effect.":faction==Faction.Bastion?
         "Bastion: +15% health for tanks, repair rovers, siege crawlers, missile carriers and frigates. Stronger rover repairs. Siege Pulse support.":
         "Veil: +15% movement speed for combat troops, aircraft and frigates; harvesters keep normal speed. Blackout Field disables enemy buildings.");
-    public static string Ability(Faction faction)=>Loc.T(faction==Faction.Veil?"Blackout Field":"Siege Pulse");
+    public static string Ability(Faction faction)=>Loc.T(faction switch{Faction.Resonance=>"Signal Suppression",Faction.Veil=>"Blackout Field",_=>"Siege Pulse"});
     public static string UnitName(Kind kind,Faction faction)=>Loc.T(kind switch
-    {Kind.Tank when faction==Faction.Bastion=>"Bulwark tank",Kind.Tank when faction==Faction.Veil=>"Strider tank",Kind.Medic when faction==Faction.Bastion=>"Field repair rover",Kind.Medic when faction==Faction.Veil=>"Relay rover",_=>Content.Get(kind).Name});
+    {Kind.Tank when faction==Faction.Resonance=>"Resonator tank",Kind.Medic when faction==Faction.Resonance=>"Harmonic rover",Kind.Tank when faction==Faction.Bastion=>"Bulwark tank",Kind.Tank when faction==Faction.Veil=>"Strider tank",Kind.Medic when faction==Faction.Bastion=>"Field repair rover",Kind.Medic when faction==Faction.Veil=>"Relay rover",_=>Content.Get(kind).Name});
 }
-public sealed record SupportStrike(int Team,int Caster,Vector2 Target,Faction Faction,float Activates);
+public sealed record SupportStrike(int Team,int Caster,Vector2 Target,Faction Faction,float Activates,bool Superweapon=false);
 public sealed partial class Simulation
 {
     public readonly System.Collections.Generic.List<SupportStrike> Supports=new();
@@ -37,6 +43,11 @@ public sealed partial class Simulation
             var caster=Get(strike.Caster);
             if(caster==null||caster.DisabledUntil>Time||Efficiency(strike.Team)<1){Supports.Remove(strike);if(strike.Team==0)Notice=Loc.T("Support interrupted: factory or power lost.");continue;}
             if(Time<strike.Activates)continue;
+            if(strike.Faction==Faction.Resonance)
+            {
+                if(Time>=strike.Activates+(strike.Superweapon?SignalStormDuration:SignalSuppressionSeconds))Supports.Remove(strike);
+                continue;
+            }
             if(strike.Faction==Faction.Veil)
             {foreach(var b in Units.Where(u=>u.Alive&&AreHostile(u.Team,strike.Team)&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);}
             else
@@ -69,15 +80,36 @@ public partial class Main
     private void DrawSupport()
     {
         if(!running)return;
-        foreach(var strike in sim.Supports.Where(s=>ViewerVisible(s.Target)))DrawSupportRing(strike.Target,strike.Team==0?cyan:red,"SUPPORT INCOMING");
+        foreach(var strike in sim.Supports.Where(s=>s.Superweapon||ViewerVisible(s.Target)))
+        {
+            string label="SUPPORT INCOMING";
+            if(strike.Faction==Faction.Resonance)
+            {
+                if(!sim.SignalSourceOperational(strike)||sim.Time>=strike.Activates+(strike.Superweapon?Simulation.SignalStormDuration:Simulation.SignalSuppressionSeconds))continue;
+                float remaining=sim.Time<strike.Activates?strike.Activates-sim.Time:
+                    strike.Activates+(strike.Superweapon?Simulation.SignalStormDuration:Simulation.SignalSuppressionSeconds)-sim.Time;
+                label=Loc.F(sim.Time<strike.Activates?"SIGNAL WARNING / {0}s":"SIGNAL SUPPRESSION / {0}s",Math.Ceiling(Math.Max(0,remaining)));
+            }
+            DrawSupportRing(strike.Target,ParticipantColor(strike.Team),label,
+                strike.Superweapon?Simulation.SignalStormRadius:Simulation.SignalSuppressionRadius);
+        }
+        // Only hit units carry disruption. Do not imply that new arrivals are affected,
+        // or reveal a hidden victim/source through a persistent impact marker.
+        foreach(var victim in sim.Units.Where(u=>CanView(u)&&sim.ArtilleryPulseActive(u)))
+        {
+            var p=Project(victim.Position);
+            DrawArc(p+new Vector2(0,-7),17,0,Mathf.Tau*Mathf.Clamp((victim.PulseUntil-sim.Time)/2,0,1),24,new Color("c9a7ff"),2,true);
+            if(selected.Contains(victim.Id))
+                DrawSupportRing(victim.PulseCenter,new Color("c9a7ff"),Loc.F("DISRUPTED / {0}s",Math.Ceiling(victim.PulseUntil-sim.Time)),.85f,50);
+        }
         foreach(var b in sim.Units.Where(u=>u.Alive&&u.DisabledUntil>sim.Time&&CanView(u)))
             WorldLabel(Project(b.Position)+new Vector2(0,-48),"BLACKOUT",12,new Color("b7a1ff"));
         if(targetingSupport&&mouse.X<BattleRight)DrawSupportRing(Unproject(mouse),new Color("ecd186"),"CLICK TO CALL / $400");
     }
-    private void DrawSupportRing(Vector2 at,Color color,string label)
+    private void DrawSupportRing(Vector2 at,Color color,string label,float radius=Simulation.SignalSuppressionRadius,float labelOffset=-25)
     {
-        var ring=Enumerable.Range(0,49).Select(i=>Project(at+Vector2.FromAngle(i*Mathf.Tau/48)*2.8f)).ToArray();DrawPolyline(ring,color,2,true);
-        WorldLabel(Project(at)+new Vector2(0,-25),label,12,color);
+        var ring=Enumerable.Range(0,49).Select(i=>Project(at+Vector2.FromAngle(i*Mathf.Tau/48)*radius)).ToArray();DrawPolyline(ring,color,2,true);
+        WorldLabel(Project(at)+new Vector2(0,labelOffset),label,12,color,Project(at));
     }
     private void UpdateSupportUI()
     {

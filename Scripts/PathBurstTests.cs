@@ -47,7 +47,9 @@ public static class PathBurstTests
         foreach(var unit in group)pending.Order(unit,"move",-1,new Vector2(18,16),"Pending order",true);
         check(pending.PendingRepaths>0,"path burst: a large order leaves requests waiting");
         var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(pending.Snapshot())));
-        check(restored.PendingRepaths==0,"path burst: a restored world carries no stale pending requests");
+        check(restored.PendingRepaths==pending.PendingRepaths,"path burst: a restored world preserves waiting requests");
+        var archived=SaveGame.Decode(SaveGame.Encode(pending.Snapshot()));archived.PathRequests=null;
+        check(Simulation.Restore(archived).PendingRepaths==0,"path burst: archived saves retain missing-queue behavior");
         var marchers=restored.Units.Where(u=>u.Team==0&&!u.Building).ToArray();
         var started=marchers.ToDictionary(u=>u.Id,u=>u.Position);
         for(int i=0;i<120;i++)restored.Tick(1f/30);

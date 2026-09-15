@@ -14,7 +14,8 @@ public partial class Main
     private string BattleMapName=>sim.Participants==null?Maps.DisplayName(sim.MapIndex):Loc.T(sim.Map.Name);
     private int ViewOwner=>IsParticipantSpectator?spectatorOwner:0;
     private static readonly string[] ParticipantColors={"65d4dd","f07868","9ad36c","bf9aef","f2bd64","739feb"};
-    private Color ParticipantColor(int owner)=>sim.Participants==null?(owner==0?cyan:red):new Color(ParticipantColors[sim.Participants.Players[owner].ColorSlot]);
+    private static readonly Color[] ParticipantPalette=ParticipantColors.Select(value=>new Color(value)).ToArray();
+    private Color ParticipantColor(int owner)=>sim.Participants==null?(owner==0?cyan:red):ParticipantPalette[sim.Participants.Players[owner].ColorSlot];
     private bool CanView(Unit unit)=>ViewOwner<0||sim.CanSee(ViewOwner,unit);
     private bool ViewerVisible(Vector2 point)=>ViewOwner<0||sim.IsVisible(ViewOwner,point);
     private bool ViewerExplored(Vector2 point)=>ViewOwner<0||sim.IsExplored(ViewOwner,point);

@@ -9,6 +9,7 @@ namespace SignalFront;
 // thing that matters for occlusion is which quad ended up on top.
 public partial class Main
 {
+    private bool terrainComparisonCapture;
     private void AuditTerrainGeometry()
     {
         var previousSim=sim;
@@ -123,10 +124,50 @@ public partial class Main
             ApplyResponsiveLayout();
             await AuditTerrainOcclusion();
             await AuditTerrainHeightCapture();
+            await AuditTerrainComparison();
             GD.Print("TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels");
         }
         catch(Exception e){GD.PrintErr("TERRAIN_RENDER_FAILED "+e);QuitWithAudio();return;}
         QuitWithAudio();
+    }
+    // Freeze one coastal fixture for both render paths: only presentation changes between shots.
+    private async Task AuditTerrainComparison()
+    {
+        var previousSim=sim;var previousOffset=battleOffset;float previousZoom=battleZoom;
+        bool previousPaused=paused,previousBands=legacyTerrainBands;int previousViewer=spectatorOwner;
+        try
+        {
+            sim=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players,
+                battlefield:ParticipantMap.TidalRing)){ComputerEnabled=false};
+            spectatorOwner=-1;paused=true;terrainComparisonCapture=true;
+            var core=sim.Base(0).Position;
+            sim.Spawn(0,Kind.Factory,core+new Vector2(-3,2));
+            sim.Spawn(0,Kind.Tank,core+new Vector2(-1,3));
+            sim.Spawn(0,Kind.Infantry,core+new Vector2(0,3));
+            sim.Spawn(0,Kind.Hornet,core+new Vector2(-2,4));
+            sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+            foreach(float zoom in new[]{.85f,1.4f})
+            {
+                battleZoom=1;battleOffset=Vector2.Zero;
+                var target=Project(core+new Vector2(-1,1));
+                battleZoom=zoom;battleOffset=battleCenter-target*zoom;
+                var hash=sim.WorldHash();
+                foreach(bool legacy in new[]{true,false})
+                {
+                    legacyTerrainBands=legacy;
+                    using var frame=await TerrainShot();
+                    SaveTerrainShot(frame,$"terrain-coastal-{(zoom<1?"normal":"near")}-{(legacy?"legacy":"gradient")}");
+                    if(sim.WorldHash()!=hash)throw new Exception("Terrain comparison advanced simulation");
+                }
+            }
+            GD.Print("TERRAIN_COMPARISON_OK frozen coastal fixture at normal and near zoom, identical simulation hashes");
+        }
+        finally
+        {
+            sim=previousSim;battleOffset=previousOffset;battleZoom=previousZoom;
+            paused=previousPaused;legacyTerrainBands=previousBands;spectatorOwner=previousViewer;terrainComparisonCapture=false;
+            terrainStyleWorld=null;terrainRockCount=-1;
+        }
     }
     // Review fixture for the height model: a wide mass with a raised spine beside a one-cell wall, so a
     // capture shows a two-level plateau, its cliff depth and the scree slopes at its foot.

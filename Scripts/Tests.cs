@@ -13,11 +13,141 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            ParticipantLayoutTests.Run(Check);
+            var skirmish=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}))){ComputerEnabled=false,ParticipantRulesRevision=10};
+            skirmish.Rocks.Clear();var skirmisher=skirmish.Spawn(0,Kind.Tank,new Vector2(12,12));var pursuer=skirmish.Spawn(1,Kind.Tank,new Vector2(14,12));skirmish.RefreshVision();
+            skirmisher.Action="attack";skirmisher.Cooldown=.8f;float originalGap=skirmisher.Position.DistanceTo(pursuer.Position);
+            Check(skirmish.TrySkirmishStep(skirmisher,pursuer,.1f)&&skirmisher.Position.DistanceTo(pursuer.Position)>originalGap,"Veil tank repositions away from close enemy while reloading");
+            skirmisher.Action="hold";Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"skirmish stance respects explicit hold");
+            skirmisher.Action="move";Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"skirmish stance leaves manual movement intact");
+            skirmisher.Action="attack";skirmish.ParticipantRulesRevision=9;Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"archived rules preserve old attack movement");
+            skirmish.ParticipantRulesRevision=10;skirmisher.Faction=Faction.Bastion;Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"Bastion does not inherit Veil skirmish movement");
+
+            skirmisher.Faction=Faction.Veil;skirmisher.Position=new Vector2(11.55f,12);pursuer.Position=new Vector2(13.55f,12);skirmish.RefreshVision();
+            var blockedCell=new Vector2I(11,12);var beforeObstacle=skirmisher.Position;
+            skirmish.Rocks.Add(blockedCell);
+            Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f)&&skirmisher.Position==beforeObstacle,"skirmish backstep cannot enter rock cell");
+            skirmish.Rocks.Remove(blockedCell);skirmish.Water.Add(blockedCell);
+            Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"ground skirmisher cannot backstep into water");skirmish.Water.Remove(blockedCell);
+            var blockingBuilding=skirmish.Spawn(0,Kind.PowerPlant,new Vector2(11,12));
+            Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"skirmish backstep respects occupied building cell");blockingBuilding.Hp=0;
+            skirmisher.Cooldown=.1f;Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"tank stops repositioning before weapon reload completes");
+            skirmisher.Cooldown=.8f;pursuer.Position=skirmisher.Position+new Vector2(3.5f,0);skirmish.RefreshVision();
+            Check(!skirmish.TrySkirmishStep(skirmisher,pursuer,.1f),"tank stops backing away after safe firing separation");
+            pursuer.Position=skirmisher.Position+new Vector2(2,0);skirmish.RefreshVision();
+            skirmish.Order(skirmisher,"attack",pursuer.Id,pursuer.Position,"Skirmish order",true);
+            skirmish.Order(skirmisher,"move",-1,new Vector2(10,15),"Queued followup",true,queue:true);
+            var queuedBefore=skirmisher.Orders.Count;var goalBefore=skirmisher.Goal;var revisionBefore=skirmisher.Revision;
+            Check(skirmish.TrySkirmishStep(skirmisher,pursuer,.1f)&&skirmisher.Orders.Count==queuedBefore&&skirmisher.Goal==goalBefore&&skirmisher.Revision==revisionBefore,
+                "local skirmish movement preserves player queue goal and order revision");
+            var skirmishRestored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(skirmish.Snapshot())));
+            for(int tick=0;tick<60;tick++){skirmish.Tick(1f/30);skirmishRestored.Tick(1f/30);}
+            Check(skirmish.WorldHash()==skirmishRestored.WorldHash(),"skirmish engagement continues identically after save restore");
+            Check(skirmish.UnitAbilities(Faction.Veil,Kind.Tank).Contains(Combat.SkirmishDescription)&&skirmish.StrategyRequest(0).Observation.Contains("Keep distance"),"Veil production capability and strategy describe skirmish behavior");
+            skirmish.ParticipantRulesRevision=9;
+            Check(skirmish.UnitAbilities(Faction.Veil,Kind.Tank).Length==0&&!skirmish.StrategyRequest(0).Observation.Contains("Keep distance"),"archived Veil rules never advertise unavailable skirmish behavior");
+            var braceWorld=new Simulation(){ComputerEnabled=false};
+            var braceTank=braceWorld.Spawn(0,Kind.Tank,new Vector2(10,10));braceTank.Faction=Faction.Bastion;braceTank.BraceTimer=1.5f;
+            float braceHp=braceTank.Hp;braceWorld.ApplyDamage(braceTank,20,1,directFire:true);
+            Check(MathF.Abs(braceHp-braceTank.Hp-16)<.001f,"Bastion stationed tank reduces direct fire by twenty percent");
+            braceHp=braceTank.Hp;braceWorld.ApplyDamage(braceTank,20,1);
+            Check(MathF.Abs(braceHp-braceTank.Hp-20)<.001f,"Bastion stationary armor does not reduce area damage");
+            braceWorld.Order(braceTank,"move",-1,new Vector2(11,10),"Armor movement",true);braceHp=braceTank.Hp;braceWorld.ApplyDamage(braceTank,20,1,directFire:true);
+            Check(MathF.Abs(braceHp-braceTank.Hp-20)<.001f,"moving tank loses stationary armor immediately");
+            var braceSave=SaveGame.Decode(SaveGame.Encode(braceWorld.Snapshot()));
+            Check(Simulation.Restore(braceSave).StationaryArmorEnabled,"stationary armor rule persists in save");
+            braceWorld.Units.RemoveAll(u=>!u.Building&&u!=braceTank);braceTank.Path.Clear();braceTank.BraceTimer=0;
+            braceWorld.Order(braceTank,"hold",-1,braceTank.Position,"Brace timing",true);
+            Step(braceWorld,1);
+            Check(braceTank.BraceTimer<1.5f,"stationary armor requires full setup time");
+            var timing=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(braceWorld.Snapshot())));
+            Check(MathF.Abs(timing.Get(braceTank.Id)!.BraceTimer-braceTank.BraceTimer)<.0001f,"partial armor setup survives save/load");
+            Step(braceWorld,.6f);
+            Check(braceTank.BraceTimer>=1.5f,"stationary armor activates after setup");
+            braceWorld.Order(braceTank,"move",-1,braceTank.Position+new Vector2(3,0),"Brace move",true);
+            braceWorld.Order(braceTank,"hold",-1,braceTank.Position,"Brace stop",true);
+            Check(braceTank.BraceTimer==0,"move then stop cannot retain armor setup");
+            var engagement=new Simulation(){ComputerEnabled=false};engagement.Units.RemoveAll(u=>!u.Building);
+            var defender=engagement.Spawn(0,Kind.Tank,new Vector2(12,12));defender.Faction=Faction.Bastion;
+            var stationaryTarget=engagement.Spawn(1,Kind.Harvester,new Vector2(15,12));stationaryTarget.Hp=10000;
+            engagement.Order(stationaryTarget,"hold",-1,stationaryTarget.Position,"Armor engagement",true);
+            engagement.Order(defender,"advance",-1,new Vector2(22,12),"Armor engagement",true);engagement.RefreshVision();
+            Step(engagement,2);
+            Check(defender.Path.Count>0&&engagement.StationaryArmored(defender),"tank stopped to fight braces even with retained attack-move route");
+            var abilityWorld=new Simulation(participants:MatchParticipants.FreeForAll(3,true)){ComputerEnabled=false};
+            abilityWorld.Teams[0].Faction=Faction.Bastion;
+            Check(abilityWorld.StrategyRequest(0).Observation.Contains("Stationary armor"),"strategic model receives actual stationary armor capability");
+            abilityWorld.StationaryArmorEnabled=false;
+            Check(!abilityWorld.StrategyRequest(0).Observation.Contains("Stationary armor"),"old combat rules do not advertise unavailable armor");
+            var pathSave=new Simulation(){ComputerEnabled=false};
+            for(int i=0;i<24;i++)
+            {
+                var mover=pathSave.Spawn(0,Kind.Tank,new Vector2(10+i%4,10+i/4));
+                pathSave.Order(mover,"move",-1,new Vector2(25,25),"Save path burst",true);
+            }
+            Check(pathSave.PendingRepaths>0,"save fixture has deferred path requests");
+            var pathRestored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(pathSave.Snapshot())));
+            Check(pathRestored.PendingRepaths==pathSave.PendingRepaths,"save restores pending path queue");
+            bool pathsMatch=true;
+            for(int tick=0;tick<90;tick++){pathSave.Tick(1f/30);pathRestored.Tick(1f/30);pathsMatch&=pathSave.WorldHash()==pathRestored.WorldHash();}
+            Check(pathsMatch,"saved deferred paths preserve ninety simulation ticks");
+            var growth=new Simulation(participants:MatchParticipants.FreeForAll(3,true)){ComputerEnabled=false};
+            var anchor=growth.Base(0).Position+new Vector2(7,0);var frontier=anchor+new Vector2(4,0);
+            var growthBuilding=growth.Spawn(0,Kind.PowerPlant,anchor);growthBuilding.Construction=10;
+            Check(!growth.InBuildArea(0,frontier),"unfinished structure does not extend construction area");
+            growthBuilding.Construction=0;
+            Check(growth.InBuildArea(0,frontier)&&!growth.InBuildArea(0,anchor+new Vector2(4.6f,0)),"completed structure adds bounded construction radius");
+            Check(!growth.InBuildArea(1,frontier),"enemy structures do not extend construction area");
+            var nextBuilding=growth.Spawn(0,Kind.PowerPlant,frontier);nextBuilding.Construction=0;
+            Check(growth.InBuildArea(0,frontier+new Vector2(4,0)),"completed buildings extend construction area in a chain");
+            nextBuilding.Hp=0;growthBuilding.Hp=0;
+            Check(!growth.InBuildArea(0,frontier),"destroyed buildings remove their construction radius");
+            growthBuilding.Hp=growthBuilding.MaxHp;
+            Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(growth.Snapshot()))).InBuildArea(0,frontier),"expanding construction survives save and restore");
+            var legacyGrowth=growth.Snapshot();legacyGrowth.ExpandingBuildArea=false;
+            Check(!Simulation.Restore(legacyGrowth).InBuildArea(0,frontier),"archived construction rule remains reproducible");
             var recoverySnapshot=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--economy-recovery-snapshot="));
             if(recoverySnapshot!=null){EconomyRecoverySnapshotAudit.Run(Check,recoverySnapshot["--economy-recovery-snapshot=".Length..]);GD.Print($"ECONOMY_RECOVERY_SNAPSHOT_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--provider-live")){await ModelProviderTests.RunLive(Check);GD.Print($"PROVIDER_LIVE_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--expansion-only")){ExpansionRecoveryTests.Run(Check);GD.Print($"EXPANSION_TESTS_OK {count}");tree.Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--traffic-only")){MiningTrafficTests.Run(Check);GD.Print($"TRAFFIC_TESTS_OK {count}");tree.Quit();return;}
+            foreach(int orbitRevision in new[]{13,14})
+            {
+                var orbitSetup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}));
+                var orbit=new Simulation(participants:orbitSetup){ComputerEnabled=false,ParticipantRulesRevision=orbitRevision};
+                orbit.Rocks.Clear();orbit.Units.RemoveAll(u=>!u.Building);
+                var raider=orbit.Spawn(0,Kind.Hornet,new(12,12));var victim=orbit.Spawn(1,Kind.Harvester,new(14,12));
+                orbit.Order(victim,"hold",-1,victim.Position,"Orbit target",true);
+                orbit.Order(raider,"attack",victim.Id,victim.Position,"Orbit audit",true);orbit.RefreshVision();
+                var start=raider.Position;int orbitOrderRevision=raider.Revision;var goal=raider.Goal;
+                var restoredOrbit=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(orbit.Snapshot())));
+                for(int tick=0;tick<60;tick++){orbit.Tick(1f/30);restoredOrbit.Tick(1f/30);}
+                Check(victim.Hp<victim.MaxHp&&(raider.Position.DistanceTo(start)>.1f)==(orbitRevision>=14),"Veil aircraft fires while circling only under new rules");
+                Check(Math.Abs(raider.Position.DistanceTo(victim.Position)-2)<.01f,"orbit fire keeps target distance");
+                Check(raider.Revision==orbitOrderRevision&&raider.Goal==goal&&orbit.WorldHash()==restoredOrbit.WorldHash(),"orbit fire preserves orders and saved deterministic movement");
+                if(orbitRevision<14)continue;
+                foreach(var action in new[]{"hold","move","retreat"})
+                {raider.Action=action;raider.Cooldown=1;Check(!orbit.TryOrbitFireStep(raider,victim,.1f),"orbit fire respects hold movement and retreat");}
+                raider.Action="attack";raider.Faction=Faction.Bastion;
+                Check(!orbit.TryOrbitFireStep(raider,victim,.1f),"Bastion aircraft does not inherit Veil orbit fire");
+            }
+            var fastWorld=new Simulation(participants:MatchParticipants.FreeForAll(3,true)){ComputerEnabled=false};
+            var fastReplay=new ReplayLog{Version=2,InitialSnapshot=SaveGame.Encode(fastWorld.Snapshot())};
+            var fastPlayback=ReplayRunner.CreateWorld(fastReplay);
+            fastWorld.Recording=true;
+            Check(fastWorld.ExecuteSuperCommand(" /FaSt ",0)&&fastWorld.FastProduction&&!fastWorld.ExecuteSuperCommand("/fast",1),"fast toggle accepts local player only");
+            foreach(var entry in fastWorld.Replay)ReplayRunner.ApplyEntry(fastPlayback,entry);
+            Check(fastPlayback.WorldHash()==fastWorld.WorldHash(),"fast toggle replay preserves state hash");
+            Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(fastWorld.Snapshot()))).FastProduction,"fast mode survives save/load");
+            var fastBuilding=fastWorld.Spawn(0,Kind.PowerPlant,fastWorld.Base(0).Position+new Vector2(3,0));fastBuilding.Construction=10;
+            var slowBuilding=fastWorld.Spawn(1,Kind.PowerPlant,fastWorld.Base(1).Position+new Vector2(3,0));slowBuilding.Construction=10;
+            var fastProducer=fastWorld.Base(0);var slowProducer=fastWorld.Base(1);
+            fastProducer.Queue.Add(new(Kind.Harvester));slowProducer.Queue.Add(new(Kind.Harvester));
+            float slowRemaining=slowProducer.Queue[0].Remaining;
+            fastWorld.Tick(1f/30);
+            Check(fastBuilding.Ready&&slowBuilding.Construction>9,"fast completes player construction without speeding computer construction");
+            Check(fastProducer.Queue.Count==0&&slowProducer.Queue.Count==1&&slowProducer.Queue[0].Remaining>slowRemaining-1,"fast completes player production without speeding computer production");
+            Check(fastWorld.ExecuteSuperCommand("/fast",0)&&!fastWorld.FastProduction,"fast command toggles off");
             var moneyWorld=new Simulation(participants:MatchParticipants.FreeForAll(3,true));
             var moneyReplay=new ReplayLog{Version=2,InitialSnapshot=SaveGame.Encode(moneyWorld.Snapshot())};
             var moneyPlayback=ReplayRunner.CreateWorld(moneyReplay);float beforeMoney=moneyWorld.Teams[0].Credits;
@@ -57,6 +187,8 @@ public static class Tests
             InterceptorTests.Run(Check);
             NavalTests.Run(Check);
             ModernFactionTests.Run(Check);
+            SignalSuppressionTests.Run(Check);
+            SignalSuperweaponTests.Run(Check);
             NavalRepairTests.Run(Check);
             ComputerNavyTests.Run(Check);
             CoastalBuildSpaceTests.Run(Check);
@@ -104,6 +236,7 @@ public static class Tests
             ExpandedMapTests.Run(Check);
             LargeMapTests.Run(Check);
             ComputerMedicalSupportTests.Run(Check);
+            RepairLinkTests.Run(Check);
             MiningTrafficTests.Run(Check);
             ComputerBaseDefenseTests.Run(Check);
             GroundRecoveryTests.Run(Check);
@@ -201,6 +334,17 @@ public static class Tests
             Check(restored.Get(producer.Id)!.Queue.Count==1&&restored.Get(producer.Id)!.Queue[0].Remaining==producer.Queue[0].Remaining,"save restores pending production");
             Check(float.IsPositiveInfinity(restored.Get(commanded.Id)!.LockUntil)&&restored.Get(commanded.Id)!.Revision>commanded.Revision,"save preserves player authority and invalidates old revisions");
             Check(restored.Shells.Count==1&&restored.RelayOwner==0&&restored.IsVisible(0,new(16,10)),"save restores shell and relay vision");
+            // Relay overtime: the announced resolution rule for a resource-exhausted stalemate.
+            var overtime=new Simulation(expandedMap:false){ComputerEnabled=false,Time=Simulation.OvertimeAnnounceSeconds};
+            Check(overtime.OvertimeAnnounced&&!overtime.OvertimeActive,"overtime is announced before it starts");
+            float beforeOvertime=overtime.Base(1).Hp;Step(overtime,2);
+            Check(!overtime.OvertimeActive&&overtime.Base(1).Hp==beforeOvertime,"a core takes no overtime damage before the threshold");
+            overtime.Time=Simulation.OvertimeSeconds;overtime.RelayOwner=0;
+            float protectedHp=overtime.Base(0).Hp,exposedHp=overtime.Base(1).Hp;Step(overtime,1);
+            Check(overtime.OvertimeActive&&overtime.Base(0).Hp==protectedHp,"holding the relay protects that core from overtime");
+            Check(overtime.Base(1).Hp<exposedHp,"a core that does not hold the relay takes overtime damage");
+            overtime.RelayOwner=-1;float unclaimedHp=overtime.Base(0).Hp;Step(overtime,1);
+            Check(overtime.Base(0).Hp<unclaimedHp,"an unclaimed relay leaves every core exposed so a stalled match can still end");
             Step(saving,5);Step(restored,5);Check(restored.Teams[0].Credits==saving.Teams[0].Credits&&restored.Units.Count==saving.Units.Count,"restored economy continues consistently");
             bool rejected=false;try{SaveGame.Decode(System.Text.RegularExpressions.Regex.Replace(savedJson,"\"Version\": \\d+","\"Version\": 999"));}catch(System.IO.InvalidDataException){rejected=true;}Check(rejected,"unsupported save version rejected");
             bool corrupt=false;try{SaveGame.Decode("{broken");}catch(System.Text.Json.JsonException){corrupt=true;}Check(corrupt,"malformed save rejected");
@@ -253,7 +397,7 @@ public static class Tests
             Check(!bastion.CastSupport(0,bastion.Base(1).Position,out _),"support cooldown rejects repeated casts");
             var pendingSupport=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(bastion.Snapshot())));
             Check(pendingSupport.Supports.Count==1&&pendingSupport.Teams[0].SupportReadyAt==bastion.Teams[0].SupportReadyAt,"pending support and cooldown survive save/load");
-            Step(pendingSupport,4);Check(pendingSupport.Supports.Count==0&&pendingSupport.Base(1).Hp<1500,"restored support activates once");
+            Step(pendingSupport,4);Check(pendingSupport.Supports.Count==0&&pendingSupport.Base(1).Hp<pendingSupport.Base(1).MaxHp,"restored support activates once");
             float coreHp=bastion.Base(1).Hp;Step(bastion,2);Check(bastion.Base(1).Hp==coreHp,"support warning precedes damage");
             Step(bastion,2);Check(bastion.Base(1).Hp<coreHp,"bastion pulse damages marked structures");
             var veil=new Simulation(0,Faction.Veil,Faction.Bastion,expandedMap:false){ComputerEnabled=false,Time=100};veil.Teams[0].Credits=1000;var source=veil.Spawn(0,Kind.Factory,new(4,13));veil.Spawn(0,Kind.PowerPlant,new(2,15));veil.Spawn(0,Kind.Infantry,new(17,10));veil.RefreshVision();
@@ -273,7 +417,7 @@ public static class Tests
             float expansionIncome=expansion.Teams[0].Earned;Step(expansion,20);
             Check(expansion.Teams[0].Earned>expansionIncome,"forward mine delivers actual income");
             expansion.RelayOwner=1;
-            Check(!expansion.InBuildArea(0,site)&&forwardRefinery.Ready&&expansion.InHarvestArea(forwardMiner,farOre.Position),"relay loss removes construction rights but preserves existing economy");
+            Check(expansion.InBuildArea(0,site)&&forwardRefinery.Ready&&expansion.InHarvestArea(forwardMiner,farOre.Position),"completed forward refinery retains local construction rights after relay loss");
             var forwardSave=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(expansion.Snapshot())));Check(forwardSave.RelayOwner==1&&forwardSave.Units.Any(u=>u.Kind==Kind.Refinery&&u.Position==site&&u.Ready),"lost-relay forward base persists across save/load");
             forwardRefinery.Hp=0;Check(!expansion.InHarvestArea(forwardMiner,farOre.Position),"destroyed forward refinery removes distant mining service");
             var computerExpansion=new Simulation(expandedMap:false){RelayOwner=1};computerExpansion.Teams[1].Credits=5000;computerExpansion.Spawn(1,Kind.Infantry,new(8,15));computerExpansion.RefreshVision();Step(computerExpansion,150);

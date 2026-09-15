@@ -9,6 +9,7 @@ public partial class Main
     private bool BattleSuspended=>paused||(battleOptions?.GetPopup().Visible??false);
     private readonly System.Collections.Generic.Dictionary<Button,(Label Name,Label Price,Label Status)> catalogLabels=new();
     private readonly System.Collections.Generic.Dictionary<Button,CatalogProgress> catalogProgress=new();
+    private readonly System.Collections.Generic.Dictionary<Button,(Kind Kind,TextureRect Image)> catalogImages=new();
     private void StyleCatalogButton(Button button,Kind kind)
     {
         button.Alignment=HorizontalAlignment.Left;button.ClipContents=true;button.ClipText=true;
@@ -25,11 +26,18 @@ public partial class Main
         var thumbnail=kind switch
         {
             Kind.PowerPlant=>fusionTexture,Kind.Refinery=>refineryTexture,Kind.Barracks=>barracksTexture,
-            Kind.Factory=>factoryTexture,Kind.DroneBay=>droneBayTexture,Kind.PhotonArray=>photonTexture,_=>null
+            Kind.Factory=>factoryTexture,Kind.DroneBay=>droneBayTexture,Kind.PhotonArray=>photonTexture,
+            Kind.StormConduit=>FactionBuildingTexture(kind,Faction.Bastion),
+            Kind.MissileSilo=>FactionBuildingTexture(kind,Faction.Veil),
+            Kind.SignalSpire=>FactionBuildingTexture(kind,Faction.Resonance),_=>null
         };
-        if(thumbnail!=null)button.AddChild(new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=thumbnail,Position=new(7,3),Size=new(38,31),
+        if(thumbnail!=null)
+        {
+            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=thumbnail,Position=new(7,3),Size=new(38,31),
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter=Control.MouseFilterEnum.Ignore});
+            MouseFilter=Control.MouseFilterEnum.Ignore};
+            button.AddChild(image);catalogImages[button]=(kind,image);
+        }
         else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(8,6),Size=new(34,25),MouseFilter=Control.MouseFilterEnum.Ignore});
         var name=LabelAt(button,"",new(8,35),new(98,30),10,UiPalette.Foreground);
         name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
@@ -40,8 +48,26 @@ public partial class Main
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);
     }
+    private void SetFactionGlyph(CatalogGlyph glyph,Faction faction)
+    {
+                if(glyph.Faction!=faction){glyph.Faction=faction;glyph.QueueRedraw();}
+                if(glyph.Kind==Kind.Tank&&factionTankAtlases.TryGetValue(faction,out var tank))glyph.SetAtlas(tank.Hull,tank.Turret,tank.Frame);
+                else if(glyph.Kind==Kind.Artillery&&factionArtilleryAtlases.TryGetValue(faction,out var siege))glyph.SetAtlas(siege.Hull,siege.Turret,siege.Frame);
+                else if(glyph.Kind==Kind.Hornet&&factionAircraftAtlases.TryGetValue(faction,out var aircraft))glyph.SetAtlas(aircraft.Body,null,aircraft.Frame);
+                else if(factionRenderedBodies.TryGetValue((faction,glyph.Kind),out var body))glyph.SetAtlas(body.Body,null,body.Frame);
+                else if(glyph.Kind==Kind.Medic&&factionRepairAtlases.TryGetValue(faction,out var repair))glyph.SetAtlas(repair.Body,null,repair.Frame);
+                else if(glyph.Kind==Kind.Harvester&&factionHarvesterAtlases.TryGetValue(faction,out var harvester))glyph.SetAtlas(harvester.Body,null,harvester.Frame);
+                else glyph.SetAtlas(null,null,0);
+    }
     private void SetCatalogContent(Button button,string name,int price,CatalogStatus status,bool unavailable)
     {
+        if(catalogImages.TryGetValue(button,out var icon))
+            icon.Image.Texture=BuildingSprite(icon.Kind,sim.Teams[0].Faction).Texture??icon.Image.Texture;
+        foreach(var child in button.GetChildren())
+            if(child is CatalogGlyph glyph)
+            {
+                SetFactionGlyph(glyph,sim.Teams[0].Faction);
+            }
         string shown=status.Text();
         string compact=CompactCatalogStatus(status);
         button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
@@ -70,6 +96,7 @@ public partial class Main
             "Requires completed vehicle factory."=>"Needs Factory",
             "Bastion technology only."=>"Needs Bastion tech",
             "Veil technology only."=>"Needs Veil tech",
+            "Resonance technology only."=>"Needs Resonance tech",
             "Requires completed barracks."=>"Needs Barracks",
             "This map has no navigable sea."=>"No sea on this map",
             "Unit cap includes queued units"=>"Unit cap reached",

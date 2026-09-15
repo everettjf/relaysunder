@@ -42,6 +42,32 @@ public partial class Main
     private Rect2 terrainView;
     private Color terrainBase,terrainBand,terrainShore,terrainRockTop,terrainRockSide,terrainRockRim;
     private int mesaFlush;
+    private Vector2[] terrainVariationWorld=Array.Empty<Vector2>(),terrainVariationScreen=Array.Empty<Vector2>();
+    private Color[] terrainVariationColors=Array.Empty<Color>();
+    private int[] terrainVariationIndices=Array.Empty<int>();
+    private bool legacyTerrainBands=OS.GetCmdlineUserArgs().Contains("--legacy-terrain-bands");
+
+    private void BuildTerrainVariation()
+    {
+        const int divisions=16,stride=divisions+1;
+        terrainVariationWorld=new Vector2[stride*stride];terrainVariationScreen=new Vector2[stride*stride];
+        terrainVariationColors=new Color[stride*stride];terrainVariationIndices=new int[divisions*divisions*6];
+        using var noise=new FastNoiseLite{Seed=731,NoiseType=FastNoiseLite.NoiseTypeEnum.SimplexSmooth,Frequency=.065f};
+        for(int y=0;y<=divisions;y++)for(int x=0;x<=divisions;x++)
+        {
+            int i=y*stride+x;var point=new Vector2(-.5f+x*sim.Width/(float)divisions,-.5f+y*sim.Height/(float)divisions);
+            terrainVariationWorld[i]=point;
+            float value=noise.GetNoise2D(point.X,point.Y);
+            terrainVariationColors[i]=new Color(value>=0?terrainBand:terrainBase.Darkened(.35f),MathF.Abs(value)*.18f);
+        }
+        int offset=0;
+        for(int y=0;y<divisions;y++)for(int x=0;x<divisions;x++)
+        {
+            int a=y*stride+x,b=a+1,c=a+stride,d=c+1;
+            terrainVariationIndices[offset++]=a;terrainVariationIndices[offset++]=b;terrainVariationIndices[offset++]=d;
+            terrainVariationIndices[offset++]=a;terrainVariationIndices[offset++]=d;terrainVariationIndices[offset++]=c;
+        }
+    }
 
     private readonly struct Decal
     {
@@ -61,6 +87,7 @@ public partial class Main
         terrainStyleWorld=sim;terrainRockCount=sim.Rocks.Count;
         var map=sim.Map;
         terrainBase=new Color(map.GroundA);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
+        BuildTerrainVariation();
         terrainRockTop=TerrainPalette.Rock(map.Style);terrainRockSide=terrainRockTop.Darkened(.5f);terrainRockRim=terrainRockTop.Lightened(.22f);
         // Shore bands are cached: water never changes during a match, and rows of touching land are
         // merged vertically so a straight coast costs one polygon instead of one per row.
@@ -236,11 +263,16 @@ public partial class Main
             new Vector2(sim.Width-.5f,sim.Height-.5f),new Vector2(-.5f,sim.Height-.5f)};
         DrawPolygon(ground.Select(Project).ToArray(),new[]{terrainBase},
             ground.Select(p=>(p+Vector2.One*.5f)/8).ToArray(),groundTexture);
-        // Wide bands in the variation colour stop the surface reading as one flat sheet. Six
-        // polygons per frame, drawn through the shared scratch quad.
+        // Interpolated macro variation crosses logical cells without adding hard strip edges.
+        // Retain the old bands only for same-camera visual comparisons.
         var band=new Color(terrainBand,.13f);
         const int bands=6;
-        for(int i=0;i<bands;i++)
+        if(!legacyTerrainBands)
+        {
+            for(int i=0;i<terrainVariationWorld.Length;i++)terrainVariationScreen[i]=Project(terrainVariationWorld[i]);
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),terrainVariationIndices,terrainVariationScreen,terrainVariationColors);
+        }
+        else for(int i=0;i<bands;i++)
         {
             float y0=sim.Height*(i*2)/(bands*2f),y1=y0+sim.Height/(bands*2f);
             TerrainQuad[0]=Project(new Vector2(-.5f,y0));TerrainQuad[1]=Project(new Vector2(sim.Width-.5f,y0));
@@ -249,7 +281,7 @@ public partial class Main
         }
         DrawTerrainDecals();
         DrawTerrainRoads();
-        if(shorelineRuns.Length>0)
+        if(legacyTerrainBands&&shorelineRuns.Length>0)
         {
             var shore=new Color(terrainShore,.55f);
             foreach(var run in shorelineRuns)

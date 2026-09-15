@@ -31,7 +31,14 @@ public sealed partial class OllamaBrain : IDisposable
         // Snapshot on the game thread: never access live simulation from the network continuation.
         var revisions=batch.ToDictionary(u=>u.Id,u=>u.Revision);
         var allowed=batch.Select(u=>new {id=u.Id,role=u.Kind.ToString(),movement=u.Seaborne?"Water":u.Airborne?"Air":"Land",serviceFacility=u.ServiceBay,layer=u.Layer.ToString(),weaponTargets=Content.Get(u.Kind).Targets.ToString(),faction=Factions.Name(u.Faction),speed=u.Speed,range=u.Range,minRange=u.MinRange,team=u.Team,aiLevel=u.AiLevel==0?"basic":"tactical",hp=(int)u.Hp,maxHp=u.MaxHp,healthPercent=MathF.Round(100*u.Hp/u.MaxHp),criticalHealth=u.Hp<u.MaxHp*u.RetreatThreshold,incomingThreats=IncomingThreats(sim,u),x=MathF.Round(u.Position.X,1),y=MathF.Round(u.Position.Y,1),current=u.Action,cargo=u.Cargo,preferredOre=sim.Ores.Where(o=>sim.KnownOreAmount(u.Team,o)!=0&&sim.IsExplored(u.Team,o.Position)&&sim.InHarvestArea(u,o.Position)).OrderBy(o=>o.Position.DistanceSquaredTo(u.Position)).Select(o=>o.Id).FirstOrDefault(-1)}).ToArray();
+        var unitAbilities=batch.Select(u=>new{id=u.Id,abilities=sim.UnitAbilities(u.Faction,u.Kind)}).Where(u=>u.abilities.Length>0).ToArray();
+        var stationaryArmor=batch.Where(u=>sim.StationaryArmorEnabled&&u.Kind==Kind.Tank&&u.Faction==Faction.Bastion)
+            .Select(u=>new{id=u.Id,ready=sim.StationaryArmored(u),setupSecondsRemaining=MathF.Round(MathF.Max(0,1.5f-u.BraceTimer),2)}).ToArray();
+        var skirmishTanks=batch.Where(u=>sim.ParticipantRulesRevision>=10&&u.Kind==Kind.Tank&&u.Faction==Faction.Veil).Select(u=>u.Id).ToArray();
         var observed=Observe(sim,batch);
+        var engineeringResetTargets=batch.Where(u=>u.Kind==Kind.Medic).Select(u=>new{id=u.Id,targets=observed.Select(o=>sim.Get(o.id)).Where(t=>t!=null&&sim.NeedsEngineeringReset(u,t)&&u.Position.DistanceTo(t.Position)<=6).Select(t=>t!.Id).ToArray()}).Where(u=>u.targets.Length>0).ToArray();
+        var signalFocus=batch.Where(u=>sim.ParticipantRulesRevision>=8&&(u.Kind==Kind.Tank||sim.ParticipantRulesRevision>=16&&u.Kind==Kind.Hornet)&&u.Faction==Faction.Resonance)
+            .Select(u=>new{id=u.Id,targets=observed.Select(o=>sim.Get(o.id)).Where(t=>t!=null&&Combat.CanTarget(u,t)&&sim.ResonanceFocusActive(u,t)).Select(t=>t!.Id).ToArray()}).ToArray();
         object world=WorldPayload(observed,compactWorld,batch[0].Team,sim.Participants);
 
         string[] AvailableActions()=>batch.All(u=>u.Seaborne)?(sim.Time<150?(tactical?new[]{"attack","hold","retreat"}:new[]{"attack","hold"}):(tactical?new[]{"attack","advance","hold","retreat"}:new[]{"attack","advance","hold"})):batch.All(u=>u.Kind==Kind.Wisp)?(tactical?new[]{"scout","hold","retreat"}:new[]{"scout","hold"}):(sim.Time<150?new[]{"capture","attack","hold","repair","harvest","retreat"}:tactical?new[]{"capture","attack","advance","retreat","hold","repair","harvest"}:new[]{"capture","attack","advance","hold","repair","harvest"}).Concat(batch.Any(u=>u.Kind==Kind.Wisp)?new[]{"scout"}:Array.Empty<string>()).ToArray();
@@ -157,8 +164,18 @@ public sealed partial class OllamaBrain : IDisposable
             requested=ShareRequestedFacts(requested);
             prompt+=" requested has shared attributes and a units array. For EACH unit, combine requested.shared with that unit's own fields to obtain its complete facts. Shared attributes apply equally to every requested unit. Each unit keeps its exact id and independent health, threat and action state.";
         }
+        if(engineeringResetTargets.Length>0)prompt+=" engineeringResetTargets lists owned units/buildings with removable interference for each Bastion Medic. A repair order on such a target spends one cycle and 3 credits to restore operation even at full HP. Consider these alongside wounded allies, after emergency retreat; continuing area fields cannot be removed.";
+        if(unitAbilities.Length>0)prompt+=" unitAbilities describes the actual faction abilities available to each requested id under current match rules. Respect their targeting, timing and counterplay limits.";
+        if(skirmishTanks.Length>0)prompt+=" skirmishTanks lists requested tanks with this automatic ability. "+Combat.SkirmishDescription;
+        if(signalFocus.Length>0)
+        {
+            prompt+=" signalFocus lists requested units and currently observed targets eligible for their focus bonus. Eligibility does not imply range or a clear shot; use normal targeting and retreat rules.";
+            if(batch.Any(u=>u.Kind==Kind.Tank&&u.Faction==Faction.Resonance))prompt+=" "+(sim.ParticipantRulesRevision>=13?Combat.ResonancePulseFocusDescription:Combat.ResonanceFocusDescription);
+            if(sim.ParticipantRulesRevision>=16&&batch.Any(u=>u.Kind==Kind.Hornet&&u.Faction==Faction.Resonance))prompt+=" "+Combat.AirFocusDescription;
+        }
+        if(stationaryArmor.Length>0)prompt+=" stationaryArmor lists only your requested tanks with this ability. "+Combat.StationaryArmorDescription+" Hold can retain protection while firing. Do not remain in danger merely to retain armor; critical-health retreat still takes priority.";
         if(sim.Participants!=null)prompt+=" owned units are yours; allies belong to other owners in your alliance. Only owned units may receive orders or repair services. Never attack allied owners. Rules style: "+sim.RuleSetFor(batch[0].Team)+".";
-        var body=new{model,stream=false,format=outputSchema,keep_alive="10m",options=new{temperature=0,num_predict=450,num_ctx=4096},messages=new[]{new{role="system",content=prompt},new{role="user",content=JsonSerializer.Serialize(new{time=(int)sim.Time,requested,worldColumns=compactWorld?(sim.Participants==null?"id,role,hp,x,y; allies=your team; enemies=opposing team":"id,role,hp,x,y; owned=your units; allies=other allied owners; enemies=hostile owners"):"named fields",world,relay=new{id=20000,x=sim.RelayPosition.X,y=sim.RelayPosition.Y,owner=sim.RelayOwner,contested=sim.RelayContested},scoutSites=batch.Any(u=>u.Kind==Kind.Wisp)?sim.ScoutSites():Array.Empty<Simulation.ScoutSite>(),ores=sim.Ores.Where(o=>(!leanFacts||batch.Any(u=>u.Kind==Kind.Harvester))&&sim.IsExplored(batch[0].Team,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=sim.KnownOreAmount(batch[0].Team,o),visible=sim.IsVisible(batch[0].Team,o.Position)})})}}};
+        var body=new{model,stream=false,format=outputSchema,keep_alive="10m",options=new{temperature=0,num_predict=450,num_ctx=4096},messages=new[]{new{role="system",content=prompt},new{role="user",content=JsonSerializer.Serialize(new{time=(int)sim.Time,requested,unitAbilities,engineeringResetTargets,stationaryArmor,signalFocus,skirmishTanks,worldColumns=compactWorld?(sim.Participants==null?"id,role,hp,x,y; allies=your team; enemies=opposing team":"id,role,hp,x,y; owned=your units; allies=other allied owners; enemies=hostile owners"):"named fields",world,relay=new{id=20000,x=sim.RelayPosition.X,y=sim.RelayPosition.Y,owner=sim.RelayOwner,contested=sim.RelayContested},scoutSites=batch.Any(u=>u.Kind==Kind.Wisp)?sim.ScoutSites():Array.Empty<Simulation.ScoutSite>(),ores=sim.Ores.Where(o=>(!leanFacts||batch.Any(u=>u.Kind==Kind.Harvester))&&sim.IsExplored(batch[0].Team,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=sim.KnownOreAmount(batch[0].Team,o),visible=sim.IsVisible(batch[0].Team,o.Position)})})}}};
         if(Godot.OS.GetCmdlineUserArgs().Contains("--dump-ai-request"))Godot.GD.Print("AI_REQUEST_PAYLOAD "+JsonSerializer.Serialize(body));
         var watch=Stopwatch.StartNew();
         try
@@ -237,7 +254,7 @@ public sealed partial class OllamaBrain : IDisposable
         {
             if(candidate.Id==observer.Target)return 0;
             float distance=observer.Position.DistanceTo(candidate.Position);
-            if(observer.Kind==Kind.Medic&&candidate.Team==observer.Team&&candidate.Id!=observer.Id&&candidate.Hp<candidate.MaxHp&&distance<=6)return 1;
+            if(observer.Kind==Kind.Medic&&candidate.Team==observer.Team&&candidate.Id!=observer.Id&&(candidate.Hp<candidate.MaxHp||sim.NeedsEngineeringReset(observer,candidate))&&distance<=6)return 1;
             if(observer.Armed&&Combat.CanTarget(observer,candidate)&&sim.AreHostile(candidate.Team,observer.Team)&&distance>=observer.MinRange&&distance<=observer.Range&&sim.ClearWeaponLine(observer,candidate))
                 return observer.Kind==Kind.Artillery&&candidate.Building?1:2;
             return 3;

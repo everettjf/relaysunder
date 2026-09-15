@@ -12,7 +12,7 @@ public partial class Main
             var world=shell.From.Lerp(shell.To,progress);
             // Clip projectile and trail to current player knowledge independently.
             if(!ViewerVisible(world))continue;
-            var muzzle=SiegeMuzzleOffset(shell.To-shell.From);
+            var muzzle=FactionSiegeMuzzle(shell.To-shell.From,shell.SourceFaction??sim.Teams[shell.Team].Faction);
             Vector2 At(float t)=>Project(shell.From.Lerp(shell.To,t))+muzzle*(1-t)-new Vector2(0,Mathf.Sin(t*Mathf.Pi)*48);
             var tip=At(progress);
             float previous=Mathf.Max(0,progress-.035f);

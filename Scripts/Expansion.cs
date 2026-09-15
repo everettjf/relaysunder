@@ -5,7 +5,17 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public float CoreBuildRadius=>ExpandedMap?9:6.5f;
-    public bool InBuildArea(int team,Vector2 point)=>point.DistanceTo(Base(team).Position)<=CoreBuildRadius || AreAllied(RelayOwner,team)&&point.DistanceTo(RelayPosition)<=6;
+    public bool ExpandingBuildArea=true;
+    public const float StructureBuildRadius=4.5f;
+    public System.Collections.Generic.IEnumerable<(Vector2 Center,float Radius)> BuildAreas(int team)
+    {
+        yield return (Base(team).Position,CoreBuildRadius);
+        if(AreAllied(RelayOwner,team))yield return (RelayPosition,6);
+        if(ExpandingBuildArea)
+            foreach(var building in Units.Where(u=>u.Team==team&&u.Building&&u.Ready&&u.Kind!=Kind.Base))
+                yield return (building.Position,StructureBuildRadius);
+    }
+    public bool InBuildArea(int team,Vector2 point)=>BuildAreas(team).Any(area=>point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius);
     public bool InHarvestArea(Unit miner,Vector2 point)=>point.DistanceTo(Base(miner.Team).Position)<=miner.HarvestRadius || Units.Any(b=>b.Team==miner.Team&&b.Kind==Kind.Refinery&&b.Ready&&point.DistanceTo(b.Position)<=Math.Min(5,miner.HarvestRadius));
     private void ExpandComputer(int team)
     {

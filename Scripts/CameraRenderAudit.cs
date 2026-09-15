@@ -472,6 +472,74 @@ public partial class Main
                 if(showDefenseCoverage)throw new Exception("Deselected coverage persists");
                 GD.Print("DEFENSE_COVERAGE_RENDER_OK selected, placement, terrain occlusion, low power, deselection");QuitWithAudio();return;
             }
+            if(OS.GetCmdlineUserArgs().Contains("--fog-render"))
+            {
+                sim=new Simulation(){ComputerEnabled=false};sim.RefreshVision();
+                battleZoom=1.4f;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(sim.Base(0).Position+new Vector2(5,0));
+                ulong hash=sim.WorldHash();
+                foreach(bool smooth in new[]{false,true})
+                {
+                    smoothFogEnabled=smooth;await Capture(smooth?"fog-smooth":"fog-legacy");
+                    if(sim.WorldHash()!=hash)throw new Exception("Fog rendering changed simulation");
+                }
+                int cells=0;
+                async System.Threading.Tasks.Task VerifyFog(string name)
+                {
+                    ulong before=sim.WorldHash();await Capture(name);
+                    if(sim.WorldHash()!=before)throw new Exception("Fog update mutated simulation");
+                    using var pixels=fogOverlay!.GetImage();
+                    using var mapPixels=minimapTerrain!.GetImage();
+                    if(mapPixels.GetWidth()!=sim.Width||mapPixels.GetHeight()!=sim.Height)throw new Exception("Stale minimap dimensions");
+                    if(pixels.GetWidth()!=sim.Width||pixels.GetHeight()!=sim.Height)throw new Exception("Stale fog dimensions");
+                    for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+                    {
+                        float alpha=ViewerCellVisible(x,y)?0:FogColor(ViewerCellExplored(x,y)).A;
+                        if(Mathf.Abs(pixels.GetPixel(x,y).A-alpha)>1f/255+.0001f)throw new Exception("Stale fog visibility pixel");
+                        int mapState=!ViewerCellExplored(x,y)?(sim.ExpandedMap?(sim.Water.Contains(new(x,y))?5:6):0):(ViewerCellVisible(x,y)?2:1)+(sim.Water.Contains(new(x,y))?2:0);
+                        if(MinimapVisibility(x,y,ViewOwner)!=mapState)throw new Exception("Minimap observer state changed");
+                        string[] originalColors={"0a151d","2c3544","46546a","193c52","28799a","173343","303b40"};
+                        if(!mapPixels.GetPixel(x,y).IsEqualApprox(new Color(originalColors[mapState])))throw new Exception("Stale minimap terrain or vision pixel");
+                        cells++;
+                    }
+                }
+                foreach(bool expanded in new[]{false,true})
+                for(int map=0;map<(expanded?Maps.All.Length:Maps.LegacyCount);map++)
+                {
+                    sim=new Simulation(map,expandedMap:expanded){ComputerEnabled=false};
+                    sim.RefreshVision();await VerifyFog($"fog-map-{expanded}-{map}");
+                    var scout=sim.Spawn(0,Kind.Wisp,sim.Base(0).Position+new Vector2(8,0));
+                    sim.RefreshVision();await VerifyFog($"fog-reveal-{expanded}-{map}");
+                    scout.Hp=0;sim.RefreshVision();await VerifyFog($"fog-memory-{expanded}-{map}");
+                }
+                sim=new Simulation(participants:MatchParticipants.FreeForAll(3,false)){ComputerEnabled=false};sim.RefreshVision();
+                foreach(int owner in new[]{0,1,2,-1,0})
+                {spectatorOwner=owner;await VerifyFog($"fog-viewer-{owner}");}
+                foreach(bool shared in new[]{false,true})
+                {
+                    var players=MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{AllianceId=p.Id<2?0:1});
+                    sim=new Simulation(participants:new MatchParticipants(players,shared)){ComputerEnabled=false};
+                    sim.Units.RemoveAll(u=>!u.Building);
+                    for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new Vector2(5+owner*20,5);
+                    var scout=sim.Spawn(1,Kind.Wisp,new Vector2(20,32));
+                    var enemy=sim.Spawn(2,Kind.Harvester,new Vector2(34,32));
+                    sim.Order(enemy,"hold",-1,enemy.Position,"Fog sharing audit",true);
+                    sim.Order(scout,"move",-1,new Vector2(34,32),"Fog sharing audit",true);
+                    sim.RefreshVision();spectatorOwner=0;
+                    if(CanView(enemy))throw new Exception("Unscouted enemy visible before scouting");
+                    var start=scout.Position;
+                    for(int tick=0;tick<240;tick++)
+                    {
+                        sim.Tick(1f/30);
+                        if(tick%60==59)await VerifyFog($"fog-moving-{shared}-{tick}");
+                    }
+                    if(scout.Position.DistanceTo(start)<8||!sim.CanSee(1,enemy))throw new Exception("Scout failed to reveal target through movement");
+                    if(CanView(enemy)!=shared)throw new Exception("Shared vision leaked or failed to reveal enemy");
+                    scout.Hp=0;sim.RefreshVision();
+                    if(CanView(enemy)||ViewerCellVisible(34,32)||ViewerCellExplored(34,32)!=shared)throw new Exception("Shared vision memory or enemy hiding failed");
+                    await VerifyFog($"fog-alliance-memory-{shared}");
+                }
+                GD.Print($"FOG_RENDER_OK legacy/smooth, maps, reveal/memory, spectator switching, moving scout and alliance isolation, {cells} alpha checks, simulation unchanged");QuitWithAudio();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("--infantry-art-render"))
             {
                 sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.Clear();sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
@@ -489,6 +557,14 @@ public partial class Main
                 await Capture("infantry-headings");
                 battleZoom=1;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
                 await Capture("infantry-normal");
+                foreach(var faction in Factions.Playable)
+                {
+                    foreach(var soldier in sim.Units.Where(u=>u.Kind is Kind.Infantry or Kind.Rocket))soldier.Faction=faction;
+                    battleZoom=2;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
+                    await Capture($"infantry-{faction}-near");
+                    battleZoom=1;battleOffset=Vector2.Zero;battleOffset+=battleCenter-Project(new(11,11));
+                    await Capture($"infantry-{faction}-normal");
+                }
                 foreach(var unit in sim.Units.Where(u=>u.Kind is Kind.Infantry or Kind.Rocket))
                 {
                     unit.Hp*=.7f;unit.Path.Add(unit.Position+unit.Facing);
@@ -912,8 +988,41 @@ public partial class Main
                         if(manualTabs.Count(tab=>tab.ButtonPressed)!=1||!manualTabs[page].ButtonPressed||manualText.Text!=Loc.T(ManualPages[page]))
                             throw new Exception("Manual tab does not match displayed chapter");
                         if(manualText.GetVScrollBar().Value>.1)throw new Exception("Chapter switch retained old scroll position");
+                        if(page is 1 or 2)
+                        {
+                            manualText.GetVScrollBar().Value=manualText.GetVScrollBar().MaxValue;
+                            await Capture((page==1?"field-manual-armor-":"field-manual-air-")+language);
+                        }
                     }
                 }
+                int encyclopediaChecks=0;var priorEncyclopediaWorld=sim;
+                foreach(var encyclopediaWorld in new[]{priorEncyclopediaWorld,new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true){ComputerEnabled=false}})
+                {
+                sim=encyclopediaWorld;ulong encyclopediaHash=sim.WorldHash();
+                foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+                {
+                    Loc.SetLanguage(language,ui);OpenEncyclopedia();
+                    foreach(var faction in Factions.Playable)
+                    {
+                        encyclopediaFaction.Select(Factions.ChoiceOf(faction));RefreshEncyclopedia();
+                        if(encyclopediaKinds.Length!=Content.Definitions.Keys.Count(kind=>FactionRoster.Get(faction,kind).Available))throw new Exception("Encyclopedia omitted available entries");
+                        for(int i=0;i<encyclopediaKinds.Length;i++)
+                        {
+                            encyclopediaList.Select(i);ShowEncyclopediaUnit(i);var kind=encyclopediaKinds[i];
+                            if(!encyclopediaDetails.Text.Contains(Factions.UnitName(kind,faction))||!encyclopediaDetails.Text.Contains(EncyclopediaRole(faction,kind))||EncyclopediaRole(faction,kind).Length==0)throw new Exception("Encyclopedia entry describes wrong unit");
+                            if(encyclopediaGlyph.Visible&&(kind is Kind.Tank or Kind.Artillery or Kind.Hornet or Kind.Medic or Kind.Harvester)&&encyclopediaGlyph.AtlasBody==null)throw new Exception("Encyclopedia omitted faction atlas");
+                            if(encyclopediaRules.UnitAbilities(faction,kind).Any(ability=>!encyclopediaDetails.Text.Contains(Loc.T(ability))))throw new Exception("Encyclopedia omitted saved-rule ability");
+                            encyclopediaChecks++;
+                        }
+                        int tank=Array.IndexOf(encyclopediaKinds,Kind.Tank);encyclopediaList.Select(tank);ShowEncyclopediaUnit(tank);
+                        await Capture($"encyclopedia-{faction}-{language}-rules{sim.ParticipantRulesRevision}");
+                        if(manualText.Visible||!encyclopedia.Visible||manualTabs.Any(tab=>tab.ButtonPressed))throw new Exception("Encyclopedia overlaps manual chapter");
+                    }
+                }
+                if(sim.WorldHash()!=encyclopediaHash)throw new Exception("Encyclopedia mutated battle state");
+                }
+                sim=priorEncyclopediaWorld;
+                GD.Print($"ENCYCLOPEDIA_RENDER_OK {encyclopediaChecks} localized entries, three factions, current abilities and atlas images");
                 DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1280,800));
                 await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
                 ShowManualPage(0);await Capture("field-manual-1280-zh");

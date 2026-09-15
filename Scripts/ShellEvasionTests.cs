@@ -6,6 +6,80 @@ public static class ShellEvasionTests
 {
     public static void Run(Action<bool,string> check)
     {
+        foreach(Faction? sourceFaction in new Faction?[]{null,Faction.Resonance,Faction.Bastion})
+        {
+            var impact=new Simulation(){ComputerEnabled=false};impact.Units.RemoveAll(u=>!u.Building);
+            var victim=impact.Spawn(0,Kind.Tank,new(12,12));impact.Order(victim,"hold",-1,victim.Position,"Impact test",true);
+            impact.Shells.Add(new(1,new(16,12),victim.Position,0,.5f,SourceFaction:sourceFaction));
+            var saved=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(impact.Snapshot())));
+            check(saved.Shells.Single().SourceFaction==sourceFaction,"shell faction survives mid-flight save restore");
+            float before=victim.Hp;for(int tick=0;tick<20;tick++){impact.Tick(1f/30);saved.Tick(1f/30);}
+            check(Math.Abs(before-victim.Hp-(sourceFaction==Faction.Resonance?27:30))<.001f,"shell impact uses recorded faction while legacy shells preserve damage");
+            check(impact.WorldHash()==saved.WorldHash(),"faction shell impact remains deterministic after load");
+        }
+        foreach(int railRevision in new[]{11,12})
+        {
+            var rail=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=railRevision};rail.Rocks.Clear();rail.Units.RemoveAll(u=>!u.Building);
+            var gun=rail.Spawn(0,Kind.Artillery,new(12,12));gun.Deployed=2;
+            var target=rail.Spawn(1,Kind.Harvester,new(16,12));var bystander=rail.Spawn(1,Kind.Harvester,new(16,12.4f));
+            rail.Order(gun,"attack",target.Id,target.Position,"Rail test",true);gun.Deployed=2;rail.RefreshVision();
+            check((rail.UnitRoleDescription(Faction.Veil,Kind.Artillery)==Combat.Role(Kind.Artillery))==(railRevision<12),
+                "precision siege role text replaces delayed-shell description only for new Veil rules");
+            check(rail.UnitRoleDescription(Faction.Bastion,Kind.Artillery)==Combat.Role(Kind.Artillery),"other factions retain delayed artillery description");
+            float targetHp=target.Hp,bystanderHp=bystander.Hp;rail.Tick(1f/30);
+            check(railRevision==12?target.Hp<targetHp&&bystander.Hp==bystanderHp&&rail.Shells.Count==0:target.Hp==targetHp&&rail.Shells.Count==1,
+                "Veil precision siege hits only its target immediately while archived artillery retains delayed shell");
+        }
+        foreach(int armorRevision in new[]{11,12})
+        {
+            var duel=new Simulation(playerFaction:Faction.Veil,enemyFaction:Faction.Bastion){ComputerEnabled=false,ParticipantRulesRevision=armorRevision};duel.Rocks.Clear();duel.Units.RemoveAll(u=>!u.Building);
+            var armorBattery=duel.Spawn(0,Kind.Artillery,new(12,12));var armored=duel.Spawn(1,Kind.Tank,new(16,12));
+            duel.Order(armorBattery,"attack",armored.Id,armored.Position,"Armor interaction",true);armorBattery.Deployed=2;
+            duel.Order(armored,"hold",-1,armored.Position,"Armor interaction",true);armored.BraceTimer=1.5f;duel.RefreshVision();
+            float before=armored.Hp;for(int tick=0;tick<40;tick++)duel.Tick(1f/30);
+            check(Math.Abs(before-armored.Hp-(armorRevision==12?24:30))<.001f,
+                "precision artillery direct hit respects stationary armor while legacy area shell bypasses it");
+        }
+        var obstructed=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=12};obstructed.Rocks.Clear();obstructed.Units.RemoveAll(u=>!u.Building);
+        var blockedGun=obstructed.Spawn(0,Kind.Artillery,new(12,12));var blockedTarget=obstructed.Spawn(1,Kind.Harvester,new(16,12));
+        obstructed.Rocks.Add(new(14,12));obstructed.Order(blockedGun,"hold",-1,blockedGun.Position,"Rail obstruction",true);blockedGun.Deployed=2;obstructed.RefreshVision();
+        float blockedHp=blockedTarget.Hp;obstructed.Tick(1f/30);
+        check(blockedTarget.Hp==blockedHp&&blockedGun.LastVisualShotAt<obstructed.Time,"precision rail cannot fire through blocking terrain");
+        foreach(int pulseRevision in new[]{12,13})
+        {
+            var pulse=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=pulseRevision};pulse.Rocks.Clear();pulse.Units.RemoveAll(u=>!u.Building);
+            var pulseGun=pulse.Spawn(0,Kind.Artillery,new(12,12));var pulseVictim=pulse.Spawn(1,Kind.Tank,new(16,12));
+            var focusAlly=pulse.Spawn(0,Kind.Tank,new(12,13));
+            pulse.Order(pulseGun,"attack",pulseVictim.Id,pulseVictim.Position,"Pulse test",true);pulseGun.Deployed=2;
+            pulse.Order(pulseVictim,"hold",-1,pulseVictim.Position,"Pulse target",true);pulse.RefreshVision();
+            for(int tick=0;tick<40;tick++)pulse.Tick(1f/30);
+            check(pulseRevision==13?pulse.ArtilleryPulseActive(pulseVictim)&&pulse.WeaponRecoveryRate(pulseVictim)==.75f:!pulse.ArtilleryPulseActive(pulseVictim),
+                "Resonance artillery impact applies temporary disruption only under new rules");
+            if(pulseRevision<13)continue;
+            check(pulse.ResonanceFocusActive(focusAlly,pulseVictim),"artillery disruption creates a friendly tank focus window");
+            var pulseSaved=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(pulse.Snapshot())));
+            check(pulseSaved.WorldHash()==pulse.WorldHash()&&pulseSaved.ArtilleryPulseActive(pulseSaved.Get(pulseVictim.Id)!),"active artillery disruption survives save and hash roundtrip");
+            var pulseFactory=pulse.Spawn(0,Kind.Factory,new(10,10));pulse.Spawn(0,Kind.PowerPlant,new(9,10));pulse.Spawn(0,Kind.PowerPlant,new(9,11));
+            pulse.Supports.Add(new(0,pulseFactory.Id,pulseVictim.Position,Faction.Resonance,pulse.Time));
+            check(pulse.WeaponRecoveryRate(pulseVictim)==.5f,"support suppression replaces weaker artillery disruption instead of multiplying");
+            pulse.Supports.Add(new(0,pulseFactory.Id,pulseVictim.Position,Faction.Resonance,pulse.Time,true));
+            check(pulse.WeaponRecoveryRate(pulseVictim)==.25f,"signal storm takes strongest rate without stacking artillery slow");pulse.Supports.Clear();
+            foreach(var excludedKind in new[]{Kind.Hornet,Kind.Harvester,Kind.PowerPlant})
+            {
+                var excluded=pulse.Spawn(1,excludedKind,new(20,20));excluded.PulseSource=pulseGun.Id;excluded.PulseUntil=pulse.Time+2;excluded.PulseCenter=excluded.Position;
+                check(!pulse.ArtilleryPulseActive(excluded)&&pulse.WeaponRecoveryRate(excluded)==1,"artillery disruption excludes air unarmed and building targets even with stored pulse state");
+            }
+            var pulseFriendly=pulse.Spawn(0,Kind.Tank,new(20,21));pulseFriendly.PulseSource=pulseGun.Id;pulseFriendly.PulseUntil=pulse.Time+2;pulseFriendly.PulseCenter=pulseFriendly.Position;
+            check(!pulse.ArtilleryPulseActive(pulseFriendly),"artillery disruption never affects source owner units");
+            float sourceHp=pulseGun.Hp;pulseGun.Hp=0;
+            check(!pulse.ArtilleryPulseActive(pulseVictim),"destroying artillery immediately ends its lingering disruption");pulseGun.Hp=sourceHp;
+            pulseVictim.Position+=Vector2.Right;
+            check(!pulse.ArtilleryPulseActive(pulseVictim),"leaving impact area immediately counters artillery disruption");pulseVictim.Position-=Vector2.Right;
+            pulseGun.DisabledUntil=pulse.Time+5;
+            check(!pulse.ArtilleryPulseActive(pulseVictim)&&!pulse.ResonanceFocusActive(focusAlly,pulseVictim),"disabling source artillery cancels disruption and focus");pulseGun.DisabledUntil=0;
+            pulse.Time=pulseVictim.PulseUntil;
+            check(!pulse.ArtilleryPulseActive(pulseVictim),"artillery disruption expires without removing player control");
+        }
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
         var tactical=sim.Spawn(0,Kind.Infantry,new(8,8));tactical.AiLevel=1;
         var basic=sim.Spawn(0,Kind.Infantry,new(8,12));basic.AiLevel=0;

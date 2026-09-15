@@ -136,14 +136,23 @@ public partial class Main
         var entry=replayEntries[replaySelected];
         try
         {
-            string desktop=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory),"Signal Front replays");
+            // A player expects an exported replay on the Desktop. An unattended audit must not require a
+            // writable Desktop: on a build machine, in a container or under a file sandbox that path may
+            // not exist, and the packaged archive verification aborted here. Audits export into the user
+            // data directory instead, next to the recordings they came from.
+            bool unattended=OS.GetCmdlineUserArgs().Length>0||OS.HasFeature("headless");
+            string desktop=unattended
+                ?System.IO.Path.Combine(OS.GetUserDataDir(),"replay-export")
+                :System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory),"Signal Front replays");
             System.IO.Directory.CreateDirectory(desktop);
             string name=$"{ReplayIO.MapName(entry.Log).Replace(' ','-')}-{System.IO.Path.GetFileName(entry.Path)}";
             string target=System.IO.Path.Combine(desktop,name);
             System.IO.File.Copy(entry.Path,target,true);
             string sha=ReplayIO.FileSha256(target);
             replaySummary.Text=Loc.F("Exported to {0}",target);
-            lastEvent=Loc.F("Replay exported to Desktop/Signal Front replays ({0}, sha256 {1}...).",System.IO.Path.GetFileName(target),sha[..12]);
+            lastEvent=unattended
+                ?Loc.F("Replay exported to {0} ({1}, sha256 {2}...).",desktop,System.IO.Path.GetFileName(target),sha[..12])
+                :Loc.F("Replay exported to Desktop/Signal Front replays ({0}, sha256 {1}...).",System.IO.Path.GetFileName(target),sha[..12]);
             GD.Print($"REPLAY_EXPORTED path={target} sha256={sha} entries={entry.Log.Entries.Count} digestOk={entry.Log.DigestOk}");
             // Opening the folder is for players; the audits must not spawn Finder windows.
             if(OS.GetCmdlineUserArgs().Length==0)OS.ShellOpen("file://"+Uri.EscapeDataString(desktop));

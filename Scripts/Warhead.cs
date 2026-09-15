@@ -156,6 +156,20 @@ public partial class Main
     // missile nose rises as the charge fills, so the building itself reads as a countdown.
     private void DrawMissileSilo(Unit unit,Vector2 p,Color color,Color tint)
     {
+        if(FactionBuildingTexture(unit.Kind,unit.Faction)!=null)
+        {
+            DrawBuildingSprite(unit.Kind,p,Colors.White,unit.Faction);
+            float amount=Mathf.Clamp(sim.NukeCharge(unit.Team)/Simulation.NukeChargeSeconds,0,1);
+            var well=p+new Vector2(0,-21);float height=6+26*amount;
+            var body=new Color("b8c1cb");var energy=new Color("ffd27a");
+            DrawRect(new Rect2(well+new Vector2(-4,-height),new(8,height)),body);
+            DrawLine(well+new Vector2(2,-height),well+new Vector2(2,0),body.Darkened(.25f),2,true);
+            DrawColoredPolygon(new[]{well+new Vector2(-4,-height),well+new Vector2(4,-height),well+new Vector2(0,-height-8)},body);
+            if(sim.NukeReady(unit.Team))DrawCircle(well+new Vector2(0,-height-10),2,new Color(energy,.5f+.3f*MathF.Sin(sim.Time*4)));
+            DrawSuperweaponCharge(p,amount,color,energy);
+        }
+        else
+        {
         var dark=color.Darkened(.6f);var steel=color.Darkened(.25f);
         DrawRect(new Rect2(p+new Vector2(-26,-14),new(52,22)),dark);
         DrawRect(new Rect2(p+new Vector2(-22,-12),new(20,16)),steel);
@@ -171,6 +185,7 @@ public partial class Main
         {
             float pulse=.5f+.5f*MathF.Sin(sim.Time*4f);
             DrawCircle(p+new Vector2(0,-rise-30),3+pulse*2,new Color(1,.85f,.5f,.7f*pulse));
+        }
         }
         foreach(var shell in sim.Shells.Where(v=>v.Warhead&&v.Team==unit.Team&&v.Fired<=sim.Time&&v.Impact>sim.Time))
         {

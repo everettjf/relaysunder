@@ -182,6 +182,7 @@ public partial class Main
                 ("Need $550 more",new CatalogStatus("Need ${0} more",new object[]{550})),
                 ("Bastion technology only.",new CatalogStatus("Bastion technology only.",none)),
                 ("Veil technology only.",new CatalogStatus("Veil technology only.",none)),
+                ("Resonance technology only.",new CatalogStatus("Resonance technology only.",none)),
             })
             {
                 SetCatalogContent(statusCard,"Power plant",150,status,true);

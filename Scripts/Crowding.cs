@@ -91,6 +91,7 @@ public sealed partial class Simulation
         {
             var next=unit.Position+correction;if(!(CanMoveTo(unit,next)))return;
             if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>.00000001f)unit.Deployed=0;
+            if(StationaryArmorEnabled&&correction.LengthSquared()>.00000001f)unit.BraceTimer=0;
             unit.Position=next;
         }
     }

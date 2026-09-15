@@ -151,18 +151,29 @@ public partial class Main
         {
             if(b.ButtonIndex==MouseButton.Right){targetingStorm=false;return true;}
             if(b.ButtonIndex==MouseButton.Left&&b.Position.X<BattleRight&&b.Position.Y>95&&b.Position.Y<BattleBottom)
-            {if(sim.CastStorm(0,Unproject(b.Position),out lastEvent)){targetingStorm=false;StormReadyChanged();}return true;}
+            {if(sim.Teams[0].Faction==Faction.Resonance?sim.CastSignalStorm(0,Unproject(b.Position),out lastEvent):sim.CastStorm(0,Unproject(b.Position),out lastEvent)){targetingStorm=false;StormReadyChanged();}return true;}
         }
         return false;
     }
     private void UpdateStormButton()
     {
         if(stormButton==null)return;
-        bool present=running&&sim.StormConduit(0)!=null;
+        bool signal=sim.Teams[0].Faction==Faction.Resonance;
+        var spire=signal?sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.SignalSpire&&u.Alive).OrderByDescending(u=>u.SignalCharge).FirstOrDefault():null;
+        bool present=running&&(signal?spire!=null:sim.StormConduit(0)!=null);
         stormButton.Visible=present;
         if(!present){if(targetingStorm)targetingStorm=false;return;}
-        bool ready=sim.StormReady(0);
-        stormButton.Text=ready?Loc.T("Storm READY [V]"):Loc.F("Storm charging {0}% [V]",Math.Floor(sim.StormCharge(0)/Simulation.StormChargeSeconds*100));
+        bool ready=signal?sim.ReadySignalSpire(0)!=null:sim.StormReady(0);
+        if(signal)
+        {
+            stormButton.Text=ready?Loc.T("Signal storm READY [V]"):Loc.F("Signal storm charging {0}% [V]",Math.Floor(spire!.SignalCharge/Simulation.SignalChargeSeconds*100));
+            stormButton.TooltipText=Loc.T("Signal storm: 270-second charge, three-second warning, fourteen seconds of surface weapon suppression. Leave the radius or destroy the spire to counter it.");
+        }
+        else
+        {
+            stormButton.Text=ready?Loc.T("Storm READY [V]"):Loc.F("Storm charging {0}% [V]",Math.Floor(sim.StormCharge(0)/Simulation.StormChargeSeconds*100));
+            stormButton.TooltipText=Loc.T("A charged storm conduit can call a lightning storm: mark visible terrain, the area is struck for six seconds, ground units and buildings take damage and power there is knocked out. Aircraft are unaffected. Costs nothing but the five-minute charge.");
+        }
         stormButton.Disabled=!ready||BattleSuspended||sim.Finished;
     }
     private void StormReadyChanged()=>UpdateStormButton();
@@ -170,6 +181,21 @@ public partial class Main
     // a spark that plays while a storm is in the air. Procedural, like the other newer structures.
     private void DrawStormConduit(Unit unit,Vector2 p,Color color,Color tint)
     {
+        if(FactionBuildingTexture(unit.Kind,unit.Faction)!=null)
+        {
+            DrawBuildingSprite(unit.Kind,p,Colors.White,unit.Faction);
+            float amount=Mathf.Clamp(sim.StormCharge(unit.Team)/Simulation.StormChargeSeconds,0,1);
+            var energy=new Color("9fe8ff");var electrode=p+new Vector2(0,-93);
+            bool powered=unit.Ready&&unit.DisabledUntil<=sim.Time&&sim.Efficiency(unit.Team)>=1;
+            if(powered)
+            {
+                DrawCircle(electrode,2,new Color(energy,.3f+.6f*amount));
+                if(sim.StormReady(unit.Team))DrawArc(electrode,5+2*MathF.Sin(sim.Time*3),0,Mathf.Tau,24,new Color(energy,.7f),1.5f,true);
+            }
+            foreach(var storm in sim.Storms.Where(v=>v.Caster==unit.Id))
+                DrawLine(electrode,Project(storm.Target),new Color(energy,storm.Pulses>0?.45f:.25f),2,true);
+            DrawSuperweaponCharge(p,amount,color,energy);return;
+        }
         var dark=color.Darkened(.6f);var steel=color.Darkened(.25f);
         DrawRect(new Rect2(p+new Vector2(-16,8),new(32,12)),dark);
         DrawRect(new Rect2(p+new Vector2(-11,-40),new(6,50)),steel);

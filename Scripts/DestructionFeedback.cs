@@ -8,11 +8,26 @@ public sealed partial class Simulation
     public readonly List<Destruction> Destructions=new();
     public readonly List<Destruction> BattleScars=new();
     public readonly Dictionary<(int Attacker,int Defender),float> CombatDamage=new();
-    internal void ApplyDamage(Unit unit,float amount,int attacker=-1)
+    public readonly Dictionary<int,float> ArmorPreventedDamage=new();
+    // Observational counters only; never used by simulation decisions or world hashes.
+    public readonly Dictionary<int,int> RaiderShots=new();
+    public readonly Dictionary<int,int> RaiderFocusShots=new();
+    public readonly Dictionary<int,float> RaiderFocusRawBonus=new();
+    public readonly Dictionary<int,int> FragmentHits=new();
+    public readonly Dictionary<int,float> FragmentDamage=new();
+    public readonly Dictionary<int,float> OrbitDistance=new();
+    public readonly Dictionary<int,float> MobileRepairDistance=new();
+    public readonly Dictionary<int,float> RepairLinkHealing=new();
+    public readonly Dictionary<int,float> RepairLinkCredits=new();
+    public readonly Dictionary<int,int> SignalFocusShots=new();
+    public readonly Dictionary<int,float> SignalFocusRawBonus=new();
+    public bool StationaryArmored(Unit unit)=>StationaryArmorEnabled&&unit.Alive&&unit.Kind==Kind.Tank&&unit.Faction==Faction.Bastion&&unit.BraceTimer>=1.5f&&(ActualStationaryArmor?unit.Position.DistanceSquaredTo(unit.BracePosition)<.00000001f:unit.Path.Count==0&&!PathPending(unit));
+    internal void ApplyDamage(Unit unit,float amount,int attacker=-1,bool directFire=false)
     {
         if(!unit.Alive||amount<=0)return;
         // A friendly Aegis dome makes everything inside it immune, whatever the source.
         if(Fielded(unit))return;
+        if(directFire&&StationaryArmored(unit)){ArmorPreventedDamage[unit.Team]=ArmorPreventedDamage.GetValueOrDefault(unit.Team)+amount*.2f;amount*=.8f;}
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
         if(unit.Alive)return;

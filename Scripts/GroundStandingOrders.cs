@@ -28,7 +28,19 @@ public sealed partial class Simulation
             !Units.Any(u=>u.Team==team&&u.Alive&&u.Queue.Count>0);
         int minimumSquad=capacityBlocked?System.Math.Clamp(waiting.Length,2,RulesFor(team).SquadSize):RulesFor(team).SquadSize;
         bool miningRecovery=NeedsRelayMiningRecovery(team);
-        foreach(var leader in waiting)
+        // Leave a standing home guard behind. The whole army used to leave on this mission, so the two
+        // strike groups met in the middle and the survivor walked into a core that nothing defended:
+        // in 21 automated matches the losing side ended every game with no mobile unit near its own core.
+        var home=Base(team).Position;
+        int nearHome=Units.Count(u=>u.Team==team&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&
+            u.Position.DistanceSquaredTo(home)<=HomeGuardRadius*HomeGuardRadius);
+        // The guard never eats the whole army: a force smaller than one squad must still be able to
+        // attack, otherwise a beaten computer simply stops playing and the match stalls instead.
+        int armedMobile=Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed);
+        int guard=System.Math.Clamp(HomeGuardTarget(team),0,
+            System.Math.Max(0,armedMobile-RulesFor(team).SquadSize));
+        int sendable=System.Math.Max(0,nearHome-guard);
+        foreach(var leader in waiting.Take(sendable))
         {
             var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=4).Take(RulesFor(team).SquadMaximum).ToArray();
             if(squad.Length<minimumSquad&&!(miningRecovery&&squad.Any(u=>u.Kind is Kind.Infantry or Kind.Rocket)))continue;

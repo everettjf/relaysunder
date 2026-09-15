@@ -5,6 +5,18 @@ public static class ModernFactionTests
 {
     public static void Run(Action<bool,string> check)
     {
+        check((int)Faction.Legacy==0&&(int)Faction.Bastion==1&&(int)Faction.Veil==2,"saved faction IDs remain stable");
+        foreach(var faction in Enum.GetValues<Faction>())foreach(var kind in Enum.GetValues<Kind>())
+        {
+            var variant=FactionRoster.Get(faction,kind);
+            check(variant.Roles!=UnitRole.None&&variant.Health>0&&variant.Range>=variant.MinRange&&
+                ReferenceEquals(variant,FactionRoster.Get(faction,kind)),"roster covers each stable unit with valid cached capabilities");
+        }
+        check(!FactionRoster.Get(Faction.Veil,Kind.StormConduit).Available&&FactionRoster.Get(Faction.Bastion,Kind.StormConduit).Available&&
+            FactionRoster.Get(Faction.Legacy,Kind.StormConduit).Available,"roster preserves exclusive technology and legacy scenarios");
+        foreach(var faction in Factions.Playable)
+            check(Factions.FromChoice(Factions.ChoiceOf(faction))==faction&&Factions.DefaultOpponent(faction)!=Faction.Legacy,
+                "playable faction selection roundtrips and chooses a playable opponent");
         var sim=new Simulation(2,Faction.Bastion,Faction.Veil,expandedMap:false){ComputerEnabled=false};
         foreach(var kind in new[]{Kind.Tidebreaker,Kind.Atlas})
         {

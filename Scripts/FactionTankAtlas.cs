@@ -1,0 +1,77 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text.Json;
+namespace SignalFront;
+
+public partial class Main
+{
+    private long tankArtDrawCount;
+    private sealed record TankAtlas(Texture2D Hull,Texture2D Turret,int Directions,int Columns,int Frame,float LogicalSize);
+    private readonly Dictionary<Faction,TankAtlas> factionTankAtlases=new();
+    private bool factionTankAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-tank-art");
+    private void LoadFactionTankAtlases()
+    {
+        if(!factionTankAtlasEnabled&&!OS.GetCmdlineUserArgs().Contains("--faction-tank-audit"))return;
+        foreach(var faction in Factions.Playable)
+        {
+            string path=$"res://Assets/Factions/{faction}/Tank/";
+            if(!FileAccess.FileExists(path+"atlas-v1.json"))continue;
+            using var data=JsonDocument.Parse(FileAccess.GetFileAsString(path+"atlas-v1.json"));
+            var root=data.RootElement;
+            int count=root.GetProperty("directions").GetInt32(),columns=root.GetProperty("columns").GetInt32();
+            int pixels=root.GetProperty("framePixels").GetInt32();
+            var hull=GD.Load<Texture2D>(path+"hull-atlas-v1.png");var turret=GD.Load<Texture2D>(path+"turret-atlas-v1.png");
+            if(root.GetProperty("version").GetInt32()!=1||count<4||columns<=0||pixels<=0||
+                hull.GetWidth()!=columns*pixels||hull.GetHeight()!=(count+columns-1)/columns*pixels||turret.GetSize()!=hull.GetSize())
+                throw new InvalidOperationException($"Invalid tank atlas: {faction}");
+            factionTankAtlases[faction]=new(hull,turret,count,columns,pixels,root.GetProperty("logicalFrameSize").GetSingle());
+        }
+    }
+    internal static int TankDirectionIndex(Vector2 facing,int count)
+    {
+        if(facing.LengthSquared()<.001f)return 0;
+        return Mathf.PosMod(Mathf.RoundToInt(facing.Angle()/Mathf.Tau*count),count);
+    }
+    private static Vector2 TankArtPoint(Vector2 facing,float x,float y,float height=0)
+    {
+        var side=new Vector2(-facing.Y,facing.X);var p=facing*x+side*y;
+        return new Vector2(p.X-p.Y,(p.X+p.Y)*.57f-height);
+    }
+    private bool DrawFactionTank(Unit unit,Vector2 position,Color owner)
+    {
+        if(!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
+        tankArtDrawCount++;
+        var hullFacing=unit.Facing.Normalized();if(hullFacing.LengthSquared()<.001f)hullFacing=Vector2.Right;
+        bool moving=unit.Path.Count>0;
+        if(moving&&(unit.Path[0]-unit.Position).LengthSquared()>.001f)hullFacing=(unit.Path[0]-unit.Position).Normalized();
+        var turretFacing=unit.Facing.Normalized();if(turretFacing.LengthSquared()<.001f)turretFacing=hullFacing;
+        // Aim is presentation-only. It never changes orders, facing, timing or saved state.
+        if(sim.Get(unit.Target) is {} target&&target.Alive&&sim.CanSee(unit.Team,target)&&
+            target.Position.DistanceSquaredTo(unit.Position)<=unit.Range*unit.Range)
+            turretFacing=(target.Position-unit.Position).Normalized();
+        void Layer(Texture2D texture,Vector2 heading,Vector2 offset)
+        {
+            int frame=TankDirectionIndex(heading,atlas.Directions);
+            DrawTextureRectRegion(texture,new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
+                new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+        }
+        float hover=unit.Faction==Faction.Resonance?Mathf.Sin(sim.Time*3+unit.Id)*.5f:0;
+        Layer(atlas.Hull,hullFacing,new Vector2(0,-hover));
+        // Narrow ownership marks remain independent of the neutral rendered material.
+        for(int side=-1;side<=1;side+=2)
+        {
+            DrawLine(position+TankArtPoint(hullFacing,-10,side*10,7+hover),position+TankArtPoint(hullFacing,-3,side*10,7+hover),owner,1.7f,true);
+            if(moving&&unit.Faction!=Faction.Resonance)
+            {
+                float tread=(sim.Time*unit.Speed*10)%5;
+                DrawLine(position+TankArtPoint(hullFacing,-9+tread,side*12,2),position+TankArtPoint(hullFacing,-7+tread,side*12,2),new Color("b8b9b5"),1,true);
+            }
+        }
+        float recoil=Mathf.Clamp(1-(sim.Time-unit.LastVisualShotAt)/.16f,0,1)*1.5f;
+        Layer(atlas.Turret,turretFacing,-TankArtPoint(turretFacing,recoil,0)+new Vector2(0,-hover));
+        DrawLine(position+TankArtPoint(turretFacing,-4,-3,12+hover),position+TankArtPoint(turretFacing,-4,3,12+hover),owner,2,true);
+        return true;
+    }
+}

@@ -5,7 +5,7 @@ public partial class Main
     private void DrawConstructionSite(Unit unit,Vector2 origin)
     {
         float progress=Mathf.Clamp(1-unit.Construction/Content.Get(unit.Kind).Seconds,0,1);
-        var sprite=BuildingSprite(unit.Kind);
+        var sprite=BuildingSprite(unit.Kind,unit.Faction);
         float width=sprite.Texture!=null?sprite.Bounds.Size.X*.42f:28;
         float height=sprite.Texture!=null?-sprite.Bounds.Position.Y*.8f:40;
         var amber=new Color("edc780");

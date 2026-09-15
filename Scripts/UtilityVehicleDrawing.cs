@@ -5,6 +5,8 @@ public partial class Main
     private readonly ProjectedQuadBatch utilityFaces=new(64);
     private void DrawUtilityVehicle(Unit unit,Vector2 position,Color team)
     {
+        if(unit.Kind==Kind.Harvester&&DrawFactionHarvester(unit,position,team))return;
+        if(unit.Kind==Kind.Medic&&DrawFactionRepair(unit,position,team))return;
         var forward=unit.Facing.Normalized();if(forward.LengthSquared()<.1f)forward=Vector2.Right;
         var side=new Vector2(-forward.Y,forward.X);
         Vector2 P(float x,float y,float height=0)

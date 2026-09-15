@@ -4,9 +4,23 @@ using Godot;
 namespace SignalFront;
 public sealed partial class Simulation
 {
+    internal Kind ComputerVehicleChoice(int team)
+    {
+        int tanks=CountWithQueues(team,Kind.Tank),repairs=CountWithQueues(team,Kind.Medic),siege=CountWithQueues(team,Kind.Artillery);
+        // Count surviving and queued roles: losses must be replenished, and other producers
+        // must not advance the factory's composition sequence.
+        if(tanks<2)return Kind.Tank;
+        if(repairs==0)return Kind.Medic;
+        if(ParticipantRulesRevision>=7&&tanks>=4&&siege==0)return Kind.Artillery;
+        bool exposedStructures=Units.Any(u=>u.Ready&&u.Building&&AreHostile(team,u.Team)&&CanSee(team,u));
+        int tankScreen=Teams[team].Faction==Faction.Resonance?2:3;
+        if((exposedStructures||StrategyFor(team)?.Production=="siege")&&siege<Math.Max(1,tanks/tankScreen))return Kind.Artillery;
+        if(repairs<Math.Max(1,tanks/4))return Kind.Medic;
+        return Kind.Tank;
+    }
     internal int ComputerTechnologyReserve(int team)
     {
-        if(Time<180||!Has(team,Kind.Factory)||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2||
+        if(Time<NavalPlanningAt||!Has(team,Kind.Factory)||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2||
             ReservedMobileCount(team)>=Difficulties.Get(DifficultyFor(team)).ArmyTarget)return 0;
         // Survival and economic recovery outrank a new technology purchase.
         if(Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&!u.Building&&u.Armed&&CanSee(team,u)&&

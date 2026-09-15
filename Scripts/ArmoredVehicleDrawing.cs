@@ -3,6 +3,32 @@ using System.Linq;
 namespace SignalFront;
 public partial class Main
 {
+    private void DrawSignalFocus(Unit unit,Vector2 p,Color owner)
+    {
+        if(sim.ParticipantRulesRevision<8||unit.Faction!=Faction.Resonance||!selected.Contains(unit.Id))return;
+        bool available=sim.Units.Any(target=>target.Alive&&sim.CanSee(unit.Team,target)&&Combat.CanTarget(unit,target)&&
+            sim.ResonanceFocusActive(unit,target)&&unit.Position.DistanceSquaredTo(target.Position)<=unit.Range*unit.Range&&sim.ClearWeaponLine(unit,target));
+        if(!available)return;
+        DrawArc(p+new Vector2(0,-5),22,Mathf.Pi*.1f,Mathf.Pi*.9f,12,owner,2,true);
+        if(selected.Count==1)WorldLabel(p+new Vector2(0,29),Loc.T(unit.Kind==Kind.Hornet?"Focus target in range / damage +50%":"Focus target in range / damage +25%"),11,owner);
+    }
+    private void DrawStationaryArmor(Unit unit,Vector2 p,Color owner)
+    {
+        if(!sim.StationaryArmorEnabled||unit.Faction!=Faction.Bastion)return;
+        bool ready=sim.StationaryArmored(unit);
+        if(ready)
+        {
+            DrawLine(p+new Vector2(-21,2),p+new Vector2(-21,9),owner,2,true);
+            DrawLine(p+new Vector2(21,2),p+new Vector2(21,9),owner,2,true);
+        }
+        if(selected.Contains(unit.Id))
+        {
+            float progress=sim.ActualStationaryArmor||unit.Path.Count==0&&!sim.PathPending(unit)?Mathf.Clamp(unit.BraceTimer/1.5f,0,1):0;
+            DrawLine(p+new Vector2(-10,15),p+new Vector2(10,15),new Color("26333c"),3);
+            if(progress>0)DrawLine(p+new Vector2(-10,15),p+new Vector2(-10+20*progress,15),owner,2);
+            if(selected.Count==1)WorldLabel(p+new Vector2(0,29),Loc.T(ready?"Armor braced / direct damage -20%":"Armor setting / stop for 1.5s"),11,owner);
+        }
+    }
     private static Vector2 TankMuzzleOffset(Vector2 facing)
     {
         facing=facing.Normalized();if(facing.LengthSquared()<.1f)facing=Vector2.Right;
@@ -26,7 +52,8 @@ public partial class Main
     private static readonly ProjectedQuadBatch tankFaceBatch=new(10);
     private static readonly Vector2[] tankPodEdges=new Vector2[20];
     private static readonly Vector2[] tankArmorHighlights=new Vector2[12],tankArmorSeams=new Vector2[12],tankCoolingLines=new Vector2[8];
-    private void DrawBattleTank(Unit unit,Vector2 position,Color teamColor)=>DrawBattleTankArt(this,unit,position,teamColor,battleZoom);
+    private void DrawBattleTank(Unit unit,Vector2 position,Color teamColor)
+    {tankArtDrawCount++;DrawBattleTankArt(this,unit,position,teamColor,battleZoom);}
     internal static void DrawBattleTankArt(CanvasItem canvas,Unit unit,Vector2 position,Color teamColor,float zoom)
     {
         var forward=unit.Facing.Normalized();

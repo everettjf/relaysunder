@@ -11,6 +11,8 @@ public partial class Main
 {
     private async Task AuditStrikeAir()
     {
+        // Saved outside the try so the finally block can put the player-facing default back.
+        bool previousFocusPause=pauseWhenUnfocused;
         try
         {
             bool headless=OS.GetCmdlineArgs().Any(argument=>argument=="--headless")||DisplayServer.GetName()=="headless";
@@ -23,6 +25,11 @@ public partial class Main
             StartMatch();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             if(!running||sim==null)throw new Exception("The strike air audit could not start a match");
+            // This audit drives real right-clicks, so a lost window focus must not pause the match under it:
+            // losing focus suspends combat, the load step then finds a suspended world, and the gate fails
+            // intermittently with no engine error. Every other input-driving render audit disables the same
+            // pause; this one was missing it. The player-facing default is restored in the finally block.
+            pauseWhenUnfocused=false;
             paused=false;sim.ComputerEnabled=false;sim.Teams[0].Credits=9000;
 
             // 1. The catalog and the second tech gate. The buildings are placed directly so the audit is about
@@ -152,5 +159,6 @@ public partial class Main
             QuitWithAudio();
         }
         catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
+        finally{pauseWhenUnfocused=previousFocusPause;}
     }
 }

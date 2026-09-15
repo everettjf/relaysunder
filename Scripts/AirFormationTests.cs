@@ -6,6 +6,52 @@ public static class AirFormationTests
 {
     public static void Run(Action<bool,string> check)
     {
+        foreach(int revision in new[]{14,15})foreach(var faction in new[]{Faction.Bastion,Faction.Veil,Faction.Resonance})
+        {
+            var setup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?faction:Faction.Veil}));
+            var burst=new Simulation(participants:setup){ComputerEnabled=false,ParticipantRulesRevision=revision};burst.Rocks.Clear();burst.Units.RemoveAll(u=>!u.Building);
+            var gun=burst.Spawn(0,Kind.Hornet,new(12,12));var primary=burst.Spawn(1,Kind.Harvester,new(14,12));
+            var nearby=burst.Spawn(1,Kind.Infantry,new(14,12.4f));var rocket=burst.Spawn(1,Kind.Rocket,new(14,11.6f));
+            var far=burst.Spawn(1,Kind.Infantry,new(14,13));var friendly=burst.Spawn(0,Kind.Infantry,new(14,12.3f));
+            var vehicle=burst.Spawn(1,Kind.Tank,new(14,12.3f));var air=burst.Spawn(1,Kind.Wisp,new(14,12.3f));
+            var building=burst.Spawn(1,Kind.PowerPlant,new(14,12.3f));
+            foreach(var unit in burst.Units)unit.Cooldown=100;gun.Cooldown=0;
+            burst.Order(gun,"attack",primary.Id,primary.Position,"Fragmentation audit",true);burst.RefreshVision();
+            var replay=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(burst.Snapshot())));
+            burst.Tick(1f/30);replay.Tick(1f/30);
+            bool fragments=revision>=15&&faction==Faction.Bastion;
+            check(primary.Hp<primary.MaxHp&&(nearby.Hp<nearby.MaxHp)==fragments&&(rocket.Hp<rocket.MaxHp)==fragments,"fragmentation actual fire hits nearby hostile infantry only under Bastion new rules");
+            check(Math.Abs(primary.MaxHp-primary.Hp-Combat.Damage(gun,primary))<.001f&&(!fragments||Math.Abs(nearby.MaxHp-nearby.Hp-Combat.Damage(gun,nearby)*.5f)<.001f),"fragmentation applies half weapon damage without doubling primary hit");
+            check(new[]{far,friendly,vehicle,air,building}.All(u=>u.Hp==u.MaxHp),"fragmentation excludes outside radius allies vehicles aircraft and buildings");
+            check(burst.WorldHash()==replay.WorldHash(),"fragmentation firing restores deterministically from save");
+        }
+        var orbitSetup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}));
+        var orbit=new Simulation(participants:orbitSetup){ComputerEnabled=false,ParticipantRulesRevision=14};
+        orbit.Rocks.Clear();orbit.Units.RemoveAll(u=>!u.Building);
+        var runner=orbit.Spawn(1,Kind.Harvester,new(15,15));
+        orbit.Order(runner,"move",-1,new(18,15),"Moving orbit target",true);
+        var wing=Enumerable.Range(0,4).Select(i=>orbit.Spawn(0,Kind.Hornet,new Vector2(15,15)+Vector2.FromAngle(i*Mathf.Tau/4)*2)).ToArray();
+        foreach(var plane in wing)orbit.Order(plane,"attack",runner.Id,runner.Position,"Player orbit wing",true);
+        orbit.RefreshVision();var savedOrbit=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(orbit.Snapshot())));
+        bool orbitDeterministic=true,orbitBounded=true;float maxFlightStep=0;
+        for(int tick=0;tick<90;tick++)
+        {
+            var positions=wing.Select(u=>u.Position).ToArray();orbit.Tick(1f/30);savedOrbit.Tick(1f/30);
+            orbitDeterministic&=orbit.WorldHash()==savedOrbit.WorldHash();orbitBounded&=wing.All(u=>orbit.InAirBounds(u.Position));
+            for(int i=0;i<wing.Length;i++)maxFlightStep=Math.Max(maxFlightStep,positions[i].DistanceTo(wing[i].Position));
+        }
+        check(runner.Position.X>16&&runner.Hp<runner.MaxHp&&wing.All(u=>u.Alive),"orbit wing pursues and damages an actually moving ground target");
+        check(orbitDeterministic&&orbitBounded&&maxFlightStep<.2f,"orbit wing has bounded flight steps and identical saved movement across every tick");
+        var retreatSlots=orbit.FormationSlots(wing,new(8,8));
+        foreach(var plane in wing)orbit.Order(plane,"retreat",-1,retreatSlots[plane.Id],"Player retreat wing",true);
+        for(int tick=0;tick<300;tick++)orbit.Tick(1f/30);
+        check(wing.All(u=>u.Alive&&u.Position.DistanceTo(retreatSlots[u.Id])<.35f&&u.Source=="Player"),"orbit wing obeys player retreat into separate formation slots");
+        var boundaryPlane=wing[0];boundaryPlane.Action="attack";boundaryPlane.Cooldown=1;
+        runner.Position=new(0,2);boundaryPlane.Position=new(.01f,1);
+        // Choose the direction that would leave the west edge on this stable ID.
+        if(boundaryPlane.Id%2==0)boundaryPlane.Position=new(.01f,3);
+        var boundaryStart=boundaryPlane.Position;orbit.RefreshVision();
+        check(!orbit.TryOrbitFireStep(boundaryPlane,runner,.1f)&&boundaryPlane.Position==boundaryStart,"orbit cannot rotate past map edge");
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
         var drones=Enumerable.Range(0,64).Select(i=>sim.Spawn(0,Kind.Wisp,new(4+i%8*.8f,4+i/8*.8f))).ToArray();
         var corner=sim.FormationSlots(drones,Vector2.Zero);

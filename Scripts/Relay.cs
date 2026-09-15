@@ -8,6 +8,30 @@ public sealed partial class Simulation
     public int RelayOwner=-1,RelayCapturing=-1;
     public float RelayProgress;
     public bool RelayContested;
+    // Relay overtime: the design's rule for a resource-exhausted stalemate, and the reason the relay
+    // matters beyond vision and forward construction. Holding it protects a core; a team that does not
+    // hold it is bombarded. The threshold sits at the top of the 12-18 minute design band, so a match
+    // that finishes inside the target is untouched, and it is announced 180 seconds early so it is a
+    // contestable objective rather than an invisible defeat timer. Measured over 21 automated matches,
+    // two reached the safety cap with seven tech buildings each after the armies had fought to a standstill.
+    public const float OvertimeAnnounceSeconds=900f,OvertimeSeconds=1080f,OvertimeDps=16f;
+    public bool OvertimeAnnounced=>Time>=OvertimeAnnounceSeconds;
+    public bool OvertimeActive=>Time>=OvertimeSeconds;
+    public bool OvertimeProtected(int team)=>AreAllied(RelayOwner,team);
+    private void TickOvertime(float dt)
+    {
+        if(Time>=OvertimeAnnounceSeconds&&Time-dt<OvertimeAnnounceSeconds)
+            Notice=Loc.F("Relay overtime in {0}s. Hold the relay or your core will be bombarded.",(int)(OvertimeSeconds-OvertimeAnnounceSeconds));
+        if(Time<OvertimeSeconds)return;
+        if(Time-dt<OvertimeSeconds)Notice=Loc.T("Relay overtime: every core that does not hold the relay is taking damage.");
+        foreach(var team in Enumerable.Range(0,Teams.Length))
+        {
+            if(Lifecycle!=null&&!Lifecycle.IsActive(team))continue;
+            // With the relay unclaimed nobody is protected, which is what guarantees a decision.
+            if(OvertimeProtected(team))continue;
+            ApplyDamage(Base(team),OvertimeDps*dt);
+        }
+    }
     private void TickRelay(float dt)
     {
         var nearby=Units.Where(u=>u.Ready&&!u.Building&&u.Armed&&u.Position.DistanceTo(RelayPosition)<=1.5f).ToArray();
@@ -31,6 +55,31 @@ public sealed partial class Simulation
 }
 public partial class Main
 {
+    // The overtime threshold has to be visible before it arrives, otherwise it is exactly the
+    // invisible defeat timer the design forbids. The banner carries the countdown, then the live
+    // state and who is protected by the relay.
+    private void DrawOvertimeBanner()
+    {
+        if(!running||drillMode||!sim.OvertimeAnnounced)return;
+        bool active=sim.OvertimeActive;
+        var color=active?new Color("ff8f6a"):new Color("e7b967");
+        string headline=active?"RELAY OVERTIME":Loc.F("RELAY OVERTIME IN {0}s",(int)Math.Max(0,Simulation.OvertimeSeconds-sim.Time));
+        string detail=active
+            ?(sim.RelayOwner<0?Loc.T("Relay unclaimed: every core is taking damage")
+                :Loc.F("Relay held by {0}: other cores are taking damage",sim.RelayOwner==0?Loc.T("you"):Loc.T("the enemy")))
+            :Loc.T("Hold the relay or your core will be bombarded");
+        var size=new Vector2(520,52);
+        var origin=new Vector2((ScreenSize.X-size.X)*.5f,86);
+        DrawRect(new Rect2(origin,size),new Color(.12f,.09f,.08f,.74f));
+        DrawRect(new Rect2(origin,new Vector2(size.X,2)),color);
+        void CenterText(string text,float y,int point,Color ink)
+        {
+            float width=font.GetStringSize(text,HorizontalAlignment.Left,-1,point).X;
+            DrawString(font,new Vector2(origin.X+(size.X-width)*.5f,y),text,HorizontalAlignment.Left,-1,point,ink);
+        }
+        CenterText(headline,origin.Y+22,14,color);
+        CenterText(detail,origin.Y+40,11,new Color(UiPalette.PaperMuted));
+    }
     private bool RelayHit(Vector2 point)=>new Rect2(Project(sim.RelayPosition)+new Vector2(-23,-44)*battleZoom,new Vector2(46,63)*battleZoom).HasPoint(point);
     private void DrawRelay()
     {

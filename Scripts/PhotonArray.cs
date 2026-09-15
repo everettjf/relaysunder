@@ -26,7 +26,7 @@ public sealed partial class Simulation
             contributor.PhotonCharge=0;contributor.Cooldown=Combat.Reload(contributor.Kind);contributor.Target=-1;
             Shots.Add(new(contributor.Position,tower.Position,false,Time,Photon:true,PhotonLink:true));
         }
-        ApplyDamage(target,Combat.Damage(tower,target)*(1+.5f*contributors.Length),tower.Team);
+        QueueDirectDamage(target,Combat.Damage(tower,target)*(1+.5f*contributors.Length),tower.Team,directFire:false);
         Shots.Add(new(tower.Position,target.Position,false,Time,Photon:true));
         tower.PhotonCharge=0;tower.Cooldown=Combat.Reload(tower.Kind);
     }

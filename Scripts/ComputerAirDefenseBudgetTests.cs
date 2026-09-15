@@ -16,7 +16,10 @@ internal static class ComputerAirDefenseBudgetTests
             "air defense budget: routine troops preserve insufficient Sentinel construction funds");
         miner.Position=refinery.Position+Vector2.Left;miner.Cargo=160;
         s.Order(miner,"harvest",s.Ores[1].Id,s.Ores[1].Position,"Mining income for defense");
-        for(int i=0;i<480;i++)s.Tick(1f/30);
+        // The requirement is about funds, not about a duration. A fixed sixteen-second window silently
+        // encoded the old three-second director cadence, so it is derived from the profile instead.
+        float window=Difficulties.Get(OpponentDifficulty.Standard).DirectorInterval+Content.Get(Kind.Sentinel).Seconds+3;
+        for(int i=0;i<(int)(window*30);i++)s.Tick(1f/30);
         check(s.Teams[1].Earned>=160&&s.Has(1,Kind.Sentinel)&&s.Units.Count(u=>u.Team==1&&u.Alive&&u.Kind==Kind.Sentinel)==1,
             "air defense budget: actual ore delivery funds exactly one completed Sentinel");
         check(s.Teams[1].Credits>=0,"air defense budget: completed defense uses real funds");

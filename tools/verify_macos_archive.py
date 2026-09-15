@@ -148,15 +148,16 @@ with tempfile.TemporaryDirectory(prefix='signalfront-verify-') as temporary:
                                      cwd=temporary, capture_output=True, text=True, timeout=900)
     training_output = training_result.stdout + training_result.stderr
     (root / '.build-cache/archive-training-test.log').write_text(training_output)
-    cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil) ', training_output, re.MULTILINE)
+    cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil|Resonance) ', training_output, re.MULTILINE)
     # The expected case count comes from the audit's own summary so adding a battlefield cannot silently
     # invalidate this check the way a hard-coded six maps did.
     declared = re.search(r'^TUTORIAL_FLOW_OK: (\d+) map/faction cases', training_output, re.MULTILINE)
     expected_count = int(declared.group(1)) if declared else 0
-    expected_cases = {(str(index), faction) for index in range(expected_count // 2) for faction in ('Bastion', 'Veil')}
+    expected_factions = ('Bastion', 'Veil', 'Resonance')
+    expected_cases = {(str(index), faction) for index in range(expected_count // len(expected_factions)) for faction in expected_factions}
     if (training_result.returncode or 'TUTORIAL_FLOW_OK:' not in training_output or
             'ERROR:' in training_output or 'SCRIPT ERROR:' in training_output or
-            expected_count != len(cases) or len(cases) == 0 or set(cases) != expected_cases):
+            expected_count != len(cases) or len(cases) == 0 or expected_count % len(expected_factions) != 0 or set(cases) != expected_cases):
         raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
     print(f'ARCHIVE_TRAINING_OK: all {len(cases)} map/faction cases complete paid economy and command tutorial')
     naval_result = run_game([*launch,

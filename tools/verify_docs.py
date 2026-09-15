@@ -19,12 +19,16 @@ ENGINE_FLAGS = {
     "--sign", "--keychain-profile", "--keepParent", "--apple-id", "--team-id", "--password", "--type",
     "--display", "--verify", "--entitlements", "--app", "--profile", "--identity", "--report", "--skip-staple",
     "--assess", "--python", "--no-nologo", "--nologo",
+    # dotnet and Godot flags the build instructions quote: they belong to the host tool, not to this
+    # project, and the checker cannot tell which CLI a command line is addressed to.
+    "--no-restore", "--disable-vsync",
 }
 # Flags this project used to have. They are named in the documentation as history (an attempt that was
 # measured and reverted, or a verifier step that was replaced), so they are allowed to appear in prose and in
 # code blocks without being handled by the source any more.
 RETIRED_FLAGS = {
     "--battle-warmup", "--map-briefing-render", "--terrain-render", "--adaptive-batches",
+    "--radial-build-sites",
 }
 DOC_FILES = ("README.md", "TODO.md", "THIRD_PARTY.md")
 
@@ -141,7 +145,9 @@ def main():
     known_files = {path.name for path in root.rglob("*") if path.is_file()
                    and path.parts[len(root.parts)] not in (".build-cache", ".godot")}
     # Paths the game writes at run time, not files that live in the repository.
-    runtime_paths = ("saves/", "replays/", "settings.cfg", "session.cfg", "replay-storage.cfg")
+    # Artifacts the game or its audits write at run time. The keychain audit stages its cross-process
+    # hand-off in the system temp directory and removes it afterwards, so the path is never a repository file.
+    runtime_paths = ("saves/", "replays/", "settings.cfg", "session.cfg", "replay-storage.cfg", "/private/tmp/", "/tmp/")
     source_text = "\n".join(
         path.read_text(errors="ignore") for path in (root / "Scripts").glob("*.cs")
     ) + "\n" + "\n".join(path.read_text(errors="ignore") for path in (root / "tools").glob("*") if path.is_file())

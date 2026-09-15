@@ -5,7 +5,7 @@ namespace SignalFront;
 
 public partial class Main
 {
-    private readonly Dictionary<Kind,Image> buildingHitImages=new();
+    private readonly Dictionary<Texture2D,Image> buildingHitImages=new();
     private float buildingArtScale=1;
     private (Texture2D? Texture,Rect2 Bounds) RawBuildingSprite(Kind kind)=>kind switch
     {
@@ -20,30 +20,33 @@ public partial class Main
         // Procedural shipyard: reserve its rotated piers and gantry for label routing.
         Kind.Shipyard=>(null,new(-55,-64,110,96)),
         Kind.Aegis=>(null,new(-24,-49,48,58)),
+        Kind.Sentinel=>(null,new(-32,-74,64,64)),
         // Procedural storm conduit: a mast with a coil head, drawn in Superweapons.cs.
-        Kind.StormConduit=>(null,new(-34,-82,68,96)),
+        Kind.SignalSpire=>(null,new(-52,-96,104,104)),
+        Kind.StormConduit=>(null,new(-52,-96,104,104)),
         // Procedural missile silo: a low blast door with a raised launch rail, drawn in Warhead.cs.
-        Kind.MissileSilo=>(null,new(-40,-58,80,76)),
+        Kind.MissileSilo=>(null,new(-50,-80,100,100)),
         // Procedural chrono chamber and field emitter, drawn in SuperweaponPowers.cs.
         Kind.ChronoChamber=>(null,new(-36,-64,72,84)),
         Kind.FieldEmitter=>(null,new(-30,-70,60,88)),
         _=>(null,default)
     };
-    private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind)
+    private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)
     {
         var sprite=RawBuildingSprite(kind);
+        if(FactionBuildingTexture(kind,faction) is {} texture)sprite=(texture,sprite.Bounds);
         if(kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay)
             return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
         return sprite;
     }
-    private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint)
+    private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint,Faction faction=Faction.Legacy)
     {
-        var (texture,bounds)=BuildingSprite(kind);
+        var (texture,bounds)=BuildingSprite(kind,faction);
         if(texture!=null)DrawTextureRect(texture,new Rect2(position+bounds.Position,bounds.Size),false,tint);
     }
     private bool BattleHit(Unit unit,Vector2 point)
     {
-        var (texture,bounds)=BuildingSprite(unit.Kind);
+        var (texture,bounds)=BuildingSprite(unit.Kind,unit.Faction);
         var local=(point-UnitScreen(unit))/battleZoom;
         if(unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
         if(unit.Kind==Kind.Sentinel)return SentinelHit(local);
@@ -51,11 +54,11 @@ public partial class Main
         if(unit.Kind==Kind.Turret&&TurretGunHit(unit,local))return true;
         if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
         if(!bounds.HasPoint(local))return false;
-        if(!buildingHitImages.TryGetValue(unit.Kind,out var image))
+        if(!buildingHitImages.TryGetValue(texture,out var image))
         {
             image=texture.GetImage();
             if(image==null||image.IsEmpty())return false;
-            buildingHitImages[unit.Kind]=image;
+            buildingHitImages[texture]=image;
         }
         var pixel=(local-bounds.Position)/bounds.Size*image.GetSize();
         // Ignore transparent margins and faint cutout residue. Cache CPU images;
@@ -95,6 +98,7 @@ public partial class Main
         // Keep troops accessible around large production sprites, using the
         // established nearest-anchor priority inside their small click radius.
         var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,UnitScreen,battleZoom);
+        troop??=candidates.Where(u=>FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
         return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
             .OrderByDescending(u=>u.Airborne)
             .ThenByDescending(u=>u.Position.X+u.Position.Y)

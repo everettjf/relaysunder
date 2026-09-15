@@ -18,12 +18,64 @@ public static class ComputerSupportTests
             s.Spawn(1,Kind.Wisp,new(15,8));s.Spawn(0,Kind.PowerPlant,new(13,8));
             s.RefreshVision();return s;
         }
+        var resonance=Ready();resonance.Teams[1].Faction=Faction.Resonance;
+        foreach(var unit in resonance.Units.Where(u=>u.Team==1))unit.Faction=Faction.Resonance;
+        check(resonance.ComputerSupportTarget(1)==null,"Resonance does not spend suppression on buildings");
+        resonance.Spawn(1,Kind.Tank,new(15,9));resonance.Spawn(0,Kind.Tank,new(13,8));resonance.Spawn(0,Kind.Rocket,new(14,8));resonance.RefreshVision();
+        check(resonance.ComputerSupportTarget(1) is {Building:false,Armed:true},"Resonance targets a visible hostile surface cluster with nearby allied firepower");
+        var resumed=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(resonance.Snapshot())));
+        check(resumed.ParticipantRulesRevision==3&&resumed.ComputerSupportTarget(1)?.Kind==resonance.ComputerSupportTarget(1)?.Kind,"classic Resonance save preserves its targeting revision");
+        resonance.ParticipantRulesRevision=2;
+        check(resonance.ComputerSupportTarget(1)?.Building==true,"archived Resonance rules preserve their old support target for replay");
+        var defense=Ready();defense.Teams[1].Faction=Faction.Resonance;
+        var raider=defense.Spawn(0,Kind.Tank,defense.Base(1).Position+new Vector2(-2,0));defense.RefreshVision();
+        check(defense.ComputerSupportReserve(1,raider)==400&&defense.SupportCastBudget(1,raider)==400,"defensive suppression prioritizes actual cast cost with nearby counterattack army");
+        defense.DefensiveSuppressionBudget=false;
+        check(defense.ComputerSupportReserve(1,raider)==0&&defense.SupportCastBudget(1,raider)>=650,"archived support budget keeps emergency reserve release");
+        defense.DefensiveSuppressionBudget=true;
+        raider.Position=defense.Base(1).Position+new Vector2(-9,0);
+        foreach(var unit in defense.Units.Where(u=>u.Team==1&&!u.Building&&u.Armed))unit.Position=raider.Position+Vector2.Right;
+        defense.RefreshVision();
+        check(defense.DefensiveSuppression(1,raider),"suppression field overlapping base defense perimeter qualifies for defensive budget");
+        raider.Position=defense.Base(1).Position+new Vector2(-11,0);
+        defense.RefreshVision();
+        check(!defense.DefensiveSuppression(1,raider),"distant suppression target retains normal operating reserve");
+        var composition=Ready();
+        check(composition.ComputerVehicleChoice(1)==Kind.Tank,"factory first establishes a tank screen");
+        composition.Spawn(1,Kind.Tank,new(18,14));composition.Spawn(1,Kind.Tank,new(18,15));
+        check(composition.ComputerVehicleChoice(1)==Kind.Medic,"factory fills missing repair role after tank screen");
+        var repair=composition.Spawn(1,Kind.Medic,new(18,16));composition.RefreshVision();
+        check(composition.ComputerVehicleChoice(1)==Kind.Artillery,"scouted structures motivate siege behind tank screen");
+        var factory=composition.Units.First(u=>u.Team==1&&u.Kind==Kind.Factory);factory.Queue.Add(new(Kind.Artillery));
+        check(composition.ComputerVehicleChoice(1)==Kind.Tank,"queued siege counts toward composition instead of duplicate orders");
+        repair.Hp=0;
+        check(composition.ComputerVehicleChoice(1)==Kind.Medic,"lost repair role is replenished independently of production counter");
+        composition.Units.RemoveAll(u=>u.Team==0);factory.Queue.Clear();repair.Hp=repair.MaxHp;
+        composition.Spawn(1,Kind.Tank,new(18,12));composition.Spawn(1,Kind.Tank,new(18,13));
+        composition.ParticipantRulesRevision=6;composition.RefreshVision();
+        check(composition.ComputerVehicleChoice(1)==Kind.Tank,"revision six keeps scouting requirement for first artillery");
+        composition.ParticipantRulesRevision=7;
+        check(composition.ComputerVehicleChoice(1)==Kind.Artillery,"four tank screen prepares first artillery without hidden enemy knowledge");
+        factory.Queue.Add(new(Kind.Artillery));
+        check(composition.ComputerVehicleChoice(1)==Kind.Tank,"baseline siege preparation stops after one queued artillery");
+        var coverage=Ready();coverage.Teams[1].Faction=Faction.Resonance;
+        coverage.Spawn(1,Kind.Wisp,new(10,10));coverage.Spawn(1,Kind.Wisp,new(18,10));
+        coverage.Spawn(1,Kind.Infantry,new(10,12));
+        var coveringTank=coverage.Spawn(1,Kind.Tank,new(18,12));coveringTank.Faction=Faction.Resonance;
+        var farCluster=coverage.Spawn(0,Kind.Tank,new(10,10));coverage.Spawn(0,Kind.Rocket,new(11,10));
+        var nearCluster=coverage.Spawn(0,Kind.Tank,new(18,10));coverage.Spawn(0,Kind.Rocket,new(19,10));coverage.RefreshVision();
+        coverage.ParticipantRulesRevision=8;
+        check(coverage.ComputerSupportTarget(1)?.Id==farCluster.Id,"archived support tie uses stable target id");
+        coverage.ParticipantRulesRevision=9;
+        check(coverage.ComputerSupportTarget(1)?.Id==nearCluster.Id,"equal suppression clusters prefer existing Resonance tank firing coverage");
         var s=Ready();var target=s.ComputerSupportTarget(1);
         check(target?.Kind==Kind.PowerPlant&&s.ComputerSupportReserve(1,target)==650,"support budget: visible generator and established army justify cast savings");
         s.Tick(.1f);
         check(s.Units.Where(u=>u.Team==1&&u.Kind is Kind.Factory or Kind.Barracks).All(u=>u.Queue.Count==0)&&s.Supports.Count==0,
             "support budget: ground production preserves incomplete support fund");
-        s.Teams[1].Credits=650;s.Tick(3.1f);
+        // One director turn, however long the profile's cadence is: the requirement is that a charged
+        // strike is paid for, not that it happens inside the three-second cadence Standard used to have.
+        s.Teams[1].Credits=650;s.Tick(Difficulties.Get(OpponentDifficulty.Standard).DirectorInterval+.1f);
         check(s.Supports.Count==1&&s.Supports[0].Target==target!.Position&&s.Teams[1].SupportReadyAt>s.Time&&s.Teams[1].Credits>=0,
             "support budget: director pays for visible generator strike at threshold");
         check(s.ComputerSupportTarget(1)==null&&s.ComputerSupportReserve(1,s.ComputerSupportTarget(1))==0,

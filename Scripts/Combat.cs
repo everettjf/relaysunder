@@ -1,29 +1,23 @@
 namespace SignalFront;
 public static class Combat
 {
+    public const string FragmentationDescription="Fragmentation rounds: Bastion raiders deal half damage to other hostile infantry within 0.65 tiles of their surface target. Vehicles, buildings, aircraft and allies take no splash damage. Spread infantry or use anti-air to counter them.";
+    public const string MobileRepairDescription="Mobile repair: while ordered to repair a moving friendly surface unit, Veil rovers follow it within repair range while continuing normal paid repairs. Terrain still blocks movement. Other orders, stationary targets and aircraft do not trigger following.";
+    public const string EngineeringResetDescription="Engineering reset: Bastion rovers spend one repair cycle and 3 credits to clear artillery disruption from an owned surface unit or temporary shutdown from an owned building, instead of healing that cycle. Requires repair range and a clear terrain line. Continuing area suppression remains active; later hits can disrupt the target again.";
+    public const string RepairLinkDescription="Repair links: while repairing a damaged primary target, Resonance rovers also repair up to two nearby damaged surface units belonging to the same owner. Each receives up to half the normal repair amount, costs one credit per three HP, and must be within rover range and 1.4 tiles of the primary target with a clear line. Aircraft, buildings and the rover itself are excluded from extra links.";
+    public const string AirFocusDescription="Air-ground focus: Resonance raiders deal 50% more direct damage to armed surface targets affected by allied suppression or disruption shells. No bonus during warning, against aircraft, buildings or unarmed units. Leaving the area or disabling the source ends the bonus.";
+    public const string OrbitFireDescription="Orbit fire: while attacking or attack-moving, Veil raiders circle their visible surface target between shots while keeping range. Hold stops circling; movement and retreat orders take priority. Anti-air weapons can still hit them.";
+    public const string ResonancePulseFocusDescription="Signal focus: tanks deal 25% more direct-fire damage to armed surface targets affected by allied suppression fields or disruption shells. Warning phases grant no bonus. Leaving the affected area or disabling its source ends the bonus.";
+    public const string ArtilleryPulseDescription="Disruption shell: armed surface enemies hit by Resonance artillery recover weapons at 75% speed for two seconds while remaining near the impact. Allied Resonance tanks gain focus against them. Leaving the impact area or disabling the firing artillery ends disruption.";
+    public const string PrecisionSiegeDescription="Precision siege: after deploying, Veil artillery fires an immediate single-target rail shot. It has no blast radius and requires a clear firing line; stationary armor reduces this direct hit.";
+    public const string SkirmishDescription="Keep distance: while attacking or attack-moving, Veil tanks back away from close enemies between shots if terrain allows. Hold keeps them stationary; manual movement and retreat take priority.";
+    public const string ResonanceFocusDescription="Signal focus: tanks deal 25% more direct-fire damage to armed surface targets inside an active allied suppression field. Warning phases grant no bonus. Leaving the field or disabling its source ends the bonus.";
+    public const string StationaryArmorDescription="Stationary armor: stop for 1.5 seconds to reduce ordinary direct-fire damage by 20%. Moving removes protection; area damage bypasses it.";
     public static bool Supports(CombatLayer weapons,CombatLayer target)=>target!=CombatLayer.None&&(weapons&target)==target;
-    public static bool CanTarget(Unit attacker,Unit target)=>Supports(Content.Get(attacker.Kind).Targets,target.Layer);
-    public static float Reload(Kind kind)=>kind switch { Kind.Tidebreaker=>1.8f,Kind.Atlas=>9,Kind.Kestrel=>.9f,Kind.Skyhammer=>14,Kind.Marauder=>.55f,Kind.Lifter=>1,Kind.PhotonArray=>2.8f,Kind.Hornet=>1,Kind.Rocket=>1.8f,Kind.Artillery=>3.2f,Kind.Tank=>1.1f,_=>.7f };
-    public static float Damage(Unit attacker,Unit target)
-    {
-        if(!CanTarget(attacker,target))return 0;
-        bool infantry=target.Kind is Kind.Infantry or Kind.Rocket;
-        return attacker.Kind switch
-        {
-            Kind.Tidebreaker=>target.Building?36:infantry?14:32,
-            Kind.Atlas=>target.Building?180:infantry?35:80,
-            Kind.Kestrel=>24,Kind.Lifter=>0,
-            Kind.Skyhammer=>target.Building?90:infantry?45:70,
-            Kind.Marauder=>infantry?22:target.Building?10:26,
-            Kind.PhotonArray=>infantry?30:80,
-            Kind.Infantry=>infantry?9:target.Building?3:4,
-            Kind.Hornet=>infantry?8:target.Building?4:6,
-            Kind.Rocket=>infantry?8:target.Building?24:42,
-            Kind.Artillery=>target.Building?78:infantry?12:30,
-            Kind.Tank=>infantry?26:22,
-            Kind.Sentinel=>18,Kind.Base=>10,Kind.Turret=>13,_=>0
-        };
-    }
+    public static bool CanTarget(Unit attacker,Unit target)=>Supports(attacker.Variant.Economy.Targets,target.Layer);
+    public static float Reload(Kind kind)=>FactionRoster.Get(Faction.Legacy,kind).Weapon.Reload;
+    public static float Reload(Unit unit)=>unit.Variant.Weapon.Reload;
+    public static float Damage(Unit attacker,Unit target)=>CanTarget(attacker,target)?attacker.Variant.Weapon.Against(target):0;
     public static string Role(Kind kind)=>Loc.T(kind switch
     {
         Kind.Tidebreaker=>"Water-only frigate / attacks ships and coastal ground targets / vulnerable to aircraft\nLocal guard engages visible surface threats. Tactical units return to shipyards for paid repair.",
@@ -42,6 +36,7 @@ public static class Combat
         Kind.Skyhammer=>"Strike fighter / one heavy bomb per pass / minimum range and a long reload / cannot fight air\nNeeds a vehicle factory as well as a drone bay. Sentinel arrays and Kestrel interceptors counter it, so scout first.",
         Kind.Lifter=>"Transport / carries four infantry over water, cliffs and walls / unarmed\nRight-click it with infantry selected to load them and press U to unload. Any interceptor can shoot it down and the passengers are lost with it.",
         Kind.Marauder=>"Gunship / sustained anti-vehicle and anti-infantry fire / no minimum range / cannot fight air\nNeeds a barracks as well as a drone bay. Kestrels and Sentinel arrays are its counter.",
+        Kind.SignalSpire=>"Resonance superweapon / 270-second charge / radius 6 / three-second warning\nFor fourteen seconds, hostile armed surface units recover weapons at one quarter speed. Movement and orders remain available. Leave the area, destroy the spire or disable its power to counter it. Press V to target.",
         Kind.StormConduit=>"Bastion superweapon / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory and is Bastion technology only. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
         Kind.MissileSilo=>"Veil superweapon / charges for seven minutes / launches an interceptable tactical warhead\nNeeds a vehicle factory and is Veil technology only. The missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
         Kind.ChronoChamber=>"Veil superweapon / charges for four minutes / shifts the six nearest ground units to marked terrain\nVeil technology only. The arrival point and every traveller are marked for two seconds first. Destroy the chamber or cut its power to stop the charge.",

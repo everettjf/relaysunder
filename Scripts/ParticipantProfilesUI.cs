@@ -201,7 +201,7 @@ public partial class Main
             foreach(var p in config.Players)
             {
                 participantBudgetSettings[p.Id]=p.Model;participantColors[p.Id]=p.ColorSlot;participantSpawns[p.Id]=p.SpawnSlot;
-                var row=participantRows[p.Id];row.Faction.Select(p.Faction==Faction.Bastion?0:1);row.Alliance.Select(p.AllianceId);row.Rules.Select((int)p.RuleSet);row.Difficulty.Select((int)p.Difficulty);
+                var row=participantRows[p.Id];row.Faction.Select(Factions.ChoiceOf(p.Faction));row.Alliance.Select(p.AllianceId);row.Rules.Select((int)p.RuleSet);row.Difficulty.Select((int)p.Difficulty);
                 for(int i=0;i<row.Profile.ItemCount;i++)if(row.Profile.GetItemMetadata(i).AsString()==p.Model.ProfileId)row.Profile.Select(i);
                 row.Roles.Select(row.Profile.Selected==0?0:(int)p.Model.Roles);
             }

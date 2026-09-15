@@ -17,6 +17,11 @@ internal static class CombinedArmsPlayer
             .Where(k=>Count(k)==0).Select(k=>(Kind?)k).FirstOrDefault();
         if(need==null&&sim.Supply(team)<sim.Demand(team)+30&&
             !sim.Units.Any(u=>u.Team==team&&u.Alive&&u.Kind==Kind.PowerPlant&&!u.Ready))need=Kind.PowerPlant;
+        // The two-turret screen was suspected of understating how long a defended match lasts, because
+        // the standard opponent builds four. Raising it to match the opponent was measured and reverted:
+        // the scripted player's median fell from 615 to 571 seconds, so the extra 400 credits bought
+        // slower mobile production rather than a longer match. The instrument is not the explanation,
+        // and this policy's numbers stay comparable with the recorded focus matches.
         if(need==null&&fortified&&sim.Time>=90&&Count(Kind.Turret)<2)need=Kind.Turret;
         if(need==null&&sim.Time>=90&&Count(Kind.DroneBay)==0)need=Kind.DroneBay;
         if(need==null&&sim.Time>=180&&Count(Kind.Shipyard)==0&&

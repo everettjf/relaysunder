@@ -75,6 +75,12 @@ def main():
     python = sys.executable
     results["asset inventory"] = gate("asset inventory", [python, "tools/verify_asset_inventory.py", "--release"], 300, True, root)
     results["sprite assets"] = gate("sprite assets", [python, "tools/verify_sprite_assets.py"], 300, True, root)
+    # That gate checks the files exist and are shaped correctly; this one checks the runtime reaches them,
+    # for every kind each playable faction can own. Without it a new Kind could ship invisible while every
+    # count in the loading code still matched the sets that were expected.
+    results["faction art load"] = gate("faction art load",
+                                       [args.godot, "--headless", "--path", ".", "--", "--faction-art-load-audit"],
+                                       300, True, root, required_markers=("FACTION_ART_LOAD_OK",))
     # --strict: the literal worklist reached zero, so a new English string in the interface is now a failure
     # rather than a number in a report.
     results["localization"] = gate("localization", [python, "tools/verify_locale.py", "--strict"], 300, True, root)
@@ -110,6 +116,12 @@ def main():
             captures = root / ".build-cache" / ("release-" + name.replace(" ", "-"))
             results[name] = gate(name, [args.godot, "--path", ".", "--", "--camera-render-audit",
                                        "--native-resolution", *flags, f"--capture-dir={captures}"], 600, False, root)
+    # The automated playtest loop is a gate, not only a command someone remembers to run: it asserts the
+    # defect-class properties (every match ends, spawn-slot fairness, coastal and alliance coverage) and
+    # reports the duration measurement separately, because that target is provisional by its own wording.
+    results["playtest suite"] = gate("playtest suite",
+                                     [args.godot, "--headless", "--path", ".", "--", "--playtest-suite"],
+                                     3600, True, root, required_markers=("PLAYTEST_SUITE_OK",))
     results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 2400, args.no_display, root)
     results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)
     results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)

@@ -27,6 +27,32 @@ public static class ParticipantSimulationTests
             var savedCoast=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(coastal.Snapshot())));
             check(savedCoast.Participants!.Battlefield==ParticipantMap.TidalRing&&savedCoast.Water.SetEquals(coastal.Water)&&savedCoast.WorldHash()==coastal.WorldHash(),$"{count}-owner coastal save restores terrain and world hash");
         }
+        // A two-owner match must be an exact mirror in the cell grid, not only in continuous
+        // coordinates: placement, vision, occupancy and pathing all read cells. Cells come from
+        // Cell(p)=round(p) and the continuous mirror is x -> Size-x, so the cell mirror is
+        // Width-x. The two cores must occupy mirrored cells for either spawn slot to be equally
+        // playable; the archived non-adaptive map is included because old saves restore it.
+        for(int rotation=0;rotation<2;rotation++)
+        foreach(bool adaptive in new[]{false,true})
+        {
+            var players=MatchParticipants.FreeForAll(2,false).Players.Select(p=>p with{SpawnSlot=(p.SpawnSlot+rotation)%2}).ToArray();
+            var layout=new Simulation(participants:new MatchParticipants(players),adaptiveParticipantLayout:adaptive){ComputerEnabled=false};
+            check(layout.HomeForward(0).DistanceTo(-layout.HomeForward(1))<1e-4f,
+                $"mirror opening adaptive={adaptive} rotation {rotation}: the two owners face each other, not the same direction");
+            Vector2I first=Simulation.Cell(layout.Base(0).Position),second=Simulation.Cell(layout.Base(1).Position);
+            check(second.X==layout.Width-first.X&&second.Y==layout.Height-first.Y,
+                $"mirror opening adaptive={adaptive} rotation {rotation}: cores occupy mirrored cells on {layout.Width}x{layout.Height}, got {first} and {second}");
+        }
+        for(int rotation=0;rotation<3;rotation++)
+        {
+            var players=MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{SpawnSlot=(p.SpawnSlot+rotation)%3});
+            var equal=new Simulation(participants:new MatchParticipants(players));
+            foreach(var player in equal.Participants!.Players)
+                check(equal.Participants.Players[equal.EnemyBase(player.Id).Team].SpawnSlot==(player.SpawnSlot+1)%3,
+                    "equal-distance enemy selection rotates with spawn slots rather than owner IDs");
+            equal.ParticipantRulesRevision=1;
+            GD.Print($"ARCHIVED_ENEMY_SELECTION rotation={rotation} targets={string.Join(',',equal.Participants.Players.Select(p=>equal.EnemyBase(p.Id).Team))}");
+        }
         var retarget=new Simulation(participants:MatchParticipants.FreeForAll(3,false)){ComputerEnabled=true,RadialBuildSites=true,Time=400};
         var oldCore=retarget.Base(1).Position;
         var rule=retarget.Spawn(0,Kind.Tank,new(20,20));var locked=retarget.Spawn(0,Kind.Tank,new(22,20));
@@ -40,9 +66,9 @@ public static class ParticipantSimulationTests
         check(unrelated.Goal==new Vector2(30,30),"elimination retarget preserves unrelated advance destinations");
         var modernSave=retarget.Snapshot();
         check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(modernSave))).RadialBuildSites,"new participant rules survive snapshot restore");
-        var archivedJson=SaveGame.Encode(modernSave).Replace("\"ParticipantRulesRevision\": 1,", "");
+        var archivedJson=SaveGame.Encode(modernSave).Replace($"\"ParticipantRulesRevision\": {modernSave.ParticipantRulesRevision},", "");
         check(!Simulation.Restore(SaveGame.Decode(archivedJson)).RadialBuildSites,"missing participant rules revision restores archived behavior");
-        modernSave.ParticipantRulesRevision=2;bool rejectedRevision=false;
+        modernSave.ParticipantRulesRevision=int.MaxValue;bool rejectedRevision=false;
         try{SaveGame.Decode(SaveGame.Encode(modernSave));}catch(System.IO.InvalidDataException){rejectedRevision=true;}
         check(rejectedRevision,"unknown participant rules revision is rejected");
         var config=MatchParticipants.OneAgainstComputers(2);
@@ -107,10 +133,19 @@ public static class ParticipantSimulationTests
             var arg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--participant-count="));
             if(arg!=null)count=int.Parse(arg.Split('=')[1]);
             bool mixed=OS.GetCmdlineUserArgs().Contains("--mixed-rules");
+            bool threeFactions=OS.GetCmdlineUserArgs().Contains("--three-factions");
             var rotationArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--spawn-rotation="));
             int rotation=rotationArg==null?0:int.Parse(rotationArg.Split('=',2)[1]);
             if(rotation<0||rotation>=count)throw new ArgumentOutOfRangeException(nameof(rotation));
             var players=MatchParticipants.FreeForAll(count,false).Players.Select(p=>p with {SpawnSlot=(p.SpawnSlot+rotation)%count}).ToArray();
+            if(threeFactions)players=players.Select(p=>p with{Faction=Factions.FromChoice(p.Id%3)}).ToArray();
+            var factionArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--participant-factions="));
+            if(factionArg!=null)
+            {
+                var selectedFactions=factionArg.Split('=',2)[1].Split(',').Select(name=>Enum.Parse<Faction>(name,true)).ToArray();
+                if(selectedFactions.Length!=count||selectedFactions.Any(f=>!Factions.Playable.Contains(f)))throw new ArgumentException("Expected one playable faction per participant");
+                players=players.Select(p=>p with{Faction=selectedFactions[p.Id]}).ToArray();
+            }
             var allianceArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--participant-alliance="));
             string alliance=allianceArg?.Split('=',2)[1]??"ffa";
             if(alliance is not ("ffa" or "coalition" or "teams")||alliance=="teams"&&count!=6)throw new ArgumentException("Unsupported alliance fixture");
@@ -123,8 +158,16 @@ public static class ParticipantSimulationTests
             var config=new MatchParticipants(fixedRule!=null?players.Select(p=>p with {RuleSet=fixedRule.Value}):mixed?players.Select(p=>p with {RuleSet=(RuleSet)(p.Id%4)}):players,
                 sharedAllianceVision:sharedVision,battlefield:coastal?ParticipantMap.TidalRing:ParticipantMap.Convergence);
             bool radial=!OS.GetCmdlineUserArgs().Contains("--legacy-participant-rules");
-            var sim=new Simulation(participants:config){RadialBuildSites=radial};
-            string artifactPrefix=ProjectSettings.GlobalizePath($"res://.build-cache/participant-{(coastal?"coastal":"ground")}-{count}-rotation-{rotation}-{alliance}-vision-{sharedVision}-rules-{(fixedRule?.ToString()??(mixed?"mixed":"default"))}-revision-{sim.ParticipantRulesRevision}-{Guid.NewGuid():N}");
+            bool adaptive=!OS.GetCmdlineUserArgs().Contains("--legacy-participant-layout");
+            var sim=new Simulation(participants:config,adaptiveParticipantLayout:adaptive){RadialBuildSites=radial};
+            var revisionArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--participant-rules-revision="));
+            if(revisionArg!=null)
+            {
+                int revision=int.Parse(revisionArg.Split('=',2)[1]);
+                if(revision<0||revision>20)throw new ArgumentOutOfRangeException(nameof(revision));
+                sim.ParticipantRulesRevision=revision;
+            }
+            string artifactPrefix=ProjectSettings.GlobalizePath($"res://.build-cache/participant-factions-{(threeFactions?3:2)}-{(coastal?"coastal":"ground")}-{count}-rotation-{rotation}-{alliance}-vision-{sharedVision}-rules-{(fixedRule?.ToString()??(mixed?"mixed":"default"))}-revision-{sim.ParticipantRulesRevision}-{Guid.NewGuid():N}");
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(artifactPrefix)!);
             bool verifyReplay=OS.GetCmdlineUserArgs().Contains("--verify-participant-replay");
             var log=new ReplayLog{Version=2,CreatedUtc=DateTime.UtcNow.ToString("O"),InitialSnapshot=SaveGame.Encode(sim.Snapshot()),HybridRuleLayer=true};
@@ -132,14 +175,67 @@ public static class ParticipantSimulationTests
             var yards=new System.Collections.Generic.HashSet<int>[count];var ships=new System.Collections.Generic.HashSet<int>[count];
             for(int owner=0;owner<count;owner++){yards[owner]=new();ships[owner]=new();}
             var navalShots=new System.Collections.Generic.HashSet<Shot>();
+            var observedSupports=new System.Collections.Generic.HashSet<SupportStrike>();
+            var activatedSupports=new System.Collections.Generic.HashSet<SupportStrike>();
+            var signalSpires=new System.Collections.Generic.HashSet<int>[count];
+            var maximumSignalCharge=new float[count];
+            for(int owner=0;owner<count;owner++)signalSpires[owner]=new();
+            double suppressedUnitSeconds=0;
+            float? firstCombat=null;var firstOwnerCombat=new float?[count];
+            float navalDiagnosticAt=0,supportDiagnosticAt=0,focusDiagnosticAt=0;
+            bool supportDiagnostics=OS.GetCmdlineUserArgs().Contains("--support-diagnostics");
             float sample=120;
             while(!sim.Finished&&sim.Time<1200)
             {
                 if(verifyReplay&&sim.TickIndex%30==0&&(log.Hashes.Count==0||log.Hashes[^1].Tick!=sim.TickIndex))log.Hashes.Add((sim.TickIndex,sim.WorldHash()));
                 sim.TickHybridAi();sim.Tick(1f/30);
+                if(supportDiagnostics&&sim.Time>=focusDiagnosticAt&&sim.Supports.Any(f=>f.Faction==Faction.Resonance))
+                {
+                    focusDiagnosticAt=sim.Time+1;
+                    GD.Print(JsonSerializer.Serialize(new{result="focus-window",time=sim.Time,
+                        fields=sim.Supports.Where(f=>f.Faction==Faction.Resonance).Select(f=>new{owner=f.Team,x=f.Target.X,y=f.Target.Y,f.Activates,operational=sim.SignalSourceOperational(f)}),
+                        tanks=sim.Units.Where(t=>t.Alive&&t.Kind is Kind.Tank or Kind.Hornet&&t.Faction==Faction.Resonance).Select(t=>new{
+                            kind=t.Kind.ToString(),t.Id,t.Team,t.Hp,t.Cooldown,t.Action,t.Target,x=t.Position.X,y=t.Position.Y,
+                            eligible=sim.Units.Where(e=>e.Alive&&sim.CanSee(t.Team,e)&&sim.ResonanceFocusActive(t,e)).Select(e=>new{e.Id,distance=t.Position.DistanceTo(e.Position),line=sim.ClearWeaponLine(t,e)}),
+                            inRange=sim.Units.Where(e=>e.Alive&&sim.AreHostile(t.Team,e.Team)&&Combat.CanTarget(t,e)&&sim.CanSee(t.Team,e)&&t.Position.DistanceSquaredTo(e.Position)<=t.Range*t.Range&&sim.ClearWeaponLine(t,e)).OrderBy(e=>t.Position.DistanceSquaredTo(e.Position)).Select(e=>new{e.Id,kind=e.Kind.ToString(),distance=t.Position.DistanceTo(e.Position),focused=sim.ResonanceFocusActive(t,e)})})}));
+                }
+                foreach(var damage in sim.CombatDamage.Where(d=>d.Value>0))
+                {firstCombat??=sim.Time;firstOwnerCombat[damage.Key.Attacker]??=sim.Time;}
+                if(supportDiagnostics&&sim.Time>=supportDiagnosticAt)
+                {
+                    supportDiagnosticAt=sim.Time+10;
+                    GD.Print(JsonSerializer.Serialize(new{result="support-diagnostic",time=sim.Time,owners=Enumerable.Range(0,count).Select(owner=>new{
+                        owner,faction=sim.Teams[owner].Faction.ToString(),credits=sim.Teams[owner].Credits,efficiency=sim.Efficiency(owner),
+                        harvesters=sim.CountWithQueues(owner,Kind.Harvester),refinery=sim.Has(owner,Kind.Refinery),factory=sim.Has(owner,Kind.Factory),
+                        mobile=sim.Units.Count(u=>u.Team==owner&&u.Ready&&!u.Building&&u.Armed),
+                        composition=sim.Units.Where(u=>u.Team==owner&&u.Alive&&!u.Building).GroupBy(u=>u.Kind).ToDictionary(g=>g.Key.ToString(),g=>g.Count()),
+                        vehicleChoice=sim.ComputerVehicleChoice(owner).ToString(),
+                        queued=sim.Units.Where(u=>u.Team==owner&&u.Alive).SelectMany(u=>u.Queue).GroupBy(q=>q.Kind).ToDictionary(g=>g.Key.ToString(),g=>g.Count()),
+                        target=sim.ComputerSupportTarget(owner)?.Id,
+                        defensiveEligible=sim.DefensiveSuppression(owner,sim.ComputerSupportTarget(owner)),
+                        supportReserve=sim.ComputerSupportReserve(owner,sim.ComputerSupportTarget(owner)),
+                        targetBaseDistance=sim.ComputerSupportTarget(owner) is {} supportUnit?supportUnit.Position.DistanceTo(sim.Base(owner).Position):(float?)null,
+                        technologyReserve=sim.ComputerTechnologyReserve(owner),
+                        supportReady=sim.Teams[owner].SupportReadyAt,
+                        visibleThreats=sim.Units.Count(u=>sim.AreHostile(u.Team,owner)&&u.Ready&&!u.Building&&!u.Airborne&&u.Armed&&sim.CanSee(owner,u))})}));
+                }
+                if(coastal&&sim.Time>=navalDiagnosticAt)
+                {
+                    GD.Print(JsonSerializer.Serialize(new{result="naval-diagnostic",time=sim.Time,owners=Enumerable.Range(0,count).Select(owner=>new{owner,credits=sim.Teams[owner].Credits,capacity=sim.NavalCapacityPlan(owner),ready=sim.NavalEconomyReady(owner),reserve=sim.ComputerTechnologyReserve(owner),mobile=sim.ReservedMobileCount(owner),ships=sim.Units.Where(u=>u.Team==owner&&u.Kind==Kind.Tidebreaker).Select(u=>new{u.Id,u.Alive,x=u.Position.X,y=u.Position.Y,u.Action,u.Source,u.Reason,goalX=u.Goal.X,goalY=u.Goal.Y,path=u.Path.Count}),yards=sim.Units.Where(u=>u.Team==owner&&u.Alive&&u.Kind==Kind.Shipyard).Select(u=>new{u.Id,u.Construction,efficiency=sim.BuildingEfficiency(u),queue=u.Queue.Select(q=>new{kind=q.Kind.ToString(),q.Remaining})})})}));
+                    navalDiagnosticAt+=15;
+                }
+                foreach(var field in sim.Supports)
+                {
+                    observedSupports.Add(field);
+                    if(sim.Time>=field.Activates)activatedSupports.Add(field);
+                }
+                if(sim.Supports.Count>0)
+                    suppressedUnitSeconds+=sim.Units.Count(u=>u.Ready&&sim.WeaponRecoveryRate(u)<1)/30.0;
                 foreach(var shot in sim.Shots.Where(s=>s.SourceKind==Kind.Tidebreaker))navalShots.Add(shot);
                 foreach(var unit in sim.Units)
                 {
+                    if(unit.Kind==Kind.SignalSpire)
+                    {signalSpires[unit.Team].Add(unit.Id);maximumSignalCharge[unit.Team]=Math.Max(maximumSignalCharge[unit.Team],unit.SignalCharge);}
                     if(unit.Kind==Kind.Shipyard&&unit.Ready)yards[unit.Team].Add(unit.Id);
                     if(unit.Kind==Kind.Tidebreaker)ships[unit.Team].Add(unit.Id);
                 }
@@ -167,7 +263,13 @@ public static class ParticipantSimulationTests
             bool fighters=Enumerable.Range(0,count).All(id=>sim.CombatDamage.Any(p=>p.Key.Attacker==id&&p.Key.Defender!=id&&p.Value>0));
             bool noFriendlyDamage=sim.CombatDamage.All(p=>!sim.AreAllied(p.Key.Attacker,p.Key.Defender)||p.Value==0);
             bool allianceWinner=sim.Finished&&sim.Winner>=0&&sim.Winner<count&&sim.Lifecycle!.WinningAlliance==config.Players[sim.Winner].AllianceId;
-            GD.Print(JsonSerializer.Serialize(new{result="multi-participant",count,mixed,coastal,rotation,radial,alliance,sharedVision,noFriendlyDamage,allianceWinner,fixedRule=fixedRule?.ToString(),navalShots=navalShots.Count,navy=Enumerable.Range(0,count).Select(id=>new{id,yards=yards[id].Count,ships=ships[id].Count}),time=sim.Time,sim.Finished,sim.Winner,economies,fighters,hash=sim.WorldHash()}));
+            GD.Print(JsonSerializer.Serialize(new{result="multi-participant",stationaryArmor=sim.StationaryArmorEnabled,armorPrevented=sim.ArmorPreventedDamage,adaptive,width=sim.Width,height=sim.Height,firstCombat,firstOwnerCombat,count,mixed,threeFactions,factions=config.Players.Select(p=>p.Faction.ToString()),coastal,rotation,radial,alliance,sharedVision,noFriendlyDamage,allianceWinner,fixedRule=fixedRule?.ToString(),navalShots=navalShots.Count,navy=Enumerable.Range(0,count).Select(id=>new{id,yards=yards[id].Count,ships=ships[id].Count}),time=sim.Time,sim.Finished,sim.Winner,economies,fighters,hash=sim.WorldHash()}));
+            GD.Print(JsonSerializer.Serialize(new{result="participant-abilities",engineeringResets=sim.EngineeringResets,suppressedUnitSeconds,focusShots=sim.SignalFocusShots,focusRawBonus=sim.SignalFocusRawBonus,raiderShots=sim.RaiderShots,raiderFocusShots=sim.RaiderFocusShots,raiderFocusRawBonus=sim.RaiderFocusRawBonus,fragmentHits=sim.FragmentHits,fragmentDamage=sim.FragmentDamage,orbitDistance=sim.OrbitDistance,mobileRepairDistance=sim.MobileRepairDistance,repairLinkHealing=sim.RepairLinkHealing,repairLinkCredits=sim.RepairLinkCredits,
+                owners=config.Players.Select(p=>new{owner=p.Id,faction=p.Faction.ToString(),
+                    supportCasts=observedSupports.Count(s=>s.Team==p.Id&&!s.Superweapon),
+                    signalStorms=observedSupports.Count(s=>s.Team==p.Id&&s.Superweapon),
+                    activatedSignalFields=activatedSupports.Count(s=>s.Team==p.Id&&s.Faction==Faction.Resonance),
+                    spires=signalSpires[p.Id].Count,maxCharge=maximumSignalCharge[p.Id]})}));
             if(!noFriendlyDamage||!allianceWinner)throw new Exception("Alliance damage or winner invariant failed.");
             if(!economies||!fighters||!sim.Finished)throw new Exception("Multi-participant full-match acceptance failed; inspect economy, combat and completion.");
             if(coastal&&navalShots.Count==0)throw new Exception("Coastal match ended without observed naval weapon fire.");

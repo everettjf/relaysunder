@@ -13,7 +13,10 @@ public static class InterceptorTests
         check(!ridge.ClearShot(leftJet.Position,rightJet.Position)&&ridge.ClearWeaponLine(leftJet,rightJet),"air-to-air weapon line clears ground ridge");
         check(OllamaBrain.TargetsInRange(ridge,leftJet)==1&&OllamaBrain.IncomingThreats(ridge,leftJet)==1,"air combat and AI range/threat facts agree across ridge");
         ridge.Tick(.1f);
-        check(leftJet.Hp==leftJet.MaxHp-24&&rightJet.Hp==rightJet.MaxHp-24,"interceptors exchange real damage across ground obstruction");
+        // The requirement is that both jets take real damage, not that the number is 24: a hardcoded
+        // value silently pins the global lethality scale and fails the moment it is tuned.
+        check(leftJet.Hp==leftJet.MaxHp-Combat.Damage(leftJet,rightJet)&&rightJet.Hp==rightJet.MaxHp-Combat.Damage(rightJet,leftJet),
+            "interceptors exchange real damage across ground obstruction");
         var leftTank=ridge.Spawn(0,Kind.Tank,new(8,12));var rightTank=ridge.Spawn(1,Kind.Tank,new(12,12));
         check(!ridge.ClearWeaponLine(leftTank,rightTank)&&!ridge.ClearWeaponLine(leftTank,rightJet),"ground and mixed-layer firing preserve terrain cover");
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};sim.Rocks.Clear();sim.Teams[0].Credits=5000;

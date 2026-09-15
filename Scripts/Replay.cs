@@ -213,10 +213,16 @@ public static class ReplayRunner
             restored.ResetPathPlanning();
             return restored;
         }
-        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty};
+        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty,ExpandingBuildArea=false};
     }
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {
+        if(entry.Action=="cheat-fast")
+        {
+            if(entry.Owner!=entry.UnitId||entry.Target!=(sim.FastProduction?0:1)||!sim.ExecuteSuperCommand("/fast",entry.Owner))
+                throw new InvalidDataException("Invalid recorded fast command.");
+            return;
+        }
         if(entry.Action=="cheat-money")
         {
             if(entry.Owner!=entry.UnitId||entry.Target!=Simulation.MoneyCommandAmount||!sim.ExecuteSuperCommand("/money",entry.Owner))
@@ -306,6 +312,8 @@ public static class ReplayRunner
             sim.CastSupport(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);
             return;
         }
+        if(entry.Action=="signal-storm:0")
+        {sim.CastSignalStorm(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);return;}
         if(entry.Action.StartsWith("storm:",StringComparison.Ordinal))
         {
             sim.CastStorm(entry.UnitId,new(entry.GoalX,entry.GoalY),out _);

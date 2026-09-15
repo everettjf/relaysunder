@@ -65,6 +65,17 @@ public static class ParticipantModelTests
 
         var players=MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with {Model=new(){ProfileId="model"+p.Id,Roles=ModelRole.Strategy}}).ToArray();
         var sim=new Simulation(participants:new MatchParticipants(players));
+        using(var observation=JsonDocument.Parse(sim.StrategyRequest(0).Observation))
+        {
+            var root=observation.RootElement;
+            var roster=root.GetProperty("roster").EnumerateArray().ToArray();
+            check(root.GetProperty("faction").GetString()=="Bastion"&&
+                roster.Any(v=>v.GetProperty("kind").GetString()=="StormConduit")&&
+                !roster.Any(v=>v.GetProperty("kind").GetString()=="MissileSilo"),"strategy observation includes only the owner's faction technology");
+            var factory=roster.Single(v=>v.GetProperty("kind").GetString()=="Factory");
+            check(factory.GetProperty("prerequisite").GetString()=="Barracks"&&factory.GetProperty("roles").GetString()=="Production",
+                "strategy roster explains actual production prerequisite and capability");
+        }
         var slow=new Fake("model0");var fast=new Fake("model1");var third=new Fake("model2");
         var delayed=new TaskCompletionSource<ModelReply>();slow.Reply=(_,_)=>delayed.Task;
         fast.Reply=(_,_)=>Task.FromResult(new ModelReply("""{"enemy":2,"production":"siege","expand":true}""","",10,5,true));

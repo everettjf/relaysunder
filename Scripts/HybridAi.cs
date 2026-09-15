@@ -26,7 +26,7 @@ public sealed partial class Simulation
             }
             if(u.AiLevel>0&&critical&&OllamaBrain.IncomingThreats(this,u)>0)
             {
-                if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position+new Vector2(u.Team==0?1:-1,2),"Emergency: critical health under threat");
+                if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position-HomeForward(u.Team)*2,"Emergency: critical health under threat");
                 continue;
             }
             // A model retreat is temporary too: after reaching safety it must not
