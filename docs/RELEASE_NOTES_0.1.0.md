@@ -4,11 +4,19 @@ This is the first local playtest candidate. Public release timing has not been a
 
 ## Your battlefield
 
-Build an economy, maintain power and defend your command core while commanding armor, infantry, drones, aircraft and naval forces. Choose Bastion or Veil and fight the computer across eleven selectable maps, including larger battlefields with room to expand.
+Build an economy, maintain power and defend your command core while commanding armor, infantry, drones, aircraft and naval forces. Choose Bastion, Veil or Resonance. Configure two to six participants for free-for-all or alliance battles, including computer-versus-computer observation. New multiplayer layouts expand with participant count. The classic eleven-map skirmish selection remains available.
 
 Each unit uses local rules. Choose Basic or Tactical behavior and configure retreat thresholds; direct orders let you take control when timing matters. Optional local models or compatible API providers can contribute decisions, but no model is required to play.
 
-The factions offer different support powers: Bastion's Storm Conduit and Field Emitter, and Veil's Missile Silo and Chrono Chamber. Lifter transports carry infantry. Guided training, artillery and naval drills introduce the controls and economy. Save and resume skirmishes, then review recorded matches.
+The factions offer different support powers: Bastion's Storm Conduit and Field Emitter, Veil's Missile Silo and Chrono Chamber, and Resonance's Signal Spire. Lifter transports carry infantry. Guided training, artillery and naval drills introduce the controls and economy. Save and resume skirmishes, then review recorded matches.
+
+## Current additions
+
+- Completed buildings extend your construction area, allowing connected expansion.
+- `/money` grants the local player 10,000 credits; `/fast` toggles rapid construction and production for that player only. Computer timing is unchanged.
+- F1 → Unit encyclopedia lists each faction’s available units and buildings, costs, prerequisites and abilities under the current saved rules.
+- Faction-specific building samples and tank, artillery, attack-drone, repair-rover and harvester direction atlases are integrated. Harvesters show actual cargo, extraction and delivery feedback. The full visual upgrade is still in progress.
+- Smoother terrain/fog presentation and cached minimap markers reduce rendering work. Short protected-unit tests improved; complete long-run and natural-match performance acceptance remains open.
 
 ## New presentation
 

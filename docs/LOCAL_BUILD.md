@@ -4,6 +4,10 @@ This is a local development build, not the finished public release. The app bund
 
 The archive includes BUILD.json with the exported source revision, source fingerprint, build timestamps and application file hashes and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
+## Quick controls
+
+F1 opens the manual; choose **Unit encyclopedia** for faction units and buildings. During a player-controlled match, `/money` grants 10,000 credits and `/fast` toggles rapid construction/production for your own side. Both are saved and recorded in replays. Ordinary costs, prerequisites, power requirements and production exits still apply.
+
 ## Rebuilding this package
 
 ```

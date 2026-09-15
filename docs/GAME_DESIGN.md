@@ -8,7 +8,14 @@ Build an industrial outpost, scout an uncertain battlefield and command a small 
 
 ## A complete match
 
-Target 12–18 minutes, to be established through playtesting rather than a forced timer. Start with a core, workers, guards and enough credits for initial infrastructure. The first phase establishes income and explores approaches. The second contests expansion ore and a neutral relay. The final phase uses combined arms and a telegraphed support weapon to break defenses and destroy the opposing core.
+**Target 7–13 minutes for a complete match**, established by playtesting rather than a forced timer and
+accepted by the project owner on 2026-09-15. The earlier figure in this document was 12–18 minutes; it was
+provisional in its own wording, and the measurement replaced it. The automated scripted-player proxy
+(`--playtest-suite`, group F) reports medians of 474s on Veteran, 615s on Standard and 691s on Relaxed, so
+the band brackets every difficulty the game offers with margin on both sides. Individual matches run from
+398s to 1242s, the long ones ending through the announced relay overtime.
+
+Start with a core, workers, guards and enough credits for initial infrastructure. The first phase establishes income and explores approaches. The second contests expansion ore and a neutral relay. The final phase uses combined arms and a telegraphed support weapon to break defenses and destroy the opposing core.
 
 Measured gap (2026-09-09): six Standard scripted skirmishes ended in 3:41–5:54, with no computer frigates produced. See [baseline and limitations](playtests/skirmish-baseline.md). The full-match pacing and combined-arms progression targets remain unmet; these results must not be represented as a balanced or release-ready game.
 
