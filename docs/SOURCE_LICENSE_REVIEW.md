@@ -22,6 +22,28 @@ For example, commit `40deb1a8bbfc2f717bb32f962bc1b7eedb4e9540` describes `Hierar
 
 Git author fields and feature descriptions do not establish whether text was copied from another source.
 
+## Per-file introduction record
+
+Read from the retained history table on 2026-09-16. Every one of the 33 has
+`file_existed_before_header_commit: false`, so the notice arrived with the file's first appearance in
+every case, and every introduction commit is a first-party feature commit for this project: the
+superweapon phases (storm, warhead, chrono and field), the replay feature set (record and playback,
+browser, storage policy, comparison, tick-level diff, diagnostics and their panels), the bilingual
+interface, terrain height authored through map data, the Mesa Shelf battlefield, the Lifter transport,
+the strike aircraft, and the layout and skirmish-comparison tooling. None of the 33 introduction
+messages describes the file as ported, adapted, based on, or copied from another project.
+
+One entry claims independent implementation in its own commit message: `HierarchicalPath.cs` reads
+"Implements HPA* (Botea et al., 2004) independently in Scripts/HierarchicalPath.cs". HPA* is a
+published algorithm, so implementing it is legitimate on its face, and this is the clearest provenance
+statement anywhere in the set. It is a statement in a commit message, which the review already notes
+does not by itself establish origin.
+
+What this supports: the notices are unexplained by any record of importing code. What it does not
+support: a conclusion that they were inserted in error, or that the code is original. The commit
+messages are first-party *descriptions of the work*, and a description is not evidence of authorship.
+The full per-file table is `playtests/license-header-history.json`.
+
 ## Upstream screening
 
 The original checkout was absent, so a fresh temporary checkout was obtained from the public OpenRA repository. Its full revision is `f3ec7f8e1593b482f85fd101652deb740c33dee6`, matching the reference document. Screening the 33 affected files against 1,309 C# files in `OpenRA.Game` and `OpenRA.Mods.Common` found no exact matching windows of eight retained lines after whitespace normalization. The reproducible command is `python3 tools/screen_openra_source.py /path/to/OpenRA`; results and exclusions are in `playtests/openra-source-screen.json`.
