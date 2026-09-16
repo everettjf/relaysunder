@@ -81,8 +81,9 @@ model behavior or content safety is made in this draft.
 
 - A frozen, accepted build and final screenshots, trailer and capsule/library exports.
 - User playtest acceptance, minimum-hardware evidence and clean-machine installation testing.
-- Reconciliation of GPL SPDX source headers with README's rights-retained statement and missing root
-  LICENSE. Preserve notices while establishing provenance; do not assert legal clearance from asset hashes.
+- Completion of the source-notice review behind the 33 GPL SPDX headers removed on 2026-09-16. A root LICENSE
+  now states the rights-retained policy, but the provenance question stays open: establish it before shipping,
+  and do not assert legal clearance from asset hashes.
 - Final AI survey answers, publisher/account details, App ID, depot configuration, price and release date.
 - Account-holder review of the concrete submission and explicit authorization for the chosen upload.
   Notarization remains deferred by the user's instruction.

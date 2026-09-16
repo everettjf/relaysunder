@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 using Godot;
 using System;
 using System.Linq;

@@ -199,7 +199,7 @@ Flags: 230.
 | `--shared-facts-benchmark` | `Scripts/Main.cs` | not described in prose yet |
 | `--shared-facts-critical` | `Scripts/AiBenchmark.cs` | not described in prose yet |
 | `--shipyard-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
-| `--sidebar-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
+| `--sidebar-render` | `Scripts/CameraRenderAudit.cs` | --sidebar-render 现在会按阵营各抓一张目录图（sidebar-catalog-<faction>），作为这次改动的可见证据。 |
 | `--siege-player` | `Scripts/SkirmishBenchmark.cs` | not described in prose yet |
 | `--sign` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--skip-staple` | `tools/sign_and_notarize_macos.py` | not described in prose yet |

@@ -38,7 +38,8 @@ Why this way round:
 
 The full relicensing work (GPLv3 `LICENSE`, SPDX headers on all 194 script files, shipped notices,
 package metadata with a source-availability field) is preserved on the local branch
-`license-gplv3-proposal` at commit `e3af8ec`, unmerged. It can be merged in one command if the decision
+`license-gplv3-proposal` at commit `e3af8ec`, unmerged, is no longer available: the owner had it deleted
+from the local repository and from `origin` on 2026-09-16. It would have to be reconstructed if the decision
 ever changes — for example if we decide to adopt OpenRA's trait/activity architecture wholesale instead
 of writing our own, or to publish the project as an open-source community game.
 

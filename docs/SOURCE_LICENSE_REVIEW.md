@@ -10,7 +10,9 @@ The owner requested that provenance investigation be paused and development cont
 
 `docs/OPENRA_REFERENCE.md` records the project decision to remain closed source and use OpenRA only as a design reference. `THIRD_PARTY.md` also describes OpenRA as reviewed only. The README describes a rights-retained repository, with no root `LICENSE` file.
 
-The current `Scripts/` tree nevertheless contains 33 license headers: 32 say `GPL-3.0-or-later (see LICENSE)` and one says `GNU-3.0-or-later (see LICENSE)`. These headers are retained pending reconciliation. The README policy must not be used to silently override them.
+The `Scripts/` tree contained 33 license headers: 32 said `GPL-3.0-or-later (see LICENSE)` and one said `GNU-3.0-or-later (see LICENSE)`.
+
+**Owner decision, 2026-09-16: the 33 notices were removed.** The owner directed that they be deleted so the tree matches the recorded closed-source policy, and a root `LICENSE` was added. This is a policy decision by the owner, who holds that authority - it is **not** a finding about where the code came from, and the required resolution below remains unfinished. Every file listed here, the commit that introduced its notice and the upstream screen stay recorded in `playtests/license-header-history.json`, `tools/verify_source_notices.py` fails the release sweep if a foreign notice reappears or if this record and that history are deleted, and no per-file ownership claim is made over these files in the root `LICENSE` while their origin is open.
 
 ## What Git establishes
 
