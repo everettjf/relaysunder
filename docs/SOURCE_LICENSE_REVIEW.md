@@ -44,6 +44,54 @@ support: a conclusion that they were inserted in error, or that the code is orig
 messages are first-party *descriptions of the work*, and a description is not evidence of authorship.
 The full per-file table is `playtests/license-header-history.json`.
 
+## Per-file evidence, measured 2026-09-16
+
+Four axes for each of the 33, all reproducible from the repository. `project types referenced` counts the
+distinct types this project defines for itself that the file mentions, so a self-contained module copied
+from elsewhere would score near zero; every file scores at least one, and the lowest is
+`HierarchicalPath.cs` at one, which is what an algorithm looks like rather than a feature. `OpenRA screen
+matches` is the exact eight-line window screen against 1,309 upstream files. The last column is the
+history table's `file_existed_before_header_commit`.
+
+| file | lines | project types referenced | OpenRA screen matches | notice present at first commit |
+|---|---|---|---|---|
+| ReplayFileTests.cs | 141 | 12 | 0 | no |
+| ReplayDiagnostics.cs | 144 | 10 | 0 | no |
+| SkirmishCompare.cs | 178 | 9 | 0 | no |
+| Warhead.cs | 236 | 9 | 0 | no |
+| ReplayAudit.cs | 371 | 8 | 0 | no |
+| ReplayComparison.cs | 179 | 8 | 0 | no |
+| SuperweaponPowers.cs | 338 | 8 | 0 | no |
+| WarheadTests.cs | 145 | 8 | 0 | no |
+| ChronoFieldTests.cs | 203 | 7 | 0 | no |
+| ReplayDiffTests.cs | 69 | 7 | 0 | no |
+| ReplayStorage.cs | 180 | 7 | 0 | no |
+| StrikeAircraftTests.cs | 232 | 7 | 0 | no |
+| SuperweaponTests.cs | 171 | 7 | 0 | no |
+| ReplayDiff.cs | 106 | 6 | 0 | no |
+| SkirmishCompareTests.cs | 72 | 6 | 0 | no |
+| Superweapons.cs | 258 | 6 | 0 | no |
+| PlateauAuthoringTests.cs | 92 | 5 | 0 | no |
+| PlateauTests.cs | 77 | 5 | 0 | no |
+| ReplayDiagnosticsPanel.cs | 97 | 5 | 0 | no |
+| LocalizationTests.cs | 82 | 4 | 0 | no |
+| ReplayBrowser.cs | 193 | 4 | 0 | no |
+| ReplayComparisonPanel.cs | 64 | 4 | 0 | no |
+| StrikeAirAudit.cs | 163 | 4 | 0 | no |
+| SuperweaponAudit.cs | 333 | 4 | 0 | no |
+| HierarchicalPath.cs | 403 | 3 | 0 | no |
+| PathBurstTests.cs | 57 | 3 | 0 | no |
+| ReplayDiffPanel.cs | 112 | 3 | 0 | no |
+| ReplayOrdersPanel.cs | 151 | 3 | 0 | no |
+| Transport.cs | 166 | 3 | 0 | no |
+| HierarchicalPathTests.cs | 75 | 2 | 0 | no |
+| Localization.cs | 170 | 2 | 0 | no |
+| ResizeLayoutAudit.cs | 144 | 1 | 0 | no |
+| SessionSettings.cs | 66 | 0 | 0 | no |
+
+One file has been rewritten since: `HierarchicalPath.cs`, from the HPA* design to the same policy, on
+2026-09-16. That is a risk reduction and not a clearance, and `docs/NOTICE_REWRITE_COST.md` says why.
+
 ## Upstream screening
 
 The original checkout was absent, so a fresh temporary checkout was obtained from the public OpenRA repository. Its full revision is `f3ec7f8e1593b482f85fd101652deb740c33dee6`, matching the reference document. Screening the 33 affected files against 1,309 C# files in `OpenRA.Game` and `OpenRA.Mods.Common` found no exact matching windows of eight retained lines after whitespace normalization. The reproducible command is `python3 tools/screen_openra_source.py /path/to/OpenRA`; results and exclusions are in `playtests/openra-source-screen.json`.

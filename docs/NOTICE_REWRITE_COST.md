@@ -90,6 +90,26 @@ dedicated test files. Rewriting it spec-first, from the paper rather than from t
 the one case where the result is meaningfully less derivative than what is there now - and even then
 it is a risk reduction, not a clearance, because the same person has read both versions.
 
+## What was actually done
+
+`HierarchicalPath.cs` was rewritten on 2026-09-16, spec-first against the HPA* design rather than by
+editing the old file: separate node sets for the abstract and cluster-local searches, entrance discovery
+in a single pass with a shared predicate, one cache entry per abstract edge with an explicit
+routable flag instead of two parallel dictionaries and an empty path meaning failure, and its own
+scratch state instead of borrowing the flat search's arrays. The policy is unchanged - 12-cell clusters,
+four-cell entrance sampling, blocked cells always kept, live edge weights against the current building
+set, failures cached, stitched route validated with a fallback to the flat search - because that policy
+is this project's measured design rather than something the paper prescribes.
+
+The public contract was held: all 9 assertions in `HierarchicalPathTests` and `PathBurstTests` pass, and
+`TESTS_OK 2338` is unchanged. `--routing-benchmark --routing-units=64 --routing-hierarchical` over the
+eight shipped maps gives a median repath of 1.213 ms against the previous 1.623 ms, a combined P95 of
+0.768 ms against 0.732 ms, and 20,265 bytes per tick against 20,522 - equivalent within noise, with no
+regression to justify reverting. The first attempt did regress: it merged the abstract search's node set
+with the local breadth-first search's, so every local hop erased the abstract state, and the test caught
+it on the first assertion. That is the reason the tests exist and the reason this is worth doing behind
+a suite rather than by inspection.
+
 **Everything else is a records problem, not a code problem.** The introduction history shows 33 of 33
 files appearing with their notice already attached, every introduction commit a first-party feature
 commit, none describing its file as ported or adapted, and an upstream screen against 1,309 OpenRA
