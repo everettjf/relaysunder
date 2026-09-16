@@ -36,6 +36,7 @@ public partial class Main
             });
             row++;buildButtons[k]=button;StyleCatalogButton(button,k);
         }
+        RefreshBuildCatalog();
         trainTab=new Control{Position=new(18,166),Size=new(256,390),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(trainTab);
         var trainScroll=new ScrollContainer{Size=new(256,326),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};trainTab.AddChild(trainScroll);
         var troopsList=new Control{CustomMinimumSize=new(238,((Content.Troops.Length+1)/2)*96)};trainScroll.AddChild(troopsList);
@@ -110,6 +111,28 @@ public partial class Main
     // while nothing changed, which was the largest per-frame allocation in the whole frame.
     private readonly System.Collections.Generic.Dictionary<Kind,string> catalogTrainStatus=new();
     private readonly System.Collections.Generic.Dictionary<Kind,string> catalogBuildStatus=new();
+    // A faction cannot own another faction's superweapons, so those rows are removed from the catalog rather
+    // than listed and refused. A locked row is not something the player can work toward - it reads as an
+    // unlock the game forgot to explain - and the answer, that it belongs to a faction you did not pick this
+    // match, is not a build-order decision. The simulation still refuses them (BuildRequirement) and the unit
+    // encyclopedia still describes them, so nothing about the rival factions is hidden from a player who goes
+    // looking; it is only out of the build list. The dictionary keeps every kind, so the construction-progress
+    // lookup and the audits that ask whether a kind is in the catalog keep their meaning.
+    private void RefreshBuildCatalog()
+    {
+        int slot=0;
+        foreach(var kind in Content.Buildings)
+        {
+            var button=buildButtons[kind];
+            bool owned=FactionRoster.Get(sim.Teams[0].Faction,kind).Available;
+            button.Visible=owned;
+            if(!owned)continue;
+            button.Position=new((slot%2)*120,(slot/2)*96);
+            slot++;
+        }
+        // Compacted height, so the list does not keep empty rows where the removed buildings used to be.
+        buildList.CustomMinimumSize=new(238,((slot+1)/2)*96);
+    }
     private readonly System.Collections.Generic.Dictionary<Kind,Unit> catalogConstruction=new();
     private bool catalogBuildSuspended;
     private Faction? catalogFaction;
@@ -129,7 +152,7 @@ public partial class Main
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle
         // forces one full refresh of both catalogs.
-        if(catalogBuildSuspended!=BattleSuspended||catalogFaction!=e.Faction){catalogBuildSuspended=BattleSuspended;catalogFaction=e.Faction;catalogTrainStatus.Clear();catalogBuildStatus.Clear();}
+        if(catalogBuildSuspended!=BattleSuspended||catalogFaction!=e.Faction){catalogBuildSuspended=BattleSuspended;catalogFaction=e.Faction;catalogTrainStatus.Clear();catalogBuildStatus.Clear();RefreshBuildCatalog();}
         foreach(var pair in trainButtons)
         {
             var d=Content.Get(pair.Key);var factory=Producer(pair.Key);
@@ -169,6 +192,7 @@ public partial class Main
             }
         foreach(var pair in buildButtons)
         {
+            if(!pair.Value.Visible)continue;
             pair.Value.ToggleMode=true;pair.Value.SetPressedNoSignal(placing==pair.Key);
             var d=Content.Get(pair.Key);string requirement=sim.BuildRequirement(0,pair.Key);
             CatalogStatus line=

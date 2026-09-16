@@ -1174,6 +1174,15 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--sidebar-render"))
             {
+                // The catalog is faction-specific, so it is captured once per faction: a locked building is not
+                // listed at all, and the rows above it close up rather than leaving the gap it used to occupy.
+                var catalogFactionBefore=sim.Teams[0].Faction;
+                foreach(var faction in Factions.Playable)
+                {
+                    sim.Teams[0].Faction=faction;UpdateEconomyUI();
+                    await Capture($"sidebar-catalog-{faction.ToString().ToLowerInvariant()}");
+                }
+                sim.Teams[0].Faction=catalogFactionBefore;UpdateEconomyUI();
                 buildButtons[Kind.PowerPlant].EmitSignal(Button.SignalName.Pressed);
                 await Capture("sidebar-placement");
                 if(placing!=Kind.PowerPlant||!buildButtons[Kind.PowerPlant].ButtonPressed||buildButtons.Values.Count(b=>b.ButtonPressed)!=1||!economyHint.Text.Contains("Esc to cancel"))

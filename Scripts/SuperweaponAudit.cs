@@ -58,6 +58,24 @@ public partial class Main
             string gate=sim.BuildRequirement(0,Kind.StormConduit);
             if(gate!="Requires completed vehicle factory.")
                 throw new Exception($"The conduit should require a plant: {gate}");
+            // The catalog is faction-specific: the player is shown their own superweapons and not the rival's,
+            // because a locked row is not something they can work toward. Asserted per faction, on the rendered
+            // catalog, so a regression that lists a building the player can never build fails here.
+            var catalogOwnership=new (Faction Faction,Kind Own,Kind Foreign)[]
+            {
+                (Faction.Bastion,Kind.StormConduit,Kind.MissileSilo),
+                (Faction.Veil,Kind.MissileSilo,Kind.StormConduit),
+                (Faction.Resonance,Kind.SignalSpire,Kind.ChronoChamber),
+            };
+            foreach(var (faction,own,foreign) in catalogOwnership)
+            {
+                sim.Teams[0].Faction=faction;UpdateEconomyUI();
+                if(!buildButtons[own].Visible)
+                    throw new Exception($"The {faction} catalog hid its own superweapon {own}");
+                if(buildButtons[foreign].Visible)
+                    throw new Exception($"The {faction} catalog still listed the rival superweapon {foreign}");
+            }
+            sim.Teams[0].Faction=ownFaction;UpdateEconomyUI();
             // The whole tech chain is walked through the real build path - the factory itself needs a barracks -
             // trying the cells around the core until one is free and inside the build area.
             // Search the actual construction area rather than eight old three-cell

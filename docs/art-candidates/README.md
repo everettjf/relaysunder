@@ -51,3 +51,13 @@ The data never changed. Canyon Pass always had two ridgelines with three crossin
     /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --native-resolution --map-picker-render --capture-dir=.build-cache/map-picker
 
 The fixture asserts on each rendered preview, against the same palette the preview draws with, that the ground is drawn, that a map with water shows water, and that a map with raised tiles shows crests. Both halves were checked in both directions: rendering the preview as a flat fill fails with `Map 1 preview hides its 24 raised tiles: 0 crest pixels`, and switching the water fill off fails with `Map 2 preview hides its 480 water tiles: 123 water pixels`. It runs as the `map picker` gate in the release sweep.
+
+# Build catalog — one list per faction
+
+`build-catalog-per-faction.png` shows the build list for Bastion, Veil and Resonance. Each ends with the superweapons that faction actually owns; the other factions' are not listed at all, and the rows above close up rather than leaving the gap they used to occupy.
+
+A locked row is not something the player can work toward. "Needs Veil tech" invited the question of how to unlock it, and the honest answer - that it belongs to a faction you did not pick this match - is not a build-order decision. The check order made it worse: `Simulation.BuildRequirement` tests the faction lock before credits and prerequisites, so the row could never light up during that match.
+
+    /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --camera-render-audit --native-resolution --sidebar-render --capture-dir=.build-cache/sidebar
+
+The capture now runs once per faction. The gate that guards this was strengthened rather than relaxed: it used to assert only that the storm conduit was present in the catalog dictionary, which stayed true after the change and therefore proved nothing. It now asserts per faction, on the built catalog, that the owned superweapon is visible and the rival's is not, and the simulation still refuses the foreign building so the rules and the interface cannot drift apart.
