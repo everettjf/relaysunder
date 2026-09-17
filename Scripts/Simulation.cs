@@ -301,12 +301,51 @@ public sealed partial class Simulation
     // waiting keeps its place in the queue but the goal is overwritten, so the drain always serves the
     // newest plan and a superseded request can never leave a unit marked as waiting.
     private readonly Queue<int> pendingRepathOrder=new();
-    private readonly Dictionary<int,(int X,int Y)> pendingRepathGoals=new();
+    // The wait clock is the time the newest goal was queued, so a unit re-ordered while waiting is
+    // measured from the order it will actually be served, not from a request that was replaced.
+    private readonly Dictionary<int,(int X,int Y,float At)> pendingRepathGoals=new();
     private int repathBudget=MaxRepathsPerTick;
     public int PendingRepaths=>pendingRepathOrder.Count;
     public long RepathTicks;public long RepathComputations;
     public long DrainSuperseded,DrainGone,DrainAlready,DrainGoalChanged;
-    public void ResetPathPlanning(){pendingRepathOrder.Clear();pendingRepathGoals.Clear();repathBudget=MaxRepathsPerTick;}
+    // Wait time of a deferred request, in simulated seconds: from being queued to its path being
+    // computed. Constant memory — one tick-wide histogram plus an overflow bucket — so a twenty-minute
+    // six-way fixture reports a real distribution instead of the sampled snapshots the older runs had.
+    // Only requests that actually waited and were then computed are sampled: an immediate request never
+    // waited, and a request dropped because a newer order replaced it is counted by the drain counters
+    // instead, so neither can be mistaken for queue latency.
+    public const int PathWaitBuckets=64;
+    private readonly long[] pathWaitHistogram=new long[PathWaitBuckets+1];
+    public long PathWaitSamples;
+    public double PathWaitMaxSeconds;
+    private void RecordPathWait(float seconds)
+    {
+        PathWaitSamples++;
+        if(seconds>PathWaitMaxSeconds)PathWaitMaxSeconds=seconds;
+        int bucket=(int)(seconds*30f);
+        if(bucket<0)bucket=0;
+        if(bucket>=PathWaitBuckets)bucket=PathWaitBuckets;
+        pathWaitHistogram[bucket]++;
+    }
+    // Upper bound of the bucket holding the requested quantile, in simulated seconds. The overflow
+    // bucket reports the observed maximum, which is the honest answer for the tail it represents.
+    public double PathWaitQuantile(double q)
+    {
+        if(PathWaitSamples==0)return 0;
+        long target=Math.Max(1,(long)Math.Ceiling(PathWaitSamples*q));
+        long seen=0;
+        for(int i=0;i<=PathWaitBuckets;i++)
+        {
+            seen+=pathWaitHistogram[i];
+            if(seen>=target)return i>=PathWaitBuckets?PathWaitMaxSeconds:(i+1)/30.0;
+        }
+        return PathWaitMaxSeconds;
+    }
+    public void ResetPathPlanning()
+    {
+        pendingRepathOrder.Clear();pendingRepathGoals.Clear();repathBudget=MaxRepathsPerTick;
+        System.Array.Clear(pathWaitHistogram);PathWaitSamples=0;PathWaitMaxSeconds=0;
+    }
     public long PathSearches,PathExpansions;
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false)
     {
@@ -409,7 +448,7 @@ public sealed partial class Simulation
         }
         var cell=Cell(u.Goal);
         if(!pendingRepathGoals.ContainsKey(u.Id))pendingRepathOrder.Enqueue(u.Id);
-        pendingRepathGoals[u.Id]=(cell.X,cell.Y);
+        pendingRepathGoals[u.Id]=(cell.X,cell.Y,Time);
     }
     // Exposed so the rule suite can tell "still waiting for its turn" apart from "has no route".
     public bool PathPending(Unit u)=>pendingRepathGoals.ContainsKey(u.Id);
@@ -438,6 +477,7 @@ public sealed partial class Simulation
             var cell=Cell(unit.Goal);
             if(cell.X!=goal.X||cell.Y!=goal.Y){DrainGoalChanged++;continue;}
             ComputePath(unit);
+            RecordPathWait(Time-goal.At);
         }
     }
     public const int MaxQueuedOrders=8;

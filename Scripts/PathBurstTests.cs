@@ -19,8 +19,20 @@ public static class PathBurstTests
         long computed=sim.RepathComputations-before;
         check(computed<=Simulation.MaxRepathsPerTick,$"path burst: one tick computes at most {Simulation.MaxRepathsPerTick} paths (computed {computed})");
         check(sim.PendingRepaths>0,"path burst: the rest of a large order waits for later ticks");
+        // Wait reporting must describe the queue, not count every path as a delay: the requests served
+        // inside this tick never waited, so the distribution starts empty and only the drain fills it.
+        check(sim.PathWaitSamples==0,"path burst: a request computed immediately is not reported as waiting");
+        check(sim.PathWaitMaxSeconds==0,"path burst: no wait is reported before the queue is drained");
         for(int i=0;i<120&&sim.PendingRepaths>0;i++)sim.Tick(1f/30);
         check(sim.PendingRepaths==0,"path burst: the queue drains completely");
+        check(sim.PathWaitSamples>0&&sim.PathWaitMaxSeconds>0,
+            $"path burst: deferred requests report a positive wait (samples {sim.PathWaitSamples}, max {sim.PathWaitMaxSeconds:0.000}s)");
+        // Percentiles are reported as the upper edge of one-tick buckets, so they may exceed the slowest
+        // sample by up to a tick; the point of the check is that they are not wildly above it.
+        check(sim.PathWaitQuantile(.5)<=sim.PathWaitMaxSeconds+1.0/30.0&&sim.PathWaitQuantile(1)<=sim.PathWaitMaxSeconds+1.0/30.0,
+            "path burst: wait percentiles stay within one bucket of the observed maximum");
+        check(sim.PathWaitSamples<=sim.RepathComputations,
+            "path burst: deferred waits cannot outnumber the paths that were computed");
         // A unit that reached its goal has an empty path on purpose, so arrival counts as success.
         check(units.All(u=>u.Path.Count>0||u.Position.DistanceTo(u.Goal)<1.6f),
             "path burst: every unit receives its route or reaches its goal");

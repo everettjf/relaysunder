@@ -90,6 +90,10 @@ public partial class Main
                 focusedPercent=100.0*focused/frames.Count,
                 focusBreakdown=new{classification="Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed",
                     focused=FocusSummary(focusedFrames),unfocused=FocusSummary(unfocusedFrames),transition=FocusSummary(transitionFrames)},
+                pathWait=new{classification="Simulated seconds from a deferred request being queued to its path being computed; immediate requests never waited and superseded drop-outs are excluded, so samples are the queue latency that pendingPaths snapshots could only guess at",
+                    samples=sim.PathWaitSamples,computed=sim.RepathComputations,deferredShare=sim.RepathComputations==0?0:(double)sim.PathWaitSamples/sim.RepathComputations,
+                    p50Seconds=sim.PathWaitQuantile(.5),p95Seconds=sim.PathWaitQuantile(.95),p99Seconds=sim.PathWaitQuantile(.99),maxSeconds=sim.PathWaitMaxSeconds,
+                    drainSuperseded=sim.DrainSuperseded,drainGone=sim.DrainGone,drainAlready=sim.DrainAlready,drainGoalChanged=sim.DrainGoalChanged},
                 samples,unitDrawingIncludingWarmup=unitDrawTotals.Select(pair=>new{kind=pair.Key.ToString(),totalMs=pair.Value.Milliseconds,draws=pair.Value.Draws}).ToArray(),hash=sim.WorldHash()};
             Directory.CreateDirectory(".build-cache");File.WriteAllText($".build-cache/participant-native-stress-{seconds}.json",JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
             if(minimum<384)throw new Exception("Native stress lost required unit population");

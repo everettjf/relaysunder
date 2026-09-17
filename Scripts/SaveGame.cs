@@ -198,7 +198,9 @@ sim.Fields.Clear();foreach(var field in s.Fields)sim.Fields.Add(field);sim.Rocks
             foreach(var request in s.PathRequests)
             {
                 sim.pendingRepathOrder.Enqueue(request.Id);
-                if(request.X is int x&&request.Y is int y)sim.pendingRepathGoals[request.Id]=(x,y);
+                // The wait clock restarts at the restored time: the save stores the queue, not how long the
+                // original session had already waited, so a loaded game cannot report a wait it never had.
+                if(request.X is int x&&request.Y is int y)sim.pendingRepathGoals[request.Id]=(x,y,sim.Time);
             }
         }
         if(sim.Participants!=null)
