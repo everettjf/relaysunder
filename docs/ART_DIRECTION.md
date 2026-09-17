@@ -130,3 +130,37 @@ lightning-strike frame 3.2–4.0 ms and the warhead blast 3.05 ms, against the 1
 over one tree produce identical frames, which is what makes the captures comparable across a change. The
 captures themselves follow the repository's screenshot policy and stay local (`--capture-dir`), like every
 other native diagnostic frame; the audit is the committed part.
+
+## Direct fire: a round crosses the gap and leaves a mark
+
+Every weapon that resolves on the tick it fires — tank, turret, core gun, rifle, rocket team, Hornet, Marauder,
+Kestrel, Sentinel — used to share one mark: a single 1.2 px pale line from the muzzle to the target that lived
+for 0.14 s, plus two small flash circles for the tank and turret only. At playing zoom that line read as part
+of the tank's own barrel, and nothing at all happened where the round landed, so a firefight had no visual
+answer to "who is hitting whom".
+
+Delayed ordnance already had a flight model and is unchanged: artillery and Atlas shells arc in `Shells`,
+cruise missiles and the superweapon warhead have their own renderers. What changed is the direct-fire layer,
+which now has the same three beats for every family and differs in colour, weight and speed between them.
+
+- **Muzzle flash.** A short convex kite along the barrel plus a hot core, gone in 80 ms. Every family gets one,
+  so a rifle and a rail shot are told apart at the muzzle as well as at the target.
+- **Travelling head with a trail.** The round crosses the gap over part of the shot's 0.24-second life rather
+  than appearing at the target instantly: a bright head, a white core, a coloured trail, and for rockets and
+  air-to-air missiles a few smoke puffs that outlive the head. Speed is per family, so an AP shell arrives in
+  the first third of the life and a rocket in the last third.
+- **Impact burst.** Once the round has arrived, sparks are thrown back along the surface it came in on — with
+  lengths that differ spark by spark, derived from the hit position rather than a random source — under a flash
+  and an expanding ring. A rocket or gunship hit is heavier, a drone's chin gun lands two extra small strikes,
+  and Bastion's fragmentation spray and the delayed-shell hit keep the even star that a burst without a
+  direction should have.
+- **Flak.** The Sentinel does not fire a tracer to the aircraft: its shell climbs about three quarters of the
+  way and bursts into a grey puff cloud where the target is, which is what makes anti-air read differently from
+  anti-tank.
+
+`--effects-audit` grew to thirty-nine states: a flight frame and a hit frame for each weapon family, the
+delayed ordnance in mid-flight, and a firefight at the zoom the game is actually played at, where the families
+have to stay distinguishable side by side. Two runs over one tree produce identical frames, verified 39/39 by
+hash. Measured at 3840×2160 the direct-fire layer is cheap: a shot frame costs 1.4–2.3 ms of `Main._Draw`
+submission and the play-zoom firefight 1.56 ms, against the 16.67 ms budget and the 2.1–2.6 ms an area effect
+already costs.

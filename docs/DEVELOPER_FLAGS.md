@@ -224,7 +224,7 @@ Flags: 230.
 | `--tank-fire-render` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
 | `--tank-pose-cache` | `Scripts/TankPoseCache.cs` | 新增 --tank-pose-cache 实验路径，按精确朝向、配色和细节级别缓存，最多 64 张 512² 带 mipmap 纹理；超过精度范围回到直接绘制。默认关闭。 |
 | `--tempest-performance` | `Scripts/CameraRenderAudit.cs` | not described in prose yet |
-| `--effects-audit` | `Scripts/Main.cs` | Renders every area and superweapon effect through the real drawing code and saves one capture per state, printing the draw-callback cost of each captured frame (`EFFECT_COST <state> at <time> drawMs=<n>`). A visual harness for art review, not a rule gate: the states are deterministic, so two runs over one tree produce identical frames. Run it in a window with `--capture-dir=<dir>`. See [art direction](ART_DIRECTION.md). |
+| `--effects-audit` | `Scripts/Main.cs` | Renders thirty-nine states - every area and superweapon effect, plus a flight frame and a hit frame for each direct-fire weapon family and a firefight at playing zoom - through the real drawing code and saves one capture each, printing the draw-callback cost of every captured frame (`EFFECT_COST <state> at <time> drawMs=<n>`). A visual harness for art review, not a rule gate: the states are deterministic, so two runs over one tree produce identical frames. Run it in a window with `--capture-dir=<dir>`. See [art direction](ART_DIRECTION.md). |
 | `--terrain-audit` | `Scripts/Main.cs`, `tools/verify_release.py` | offset. --terrain-audit verifies the ordering with real pixels: the structure behind loses part of |
 | `--threat-aware-player` | `Scripts/SkirmishBenchmark.cs` | not described in prose yet |
 | `--three-faction-ui-audit` | `Scripts/Main.cs` | not described in prose yet |
