@@ -33,8 +33,15 @@ public partial class Main
         var recruit=trainButtons[Kind.Tidebreaker];var list=(ScrollContainer)recruit.GetParent().GetParent();list.ScrollVertical=10000;
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         if(recruit.Disabled||!list.GetGlobalRect().Encloses(recruit.GetGlobalRect()))throw new Exception("Frigate recruit button unavailable or clipped");
-        credits=sim.Teams[0].Credits;recruit.EmitSignal(Button.SignalName.Pressed);
-        if(yard.Queue.Count!=1||yard.Queue[0].Kind!=Kind.Tidebreaker||sim.Teams[0].Credits!=credits-Content.Get(Kind.Tidebreaker).Cost)throw new Exception("Frigate recruit button failed");
+        credits=sim.Teams[0].Credits;
+        // Re-read the requirement at press time. The button's Disabled flag was refreshed before two awaited
+        // frames, so a state change in between leaves a stale "enabled" button and this check failing with no
+        // clue which condition moved - which is what happened on the release sweep and never in isolation.
+        string ready=sim.RecruitmentRequirement(0,Kind.Tidebreaker,yard.Id);
+        recruit.EmitSignal(Button.SignalName.Pressed);
+        if(yard.Queue.Count!=1||yard.Queue[0].Kind!=Kind.Tidebreaker||sim.Teams[0].Credits!=credits-Content.Get(Kind.Tidebreaker).Cost)
+            throw new Exception($"Frigate recruit button failed: requirementAtPress=\"{ready}\" queue={yard.Queue.Count} "
+                +$"credits={sim.Teams[0].Credits} expected={credits-Content.Get(Kind.Tidebreaker).Cost} charged={credits-sim.Teams[0].Credits}");
         for(int i=0;i<750;i++)sim.Tick(1f/30);
         var ship=sim.Units.SingleOrDefault(u=>u.Kind==Kind.Tidebreaker);
         if(ship==null||ship.Goal.DistanceTo(rally)>.01f||!sim.SeaWalkable(Simulation.Cell(ship.Position)))throw new Exception("UI-produced frigate failed water launch/rally");

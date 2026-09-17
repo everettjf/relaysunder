@@ -234,7 +234,13 @@ public partial class Main
                 throw new Exception("Final recruit row is clipped or overlaps queue information");
             sim.Teams[0].Credits=2000;var airProducer=sim.Spawn(0,Kind.DroneBay,new(7,11));selected.Clear();selected.Add(airProducer.Id);UpdateEconomyUI();
             int queued=airProducer.Queue.Count;float credits=sim.Teams[0].Credits;
-            if(kestrelButton.Disabled)throw new Exception("Available interceptor recruit button disabled");
+            // Say why, not just that: this check ran green three times in isolation and failed inside the
+            // release sweep, which is the signature of a state-dependent assertion rather than a broken one.
+            string why=sim.RecruitmentRequirement(0,Kind.Kestrel,airProducer.Id);
+            if(kestrelButton.Disabled)
+                throw new Exception($"Available interceptor recruit button disabled: requirement=\"{why}\" "
+                    +$"producerReady={airProducer.Ready} construction={airProducer.Construction} queue={queued} "
+                    +$"mobile={sim.ReservedMobileCount(0)}/{Simulation.UnitCap} credits={sim.Teams[0].Credits}");
             kestrelButton.EmitSignal(Button.SignalName.Pressed);
             if(airProducer.Queue.Count!=queued+1||airProducer.Queue.Last().Kind!=Kind.Kestrel||sim.Teams[0].Credits!=credits-Content.Get(Kind.Kestrel).Cost)
                 throw new Exception("Recruit button failed to queue and charge interceptor");
