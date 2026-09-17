@@ -295,44 +295,46 @@ public partial class Main
         foreach(var shift in sim.ChronoShifts)
         {
             var color=shift.Team==0?new Color("bda6ff"):new Color("ff9a7a");
-            var ring=Enumerable.Range(0,65).Select(i=>Project(shift.Target+Vector2.FromAngle(i*Mathf.Tau/64)*3f)).ToArray();
-            DrawPolyline(ring,color,2,true);
-            // Every unit that will move is marked, which is what makes the shift readable to both sides.
+            EffectBasis(shift.Target,out var center,out var ex,out var ey);
+            DrawPolyline(EffectArt.Loop(center,ex,ey,3f,40),color,2,true);
+            // Light pillars on the roof of every unit that will move: the marker is what makes the shift
+            // readable to both sides, and it belongs above the troops rather than painted on the ground.
             foreach(var unit in sim.ChronoMovers(shift.Team,shift.Target))
             {
                 var at=Project(unit.Position);
                 DrawArc(at,7,0,Mathf.Tau,20,color,2,true);
-                DrawLine(at,Project(shift.Target),color with{ A=(byte)70 },1,true);
+                DrawLine(at,at-new Vector2(0,26+6*MathF.Sin(sim.Time*4+unit.Id)),new Color(color,.55f),2,true);
+                DrawLine(at,Project(shift.Target)+new Vector2(0,-6),color with{ A=(byte)70 },1,true);
             }
-            if(ViewerVisible(shift.Target))WorldLabel(Project(shift.Target)+new Vector2(0,-28),Loc.T("CHRONO ARRIVAL"),13,color);
+            if(ViewerVisible(shift.Target))
+            {
+                // A column of light at the arrival point: the destination, not just an outline.
+                for(int band=0;band<3;band++)
+                    DrawLine(center+new Vector2(0,-70+band*16),center+new Vector2(0,4),new Color(color,.10f+.06f*band),16-band*4,true);
+                WorldLabel(center+new Vector2(0,-42),Loc.T("CHRONO ARRIVAL"),13,color);
+            }
         }
         foreach(var field in sim.Fields)
         {
             var color=field.Team==0?new Color("8fd0ff"):new Color("ff9a7a");
-            var centre=Project(field.Center);
-            var ring=Enumerable.Range(0,65).Select(i=>Project(field.Center+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.FieldRadius)).ToArray();
-            DrawColoredPolygon(ring,color with{ A=(byte)34 });
-            DrawPolyline(ring,color,2,true);
-            for(int spoke=0;spoke<4;spoke++)
-            {
-                var edge=Project(field.Center+Vector2.FromAngle(spoke*Mathf.Tau/4)*Simulation.FieldRadius);
-                DrawLine(centre+new Vector2(0,-26),edge,color with{ A=(byte)90 },1,true);
-            }
-            WorldLabel(centre+new Vector2(0,-34),Loc.T("AEGIS FIELD"),13,color);
+            EffectBasis(field.Center,out var center,out var ex,out var ey);
+            // The shell sits above the troops: a dome that is drawn under them cannot enclose anything.
+            EffectArt.Dome(this,center,ex,ey,Simulation.FieldRadius,color,1f,sim.Time);
+            WorldLabel(center+new Vector2(0,-58),Loc.T("AEGIS FIELD"),13,color);
         }
         if(targetingChrono&&mouse.X<BattleRight)
         {
             var at=Unproject(mouse);
-            var ring=Enumerable.Range(0,65).Select(i=>Project(at+Vector2.FromAngle(i*Mathf.Tau/64)*3f)).ToArray();
-            DrawPolyline(ring,new Color("bda6ff"),2,true);
-            WorldLabel(Project(at)+new Vector2(0,-28),Loc.T("CLICK TO SHIFT / CHRONO"),13,new Color("bda6ff"));
+            EffectBasis(at,out var center,out var ex,out var ey);
+            DrawPolyline(EffectArt.Loop(center,ex,ey,3f,40),new Color("bda6ff"),2,true);
+            WorldLabel(center+new Vector2(0,-30),Loc.T("CLICK TO SHIFT / CHRONO"),13,new Color("bda6ff"));
         }
         if(targetingField&&mouse.X<BattleRight)
         {
             var at=Unproject(mouse);
-            var ring=Enumerable.Range(0,65).Select(i=>Project(at+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.FieldRadius)).ToArray();
-            DrawPolyline(ring,new Color("8fd0ff"),2,true);
-            WorldLabel(Project(at)+new Vector2(0,-28),Loc.T("CLICK TO RAISE / FIELD"),13,new Color("8fd0ff"));
+            EffectBasis(at,out var center,out var ex,out var ey);
+            DrawPolyline(EffectArt.Loop(center,ex,ey,Simulation.FieldRadius,48),new Color("8fd0ff"),2,true);
+            WorldLabel(center+new Vector2(0,-30),Loc.T("CLICK TO RAISE / FIELD"),13,new Color("8fd0ff"));
         }
     }
 }

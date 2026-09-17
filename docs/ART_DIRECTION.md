@@ -99,3 +99,34 @@ instead of 0, which the sprite gate reports as `canvas corners must be transpare
 fully transparent; the change is one pixel of alpha on an otherwise identical RGBA canvas, the recorded
 inventory hash and byte count were updated to match, and `tools/verify_sprite_assets.py` and
 `tools/verify_asset_inventory.py --release` both pass. Evidence: `playtests/release-asset-gates.log`.
+
+## Effect layer: ground below the units, air above them
+
+The area and superweapon effects used to be painted in one place, after the units. That is why a lightning
+storm read as a white range indicator: its radius was one semi-transparent polygon drawn over the troops
+standing inside it, with three plain white sticks for the bolts. The effects are now split by height.
+
+- `DrawEffectGround()` runs directly after the terrain and battle scars, before the unit pass, and owns every
+  ground-level layer: the charged storm field, the Aegis footprint, radiation, the warhead's ground flash, the
+  signal and support target fields and the chrono arrival mark. A radius therefore tints and shades the
+  battlefield underneath the troops instead of covering them.
+- Each effect's own draw call, which still runs after the units, owns the air half: bolts, clouds, impact
+  flashes, shock rings, the dome shell, shells, tracers and labels.
+- `EffectArt` holds the shared painters. The dimetric projection is affine, so a world circle is passed as a
+  centre plus the projected world basis and drawn as one ellipse — the same shape the old ring code sampled
+  point by point, with 40–65 fewer projections per ring. Every shape is a pure function of its arguments and
+  of simulation time; nothing reads a random source, so a replay and a capture reproduce the same picture.
+
+What the storm is now: a shaded, banded field with charge rings and twinkling sparks, a dashed boundary that
+rotates, a telegraph that tightens and gathers, and — on every pulse — a charged cloud that a sharply kinked,
+forked bolt drops out of, with an impact flash and a scorched plate where it lands. The same vocabulary covers
+the warhead (hot flash, shock rings, rising dust column), the Aegis field (a hemisphere shell over the troops),
+radiation (a contaminated field with drifting motes) and the signal storm (a violet suppression field).
+
+`--effects-audit` renders eighteen states through the real drawing code and saves one capture each, and prints
+the draw-callback cost of the captured frame (`EFFECT_COST <state> at <time> drawMs=<n>`). Measured at
+3840×2160 on the current Mac: a frame with no area effect costs 2.23 ms of `Main._Draw` submission, a
+lightning-strike frame 3.2–4.0 ms and the warhead blast 3.05 ms, against the 16.67 ms draw budget. Two runs
+over one tree produce identical frames, which is what makes the captures comparable across a change. The
+captures themselves follow the repository's screenshot policy and stay local (`--capture-dir`), like every
+other native diagnostic frame; the audit is the committed part.

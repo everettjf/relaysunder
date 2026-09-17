@@ -234,6 +234,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return;}
         if(OS.GetCmdlineUserArgs().Contains("--superweapon-audit")){SetProcess(false);_=AuditSuperweapon();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--effects-audit")){_=AuditEffects();return;}
         if(OS.GetCmdlineUserArgs().Contains("--strike-air-audit")){SetProcess(false);_=AuditStrikeAir();return;}
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }
@@ -944,6 +945,9 @@ public partial class Main : Node2D
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWater();RecordDrawPhase("water",phaseStart);
         DrawBattleScars();
+        // Ground half of the area effects, under the units: a radius tints the battlefield instead of covering
+        // the troops standing in it. The air half stays with each effect's own draw call, after the units.
+        DrawEffectGround();
         if(measureDrawSubmission)drawPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawEconomy();RecordDrawPhase("economy",phaseStart);

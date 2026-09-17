@@ -214,16 +214,41 @@ public partial class Main
         foreach(var radiation in sim.Radiation)
         {
             float fade=Mathf.Clamp((radiation.Until-sim.Time)/Simulation.RadiationSeconds,0,1);
-            var ring=Enumerable.Range(0,49).Select(i=>Project(radiation.Center+Vector2.FromAngle(i*Mathf.Tau/48)*Simulation.RadiationRadius)).ToArray();
-            DrawPolyline(ring,new Color(.62f,.94f,.42f,.5f*fade),2,true);
+            EffectBasis(radiation.Center,out var center,out var ex,out var ey);
+            // A contaminated edge with a slow shimmer; the field and its motes are under the units.
+            var ring=EffectArt.Loop(center,ex,ey,Simulation.RadiationRadius,44);
+            DrawPolyline(ring,new Color(.62f,.94f,.42f,.55f*fade),2f,true);
+            for(int lick=0;lick<6;lick++)
+            {
+                float angle=lick*Mathf.Tau/6+sim.Time*.5f;
+                var foot=EffectArt.At(center,ex,ey,Simulation.RadiationRadius,angle);
+                DrawLine(foot,foot+new Vector2(0,-6-4*MathF.Sin(sim.Time*3+lick)),new Color(.72f,1,.6f,.3f*fade),1.4f,true);
+            }
             if(ViewerVisible(radiation.Center))
-                WorldLabel(Project(radiation.Center)+new Vector2(0,-24),Loc.T("RADIATION"),12,new Color(.62f,.94f,.42f,Mathf.Max(.25f,fade)));
+                WorldLabel(center+new Vector2(0,-26),Loc.T("RADIATION"),12,new Color(.62f,.94f,.42f,Mathf.Max(.25f,fade)));
         }
         foreach(var blast in sim.Blasts)
         {
             float age=sim.Time-blast.At;float fade=Mathf.Clamp(1-age/1.2f,0,1);
-            DrawCircle(Project(blast.Center),blast.Radius*8*(0.4f+age),new Color(1,.85f,.5f,.32f*fade));
-            DrawArc(Project(blast.Center),blast.Radius*8*(0.4f+age*2),0,Mathf.Tau,48,new Color(1,.95f,.8f,fade),3,true);
+            if(age<0||fade<=0)continue;
+            EffectBasis(blast.Center,out var center,out var ex,out var ey);
+            float tile=(ex.Length()+ey.Length())*.5f;
+            // The ground plate belongs below the units; what rises above them is the fireball, dust and a second
+            // shock ring.
+            if(age<.4f)
+            {
+                float flash=1-age/.4f;
+                DrawCircle(center-new Vector2(0,tile*.3f),blast.Radius*tile*(.35f+age*1.2f),new Color(1,.72f,.3f,.45f*flash));
+                DrawCircle(center-new Vector2(0,tile*.45f),blast.Radius*tile*.22f,new Color(1,.95f,.76f,.8f*flash));
+                DrawLine(center+new Vector2(0,-tile*.2f),center+new Vector2(0,-tile*(2.2f+1.6f*age)),new Color(1,.8f,.42f,.4f*flash),blast.Radius*tile*.5f,true);
+            }
+            DrawPolyline(EffectArt.Loop(center,ex,ey,blast.Radius*(1.2f+2.2f*age),44),new Color(1,.92f,.7f,fade*.85f),2.2f,true);
+            for(int puff=0;puff<5;puff++)
+            {
+                float spread=(puff-2)*blast.Radius*.55f;
+                var at=center+new Vector2(spread*tile,-age*46f-puff*4);
+                DrawCircle(at,blast.Radius*tile*(.35f+.5f*age)*(.5f+.1f*puff),new Color(.17f,.16f,.15f,fade*(.26f-.03f*puff)));
+            }
         }
         if(targetingWarhead&&mouse.X<BattleRight)
         {

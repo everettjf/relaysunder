@@ -7,6 +7,8 @@ public partial class Main
         foreach(var shot in sim.Shots)
         {
             if(!ViewerVisible(shot.From)||!ViewerVisible(shot.To))continue;
+            // The storm draws its own bolts from the strike record, so its bookkeeping shot is not a tracer.
+            if(shot.SourceKind==Kind.StormConduit)continue;
             float age=sim.Time-shot.At;
             if(age<0||age>=.24f)continue;
             if(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil)
