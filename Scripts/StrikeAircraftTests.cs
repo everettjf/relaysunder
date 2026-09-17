@@ -146,6 +146,20 @@ public static class StrikeAircraftTests
         check(!Combat.CanTarget(fighter,kestrel)&&!Combat.CanTarget(gunship,kestrel),
             "strike aircraft: neither aircraft can shoot back at an interceptor");
 
+        // 4b. A plane flies above the ground, so ground cover must not block its fire at a surface target.
+        // Ground weapons keep their cover in the other direction, which InterceptorTests still pins.
+        sim=Fixture(out bay);
+        var flyer=sim.Spawn(0,Kind.Hornet,new(5,20));flyer.Construction=0;
+        var shielded=sim.Spawn(1,Kind.Tank,new(7,20));shielded.Construction=0;
+        sim.Rocks.Add(new(6,20));
+        sim.RefreshVision();
+        check(!sim.ClearShot(flyer.Position,shielded.Position),"air weapon line: the fixture really does put rock between the two");
+        check(sim.ClearWeaponLine(flyer,shielded),"air weapon line: ground rock does not block an aircraft firing at a surface target");
+        check(sim.ClearWeaponLine(sim.Spawn(0,Kind.Skyhammer,new(5,21)),shielded),"air weapon line: the strike fighter is exempt from ground cover too");
+        float shieldedHp=shielded.Hp;
+        sim.Tick(.1f);
+        check(shielded.Hp<shieldedHp,"air weapon line: the aircraft actually damages the surface target behind rock");
+
         // 5. The lifter: capacity, infantry only, the world cannot see or hurt the passengers, and the cargo
         //    is lost with the aircraft.
         sim=Fixture(out bay);

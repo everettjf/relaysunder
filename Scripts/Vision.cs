@@ -15,9 +15,10 @@ public sealed partial class Simulation
     public bool IsExplored(int team,Vector2 p)
     {var c=Cell(p);return c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height&&Explored[team,c.X,c.Y];}
     public bool CanSee(int team,Unit u)=>u.Team==team||IsVisible(team,u.Position);
-    // Ground obstacles do not intersect combat between two airborne units.
-    // Cruise missiles arc over rocks; other ground/mixed weapons retain cover.
-    public bool ClearWeaponLine(Unit attacker,Unit target)=>(attacker.Kind==Kind.Atlas||attacker.Airborne&&target.Airborne)||ClearShot(attacker.Position,target.Position);
+    // Ground obstacles do not intersect the fire of anything flying over them. An aircraft shoots over
+    // rock at surface targets exactly as it already did at other aircraft; only a unit on the ground
+    // keeps terrain cover, in both directions. Cruise missiles arc over rocks.
+    public bool ClearWeaponLine(Unit attacker,Unit target)=>(attacker.Kind==Kind.Atlas||attacker.Airborne)||ClearShot(attacker.Position,target.Position);
     public bool ClearShot(Vector2 from,Vector2 to)
     {
         int steps=Math.Max(1,(int)(from.DistanceTo(to)*5));
