@@ -12,7 +12,7 @@ The owner requested that provenance investigation be paused and development cont
 
 The `Scripts/` tree contained 33 license headers: 32 said `GPL-3.0-or-later (see LICENSE)` and one said `GNU-3.0-or-later (see LICENSE)`.
 
-**Owner decision, 2026-09-16: the 33 notices were removed.** The owner directed that they be deleted so the tree matches the recorded closed-source policy, and a root `LICENSE` was added. This is a policy decision by the owner, who holds that authority - it is **not** a finding about where the code came from, and the required resolution below remains unfinished. Every file listed here, the commit that introduced its notice and the upstream screen stay recorded in `playtests/license-header-history.json`, `tools/verify_source_notices.py` fails the release sweep if a foreign notice reappears or if this record and that history are deleted, and no per-file ownership claim is made over these files in the root `LICENSE` while their origin is open.
+**Owner decision, 2026-09-16: the 33 notices were removed.** The owner directed that they be deleted so the tree matches the recorded closed-source policy, and a root `LICENSE` was added. This is a policy decision by the owner, who holds that authority - it is **not** a finding about where the code came from, and the required resolution below remains unfinished. Every file listed here, the commit that introduced its notice and the upstream screen stay recorded in `playtests/license-header-history.json`, and no per-file ownership claim is made over these files in the root `LICENSE` while their origin is open.
 
 ## What Git establishes
 
@@ -156,9 +156,10 @@ so the questions are specific rather than general:
 
 Until that is answered, the position is the one already recorded: the notices were removed by owner
 decision on 2026-09-16 as a policy matter, the tree states the closed-source policy in its root `LICENSE`,
-and **public distribution clearance remains open**. `tools/verify_source_notices.py` enforces the parts that
-can be enforced mechanically - the root `LICENSE`, no foreign notice in the tree, and the survival of this
-record and the history table.
+and **public distribution clearance remains open**. Nothing enforces that mechanically: the release sweep
+carried a check for the root `LICENSE`, for a foreign notice reappearing and for the survival of this record,
+and the owner had it removed on 2026-09-16. Keeping the policy in place is therefore a discipline rather
+than a gate.
 
 ## Required resolution (unchanged)
 

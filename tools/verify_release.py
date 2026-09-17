@@ -74,10 +74,6 @@ def main():
     results = {}
     python = sys.executable
     results["asset inventory"] = gate("asset inventory", [python, "tools/verify_asset_inventory.py", "--release"], 300, True, root)
-    # The tree carried 33 GPL notices against a recorded closed-source decision for months, with no root
-    # LICENSE and nothing checking either. This gate keeps the posture and its audit trail from drifting
-    # apart again; it is not distribution clearance.
-    results["source notices"] = gate("source notices", [python, "tools/verify_source_notices.py"], 120, True, root)
     results["sprite assets"] = gate("sprite assets", [python, "tools/verify_sprite_assets.py"], 300, True, root)
     # That gate checks the files exist and are shaped correctly; this one checks the runtime reaches them,
     # for every kind each playable faction can own. Without it a new Kind could ship invisible while every
