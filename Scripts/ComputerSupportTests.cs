@@ -75,9 +75,12 @@ public static class ComputerSupportTests
             "support budget: ground production preserves incomplete support fund");
         // One director turn, however long the profile's cadence is: the requirement is that a charged
         // strike is paid for, not that it happens inside the three-second cadence Standard used to have.
-        s.Teams[1].Credits=650;s.Tick(Difficulties.Get(OpponentDifficulty.Standard).DirectorInterval+.1f);
+        // The credits cover the director's own rule-set expansion first ($650 triggers it, $300 for the
+        // forward refinery) and leave exactly the $650 cast budget: with the doubled structure radius that
+        // expansion now finds a legal site where it previously failed, so the money has to include it.
+        s.Teams[1].Credits=650+Content.Get(Kind.Refinery).Cost;s.Tick(Difficulties.Get(OpponentDifficulty.Standard).DirectorInterval+.1f);
         check(s.Supports.Count==1&&s.Supports[0].Target==target!.Position&&s.Teams[1].SupportReadyAt>s.Time&&s.Teams[1].Credits>=0,
-            "support budget: director pays for visible generator strike at threshold");
+            $"support budget: director pays for visible generator strike at threshold (credits {s.Teams[1].Credits:0}, target {target!.Position}, supports {s.Supports.Count}, readyAt {s.Teams[1].SupportReadyAt:0.0} vs {s.Time:0.0}, castBudget {s.SupportCastBudget(1,s.ComputerSupportTarget(1))}, supportTargetNow {(s.ComputerSupportTarget(1)==null?"none":s.ComputerSupportTarget(1)!.Kind.ToString())}, building {string.Join("|",s.Units.Where(u=>u.Team==1&&u.Building&&u.Construction>0).Select(u=>u.Kind+"@"+u.Position))})");
         check(s.ComputerSupportTarget(1)==null&&s.ComputerSupportReserve(1,s.ComputerSupportTarget(1))==0,
             "support budget: cooldown releases savings");
         s=Ready();s.Spawn(0,Kind.Tank,new(19,10));s.RefreshVision();
@@ -93,8 +96,12 @@ public static class ComputerSupportTests
             "support budget: required missile technology keeps its funding priority");
         s=Ready();s.Difficulty=OpponentDifficulty.Relaxed;
         check(s.ComputerSupportTarget(1)==null,"support budget: relaxed difficulty respects later support timing");
-        s=Ready();s.Units.RemoveAll(u=>u.Team==1&&u.Kind==Kind.DroneBay);s.Teams[1].Credits=650;s.Tick(.1f);
+        // Enough for the director's rule-set expansion ($650 threshold, $300 refinery) plus the drone bay
+        // the check is about: the expansion is paid first and the air building still goes up, which is the
+        // behaviour under test. The support cast stays unaffordable, so nothing is spent on it.
+        s=Ready();s.Units.RemoveAll(u=>u.Team==1&&u.Kind==Kind.DroneBay);
+        s.Teams[1].Credits=650+Content.Get(Kind.Refinery).Cost;s.Tick(.1f);
         check(s.Units.Any(u=>u.Team==1&&u.Kind==Kind.DroneBay&&!u.Ready)&&s.Supports.Count==0,
-            "support budget: initial air infrastructure may spend before optional support");
+            $"support budget: initial air infrastructure may spend before optional support (credits {s.Teams[1].Credits:0}, supports {s.Supports.Count}, building {string.Join("|",s.Units.Where(u=>u.Team==1&&u.Building&&u.Construction>0).Select(u=>u.Kind+"@"+u.Position))})");
     }
 }

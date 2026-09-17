@@ -26,10 +26,14 @@ internal static class CoastalBuildSpaceTests
         sim.RefreshVision();
         check(sim.IsVisible(1,site)&&sim.Build(1,Kind.Shipyard,site,out _),
             "coastal space: visible outer shoreline accepts actual paid construction");
-        check(!sim.InBuildArea(1,sim.Base(1).Position+Vector2.Down*9.1f),
+        // These two assert the core's own radius, so they are measured on a map whose only friendly
+        // structure is the core: a completed structure now projects 9 tiles of its own, and the shipyard
+        // just built above would otherwise decide the answer.
+        var coreOnly=new Simulation(5);coreOnly.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        check(!coreOnly.InBuildArea(1,coreOnly.Base(1).Position+Vector2.Down*9.1f)&&coreOnly.InBuildArea(1,coreOnly.Base(1).Position+Vector2.Down*8.9f),
             "coastal space: expanded home construction remains bounded");
-        var compact=new Simulation(2,expandedMap:false);
-        check(!compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*7),
+        var compact=new Simulation(2,expandedMap:false);compact.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        check(!compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*7)&&compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*6),
             "coastal space: compact legacy construction radius is preserved");
     }
 }

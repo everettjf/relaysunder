@@ -96,7 +96,9 @@ public static class Tests
             var growthBuilding=growth.Spawn(0,Kind.PowerPlant,anchor);growthBuilding.Construction=10;
             Check(!growth.InBuildArea(0,frontier),"unfinished structure does not extend construction area");
             growthBuilding.Construction=0;
-            Check(growth.InBuildArea(0,frontier)&&!growth.InBuildArea(0,anchor+new Vector2(4.6f,0)),"completed structure adds bounded construction radius");
+            // The bound moves with StructureBuildRadius: a completed structure reaches 9 tiles and no
+            // further, which is what keeps a chain of buildings a chain rather than one giant area.
+            Check(growth.InBuildArea(0,frontier)&&!growth.InBuildArea(0,anchor+new Vector2(Simulation.StructureBuildRadius+.1f,0)),"completed structure adds bounded construction radius");
             Check(!growth.InBuildArea(1,frontier),"enemy structures do not extend construction area");
             var nextBuilding=growth.Spawn(0,Kind.PowerPlant,frontier);nextBuilding.Construction=0;
             Check(growth.InBuildArea(0,frontier+new Vector2(4,0)),"completed buildings extend construction area in a chain");
