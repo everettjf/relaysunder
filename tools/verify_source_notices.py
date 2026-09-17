@@ -61,6 +61,20 @@ entries = recorded if isinstance(recorded, list) else recorded.get('files', reco
 if not entries:
     raise SystemExit('The retained license-header history is empty')
 
+# The review has to keep naming every file it classifies and keep saying the question is open. The record
+# is the deliverable here; a future edit that quietly drops a file from the table, or drops the sentence
+# saying distribution clearance is open, would otherwise pass every other check in this file.
+review_text = review.read_text()
+# A table cell, not a substring: "Warhead.cs" appears inside prose, so a plain membership test would pass
+# with the file's row deleted as long as the name was mentioned anywhere else in the document.
+names = {Path(entry['path']).name for entry in entries}
+unnamed = sorted(name for name in names if f'| {name} |' not in review_text)
+if unnamed:
+    raise SystemExit('docs/SOURCE_LICENSE_REVIEW.md no longer names: ' + ', '.join(unnamed))
+for required in ('origin-unestablished', 'public distribution clearance remains open'):
+    if required not in review_text:
+        raise SystemExit(f'The source review no longer states "{required}"')
+
 if offenders:
     print('SOURCE_NOTICES_FAILED: a file claims a license the project has not adopted')
     for offender in offenders:
@@ -69,4 +83,4 @@ if offenders:
     sys.exit(1)
 
 print(f'SOURCE_NOTICES_OK root LICENSE present, {scanned} source files carry no foreign license claim, '
-      f'{len(entries)} header introductions retained for review; this is not distribution clearance')
+      f'{len(entries)} header introductions classified and retained; this is not distribution clearance')

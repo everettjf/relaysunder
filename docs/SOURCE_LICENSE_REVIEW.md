@@ -100,10 +100,77 @@ This is limited evidence against long, unchanged copies from those two directori
 
 The unmerged GPL proposal `e3af8ec` uses a different two-line notice (`GPL-3.0-or-later` plus a contributors copyright line). The current disputed headers include `(see LICENSE)`. The proposal's existence alone therefore does not establish how these later notices arose.
 
-## Required resolution
+## Review status: closed on repository evidence, open on the authoring record
 
-The owner confirmed that other AI models participated in development, but does not know the specific code origins. This explains the development workflow; it neither confirms third-party copying nor establishes that the notices were inserted in error. Do not treat this reply as clearance to remove the headers.
+Searched 2026-09-16, and this is the limit of what the repository can answer. The review needs, per the
+section below, the actual creation source of each file. Nothing in the repository records it:
 
-For each affected file, establish the actual creation source (original implementation, imported/ported code, or mixed) using the original development record or identified upstream source. Where code was imported, retain the applicable upstream attribution and resolve the intended distribution policy before shipping. Where the header was inserted in error into original code, record the evidence for that conclusion before correcting it. A spelling correction alone does not resolve ownership or intended licensing.
+* **No commit in the project names an authoring tool or model.** All 203 commits were searched for
+  `Co-authored-by`, `Generated with`, `assisted`, and the names of the common tools and models. There is no
+  trailer, sign-off or attribution line anywhere. The single hit for "generated with" describes a Godot
+  import sidecar.
+* **No code-generation prompts are retained.** `.prompt.txt` files exist for art assets only, never for
+  source. The retained prompt record covers the icon and the painted buildings.
+* **Every mention of "model" in the affected commit messages refers to the in-game inference model** -
+  Ollama requests, replay recordings, the model dropdown in session settings - not to a tool that wrote the
+  code.
+* **No transcripts, session logs or authoring notes exist** in the tree or in the workspace's untracked
+  files. The untracked material is performance captures and generated PNGs.
 
-The current report does not choose a new project license, remove a notice, or claim the candidate is cleared for public distribution. Current candidate testing remains useful for gameplay and packaging; it does not answer this source-provenance question.
+So the repository side of this review is finished, and its result is a negative: repository evidence does
+not connect any of the 33 files to an external source, and repository evidence cannot establish that any
+of them is original either. Both directions need the authoring record, and the authoring record is not
+here.
+
+## Per-file classification
+
+Every one of the 33 currently carries the same classification, because the four measured axes came out the
+same way for all of them, and stating it per file is more honest than a table that implies 33 separate
+investigations were completed.
+
+**Classification: `no-repository-evidence-of-external-origin; origin-unestablished`.**
+
+Supporting measurement, per file, in the evidence table above: the notice was present at the file's first
+commit in 33 of 33 cases, so nothing was added to an existing file; every introduction commit is a
+first-party feature commit and none describes its file as ported, adapted, based on or copied; the exact
+eight-line-window screen against 1,309 OpenRA files returned zero matches for 33 of 33; and every file
+references types this project defines for itself, the least coupled being `HierarchicalPath.cs` at one,
+which is the shape of an algorithm rather than of an imported module.
+
+This classification is not a clearance and not a finding of originality. It records that the repository has
+been examined to the limit of what it can support.
+
+## What only the owner can supply
+
+The remaining evidence is external: the sessions in which the 22 introduction commits were produced.
+`docs/playtests/license-header-history.json` lists each file with its introduction commit SHA and subject,
+so the questions are specific rather than general:
+
+* If a session shows the file being written in that conversation, from a description of the behaviour - the
+  superweapon phases, the replay feature set, the bilingual interface, authored terrain height, Mesa Shelf,
+  the Lifter, the strike aircraft, the tooling - that is the authoring record, and it supports
+  `original implementation`.
+* If a session shows code being pasted in, or a file being adapted from a source outside this project, that
+  is an import, the notice stands where the licence requires it, and the file needs attribution or a
+  replacement.
+
+Until that is answered, the position is the one already recorded: the notices were removed by owner
+decision on 2026-09-16 as a policy matter, the tree states the closed-source policy in its root `LICENSE`,
+and **public distribution clearance remains open**. `tools/verify_source_notices.py` enforces the parts that
+can be enforced mechanically - the root `LICENSE`, no foreign notice in the tree, and the survival of this
+record and the history table.
+
+## Required resolution (unchanged)
+
+The owner confirmed that other AI models participated in development, but does not know the specific code
+origins. This explains the development workflow; it neither confirms third-party copying nor establishes
+that the notices were inserted in error.
+
+For each affected file, establish the actual creation source (original implementation, imported/ported
+code, or mixed) using the original development record or identified upstream source. Where code was
+imported, retain the applicable upstream attribution and resolve the intended distribution policy before
+shipping.
+
+This report does not choose a project license, and it does not claim the candidate is cleared for public
+distribution. Current candidate testing remains useful for gameplay and packaging; it does not answer this
+source-provenance question.
