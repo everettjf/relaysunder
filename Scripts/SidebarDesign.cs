@@ -39,10 +39,10 @@ public partial class Main
             MouseFilter=Control.MouseFilterEnum.Ignore};
             button.AddChild(image);catalogImages[button]=(kind,image);
         }
-        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(8,6),Size=new(34,25),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(8,35),new(98,30),11,UiPalette.Foreground);
+        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,4),Size=new(38,30),MouseFilter=Control.MouseFilterEnum.Ignore});
+        var name=LabelAt(button,"",new(8,36),new(98,28),10,UiPalette.Foreground);
         name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(50,8),new(56,18),11,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var price=LabelAt(button,"",new(50,8),new(56,18),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
         var status=LabelAt(button,"",new(8,68),new(98,14),9,Colors.White);
         status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(98,14);
         var progress=new CatalogProgress{Position=new(8,86),Size=new(98,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};

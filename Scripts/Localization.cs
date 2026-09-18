@@ -136,6 +136,15 @@ public static class Loc
         {
             var font=ResourceLoader.Load<FontFile>("res://Assets/Fonts/NotoSansCJKsc-Regular.otf");
             if(font==null){GD.PrintErr("LOCALE_FONT_MISSING the bundled CJK face did not load");return;}
+            // The interface is authored in a 1536x960 design space and stretched to the window, up to 2.5x at 4K,
+            // so small labels are rasterised under a fractional canvas scale. Light hinting with subpixel
+            // positioning and a mipmapped face keeps 9-11 px text crisp there; without it the strokes soften and
+            // small text is what looks "rough" first.
+            font.Antialiasing=TextServer.FontAntialiasing.Gray;
+            font.Hinting=TextServer.Hinting.Light;
+            font.SubpixelPositioning=TextServer.SubpixelPositioning.Auto;
+            font.ForceAutohinter=true;
+            font.GenerateMipmaps=true;
             theme=new Theme{DefaultFont=font};
             GD.Print("LOCALE_FONT_OK bundled CJK face is the default font");
         }

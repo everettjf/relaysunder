@@ -1,4 +1,5 @@
 using Godot;
+using System;
 namespace SignalFront;
 // Small vector silhouettes remain sharp at native Retina resolution.
 public partial class CatalogGlyph : Control
@@ -29,18 +30,44 @@ public partial class CatalogGlyph : Control
         AtlasBody=body;AtlasTurret=turret;atlasFrame=frame;
         AtlasRegion=body==null?default:VisibleRegion(body,turret,frame);QueueRedraw();
     }
+    // A soft elliptical plate under a catalog glyph. Rendered art lifted straight onto a paper card reads as a
+    // floating model: the plate grounds it the way the battlefield's contact shadow grounds a unit, and it
+    // gives the pale hulls something to separate from.
+    private void GroundPlate(Vector2 center,float rx,float ry)
+    {
+        const int segments=24;
+        var points=new Vector2[segments];
+        for(int i=0;i<segments;i++)
+        {
+            float angle=i*Mathf.Tau/segments;
+            points[i]=center+new Vector2(MathF.Cos(angle)*rx,MathF.Sin(angle)*ry);
+        }
+        DrawColoredPolygon(points,new Color(0,0,0,.15f));
+    }
     public override void _Draw()
     {
         if(AtlasBody!=null)
         {
             var source=AtlasRegion;
-            float scale=Mathf.Min(38/source.Size.X,28/source.Size.Y);
+            // Fit inside the control with a margin: the previous 38x28 box in a 34x25 control clipped the hull
+            // by about two pixels on each side, which is most of why the tank icon read as a smudge.
+            float scale=Mathf.Min(34/source.Size.X,26/source.Size.Y);
             var size=source.Size*scale;
-            var bounds=new Rect2(new Vector2(17,13)-size*.5f,size);
+            // Two pixels of margin on every side, so "ink touching the border" is a real clipping signal rather
+            // than the icon legitimately filling its box.
+            var bounds=new Rect2(new Vector2(19,15)-size*.5f,size);
+            GroundPlate(new Vector2(19,15+size.Y*.34f),size.X*.44f,size.Y*.16f);
+            // A dark offset copy of the silhouette separates a light hull from the card without recolouring it.
+            var drop=new Color(0,0,0,.38f);
+            var dropBounds=new Rect2(bounds.Position+new Vector2(1.4f,1.6f),bounds.Size);
+            DrawTextureRectRegion(AtlasBody,dropBounds,source,drop);
+            if(AtlasTurret!=null)DrawTextureRectRegion(AtlasTurret,dropBounds,source,drop);
             DrawTextureRectRegion(AtlasBody,bounds,source);
             if(AtlasTurret!=null)DrawTextureRectRegion(AtlasTurret,bounds,source);
             return;
         }
+        // The vector silhouettes float for the same reason; one plate under all of them is enough.
+        GroundPlate(new Vector2(18,25),12,3.2f);
         var color=new Color("47666c");
         if(Kind is Kind.Infantry or Kind.Rocket)
         {
@@ -91,10 +118,12 @@ public partial class CatalogGlyph : Control
                 if(Kind!=Kind.Wisp){Line(14,8,14,1);Line(20,8,20,1);}
                 break;
             case Kind.ChronoChamber:
-                // A ring over a base plate with a rising column of marks: teleport, at catalog size.
-                DrawArc(new(17,20),11,0,Mathf.Tau,24,color,2,true);
-                DrawArc(new(17,20),5,0,Mathf.Tau,20,color,1.5f,true);
-                Line(17,9,17,1);Line(13,5,17,1);Line(21,5,17,1);
+                // A ring over a base plate with a rising column of marks: teleport, at catalog size. The ring used
+                // to sit at y=20 with radius 11, which put its lower edge at y=31 - one pixel past the control -
+                // and the audit caught it as clipped ink on the border.
+                DrawArc(new(17,18),8,0,Mathf.Tau,24,color,1.8f,true);
+                DrawArc(new(17,18),4,0,Mathf.Tau,20,color,1.4f,true);
+                Line(17,9,17,3);Line(14,6,17,3);Line(20,6,17,3);
                 break;
             case Kind.FieldEmitter:
                 // A dome with spokes over a small base.
@@ -116,10 +145,11 @@ public partial class CatalogGlyph : Control
                 break;
             case Kind.StormConduit:
                 // Mast, coil rings and a spark head: legible at catalog size.
-                Line(17,4,17,26,2);Line(11,26,23,26,2);
-                DrawArc(new(17,9),6,0,Mathf.Tau,20,color,1.5f,true);
-                DrawArc(new(17,16),5,0,Mathf.Tau,20,color,1.5f,true);
-                Line(17,2,17,-2);Line(13,3,17,-2);Line(21,3,17,-2);
+                Line(17,5,17,26,2);Line(11,26,23,26,2);
+                DrawArc(new(17,10),5.5f,0,Mathf.Tau,20,color,1.5f,true);
+                DrawArc(new(17,17),5,0,Mathf.Tau,20,color,1.5f,true);
+                // The spark head used to reach y=-2, above the control; it now stays inside it.
+                Line(17,5,17,2.5f);Line(14,5,17,2.5f);Line(20,5,17,2.5f);
                 break;
             case Kind.Tidebreaker: case Kind.Shipyard:
                 Shape(new(2,14),new(9,23),new(26,23),new(33,14),new(2,14));

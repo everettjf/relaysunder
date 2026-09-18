@@ -237,6 +237,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--effects-audit")){_=AuditEffects();return;}
         if(OS.GetCmdlineUserArgs().Contains("--unit-draw-benchmark")){_=AuditUnitDrawBenchmark();return;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-capture")){_=AuditUiCapture();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--ui-glyph-audit")){_=AuditUiGlyphs();return;}
         if(OS.GetCmdlineUserArgs().Contains("--strike-air-audit")){SetProcess(false);_=AuditStrikeAir();return;}
         if(OS.GetCmdlineUserArgs().Contains("--air-controls-fixture")||OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture"))StartAirControlsFixture();else _=RefreshModels();
     }

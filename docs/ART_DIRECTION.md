@@ -193,3 +193,32 @@ What the captures showed, and what changed:
 Verified: `UI_LAYOUT_OK` (bounds, intersections, disabled states), `LOCALE_AUDIT_OK` at 925 translated keys with
 118 bound, `TESTS_OK 2347`, `DOCS_OK`. Captures are local, like every other diagnostic frame; the harness is the
 committed part.
+
+## Catalog icons: grounded, unclipped, and measured
+
+The unit icons on the recruit cards read as pale floating models rather than vehicles. Three separate causes,
+all fixed:
+
+- **They were clipped.** A `CatalogGlyph` is a 34 x 25 control but its atlas path drew into a 38 x 28 box, so
+  the hull lost roughly two pixels on each side. The control is now 38 x 30 and the art is fitted inside it
+  with a two-pixel margin on every side.
+- **They floated.** Rendered art placed straight onto a paper card has nothing to sit on. Every icon now gets a
+  soft elliptical ground plate - the same idea as the battlefield's contact shadow - and a dark offset copy of
+  the silhouette, which separates a light hull from the card without recolouring the art.
+- **Two silhouettes were genuinely outside their boxes.** The chrono chamber's ring sat at y=20 with radius 11,
+  putting its lower edge at y=31 in a 30-tall control, and the storm conduit's spark head reached y=-2. Both
+  were drawn partly outside the icon; the audit below found them on its first run.
+
+Typography was refined rather than enlarged. The catalog name and price came back down to 10 px with a darker
+ink, and the bundled face now renders with light hinting, subpixel positioning, forced autohinting and mipmaps.
+That matters because the interface is authored in a 1536 x 960 design space and stretched to the window, up to
+2.5x at 4K: at that canvas scale the small labels are what soften first, and hinting is what keeps them crisp.
+
+`--ui-glyph-audit` is the automated test. It lays every building and unit out as a card, captures the real
+renderer once and measures each icon box from the pixels: **ink** (share of the box the icon covers; too little
+means a missing atlas or sprite, too much means it flooded the box), **contrast** (mean luminance difference
+from the card fill, i.e. whether the icon reads at all) and **edgeInk** (icon pixels on the box border, i.e.
+clipped). The clip check applies to the vector glyphs only, because a rendered sprite is fitted inside its box
+by the `TextureRect`, where ink on the edge is the art's own margin rather than a defect.
+
+All 29 catalog icons pass: ink 15-63%, contrast 89-153, no glyph touching its border.
