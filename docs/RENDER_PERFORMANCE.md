@@ -211,42 +211,55 @@ default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
 ## Eight-way movement with straightened routes (opt-in)
 
 Movement was four-way: the search could only step along the axes, so a plan came back as a staircase of right
-angles even across open ground and the route a player saw drawn was a grid. The engine can now move diagonally -
-diagonal steps cost sqrt(2), the heuristic is the octile distance rather than Manhattan, and a diagonal is only
-offered when both orthogonal neighbours can be entered, so nothing slips between two blocked tiles or cuts a
-cliff corner - and every route is then straightened, dropping each waypoint the furthest reachable one can see.
-The same rule went into the hierarchical planner's local search, which changed from a breadth-first search to a
-Dijkstra because equal-cost steps no longer hold, and into its route validation.
+angles even across open ground and the route a player saw drawn was a grid. Diagonal steps now cost sqrt(2), the
+heuristic is the octile distance rather than Manhattan, and a diagonal is only offered when both orthogonal
+neighbours can be entered, so nothing slips between two blocked tiles or cuts a cliff corner. Every route is then
+straightened - each waypoint the furthest reachable one can see is dropped - which leaves a handful of long
+segments crossing exactly the same safe cells. The hierarchical planner's local search changed from a
+breadth-first search to a Dijkstra for the same reason, and its validation and the routing benchmark now accept
+a diagonal step under the same corner rule.
 
-**It is off by default, because it moves balance.** Measured with it on, the 39-match suite failed two of its own
-thresholds: the scripted-player median at Relaxed went from 691s to 1175s (band 420-780) and the spawn-slot 0 win
-share from 58% to 67% (band 35-65). A diagonal step covers sqrt(2) tiles in the same time, so both armies close
-about 29% faster on open ground and the tie-break that decides mirror matches lands differently. Restoring those
-bands is balance work, not pathfinding work, so the switch ships off and the settings dialog carries it
-("Eight-way movement (experimental)", saved with the other settings); `--eight-way-movement` forces it for an
-audit run.
+Following the shorter line would hand every unit free distance: a staircase is longer than the straight line
+between its ends, so the same speed arrives early. The movement step therefore scales by the segment's
+Euclidean-over-Manhattan ratio, which makes the travel time of each segment equal to the grid route it replaced -
+an axis leg is unchanged, a 45-degree leg is walked at 1/sqrt(2). Airborne movement is straight-line already and
+is not scaled.
+
+**That equalises time, not ground, and the match still changes.** A straight line crosses different cells than the
+staircase did, so vision, blocking and interception all differ along the way. Measured with the switch on, the
+39-match suite fails two of its own thresholds: the scripted-player Standard median is 1242s against a 420-780
+band and the spawn-slot 0 win share is 75% against 35-65%. So the switch ships off, the settings dialog carries it
+("Eight-way movement"), `--eight-way-movement` forces it for an audit run and `--grid-movement` forces the
+classic behaviour.
+
+An earlier measurement in this file claimed the suite was identical match for match with eight-way on. **It was
+wrong, and how it was wrong is worth keeping.** `--playtest-suite` returns from `_Ready` before the movement flags
+were parsed, so `--eight-way-movement --playtest-suite` ran four-way and was compared against a four-way baseline:
+39 identical matches from two runs of the same mode. The flags are now read before any audit's early return. The
+lesson is the one this file keeps repeating - a measurement has to be shown to be *of the thing it claims*; a
+green result from the wrong configuration is worse than no result.
 
 Straightening is a description change rather than a route change, so the checks that used a waypoint count as a
 stand-in for distance were rewritten to measure travelled distance (`Simulation.PathLength`) or to verify the
 contract a straightened route actually makes (`Simulation.PathStepClear`, which samples every cell a segment
-crosses for terrain, height and the corner rule). Four of them were measuring the description: the hierarchical
-route comparison, the expanded-map approach distance, the large-map approach distance, the sea crossing and the
-fleet reachability. A fifth was a real assumption rather than a proxy: the queue test's wall was a barrier only
-while movement was four-way, so its target is now enclosed outright.
+crosses for terrain, height and the corner rule). Five were measuring the description: the hierarchical route
+comparison, the expanded-map and large-map approach distances, the sea crossing and the fleet reachability. One
+was a real four-way assumption: the queue test's wall was only a barrier while movement was four-way, so its
+target is now enclosed outright.
 
-In eight-way mode the benchmark improves, because the Manhattan heuristic it blamed for tying across open ground
-is gone. At the 64-unit cap (`--routing-benchmark --routing-units=64 --eight-way-movement`):
+In eight-way mode the routing benchmark improves, because the Manhattan heuristic it blamed for tying across open
+ground is gone. At the 64-unit cap (`--routing-benchmark --routing-units=64 --eight-way-movement`):
 
-| Measure | Default (four-way) | Eight-way |
+| Measure | Four-way | Eight-way |
 |---|---:|---:|
 | Cells expanded for one long route | ~1621 for a 103-cell route | 161-1256, most maps 800-1000 |
 | Order cost, worst single path | 0.15-0.53 ms median | 0.31-0.83 ms for the whole order |
 | Worst drain tick | 5.9-11.6 ms cold, one 17.6 ms outlier | 2.4-12.3 ms |
 | Route description | one waypoint per tile (103) | 2-6 segments per route |
 
-`PathShapeTests` checks both contracts: by default a route still steps one tile along the axes, and with the
-switch on an open ten-tile diagonal comes back as two waypoints, a blocked corner is not cut, a wall gap is kept,
-and the straightened route measures close to the straight line. `--self-test` is TESTS_OK 2455.
+`PathShapeTests` checks both contracts: with grid movement selected a route steps one tile along the axes, and with
+the switch on an open ten-tile diagonal comes back as two waypoints, a blocked corner is not cut, a wall gap is
+kept, and the straightened route measures close to the straight line. `--self-test` is TESTS_OK 2455 in both modes.
 
 ## Current isolated coastal match (30f19e2)
 

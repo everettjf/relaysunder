@@ -300,10 +300,13 @@ public sealed partial class Simulation
     // Units roll diagonally. The routes used to be four-way - the only moves were the four axis steps - so every
     // plan came out as a staircase of right angles even across open ground. Orthogonal steps stay first in this
     // table so that a route which a diagonal cannot improve is still the one the search used to choose.
-    // Eight-way movement with straightened routes is opt-in: it changes how armies close on each other, and the
-    // 39-match suite moved its scripted-player Relaxed median from 691s to 1175s and its spawn-slot share from
-    // 58% to 67% when it was measured on. Off, every function below takes the four-way path it took before, so
-    // the shipped balance is unchanged; on, units roll diagonally and routes come back straightened.
+    // Eight-way movement with straightened routes is opt-in. Following a straightened line would hand every unit
+    // free distance - a staircase is longer than the straight line between its ends - so the movement step scales
+    // by the segment's Euclidean-over-Manhattan ratio, which makes the travel time of each segment equal to the
+    // grid route it replaced. That equalises time, not ground: a straight line still crosses different cells than
+    // the staircase did, so vision, blocking and interception all change with it. Measured on, the 39-match suite
+    // fails two of its own thresholds (scripted-player Standard median 1242s against a 420-780 band, spawn-slot
+    // share 75% against 35-65%), so the shipped default stays four-way.
     public static bool EightWayMovement;
     private const float DiagonalCost=1.41421356f;
     private static readonly (Vector2I Delta,float Cost)[] PathSteps=
@@ -1142,7 +1145,20 @@ public sealed partial class Simulation
             if(u.Path.Count>0)
             {
                 if(!(CanMoveTo(u,u.Path[0]))){RequestPath(u);continue;}
-                var delta=u.Path[0]-u.Position;var p=u.Position+delta.LimitLength(u.Speed*dt);if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);if(StationaryArmorEnabled&&ActualStationaryArmor&&p.DistanceSquaredTo(u.Position)>.00000001f)u.BraceTimer=0;u.Position=p;}
+                var delta=u.Path[0]-u.Position;
+                float stepLength=u.Speed*dt;
+                if(EightWayMovement)
+                {
+                    // A straight segment crosses less ground than the staircase the four-way search would have
+                    // walked between the same two points, and a unit that simply follows the shorter line would
+                    // arrive sooner than it used to. Scaling the step by the segment's Euclidean-over-Manhattan
+                    // ratio keeps the travel time of every segment equal to the grid route it replaced - an axis
+                    // leg is unchanged, a 45-degree leg is walked at 1/sqrt(2) - so the smoother route is not a
+                    // free speed increase. Airborne movement is straight-line already and is not scaled.
+                    float manhattan=Math.Abs(delta.X)+Math.Abs(delta.Y);
+                    if(manhattan>.0001f)stepLength*=delta.Length()/manhattan;
+                }
+                var p=u.Position+delta.LimitLength(stepLength);if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);if(StationaryArmorEnabled&&ActualStationaryArmor&&p.DistanceSquaredTo(u.Position)>.00000001f)u.BraceTimer=0;u.Position=p;}
                 if(delta.Length()>.01f)u.Facing=delta.Normalized();
                 // Surface steering may pass an intermediate node within its cell,
                 // instead of forcing opposing vehicles through the exact same point.

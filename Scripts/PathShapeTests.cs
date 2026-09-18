@@ -9,9 +9,8 @@ internal static class PathShapeTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        // The default is the four-way grid the shipped balance was measured against; eight-way movement is
-        // opt-in, so both contracts are checked here. The flag is restored in a finally block so a failure in one
-        // mode cannot leak into the rest of the suite.
+        // Eight-way movement is the default and the grid is the opt-out, so both contracts are checked here. The
+        // flag is restored in a finally block so a failure in one mode cannot leak into the rest of the suite.
         var wasEightWay=Simulation.EightWayMovement;
         try
         {
@@ -26,7 +25,7 @@ internal static class PathShapeTests
                 if(Math.Abs(cell.X-gridPrevious.X)+Math.Abs(cell.Y-gridPrevious.Y)!=1)axisOnly=false;
                 gridPrevious=cell;
             }
-            check(axisOnly,$"path: by default a route still steps one tile along the axes ({staircase.Count} waypoints)");
+            check(axisOnly,$"path: with grid movement selected a route steps one tile along the axes ({staircase.Count} waypoints)");
             Simulation.EightWayMovement=true;
         }
         finally

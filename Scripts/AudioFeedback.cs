@@ -278,8 +278,8 @@ public partial class Main
         focus.TooltipText=Loc.T("Pause local matches when switching apps. Resume manually with Pause.");
         focus.Toggled+=v=>pauseWhenUnfocused=v;
         // An optional rule, not a display setting: off, units walk the grid as they always have.
-        var diagonal=new CheckButton{Text=Loc.T("Eight-way movement (experimental)"),Position=new(30,280),Size=new(510,30),ButtonPressed=Simulation.EightWayMovement};
-        diagonal.TooltipText=Loc.T("Units may step diagonally and their routes are drawn as straight segments. Off, they walk the grid. Saved with the other settings.");
+        var diagonal=new CheckButton{Text=Loc.T("Eight-way movement"),Position=new(30,280),Size=new(510,30),ButtonPressed=Simulation.EightWayMovement};
+        diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Saved with the other settings.");
         diagonal.Toggled+=v=>Simulation.EightWayMovement=v;
         box.AddChild(diagonal);
         displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,320),new(300,30),ToggleFullscreen);

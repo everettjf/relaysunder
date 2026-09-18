@@ -73,6 +73,11 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-army-benchmark")){SetProcess(false);_=AiBenchmark.PackedGroundArmy(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--packed-ground-benchmark")){SetProcess(false);_=AiBenchmark.PackedGround(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--counter-benchmark")){SetProcess(false);CounterBenchmark.Run(GetTree());return;}
+        // Movement-rule flags are read before any audit's early return: a handler that returns from _Ready
+        // immediately would otherwise run in whichever mode the switch happened to hold. The routing benchmark
+        // suite earlier read --eight-way-movement after its own return and silently measured four-way twice.
+        if(OS.GetCmdlineUserArgs().Contains("--eight-way-movement"))Simulation.EightWayMovement=true;
+        if(OS.GetCmdlineUserArgs().Contains("--grid-movement"))Simulation.EightWayMovement=false;
         if(OS.GetCmdlineUserArgs().Contains("--participant-provider-live")){SetProcess(false);_=ParticipantProviderLiveAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return;}
@@ -99,9 +104,6 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--ai-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--self-test")){SetProcess(false);_ = Tests.Run(GetTree(),OS.GetCmdlineUserArgs().Contains("--live-ollama"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--mining-benchmark")){SetProcess(false);MiningBenchmark.Run(GetTree());return;}
-        // Eight-way movement is a rule, not a display setting, so an audit can ask for it without touching the
-        // player's saved settings.
-        if(OS.GetCmdlineUserArgs().Contains("--eight-way-movement"))Simulation.EightWayMovement=true;
         if(OS.GetCmdlineUserArgs().Contains("--routing-benchmark")){SetProcess(false);RoutingBenchmark.Run(GetTree());return;}
         pauseOnDestruction=OS.GetCmdlineUserArgs().Contains("--pause-on-destruction");
         TextureFilter=TextureFilterEnum.LinearWithMipmaps;
