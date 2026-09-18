@@ -368,3 +368,25 @@ the sidebar and `"Pick a battlefield, then press" 1.29:1 at 10 px` in the menu. 
 
 What is still not measured: canvas-drawn text - world labels, the top resource readout line, warnings - which is
 not a Control and has no theme colour to resolve. That is named here so a later pass knows the boundary.
+
+## The procedural buildings are drawn like the rendered ones
+
+Half the build catalog showed rendered sprites - power plant, refinery, barracks, factory, drone bay, turret
+platform, sentinel, photon array - and the other half showed 1.5 px outlines: the Aegis, the shipyard, the field
+emitter, the missile silo, the chrono chamber and the signal spire. Next to a rendered building the outlines read
+as a different and rougher icon set, which is the same complaint the unit icons had.
+
+Those six are now filled silhouettes in the same steel palette as the sprites - a plinth, a body with a lit top
+edge and a dark underside, and one accent band - built from three shared helpers (`Fill`, `Block`, `Plinth`)
+rather than hand-placed lines. The Aegis became a turret with two elevated launcher pods instead of the world art
+scaled to 0.38, the shipyard a slipway with a hull in it and a gantry over the top, the field emitter a dome with
+a lit rim, the silo blast doors with a rail and a nose cone, the chrono chamber a ring platform with an aperture
+and a chevron column, and the spire a tapered mast with rungs and a beacon.
+
+The glyph audit carried the change: ink coverage for the field emitter rose from 17% to 27% - the outline was
+mostly empty box - while every icon stayed inside its 4-70% window, above the contrast floor and clear of the box
+border. It also caught one thing while the art was being written: the old storm conduit reached above its control
+and reported eight clipped pixels, which the redrawn mast does not.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.
