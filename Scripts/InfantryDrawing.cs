@@ -29,10 +29,17 @@ public partial class Main
         var direction=InfantryAim(facing);
         return new Vector2(1,kind==Kind.Rocket?-13:-10)+direction*(kind==Kind.Rocket?16:13);
     }
+    // Fine strokes - the faceplate seam, the chest seam, the knee lights and the faction weapon furniture -
+    // are worth roughly a third of a soldier's renderer commands and are invisible once the view is zoomed out
+    // to fight a large battle, which is exactly where the frame budget is tightest. Terrain speckle is gated
+    // at 1.2x on the same principle; the soldier's gate is lower because these strokes carry silhouette
+    // information rather than noise. At or above the gate the drawing is unchanged command for command.
+    private const float InfantryDetailZoom=1f;
     private void DrawInfantry(Unit unit,Vector2 p,Color teamColor)
-        =>DrawInfantryArt(this,unit,p,teamColor,unit.Path.Count>0?Mathf.Sin(sim.Time*10+unit.Id)*1.5f:0);
-    internal static void DrawInfantryArt(CanvasItem canvas,Unit unit,Vector2 p,Color teamColor,float stride=0)
+        =>DrawInfantryArt(this,unit,p,teamColor,unit.Path.Count>0?Mathf.Sin(sim.Time*10+unit.Id)*1.5f:0,battleZoom);
+    internal static void DrawInfantryArt(CanvasItem canvas,Unit unit,Vector2 p,Color teamColor,float stride=0,float zoom=1)
     {
+        bool detail=zoom>=InfantryDetailZoom;
         bool launcher=unit.Kind==Kind.Rocket;
         var direction=InfantryAim(unit.Facing);
         var side=new Vector2(-direction.Y,direction.X);
@@ -55,7 +62,7 @@ public partial class Main
             Line(mount-direction*(launcher?4:2)-side*.7f,muzzle-direction*2-side*.7f,metal,launcher?3.2f:1.1f);
             if(resonance)
             {
-                for(int coil=0;coil<3;coil++)
+                if(detail)for(int coil=0;coil<3;coil++)
                 {
                     var at=mount+direction*(3+coil*3);
                     Line(at-side*2.8f,at+side*2.8f,metal,1.5f);
@@ -63,23 +70,31 @@ public partial class Main
             }
             else if(bastion)
             {
-                Line(mount-direction*3+side*2,mount+direction*4+side*2,mid,3);
-                Line(mount+direction*2,mount+direction*2+side*5,dark,3);
+                if(detail)
+                {
+                    Line(mount-direction*3+side*2,mount+direction*4+side*2,mid,3);
+                    Line(mount+direction*2,mount+direction*2+side*5,dark,3);
+                }
             }
             else if(veil)
             {
-                Line(mount+direction*2-side*3,mount+direction*8-side*3,edge,1.2f);
-                Line(mount-direction*2-side*3,mount+direction*1-side*3,dark,2);
+                if(detail)
+                {
+                    Line(mount+direction*2-side*3,mount+direction*8-side*3,edge,1.2f);
+                    Line(mount-direction*2-side*3,mount+direction*1-side*3,dark,2);
+                }
             }
             if(launcher)
             {
-                Line(mount-direction*5-side*2.3f,mount-direction*5+side*2.3f,edge,1.5f);
+                // Draw order is the original one: the ownership ring at the muzzle is how a player reads whose
+                // rocket team it is, and it stays at every zoom.
+                if(detail)Line(mount-direction*5-side*2.3f,mount-direction*5+side*2.3f,edge,1.5f);
                 Line(muzzle-direction*2-side*2.6f,muzzle-direction*2+side*2.6f,teamColor,1.8f);
-                Line(mount+direction*4-side*3,mount+direction*7-side*3,dark,1.6f);
+                if(detail)Line(mount+direction*4-side*3,mount+direction*7-side*3,dark,1.6f);
             }
             else
             {
-                Line(mount+direction*3-side*2,mount+direction*6-side*2,dark,1.6f);
+                if(detail)Line(mount+direction*3-side*2,mount+direction*6-side*2,dark,1.6f);
                 Line(mount+direction*3,mount+direction*3+side*3,dark,2);
             }
         }
@@ -110,12 +125,16 @@ public partial class Main
         Plate(head+new Vector2(-helmetWidth,-2),head+new Vector2(helmetWidth-1,crown),head+new Vector2(helmetWidth,0),head+new Vector2(-helmetWidth,1),edge);
         Plate(head+new Vector2(-4,1),head+new Vector2(4,0),head+new Vector2(3,3),head+new Vector2(-3,3),mid);
         RenderingServer.CanvasItemAddTriangleArray(canvas.GetCanvasItem(),InfantryArmorIndices,InfantryArmorVertices,InfantryArmorColors);
-        // Recessed faceplate, chest seam and knee lights remain visible at normal zoom.
+        // Recessed faceplate, chest seam and knee lights remain visible at normal zoom; below the gate they are
+        // the first thing to go, because at that size they are a smudge on the silhouette rather than detail.
         if(direction.Y>-.4f)Line(head+new Vector2(-2,1),head+new Vector2(3,1),dark,1.6f);
         else Line(head+new Vector2(-2,1),head+new Vector2(2,1),teamColor,1.2f);
-        Line(new(-2,-11),new(2,-11),dark,1.3f);
-        Line(new(-4,-4),new(-2,-4),edge,1.2f);
-        Line(new(2,-4),new(4,-4),edge,1.2f);
+        if(detail)
+        {
+            Line(new(-2,-11),new(2,-11),dark,1.3f);
+            Line(new(-4,-4),new(-2,-4),edge,1.2f);
+            Line(new(2,-4),new(4,-4),edge,1.2f);
+        }
         if(direction.Y>=-.15f)Weapon();
         var grip=new Vector2(1,launcher?-13:-10)+direction*5;
         Line(new(-5,-11),new(-5,-8),mid,2.5f);

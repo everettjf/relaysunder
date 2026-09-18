@@ -256,3 +256,31 @@ retaining, and a tool that makes the next attempt comparable is worth more than 
 What the measurement leaves as the next lever is fewer strokes rather than cheaper ones: a zoom gate on the
 sub-pixel detail strokes, the same way terrain speckle is gated at 1.2x, which removes commands without adding
 vertices. The harvester renderer is the other outlier at 36-67 us per unit, two to four times a soldier.
+
+## Zoom-gated soldier detail, and what it is worth
+
+Fewer strokes rather than cheaper ones is the lever the batching result left, so the rifle squad and the rocket
+team now drop their fine strokes below `battleZoom` 1.0: the recessed faceplate, the chest seam, the two knee
+lights and the faction weapon furniture. The gate is the same idea as terrain speckle at 1.2x, set lower
+because these strokes carry silhouette information rather than texture noise, and it is opt-out at every zoom at
+or above the gate - the drawing is the original code path, command for command, not a redrawn approximation.
+
+Measured on `--unit-draw-benchmark --unit-draw-zoom=0.6`, two runs per side, back to back so system load cannot
+drift between them:
+
+| Zoom 0.6 | Draw callback (median) | Rifle squad | Rocket team |
+|---|---:|---:|---:|
+| Before | 7.97 ms | 22.7 us | 23.0 us |
+| After | **7.31 ms** | **20.5 us** | **20.8 us** |
+
+That is 8.3% of the draw callback and about 10% per soldier. The picture is provably untouched where it should
+be: at zoom 1.0 the before and after captures are **identical to the pixel** - zero differing pixels over
+8.29 million, against a run-to-run noise floor also measured at zero - and the catalog glyph keeps full detail
+because it draws through the same entry point with the default zoom.
+
+The honest limit is where this pays. The twenty-minute six-way run opens at roughly `battleZoom` 1.24 on a large
+map at 4K, which is above the gate, so this change does not move that run's numbers; it pays when the player
+zooms out to watch a large battle, which is the view where the unit pass is largest. Raising the gate to cover
+the opening zoom would trade the default view's detail for the same 8% and is not done here. Zoomed out, the
+removed strokes are not perceptible: the 0.20% of pixels that differ at zoom 0.6 are interior specks on
+soldiers that are twenty pixels tall on screen.

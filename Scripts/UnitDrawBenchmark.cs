@@ -36,7 +36,12 @@ public partial class Main
                 if(i%3==0)unit.Path.Add(unit.Position+Vector2.Right);
             }
             sim.RefreshVision();
-            battleZoom=1f;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(centre);ClampBattleCamera();
+            // The zoom is a parameter: a detail gate only pays off below the zoom that turns it off, so the
+            // benchmark has to be able to measure the view the player actually zooms out to.
+            var zoomArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--unit-draw-zoom="));
+            float zoom=zoomArg==null?1f:float.Parse(zoomArg["--unit-draw-zoom=".Length..],System.Globalization.CultureInfo.InvariantCulture);
+            if(zoom<.2f||zoom>2.5f)throw new Exception($"Unit draw zoom {zoom} is outside the camera's range");
+            battleZoom=zoom;battleOffset=Vector2.Zero;battleOffset=battleCenter-Project(centre);ClampBattleCamera();
             int expected=sim.Units.Count(u=>u.Alive&&!u.Building);
             if(expected!=384)throw new Exception($"The benchmark fixture lost units: {expected} of 384");
             using var shot=await EffectShot();
@@ -77,6 +82,7 @@ public partial class Main
                 resolution=GetWindow().Size.ToString(),zoom=battleZoom,rounds,kinds=kindsReport};
             System.IO.Directory.CreateDirectory(".build-cache");
             System.IO.File.WriteAllText(".build-cache/unit-draw-benchmark.json",System.Text.Json.JsonSerializer.Serialize(result,new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+            GD.Print($"UNIT_DRAW_ZOOM {zoom:F2}");
             GD.Print("UNIT_DRAW_KINDS "+string.Join(", ",kindsReport.Select(k=>$"{k.kind}={k.usPerUnit:F1}us")));
             GD.Print("UNIT_DRAW_BENCHMARK_OK");
             QuitWithAudio();
