@@ -66,6 +66,8 @@ public partial class Main
         theme.SetFontSize("font_size","TooltipLabel",12);
         theme.SetColor("font_color","TooltipLabel",new Color(text));
         var panelSurface=InterfaceSurface(surface,border,7);
+        // A modal sits over the battlefield, so it gets a shadow in both palettes rather than only on paper.
+        if(!light){panelSurface.ShadowColor=new Color(0,0,0,.45f);panelSurface.ShadowSize=14;panelSurface.ShadowOffset=new Vector2(0,4);}
         // The sidebar keeps its flat fill but casts a soft edge onto the battlefield, so the column reads as a
         // raised surface rather than a rectangle painted over the map.
         if(light){panelSurface.ShadowColor=new Color(0,0,0,.22f);panelSurface.ShadowSize=10;panelSurface.ShadowOffset=new Vector2(-4,0);}
@@ -127,6 +129,12 @@ public partial class Main
         button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Orange,"b54f1e",6));
         button.AddThemeStyleboxOverride("hover",InterfaceSurface("ffa15f","a4481c",6));
         button.AddThemeStyleboxOverride("pressed",InterfaceSurface("f18a48","a4481c",6));
+        // The primary action stays visibly primary when it is unavailable: the theme's default disabled surface
+        // is the same paper as everything else, which made START SKIRMISH look like every other row until a map
+        // was chosen.
+        var disabled=InterfaceSurface("d8a986","b98a63",6);
+        button.AddThemeStyleboxOverride("disabled",disabled);
+        button.AddThemeColorOverride("font_disabled_color",new Color("6b5546"));
         foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color"})
             button.AddThemeColorOverride(state,new Color(UiPalette.Ink));
     }

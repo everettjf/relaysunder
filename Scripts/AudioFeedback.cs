@@ -263,32 +263,32 @@ public partial class Main
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,158),new(570,484),ink);
-        LabelAt(box,"GAME SETTINGS",new(30,24),new(510,40),24);
-        LabelAt(box,"Effects volume",new(30,86),new(510,26),14);
-        var slider=new HSlider{Position=new(30,128),Size=new(510,30),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
+        var box=Panel(audioSettings,new(355,220),new(570,420),ink);
+        LabelAt(box,"GAME SETTINGS",new(30,22),new(510,36),22);
+        LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
+        var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
         slider.ValueChanged+=v=>{effectsVolume=(float)v;foreach(var voice in voices)voice.VolumeDb=v<=0?-80:Mathf.LinearToDb((float)v);};
-        LabelAt(box,"Music volume",new(30,158),new(510,26),14);
-        var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,198),Size=new(510,30),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
+        LabelAt(box,"Music volume",new(30,136),new(510,24),13);
+        var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,162),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
         musicSlider.ValueChanged+=v=>{musicVolume=(float)v;UpdateMusic(0);};
-        var mute=new CheckButton{Text=Loc.T("Mute all game audio"),Position=new(30,248),Size=new(300,32),ButtonPressed=mutedAudio};box.AddChild(mute);
+        var mute=new CheckButton{Text=Loc.T("Mute all game audio"),Position=new(30,204),Size=new(300,30),ButtonPressed=mutedAudio};box.AddChild(mute);
         mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();UpdateMusic(0);};
-        ButtonAt(box,"Test sound",new(340,248),new(200,32),()=>PlayCue("ready"));
-        var focus=new CheckButton{Text=Loc.T("Pause when window loses focus"),Position=new(30,292),Size=new(510,32),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
+        ButtonAt(box,"Test sound",new(340,204),new(200,30),()=>PlayCue("ready"));
+        var focus=new CheckButton{Text=Loc.T("Pause when window loses focus"),Position=new(30,242),Size=new(510,30),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
         focus.TooltipText=Loc.T("Pause local matches when switching apps. Resume manually with Pause.");
         focus.Toggled+=v=>pauseWhenUnfocused=v;
-        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,338),new(300,36),ToggleFullscreen);
+        displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,284),new(300,30),ToggleFullscreen);
         displayModeButton.TooltipText=Loc.T("Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.");
         UpdateDisplayModeLabel();
-        languageButton=new Button{Text="",Position=new(340,338),Size=new(200,36),FocusMode=Control.FocusModeEnum.None};
+        languageButton=new Button{Text="",Position=new(340,284),Size=new(200,30),FocusMode=Control.FocusModeEnum.None};
         languageButton.Pressed+=()=>{ToggleLanguage();PlayCue("click");};box.AddChild(languageButton);
         languageButton.TooltipText=Loc.T("Switch between English and Simplified Chinese. The change applies immediately and is saved with the other settings.");
         UpdateLanguageLabel();
-        settingsSaveStatus=LabelAt(box,"",new(30,382),new(510,24),13);
-        ButtonAt(box,"Save and close",new(30,414),new(180,40),CloseAudioSettings);
-        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,414),new(145,40),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
+        settingsSaveStatus=LabelAt(box,"",new(30,320),new(510,20),12);
+        StylePrimaryAction(ButtonAt(box,"Save and close",new(30,350),new(180,34),CloseAudioSettings));
+        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,350),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
         closeUnsaved.TooltipText=Loc.T("Keep changes for this session without saving them for the next launch.");
-        ButtonAt(box,"Quit game",new(375,414),new(165,40),RequestQuit);
+        ButtonAt(box,"Quit game",new(375,350),new(165,34),RequestQuit);
     }
     private void ToggleAudioSettings()
     {

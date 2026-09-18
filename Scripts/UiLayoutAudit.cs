@@ -187,6 +187,25 @@ public partial class Main
             foreach(var entry in leftColumn)
                 if(minimap.Intersects(entry.Control.GetGlobalRect()))
                     throw new Exception($"Field powers overlap the minimap: {entry.Name} {entry.Control.GetGlobalRect()} / {minimap}");
+            // The main menu stacks a shared block - title, primary action, page switch - under one of two pages.
+            // Only the open page is visible, so comparing every visible control on the panel by global rect is
+            // what catches a row that a compacting pass moved onto another one.
+            var menuColumn=new List<(string Name,Control Control)>();
+            foreach(var control in Descendants(menu).OfType<Control>())
+            {
+                // IsVisibleInTree, not Visible: a hidden menu page leaves its children's own flag true, which
+                // reported the two pages' rows as overlapping each other.
+                if(!control.IsVisibleInTree()||control is not (Button or Label or OptionButton or HSlider))continue;
+                if(control.GetGlobalRect().Size==Vector2.Zero)continue;
+                menuColumn.Add((control is Button button&&button.Text.Length>0?button.Text:control.Name.ToString(),control));
+            }
+            for(int left=0;left<menuColumn.Count;left++)
+            for(int right=left+1;right<menuColumn.Count;right++)
+            {
+                var first=menuColumn[left].Control.GetGlobalRect();var second=menuColumn[right].Control.GetGlobalRect();
+                if(first.Intersects(second))
+                    throw new Exception($"Menu rows overlap: {menuColumn[left].Name} {first} / {menuColumn[right].Name} {second}");
+            }
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {
                 var bounds=new Rect2(Vector2.Zero,card.Size);

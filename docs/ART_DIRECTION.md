@@ -285,3 +285,30 @@ table now carries it, and `LOCALE_OK` reports 926 entries with no stale keys.
 
 UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
 119 bound), DOCS_OK.
+
+## The menu and the modals get the same discipline as the sidebar
+
+The main menu had rows on three different rhythms - 22 px, 34 px and 66 px gaps - inside a 648-tall panel whose
+content stopped at 624, and the settings dialog had the same problem in the dark palette: uneven group spacing, a
+flat panel over the battlefield, and three identical buttons at the bottom with no primary action. Both are now
+laid out on one rhythm and share the language the sidebar already uses.
+
+- **Main menu.** A section label is 14 tall, a full row 30, a half row 26, and every step is 34, so the gaps are
+  even instead of depending on the block. Both pages were retimed onto it; the panel is 600 tall instead of 648.
+  The title box is 44 tall because a 28 px label grows past the 34 it was given, and the start hint is 44 because
+  it holds two lines - both were found by the new audit rather than by eye.
+- **Primary action.** `START SKIRMISH` and `Save and close` keep a primary fill when they are unavailable or
+  dark-themed. The theme's disabled surface is the same paper as every other row, so the start button used to
+  look like a list entry until a battlefield was chosen; it now has a dusty-orange disabled state, and the
+  settings dialog's save button is orange while "Close unsaved" and "Quit game" stay neutral.
+- **Settings dialog.** Rows retimed to the same rhythm and the panel shortened from 484 to 420 tall. Modals also
+  get a shadow in the dark palette now, not only on paper: a panel sitting on the battlefield reads as a surface
+  when it casts one.
+
+The menu gained the third automated overlap check, in the same form as the sidebar column and the field-powers
+panel: every visible control on the menu panel is compared by global rect, whichever page it belongs to. It
+needs `IsVisibleInTree` rather than `Visible`, because a hidden page leaves its children's own flag set - the
+first run reported the two pages' rows as overlapping each other for exactly that reason.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.

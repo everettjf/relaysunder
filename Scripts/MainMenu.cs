@@ -18,32 +18,34 @@ public partial class Main
     private bool menuAdvancedTab;
     // One narrow column, two thirds of the earlier panel width, docked to the right edge. Everything
     // is a single vertical stack; only the small paired rows share a line.
-    private const float MenuWidth=440f,MenuHeight=648f,MenuPageTop=106f,MenuContentWidth=384f,MenuPad=28f;
+    // One rhythm for both pages: a section label is 14 tall, a full row 30, a half row 26, and every step is 34
+    // so the gaps are even instead of 22, 34 and 66 pixels depending on the block.
+    private const float MenuWidth=440f,MenuHeight=600f,MenuPageTop=104f,MenuContentWidth=384f,MenuPad=28f;
     private const float MenuHalfButton=186f,MenuHalfGap=12f;
     private const string AdvancedLabel="Advanced settings  >",QuickLabel="<  Quick start";
     private void SetupMainMenu()
     {
         menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),new Color(UiPalette.Paper));
         menu.Theme=CreateInterfaceTheme(true);
-        MenuLabel(menu,"SIGNAL FRONT",new(MenuPad,20),new(MenuContentWidth,36),30);
-        MenuLabel(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(MenuPad,56),new(MenuContentWidth,16),10,cyan);
-        MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,74),new(MenuContentWidth,18),11,muted);
+        MenuLabel(menu,"SIGNAL FRONT",new(MenuPad,14),new(MenuContentWidth,44),28);
+        MenuLabel(menu,"LOCAL INTELLIGENCE / REAL-TIME STRATEGY",new(MenuPad,58),new(MenuContentWidth,15),10,cyan);
+        MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,78),new(MenuContentWidth,16),10,muted);
         menuQuickPage=MenuPage();
         menuAdvancedPage=MenuPage();
         BuildQuickPage();
         BuildAdvancedPage();
         // Shared by both pages, so switching pages can never move the primary action or the way out.
-        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,480),new(MenuContentWidth,40),StartMatch);start.Disabled=true;StylePrimaryAction(start);
+        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,440),new(MenuContentWidth,38),StartMatch);start.Disabled=true;StylePrimaryAction(start);
         start.TooltipText=Loc.T("Begin a standard skirmish on the selected battlefield.");
-        menuStartHint=MenuLabel(menu,"",new(MenuPad,524),new(MenuContentWidth,34),11,muted);
+        menuStartHint=MenuLabel(menu,"",new(MenuPad,482),new(MenuContentWidth,44),10,muted);
         menuStartHint.MaxLinesVisible=2;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         menuStartHint.TooltipText=Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.");
-        pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,566),new(MenuHalfButton,26),()=>SelectMenuTab(!menuAdvancedTab));
+        pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,530),new(MenuHalfButton,24),()=>SelectMenuTab(!menuAdvancedTab));
         pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, the optional local model and the training drills.");
-        quitMenuButton=ButtonAt(menu,"Quit game",new(MenuPad+MenuHalfButton+MenuHalfGap,566),new(MenuHalfButton,26),RequestQuit);
+        quitMenuButton=ButtonAt(menu,"Quit game",new(MenuPad+MenuHalfButton+MenuHalfGap,530),new(MenuHalfButton,24),RequestQuit);
         quitMenuButton.TooltipText=Loc.T("Close Signal Front (Cmd+Q). You will be asked to confirm; cancelling returns here.");
-        ButtonAt(menu,"Settings [F10]",new(MenuPad,598),new(MenuHalfButton,26),ToggleAudioSettings).TooltipText=Loc.T("Sound, music, mute and pause-on-focus-loss.");
-        ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,598),new(MenuHalfButton,26),ToggleFieldManual).TooltipText=Loc.T("Controls, economy, capture, air, sea, missiles and unit AI.");
+        ButtonAt(menu,"Settings [F10]",new(MenuPad,558),new(MenuHalfButton,24),ToggleAudioSettings).TooltipText=Loc.T("Sound, music, mute and pause-on-focus-loss.");
+        ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,558),new(MenuHalfButton,24),ToggleFieldManual).TooltipText=Loc.T("Controls, economy, capture, air, sea, missiles and unit AI.");
         SyncMapEntry();
         RefreshSaveEntry();
         SelectMenuTab(false);RefreshMenuLanguage();
@@ -80,57 +82,57 @@ public partial class Main
     // Four decisions and one start button, top to bottom: where, against what, and how to be taught.
     private void BuildQuickPage()
     {
-        MenuLabel(menuQuickPage,"BATTLEFIELD",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
+        MenuLabel(menuQuickPage,"BATTLEFIELD",new(MenuPad,MenuPageTop),new(MenuContentWidth,14),10,muted);
         // One entry: the current map, and a page to choose another one.
-        mapEntryButton=ButtonAt(menuQuickPage,"",new(MenuPad,MenuPageTop+22),new(MenuContentWidth,34),ShowMapPicker);
+        mapEntryButton=ButtonAt(menuQuickPage,"",new(MenuPad,MenuPageTop+16),new(MenuContentWidth,30),ShowMapPicker);
         mapEntryButton.AddThemeFontSizeOverride("font_size",12);
         mapChoice=new OptionButton{Position=new(-600,0),Size=new(MenuContentWidth,34),Visible=false};
         foreach(var map in Maps.All)mapChoice.AddItem($"{Loc.T(map.Name)}  /  {map.Width} x {map.Height}");
         mapChoice.Select(Maps.DefaultIndex);menuQuickPage.AddChild(mapChoice);
-        mapHint=MenuLabel(menuQuickPage,"",new(MenuPad,MenuPageTop+62),new(MenuContentWidth,34),11,muted);
+        mapHint=MenuLabel(menuQuickPage,"",new(MenuPad,MenuPageTop+50),new(MenuContentWidth,28),10,muted);
         mapChoice.ItemSelected+=_=>{SyncMapEntry();UpdateMenuStartHint();};
-        MenuLabel(menuQuickPage,"OPPONENT",new(MenuPad,MenuPageTop+104),new(MenuContentWidth,18),12,muted);
-        difficultyChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+126),Size=new(MenuContentWidth,34)};
+        MenuLabel(menuQuickPage,"OPPONENT",new(MenuPad,MenuPageTop+84),new(MenuContentWidth,14),10,muted);
+        difficultyChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+100),Size=new(MenuContentWidth,30)};
         foreach(var difficulty in Enum.GetValues<OpponentDifficulty>())difficultyChoice.AddItem(Difficulties.Get(difficulty).Name);
         menuQuickPage.AddChild(difficultyChoice);
         void DescribeDifficulty()=>difficultyChoice.TooltipText=Difficulties.Get((OpponentDifficulty)difficultyChoice.Selected).Description+Loc.T(" Same prices, income, health, vision and unit AI rules.");
         difficultyChoice.ItemSelected+=_=>{DescribeDifficulty();UpdateMenuStartHint();};DescribeDifficulty();
-        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+194),new(MenuContentWidth,34),StartTutorial)
+        ButtonAt(menuQuickPage,"GUIDED TRAINING / start here",new(MenuPad,MenuPageTop+146),new(MenuContentWidth,30),StartTutorial)
             .TooltipText=Loc.T("Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.");
-        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+238),new(MenuContentWidth,34),QuickLoad);
-        ButtonAt(menuQuickPage,"CUSTOM BATTLE / 2–6 seats",new(MenuPad,MenuPageTop+308),new(MenuContentWidth,34),ShowParticipantLobby);
-        MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+280),new(MenuContentWidth,16),11,muted);
+        loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+180),new(MenuContentWidth,30),QuickLoad);
+        ButtonAt(menuQuickPage,"CUSTOM BATTLE / 2–6 seats",new(MenuPad,MenuPageTop+232),new(MenuContentWidth,30),ShowParticipantLobby);
+        MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+214),new(MenuContentWidth,14),10,muted);
     }
     // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.
     private void BuildAdvancedPage()
     {
         MenuLabel(menuAdvancedPage,"PLAYER & UNIT AI",new(MenuPad,MenuPageTop),new(MenuContentWidth,18),12,muted);
-        factionChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+22),Size=new(MenuContentWidth,34)};
+        factionChoice=new OptionButton{Position=new(MenuPad,MenuPageTop+18),Size=new(MenuContentWidth,30)};
         factionChoice.AddItem(Loc.T("Bastion Union / armor & repair"));factionChoice.AddItem(Loc.T("Veil Directorate / mobility"));factionChoice.AddItem(Loc.T("Resonance Collective / area control"));
         factionChoice.TooltipText=Factions.Description(Faction.Bastion)+"\n"+Factions.Description(Faction.Veil)+"\n"+Factions.Description(Faction.Resonance);
         factionChoice.ItemSelected+=_=>UpdateMenuStartHint();
         menuAdvancedPage.AddChild(factionChoice);
-        level=new OptionButton{Position=new(MenuPad,MenuPageTop+62),Size=new(MenuContentWidth,34)};
+        level=new OptionButton{Position=new(MenuPad,MenuPageTop+52),Size=new(MenuContentWidth,30)};
         level.AddItem(Loc.T("Tactical unit AI / retreat enabled"));level.AddItem(Loc.T("Basic unit AI / attack and repair"));
         level.TooltipText=Loc.T("How your own units and the opponent behave between your orders. Available with or without a model.");
         menuAdvancedPage.AddChild(level);
-        MenuLabel(menuAdvancedPage,"OPTIONAL LOCAL MODEL",new(MenuPad,MenuPageTop+108),new(MenuContentWidth,18),12,muted);
-        models=new OptionButton{Position=new(MenuPad,MenuPageTop+130),Size=new(MenuContentWidth,34)};
+        MenuLabel(menuAdvancedPage,"OPTIONAL LOCAL MODEL",new(MenuPad,MenuPageTop+90),new(MenuContentWidth,14),10,muted);
+        models=new OptionButton{Position=new(MenuPad,MenuPageTop+108),Size=new(MenuContentWidth,30)};
         menuAdvancedPage.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
-        ButtonAt(menuAdvancedPage,"Refresh local models",new(MenuPad,MenuPageTop+170),new(MenuHalfButton,28),()=>_ = RefreshModels())
+        ButtonAt(menuAdvancedPage,"Refresh local models",new(MenuPad,MenuPageTop+142),new(MenuHalfButton,26),()=>_ = RefreshModels())
             .TooltipText=Loc.T("Ask a local Ollama server which models it has. Play is available either way.");
-        ButtonAt(menuAdvancedPage,"Model API settings",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+170),new(MenuHalfButton,28),ShowModelProvider)
+        ButtonAt(menuAdvancedPage,"Model API settings",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+142),new(MenuHalfButton,26),ShowModelProvider)
             .TooltipText=Loc.T("OpenAI-compatible endpoint, key and model name for an optional remote model.");
-        connection=MenuLabel(menuAdvancedPage,"Detecting local models...",new(MenuPad,MenuPageTop+204),new(MenuContentWidth,26),11,muted);
-        requestGapLabel=MenuLabel(menuAdvancedPage,"Request gap (0.5 - 5s)",new(MenuPad,MenuPageTop+234),new(MenuContentWidth,18),11,muted);
-        interval=new HSlider{Position=new(MenuPad,MenuPageTop+254),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1};
+        connection=MenuLabel(menuAdvancedPage,"Detecting local models...",new(MenuPad,MenuPageTop+172),new(MenuContentWidth,22),10,muted);
+        requestGapLabel=MenuLabel(menuAdvancedPage,"Request gap (0.5 - 5s)",new(MenuPad,MenuPageTop+198),new(MenuContentWidth,14),10,muted);
+        interval=new HSlider{Position=new(MenuPad,MenuPageTop+216),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1};
         menuAdvancedPage.AddChild(interval);
-        MenuLabel(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(MenuPad,MenuPageTop+286),new(MenuContentWidth,18),12,muted);
-        ButtonAt(menuAdvancedPage,"Artillery drill",new(MenuPad,MenuPageTop+308),new(MenuHalfButton,28),StartSiegeDrill)
+        MenuLabel(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(MenuPad,MenuPageTop+244),new(MenuContentWidth,14),10,muted);
+        ButtonAt(menuAdvancedPage,"Artillery drill",new(MenuPad,MenuPageTop+262),new(MenuHalfButton,26),StartSiegeDrill)
             .TooltipText=Loc.T("Short siege and counter-battery exercise.");
-        ButtonAt(menuAdvancedPage,"Naval drill",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+308),new(MenuHalfButton,28),StartNavalTraining)
+        ButtonAt(menuAdvancedPage,"Naval drill",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+262),new(MenuHalfButton,26),StartNavalTraining)
             .TooltipText=Loc.T("Coastal shipyard, frigate and repair exercise.");
-        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad,MenuPageTop+340),new(MenuContentWidth,28),ToggleAiMonitor)
+        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad,MenuPageTop+292),new(MenuContentWidth,26),ToggleAiMonitor)
             .TooltipText=Loc.T("Live local-AI report and request history.");
     }
     private void RefreshMenuLanguage()
