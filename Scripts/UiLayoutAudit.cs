@@ -316,6 +316,43 @@ public partial class Main
             running=true;result.Visible=true;UpdateDebrief();CheckPanel("debrief",result);Note("debrief",result);
             result.Visible=false;sidebar.Visible=true;
             if(contrastFailures.Count>0)throw new Exception("Text contrast below its floor:\n  "+string.Join("\n  ",contrastFailures));
+            // Canvas text is not a Control, so it has no theme colour to resolve. Every world label is drawn with
+            // a 3 px dark outline behind it, so the outline - not the terrain - is the surface the text has to be
+            // legible on, and that is what is measured here. The frame is given something to label first: a
+            // selected building and a selected unit both submit captions.
+            selected.Clear();
+            var canvasBuilding=sim.Units.FirstOrDefault(u=>u.Team==0&&u.Building&&u.Ready&&u.Kind!=Kind.Base);
+            if(canvasBuilding!=null)selected.Add(canvasBuilding.Id);
+            var canvasUnit=sim.Units.FirstOrDefault(u=>u.Team==0&&!u.Building&&u.Alive);
+            if(canvasUnit!=null)selected.Add(canvasUnit.Id);
+            sim.RefreshVision();
+            // A headless run has no renderer, so waiting for a drawn frame would hang: ProcessFrame still fires,
+            // and the drawing code runs because QueueRedraw plus a process frame calls _Draw.
+            bool headless=DisplayServer.GetName()=="headless";
+            for(int settle=0;settle<3;settle++)
+            {
+                QueueRedraw();
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                if(!headless)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
+            var canvasOutline=new Color("0b141c");
+            int canvasLabels=0;string? worstCanvas=null;double lowestCanvas=99;
+            foreach(var label in worldLabels)
+            {
+                if(label.Color.A<.35f)continue;
+                canvasLabels++;
+                double floor=label.Size>=16?3.0:4.5;
+                double ratio=ContrastRatio(label.Color,canvasOutline);
+                if(ratio<floor&&ratio<lowestCanvas)
+                {
+                    lowestCanvas=ratio;
+                    worstCanvas=$"\"{label.Text}\" #{label.Color.ToHtml(false)} {ratio:F2}:1 at {label.Size} px on the label outline";
+                }
+            }
+            var canvasSamples=worldLabels.Where(l=>l.Color.A>=.35f).Select(l=>$"\"{l.Text}\"@{l.Size}").Distinct().Take(6).ToArray();
+            GD.Print($"CANVAS_TEXT {canvasLabels} world labels measured against the label outline: {string.Join(", ",canvasSamples)}");
+            selected.Clear();
+            if(worstCanvas!=null)throw new Exception($"Canvas text contrast below its floor: {worstCanvas}");
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {
                 var bounds=new Rect2(Vector2.Zero,card.Size);

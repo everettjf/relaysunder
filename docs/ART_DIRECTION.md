@@ -390,3 +390,25 @@ and reported eight clipped pixels, which the redrawn mast does not.
 
 UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
 119 bound), DOCS_OK.
+
+## Canvas text is measured too, against the outline it is drawn on
+
+World labels - ore amounts, building captions, warnings - are drawn straight onto the terrain rather than as
+Controls, so the theme-colour check could not see them. They do have a surface, though: every world label is
+drawn with a 3 px dark outline (`#0b141c`) behind it, and that outline, not the terrain, is what the text has to
+be legible on. The audit now takes every label submitted during a drawn frame and checks its colour against that
+outline at the same floors as the rest of the interface.
+
+It found one on its first run: a remembered ore field - explored but not currently visible, shown as `?` because
+its amount is unknown - was drawn at `#877b62`, which measures 4.46:1 against the outline at 12 px, four
+hundredths under the floor. It is now `#8d8168` at 4.84:1, still plainly dimmer than the `#e7b967` of a visible
+field, which is the distinction the dim tone exists to make.
+
+Two things about this check are stated rather than hidden. It prints how many labels it measured and names them,
+because a frame can legitimately submit only one - the current fixture submits the remembered-ore label - and a
+pass with thin coverage should not read as a pass with broad coverage. And it is measured in a headless-safe way:
+the audit runs without a renderer, so it waits on `ProcessFrame` and only awaits `FramePostDraw` when there is a
+display, which is the same trap that hung an earlier harness.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.

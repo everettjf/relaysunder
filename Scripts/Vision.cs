@@ -119,7 +119,9 @@ public partial class Main
         foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
             int amount=ViewerOreAmount(ore);
-            WorldLabel(Project(ore.Position)+new Vector2(0,22),amount<0?"?":$"{amount}",12,ViewerVisible(ore.Position)?new Color("e7b967"):new Color("877b62"));
+            // Remembered ore reads dimmer than visible ore, but it still has to clear the contrast floor on the
+            // label's own outline: #877b62 measured 4.46:1 at 12 px and the canvas-text check failed it.
+            WorldLabel(Project(ore.Position)+new Vector2(0,22),amount<0?"?":$"{amount}",12,ViewerVisible(ore.Position)?new Color("e7b967"):new Color("8d8168"));
         }
     }
     private int MinimapVisibility(int x,int y)=>MinimapVisibility(x,y,ViewOwner);
