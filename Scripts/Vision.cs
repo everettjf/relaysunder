@@ -175,7 +175,11 @@ public partial class Main
         DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,cyan);
         DrawMinimapTerrain(new Rect2(corner,new Vector2(sim.Width,sim.Height)*cell),viewer);
         if(measureDrawSubmission){minimapPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
-        foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))DrawCachedDot(corner+ore.Position*cell,2,new Color("e7b967"));
+        // The minimap dot carries the grade too: a rich seam is a bigger, brighter mark than a poor one, so the
+        // map can be read for where the ore actually is before scouting every field.
+        foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))
+            DrawCachedDot(corner+ore.Position*cell,ore.Grade==OreGrade.Rich?3:ore.Grade==OreGrade.Poor?1.6f:2,
+                new Color(ore.Grade==OreGrade.Rich?"f7dd93":ore.Grade==OreGrade.Poor?"a98b52":"e7b967"));
         foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u))){var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCachedDot(position,u.Building?3:2,color);}
         if(measureDrawSubmission){minimapPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         var relayMarker=corner+sim.RelayPosition*cell;

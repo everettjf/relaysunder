@@ -80,7 +80,21 @@ public sealed record ReplayEntry(int Tick,int UnitId,string Action,int Target,fl
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int[]? PassengerIds {get;init;}
 }
-public sealed class Ore(int id, Vector2 position) { public int Id = id; public Vector2 Position = position; public int Amount = 8000; }
+// Three ore grades. Every deposit used to be worth exactly 8,000, so a map held 32,000-64,000 in total while a
+// ten-minute two-sided match mines about that much, and nothing on screen told a rich field from a poor one.
+public enum OreGrade { Poor, Standard, Rich }
+public sealed class Ore(int id, Vector2 position)
+{
+    // Poor is 6,000 rather than 4,000 and rich 15,000 rather than 14,000, because the ore check requires every
+    // map's graded total to be at least what it held when all deposits were 8,000. With a standard deposit fixed
+    // at 8,000 (the whole mining baseline is calibrated against it), a poor one worth half of standard would let
+    // the eight-deposit map lose ore. Standard stays 8,000 so the home field is unchanged.
+    public const int PoorAmount=6000,StandardAmount=8000,RichAmount=15000;
+    public int Id=id;
+    public Vector2 Position=position;
+    public OreGrade Grade=OreGrade.Standard;
+    public int Amount=StandardAmount;
+}
 public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil;
     // Superweapon charge, owned by the conduit: StormCharge counts up while it stands powered, StormConduit
     // names the building the charge belongs to, and StormChargedAt is when it last completed (the computer
@@ -158,10 +172,15 @@ public sealed partial class Simulation
         Visible=new bool[Teams.Length,Width,Height];Explored=new bool[Teams.Length,Width,Height];Elevation=new byte[Width*Height];RampCell=new bool[Width*Height];
         if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
         ApplyMapElevation(map);
-        if(participants!=null){Ores.Clear();for(int i=0;i<map.Ore.Length;i++)Ores.Add(new Ore(10000+i,map.Ore[i]));}
-        else for(int i=0;i<Ores.Count;i++)Ores[i].Position=map.Ore[i];
+        // Both paths build the list from the map. The two-player path used to reposition the four deposits the
+        // field is seeded with and never add any, so the maps that author six or eight - Glacier Strait, Canyon
+        // Pass, Ashfall Atoll and Bitumen Flats - silently dropped everything past the fourth in a normal 1v1,
+        // including the central deposits their briefings promise. The ore check caught it.
+        Ores.Clear();
+        for(int i=0;i<map.Ore.Length;i++)Ores.Add(new Ore(10000+i,map.Ore[i]));
         if(participants==null){Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));}
         else foreach(var player in participants.Players)Spawn(player.Id,Kind.Base,ParticipantBattlefield.Start(participants.Players.Count,player.SpawnSlot,AdaptiveParticipantLayout));
+        AssignOreGrades();
         foreach (int team in Enumerable.Range(0,Teams.Length))
         {
             var initialOre=Ores[participants?.Players[team].SpawnSlot??team];

@@ -20,6 +20,27 @@ public sealed partial class Simulation
                 yield return (building.Position,StructureBuildRadius);
     }
     public bool InBuildArea(int team,Vector2 point)=>BuildAreas(team).Any(area=>point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius);
+    // Ore grades come from the map's geometry instead of a hand-written table per map: the deposit beside a core
+    // is that side's home field, anything inside the relay's forward construction radius is the contested prize,
+    // and every other field is a flank or far field. Mirroring keeps this symmetric, so it cannot favour a spawn
+    // slot, and a check in the rule suite verifies each side's graded total is identical.
+    public const float HomeOreRadius=10f,RelayOreRadius=8f;
+    private void AssignOreGrades()
+    {
+        var relay=RelayPosition;
+        foreach(var ore in Ores)
+        {
+            float home=Enumerable.Range(0,Teams.Length).Min(team=>ore.Position.DistanceTo(Base(team).Position));
+            float distanceToRelay=ore.Position.DistanceTo(relay);
+            ore.Grade=distanceToRelay<=RelayOreRadius?OreGrade.Rich
+                :home<=HomeOreRadius?OreGrade.Standard
+                :distanceToRelay<home?OreGrade.Rich:OreGrade.Poor;
+            ore.Amount=ore.Grade switch
+            {
+                OreGrade.Rich=>Ore.RichAmount,OreGrade.Poor=>Ore.PoorAmount,_=>Ore.StandardAmount
+            };
+        }
+    }
     public bool InHarvestArea(Unit miner,Vector2 point)=>point.DistanceTo(Base(miner.Team).Position)<=miner.HarvestRadius || Units.Any(b=>b.Team==miner.Team&&b.Kind==Kind.Refinery&&b.Ready&&point.DistanceTo(b.Position)<=Math.Min(5,miner.HarvestRadius));
     private void ExpandComputer(int team)
     {
