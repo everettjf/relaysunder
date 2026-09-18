@@ -211,3 +211,48 @@ default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
 ## Current isolated coastal match (30f19e2)
 
 A full native 4K Tempest Coast match on Apple M3 Pro completed with 53 peak mobile units and four naval units. Median frame interval was 16.66 ms and P95 17.08 ms; raw maximum 1659.64 ms includes synchronous audit screenshots. All four intervals above 33 ms are recorded and discussed in [the run report](playtests/m4/native-coast-performance.md). This is local-rules battle evidence, not full-cap or model-concurrent certification, and it predates the final exported candidate.
+
+## Per-unit draw submission: measured, and batching the soldier rejected
+
+The twenty-minute six-way run fails its frame target, and the retained data attributes it to one phase: the unit
+pass. `Main._Draw` submission runs 24.5-31.6 ms across that run and the unit pass is 15.8-22.4 ms of it, five to
+ten times any other phase, while the engine's own render CPU stays at 3.5-4.2 ms. The cost is therefore C#
+command construction, not the GPU.
+
+`--unit-draw-benchmark` freezes 384 mixed mobile units on screen (96 each of rifle, rocket, tank and artillery,
+a third of them moving) with the simulation paused and the camera fixed, and reports the draw callback, the
+engine's draw-call count and the per-unit cost of each kind. Three rounds on the current Mac, 3840x2160:
+
+| Kind | us per unit drawn | share of the unit pass |
+|---|---:|---:|
+| Rocket team | 20.8 | 28% |
+| Rifle squad | 20.7 | 27% |
+| Tank | 10.4 | 14% |
+| Artillery | 9.4 | 12% |
+| Command core | 28.8 | (two of them) |
+
+The cost is almost exactly 0.9 us per renderer command: a rifle squad submits twenty-one antialiased line
+strokes, a tank two textures and six strokes. This contradicts the earlier note in the long-run review that
+pointed at tank drawing first - a tank costs half what a soldier costs, and rifle and rocket together are over
+half the pass. The counts are also flat across the 10, 60, 180 and 1200-second runs, so per-unit submission does
+not grow with match length; the growth that run reported has another cause and needs a fresh measurement.
+
+**The obvious fix was tried and measured slower.** Folding the armour plates and every stroke into one
+`CanvasItemAddTriangleArray` per soldier cuts the renderer commands per unit from about twenty-three to three
+and the engine's draw calls from 2043 to 1656, and it is still slower:
+
+| Variant | draw callback mean | Rifle squad | Rocket team | draw calls |
+|---|---:|---:|---:|---:|
+| Baseline, one `DrawLine` per stroke | **7.15-7.40 ms** | **20.7 us** | **20.8 us** | 2043 |
+| One triangle array, feathered edges | 8.00-8.76 ms | 22.8 us | 23.6 us | 1656 |
+| One triangle array, no feather | 7.31-9.23 ms | 22.0 us | 22.4 us | 1656 |
+
+The renderer marshals the arrays at their full length, so a hand-built submission pays per vertex what the
+built-in antialiased line does not; removing the per-unit slice allocation and trimming the buffers to their
+exact length did not close the gap. The change is reverted and only the benchmark is kept, on the same principle
+as the hierarchical pathfinder and the minimap command consolidation: a measured negative result is worth
+retaining, and a tool that makes the next attempt comparable is worth more than an unverified "fewer commands".
+
+What the measurement leaves as the next lever is fewer strokes rather than cheaper ones: a zoom gate on the
+sub-pixel detail strokes, the same way terrain speckle is gated at 1.2x, which removes commands without adding
+vertices. The harvester renderer is the other outlier at 36-67 us per unit, two to four times a soldier.
