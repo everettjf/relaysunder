@@ -18,8 +18,8 @@ public partial class Main
     {
         mapPicker=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.88f),Visible=false};ui.AddChild(mapPicker);
         pickerBox=Panel(mapPicker,Vector2.Zero,new(1180,740),ink);
-        MenuLabel(pickerBox,"SELECT BATTLEFIELD",new(28,20),new(600,34),26,cyan);
-        MenuLabel(pickerBox,"Pick a map on the left; the briefing on the right follows the selection.",new(28,56),new(700,18),12,muted);
+        MenuLabel(pickerBox,"SELECT BATTLEFIELD",new(28,16),new(600,36),26,cyan);
+        MenuLabel(pickerBox,"Pick a map on the left; the briefing on the right follows the selection.",new(28,58),new(700,20),12,muted);
         MenuLabel(pickerBox,"MAP",new(28,86),new(PickerListWidth,18),11,muted);
         for(int index=0;index<Maps.All.Length;index++)
         {
@@ -35,12 +35,14 @@ public partial class Main
         pickerSize=MenuLabel(pickerBox,"",new(352,86),new(800,18),11,muted);
         pickerPreview=new BattlefieldPreview{Position=new(352,106),Size=new(800,456),MouseFilter=Control.MouseFilterEnum.Ignore};
         pickerBox.AddChild(pickerPreview);
-        pickerTitle=MenuLabel(pickerBox,"",new(352,570),new(800,30),22);
-        pickerDescription=MenuLabel(pickerBox,"",new(352,602),new(800,34),13,muted);
-        pickerStats=MenuLabel(pickerBox,"",new(352,640),new(800,20),12,cyan);
-        pickerFacts=MenuLabel(pickerBox,"",new(352,662),new(800,18),11,muted);
+        pickerTitle=MenuLabel(pickerBox,"",new(352,566),new(800,36),22);
+        pickerDescription=MenuLabel(pickerBox,"",new(352,606),new(800,34),13,muted);
+        pickerStats=MenuLabel(pickerBox,"",new(352,644),new(800,20),12,cyan);
+        pickerFacts=MenuLabel(pickerBox,"",new(352,666),new(800,18),11,muted);
+        // Placed from the end of the map list rather than at a fixed y: with eleven maps the list reaches 480 and
+        // the hint used to sit at 470, overlapping the last row by six pixels.
         MenuLabel(pickerBox,"Blue: your core   /   Red: enemy core   /   Gold: ore field\nWhite ring: relay   /   Shaded: ridges   /   Faint grid: every 8 tiles",
-            new(28,470),new(PickerListWidth,40),10,muted);
+            new(28,110+Maps.All.Length*PickerListRow),new(PickerListWidth,40),10,muted);
         ButtonAt(pickerBox,"Cancel  [Esc]",new(752,690),new(180,30),MapPickerCancel)
             .TooltipText=Loc.T("Keep the battlefield that is already selected.");
         ButtonAt(pickerBox,"DEPLOY ON THIS MAP  →",new(942,690),new(210,30),MapPickerConfirm)

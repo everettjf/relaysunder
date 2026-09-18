@@ -17,7 +17,7 @@ public partial class Main
                ProjectSettings.GetSetting("display/window/size/window_height_override").AsInt32()<1000)
                 throw new Exception("High-resolution display defaults missing");
             GD.Print("DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000");
-            string? menuContrast=null;string? menuRowFailure=null;
+            string? menuContrast=null;string? menuRowFailure=null;string? menuPickerContrast=null;string? lobbyContrast=null;
             running=true;menu.Visible=false;sidebar.Visible=true;UpdateEconomyUI();
             await AuditResizeLayout();
             // Session setup round-trips through its file (the audit skips the player's own session file).
@@ -100,6 +100,17 @@ public partial class Main
             // The home page is only on screen here, so this is where it is measured.
             menuContrast=WeakestText("main menu",menu);
             menuRowFailure=MenuRowFailure();
+            // The map picker is only reachable from the home page; its rows are hand-placed, so it gets the same
+            // two checks as the rest. The custom-battle lobby lays its rows out with Godot containers, so overlap
+            // there is structural rather than checked - it is measured for contrast only.
+            ShowMapPicker();
+            CheckPanel("map picker",pickerBox);
+            if(WeakestText("map picker",pickerBox) is { } pickerWeak)menuPickerContrast=pickerWeak;
+            MapPickerCancel();
+            ShowParticipantLobby();
+            if(participantLobby.GetChildren().OfType<Control>().FirstOrDefault() is { } lobbyForm)
+                lobbyContrast=WeakestText("participant lobby",lobbyForm);
+            participantLobby.Hide();
             running=true;menu.Visible=false;sidebar.Visible=true;
             GD.Print("SYSTEM_QUIT_OK: OS close confirms, repeated requests preserve cancel/pause state");
             GD.Print("LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu");
@@ -308,6 +319,8 @@ public partial class Main
             }
             Note("sidebar",sidebar);
             if(menuContrast is { } menuWeak)contrastFailures.Add($"main menu: {menuWeak}");
+            if(menuPickerContrast is { } pickerFailure)contrastFailures.Add($"map picker: {pickerFailure}");
+            if(lobbyContrast is { } lobbyFailure)contrastFailures.Add($"participant lobby: {lobbyFailure}");
             if(menuRowFailure is { } menuRows)throw new Exception($"Menu rows overlap: {menuRows}");
             ToggleAudioSettings();CheckPanel("settings",audioSettings);Note("settings",audioSettings);ToggleAudioSettings();
             ToggleFieldManual();CheckPanel("field manual",fieldManual);Note("field manual",fieldManual);ToggleFieldManual();
@@ -320,9 +333,12 @@ public partial class Main
             // a 3 px dark outline behind it, so the outline - not the terrain - is the surface the text has to be
             // legible on, and that is what is measured here. The frame is given something to label first: a
             // selected building and a selected unit both submit captions.
+            // A caption is submitted only for a building that is under construction, selected or hovered, and a
+            // fresh match has none of those, so the fixture raises one and selects it.
             selected.Clear();
-            var canvasBuilding=sim.Units.FirstOrDefault(u=>u.Team==0&&u.Building&&u.Ready&&u.Kind!=Kind.Base);
-            if(canvasBuilding!=null)selected.Add(canvasBuilding.Id);
+            var canvasBuilding=sim.Spawn(0,Kind.Barracks,sim.Base(0).Position+new Vector2(4,2));
+            canvasBuilding.Construction=0;
+            selected.Add(canvasBuilding.Id);
             var canvasUnit=sim.Units.FirstOrDefault(u=>u.Team==0&&!u.Building&&u.Alive);
             if(canvasUnit!=null)selected.Add(canvasUnit.Id);
             sim.RefreshVision();

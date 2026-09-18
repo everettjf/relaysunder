@@ -412,3 +412,27 @@ display, which is the same trap that hung an earlier harness.
 
 UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
 119 bound), DOCS_OK.
+
+## The last two dialogs join the checks, and the canvas fixture labels a building
+
+Two coverage gaps were named in the previous pass and are now closed.
+
+- **The map picker and the custom-battle lobby are measured.** The picker is only reachable from the home page, so
+  it is checked in the part of the audit that is already back at the menu; its rows are hand-placed and get both
+  the row check and the contrast check. The lobby lays its rows out with Godot containers, so overlap there is
+  structural rather than checked - it is measured for contrast, which is the part a container cannot guarantee.
+  The picker's own rows found three real overlaps on the first runs: its title grew to 39 px over a subtitle at
+  y=56, its hint sat at a fixed y=470 while eleven map rows reach 480, and its title grew to 33 px over the
+  description by one pixel. All three were the same class as every other one in this file - a box that grows past
+  the height its author gave it - and all three are now placed from the content above them.
+- **Canvas labels now include a building caption.** A caption is submitted only for a building that is under
+  construction, selected or hovered, and a fresh match has none, so the fixture raises a barracks and selects it.
+  The measurement went from one label to two, and the second one is the caption a player actually reads.
+
+Current coverage, printed by the audit itself: 84 dialog rows across six panels, 181 themed text strings across
+nine surfaces, and the world labels submitted in a drawn frame. The sidebar's catalog is a scrolling grid, so the
+band between its last row and the command block is the remainder of a partial row rather than reclaimable space -
+worth stating because an earlier note here called it unused.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.
