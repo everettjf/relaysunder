@@ -170,6 +170,23 @@ public partial class Main
                 if(first.Intersects(second))
                     throw new Exception($"Right column controls overlap: {column[left].Name} {first} / {column[right].Name} {second}");
             }
+            // The left column: the alert banner, the field-powers panel and its rows are placed by hand over the
+            // battlefield, and none of them may drift onto the minimap panel or onto each other.
+            var leftColumn=new List<(string Name,Control Control)>();
+            if(coreAlertButton.Visible)leftColumn.Add(("core alert",coreAlertButton));
+            if(abilityTitle?.Visible==true)leftColumn.Add(("powers title",abilityTitle));
+            foreach(var power in new Button?[]{supportButton,stormButton,warheadButton,chronoButton,fieldButton,transportButton})
+                if(power!=null&&power.Visible)leftColumn.Add((power.AccessibilityName is { Length:>0 } name?name:power.Text,power));
+            for(int left=0;left<leftColumn.Count;left++)
+            for(int right=left+1;right<leftColumn.Count;right++)
+            {
+                var first=leftColumn[left].Control.GetGlobalRect();var second=leftColumn[right].Control.GetGlobalRect();
+                if(first.Intersects(second))throw new Exception($"Field powers overlap: {leftColumn[left].Name} {first} / {leftColumn[right].Name} {second}");
+            }
+            var minimap=MinimapPanel;
+            foreach(var entry in leftColumn)
+                if(minimap.Intersects(entry.Control.GetGlobalRect()))
+                    throw new Exception($"Field powers overlap the minimap: {entry.Name} {entry.Control.GetGlobalRect()} / {minimap}");
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {
                 var bounds=new Rect2(Vector2.Zero,card.Size);

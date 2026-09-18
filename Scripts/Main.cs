@@ -162,6 +162,8 @@ public partial class Main : Node2D
         ui=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Theme=CreateInterfaceTheme()};AddChild(ui);
         hud=LabelAt(ui,"",new(28,22),new(920,48),13,new Color(UiPalette.Ink));
         SetupEconomyUI();
+        // Created before the ability buttons so the panel draws behind them.
+        SetupAbilityPanel();
         SetupStormButton();
         SetupWarheadButton();
         SetupChronoFieldButtons();

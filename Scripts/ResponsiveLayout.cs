@@ -63,5 +63,6 @@ public partial class Main
             button.Position=new(button.Position.X,size.Y-106);
         armyControlButton.Position=new(pad,size.Y-50);
         if(network!=null)network.Position=new(pad,size.Y-26);
+        LayoutAbilityPanel();
     }
 }

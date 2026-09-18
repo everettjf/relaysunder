@@ -263,3 +263,25 @@ intersect. It found four real overlaps on its first runs, only one of which the 
 
 None of the four was visible in a screenshot; all four were one edit away from becoming a visual defect. That is
 the argument for measuring overlap across the column instead of trusting a picture.
+
+## Field powers are a panel, not six buttons across the map
+
+Support, storm, warhead, chrono, field emitter and transport unload were six 300-pixel buttons lying across the
+top of the battlefield from x=205, unaligned with anything and covering the map they are aimed at. They are now
+one compact panel under the minimap: the same x origin, the same width and the same slate colour as the minimap
+panel, with a `FIELD POWERS` header and one 20 px left-aligned row per ability, in the dark theme the battlefield
+already uses. The core-under-attack banner moved onto the same 156 px column above the minimap, so the left edge
+of the screen is one grid instead of three.
+
+Slots are fixed per ability rather than packed, so a row never moves when another ability becomes available, and
+the panel is only as tall as the last available slot.
+
+Two automated checks earned their place in this pass. The layout audit grew a left-column check in the same
+spirit as the right-column one: the alert, the panel title and every visible ability row must not intersect each
+other or the minimap panel. It immediately caught the panel title - whose box takes its height from the font, 23
+px at 9 px type - pressing four pixels into the first row. Then the locale audit failed the build outright on the
+new `FIELD POWERS` string having no Chinese translation, which is the check doing exactly what it exists for; the
+table now carries it, and `LOCALE_OK` reports 926 entries with no stale keys.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.

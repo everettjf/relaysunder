@@ -25,7 +25,7 @@ public partial class Main
     private Button coreAlertButton=null!;
     private void SetupCoreAlert()
     {
-        coreAlertButton=ButtonAt(ui,"CORE UNDER ATTACK / Locate",new(24,76),new(282,22),()=>
+        coreAlertButton=ButtonAt(ui,"CORE UNDER ATTACK / Locate",new(22,74),new(156,20),()=>
         {
             if(running&&!sim.Finished)
             {

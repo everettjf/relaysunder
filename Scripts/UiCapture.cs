@@ -45,6 +45,13 @@ public partial class Main
             for(int i=0;i<3;i++)sim.Spawn(0,Kind.Infantry,home+new Vector2(-3+i,3));
             sim.Spawn(0,Kind.Tank,home+new Vector2(-2,4));
             sim.Spawn(0,Kind.Harvester,home+new Vector2(2,4));
+            // The field-powers panel only appears once the abilities exist, so the fixture owns a factory and one
+            // of each superweapon building.
+            sim.Spawn(0,Kind.Factory,home+new Vector2(6,2)).Construction=0;
+            sim.Spawn(0,Kind.StormConduit,home+new Vector2(-6,-4)).Construction=0;
+            sim.Spawn(0,Kind.MissileSilo,home+new Vector2(-6,0)).Construction=0;
+            sim.Spawn(0,Kind.ChronoChamber,home+new Vector2(-6,4)).Construction=0;
+            sim.Spawn(0,Kind.FieldEmitter,home+new Vector2(-6,8)).Construction=0;
             buildTab.Visible=true;trainTab.Visible=false;placing=null;
             selected.Clear();
             await Shot("ui-battle-build-none");
