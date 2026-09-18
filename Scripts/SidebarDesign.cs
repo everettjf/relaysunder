@@ -17,6 +17,7 @@ public partial class Main
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
             var surface=InterfaceSurface(state switch{"hover"=>"f8d6ad","pressed"=>"f9bb80","disabled"=>"e1d2bd",_=>UiPalette.PaperRaised},"00000000",4);
+            if(state is "normal" or "hover")AddLift(surface,3,.14f);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
             surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:UiPalette.Border);
             button.AddThemeStyleboxOverride(state,surface);
@@ -39,9 +40,9 @@ public partial class Main
             button.AddChild(image);catalogImages[button]=(kind,image);
         }
         else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(8,6),Size=new(34,25),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(8,35),new(98,30),10,UiPalette.Foreground);
+        var name=LabelAt(button,"",new(8,35),new(98,30),11,UiPalette.Foreground);
         name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(54,9),new(52,18),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var price=LabelAt(button,"",new(50,8),new(56,18),11,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
         var status=LabelAt(button,"",new(8,68),new(98,14),9,Colors.White);
         status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(98,14);
         var progress=new CatalogProgress{Position=new(8,86),Size=new(98,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};

@@ -164,3 +164,32 @@ have to stay distinguishable side by side. Two runs over one tree produce identi
 hash. Measured at 3840×2160 the direct-fire layer is cheap: a shot frame costs 1.4–2.3 ms of `Main._Draw`
 submission and the play-zoom firefight 1.56 ms, against the 16.67 ms budget and the 2.1–2.6 ms an area effect
 already costs.
+
+## One palette per surface, and a card that reads as a card
+
+`--ui-capture` renders the real interface in each state the player meets and saves one capture per state, so a
+visual pass on the interface can be judged on pixels the way the effects were. It deliberately does not call
+`SetProcess(false)`: the sidebar is filled in by `UpdateEconomyUI` inside `_Process`, and an audit that stops the
+process captures an *uninitialised* sidebar - empty catalog cards, unstyled tabs - which is easy to mistake for a
+design fault. The first pass here did exactly that, and the correction is the reason the harness is written the
+way it is. The simulation is frozen with `paused` instead, and `terrainComparisonCapture` suppresses the pause
+overlay.
+
+What the captures showed, and what changed:
+
+- **The sidebar column had two palettes.** The root `ui` carries the dark shell theme while the sidebar and the
+  bottom HUD carry the paper theme. `AI monitor [F8]` and `Field manual [F1]` are parented to the root but sit
+  visually inside the paper column, so they rendered dark brown next to cream `Repair`, `Salvage` and
+  `SELECT ARMY`. They now get the paper surface explicitly through `StyleSidebarAction`; parentage is unchanged,
+  so no position or hit box moved.
+- **The paper controls had no depth.** Button fills sit within a few percent of the panel colour, so a control
+  read as an outline rather than something pressable. Paper buttons, the sidebar panel and the catalog cards now
+  carry a soft shadow, and the sidebar casts a soft edge onto the battlefield instead of ending in a hard line.
+- **The catalog card now has a hierarchy.** The icon sits top-left, the price top-right, the name on its own
+  line and the build time or refusal reason along the bottom, with the name and price raised to 11 px. Before
+  this the three labels were the same size and weight, which is what made a full card look like an empty box.
+- The active tab was already unmistakable (orange fill, ink text) and is unchanged.
+
+Verified: `UI_LAYOUT_OK` (bounds, intersections, disabled states), `LOCALE_AUDIT_OK` at 925 translated keys with
+118 bound, `TESTS_OK 2347`, `DOCS_OK`. Captures are local, like every other diagnostic frame; the harness is the
+committed part.

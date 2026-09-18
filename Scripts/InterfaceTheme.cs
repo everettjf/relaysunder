@@ -38,9 +38,14 @@ public partial class Main
         }
         foreach(var type in new[]{"Button","OptionButton","MenuButton"})
         {
-            theme.SetStylebox("normal",type,InterfaceSurface(raised,border));
-            theme.SetStylebox("hover",type,InterfaceSurface(hover,focusColor));
-            theme.SetStylebox("pressed",type,InterfaceSurface(UiPalette.Orange,UiPalette.Orange));
+            var normalSurface=InterfaceSurface(raised,border);
+            var hoverSurface=InterfaceSurface(hover,focusColor);
+            var pressedSurface=InterfaceSurface(UiPalette.Orange,UiPalette.Orange);
+            // Paper controls are lifted off the panel with a shadow; the dark shell keeps its flat look.
+            if(light){AddLift(normalSurface);AddLift(hoverSurface,4,.2f);AddLift(pressedSurface,2,.24f);}
+            theme.SetStylebox("normal",type,normalSurface);
+            theme.SetStylebox("hover",type,hoverSurface);
+            theme.SetStylebox("pressed",type,pressedSurface);
             theme.SetStylebox("disabled",type,InterfaceSurface(surface,border));
             theme.SetStylebox("focus",type,InterfaceSurface("00000000",focusColor));
             theme.SetColor("font_color",type,new Color(text));
@@ -60,7 +65,11 @@ public partial class Main
         theme.SetStylebox("panel","TooltipPanel",InterfaceSurface(surface,border,5));
         theme.SetFontSize("font_size","TooltipLabel",12);
         theme.SetColor("font_color","TooltipLabel",new Color(text));
-        theme.SetStylebox("panel","Panel",InterfaceSurface(surface,border,7));
+        var panelSurface=InterfaceSurface(surface,border,7);
+        // The sidebar keeps its flat fill but casts a soft edge onto the battlefield, so the column reads as a
+        // raised surface rather than a rectangle painted over the map.
+        if(light){panelSurface.ShadowColor=new Color(0,0,0,.22f);panelSurface.ShadowSize=10;panelSurface.ShadowOffset=new Vector2(-4,0);}
+        theme.SetStylebox("panel","Panel",panelSurface);
         theme.SetStylebox("panel","AcceptDialog",InterfaceSurface(surface,border,7));
         foreach(var type in new[]{"LineEdit","TextEdit"})
         {
@@ -89,6 +98,29 @@ public partial class Main
         }
         if(Loc.Theme?.DefaultFont is { } localeFont)theme.DefaultFont=localeFont;
         return theme;
+    }
+    // The shell theme is dark and the sidebar is paper, so a control that visually sits in the sidebar column
+    // but is parented to the root would otherwise render in the shell's palette. This gives such a control the
+    // paper surface explicitly. Parentage is not changed: only the look is made consistent.
+    private static void StyleSidebarAction(Button button)
+    {
+        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.PaperRaised,"9c7961",6));
+        button.AddThemeStyleboxOverride("hover",InterfaceSurface("f8d6ad",UiPalette.Orange,6));
+        button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.Orange,UiPalette.Orange,6));
+        button.AddThemeStyleboxOverride("disabled",InterfaceSurface(UiPalette.Paper,"cbb69f",6));
+        button.AddThemeColorOverride("font_color",new Color(UiPalette.Ink));
+        button.AddThemeColorOverride("font_hover_color",new Color(UiPalette.Ink));
+        button.AddThemeColorOverride("font_pressed_color",new Color(UiPalette.Ink));
+        button.AddThemeColorOverride("font_focus_color",new Color(UiPalette.Ink));
+        button.AddThemeColorOverride("font_disabled_color",new Color(UiPalette.PaperMuted));
+    }
+    // Depth for the paper surfaces: a hairline highlight on top reads as a lit edge, and a small shadow lifts a
+    // control or a card off the panel instead of leaving it as an outlined rectangle.
+    private static void AddLift(StyleBoxFlat style,int shadowSize=3,float alpha=.16f)
+    {
+        style.ShadowColor=new Color(0,0,0,alpha);
+        style.ShadowSize=shadowSize;
+        style.ShadowOffset=new Vector2(0,1);
     }
     private static void StylePrimaryAction(Button button)
     {

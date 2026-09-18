@@ -1,0 +1,70 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+// `--ui-capture` renders the real interface in each state the player meets and saves one capture per state, so a
+// visual pass on the interface can be judged on pixels the way the effects were. It deliberately does NOT call
+// SetProcess(false): the sidebar is filled in by UpdateEconomyUI inside _Process, and an audit that stops the
+// process captures an uninitialised sidebar with empty catalog cards and unstyled tabs. The simulation is
+// frozen with `paused` instead, and terrainComparisonCapture suppresses the pause overlay.
+public partial class Main
+{
+    private async Task AuditUiCapture()
+    {
+        try
+        {
+            pauseWhenUnfocused=false;terrainComparisonCapture=true;
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);UpdateMenuAiControls();
+            async Task Settle()
+            {
+                for(int i=0;i<4;i++)
+                {
+                    QueueRedraw();
+                    GetWindow().GrabFocus();
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                }
+            }
+            async Task Shot(string name)
+            {
+                await Settle();
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),name);
+            }
+            await Shot("ui-main-menu");
+            StartMatch();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(!running||sim==null)throw new Exception("The UI capture could not start a match");
+            // Frozen simulation, live interface.
+            paused=true;sim.ComputerEnabled=false;
+            sim.Teams[0].Credits=1380;
+            var home=sim.Base(0).Position;
+            var barracks=sim.Units.FirstOrDefault(u=>u.Kind==Kind.Barracks);
+            if(barracks==null)barracks=sim.Spawn(0,Kind.Barracks,home+new Vector2(3,1));
+            barracks.Construction=0;
+            for(int i=0;i<3;i++)sim.Spawn(0,Kind.Infantry,home+new Vector2(-3+i,3));
+            sim.Spawn(0,Kind.Tank,home+new Vector2(-2,4));
+            sim.Spawn(0,Kind.Harvester,home+new Vector2(2,4));
+            buildTab.Visible=true;trainTab.Visible=false;placing=null;
+            selected.Clear();
+            await Shot("ui-battle-build-none");
+            buildTab.Visible=false;trainTab.Visible=true;
+            await Shot("ui-battle-recruit-none");
+            buildTab.Visible=true;trainTab.Visible=false;
+            selected.Clear();selected.Add(barracks.Id);
+            await Shot("ui-battle-building-selected");
+            selected.Clear();
+            foreach(var unit in sim.Units.Where(u=>u.Team==0&&u.Kind is Kind.Infantry or Kind.Tank).Take(3))selected.Add(unit.Id);
+            await Shot("ui-battle-troops-selected");
+            ToggleAudioSettings();
+            await Shot("ui-settings");
+            ToggleAudioSettings();
+            ToggleFieldManual();
+            await Shot("ui-field-manual");
+            ToggleFieldManual();
+            GD.Print("UI_CAPTURE_OK");
+            QuitWithAudio();
+        }
+        catch(Exception e){GD.PrintErr(e);QuitWithAudio(1);}
+    }
+}

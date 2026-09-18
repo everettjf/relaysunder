@@ -19,6 +19,7 @@ public partial class Main
     private void SetupFieldManual()
     {
         fieldManualButton=ButtonAt(ui,"Field manual [F1]",new(810,98),new(165,32),ToggleFieldManual);
+        StyleSidebarAction(fieldManualButton);
         fieldManual=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.9f),Visible=false};ui.AddChild(fieldManual);
         var box=Panel(fieldManual,new(95,100),new(1180,600),ink);
         LabelAt(box,"FIELD MANUAL",new(30,20),new(900,40),28);
