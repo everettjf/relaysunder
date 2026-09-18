@@ -17,6 +17,7 @@ public partial class Main
                ProjectSettings.GetSetting("display/window/size/window_height_override").AsInt32()<1000)
                 throw new Exception("High-resolution display defaults missing");
             GD.Print("DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000");
+            string? menuContrast=null;string? menuRowFailure=null;
             running=true;menu.Visible=false;sidebar.Visible=true;UpdateEconomyUI();
             await AuditResizeLayout();
             // Session setup round-trips through its file (the audit skips the player's own session file).
@@ -96,6 +97,9 @@ public partial class Main
             if(paused||!running||sim!=leaveWorld||sim.Teams[0].Credits!=leaveCredits||sim.Units.Count!=leaveCount)throw new Exception("Cancel menu damaged match state");
             RequestMainMenu();quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);
             if(running||!menu.Visible||sidebar.Visible||pending!=null)throw new Exception("Confirmed leave did not settle at menu");
+            // The home page is only on screen here, so this is where it is measured.
+            menuContrast=WeakestText("main menu",menu);
+            menuRowFailure=MenuRowFailure();
             running=true;menu.Visible=false;sidebar.Visible=true;
             GD.Print("SYSTEM_QUIT_OK: OS close confirms, repeated requests preserve cancel/pause state");
             GD.Print("LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu");
@@ -190,24 +194,27 @@ public partial class Main
             // The main menu stacks a shared block - title, primary action, page switch - under one of two pages.
             // Only the open page is visible, so comparing every visible control on the panel by global rect is
             // what catches a row that a compacting pass moved onto another one.
-            var menuColumn=new List<(string Name,Control Control)>();
-            foreach(var control in Descendants(menu).OfType<Control>())
-            {
-                // IsVisibleInTree, not Visible: a hidden menu page leaves its children's own flag true, which
-                // reported the two pages' rows as overlapping each other.
-                if(!control.IsVisibleInTree()||control is not (Button or Label or OptionButton or HSlider))continue;
-                if(control.GetGlobalRect().Size==Vector2.Zero)continue;
-                menuColumn.Add((control is Button button&&button.Text.Length>0?button.Text:control.Name.ToString(),control));
-            }
-            for(int left=0;left<menuColumn.Count;left++)
-            for(int right=left+1;right<menuColumn.Count;right++)
-            {
-                var first=menuColumn[left].Control.GetGlobalRect();var second=menuColumn[right].Control.GetGlobalRect();
-                if(first.Intersects(second))
-                    throw new Exception($"Menu rows overlap: {menuColumn[left].Name} {first} / {menuColumn[right].Name} {second}");
-            }
             // Every dialog is a stack of hand-placed rows too, so each one gets the same check as the sidebar,
             // the field-powers panel and the menu: no two visible rows on a panel may intersect.
+            string? MenuRowFailure()
+            {
+                var column=new List<(string Name,Control Control)>();
+                foreach(var control in Descendants(menu).OfType<Control>())
+                {
+                    // IsVisibleInTree, not Visible: a hidden menu page leaves its children's own flag true, which
+                    // reported the two pages' rows as overlapping each other.
+                    if(!control.IsVisibleInTree()||control is not (Button or Label or OptionButton or HSlider))continue;
+                    if(control.GetGlobalRect().Size==Vector2.Zero)continue;
+                    column.Add((control is Button button&&button.Text.Length>0?button.Text:control.Name.ToString(),control));
+                }
+                for(int left=0;left<column.Count;left++)
+                for(int right=left+1;right<column.Count;right++)
+                {
+                    var first=column[left].Control.GetGlobalRect();var second=column[right].Control.GetGlobalRect();
+                    if(first.Intersects(second))return $"{column[left].Name} {first} / {column[right].Name} {second}";
+                }
+                return null;
+            }
             void CheckPanel(string what,Control? panel)
             {
                 if(panel==null||!panel.IsVisibleInTree())return;
@@ -228,14 +235,87 @@ public partial class Main
                         throw new Exception($"{what} rows overlap: {rows[left].Name} {first} / {rows[right].Name} {second}");
                 }
             }
+            // Text contrast, the one dimension the layout checks never measured. It reads the colour a control
+            // actually resolves through the theme and the surface actually behind it, then applies the floors the
+            // interface plan states: 4.5:1 for body text, 3:1 for large text, and a lower bar for disabled text,
+            // which is exempt from the guideline but still has to be legible enough to read as text.
+            double RelativeLuminance(Color colour)
+            {
+                double Channel(double value)=>value<=.03928?value/12.92:Math.Pow((value+.055)/1.055,2.4);
+                return .2126*Channel(colour.R)+.7152*Channel(colour.G)+.0722*Channel(colour.B);
+            }
+            double ContrastRatio(Color first,Color second)
+            {
+                double a=RelativeLuminance(first),b=RelativeLuminance(second);
+                return (Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
+            }
+            Color? SurfaceBehind(Control control,bool disabled)
+            {
+                if(control is Button or OptionButton or CheckButton)
+                {
+                    var own=control.GetThemeStylebox(disabled?"disabled":"normal",control.GetClass()) as StyleBoxFlat;
+                    if(own is { } ownSurface&&ownSurface.BgColor.A>=.85f)return ownSurface.BgColor;
+                }
+                for(var node=control.GetParent();node!=null;node=node.GetParent())
+                {
+                    if(node is ColorRect rect&&rect.Color.A>=.85f)return rect.Color;
+                    if(node is Panel panel&&panel.GetThemeStylebox("panel","Panel") is StyleBoxFlat panelSurface&&panelSurface.BgColor.A>=.85f)
+                        return panelSurface.BgColor;
+                }
+                return null;
+            }
+            string? WeakestText(string what,Control? panel)
+            {
+                if(panel==null||!panel.IsVisibleInTree())return null;
+                string? weakest=null;double lowest=99;int measured=0;
+                foreach(var control in Descendants(panel).OfType<Control>())
+                {
+                    if(!control.IsVisibleInTree()||control is not (Button or Label or OptionButton or CheckButton or RichTextLabel))continue;
+                    if(control is RichTextLabel rich&&string.IsNullOrWhiteSpace(rich.GetParsedText()))continue;
+                    // OptionButton first: it derives from Button, so the Button arm would swallow it.
+                    string text=control switch
+                    {
+                        OptionButton option when option.ItemCount>0=>option.GetItemText(option.Selected),
+                        Button button=>button.Text,Label label=>label.Text,_=>""
+                    };
+                    if(string.IsNullOrWhiteSpace(text))continue;
+                    bool disabled=control is Button state&&state.Disabled;
+                    int size=control.GetThemeFontSize("font_size");
+                    if(SurfaceBehind(control,disabled) is not { } background)continue;
+                    // A RichTextLabel keys its body colour off default_color; the others use font_color.
+                    var colour=control is RichTextLabel
+                        ?control.GetThemeColor("default_color",control.GetClass())
+                        :control.GetThemeColor(disabled?"font_disabled_color":"font_color",control.GetClass());
+                    // A catalog card draws its own labels and sets the button's own text fully transparent on
+                    // purpose, so an invisible string is not a contrast failure.
+                    if(colour.A<.1f)continue;
+                    double ratio=ContrastRatio(colour,background);
+                    double floor=disabled?2.4:size>=18?3.0:4.5;
+                    measured++;
+                    if(ratio<floor&&ratio<lowest){lowest=ratio;weakest=$"\"{text[..Math.Min(30,text.Length)]}\" {ratio:F2}:1 at {size} px, floor {floor:F1}";}
+                }
+                GD.Print($"DIALOG_CONTRAST {what}: {measured} texts measured");
+                return weakest;
+            }
             // Each dialog is opened in turn: a panel that is not on screen would make the check a silent no-op,
             // and the row count is printed so a pass can be told apart from a skip.
-            ToggleAudioSettings();CheckPanel("settings",audioSettings);ToggleAudioSettings();
-            ToggleFieldManual();CheckPanel("field manual",fieldManual);ToggleFieldManual();
-            ToggleAiMonitor();CheckPanel("AI monitor",aiPanel);ToggleAiMonitor();
-            ShowReplayBrowser();CheckPanel("replay browser",replayBrowser);replayBrowser.Visible=false;
-            running=true;result.Visible=true;UpdateDebrief();CheckPanel("debrief",result);
+            // Contrast is measured while each dialog is actually on screen: a panel checked after it closes
+            // would report nothing and look like a pass.
+            var contrastFailures=new List<string>();
+            void Note(string what,Control? panel)
+            {
+                if(WeakestText(what,panel) is { } weak)contrastFailures.Add($"{what}: {weak}");
+            }
+            Note("sidebar",sidebar);
+            if(menuContrast is { } menuWeak)contrastFailures.Add($"main menu: {menuWeak}");
+            if(menuRowFailure is { } menuRows)throw new Exception($"Menu rows overlap: {menuRows}");
+            ToggleAudioSettings();CheckPanel("settings",audioSettings);Note("settings",audioSettings);ToggleAudioSettings();
+            ToggleFieldManual();CheckPanel("field manual",fieldManual);Note("field manual",fieldManual);ToggleFieldManual();
+            ToggleAiMonitor();CheckPanel("AI monitor",aiPanel);Note("AI monitor",aiPanel);ToggleAiMonitor();
+            ShowReplayBrowser();CheckPanel("replay browser",replayBrowser);Note("replay browser",replayBrowser);replayBrowser.Visible=false;
+            running=true;result.Visible=true;UpdateDebrief();CheckPanel("debrief",result);Note("debrief",result);
             result.Visible=false;sidebar.Visible=true;
+            if(contrastFailures.Count>0)throw new Exception("Text contrast below its floor:\n  "+string.Join("\n  ",contrastFailures));
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {
                 var bounds=new Rect2(Vector2.Zero,card.Size);

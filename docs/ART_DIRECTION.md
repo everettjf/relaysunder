@@ -341,3 +341,30 @@ rows live inside a subwindow rather than the panel tree.
 
 UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
 119 bound), DOCS_OK.
+
+## Text contrast is measured now, not assumed
+
+Every other check in this file measures geometry. The interface plan states its own target - body text at 4.5:1
+against its surface, necessary boundaries at 3:1 - and nothing verified it. The layout audit now does, on the
+live tree: for every visible Label, Button, OptionButton, CheckButton and RichTextLabel it resolves the colour the
+control actually gets through the theme, resolves the surface actually behind it, and applies the plan's floors
+(4.5:1 body, 3:1 at 18 px and above, and 2.4:1 for disabled text, which the guideline exempts but which still has
+to read as text). It reports how many texts it measured per surface, so a pass can be told apart from a skip.
+
+One hundred and thirty texts across seven surfaces pass: the home page 18, the sidebar 54, the settings dialog
+11, the field manual 9, the AI monitor 3, the replay browser 23 and the after-action report 12.
+
+Two things had to be got right for the measurement to be honest:
+
+- A catalog card sets its *own* button text fully transparent and draws the name, price and status as child
+  labels. The first run reported the invisible string at 1.08:1; text with alpha below 0.1 is now skipped, and
+  the child labels it draws instead are measured normally.
+- Contrast is measured **while each dialog is on screen**. The first version collected the panels after closing
+  them, which measured only the two surfaces that happened to be visible and silently skipped the rest.
+
+A gate that never fails is worth nothing, so it was checked against a deliberate regression: lightening the muted
+paper colour made it fail immediately and name the offenders - `"8s / +80 power" 1.29:1 at 9 px, floor 4.5` in
+the sidebar and `"Pick a battlefield, then press" 1.29:1 at 10 px` in the menu. The colour was then restored.
+
+What is still not measured: canvas-drawn text - world labels, the top resource readout line, warnings - which is
+not a Control and has no theme colour to resolve. That is named here so a later pass knows the boundary.
