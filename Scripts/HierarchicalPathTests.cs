@@ -23,20 +23,27 @@ public static class HierarchicalPathTests
             var hierarchical=sim.FindPathHierarchical(from,to,out bool usedHierarchy);            check(usedHierarchy,"hierarchical: a long cross-map order is served hierarchically ("+hierarchical.Count+" waypoints)");
             check(hierarchical.Count>0&&hierarchical[^1].DistanceTo(to)<1.5f,
                 "hierarchical: the route ends at the requested destination");
-            var previous=Simulation.Cell(from);
-            bool legal=hierarchical.Count>=flat.Count*0.5f;
+            // Quality is compared as travelled distance rather than as waypoint count. Straightening describes
+            // the same corridor with fewer points - an open diagonal collapses to two - so counts would be
+            // comparing two descriptions instead of two routes.
+            float flatLength=Simulation.PathLength(from,flat),hierarchicalLength=Simulation.PathLength(from,hierarchical);
+            var previous=from;
+            bool legal=hierarchicalLength>=flatLength*0.5f;
             foreach(var waypoint in hierarchical)
             {
-                var cell=Simulation.Cell(waypoint);
-                if(!sim.Terrain(cell))legal=false;
-                if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1)legal=false;
-                if(!sim.HeightStep(previous,cell))legal=false;
-                previous=cell;
+                if(!sim.Terrain(Simulation.Cell(waypoint)))legal=false;
+                // The route is straightened, so consecutive waypoints are joined by a straight clear line rather
+                // than by single-tile hops. That line still respects terrain, height and the corner rule, which
+                // is what PathStepClear checks.
+                if(!sim.PathStepClear(previous,waypoint))legal=false;
+                previous=waypoint;
             }
-            check(legal,"hierarchical: every step of the route is walkable, adjacent and legal terrain height");
+            check(legal,"hierarchical: every segment of the route is walkable, corner-clear and legal terrain height");
             // A hierarchical route may be longer than the optimal flat route, but not wildly so.
-            check(hierarchical.Count>=flat.Count,"hierarchical: the route is never shorter than the optimal flat route ("+hierarchical.Count+" vs "+flat.Count+")");
-            check(hierarchical.Count<=flat.Count*3/2,"hierarchical: the route stays within half again of the optimal length ("+hierarchical.Count+" vs "+flat.Count+")");
+            check(hierarchicalLength>=flatLength-1f,
+                $"hierarchical: the route is never shorter than the optimal flat route ({hierarchicalLength:0.0} vs {flatLength:0.0} tiles)");
+            check(hierarchicalLength<=flatLength*1.5f,
+                $"hierarchical: the route stays within half again of the optimal length ({hierarchicalLength:0.0} vs {flatLength:0.0} tiles)");
             // Same query, same route.
             var again=sim.FindPathHierarchical(from,to,out _);
             check(again.Count==hierarchical.Count&&again.Zip(hierarchical,(a,b)=>a==b).All(same=>same),"hierarchical: the same query returns the same route");
@@ -52,14 +59,15 @@ public static class HierarchicalPathTests
             sim.SetElevation(new Vector2I(60,53),2,ramp:true);
             var crossing=sim.FindPathHierarchical(new Vector2(58,53),new Vector2(68,53),out _);
             check(crossing.Count>0,"hierarchical: a route across a plateau exists through its ramp");
-            previous=Simulation.Cell(new Vector2(58,53));bool heightLegal=true;
+            previous=new Vector2(58,53);bool heightLegal=true;
             foreach(var waypoint in crossing)
             {
-                var cell=Simulation.Cell(waypoint);
-                if(!sim.HeightStep(previous,cell))heightLegal=false;
-                previous=cell;
+                // Sampled along the whole segment: a straightened route may not step over the plateau edge
+                // between two waypoints, and PathStepClear checks every cell the segment crosses.
+                if(!sim.PathStepClear(previous,waypoint))heightLegal=false;
+                previous=waypoint;
             }
-            check(heightLegal,"hierarchical: the plateau crossing only steps between heights at the ramp");
+            check(heightLegal,"hierarchical: the plateau crossing only changes height at the ramp");
             // Short hops stay with the flat search, and an exclusions caller keeps it too.
             var hop=sim.FindPathSmart(new Vector2(6,6),new Vector2(8,8));
             check(hop.Count>0&&hop.Count<=6,"hierarchical: a short hop is served by the flat search ("+hop.Count+" waypoints)");

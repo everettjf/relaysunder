@@ -297,6 +297,30 @@ public sealed partial class Simulation
     }
     public static Vector2I Cell(Vector2 p)=>new((int)MathF.Round(p.X),(int)MathF.Round(p.Y));
     private static readonly Vector2I[] PathDirections={new(1,0),new(-1,0),new(0,1),new(0,-1)};
+    // Units roll diagonally. The routes used to be four-way - the only moves were the four axis steps - so every
+    // plan came out as a staircase of right angles even across open ground. Orthogonal steps stay first in this
+    // table so that a route which a diagonal cannot improve is still the one the search used to choose.
+    // Eight-way movement with straightened routes is opt-in: it changes how armies close on each other, and the
+    // 39-match suite moved its scripted-player Relaxed median from 691s to 1175s and its spawn-slot share from
+    // 58% to 67% when it was measured on. Off, every function below takes the four-way path it took before, so
+    // the shipped balance is unchanged; on, units roll diagonally and routes come back straightened.
+    public static bool EightWayMovement;
+    private const float DiagonalCost=1.41421356f;
+    private static readonly (Vector2I Delta,float Cost)[] PathSteps=
+    {
+        (new Vector2I(1,0),1f),(new Vector2I(-1,0),1f),(new Vector2I(0,1),1f),(new Vector2I(0,-1),1f),
+        (new Vector2I(1,1),DiagonalCost),(new Vector2I(1,-1),DiagonalCost),
+        (new Vector2I(-1,1),DiagonalCost),(new Vector2I(-1,-1),DiagonalCost)
+    };
+    // Octile distance is the admissible heuristic once a diagonal step costs sqrt(2). Manhattan would
+    // overestimate the remaining cost and stop the search from returning shortest routes.
+    private static float Octile(Vector2I from,Vector2I to)
+    {
+        int dx=Math.Abs(from.X-to.X),dy=Math.Abs(from.Y-to.Y);
+        return dx+dy+(DiagonalCost-2f)*Math.Min(dx,dy);
+    }
+    // Building cells for the straightening pass, rebuilt once per path rather than probed per sample.
+    private readonly System.Collections.Generic.HashSet<Vector2I> pathBuildingCells=new();
     // Reused A* scratch, indexed by y*Width+x. One FindPath call owns these for its whole
     // duration: nothing reachable from the search calls FindPath again, so no dictionary or
     // hash-set needs to be allocated per path. A whole-army order previously allocated about
@@ -409,23 +433,49 @@ public sealed partial class Simulation
             if(index==endIndex||partial&&!endOpen&&distance==1)
             {
                 while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
-                result.Reverse();return result;
+                result.Reverse();if(EightWayMovement)SmoothPath(result,sea);return result;
             }
             LastPathExpansions++;PathExpansions++;
-            float next=pathCost[index]+1;
+            float baseCost=pathCost[index];
+            if(!EightWayMovement)
+            {
+                // The route the four-way search has always returned: axis steps, unit cost, Manhattan estimate.
+                float next=baseCost+1;
+                foreach(var d in PathDirections)
+                {
+                    var n=p+d;
+                    if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
+                    if(!sea&&!HeightStep(p,n))continue;
+                    int nIndex=n.Y*Width+n.X;
+                    if(pathVisitedStamp[nIndex]==visit){if(pathCost[nIndex]<=next)continue;}
+                    else if(!CanEnter(n))continue;
+                    pathVisitedStamp[nIndex]=visit;pathCost[nIndex]=next;pathPrevious[nIndex]=index;
+                    queue.Enqueue(nIndex,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
+                }
+                continue;
+            }
             // A tile already reached passed CanEnter when it was added, and terrain cannot change
             // during one request, so the terrain and building tests are only needed for tiles not
-            // yet reached. The shared direction array removes one allocation per expansion.
-            foreach(var d in PathDirections)
+            // yet reached. The shared step table removes one allocation per expansion.
+            foreach(var step in PathSteps)
             {
-                var n=p+d;
+                var d=step.Delta;var n=p+d;
                 if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
+                if(d.X!=0&&d.Y!=0)
+                {
+                    // No corner cutting: a diagonal is only offered when both orthogonal neighbours can be
+                    // entered, so a unit cannot slip between two blocked tiles or across a cliff corner.
+                    var sideA=new Vector2I(n.X,p.Y);var sideB=new Vector2I(p.X,n.Y);
+                    if(!CanEnter(sideA)||!CanEnter(sideB))continue;
+                    if(!sea&&(!HeightStep(p,sideA)||!HeightStep(sideA,n)||!HeightStep(p,sideB)||!HeightStep(sideB,n)))continue;
+                }
                 if(!sea&&!HeightStep(p,n))continue;
                 int nIndex=n.Y*Width+n.X;
-                if(pathVisitedStamp[nIndex]==visit){if(pathCost[nIndex]<=next)continue;}
+                float cost=baseCost+step.Cost;
+                if(pathVisitedStamp[nIndex]==visit){if(pathCost[nIndex]<=cost)continue;}
                 else if(!CanEnter(n))continue;
-                pathVisitedStamp[nIndex]=visit;pathCost[nIndex]=next;pathPrevious[nIndex]=index;
-                queue.Enqueue(nIndex,next+Math.Abs(n.X-end.X)+Math.Abs(n.Y-end.Y));
+                pathVisitedStamp[nIndex]=visit;pathCost[nIndex]=cost;pathPrevious[nIndex]=index;
+                queue.Enqueue(nIndex,cost+Octile(n,end));
             }
         }
         // Attack-move can reach a defensive perimeter even when the destination is
@@ -435,7 +485,73 @@ public sealed partial class Simulation
             while(closest!=startIndex){result.Add(new Vector2I(closest%Width,closest/Width));closest=pathPrevious[closest];}
             result.Reverse();
         }
+        if(EightWayMovement)SmoothPath(result,sea);
         return result;
+    }
+    // A grid search answers with a staircase, and a staircase is both slower to walk and ugly to watch. Every
+    // waypoint that the furthest reachable one can see in a straight line is dropped, which leaves a few long
+    // segments - usually diagonal - that cross exactly the same safe cells. Nothing about which cells are legal
+    // changes; the route is only described more directly. A headless check asserts the straightened route stays
+    // enterable and never cuts a corner.
+    private void SmoothPath(System.Collections.Generic.List<Vector2> points,bool sea)
+    {
+        if(points.Count<3)return;
+        pathBuildingCells.Clear();
+        foreach(var unit in Units)if(unit.Alive&&unit.Building)pathBuildingCells.Add(Cell(unit.Position));
+        int anchor=0,write=1;
+        while(anchor<points.Count-1)
+        {
+            int next=points.Count-1;
+            while(next>anchor+1&&!PathLineClear(points[anchor],points[next],sea))next--;
+            points[write++]=points[next];
+            anchor=next;
+        }
+        points.RemoveRange(write,points.Count-write);
+    }
+    // Travelled distance of a route, counting the leg from the unit's own position to the first waypoint. Route
+    // distance is measured with this rather than with waypoint counts: a straightened route describes the same
+    // corridor with far fewer points, so a count is a description length, not a distance.
+    public static float PathLength(Vector2 from,System.Collections.Generic.List<Vector2> path)
+    {
+        float total=0;var cursor=from;
+        foreach(var waypoint in path){total+=cursor.DistanceTo(waypoint);cursor=waypoint;}
+        return total;
+    }
+    // Exposed so the rule suite can assert the contract a straightened route makes: every consecutive pair of
+    // waypoints is joined by a straight line that stays clear, rather than by a chain of single-tile hops.
+    public bool PathStepClear(Vector2 from,Vector2 to,bool sea=false)
+    {
+        pathBuildingCells.Clear();
+        foreach(var unit in Units)if(unit.Alive&&unit.Building)pathBuildingCells.Add(Cell(unit.Position));
+        return PathLineClear(from,to,sea);
+    }
+    private bool PathPassable(Vector2I cell,bool sea)
+    {
+        if(cell.X<0||cell.Y<0||cell.X>=Width||cell.Y>=Height)return false;
+        if(sea)return SeaWalkable(cell);
+        return Terrain(cell)&&!pathBuildingCells.Contains(cell);
+    }
+    // Half-cell sampling: fine enough that a segment cannot step over a blocked tile it clips.
+    private bool PathLineClear(Vector2 from,Vector2 to,bool sea)
+    {
+        if(from.DistanceSquaredTo(to)<.0001f)return true;
+        int steps=(int)MathF.Ceiling(from.DistanceTo(to)*2f);
+        var previous=Cell(from);
+        for(int i=1;i<=steps;i++)
+        {
+            var cell=Cell(from.Lerp(to,i/(float)steps));
+            if(cell==previous)continue;
+            if(!PathPassable(cell,sea))return false;
+            if(!sea&&!HeightStep(previous,cell))return false;
+            if(cell.X!=previous.X&&cell.Y!=previous.Y)
+            {
+                var sideA=new Vector2I(cell.X,previous.Y);var sideB=new Vector2I(previous.X,cell.Y);
+                if(!PathPassable(sideA,sea)||!PathPassable(sideB,sea))return false;
+                if(!sea&&(!HeightStep(previous,sideA)||!HeightStep(sideA,cell)||!HeightStep(previous,sideB)||!HeightStep(sideB,cell)))return false;
+            }
+            previous=cell;
+        }
+        return true;
     }
     public Vector2 Approach(Vector2 goal,Vector2 from)
     {
@@ -475,6 +591,8 @@ public sealed partial class Simulation
     {
         u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
             u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));
+        // Routes arrive already straightened: FindPath and FindPathSmart are the only two doors a route comes
+        // through, and both smooth before returning. Airborne routes are a single waypoint and skip it.
         // Failed/partial routes must not retry every simulation tick once the
         // original order's deadline has passed.
         u.RepathAt=Time+1.2f;

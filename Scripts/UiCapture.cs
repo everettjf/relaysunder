@@ -67,6 +67,13 @@ public partial class Main
             selected.Clear();
             foreach(var unit in sim.Units.Where(u=>u.Team==0&&u.Kind is Kind.Infantry or Kind.Tank).Take(3))selected.Add(unit.Id);
             await Shot("ui-battle-troops-selected");
+            // A long move order, so the drawn route is on screen: this is the picture a player judges the
+            // planning by, and the one that used to come out as a staircase of right angles.
+            var ordered=sim.Units.Where(u=>u.Team==0&&(u.Kind is Kind.Infantry or Kind.Tank)&&selected.Contains(u.Id)).ToArray();
+            var destination=sim.Base(0).Position+new Vector2(16,10);
+            foreach(var unit in ordered){sim.Order(unit,"move",-1,destination,Loc.T("Capture the crossing"),true);unit.Path.Clear();}
+            sim.RefreshVision();
+            await Shot("ui-battle-move-order");
             ToggleAudioSettings();
             await Shot("ui-settings");
             ToggleAudioSettings();

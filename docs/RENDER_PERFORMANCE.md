@@ -208,6 +208,46 @@ default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
 `playtests/routing-flat-at-cap.log`, `playtests/routing-hierarchical-at-cap.log` and
 `playtests/routing-burst-smoothed-at-cap.log`.
 
+## Eight-way movement with straightened routes (opt-in)
+
+Movement was four-way: the search could only step along the axes, so a plan came back as a staircase of right
+angles even across open ground and the route a player saw drawn was a grid. The engine can now move diagonally -
+diagonal steps cost sqrt(2), the heuristic is the octile distance rather than Manhattan, and a diagonal is only
+offered when both orthogonal neighbours can be entered, so nothing slips between two blocked tiles or cuts a
+cliff corner - and every route is then straightened, dropping each waypoint the furthest reachable one can see.
+The same rule went into the hierarchical planner's local search, which changed from a breadth-first search to a
+Dijkstra because equal-cost steps no longer hold, and into its route validation.
+
+**It is off by default, because it moves balance.** Measured with it on, the 39-match suite failed two of its own
+thresholds: the scripted-player median at Relaxed went from 691s to 1175s (band 420-780) and the spawn-slot 0 win
+share from 58% to 67% (band 35-65). A diagonal step covers sqrt(2) tiles in the same time, so both armies close
+about 29% faster on open ground and the tie-break that decides mirror matches lands differently. Restoring those
+bands is balance work, not pathfinding work, so the switch ships off and the settings dialog carries it
+("Eight-way movement (experimental)", saved with the other settings); `--eight-way-movement` forces it for an
+audit run.
+
+Straightening is a description change rather than a route change, so the checks that used a waypoint count as a
+stand-in for distance were rewritten to measure travelled distance (`Simulation.PathLength`) or to verify the
+contract a straightened route actually makes (`Simulation.PathStepClear`, which samples every cell a segment
+crosses for terrain, height and the corner rule). Four of them were measuring the description: the hierarchical
+route comparison, the expanded-map approach distance, the large-map approach distance, the sea crossing and the
+fleet reachability. A fifth was a real assumption rather than a proxy: the queue test's wall was a barrier only
+while movement was four-way, so its target is now enclosed outright.
+
+In eight-way mode the benchmark improves, because the Manhattan heuristic it blamed for tying across open ground
+is gone. At the 64-unit cap (`--routing-benchmark --routing-units=64 --eight-way-movement`):
+
+| Measure | Default (four-way) | Eight-way |
+|---|---:|---:|
+| Cells expanded for one long route | ~1621 for a 103-cell route | 161-1256, most maps 800-1000 |
+| Order cost, worst single path | 0.15-0.53 ms median | 0.31-0.83 ms for the whole order |
+| Worst drain tick | 5.9-11.6 ms cold, one 17.6 ms outlier | 2.4-12.3 ms |
+| Route description | one waypoint per tile (103) | 2-6 segments per route |
+
+`PathShapeTests` checks both contracts: by default a route still steps one tile along the axes, and with the
+switch on an open ten-tile diagonal comes back as two waypoints, a blocked corner is not cut, a wall gap is kept,
+and the straightened route measures close to the straight line. `--self-test` is TESTS_OK 2455.
+
 ## Current isolated coastal match (30f19e2)
 
 A full native 4K Tempest Coast match on Apple M3 Pro completed with 53 peak mobile units and four naval units. Median frame interval was 16.66 ms and P95 17.08 ms; raw maximum 1659.64 ms includes synchronous audit screenshots. All four intervals above 33 ms are recorded and discussed in [the run report](playtests/m4/native-coast-performance.md). This is local-rules battle evidence, not full-cap or model-concurrent certification, and it predates the final exported candidate.

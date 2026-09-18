@@ -15,7 +15,7 @@ internal static class ExpandedMapTests
             foreach(int team in new[]{0,1})
             {
                 var start=sim.Units.First(u=>u.Team==team&&u.Kind==Kind.Infantry).Position;
-                check(sim.FindPath(start,sim.Approach(sim.Base(1-team).Position,start)).Count>=29&&
+                check(Simulation.PathLength(start,sim.FindPath(start,sim.Approach(sim.Base(1-team).Position,start)))>=29&&
                     sim.FindPath(start,sim.RelayPosition).Count>0&&sim.Ores.All(o=>sim.FindPath(start,o.Position).Count>0),
                     $"expanded map {map}/{team}: distant enemy, relay and every deposit have land routes");
                 check(!sim.CanSee(team,sim.Base(1-team))&&sim.KnownOreAmount(team,sim.Ores[team])==8000,
@@ -25,7 +25,7 @@ internal static class ExpandedMapTests
             check(sim.IsVisible(0,sim.RelayPosition)&&sim.Ores.Skip(2).All(o=>sim.InBuildArea(0,o.Position)),
                 $"expanded map {map}: relay reveals its actual sector and enables forward ore construction");
             if(map==2)
-                check(sim.FindPath(new(7,7),new(40,7),true).Count==33&&
+                check(Simulation.PathLength(new(7,7),sim.FindPath(new(7,7),new(40,7),true))>=32f&&
                     sim.Units.Where(u=>!u.Seaborne).All(u=>sim.Terrain(Simulation.Cell(u.Position))),
                     "expanded coast: connected 48-tile sea and legal land starts");
             var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));

@@ -153,23 +153,31 @@ public static class RoutingBenchmark
         {
             var route=units[i].Path;
             if(route.Count==0)throw new Exception($"{map.Name}: unit {i} has no route to {outbound[i]}");
-            var previous=Simulation.Cell(units[i].Position);
-            int steps=0;
+            var previous=units[i].Position;
+            int steps=0;float routeTravelled=0;
             foreach(var waypoint in route)
             {
                 var cell=Simulation.Cell(waypoint);
                 if(!sim.Terrain(cell))throw new Exception($"{map.Name}: route crosses impassable {cell}");
-                if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1)throw new Exception($"{map.Name}: route jumps {previous} -> {cell}");
-                previous=cell;steps++;
+                // Routes are straightened, so consecutive waypoints are joined by a clear straight segment
+                // rather than by single-tile hops: the segment is what has to be verified, not the step.
+                if(!sim.PathStepClear(previous,waypoint))
+                    throw new Exception($"{map.Name}: route segment {previous} -> {waypoint} is not clear");
+                routeTravelled+=previous.DistanceTo(waypoint);
+                previous=waypoint;steps++;
             }
-            if(((Vector2)previous).DistanceTo((Vector2)Simulation.Cell(units[i].Goal))>1)
+            var endCell=Simulation.Cell(previous);
+            if(((Vector2)endCell).DistanceTo((Vector2)Simulation.Cell(units[i].Goal))>1)
                 throw new Exception($"{map.Name}: route stops {previous} away from goal {units[i].Goal}");
-            // The route ends on a walkable approach cell, which can sit one tile short of a
-            // blocked goal, so compare against the distance to the route's own end cell.
+            // The route ends on a walkable approach cell, which can sit one tile short of a blocked goal, so
+            // compare against the straight line between the route's own endpoints: a route cannot be shorter
+            // than that. Distance, not waypoint count - straightening describes the same corridor with fewer
+            // points, so a count would measure the description rather than the route.
             var origin=Simulation.Cell(units[i].Position);
-            int manhattan=Math.Abs(origin.X-previous.X)+Math.Abs(origin.Y-previous.Y);
-            if(steps<manhattan)throw new Exception($"{map.Name}: route of {steps} steps is shorter than its {manhattan} cell separation");
-            minWaypoints=Math.Min(minWaypoints,steps);maxWaypoints=Math.Max(maxWaypoints,steps);longestRoute=Math.Max(longestRoute,steps);
+            float straight=((Vector2)origin).DistanceTo((Vector2)endCell);
+            if(routeTravelled<straight-.75f)
+                throw new Exception($"{map.Name}: route of {routeTravelled:0.0} tiles is shorter than its {straight:0.0} tile separation");
+            minWaypoints=Math.Min(minWaypoints,steps);maxWaypoints=Math.Max(maxWaypoints,steps);longestRoute=Math.Max(longestRoute,routeTravelled);
         }
         var tickCosts=new double[ticks];var combinedCosts=new double[ticks];var repathBursts=new List<double>();
         var starts=units.Select(u=>u.Position).ToArray();

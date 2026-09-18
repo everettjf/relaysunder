@@ -99,6 +99,9 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--ai-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--self-test")){SetProcess(false);_ = Tests.Run(GetTree(),OS.GetCmdlineUserArgs().Contains("--live-ollama"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--mining-benchmark")){SetProcess(false);MiningBenchmark.Run(GetTree());return;}
+        // Eight-way movement is a rule, not a display setting, so an audit can ask for it without touching the
+        // player's saved settings.
+        if(OS.GetCmdlineUserArgs().Contains("--eight-way-movement"))Simulation.EightWayMovement=true;
         if(OS.GetCmdlineUserArgs().Contains("--routing-benchmark")){SetProcess(false);RoutingBenchmark.Run(GetTree());return;}
         pauseOnDestruction=OS.GetCmdlineUserArgs().Contains("--pause-on-destruction");
         TextureFilter=TextureFilterEnum.LinearWithMipmaps;

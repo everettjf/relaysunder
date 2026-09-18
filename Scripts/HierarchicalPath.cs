@@ -224,6 +224,8 @@ public sealed partial class Simulation
             if(HpaLastFallback.Length==0)HpaLastFallback="stitch-failed";
             return FindPath(from,to,false,null);
         }
+        // Validation runs on the stitched chain of single-tile hops, which is what it checks; straightening
+        // happens afterwards, and re-checks its own line of sight with the same corner rule.
         hierarchical=HpaValidate(result,start,end);
         if(!hierarchical)
         {
@@ -231,6 +233,7 @@ public sealed partial class Simulation
             if(HpaLastFallback.Length==0)HpaLastFallback="validation-failed";
             return FindPath(from,to,false,null);
         }
+        if(EightWayMovement)SmoothPath(result,false);
         return result;
     }
     // A* over the entrance graph. The start cell is a real node so the backward walk from the goal ends on
@@ -329,7 +332,15 @@ public sealed partial class Simulation
         {
             var cell=Cell(waypoint);
             if(!Terrain(cell)){HpaLastFallback=$"route leaves terrain at {cell}";return false;}
-            if(Math.Abs(cell.X-previous.X)+Math.Abs(cell.Y-previous.Y)!=1){HpaLastFallback=$"route jumps {previous}->{cell}";return false;}
+            // A step is one tile in any of the eight directions now that units roll diagonally; a diagonal
+            // still has to obey the corner rule, so validation keeps rejecting genuine jumps and corner cuts.
+            int stepX=Math.Abs(cell.X-previous.X),stepY=Math.Abs(cell.Y-previous.Y);
+            if(Math.Max(stepX,stepY)!=1){HpaLastFallback=$"route jumps {previous}->{cell}";return false;}
+            if(stepX==1&&stepY==1)
+            {
+                var sideA=new Vector2I(cell.X,previous.Y);var sideB=new Vector2I(previous.X,cell.Y);
+                if(!HpaEnterable(sideA)||!HpaEnterable(sideB)){HpaLastFallback=$"route cuts a corner at {previous}->{cell}";return false;}
+            }
             previous=cell;
         }
         if(previous!=end)HpaLastFallback=$"route ends at {previous} instead of {end}";
@@ -355,9 +366,10 @@ public sealed partial class Simulation
         hpaEdges[key]=new HpaEdge(routable?cost:float.PositiveInfinity,routable?hpaHop.ToArray():Array.Empty<int>(),routable);
         return routable;
     }
-    // Breadth-first search inside one cluster. Unit step costs make breadth-first optimal, and the frontier
-    // is a plain ring buffer over the cluster's cells, so a local route costs microseconds and allocates
-    // nothing beyond the cached copy.
+    // Local route inside one cluster. This used to be a breadth-first search, which is optimal only while every
+    // step costs the same; diagonal steps cost sqrt(2), so it is a Dijkstra now. The frontier is one cluster's
+    // worth of cells (144 at the current cluster size), so a linear minimum scan beats a heap and still allocates
+    // nothing beyond the buffers. Settled cells are swapped to the front, which needs no extra stamp.
     private bool LocalSearch(int fromIndex,int toIndex,out float cost)
     {
         cost=0;
@@ -366,12 +378,49 @@ public sealed partial class Simulation
         int cells=hpaClusterColumns*hpaClusterRows*HpaClusterSize*HpaClusterSize;
         if(hpaLocalQueue.Length<cells)hpaLocalQueue=new int[cells];
         int visit=++hpaLocalVisit;
-        int head=0,tail=0;
-        hpaLocalQueue[tail++]=fromIndex;
-        hpaLocalVisited[fromIndex]=visit;hpaLocalPrevious[fromIndex]=-1;hpaLocalCost[fromIndex]=0;
-        while(head<tail)
+        if(!EightWayMovement)
         {
-            int index=hpaLocalQueue[head++];
+            // The breadth-first search this has always used: with unit step costs it is optimal, and it is kept
+            // verbatim so the default route is the one the shipped balance was measured against.
+            int head=0,tail=0;
+            hpaLocalQueue[tail++]=fromIndex;
+            hpaLocalVisited[fromIndex]=visit;hpaLocalPrevious[fromIndex]=-1;hpaLocalCost[fromIndex]=0;
+            while(head<tail)
+            {
+                int index=hpaLocalQueue[head++];
+                if(index==toIndex)
+                {
+                    cost=hpaLocalCost[index];
+                    for(int cursor=index;cursor!=fromIndex;cursor=hpaLocalPrevious[cursor])hpaHop.Add(cursor);
+                    hpaHop.Reverse();
+                    return true;
+                }
+                var p=new Vector2I(index%Width,index/Width);
+                float next=hpaLocalCost[index]+1;
+                foreach(var direction in PathDirections)
+                {
+                    var n=p+direction;
+                    if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
+                    if(HpaCluster(n.Y*Width+n.X)!=cluster)continue;
+                    if(!HeightStep(p,n))continue;
+                    int nIndex=n.Y*Width+n.X;
+                    if(hpaLocalVisited[nIndex]==visit)continue;
+                    if(!HpaEnterable(n))continue;
+                    hpaLocalVisited[nIndex]=visit;hpaLocalCost[nIndex]=next;hpaLocalPrevious[nIndex]=index;
+                    hpaLocalQueue[tail++]=nIndex;
+                }
+            }
+            return false;
+        }
+        int count=0;
+        hpaLocalQueue[count++]=fromIndex;
+        hpaLocalVisited[fromIndex]=visit;hpaLocalPrevious[fromIndex]=-1;hpaLocalCost[fromIndex]=0;
+        for(int settled=0;settled<count;settled++)
+        {
+            int best=settled;
+            for(int i=settled+1;i<count;i++)if(hpaLocalCost[hpaLocalQueue[i]]<hpaLocalCost[hpaLocalQueue[best]])best=i;
+            (hpaLocalQueue[settled],hpaLocalQueue[best])=(hpaLocalQueue[best],hpaLocalQueue[settled]);
+            int index=hpaLocalQueue[settled];
             if(index==toIndex)
             {
                 cost=hpaLocalCost[index];
@@ -380,18 +429,31 @@ public sealed partial class Simulation
                 return true;
             }
             var p=new Vector2I(index%Width,index/Width);
-            float next=hpaLocalCost[index]+1;
-            foreach(var direction in PathDirections)
+            foreach(var step in PathSteps)
             {
-                var n=p+direction;
+                var direction=step.Delta;var n=p+direction;
                 if(n.X<0||n.Y<0||n.X>=Width||n.Y>=Height)continue;
                 if(HpaCluster(n.Y*Width+n.X)!=cluster)continue;
+                if(direction.X!=0&&direction.Y!=0)
+                {
+                    // The same corner rule the flat search uses: no slipping between two blocked tiles.
+                    var sideA=new Vector2I(n.X,p.Y);var sideB=new Vector2I(p.X,n.Y);
+                    if(!HpaEnterable(sideA)||!HpaEnterable(sideB))continue;
+                    if(!HeightStep(p,sideA)||!HeightStep(sideA,n)||!HeightStep(p,sideB)||!HeightStep(sideB,n))continue;
+                }
                 if(!HeightStep(p,n))continue;
                 int nIndex=n.Y*Width+n.X;
-                if(hpaLocalVisited[nIndex]==visit)continue;
-                if(!HpaEnterable(n))continue;
-                hpaLocalVisited[nIndex]=visit;hpaLocalCost[nIndex]=next;hpaLocalPrevious[nIndex]=index;
-                hpaLocalQueue[tail++]=nIndex;
+                float candidate=hpaLocalCost[index]+step.Cost;
+                if(hpaLocalVisited[nIndex]!=visit)
+                {
+                    if(!HpaEnterable(n))continue;
+                    hpaLocalVisited[nIndex]=visit;hpaLocalCost[nIndex]=candidate;hpaLocalPrevious[nIndex]=index;
+                    hpaLocalQueue[count++]=nIndex;
+                }
+                else if(candidate<hpaLocalCost[nIndex])
+                {
+                    hpaLocalCost[nIndex]=candidate;hpaLocalPrevious[nIndex]=index;
+                }
             }
         }
         return false;

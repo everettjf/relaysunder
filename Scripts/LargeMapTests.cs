@@ -18,7 +18,7 @@ internal static class LargeMapTests
             foreach(int team in new[]{0,1})
             {
                 var guard=sim.Units.First(u=>u.Team==team&&u.Kind==Kind.Infantry);
-                check(sim.FindPath(guard.Position,sim.RelayPosition).Count>0&&sim.FindPath(guard.Position,sim.Approach(sim.Base(1-team).Position,guard.Position)).Count>=50&&sim.Ores.All(o=>sim.FindPath(guard.Position,o.Position).Count>0),$"Large map {index}/{team}: long enemy approach, relay and resource routes exist");
+                check(sim.FindPath(guard.Position,sim.RelayPosition).Count>0&&Simulation.PathLength(guard.Position,sim.FindPath(guard.Position,sim.Approach(sim.Base(1-team).Position,guard.Position)))>=50&&sim.Ores.All(o=>sim.FindPath(guard.Position,o.Position).Count>0),$"Large map {index}/{team}: long enemy approach, relay and resource routes exist");
                 check(!sim.CanSee(team,sim.Base(1-team))&&sim.KnownOreAmount(team,sim.Ores[team])==8000,$"Large map {index}/{team}: own ore known, enemy start concealed");
                 sim.RelayOwner=team;sim.RefreshVision();
                 check(sim.Ores.Skip(2).Count(o=>sim.InBuildArea(team,o.Position))>=2,$"Large map {index}/{team}: the relay unlocks at least two central deposits for forward construction");
@@ -55,7 +55,8 @@ internal static class LargeMapTests
                 foreach(int team in new[]{0,1})
                     check(((Vector2)Simulation.Cell(NearestYard(sim.Base(team).Position))).DistanceTo(sim.Base(team).Position)<=26,
                         $"Large coast {index}/{team}: a shipyard shore is available near the home core");
-                check(sim.FindPath(NearestSea(sim.Base(0).Position),NearestSea(sim.Base(1).Position),true).Count>20,
+                var fleetFrom=NearestSea(sim.Base(0).Position);var fleetTo=NearestSea(sim.Base(1).Position);
+                check(Simulation.PathLength(fleetFrom,sim.FindPath(fleetFrom,fleetTo,true))>20f,
                     $"Large coast {index}: both fleets can reach each other by sea");
             }
             // Cover and water must give both sides the same ground. Shipped maps use a left-right

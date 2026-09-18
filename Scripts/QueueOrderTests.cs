@@ -40,6 +40,11 @@ public static class QueueOrderTests
         // An unreachable queued leg is skipped instead of wedging the unit.
         var blocked=sim.Spawn(0,Kind.Tank,new(14,14));
         for(int offset=-2;offset<=2;offset++)sim.Rocks.Add(new Vector2I(16,14+offset));
+        // The wall alone was a full barrier only while movement was four-way: a unit can now round its ends
+        // diagonally, so the target is enclosed outright and the check no longer depends on the movement rule.
+        foreach(var neighbour in new[]{new Vector2I(-1,-1),new Vector2I(-1,0),new Vector2I(-1,1),new Vector2I(0,-1),
+            new Vector2I(0,1),new Vector2I(1,-1),new Vector2I(1,0),new Vector2I(1,1)})
+            sim.Rocks.Add(new Vector2I(19,14)+neighbour);
         sim.Order(blocked,"move",-1,new(13,14),"Reach the wall",true);
         sim.Order(blocked,"move",-1,new(19,14),"Behind the wall",true,true);
         sim.Order(blocked,"move",-1,new(13,16),"Then step aside",true,true);

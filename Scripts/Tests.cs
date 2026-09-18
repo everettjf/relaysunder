@@ -238,6 +238,7 @@ public static class Tests
             ExpandedMapTests.Run(Check);
             LargeMapTests.Run(Check);
             OreGradeTests.Run(Check);
+            PathShapeTests.Run(Check);
             ComputerMedicalSupportTests.Run(Check);
             RepairLinkTests.Run(Check);
             MiningTrafficTests.Run(Check);
