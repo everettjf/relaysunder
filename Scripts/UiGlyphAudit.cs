@@ -51,7 +51,7 @@ public partial class Main
                     // The size has to be applied after the node enters the tree: a TextureRect takes its minimum
                     // size from the texture when it becomes ready, which silently turned these into 1254x1254
                     // controls and left the measured box sitting on a transparent corner.
-                    var icon=new TextureRect{Texture=sprite.Texture,
+                    var icon=new TextureRect{Texture=CatalogThumbnail(kind,faction)??sprite.Texture,
                         ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
                         MouseFilter=Control.MouseFilterEnum.Ignore};
                     card.AddChild(icon);

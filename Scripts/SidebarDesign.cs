@@ -34,7 +34,7 @@ public partial class Main
         };
         if(thumbnail!=null)
         {
-            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=thumbnail,Position=new(7,3),Size=new(38,31),
+            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[0].Faction)??thumbnail,Position=new(7,3),Size=new(38,31),
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter=Control.MouseFilterEnum.Ignore};
             button.AddChild(image);catalogImages[button]=(kind,image);
@@ -63,7 +63,7 @@ public partial class Main
     private void SetCatalogContent(Button button,string name,int price,CatalogStatus status,bool unavailable)
     {
         if(catalogImages.TryGetValue(button,out var icon))
-            icon.Image.Texture=BuildingSprite(icon.Kind,sim.Teams[0].Faction).Texture??icon.Image.Texture;
+            icon.Image.Texture=CatalogThumbnail(icon.Kind,sim.Teams[0].Faction)??icon.Image.Texture;
         foreach(var child in button.GetChildren())
             if(child is CatalogGlyph glyph)
             {

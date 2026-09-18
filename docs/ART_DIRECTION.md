@@ -222,3 +222,17 @@ clipped). The clip check applies to the vector glyphs only, because a rendered s
 by the `TextureRect`, where ink on the edge is the art's own margin rather than a defect.
 
 All 29 catalog icons pass: ink 15-63%, contrast 89-153, no glyph touching its border.
+
+## Catalog icons come from a thumbnail, not the world sprite
+
+Every building card was drawing the world sprite into a 38 x 31 box: a 1254 x 1254 texture, about six megabytes
+of RGBA, downscaled by the GPU at draw time for every icon on screen. The card drew a soft version of the art
+and the whole texture stayed resident. `CatalogThumbnail` now keeps one cached 128 x 128 thumbnail per kind and
+faction, resized once with a Lanczos filter and mipmapped, and the catalog draws that. The world renderer keeps
+using the full-resolution sprite, so battle art is untouched, and an icon costs about 64 KB instead of 6 MB.
+
+The three-faction UI audit asserted the old implementation - the card's texture had to be *identical* to the
+full-resolution faction texture - so it failed the moment the catalog stopped using it. The assertion now checks
+the intent instead, and checks more of it: the card's artwork must be the current faction's, and no two factions
+may resolve to the same artwork. All three factions still refresh across forward and reverse switches, and the
+audit's nine-distinct-textures and native alpha-picking checks are unchanged.

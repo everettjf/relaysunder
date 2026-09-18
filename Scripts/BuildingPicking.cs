@@ -39,6 +39,24 @@ public partial class Main
             return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
         return sprite;
     }
+    private readonly Dictionary<(Kind,Faction),Texture2D> catalogThumbnails=new();
+    // Catalog cards draw a building into a 38x31 box from a 1254x1254 source, so the GPU was downscaling six
+    // megabytes of texture per card at draw time - soft on screen and expensive in video memory. One cached
+    // 128 px thumbnail per kind and faction is sharper (a proper filtered resize once, with mipmaps) and a
+    // fraction of the footprint. The world renderer keeps using the full-resolution sprite.
+    private Texture2D? CatalogThumbnail(Kind kind,Faction faction)
+    {
+        var key=(kind,faction);
+        if(catalogThumbnails.TryGetValue(key,out var cached))return cached;
+        if(BuildingSprite(kind,faction).Texture is not { } source)return null;
+        using var image=source.GetImage();
+        if(image==null||image.IsEmpty())return null;
+        image.Resize(128,128,Image.Interpolation.Lanczos);
+        image.GenerateMipmaps();
+        var thumbnail=ImageTexture.CreateFromImage(image);
+        catalogThumbnails[key]=thumbnail;
+        return thumbnail;
+    }
     private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint,Faction faction=Faction.Legacy)
     {
         var (texture,bounds)=BuildingSprite(kind,faction);

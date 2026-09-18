@@ -83,8 +83,16 @@ public partial class Main
             foreach(var faction in Factions.Playable.Concat(Factions.Playable.Reverse()))
             {
                 sim.Teams[0].Faction=faction;UpdateEconomyUI();
-                if(catalogImages[buildButtons[Kind.Factory]].Image.Texture!=FactionBuildingTexture(Kind.Factory,faction))
-                    throw new Exception("Factory catalog retained previous faction artwork");
+                // The card must follow the faction, and no two factions may share one piece of artwork. The check
+                // used to compare against the full-resolution faction texture, which pinned the implementation
+                // rather than the intent: the catalog draws a cached 128 px thumbnail of that texture now.
+                var shownArtwork=catalogImages[buildButtons[Kind.Factory]].Image.Texture;
+                if(shownArtwork==null)throw new Exception($"Factory catalog has no artwork for {faction}");
+                var expectedArtwork=CatalogThumbnail(Kind.Factory,faction);
+                if(shownArtwork!=expectedArtwork)throw new Exception("Factory catalog retained previous faction artwork");
+                foreach(var other in Factions.Playable.Where(f=>f!=faction))
+                    if(expectedArtwork==CatalogThumbnail(Kind.Factory,other))
+                        throw new Exception($"Factory catalog shares artwork between {faction} and {other}");
                 foreach(var kind in new[]{Kind.Infantry,Kind.Rocket,Kind.Tank,Kind.Artillery,Kind.Hornet,Kind.Medic})
                 {
                     var glyph=trainButtons[kind].GetChildren().OfType<CatalogGlyph>().Single();
