@@ -70,8 +70,11 @@ public partial class Main
             // A long move order, so the drawn route is on screen: this is the picture a player judges the
             // planning by, and the one that used to come out as a staircase of right angles.
             var ordered=sim.Units.Where(u=>u.Team==0&&(u.Kind is Kind.Infantry or Kind.Tank)&&selected.Contains(u.Id)).ToArray();
-            var destination=sim.Base(0).Position+new Vector2(16,10);
+            // Close enough that both legs and the corner between them stay inside the frame.
+            var destination=sim.Base(0).Position+new Vector2(7,6);
             foreach(var unit in ordered){sim.Order(unit,"move",-1,destination,Loc.T("Capture the crossing"),true);unit.Path.Clear();}
+            // A second queued leg, so the plan turns a corner and the drawn route can be judged on its shape.
+            foreach(var unit in ordered)sim.Order(unit,"move",-1,destination+new Vector2(-5,-8),Loc.T("Then fall back"),true,true);
             sim.RefreshVision();
             await Shot("ui-battle-move-order");
             ToggleAudioSettings();

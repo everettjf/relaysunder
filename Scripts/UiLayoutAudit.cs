@@ -341,6 +341,10 @@ public partial class Main
             selected.Add(canvasBuilding.Id);
             var canvasUnit=sim.Units.FirstOrDefault(u=>u.Team==0&&!u.Building&&u.Alive);
             if(canvasUnit!=null)selected.Add(canvasUnit.Id);
+            // The relay caption is a different canvas colour from a building caption or an ore amount, and it is
+            // only submitted while a selected unit is capturing or the relay is contested, so the frame is given
+            // a capture order rather than waiting for one.
+            if(canvasUnit!=null)sim.Order(canvasUnit,"capture",20000,sim.RelayPosition,Loc.T("Take the relay"),true);
             sim.RefreshVision();
             // A headless run has no renderer, so waiting for a drawn frame would hang: ProcessFrame still fires,
             // and the drawing code runs because QueueRedraw plus a process frame calls _Draw.

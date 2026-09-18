@@ -261,6 +261,20 @@ ground is gone. At the 64-unit cap (`--routing-benchmark --routing-units=64 --ei
 the switch on an open ten-tile diagonal comes back as two waypoints, a blocked corner is not cut, a wall gap is
 kept, and the straightened route measures close to the straight line. `--self-test` is TESTS_OK 2455 in both modes.
 
+## The drawn order route no longer turns square corners
+
+A plan is drawn through the centres of the tiles the unit will walk, so every turn between two legs was a right
+angle and a route read as a rectangle even though its long runs were already straight. Each interior corner is now
+replaced by a short quadratic fillet (at most fourteen pixels, and never more than 45% of the shorter adjacent
+leg), so the unit still walks through the corner and the line only cuts across the last fraction of a tile. The
+line is also two pixels wide at a slightly higher alpha, because at 1 px and 45% it was hard to read against dark
+terrain at normal zoom. This is a drawing change only: the route, the simulation and the balance are untouched,
+and it is what a player sees by default.
+
+The harness gained a second queued leg so the capture shows a corner at all - the first version ordered a single
+leg whose route left the frame, which is why the rounding could not be seen in the picture that was supposed to
+show it.
+
 ## Current isolated coastal match (30f19e2)
 
 A full native 4K Tempest Coast match on Apple M3 Pro completed with 53 peak mobile units and four naval units. Median frame interval was 16.66 ms and P95 17.08 ms; raw maximum 1659.64 ms includes synchronous audit screenshots. All four intervals above 33 ms are recorded and discussed in [the run report](playtests/m4/native-coast-performance.md). This is local-rules battle evidence, not full-cap or model-concurrent certification, and it predates the final exported candidate.
@@ -337,3 +351,12 @@ zooms out to watch a large battle, which is the view where the unit pass is larg
 the opening zoom would trade the default view's detail for the same 8% and is not done here. Zoomed out, the
 removed strokes are not perceptible: the 0.20% of pixels that differ at zoom 0.6 are interior specks on
 soldiers that are twenty pixels tall on screen.
+
+## Canvas label coverage
+
+The canvas-text check measures whatever world labels the drawn frame submits, and it says how many and which
+ones, because a frame can legitimately submit very few. It now measures three - a building caption, an ore amount
+and the relay caption - after the audit was given a capture order: the relay line is a different canvas colour
+and is only submitted while a selected unit is capturing or the relay is contested, so waiting for one would have
+left that colour unmeasured. What is still outside the check is named in `docs/ART_DIRECTION.md`: labels that
+need a storm, a blackout or a Resonance focus to appear.
