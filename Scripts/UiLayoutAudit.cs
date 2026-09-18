@@ -206,6 +206,36 @@ public partial class Main
                 if(first.Intersects(second))
                     throw new Exception($"Menu rows overlap: {menuColumn[left].Name} {first} / {menuColumn[right].Name} {second}");
             }
+            // Every dialog is a stack of hand-placed rows too, so each one gets the same check as the sidebar,
+            // the field-powers panel and the menu: no two visible rows on a panel may intersect.
+            void CheckPanel(string what,Control? panel)
+            {
+                if(panel==null||!panel.IsVisibleInTree())return;
+                var rows=new List<(string Name,Control Control)>();
+                foreach(var control in Descendants(panel).OfType<Control>())
+                {
+                    if(!control.IsVisibleInTree()||control is not (Button or Label or OptionButton or CheckButton or HSlider))continue;
+                    if(control.GetGlobalRect().Size==Vector2.Zero)continue;
+                    if(control.GetParent() is Button or CheckButton)continue;
+                    rows.Add((control is Button button&&button.Text.Length>0?button.Text:control.Name.ToString(),control));
+                }
+                GD.Print($"DIALOG_ROWS {what}: {rows.Count} rows checked");
+                for(int left=0;left<rows.Count;left++)
+                for(int right=left+1;right<rows.Count;right++)
+                {
+                    var first=rows[left].Control.GetGlobalRect();var second=rows[right].Control.GetGlobalRect();
+                    if(first.Intersects(second))
+                        throw new Exception($"{what} rows overlap: {rows[left].Name} {first} / {rows[right].Name} {second}");
+                }
+            }
+            // Each dialog is opened in turn: a panel that is not on screen would make the check a silent no-op,
+            // and the row count is printed so a pass can be told apart from a skip.
+            ToggleAudioSettings();CheckPanel("settings",audioSettings);ToggleAudioSettings();
+            ToggleFieldManual();CheckPanel("field manual",fieldManual);ToggleFieldManual();
+            ToggleAiMonitor();CheckPanel("AI monitor",aiPanel);ToggleAiMonitor();
+            ShowReplayBrowser();CheckPanel("replay browser",replayBrowser);replayBrowser.Visible=false;
+            running=true;result.Visible=true;UpdateDebrief();CheckPanel("debrief",result);
+            result.Visible=false;sidebar.Visible=true;
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {
                 var bounds=new Rect2(Vector2.Zero,card.Size);

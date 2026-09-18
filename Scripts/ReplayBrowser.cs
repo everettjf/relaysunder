@@ -20,8 +20,8 @@ public partial class Main
     {
         replayBrowser=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.88f),Visible=false};ui.AddChild(replayBrowser);
         replayBrowserBox=Panel(replayBrowser,Vector2.Zero,new(880,620),ink);
-        MenuLabel(replayBrowserBox,"REPLAYS",new(28,22),new(600,34),26,cyan);
-        MenuLabel(replayBrowserBox,"Recorded matches are re-simulated from their starting snapshot and checked hash by hash.",new(28,58),new(820,18),12,muted);
+        MenuLabel(replayBrowserBox,"REPLAYS",new(28,18),new(600,36),26,cyan);
+        MenuLabel(replayBrowserBox,"Recorded matches are re-simulated from their starting snapshot and checked hash by hash.",new(28,60),new(820,20),12,muted);
         replaySummary=MenuLabel(replayBrowserBox,"",new(28,560),new(824,40),12,muted);
         for(int index=0;index<ReplayRowsShown;index++)
         {

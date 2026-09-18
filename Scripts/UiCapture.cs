@@ -32,6 +32,10 @@ public partial class Main
                 SaveEffectShot(GetViewport().GetTexture().GetImage(),name);
             }
             await Shot("ui-main-menu");
+            // The map picker only opens from the home page, before a match exists.
+            ShowMapPicker();
+            await Shot("ui-map-picker");
+            MapPickerCancel();
             StartMatch();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             if(!running||sim==null)throw new Exception("The UI capture could not start a match");
@@ -69,6 +73,19 @@ public partial class Main
             ToggleFieldManual();
             await Shot("ui-field-manual");
             ToggleFieldManual();
+            ToggleAiMonitor();
+            await Shot("ui-ai-monitor");
+            ToggleAiMonitor();
+            ShowParticipantLobby();
+            await Shot("ui-participant-lobby");
+            participantLobby.Hide();
+            ShowReplayBrowser();
+            await Shot("ui-replay-browser");
+            if(replayBrowser!=null&&replayBrowser.Visible)replayBrowser.Visible=false;
+            // The debrief is what a finished match shows; force it rather than playing a whole match out.
+            running=true;result.Visible=true;sidebar.Visible=false;UpdateDebrief();
+            await Shot("ui-debrief");
+            result.Visible=false;sidebar.Visible=true;
             GD.Print("UI_CAPTURE_OK");
             QuitWithAudio();
         }

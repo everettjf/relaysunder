@@ -312,3 +312,32 @@ first run reported the two pages' rows as overlapping each other for exactly tha
 
 UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
 119 bound), DOCS_OK.
+
+## Every dialog is measured too, and the harness sees all of them
+
+`--ui-capture` now renders twelve states instead of seven: the main menu, the battle with nothing, a building and
+troops selected, both catalog tabs, the settings dialog, the field manual, the map picker, the AI monitor, the
+custom-battle lobby, the replay browser and the post-match report. The map picker had to move into the pre-match
+part of the harness, because `ShowMapPicker` only opens from the home page - the first capture of it was an empty
+battlefield, which is the kind of thing a harness should make obvious rather than hide.
+
+The dialog row check is the same shape as the sidebar column, the field-powers panel and the menu: no two visible
+rows on a panel may intersect, compared by global rect. Each dialog is opened in turn, because a panel that is
+not on screen would make the check a silent no-op, and the row count is printed so a pass can be told apart from
+a skip. It reports 14 rows for the settings dialog, 9 for the manual, 3 for the AI monitor, 23 for the replay
+browser and 13 for the report.
+
+Its first runs found two more real overlaps, both the same class as the menu's - a box that grows past the height
+or the width its author gave it:
+
+- the field manual's title box was 900 wide and the Unit encyclopedia button starts at x=920 in the same row, so
+  the two boxes overlapped by ten pixels even though the short title text never reached the button;
+- the replay browser's title grew to 39 px at 26 px type and its subtitle sat at y=58, so they overlapped by
+  three.
+
+Not covered yet, and named so it is not mistaken for coverage: the map picker and the custom-battle lobby are not
+in the dialog check. The picker is only reachable before a match, and the lobby is a `ConfirmationDialog` whose
+rows live inside a subwindow rather than the panel tree.
+
+UI_LAYOUT_OK, THREE_FACTION_UI_OK, UI_GLYPH_AUDIT_OK (29 icons), TESTS_OK 2347, LOCALE_AUDIT_OK (926 translated,
+119 bound), DOCS_OK.

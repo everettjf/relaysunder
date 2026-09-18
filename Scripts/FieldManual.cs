@@ -22,7 +22,9 @@ public partial class Main
         StyleSidebarAction(fieldManualButton);
         fieldManual=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.9f),Visible=false};ui.AddChild(fieldManual);
         var box=Panel(fieldManual,new(95,100),new(1180,600),ink);
-        LabelAt(box,"FIELD MANUAL",new(30,20),new(900,40),28);
+        // 880 wide, not 900: the Unit encyclopedia button starts at x=920 in the same row and the two boxes used to
+        // overlap by ten pixels, which the dialog row check found.
+        LabelAt(box,"FIELD MANUAL",new(30,20),new(880,40),28);
         var names=new[]{"Getting started","Ground & bases","Air & sea","Missiles","Unit AI","Replays & review"};
         for(int i=0;i<names.Length;i++)
         {
