@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 namespace SignalFront;
@@ -152,6 +153,22 @@ public partial class Main
                     foreach(var other in buttons.Where(b=>b.GetInstanceId()>button.GetInstanceId()))
                         if(button.GetRect().Intersects(other.GetRect()))throw new Exception("Overlapping buttons: "+button.Text+" / "+other.Text);
                 }
+            }
+            // The right column mixes parents: most of its chrome belongs to the sidebar panel, but the AI
+            // monitor, the field manual and the message feed hang off the root and are placed into the same
+            // column by hand. A per-panel check cannot see those pairs, which is how a compacting pass shipped
+            // SELECT ARMY on top of AI monitor - so compare the column's chrome by global rect instead.
+            var column=new List<(string Name,Control Control)>();
+            foreach(var control in sidebar.GetChildren().OfType<Control>())
+                if(control.Visible&&control is Button or Label)column.Add((control.Name.ToString(),control));
+            foreach(var extra in new Control?[]{aiStatusButton,fieldManualButton,feed})
+                if(extra!=null&&extra.Visible)column.Add((extra.Name.ToString(),extra));
+            for(int left=0;left<column.Count;left++)
+            for(int right=left+1;right<column.Count;right++)
+            {
+                var first=column[left].Control.GetGlobalRect();var second=column[right].Control.GetGlobalRect();
+                if(first.Intersects(second))
+                    throw new Exception($"Right column controls overlap: {column[left].Name} {first} / {column[right].Name} {second}");
             }
             foreach(var card in buildButtons.Values.Concat(trainButtons.Values))
             {

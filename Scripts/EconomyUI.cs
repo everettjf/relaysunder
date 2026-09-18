@@ -5,6 +5,11 @@ using System.Linq;
 namespace SignalFront;
 public partial class Main
 {
+    // Compact catalog metrics. The card is the widest the layout audit allows and short enough that fourteen
+    // buildings fit above the command block without scrolling; every margin in the right column is 12.
+    private const float CatalogColumnStep=118f;
+    private const float CatalogRowStep=84f;
+    private const float CatalogCardHeight=78f;
     private Kind? placing;
     private Control buildList=null!,buildTab=null!,trainTab=null!,bottomHud=null!;
     private Label economyHint=null!,queueInfo=null!;
@@ -14,21 +19,21 @@ public partial class Main
     private void SetupEconomyUI()
     {
         sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Paper));sidebar.Theme=CreateInterfaceTheme(true);sidebar.SetMeta("paper_surface",true);
-        LabelAt(sidebar,"SIGNAL FRONT",new(18,20),new(195,26),16,UiPalette.Foreground);
+        LabelAt(sidebar,"SIGNAL FRONT",new(12,10),new(198,24),15,UiPalette.Foreground);
         // Resources occupy the sidebar header; the battlefield has no header bar.
         hud.Reparent(sidebar);
         SetupBattleOptions();
-        economyHint=LabelAt(sidebar,"",new(18,80),new(256,30),11,UiPalette.Technology);
-        buildModeButton=ButtonAt(sidebar,"BUILD",new(18,122),new(124,32),()=>{buildTab.Visible=true;trainTab.Visible=false;});
-        trainModeButton=ButtonAt(sidebar,"RECRUIT",new(150,122),new(124,32),()=>{buildTab.Visible=false;trainTab.Visible=true;placing=null;});
-        buildTab=new Control{Position=new(18,166),Size=new(256,390),MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(buildTab);
-        var buildScroll=new ScrollContainer{Size=new(256,386),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};buildTab.AddChild(buildScroll);
-        buildList=new Control{CustomMinimumSize=new(238,((Content.Buildings.Length+1)/2)*96)};buildScroll.AddChild(buildList);
+        economyHint=LabelAt(sidebar,"",new(12,84),new(268,20),10,UiPalette.Technology);
+        buildModeButton=ButtonAt(sidebar,"BUILD",new(12,108),new(131,26),()=>{buildTab.Visible=true;trainTab.Visible=false;});
+        trainModeButton=ButtonAt(sidebar,"RECRUIT",new(149,108),new(131,26),()=>{buildTab.Visible=false;trainTab.Visible=true;placing=null;});
+        buildTab=new Control{Position=new(12,140),Size=new(268,600),MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(buildTab);
+        var buildScroll=new ScrollContainer{Size=new(268,596),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};buildTab.AddChild(buildScroll);
+        buildList=new Control{CustomMinimumSize=new(250,((Content.Buildings.Length+1)/2)*CatalogRowStep)};buildScroll.AddChild(buildList);
         int row=0;
         foreach(var kind in Content.Buildings)
         {
             var k=kind;
-            var button=ButtonAt(buildList,"",new((row%2)*120,(row/2)*96),new(114,90),()=>{
+            var button=ButtonAt(buildList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(114,CatalogCardHeight),()=>{
                 if(!running||BattleSuspended||sim.Finished)return;
                 var requirement=sim.BuildRequirement(0,k);
                 if(requirement!=""){placing=null;lastEvent=requirement;return;}
@@ -37,26 +42,26 @@ public partial class Main
             row++;buildButtons[k]=button;StyleCatalogButton(button,k);
         }
         RefreshBuildCatalog();
-        trainTab=new Control{Position=new(18,166),Size=new(256,390),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(trainTab);
-        var trainScroll=new ScrollContainer{Size=new(256,326),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};trainTab.AddChild(trainScroll);
-        var troopsList=new Control{CustomMinimumSize=new(238,((Content.Troops.Length+1)/2)*96)};trainScroll.AddChild(troopsList);
+        trainTab=new Control{Position=new(12,140),Size=new(268,600),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(trainTab);
+        var trainScroll=new ScrollContainer{Size=new(268,544),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};trainTab.AddChild(trainScroll);
+        var troopsList=new Control{CustomMinimumSize=new(250,((Content.Troops.Length+1)/2)*CatalogRowStep)};trainScroll.AddChild(troopsList);
         row=0;
         foreach(var kind in Content.Troops)
         {
             var k=kind;var d=Content.Get(k);
-            var button=ButtonAt(troopsList,"",new((row%2)*120,(row/2)*96),new(114,90),()=>{
+            var button=ButtonAt(troopsList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(114,CatalogCardHeight),()=>{
                 if(!running||BattleSuspended||sim.Finished)return;
                 var b=Producer(k,true);if(b==null){lastEvent=Loc.F("Build {0} first.",Content.DisplayName(d.Producer!.Value));return;}
                 sim.Enqueue(0,k,b.Id,out lastEvent);selected.Clear();selected.Add(b.Id);
             });
             row++;trainButtons[k]=button;StyleCatalogButton(button,k);button.TooltipText=Combat.Role(k)+(k==Kind.Harvester?"\nWith no refinery selected, recruitment favors a reachable field with fewer assigned or queued workers. Select a refinery to choose the production site. Right-click a nearby ore field to direct its new harvesters; right-click the refinery to restore automatic mining.":"");
         }
-        queueInfo=LabelAt(trainTab,"",new(4,334),new(246,52),11,muted);
-        selectionCaption=LabelAt(sidebar,"SELECTION",new(18,578),new(256,22),11,muted);
-        selectionHelp=LabelAt(sidebar,"Select a unit or structure\nto view available commands.",new(18,614),new(256,64),12,muted);
-        aiControlButton=ButtonAt(sidebar,"Auto [Q]",new(18,610),new(124,30),Autonomy);
-        holdControlButton=ButtonAt(sidebar,"Hold [H]",new(150,610),new(124,30),Hold);
-        unitAiLevelButton=ButtonAt(sidebar,"AI: Tactical",new(18,649),new(124,30),()=>{
+        queueInfo=LabelAt(trainTab,"",new(4,556),new(260,40),10,muted);
+        selectionCaption=LabelAt(sidebar,"SELECTION",new(12,754),new(268,16),9,muted);
+        selectionHelp=LabelAt(sidebar,"Select a unit or structure\nto view available commands.",new(12,774),new(268,36),10,muted);
+        aiControlButton=ButtonAt(sidebar,"Auto [Q]",new(12,814),new(131,24),Autonomy);
+        holdControlButton=ButtonAt(sidebar,"Hold [H]",new(149,814),new(131,24),Hold);
+        unitAiLevelButton=ButtonAt(sidebar,"AI: Tactical",new(12,842),new(131,24),()=>{
             if(!running||sim.Finished||BattleSuspended)return;
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;int next=units.All(u=>u.AiLevel==1)?0:1;
@@ -64,7 +69,7 @@ public partial class Main
             lastEvent=Loc.T(next==1?"Selected units: Tactical AI.":"Selected units: Basic AI.");
         });
         unitAiLevelButton.TooltipText=Loc.T("Set Basic or Tactical AI. Idle Tactical rifle squads, rockets and tanks defend the core from visible ground raids. Manual orders remain active.");
-        retreatPolicyButton=ButtonAt(sidebar,"Retreat: 25%",new(150,649),new(124,30),()=>{
+        retreatPolicyButton=ButtonAt(sidebar,"Retreat: 25%",new(149,842),new(131,24),()=>{
             if(!running||sim.Finished||BattleSuspended)return;
             var units=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==0&&u.Alive&&!u.Building).ToArray();
             if(units.Length==0)return;var policy=(RetreatPolicy)(((int)units[0].RetreatPolicy+1)%3);
@@ -72,19 +77,19 @@ public partial class Main
             lastEvent=Loc.F("Retreat policy: {0}. Tactical AI only; manual orders stay in control.",Loc.T(policy.ToString()));
         });
         retreatPolicyButton.TooltipText=Loc.T("Balanced 25%, Cautious 45%, Aggressive 15%. Tactical AI only; manual orders take priority.");
-        repairControlButton=ButtonAt(sidebar,"Repair",new(18,610),new(124,30),()=>{
+        repairControlButton=ButtonAt(sidebar,"Repair",new(12,814),new(131,24),()=>{
             if(!running||sim.Finished||BattleSuspended)return;var b=SelectedBuilding();
             if(b!=null&&b.Ready){sim.SetPlayerRepair(b,!b.RepairEnabled);lastEvent=Loc.T(b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.");}
         });
-        salvageControlButton=ButtonAt(sidebar,"Salvage",new(150,610),new(124,30),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellPlayerBuilding(b,out lastEvent);});
+        salvageControlButton=ButtonAt(sidebar,"Salvage",new(149,814),new(131,24),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)sim.SellPlayerBuilding(b,out lastEvent);});
         salvageControlButton.TooltipText=Loc.T("Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.");
-        cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(18,649),new(256,30),()=>{
+        cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(12,870),new(268,24),()=>{
             if(BattleSuspended)return;var b=SelectedBuilding();if(b==null)return;
             if(!b.Ready)sim.CancelPlayerBuilding(b,out lastEvent);
             else if(sim.CancelPlayerProduction(b))lastEvent=Loc.T("Last order cancelled. Full refund.");
         });
-        armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(18,710),new(256,30),SelectAll);
-        network=LabelAt(sidebar,"",new(18,752),new(256,32),10,muted);
+        armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(12,898),new(268,24),SelectAll);
+        network=LabelAt(sidebar,"",new(12,926),new(268,20),9,muted);
         var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Paper));bottom.Theme=CreateInterfaceTheme(true);bottom.SetMeta("paper_surface",true);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
         feed=LabelAt(ui,"",new(14,61),new(256,35),10,new Color(UiPalette.Ink));
@@ -127,11 +132,11 @@ public partial class Main
             bool owned=FactionRoster.Get(sim.Teams[0].Faction,kind).Available;
             button.Visible=owned;
             if(!owned)continue;
-            button.Position=new((slot%2)*120,(slot/2)*96);
+            button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);
             slot++;
         }
         // Compacted height, so the list does not keep empty rows where the removed buildings used to be.
-        buildList.CustomMinimumSize=new(238,((slot+1)/2)*96);
+        buildList.CustomMinimumSize=new(250,((slot+1)/2)*CatalogRowStep);
     }
     private readonly System.Collections.Generic.Dictionary<Kind,Unit> catalogConstruction=new();
     private bool catalogBuildSuspended;

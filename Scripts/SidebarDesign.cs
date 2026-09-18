@@ -34,18 +34,18 @@ public partial class Main
         };
         if(thumbnail!=null)
         {
-            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[0].Faction)??thumbnail,Position=new(7,3),Size=new(38,31),
+            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[0].Faction)??thumbnail,Position=new(6,2),Size=new(38,31),
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter=Control.MouseFilterEnum.Ignore};
             button.AddChild(image);catalogImages[button]=(kind,image);
         }
-        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,4),Size=new(38,30),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(8,36),new(98,28),10,UiPalette.Foreground);
+        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,2),Size=new(38,30),MouseFilter=Control.MouseFilterEnum.Ignore});
+        var name=LabelAt(button,"",new(6,32),new(102,16),10,UiPalette.Foreground);
         name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(50,8),new(56,18),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
-        var status=LabelAt(button,"",new(8,68),new(98,14),9,Colors.White);
-        status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(98,14);
-        var progress=new CatalogProgress{Position=new(8,86),Size=new(98,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        var price=LabelAt(button,"",new(54,4),new(54,14),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var status=LabelAt(button,"",new(6,56),new(102,13),9,Colors.White);
+        status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(102,13);
+        var progress=new CatalogProgress{Position=new(6,74),Size=new(102,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);
     }

@@ -236,3 +236,30 @@ full-resolution faction texture - so it failed the moment the catalog stopped us
 the intent instead, and checks more of it: the card's artwork must be the current faction's, and no two factions
 may resolve to the same artwork. All three factions still refresh across forward and reverse switches, and the
 audit's nine-distinct-textures and native alpha-picking checks are unchanged.
+
+## The right column is compact, and now measured as a column
+
+The sidebar had generous margins for no reason: an 18 px inset, 32 px tabs, 90 px cards on a 96 px row step and
+30 px command buttons, spread down the window with the command block floating well above the bottom. It is now
+built from a 12 px margin and one set of compact metrics - a 268 px content width, 26 px tabs, 114 x 78 cards on
+a 118 x 84 step, 24 px command rows - and every position in the column is measured from the bottom edge, so the
+commands stay by the player's hand at any window height. The catalog takes the height that this frees: seven rows
+of cards fit above the command block where five fitted before, so fourteen buildings are readable without
+scrolling. The AI monitor and the field manual are no longer floating over the column; they are two slots in the
+command grid they belong to.
+
+That compaction exposed a gap in the layout audit. It compared overlapping buttons only within one parent, and
+the right column mixes parents: the sidebar's chrome belongs to the sidebar panel while the AI monitor, the
+field manual and the message feed hang off the root and are placed into the same column by hand. The audit now
+builds the column from global rects - sidebar chrome plus those three - and asserts that no two visible controls
+intersect. It found four real overlaps on its first runs, only one of which the compacting pass had introduced:
+
+- the title box overlapped the three-line resource readout by twelve pixels;
+- the title box reached three pixels into the Menu button;
+- the resource readout overlapped the Menu button, which had been true in every earlier layout and was never
+  visible to a per-panel check;
+- the selection caption overlapped the help line by three pixels, because both take their height from their text
+  rather than from the box they are given.
+
+None of the four was visible in a screenshot; all four were one edit away from becoming a visual defect. That is
+the argument for measuring overlap across the column instead of trusting a picture.
