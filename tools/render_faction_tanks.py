@@ -12,6 +12,9 @@ import sys
 
 import bpy
 from mathutils import Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from faction_visual_style import load_style
+from refine_visual_models import refine_models
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
@@ -19,6 +22,7 @@ parser.add_argument('--unit', choices=['Tank','Hornet','Artillery','Medic','Harv
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
+parser.add_argument('--output-root', type=Path, help='stage candidate Factions assets outside the live asset tree')
 parser.add_argument('--static', action='store_true',
     help='render one unrotated dimetric frame and crop it to a structure sprite')
 parser.add_argument('--aspect', default='1:1',
@@ -27,7 +31,7 @@ args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 if args.directions < 4 or args.directions > 64 or args.size < 64:
     raise ValueError('Invalid atlas dimensions')
 root = Path(__file__).resolve().parents[1]
-output = root / 'Assets' / 'Factions' / args.faction / args.unit
+output = (args.output_root or root / 'Assets' / 'Factions') / args.faction / args.unit
 output.mkdir(parents=True, exist_ok=True)
 scratch = root / '.build-cache' / 'tank-render' / args.faction / args.unit
 scratch.mkdir(parents=True, exist_ok=True)
@@ -47,17 +51,28 @@ def material(name, color, metal=0.0, rough=.45, emission=0):
         bsdf.inputs['Emission Strength'].default_value = emission
     return mat
 
-# Faction identity is carried by value and saturation, not by hue. The painted structure sprites sit
-# at hue 25-33 degrees for every faction, so a cool blue or violet hull read as a different material
-# next to them: measured on the lit faces, the painted headquarters were hue 29 and the rendered tanks
-# 183-247. Every faction now stays in that warm band while its brightness and saturation still differ.
-armor = material('Neutral armor', {'Bastion':(.225,.208,.175), 'Veil':(.44,.432,.415), 'Resonance':(.345,.305,.288)}[args.faction], .6)
-edge = material('Machined edges', (.71,.702,.685), .8, .3)
-dark = material('Graphite', (.047,.059,.07), .5)
+# Faction enamel and secondary panels share the same art direction as infantry and buildings.
+# Keep actual machined metal separate so every bright edge does not become colored plastic.
+colors, surface, lighting = load_style(args.faction)
+paint = colors['paint']
+armor = material('Faction enamel armor', paint, surface['paintMetallic'], surface['paintRoughness'])
+edge = material('Secondary armor panels', colors['secondary'], surface['secondaryMetallic'], surface['secondaryRoughness'])
+dark = material('Graphite machinery', colors['dark'], .45, .48)
 rubber = material('Track rubber', (.023,.028,.031), .05, .8)
-recess = material('Dark sensor glass', (.025,.095,.13), .55, .2)
-light = material('Instrument light', (.18,.65,.85), .3, .25, .7)
+recess = material('Dark sensor glass', colors['glass'], .45, .18)
+light = material('Instrument light', colors['light'], .2, .25, .7)
 amber = material('Rear marker', (.8,.24,.035), .2, .35, .5)
+panel = material('Dark enamel inserts',tuple(v*.48 for v in paint),.25,.48)
+trim = material('Satin faction trim',colors['secondary'],.35,.33)
+bronze = material('Heat-resistant bronze',(.31,.18,.075),.72,.36)
+steel = material('Exposed machined steel',(.36,.40,.43),.8,.32)
+for mat in [armor,panel,trim,edge]:
+    nodes=mat.node_tree.nodes;links=mat.node_tree.links
+    bsdf=nodes.get('Principled BSDF')
+    cavity=nodes.new('ShaderNodeAmbientOcclusion')
+    cavity.inputs['Color'].default_value=bsdf.inputs['Base Color'].default_value
+    cavity.inputs['Distance'].default_value=surface['cavityDistance']
+    links.new(cavity.outputs['Color'],bsdf.inputs['Base Color'])
 render_layers=['hull','turret'] if args.unit in ['Tank','Artillery'] else ['body']
 parents = {}
 for name in render_layers:
@@ -68,6 +83,8 @@ layer = render_layers[0]
 
 def finish(obj, name, mat, bevel=0):
     obj.name = name
+    if mat==edge and any(part in name.lower() for part in ['cannon','gun','barrel','muzzle','mantlet','hub','axle','piston','recoil','fastener','bore','nozzle']):
+        mat=steel
     obj.data.materials.append(mat)
     obj.parent = parents[layer]
     if bevel:
@@ -174,7 +191,9 @@ if args.unit=='Tank':
         cylinder('Emitter mouth',(2.22,0,1.05),.13,.11,dark,'X')
         cylinder('Emitter lens',(2.282,0,1.05),.075,.012,light,'X')
     else:
-        outline=[(-.82,-.56),(.52,-.56),(.93,-.28),(.93,.28),(.52,.56),(-.82,.56),(-1,.25),(-1,-.25)]
+        outline=([(-1.02,-.69),(.4,-.69),(1.0,-.38),(1.0,.38),(.4,.69),(-1.02,.69),(-1.15,.38),(-1.15,-.38)]
+            if args.faction=='Bastion' else
+            [(-.93,-.44),(.4,-.48),(1.03,-.19),(1.03,.19),(.4,.48),(-.93,.44),(-1.1,.2),(-1.1,-.2)])
         armor_hull('Faceted turret',outline,.83,1.19,.88 if args.faction=='Bastion' else .7,armor)
         cylinder('Mantlet',(.8,0,1.06),.22,.37,edge,'X')
         cylinder('Cannon', (1.58,0,1.08),.075,1.55,edge,'X')
@@ -877,6 +896,125 @@ else:
         for x in [.9,1.18,1.46,1.74]:cylinder('Emitter coil',(x,0,.07),.14,.07,edge,'X')
     for sign in [-1,1]:box('Navigation light',(.4,sign*.35,.38),(.09,.07,.03),light,.008)
 
+# Large secondary shapes and deliberately sparse highlights survive the in-game scale.
+# Keep the ground pivot, muzzle coordinates and rotating overlay attachment points unchanged.
+if args.unit in ['Tank','Hornet']:
+    def grille(name, pos, length, width, count=6):
+        x,y,z=pos
+        box(name+' recess',pos,(length,width,.045),dark,.015)
+        for i in range(count):
+            box(name+' slat',(x-length*.43+i*length*.86/(count-1),y,z+.028),
+                (length/count*.36,width*.85,.025),trim,.006)
+
+    def inset_panel(name, pos, dims):
+        x,y,z=pos;w,h,d=dims
+        box(name+' gasket',(x,y,z),(w+.045,h+.045,d),dark,.018)
+        box(name,(x,y,z+.025),(w,h,d),panel,.022)
+
+    if args.unit=='Tank':
+        aircraft_surface(armor)
+        layer='hull'
+        for side in [-1,1]:
+            grille('Rear cooling bank',(-1.24,side*.47,.82),.57,.27)
+            box('Headlamp hood',(1.39,side*.67,.81),(.22,.22,.06),panel,.02)
+            cylinder('Tow eye',(1.68,side*.47,.46),.08,.065,bronze,'X',12)
+        if args.faction=='Bastion':
+            for side in [-1,1]:
+                for x in [-1.23,-.57,.09,.75]:
+                    inset_panel('Reactive shoulder',(x,side*1.12,.78),(.55,.43,.10))
+                cylinder('Rear exhaust',(-1.55,side*.82,.76),.12,.39,dark,'X')
+                cylinder('Exhaust collar',(-1.74,side*.82,.76),.14,.06,bronze,'X')
+            armor_hull('Layered glacis',[(.65,-.65),(1.32,-.57),(1.69,-.29),(1.69,.29),(1.32,.57),(.65,.65)],.70,.88,.89,panel)
+        elif args.faction=='Veil':
+            for side in [-1,1]:
+                armor_hull('Swept fender',[(-1.5,side*.76),(.88,side*.76),(1.59,side*.99),(.45,side*1.2),(-1.5,side*1.12)],.72,.83,.95,trim)
+                for x in [-1.1,-.55,0]:
+                    inset_panel('Flush fender insert',(x,side*.98,.85),(.44,.22,.025))
+                box('Glacis spine',(1.05,side*.27,.79),(.69,.09,.075),panel,.018)
+        else:
+            for side in [-1,1]:
+                for x in [-1.05,.85]:
+                    cylinder('Lift crown recess',(x,side*.9,.60),.35,.05,dark)
+                    ring('Lift crown trim',(x,side*.9,.635),.32,.035,bronze)
+                    cylinder('Lift crown shield',(x,side*.9,.65),.235,.09,panel,vertices=12)
+                    box('Pod bridge',(x,side*.68,.62),(.38,.39,.12),trim,.04)
+            for side in [-1,1]:
+                box('Deck conductor',(.45,side*.58,.69),(1.40,.08,.06),bronze,.018)
+        layer='turret'
+        if args.faction=='Bastion':
+            for side in [-1,1]:
+                armor_hull('Heavy cheek armor',[(-.55,side*.47),(.47,side*.47),(.82,side*.67),(.26,side*.83),(-.64,side*.76)],.90,1.23,.91,panel)
+                for x in [-.37,.02,.41]:
+                    box('Cheek armor cap',(x,side*.62,1.24),(.30,.27,.055),trim,.015)
+                for x in [-.72,-.5,-.28]:
+                    cylinder('Smoke launcher',(x,side*.7,1.31),.063,.21,dark,vertices=12)
+            box('Turret bustle',(-.98,0,1.00),(.43,.86,.32),panel,.05)
+            grille('Bustle cooling',(-.99,0,1.18),.27,.66,4)
+            box('Recoil jacket',(1.22,0,1.08),(.54,.24,.24),panel,.025)
+        elif args.faction=='Veil':
+            for side in [-1,1]:
+                armor_hull('Precision cheek',[(-.60,side*.26),(.65,side*.27),(.84,side*.39),(-.35,side*.50),(-.76,side*.4)],1.04,1.23,.85,trim)
+                box('Cheek inset',(-.1,side*.37,1.255),(.57,.09,.025),dark,.01)
+            cylinder('Optics pedestal',(-.65,0,1.28),.15,.20,panel)
+            box('Panoramic sight',(-.65,0,1.40),(.25,.29,.14),dark,.025)
+            box('Sight glass',(-.517,0,1.40),(.02,.21,.065),light,.006)
+        else:
+            cylinder('Recessed turret crown',(0,0,1.225),.43,.075,dark)
+            ring('Crown induction channel',(0,0,1.27),.34,.028,light)
+            cylinder('Faceted command core',(0,0,1.29),.25,.14,panel,vertices=8)
+            for i in range(8):
+                a=i*math.tau/8
+                part=box('Radial turret armor',(.51*math.cos(a),.51*math.sin(a),1.17),(.25,.22,.13),trim,.025)
+                part.rotation_euler[2]=a
+            for side in [-1,1]:
+                box('Emitter cradle',(.70,side*.20,1.06),(.55,.13,.21),panel,.025)
+    else:
+        layer='body'
+        if args.faction=='Bastion':
+            for side in [-1,1]:
+                # Stators sit below the existing animated rotor, leaving its disc readable.
+                for i in range(12):
+                    a=i*math.tau/12
+                    blade=box('Duct stator',(.40*math.cos(a),side*1.18+.40*math.sin(a),.08),(.35,.065,.035),panel,.008)
+                    blade.rotation_euler[2]=a+.28
+                for x in [-.38,.38]:
+                    box('Duct armored shoulder',(x,side*1.18,.30),(.20,1.05,.075),panel,.025)
+                cylinder('Turbine exhaust',(-1.46,side*.28,.29),.14,.36,dark,'X')
+                cylinder('Exhaust collar',(-1.65,side*.28,.29),.17,.07,bronze,'X')
+                box('Cockpit side frame',(.63,side*.25,.53),(.69,.045,.075),trim,.012)
+                inset_panel('Nose armor',(1.23,side*.20,.33),(.36,.16,.045))
+            box('Canopy center bar',(.70,0,.575),(.72,.035,.045),trim,.01)
+            grille('Dorsal intake',(-.59,0,.405),.50,.48)
+            armor_hull('Tail stabilizer',[(-1.4,-.7),(-1.07,-.7),(-.89,0),(-1.07,.7),(-1.4,.7)],.29,.39,.92,panel)
+        elif args.faction=='Veil':
+            for side in [-1,1]:
+                pts=[(.12,side*.45),(-.70,side*1.5),(-1.02,side*1.5),(-.64,side*.48)]
+                armor_hull('Inset wing armor',pts,.117,.151,.97,panel)
+                box('Wingtip marker',(-.88,side*1.52,.16),(.20,.08,.045),trim,.01)
+                grille('Engine dorsal intake',(-.95,side*.46,.305),.56,.20)
+                fin=box('Canted tail fin',(-1.39,side*.52,.41),(.48,.065,.60),panel,.02)
+                fin.rotation_euler[0]=side*.38
+                box('Canopy sill',(.40,side*.18,.43),(.63,.04,.075),trim,.01)
+                cylinder('Engine hot core',(-1.714,side*.47,.09),.095,.015,bronze,'X')
+            box('Canopy arch',(.18,0,.495),(.045,.33,.045),trim,.01)
+            inset_panel('Dorsal avionics',(-.51,0,.29),(.48,.27,.06))
+        else:
+            for i in range(12):
+                a=i*math.tau/12
+                x=-.15+.995*math.cos(a);y=.995*math.sin(a)
+                tile=box('Segmented ring armor',(x,y,.275),(.27,.26,.115),trim if i%3==0 else panel,.035)
+                tile.rotation_euler[2]=a
+                if i%3==0:
+                    box('Recessed ring lamp',(x,y,.344),(.055,.075,.022),light,.005)
+            cylinder('Core socket',(-.15,0,.49),.24,.06,dark)
+            ring('Core halo',(-.15,0,.53),.205,.026,bronze)
+            cylinder('Optical core',(-.15,0,.55),.13,.09,recess,vertices=16)
+            for side in [-1,1]:
+                box('Keel conductor',(.66,side*.19,.31),(.83,.045,.035),bronze,.009)
+                inset_panel('Aft equipment',(-.94,side*.10,.30),(.40,.13,.035))
+
+refine_models(globals())
+
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
@@ -888,8 +1026,8 @@ scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGBA'
 scene.world.color=(.25,.25,.25)
-scene.view_settings.view_transform='AgX'
-for name,pos,power,size in [('Key',(-3,-4,7),950,5),('Fill',(4,1,5),350,4)]:
+scene.view_settings.view_transform=lighting['viewTransform']
+for name,pos,power,size in [('Key',(-3,-4,7),lighting['keyEnergy'],5),('Fill',(4,1,5),lighting['fillEnergy'],4)]:
     data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='DISK';data.size=size
     obj=bpy.data.objects.new(name,data);scene.collection.objects.link(obj);obj.location=pos
     obj.rotation_euler=(-obj.location).to_track_quat('-Z','Y').to_euler()
@@ -899,6 +1037,8 @@ camera.location=(8,8,math.sqrt(128)*math.tan(math.asin(.57)))
 camera.rotation_euler=(-camera.location).to_track_quat('-Z','Y').to_euler();scene.camera=camera
 scene.render.use_file_extension=True
 for obj in parents.values():obj.rotation_euler[2]=math.pi/2
+# Avoid stale binary backup churn when regenerating versioned editable sources.
+bpy.context.preferences.filepaths.save_version=0
 source_dir=output/'Source';source_dir.mkdir(exist_ok=True);(source_dir/'.gdignore').touch()
 bpy.ops.wm.save_as_mainfile(filepath=str(source_dir/(args.unit.lower()+'-source-v1.blend')))
 

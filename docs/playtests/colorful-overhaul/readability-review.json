@@ -1,0 +1,156 @@
+{
+  "scope": "Native 1280x800 captures and 450 simulation hash matches per mode; not full visual or accessibility acceptance",
+  "openFinding": "Owner colors converge in some transforms; non-color ownership cues remain open",
+  "runs": [
+    {
+      "mode": "reference",
+      "captureAndHashCheckPassed": true,
+      "frames": [
+        {
+          "file": "readability/reference/aircraft-battle-120.png",
+          "sha256": "f14ba720c236450e645076489d0b0cb0406d748913601d4ffb7f8d580058c0e6"
+        },
+        {
+          "file": "readability/reference/aircraft-battle-165.png",
+          "sha256": "7a7e6b6121b83705ec4689d61446c529745b96b56855162841f943cf207cdbb2"
+        },
+        {
+          "file": "readability/reference/aircraft-battle-30.png",
+          "sha256": "85dff2e22e2af8813077d8b9bc9e7d7758e0da2b690a294d39825bf87574cd03"
+        },
+        {
+          "file": "readability/reference/aircraft-battle-300.png",
+          "sha256": "1b578d46b32c3dc6ffff4a350920bfdd19e36226c230f55055fe2086e1e7f24e"
+        },
+        {
+          "file": "readability/reference/fifteen-samples-near.png",
+          "sha256": "1e1bc08b25df7a407d441648d03132bed3cba7e48316aed463f039baed2c6c83"
+        },
+        {
+          "file": "readability/reference/fifteen-samples-normal.png",
+          "sha256": "23b0c2e34849e887de7c92f36a297533a97e88f2d923010c83c974fc61b46883"
+        }
+      ]
+    },
+    {
+      "mode": "grayscale",
+      "captureAndHashCheckPassed": true,
+      "frames": [
+        {
+          "file": "readability/grayscale/aircraft-battle-120.png",
+          "sha256": "f3574565f037320b1c90567057abd1b0a0880013d0dce7cb638e513d5a4fd265"
+        },
+        {
+          "file": "readability/grayscale/aircraft-battle-165.png",
+          "sha256": "0e41fd173cf3be3fffa522d17d386b5b7291240834d8373d63b2a0775765272d"
+        },
+        {
+          "file": "readability/grayscale/aircraft-battle-30.png",
+          "sha256": "bf36a395dc2c2acdc2aafcc13a83edb5daaec56e645e8c2cd54c4bc5efaffce7"
+        },
+        {
+          "file": "readability/grayscale/aircraft-battle-300.png",
+          "sha256": "62f39a169c7469dd0f9db11ef236a5925340de0a1de18bc0e18ec6f3ac5311e0"
+        },
+        {
+          "file": "readability/grayscale/fifteen-samples-near.png",
+          "sha256": "8b0b88897f55e763e7447ea4a44f3a987e3ab7d00c9448e1077af98973a98cbc"
+        },
+        {
+          "file": "readability/grayscale/fifteen-samples-normal.png",
+          "sha256": "284ac5e2e65ba8507c9618eb0c7c6dbcba7977d7e0b968b5c63800cb737e94ac"
+        }
+      ]
+    },
+    {
+      "mode": "protan",
+      "captureAndHashCheckPassed": true,
+      "frames": [
+        {
+          "file": "readability/protan/aircraft-battle-120.png",
+          "sha256": "1a8c7c68f5703f26fb09f6b41866f63185e6b83fe4e3e861c51a101143b135a1"
+        },
+        {
+          "file": "readability/protan/aircraft-battle-165.png",
+          "sha256": "f860107cd4db1cc8e8226b2495113870b19bedc3d0dc0faaa377d5fabf259402"
+        },
+        {
+          "file": "readability/protan/aircraft-battle-30.png",
+          "sha256": "90b18522d723aeec940ad49dffb6fcff8dfde64b98e3e96742e14e8e83613182"
+        },
+        {
+          "file": "readability/protan/aircraft-battle-300.png",
+          "sha256": "ad1769faed9da946e0107bf52e9fbad57a34c3ec88c67eff648a2e7272213d30"
+        },
+        {
+          "file": "readability/protan/fifteen-samples-near.png",
+          "sha256": "767a924ec4398522cc8e02712166ea4bb7bd9e604ea26a406e7f348a60ec545e"
+        },
+        {
+          "file": "readability/protan/fifteen-samples-normal.png",
+          "sha256": "da77c11e696cf364394567fb60897e16a2b1878d2cc281f619935d55b99f4fd8"
+        }
+      ]
+    },
+    {
+      "mode": "deutan",
+      "captureAndHashCheckPassed": true,
+      "frames": [
+        {
+          "file": "readability/deutan/aircraft-battle-120.png",
+          "sha256": "684297960785558979e2f78c93923741a49430105783156b65f6c829b71bbe42"
+        },
+        {
+          "file": "readability/deutan/aircraft-battle-165.png",
+          "sha256": "f4fd5fcc58b74f9b9bc88a2a3f321285a89c069329f1f428156a113c2bfaf6d6"
+        },
+        {
+          "file": "readability/deutan/aircraft-battle-30.png",
+          "sha256": "a2a286eff96002ea15520021c1c0597e7b0df4ea8f1bc4ba54e6870f0868514b"
+        },
+        {
+          "file": "readability/deutan/aircraft-battle-300.png",
+          "sha256": "91911a36c84e18dfce343197e86e465455e3e5eb8cd175d9bc97c6a88a76fc17"
+        },
+        {
+          "file": "readability/deutan/fifteen-samples-near.png",
+          "sha256": "93f2c1f2a6794bccfd9fd5075334d8bc1a8947ff6a68f242fd5c195837a1b7b8"
+        },
+        {
+          "file": "readability/deutan/fifteen-samples-normal.png",
+          "sha256": "2b9a928ae45864b4855a34eb805693e1280da1f97f258d5e636efdc436f93171"
+        }
+      ]
+    },
+    {
+      "mode": "tritan",
+      "captureAndHashCheckPassed": true,
+      "frames": [
+        {
+          "file": "readability/tritan/aircraft-battle-120.png",
+          "sha256": "21c80fb19c1e96bd9a640c0a45f04c16bebdab77eb211016ac3663629a0349e4"
+        },
+        {
+          "file": "readability/tritan/aircraft-battle-165.png",
+          "sha256": "27d01fca56b19e585b81adc4b398a4ee3f094148d1bfd9b413ab3321be64faea"
+        },
+        {
+          "file": "readability/tritan/aircraft-battle-30.png",
+          "sha256": "75b35d410624afdd61358bcfce29a66d39bb5d6e4ddc8bdaa55a9a16442fe692"
+        },
+        {
+          "file": "readability/tritan/aircraft-battle-300.png",
+          "sha256": "271157545e8656948bf37ebd406ef1ea2d82603159780db8a0e8b4f2188c61c9"
+        },
+        {
+          "file": "readability/tritan/fifteen-samples-near.png",
+          "sha256": "c070121f1405f1c0578f1c20080d48eeeff06b1928c139b6638ae4bdeb1454c9"
+        },
+        {
+          "file": "readability/tritan/fifteen-samples-normal.png",
+          "sha256": "49ff7d67657cd73383a303fc4e503c0cd2cafa12180bfdcf483335d0269ee5d8"
+        }
+      ]
+    }
+  ]
+}

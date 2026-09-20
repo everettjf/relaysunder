@@ -1,0 +1,7 @@
+Tool: built-in image_gen
+Source: sunset-command-v1.png (existing project illustration)
+Selected output: exec-7c69f712-dbbf-46c2-b3a0-c0e55cc100ff.png
+Integration: copied unchanged to sunset-command-v1.png to retain existing resource path.
+Role: menu illustration; not a gameplay screenshot.
+
+Use case: style-transfer. Asset type: full-bleed 16:9 main-menu illustration for Signal Front, a colorful semi-realistic sci-fi RTS. Edit the supplied existing menu illustration. Keep the exact twin circular ducted-rotor drone silhouette, camera, left-side foreground placement and overall composition. Repaint its large armor surfaces iron red #B94F3D with sand-gold #D9B86C armor rims, charcoal #303941 machinery, restrained cyan optics. Keep mechanical materials clean and readable. Change the monochromatic orange atmosphere into rich blue and violet twilight clouds with a restrained peach-gold horizon, teal blue coastal water and sage green cliff vegetation. Preserve cinematic depth without excessive bloom. The rightmost 40 percent must remain quiet low-detail sky/water for the existing menu panel. No text, logos, interface, new ships or extra objects. Full opaque landscape image, no transparency. This is menu illustration, not a gameplay screenshot.

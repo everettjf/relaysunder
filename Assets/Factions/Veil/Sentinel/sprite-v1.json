@@ -2,11 +2,11 @@
   "version": 1,
   "faction": "Veil",
   "unit": "Sentinel",
-  "width": 129,
-  "height": 129,
+  "width": 139,
+  "height": 139,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
-  "samples": 24,
+  "samples": 48,
   "projectionYRatio": 0.57,
   "cameraOrthoSize": 6.8
 }

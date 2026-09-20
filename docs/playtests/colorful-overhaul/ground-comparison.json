@@ -1,0 +1,116 @@
+{
+  "scope": "Sequential ABBA; protected 384-unit mixed ground fixture; real-time simulation. Round quantiles averaged, not pooled. No claim of natural-play or absolute budget acceptance.",
+  "beforeRoot": "/Users/eevv/github/game/ra7/.build-cache/colorful-runtime-baseline",
+  "afterRoot": "/Users/eevv/github/game/ra7",
+  "buildCommand": [
+    "dotnet",
+    "build",
+    "--no-restore",
+    "--nologo",
+    "-t:Rebuild",
+    "-p:Optimize=true"
+  ],
+  "comparableEnvironment": true,
+  "rounds": [
+    {
+      "version": "before",
+      "report": "ground-1-before.json",
+      "p95Ms": 24.4121,
+      "p99Ms": 25.3572,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 296660864,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 35.199806,
+      "wallSeconds": 35.0221318,
+      "meanMs": 18.71220897755611
+    },
+    {
+      "version": "after",
+      "report": "ground-2-after.json",
+      "p95Ms": 25.7919,
+      "p99Ms": 28.0371,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 297136000,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 35.299805,
+      "wallSeconds": 35.0309655,
+      "meanMs": 19.286093641618496
+    },
+    {
+      "version": "after",
+      "report": "ground-3-after.json",
+      "p95Ms": 23.9749,
+      "p99Ms": 25.193,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 297136000,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 35.299805,
+      "wallSeconds": 35.0336615,
+      "meanMs": 18.65845186335404
+    },
+    {
+      "version": "before",
+      "report": "ground-4-before.json",
+      "p95Ms": 24.1191,
+      "p99Ms": 25.2112,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 296660864,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 35.299805,
+      "wallSeconds": 35.0199466,
+      "meanMs": 18.63770037243948
+    }
+  ],
+  "metrics": {
+    "p95Ms": {
+      "before": 24.2656,
+      "after": 24.8834,
+      "percentChange": 2.5459910325728696
+    },
+    "p99Ms": {
+      "before": 25.2842,
+      "after": 26.61505,
+      "percentChange": 5.263563806646054
+    },
+    "textureBytes": {
+      "before": 296660864,
+      "after": 297136000,
+      "percentChange": 0.16016133493093054
+    },
+    "meanMs": {
+      "before": 18.674954674997792,
+      "after": 18.97227275248627,
+      "percentChange": 1.5920685359763098
+    }
+  },
+  "baselineSource": "77cfce4 plus saved pre-overhaul Assets snapshot; no gameplay changes in this overhaul",
+  "textureScope": "Maximum sampled texture bytes including warmup; detailed draw calls and loading transients in each round report"
+}

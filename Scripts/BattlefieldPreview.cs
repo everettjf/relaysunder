@@ -36,7 +36,7 @@ public partial class BattlefieldPreview : Control
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("0d151d"));
         if(Map is not { } map)return;
         var style=map.Style;
-        var ground=new Color(map.GroundA);
+        var ground=TerrainPalette.Ground(map.Style);
         var accent=TerrainPalette.Accent(style);
         var rock=TerrainPalette.Rock(style);
         var (deep,shelf)=TerrainPalette.Water(style);

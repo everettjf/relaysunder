@@ -1,3 +1,5 @@
+> Colorful overhaul, 2026-09-20: v1 master illustrations are historical. Their silver-drone/orange-cloud direction is superseded by the current red/gold drone and blue/violet twilight assets. Final store compositions still require their own delivery pass; use accepted native gameplay for screenshots.
+
 # Steam artwork delivery checklist
 
 Internal preparation only. Nothing in this directory has been uploaded to Steam.

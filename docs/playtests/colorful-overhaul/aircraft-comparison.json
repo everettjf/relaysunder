@@ -1,0 +1,31 @@
+{
+  "scope": "384 Hornets; isolated atlas rounds; sequential pre/post sessions, not a mixed-ground benchmark or absolute frame-time acceptance",
+  "resolution": "(3840, 2160)",
+  "meanMs": {
+    "before": 27.13484183333334,
+    "after": 25.323675999999992,
+    "percentChange": -6.674687269075774
+  },
+  "p95Ms": {
+    "before": 30.1164,
+    "after": 27.151049999999998,
+    "percentChange": -9.846296370084072
+  },
+  "p99Ms": {
+    "before": 31.112000000000002,
+    "after": 28.1496,
+    "percentChange": -9.521727950629987
+  },
+  "textureBytes": {
+    "before": 247115264,
+    "after": 247590400,
+    "percentChange": 0.19227302769933008
+  },
+  "drawCalls": {
+    "before": 3612,
+    "after": 3615,
+    "percentChange": 0.08305647840531893
+  },
+  "allRoundsFocused": true,
+  "worldHashMatched": true
+}

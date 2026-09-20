@@ -1,0 +1,7 @@
+Mode: built-in image_gen
+Input: original retained missile-silo-v1.png
+Generated: exec-f4397b2d-c53a-4e2e-b6ce-24c81d391c8c.png
+Pixel processing: none; generated PNG copied unchanged
+SHA256: e5f88c5169cf061c7539a46396779e154fe09151106dafeb1598597631823be1
+
+Use case: style-transfer. Asset type: production sprite for a colorful semi-realistic science-fiction RTS. Input image 1 is the edit target, an existing MissileSilo building. Repaint and polish this exact architecture using cobalt blue #3569B0 enamel on the outer armor and two large open blast doors, ice white #DCE9ED precision trim, deep navy #253748 recesses; keep the central shaft dark and preserve cyan practical lights. Strong readable medium-scale panels, approximately 55 percent faction paint, 30 percent neutral mechanical structure, 10 percent secondary trim, 5 percent lights. Reduce noisy grunge and tiny scratches; preserve convincing metal, clean bevel highlights and recessed machinery. Keep EXACT camera, silhouette, height, width, location on the canvas, all openings and functional components. Soft upper-left lighting. The entire object remains isolated on genuine transparent PNG alpha: empty background, all four corners fully transparent, transparent ring holes. Do not render a checkerboard, a colored backdrop, a ground plane, any label or watermark. Do not redesign, crop or enlarge the object.

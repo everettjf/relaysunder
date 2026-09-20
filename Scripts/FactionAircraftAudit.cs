@@ -15,6 +15,16 @@ public partial class Main
             if(!running||factionAircraftAtlases.Count!=3)throw new Exception("Aircraft audit setup failed");
             SetProcess(false);pauseWhenUnfocused=false;paused=true;terrainComparisonCapture=true;spectatorOwner=-1;
             sim.ComputerEnabled=false;sim.Units.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+            if(OS.GetCmdlineUserArgs().Contains("--visual-lineup-review"))
+            {
+                await WaitForWindowMode(Window.ModeEnum.Windowed);GetWindow().Size=new(1280,800);
+                InstallVisualReviewFilter();
+                if(OS.GetCmdlineUserArgs().Contains("--ownership-review"))await AuditOwnershipMarkers();
+                else if(OS.GetCmdlineUserArgs().Contains("--building-library-review"))await AuditBuildingLibrary();
+                else await AuditAircraftBattleAndLineup();
+                GD.Print("VISUAL_LINEUP_REVIEW_OK requested native review fixture completed");
+                QuitWithAudio();return;
+            }
             for(int owner=0;owner<3;owner++)
             for(int direction=0;direction<16;direction++)
             {
@@ -214,11 +224,14 @@ public partial class Main
             sim.Spawn(owner,Kind.Hornet,home+new Vector2(5,-1)).Facing=Vector2.Right;
         }
         sim.RefreshVision();battleZoom=1;battleOffset=Vector2.Zero;
+        // Leave room for the spectator panel in the compact review window.
+        var reviewInset=OS.GetCmdlineUserArgs().Contains("--visual-lineup-review")?new Vector2(140,0):Vector2.Zero;
         var focus=Project(new Vector2(36,32));
-        foreach(float zoom in new[]{.85f,1.4f})
+        foreach(float zoom in OS.GetCmdlineUserArgs().Contains("--visual-zoom-sweep")?new[]{.2f,.85f,1f,1.4f,2.5f}:new[]{.85f,1.4f})
         {
-            battleZoom=zoom;battleOffset=battleCenter-focus*zoom;
-            using var lineup=await TerrainShot();SaveTerrainShot(lineup,zoom<1?"fifteen-samples-normal":"fifteen-samples-near");
+            battleZoom=zoom;battleOffset=battleCenter-focus*zoom+reviewInset;
+            string view=zoom==.85f?"normal":zoom==1.4f?"near":zoom.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
+            using var lineup=await TerrainShot();SaveTerrainShot(lineup,"fifteen-samples-"+view);
         }
         // Start a valid fresh world: removing ore from a presentation fixture leaves exploration memory intentionally unsuitable for saves.
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=14};
@@ -235,7 +248,7 @@ public partial class Main
             sim.Order(victims[owner],"hold",-1,victims[owner].Position,"Aircraft audit",true);
             sim.Order(aircraft[owner],"move",-1,starts[owner]+new Vector2(2,2),"Aircraft audit",true);
         }
-        sim.RefreshVision();battleZoom=1.4f;battleOffset=battleCenter-focus*1.4f;
+        sim.RefreshVision();battleZoom=1.4f;battleOffset=battleCenter-focus*1.4f+reviewInset;
         var reference=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
         var fired=new bool[3];var moved=new bool[3];var hurt=new bool[3];int hashChecks=0;
         var orbitStarts=new Vector2[3];var orbitRadii=new float[3];

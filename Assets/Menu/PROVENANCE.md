@@ -5,3 +5,7 @@ frontier-menu-v1.png was generated in this project session using the built-in im
 ## Sunset command backdrop
 
 `sunset-command-v1.png` is built-in image_gen output `exec-440694db-37cd-4a97-aa96-ae61d9330687.png`, generated 2026-09-12 for the user-approved orange/cyan UI direction. Actual source is 1672 x 941, not native 4K. Adjacent prompt file retains the generation brief. No input reference images were supplied to this background generation.
+
+## Colorful overhaul, 2026-09-20
+
+The active `sunset-command-v1.png` path now contains built-in image_gen output `exec-7c69f712-dbbf-46c2-b3a0-c0e55cc100ff.png`, copied unchanged at 1672 × 941. The previous sunset background was the edit reference. Its drone composition is retained with red/gold armor, blue/violet twilight and teal water. `twilight-command-v2.prompt.txt` retains the complete edit prompt. This is a menu illustration, not a gameplay capture; no claim of native 4K resolution is made. The old generation information above is historical provenance.

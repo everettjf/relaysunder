@@ -1,0 +1,180 @@
+[
+  {
+    "faction": "Bastion",
+    "kind": "Base",
+    "generatedFile": "exec-29ee19ed-c393-4b2a-addb-16afb1cf8281.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Bastion-Base-candidate.png",
+    "status": "RGBA; alpha corner 1 pending cleanup; selected color version"
+  },
+  {
+    "faction": "Bastion",
+    "kind": "Factory",
+    "generatedFile": "exec-66b52739-a0e4-4f16-a2db-1d40fbd1c324.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Bastion-Factory-candidate.png",
+    "status": "RGBA after extraction; alpha corner 1 pending cleanup"
+  },
+  {
+    "faction": "Veil",
+    "kind": "Base",
+    "generatedFile": "exec-c90510e7-bf6a-4ef1-9110-8f5f16981fe4.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Veil-Base-candidate.png",
+    "status": "RGB checkerboard; needs alpha extraction"
+  },
+  {
+    "faction": "Veil",
+    "kind": "Factory",
+    "generatedFile": "exec-f8fd3776-0fce-4525-8008-3d8431d6d99b.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Veil-Factory-candidate.png",
+    "status": "RGB checkerboard; needs alpha extraction"
+  },
+  {
+    "faction": "Resonance",
+    "kind": "Base",
+    "generatedFile": "exec-94128412-adf0-4e18-b593-19f0ca98cdbf.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Resonance-Base-candidate.png",
+    "status": "RGB checkerboard; needs alpha extraction"
+  },
+  {
+    "faction": "Resonance",
+    "kind": "Factory",
+    "generatedFile": "exec-68b1c814-919a-4c71-aeca-c0c65cc9c4c1.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Resonance-Factory-candidate.png",
+    "status": "RGB checkerboard; needs alpha extraction"
+  },
+  {
+    "faction": "Bastion",
+    "kind": "StormConduit",
+    "generatedFile": "exec-c30d80df-2745-44f9-88fc-1eff7e3fcf7b.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Bastion-StormConduit-candidate.png",
+    "status": "RGB; corners [(254, 253, 253), (230, 231, 229), (229, 229, 229), (253, 253, 253)]; pending alpha and runtime acceptance",
+    "promptSet": "docs/playtests/colorful-overhaul/superweapon-prompts.json"
+  },
+  {
+    "faction": "Veil",
+    "kind": "MissileSilo",
+    "generatedFile": "exec-f4397b2d-c53a-4e2e-b6ce-24c81d391c8c.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Veil-MissileSilo-candidate.png",
+    "status": "RGBA; corners [(0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)]; pending alpha and runtime acceptance",
+    "promptSet": "docs/playtests/colorful-overhaul/superweapon-prompts.json"
+  },
+  {
+    "faction": "Resonance",
+    "kind": "SignalSpire",
+    "generatedFile": "exec-1a48d142-d340-4136-9589-6b66fa15409f.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Resonance-SignalSpire-candidate.png",
+    "status": "RGB; corners [(253, 252, 253), (254, 255, 254), (207, 206, 206), (252, 251, 250)]; pending alpha and runtime acceptance",
+    "promptSet": "docs/playtests/colorful-overhaul/superweapon-prompts.json"
+  },
+  {
+    "faction": "Bastion",
+    "kind": "StormConduit",
+    "generatedFile": "exec-63f2a7d4-c463-45ae-aea6-51d9193fff4e.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Bastion-StormConduit-extracted.png",
+    "status": "RGBA; corners [(0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 0)]; extraction attempt pending acceptance",
+    "promptSet": "docs/playtests/colorful-overhaul/superweapon-prompts.json"
+  },
+  {
+    "faction": "Resonance",
+    "kind": "SignalSpire",
+    "generatedFile": "exec-3ea6295c-7642-4189-b78b-4cf32b36d380.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Resonance-SignalSpire-extracted.png",
+    "status": "RGB; corners [(253, 253, 252), (254, 254, 254), (241, 241, 242), (220, 219, 219)]; extraction attempt pending acceptance",
+    "promptSet": "docs/playtests/colorful-overhaul/superweapon-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "PowerPlant",
+    "generatedFile": "exec-405f8292-2cca-4e90-996f-46535983bbd8.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-PowerPlant-candidate.png",
+    "status": "RGB; background extraction pending",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Refinery",
+    "generatedFile": "exec-1b1436cb-1090-4d92-8378-b78c4f0f66f0.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Refinery-candidate.png",
+    "status": "RGB; background extraction pending",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Barracks",
+    "generatedFile": "exec-b2ff7679-83e0-4aeb-a99c-c52a4b174004.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Barracks-candidate.png",
+    "status": "RGB; background extraction pending",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "DroneBay",
+    "generatedFile": "exec-d0da6f37-3eee-4af6-9880-dfc95acb9701.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-DroneBay-candidate.png",
+    "status": "RGB; background extraction pending",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Turret",
+    "generatedFile": "exec-a459734a-d60a-4f1d-a70d-ff389e7ebc63.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Turret-candidate.png",
+    "status": "RGB; background extraction pending",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "PowerPlant",
+    "generatedFile": "exec-ed8a8b76-0626-47cd-b32c-8be907cfe389.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-PowerPlant-extracted.png",
+    "status": "missing alpha channel",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Refinery",
+    "generatedFile": "exec-dc298b4a-4ada-440d-aa5b-41dc253c93de.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Refinery-extracted.png",
+    "status": "alpha-check-passed-awaiting-runtime-review",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Barracks",
+    "generatedFile": "exec-8b1c71c0-67cb-4620-937f-cfb192501858.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Barracks-extracted.png",
+    "status": "alpha-check-passed-awaiting-runtime-review",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "DroneBay",
+    "generatedFile": "exec-bc6ab6ef-975d-4275-ba71-c4b03acb39bd.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-DroneBay-extracted.png",
+    "status": "missing alpha channel",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Shared",
+    "kind": "Turret",
+    "generatedFile": "exec-3492e5cf-f8ee-4c17-a17d-2273d7fd1068.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Shared-Turret-extracted.png",
+    "status": "alpha-check-passed-awaiting-runtime-review",
+    "promptSet": "docs/playtests/colorful-overhaul/industrial-prompts.json"
+  },
+  {
+    "faction": "Veil",
+    "kind": "Base",
+    "generatedFile": "exec-d1d51acc-08f9-4589-9676-aeacf184fcf5.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Veil-Base-extract-retry.png",
+    "status": "RGB; checkerboard persisted; not integrated",
+    "prompt": "Remove the entire checkerboard background from this game building sprite. Deliver an RGBA PNG with a genuinely transparent background (alpha zero), including inside openings. Do not draw a checkerboard. Preserve the building, colors, camera and details. Give the isolated building an 8 percent transparent margin on every side. No ground plane or added shadow."
+  },
+  {
+    "faction": "Resonance",
+    "kind": "Base",
+    "generatedFile": "exec-56959db4-f957-4f4a-9e6f-380dd06fad85.png",
+    "workspaceCandidate": ".build-cache/colorful-imagegen/Resonance-Base-extract-retry.png",
+    "status": "RGB; checkerboard persisted; not integrated",
+    "prompt": "Remove the entire checkerboard background from this game building sprite. Deliver an RGBA PNG with a genuinely transparent background (alpha zero), including inside openings. Do not draw a checkerboard. Preserve the building, colors, camera and details. Give the isolated building an 8 percent transparent margin on every side. No ground plane or added shadow."
+  }
+]

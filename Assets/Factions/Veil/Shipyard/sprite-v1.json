@@ -2,11 +2,11 @@
   "version": 1,
   "faction": "Veil",
   "unit": "Shipyard",
-  "width": 284,
-  "height": 247,
+  "width": 282,
+  "height": 246,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
-  "samples": 24,
+  "samples": 48,
   "projectionYRatio": 0.57,
   "cameraOrthoSize": 6.8
 }

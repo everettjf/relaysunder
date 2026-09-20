@@ -29,6 +29,12 @@ public partial class Main
             }
             foreach(var u in sim.Units)u.Hp=100000000;
             sim.RefreshVision();GetWindow().GrabFocus();SetProcess(true);
+            // Optional art-review framing; ordinary performance runs keep their original camera.
+            if(OS.GetCmdlineUserArgs().Contains("--visual-review-camera"))
+            {
+                battleZoom=.75f;battleOffset=Vector2.Zero;
+                battleOffset=battleCenter-Project(sim.RelayPosition);
+            }
             RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(),true);
             using(var shot=await TerrainShot())SaveTerrainShot(shot,factionTankAtlasEnabled?"native-stress-tank-atlas":"native-stress-tank-procedural");
             var environment=new{window=GetWindow().Size.ToString(),vsync=DisplayServer.WindowGetVsyncMode().ToString(),maxFps=Engine.MaxFps,refreshHz=DisplayServer.ScreenGetRefreshRate()};

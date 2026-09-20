@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=637478
+CAMERA_FRAME dense-base-original zoom=1.500 size=(1280, 800)
+CAMERA_FRAME dense-base-compact zoom=1.500 size=(1280, 800)
+DENSE_BASE_COMPARISON_OK same native layout with shared drawing/picking bounds
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=71 base=637478
+CAMERA_FRAME defense-turret-base zoom=1.000 size=(1280, 800)
+CAMERA_FRAME defense-turret-zoom zoom=2.000 size=(1280, 800)
+CAMERA_FRAME defense-turret-construction zoom=2.000 size=(1280, 800)
+DEFENSE_TURRET_RENDER_OK eight headings, barrel picking, transparent margins, construction

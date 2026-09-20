@@ -9,6 +9,12 @@ public partial class CatalogGlyph : Control
     public Texture2D? TurretPlatform { get; set; }
     public Texture2D? AtlasBody { get; private set; }
     public Texture2D? AtlasTurret { get; private set; }
+    public Texture2D? BuildingTexture { get; private set; }
+    public void SetBuildingTexture(Texture2D? texture)
+    {
+        if(BuildingTexture==texture)return;
+        BuildingTexture=texture;QueueRedraw();
+    }
     private int atlasFrame;
     public Rect2 AtlasRegion { get; private set; }
     private static readonly System.Collections.Generic.Dictionary<(Texture2D,Texture2D?,int),Rect2> atlasRegions=new();
@@ -51,6 +57,15 @@ public partial class CatalogGlyph : Control
     }
     public override void _Draw()
     {
+        if(BuildingTexture!=null)
+        {
+            var sourceSize=BuildingTexture.GetSize();
+            float fit=Mathf.Min(34/sourceSize.X,26/sourceSize.Y);
+            var size=sourceSize*fit;
+            var bounds=new Rect2(new Vector2(19,15)-size*.5f,size);
+            GroundPlate(new Vector2(19,15+size.Y*.34f),size.X*.44f,size.Y*.16f);
+            DrawTextureRect(BuildingTexture,bounds,false);return;
+        }
         if(AtlasBody!=null)
         {
             var source=AtlasRegion;

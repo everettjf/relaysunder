@@ -1,0 +1,1261 @@
+{
+  "schema": 1,
+  "scope": "All currently available modern FactionRoster variants; existence is not visual acceptance",
+  "kinds": 30,
+  "variants": [
+    {
+      "id": "Bastion/Infantry",
+      "kind": "Infantry",
+      "faction": "Bastion",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Veil/Infantry",
+      "kind": "Infantry",
+      "faction": "Veil",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Resonance/Infantry",
+      "kind": "Infantry",
+      "faction": "Resonance",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Bastion/Tank",
+      "kind": "Tank",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Tank/hull-atlas-v1.png",
+        "Assets/Factions/Bastion/Tank/turret-atlas-v1.png"
+      ],
+      "review": "native-runtime-and-dense-scene-reviewed; final visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/sample-first.log",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Veil/Tank",
+      "kind": "Tank",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Tank/hull-atlas-v1.png",
+        "Assets/Factions/Veil/Tank/turret-atlas-v1.png"
+      ],
+      "review": "native-runtime-and-dense-scene-reviewed; final visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/sample-first.log",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Resonance/Tank",
+      "kind": "Tank",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Tank/hull-atlas-v1.png",
+        "Assets/Factions/Resonance/Tank/turret-atlas-v1.png"
+      ],
+      "review": "native-runtime-and-dense-scene-reviewed; final visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/sample-first.log",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Bastion/Medic",
+      "kind": "Medic",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Medic/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Medic",
+      "kind": "Medic",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Medic/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Medic",
+      "kind": "Medic",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Medic/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Base",
+      "kind": "Base",
+      "faction": "Bastion",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Bastion/command-core-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "Assets/Factions/Bastion/command-core-v1.png",
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Veil/Base",
+      "kind": "Base",
+      "faction": "Veil",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Veil/command-core-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/Base",
+      "kind": "Base",
+      "faction": "Resonance",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Resonance/command-core-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Harvester",
+      "kind": "Harvester",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Harvester/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Harvester",
+      "kind": "Harvester",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Harvester/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Harvester",
+      "kind": "Harvester",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Harvester/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/PowerPlant",
+      "kind": "PowerPlant",
+      "faction": "Bastion",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/fusion-plant-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Veil/PowerPlant",
+      "kind": "PowerPlant",
+      "faction": "Veil",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/fusion-plant-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/PowerPlant",
+      "kind": "PowerPlant",
+      "faction": "Resonance",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/fusion-plant-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Refinery",
+      "kind": "Refinery",
+      "faction": "Bastion",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/refinery-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Veil/Refinery",
+      "kind": "Refinery",
+      "faction": "Veil",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/refinery-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/Refinery",
+      "kind": "Refinery",
+      "faction": "Resonance",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/refinery-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Barracks",
+      "kind": "Barracks",
+      "faction": "Bastion",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/barracks-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Veil/Barracks",
+      "kind": "Barracks",
+      "faction": "Veil",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/barracks-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/Barracks",
+      "kind": "Barracks",
+      "faction": "Resonance",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/barracks-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Factory",
+      "kind": "Factory",
+      "faction": "Bastion",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Bastion/vehicle-factory-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "Assets/Factions/Bastion/vehicle-factory-v1.png",
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Veil/Factory",
+      "kind": "Factory",
+      "faction": "Veil",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Veil/vehicle-factory-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/Factory",
+      "kind": "Factory",
+      "faction": "Resonance",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Resonance/vehicle-factory-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Turret",
+      "kind": "Turret",
+      "faction": "Bastion",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/turret-platform-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Veil/Turret",
+      "kind": "Turret",
+      "faction": "Veil",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/turret-platform-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/Turret",
+      "kind": "Turret",
+      "faction": "Resonance",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/turret-platform-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/industrial-prompts.json",
+        "docs/playtests/colorful-overhaul/painted-sprites.log",
+        "docs/playtests/colorful-overhaul/industrial.log",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Rocket",
+      "kind": "Rocket",
+      "faction": "Bastion",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Veil/Rocket",
+      "kind": "Rocket",
+      "faction": "Veil",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Resonance/Rocket",
+      "kind": "Rocket",
+      "faction": "Resonance",
+      "route": "procedural-infantry",
+      "sources": [
+        "Scripts/InfantryDrawing.cs"
+      ],
+      "review": "uniform palette integrated; existing procedural silhouette/animation retained; exercised in six-owner dense fixture",
+      "evidence": [
+        "Scripts/FactionVisualStyle.cs",
+        "docs/playtests/colorful-overhaul/final-performance/ground-comparison.json",
+        "docs/playtests/colorful-overhaul/dense-combat.mp4"
+      ]
+    },
+    {
+      "id": "Bastion/Artillery",
+      "kind": "Artillery",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Artillery/hull-atlas-v1.png",
+        "Assets/Factions/Bastion/Artillery/turret-atlas-v1.png"
+      ],
+      "review": "runtime-audit-passed-awaiting-whole-scene-acceptance",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/artillery.log",
+        "docs/playtests/colorful-overhaul/artillery/faction-artillery-near.png"
+      ]
+    },
+    {
+      "id": "Veil/Artillery",
+      "kind": "Artillery",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Artillery/hull-atlas-v1.png",
+        "Assets/Factions/Veil/Artillery/turret-atlas-v1.png"
+      ],
+      "review": "runtime-audit-passed-awaiting-whole-scene-acceptance",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/artillery.log",
+        "docs/playtests/colorful-overhaul/artillery/faction-artillery-near.png"
+      ]
+    },
+    {
+      "id": "Resonance/Artillery",
+      "kind": "Artillery",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Artillery/hull-atlas-v1.png",
+        "Assets/Factions/Resonance/Artillery/turret-atlas-v1.png"
+      ],
+      "review": "runtime-audit-passed-awaiting-whole-scene-acceptance",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/artillery.log",
+        "docs/playtests/colorful-overhaul/artillery/faction-artillery-near.png"
+      ]
+    },
+    {
+      "id": "Bastion/DroneBay",
+      "kind": "DroneBay",
+      "faction": "Bastion",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/drone-bay-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Veil/DroneBay",
+      "kind": "DroneBay",
+      "faction": "Veil",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/drone-bay-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Resonance/DroneBay",
+      "kind": "DroneBay",
+      "faction": "Resonance",
+      "route": "shared-building",
+      "sources": [
+        "Assets/Buildings/drone-bay-v1.png"
+      ],
+      "review": "shared industrial paint and alpha integrated; native dense-base/construction review passed",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/industrial-final.log"
+      ]
+    },
+    {
+      "id": "Bastion/Wisp",
+      "kind": "Wisp",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Wisp/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Wisp",
+      "kind": "Wisp",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Wisp/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Wisp",
+      "kind": "Wisp",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Wisp/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Sentinel",
+      "kind": "Sentinel",
+      "faction": "Bastion",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Bastion/Sentinel/sentinel-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Veil/Sentinel",
+      "kind": "Sentinel",
+      "faction": "Veil",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Veil/Sentinel/sentinel-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Resonance/Sentinel",
+      "kind": "Sentinel",
+      "faction": "Resonance",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Resonance/Sentinel/sentinel-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/Hornet",
+      "kind": "Hornet",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Hornet/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        ".build-cache/colorful-render-samples.log",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Hornet",
+      "kind": "Hornet",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Hornet/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        ".build-cache/colorful-render-samples.log",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Hornet",
+      "kind": "Hornet",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Hornet/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        ".build-cache/colorful-render-samples.log",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/PhotonArray",
+      "kind": "PhotonArray",
+      "faction": "Bastion",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Bastion/PhotonArray/photonarray-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Veil/PhotonArray",
+      "kind": "PhotonArray",
+      "faction": "Veil",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Veil/PhotonArray/photonarray-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Resonance/PhotonArray",
+      "kind": "PhotonArray",
+      "faction": "Resonance",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Resonance/PhotonArray/photonarray-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/Kestrel",
+      "kind": "Kestrel",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Kestrel/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Kestrel",
+      "kind": "Kestrel",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Kestrel/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Kestrel",
+      "kind": "Kestrel",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Kestrel/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Atlas",
+      "kind": "Atlas",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Atlas/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Atlas",
+      "kind": "Atlas",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Atlas/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Atlas",
+      "kind": "Atlas",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Atlas/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Aegis",
+      "kind": "Aegis",
+      "faction": "Bastion",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Bastion/Aegis/aegis-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Veil/Aegis",
+      "kind": "Aegis",
+      "faction": "Veil",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Veil/Aegis/aegis-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Resonance/Aegis",
+      "kind": "Aegis",
+      "faction": "Resonance",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Resonance/Aegis/aegis-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/Shipyard",
+      "kind": "Shipyard",
+      "faction": "Bastion",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Bastion/Shipyard/shipyard-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Veil/Shipyard",
+      "kind": "Shipyard",
+      "faction": "Veil",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Veil/Shipyard/shipyard-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Resonance/Shipyard",
+      "kind": "Shipyard",
+      "faction": "Resonance",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Resonance/Shipyard/shipyard-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/Tidebreaker",
+      "kind": "Tidebreaker",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Tidebreaker/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Tidebreaker",
+      "kind": "Tidebreaker",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Tidebreaker/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Tidebreaker",
+      "kind": "Tidebreaker",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Tidebreaker/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/StormConduit",
+      "kind": "StormConduit",
+      "faction": "Bastion",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Bastion/storm-conduit-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    },
+    {
+      "id": "Veil/MissileSilo",
+      "kind": "MissileSilo",
+      "faction": "Veil",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Veil/missile-silo-v1.png"
+      ],
+      "review": "alpha-and-native-lineup-reviewed; final visual acceptance pending",
+      "evidence": [
+        "Assets/Factions/Veil/missile-silo-color-v2.prompt.txt",
+        "docs/playtests/colorful-overhaul/all-mobile.log",
+        "docs/playtests/colorful-overhaul/all-mobile/fifteen-samples-near.png"
+      ]
+    },
+    {
+      "id": "Veil/ChronoChamber",
+      "kind": "ChronoChamber",
+      "faction": "Veil",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Veil/ChronoChamber/chronochamber-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/FieldEmitter",
+      "kind": "FieldEmitter",
+      "faction": "Bastion",
+      "route": "rendered-building",
+      "sources": [
+        "Assets/Factions/Bastion/FieldEmitter/fieldemitter-v1.png"
+      ],
+      "review": "integrated; all-14 native gallery and catalog reviewed; final visual feedback pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "docs/playtests/colorful-overhaul/building-library.log"
+      ]
+    },
+    {
+      "id": "Bastion/Skyhammer",
+      "kind": "Skyhammer",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Skyhammer/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Skyhammer",
+      "kind": "Skyhammer",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Skyhammer/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Skyhammer",
+      "kind": "Skyhammer",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Skyhammer/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Marauder",
+      "kind": "Marauder",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Marauder/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Marauder",
+      "kind": "Marauder",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Marauder/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Marauder",
+      "kind": "Marauder",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Marauder/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Bastion/Lifter",
+      "kind": "Lifter",
+      "faction": "Bastion",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Bastion/Lifter/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Veil/Lifter",
+      "kind": "Lifter",
+      "faction": "Veil",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Veil/Lifter/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/Lifter",
+      "kind": "Lifter",
+      "faction": "Resonance",
+      "route": "direction-atlas",
+      "sources": [
+        "Assets/Factions/Resonance/Lifter/body-atlas-v1.png"
+      ],
+      "review": "integrated; native runtime checks passed; full visual acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/library-integration.json",
+        "docs/playtests/colorful-overhaul/unit-candidates.png",
+        "docs/playtests/colorful-overhaul/building-candidates.png",
+        "all-mobile.log"
+      ]
+    },
+    {
+      "id": "Resonance/SignalSpire",
+      "kind": "SignalSpire",
+      "faction": "Resonance",
+      "route": "painted-building",
+      "sources": [
+        "Assets/Factions/Resonance/signal-spire-v1.png"
+      ],
+      "review": "colorful-alpha-cleaned; native alpha/catalog/normal-near review passed; final full-scene acceptance pending",
+      "evidence": [
+        "docs/playtests/colorful-overhaul/alpha-cleanup.json",
+        "docs/playtests/colorful-overhaul/painted-final.log"
+      ]
+    }
+  ],
+  "otherScopes": {
+    "terrain-eight-styles": "eight normal/near environment captures and unchanged hashes; occlusion/order checks passed; full-scene user feedback pending",
+    "effects-and-states": "39 native captures and 24-second dense-combat clip reviewed; final all-scene acceptance pending",
+    "hud-and-icons": "shared theme/catalog source art, bilingual menu/settings/manual/320 encyclopedia entries/debrief and aspect checks passed; ownership shape/number cues reviewed",
+    "menus-and-brand": "menu and new twilight icon integrated; bilingual/window menu and settings checks passed; packed icon verification pending",
+    "legacy-and-fallbacks": "legacy industrial scene and turret construction reviewed; explicit tank/aircraft fallback capture and 450 simulation hash comparisons passed",
+    "performance": "final same-optimization ABBA: P95 +1.301%, texture +0.161%; warm-cache engine Load Game +0.0150s; relative budget passed; stable 60 fps not established",
+    "natural-play-and-export": "candidate export, standalone self-test and all three ordinary-resource scripted matches passed; final export after asset cleanup pending",
+    "pull-request-and-ci": "pending"
+  }
+}

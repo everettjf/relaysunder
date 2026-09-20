@@ -4,6 +4,18 @@ namespace SignalFront;
 // map picker's preview so a briefing can never drift from what the map actually looks like.
 internal static class TerrainPalette
 {
+    // Display-only palette; keep map definitions and save/replay identity unchanged.
+    internal static Color Ground(TerrainStyle style)=>style switch
+    {
+        TerrainStyle.Snow=>new Color("b8ccd6"),
+        TerrainStyle.Desert=>new Color("bca26c"),
+        TerrainStyle.Oil=>new Color("4b5961"),
+        TerrainStyle.Volcanic=>new Color("3c414c"),
+        TerrainStyle.Coast=>new Color("718e76"),
+        TerrainStyle.Basin=>new Color("657f58"),
+        TerrainStyle.Highland=>new Color("7c8766"),
+        _=>new Color("637478")
+    };
     internal static Color Shore(TerrainStyle style)=>style switch
     {
         TerrainStyle.Snow=>new Color("cfe0ec"),
@@ -21,21 +33,21 @@ internal static class TerrainPalette
         TerrainStyle.Desert=>new Color("9c7a4c"),
         TerrainStyle.Oil=>new Color("514434"),
         TerrainStyle.Volcanic=>new Color("4a332c"),
-        TerrainStyle.Coast=>new Color("2b5560"),
-        TerrainStyle.Basin=>new Color("585444"),
+        TerrainStyle.Coast=>new Color("a8b08b"),
+        TerrainStyle.Basin=>new Color("99a876"),
         TerrainStyle.Highland=>new Color("6b5f45"),
-        _=>new Color("3c4b4f")
+        _=>new Color("919886")
     };
     internal static Color Rock(TerrainStyle style)=>style switch
     {
         TerrainStyle.Snow=>new Color("93a3b0"),
         TerrainStyle.Desert=>new Color("8f7455"),
-        TerrainStyle.Oil=>new Color("6d5c4a"),
-        TerrainStyle.Volcanic=>new Color("4e3c39"),
+        TerrainStyle.Oil=>new Color("728087"),
+        TerrainStyle.Volcanic=>new Color("59606b"),
         TerrainStyle.Coast=>new Color("63736a"),
-        TerrainStyle.Basin=>new Color("5f6555"),
+        TerrainStyle.Basin=>new Color("939a7d"),
         TerrainStyle.Highland=>new Color("8a7857"),
-        _=>new Color("526667")
+        _=>new Color("899899")
     };
     // The operational boundary is drawn on top of the ground at every zoom and has to hold against the
     // playable surface AND against the muted surface outside it, so each style gets a pale tone that reads
@@ -68,6 +80,6 @@ internal static class TerrainPalette
         TerrainStyle.Desert=>(new Color("1b4a58"),new Color("4f8f92")),
         TerrainStyle.Oil=>(new Color("16232c"),new Color("3d5f63")),
         TerrainStyle.Volcanic=>(new Color("101a26"),new Color("2f4a58")),
-        _=>(new Color("153a50"),new Color("2b6971"))
+        _=>(new Color("16475e"),new Color("39968f"))
     };
 }

@@ -1,0 +1,66 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=594b43
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=299 base=594b43
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_FRAME aircraft-procedural-front (3840, 2160)
+TERRAIN_FRAME aircraft-atlas-front (3840, 2160)
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_FRAME aircraft-atlas-rear (3840, 2160)
+TERRAIN_FRAME aircraft-atlas-near (3840, 2160)
+TERRAIN_FRAME fifteen-samples-normal (3840, 2160)
+TERRAIN_FRAME fifteen-samples-near (3840, 2160)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME aircraft-battle-30 (3840, 2160)
+VEIL_ORBIT_NATIVE_OK actual attack orders, only Veil circles, preserved range
+TERRAIN_FRAME aircraft-battle-120 (3840, 2160)
+TERRAIN_FRAME aircraft-battle-165 (3840, 2160)
+TERRAIN_FRAME aircraft-battle-300 (3840, 2160)
+FACTION_AIRCRAFT_BATTLE_OK three factions moved, fired, damaged ground and were destroyed by anti-air; 450 save/render hash matches
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME fragmentation-impact (3840, 2160)
+FRAGMENTATION_NATIVE_OK actual shot, nearby enemy half damage, friendly immune, impact effect, save/render hash unchanged
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME air-focus-active (3840, 2160)
+TERRAIN_FRAME air-focus-source-disabled (3840, 2160)
+AIR_FOCUS_NATIVE_OK actual artillery impact then aircraft shot, +50% before armor, source counter, 38 save checks, rendering unchanged
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME repair-links-active (3840, 2160)
+REPAIR_LINKS_NATIVE_OK actual primary and two extra heals, exact credits, two tagged links, save/render unchanged
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME mobile-repair-0 (3840, 2160)
+TERRAIN_FRAME mobile-repair-60 (3840, 2160)
+TERRAIN_FRAME mobile-repair-120 (3840, 2160)
+MOBILE_REPAIR_NATIVE_OK moving target and rover, actual heal during movement, player control, 150 saved ticks and render hashes
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=291 base=594b43
+TERRAIN_FRAME repair-atlas-normal (3840, 2160)
+TERRAIN_FRAME repair-atlas-near (3840, 2160)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME repair-activity-0 (3840, 2160)
+TERRAIN_FRAME repair-activity-7 (3840, 2160)
+TERRAIN_FRAME repair-activity-17 (3840, 2160)
+REPAIR_ACTIVITY_NATIVE_OK three paid repairs, flash/sweep/ring, 18 saved ticks and expiry
+REPAIR_ATLAS_NATIVE_OK three factions, 16 headings, 55296 alpha samples, selection and simulation isolation
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=291 base=594b43
+TERRAIN_FRAME harvester-atlas-normal (3840, 2160)
+TERRAIN_FRAME harvester-atlas-near (3840, 2160)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=594b43
+TERRAIN_FRAME harvester-extraction (3840, 2160)
+TERRAIN_FRAME harvester-delivery (3840, 2160)
+TERRAIN_FRAME harvester-cycle-idle (3840, 2160)
+HARVESTER_CYCLE_NATIVE_OK three actual 160-credit deliveries, movement, feedback, expiry and 279 saved ticks
+HARVESTER_ATLAS_NATIVE_OK three factions, 16 headings, 55296 alpha samples, selection and simulation isolation
+TERRAIN_FRAME strike-skyhammer-atlas (3840, 2160)
+TERRAIN_FRAME strike-marauder-atlas (3840, 2160)
+TERRAIN_FRAME strike-lifter-atlas (3840, 2160)
+TERRAIN_FRAME strike-wisp-atlas (3840, 2160)
+TERRAIN_FRAME strike-kestrel-atlas (3840, 2160)
+TERRAIN_FRAME strike-atlas-atlas (3840, 2160)
+TERRAIN_FRAME strike-tidebreaker-atlas (3840, 2160)
+FACTION_AIRCRAFT_AUDIT_OK three factions, 32 directions, 442368 alpha samples, 336 rendered bodies, simulation isolated

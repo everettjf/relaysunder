@@ -22,7 +22,7 @@ public partial class Main
     private Vector2 minimapCell=>new(144f/sim.Width,100f/sim.Height);
     private Vector2 battleCenter=>new(BattleRight*.5f,BattleBottom*.5f);
     private Rect2 MinimapBounds=>new(minimapOrigin,new Vector2(sim.Width,sim.Height)*minimapCell);
-    private static Rect2 MinimapPanel=>new(minimapOrigin-new Vector2(6,20),new(156,132));
+    private static Rect2 MinimapPanel=>new(minimapOrigin-new Vector2(6,20),new(156,140));
     private Vector2 CameraPoint(Vector2 point)=>point*battleZoom+battleOffset;
     private Vector2 CameraInverse(Vector2 point)=>(point-battleOffset)/battleZoom;
     private void ResetBattleCamera()

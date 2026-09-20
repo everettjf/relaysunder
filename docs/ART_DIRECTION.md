@@ -1,5 +1,7 @@
 # Visual overhaul — first pass
 
+> Historical implementation log. The active direction is now [the colorful visual overhaul](COLORFUL_VISUAL_OVERHAUL_PLAN.md): Bastion red/gold, Veil blue/white, Resonance violet/jade and shared yellow/ivory industrial structures, with cool terrain/fog and coordinated UI. The warm-gray-only direction below is superseded. Current implementation and outstanding validation are tracked in [the overhaul evidence](playtests/colorful-overhaul/README.md); this log is not a claim that the new pass is complete.
+
 The current geometric prototype is not visually release-ready. User feedback prioritizes replacing its placeholder appearance.
 
 Direction: grounded military science fiction, warm gray armor and charcoal machinery, limited teal/coral team identifiers, readable isometric silhouettes, restrained directional light and weathered terrain. Avoid solid neon-colored toy geometry and large flat checkerboard tiles.

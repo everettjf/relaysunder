@@ -13,6 +13,9 @@ namespace SignalFront;
 public partial class Main
 {
     private static readonly Vector2[] TerrainQuad=new Vector2[4];
+    private static readonly Vector2[] SurfacePatch=new Vector2[8];
+    private static readonly Vector2[] SurfacePatchShape={new(-1,-.22f),new(-.6f,-.8f),new(.08f,-1),new(.76f,-.54f),
+        new(1,.16f),new(.44f,.86f),new(-.2f,.72f),new(-.88f,.42f)};
     private static readonly Vector2[] MesaTop=new Vector2[4];
     // Obstacles read as plateaus: a raised top face, three shaded side steps and a cast shadow along
     // a fixed light vector. One height level is 12 px, which keeps the raised silhouette inside one
@@ -88,7 +91,7 @@ public partial class Main
         if(terrainStyleWorld==sim&&terrainRockCount==sim.Rocks.Count)return;
         terrainStyleWorld=sim;terrainRockCount=sim.Rocks.Count;
         var map=sim.Map;
-        terrainBase=new Color(map.GroundA);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
+        terrainBase=TerrainPalette.Ground(map.Style);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
         // The same ground, muted, instead of the near-black it used to be: at 0.42 the far side read as
         // empty page and the battlefield looked like a bright diamond floating on it.
         terrainOutside=terrainBase.Darkened(.16f);terrainBorder=TerrainPalette.Border(map.Style);
@@ -119,7 +122,7 @@ public partial class Main
         roads=BuildRoads();
         decals=BuildDecals();
         int high=0;foreach(float height in mesaRunHeight)if(height>MesaStep)high++;
-        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} highRuns={high} ramps={terrainRamps.Count} roads={roads.Length} decals={decals.Length} base={map.GroundA}");
+        GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} highRuns={high} ramps={terrainRamps.Count} roads={roads.Length} decals={decals.Length} base={terrainBase.ToHtml(false)}");
     }
     // Per-cell ground height. Rock that is surrounded on all four sides by more rock stands one level
     // higher than the rim of the same mass, so a wide obstacle reads as a stepped plateau instead of a
@@ -251,6 +254,24 @@ public partial class Main
         if(unit.Building)Diamond(ground+new Vector2(1,4),width*1.2f,depth*1.5f,new Color(0,0,0,.12f));
         Diamond(ground+new Vector2(2,5),width,depth,new Color(0,0,0,unit.Airborne?.12f:.3f));
     }
+    // Preserve the authored environment color. Multiplying the brown earth photograph by the
+    // palette crushed snow, sand and grass into the same dark muddy range. A restrained detail
+    // layer retains surface grain without making the photograph determine every biome's hue.
+    private void DrawTerrainSurface(Vector2[] world,Color surface)
+    {
+        var screen=world.Select(Project).ToArray();
+        DrawColoredPolygon(screen,surface);
+        float detail=sim.Map.Style switch
+        {
+            TerrainStyle.Snow=>.14f,
+            TerrainStyle.Desert=>.23f,
+            TerrainStyle.Oil=>.34f,
+            TerrainStyle.Volcanic=>.28f,
+            _=>.24f
+        };
+        DrawPolygon(screen,new[]{new Color(1,1,1,detail)},
+            world.Select(p=>(p+Vector2.One*.5f)/8).ToArray(),groundTexture);
+    }
     private void DrawBattleTerrain()
     {
         RefreshTerrainStyle();
@@ -261,13 +282,11 @@ public partial class Main
             // This is scenery only: movement, construction and the minimap use Map bounds.
             var corners=new[]{Vector2.Zero,new Vector2(ScreenSize.X,0),ScreenSize,new Vector2(0,ScreenSize.Y)};
             var world=corners.Select(Unproject).ToArray();
-            DrawPolygon(world.Select(Project).ToArray(),new[]{terrainOutside},
-                world.Select(p=>(p+Vector2.One*.5f)/8).ToArray(),groundTexture);
+            DrawTerrainSurface(world,terrainOutside);
         }
         var ground=new[]{new Vector2(-.5f,-.5f),new Vector2(sim.Width-.5f,-.5f),
             new Vector2(sim.Width-.5f,sim.Height-.5f),new Vector2(-.5f,sim.Height-.5f)};
-        DrawPolygon(ground.Select(Project).ToArray(),new[]{terrainBase},
-            ground.Select(p=>(p+Vector2.One*.5f)/8).ToArray(),groundTexture);
+        DrawTerrainSurface(ground,terrainBase);
         // Interpolated macro variation crosses logical cells without adding hard strip edges.
         // Retain the old bands only for same-camera visual comparisons.
         var band=new Color(terrainBand,.13f);
@@ -397,7 +416,7 @@ public partial class Main
         if(decals.Length==0)return;
         bool speckle=battleZoom>=SpeckleZoom;
         Color dark=new(terrainBase.Darkened(.24f),.17f),light=new(terrainBase.Lightened(.18f),.15f);
-        Color snow=new(.86f,.93f,1f,.20f),stain=new(.10f,.09f,.08f,.30f);
+        Color snow=new(.86f,.93f,1f,.20f),stain=new(.10f,.14f,.18f,.24f);
         for(int i=0;i<decals.Length;i++)
         {
             var decal=decals[i];
@@ -409,16 +428,33 @@ public partial class Main
             // A lifted quad reads as a surface mark instead of a screen-space sticker.
             var along=new Vector2(MathF.Cos(decal.Lift),MathF.Sin(decal.Lift))*(size*scale.X*.5f);
             var across=new Vector2(-along.Y,along.X)*.42f;
-            TerrainQuad[0]=p-along-across;TerrainQuad[1]=p+along-across;
-            TerrainQuad[2]=p+along+across;TerrainQuad[3]=p-along+across;
+            for(int vertex=0;vertex<SurfacePatch.Length;vertex++)
+            {
+                var shape=SurfacePatchShape[(vertex+i)%SurfacePatch.Length];
+                SurfacePatch[vertex]=p+along*shape.X+across*shape.Y;
+            }
             Color color=sim.Map.Style switch
             {
-                TerrainStyle.Snow=>stain.Lerp(snow,decal.Alpha),
+                TerrainStyle.Snow=>new Color(terrainBase.Darkened(.16f),.12f).Lerp(snow,decal.Alpha),
                 TerrainStyle.Oil=>stain,
                 TerrainStyle.Volcanic=>dark,
                 _=>decal.Alpha>.5f?dark:light
             };
-            DrawColoredPolygon(TerrainQuad,new Color(color,color.A*(fine?.6f:1f)));
+            DrawColoredPolygon(SurfacePatch,new Color(color,color.A*(fine?.6f:1f)));
+            if(decal.Kind!=1)continue;
+            // Surface character stays low and translucent: it never resembles a blocking prop.
+            if(sim.Map.Style is TerrainStyle.Snow or TerrainStyle.Desert)
+            {
+                var ridge=new Color(terrainBase.Lightened(.22f),.22f);
+                DrawLine(p-along*.8f-across*.4f,p+along*.65f-across*.4f,ridge,1,true);
+                DrawLine(p-along*.5f+across*.4f,p+along*.8f+across*.4f,ridge,1,true);
+            }
+            else if(sim.Map.Style==TerrainStyle.Volcanic)
+            {
+                var bend=p+across*.3f;
+                var crack=new Color(decal.Alpha>.8f?new Color("dc8249"):terrainBase.Darkened(.4f),.28f);
+                DrawLine(p-along,bend,crack,1,true);DrawLine(bend,p+along*.6f-across*.4f,crack,1,true);
+            }
         }
     }
     // Assets are identified by a hash of their tile, so the layout is stable across frames, saves and

@@ -1,0 +1,30 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+namespace SignalFront;
+
+// Faction paint describes the object; owner colors describe who controls it. Never substitute
+// these for participant colors, alliance markers or damage/selection state.
+internal static class FactionVisualStyle
+{
+    internal sealed record Scheme(Color Paint,Color Secondary,Color Dark,Color Light,Color Glass);
+    private static readonly Dictionary<Faction,Scheme> schemes=Load();
+    private static readonly Scheme legacy=new(new("c9b99a"),new("f0e3c9"),new("26333c"),new("79ddf5"),new("204655"));
+    internal static Scheme For(Faction faction)=>schemes.GetValueOrDefault(faction,legacy);
+    private static Dictionary<Faction,Scheme> Load()
+    {
+        using var doc=JsonDocument.Parse(FileAccess.GetFileAsString("res://Assets/Factions/visual-style-v2.json"));
+        var root=doc.RootElement;
+        if(root.GetProperty("version").GetInt32()!=2||root.GetProperty("colorSpace").GetString()!="sRGB")
+            throw new InvalidOperationException("Unsupported faction visual style");
+        var result=new Dictionary<Faction,Scheme>();
+        foreach(var faction in Factions.Playable)
+        {
+            var entry=root.GetProperty("factions").GetProperty(faction.ToString());
+            Color C(string name)=>new(entry.GetProperty(name).GetString()!);
+            result[faction]=new(C("paint"),C("secondary"),C("dark"),C("light"),C("glass"));
+        }
+        return result;
+    }
+}

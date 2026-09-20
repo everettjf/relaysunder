@@ -15,7 +15,7 @@
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
-  "samples": 24,
+  "samples": 48,
   "unit": "Wisp",
   "layers": [
     "body-atlas-v1.png"

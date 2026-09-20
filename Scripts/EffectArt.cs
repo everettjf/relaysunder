@@ -11,6 +11,31 @@ namespace SignalFront;
 // without re-projecting every sample through the camera.
 public static class EffectArt
 {
+    private const int VaporSegments=20;
+    private static readonly Vector2[] vaporVertices=new Vector2[VaporSegments+1];
+    private static readonly Color[] vaporColors=new Color[VaporSegments+1];
+    private static readonly int[] vaporIndices=VaporIndices();
+    private static int[] VaporIndices()
+    {
+        var indices=new int[VaporSegments*3];
+        for(int i=0;i<VaporSegments;i++)
+        {indices[i*3]=VaporSegments;indices[i*3+1]=i;indices[i*3+2]=(i+1)%VaporSegments;}
+        return indices;
+    }
+    // A translucent feathered mesh, rather than opaque overlapping circles. Canvas drawing is
+    // main-thread only; Godot copies these small shared buffers when submitting the command.
+    private static void Vapor(CanvasItem canvas,Vector2 center,Vector2 extent,Color color,int seed)
+    {
+        vaporVertices[VaporSegments]=center;vaporColors[VaporSegments]=color;
+        for(int i=0;i<VaporSegments;i++)
+        {
+            float angle=i*Mathf.Tau/VaporSegments;
+            float edge=1+Noise(seed,i)*.12f;
+            vaporVertices[i]=center+new Vector2(MathF.Cos(angle)*extent.X,MathF.Sin(angle)*extent.Y)*edge;
+            vaporColors[i]=new Color(color,0);
+        }
+        RenderingServer.CanvasItemAddTriangleArray(canvas.GetCanvasItem(),vaporIndices,vaporVertices,vaporColors);
+    }
     public static Vector2 At(Vector2 center,Vector2 ex,Vector2 ey,float radius,float angle)=>
         center+ex*(MathF.Cos(angle)*radius)+ey*(MathF.Sin(angle)*radius);
     // Deterministic noise in [-1,1]. Lightning must be identical on every frame of a replay and on every
@@ -104,19 +129,17 @@ public static class EffectArt
     // visible source instead of appearing from nowhere above the screen.
     public static void Cloud(CanvasItem canvas,Vector2 at,Color glow,Color dark,float strength,float spread)
     {
-        // Puffs are jittered in both axes and in size, so the mass reads as weather rather than a row of discs.
-        // A flat base unifies the puffs into one mass; without it the puffs read as separate discs.
-        canvas.DrawColoredPolygon(Loop(at,new Vector2(spread*1.1f,0),new Vector2(0,spread*.34f),1f,22),new Color(dark,strength*.5f));
+        if(strength<=0)return;
+        Vapor(canvas,at,new Vector2(spread*1.35f,spread*.55f),new Color(dark,strength*.65f),19);
         for(int puff=0;puff<6;puff++)
         {
             float ox=Noise(puff,1)*spread*.95f;
             float oy=Noise(puff,2)*spread*.3f;
             float r=spread*(.34f+.2f*MathF.Abs(Noise(puff,3)));
-            canvas.DrawCircle(at+new Vector2(ox,oy),r,new Color(dark,strength*.55f));
+            Vapor(canvas,at+new Vector2(ox,oy),new Vector2(r*1.45f,r),new Color(dark,strength*.7f),puff);
         }
         // The lit underside: the charge that is about to fall.
-        canvas.DrawArc(at+new Vector2(0,spread*.16f),spread*.8f,Mathf.Pi*.12f,Mathf.Pi*.88f,20,new Color(glow,strength*.65f),2.6f,true);
-        canvas.DrawCircle(at+new Vector2(0,spread*.1f),spread*.17f,new Color(glow,strength*.5f));
+        Vapor(canvas,at+new Vector2(0,spread*.23f),new Vector2(spread*.8f,spread*.25f),new Color(glow,strength*.5f),31);
     }
     // Short dashes twinkling inside a charged field. Deterministic: each dash is a function of its index and
     // the clock, so the field shimmers without ever disagreeing between two runs of the same replay.
@@ -159,20 +182,24 @@ public static class EffectArt
         {
             float h=band/(float)bands;
             float lift=tile*3.1f*h;
-            float shrink=MathF.Sqrt(MathF.Max(.16f,1-h*h));
+            float shrink=MathF.Sqrt(MathF.Max(.012f,1-h*h));
             canvas.DrawPolyline(Loop(center+new Vector2(0,-lift),ex,ey,radius*shrink,40),
                 new Color(color,strength*(.28f-.03f*band)),band==bands?2.6f:1.5f,true);
         }
         float pulse=.5f+.5f*MathF.Sin(time*2.4f);
         canvas.DrawPolyline(Loop(center,ex,ey,radius,44),new Color(color,strength*(.5f+.35f*pulse)),2.8f,true);
-        // Vertical hairlines suggest the shell's curvature without filling the volume.
+        // Curved meridians follow the same hemisphere as the horizontal rings.
         for(int spoke=0;spoke<10;spoke++)
         {
             float angle=spoke*Mathf.Tau/10+time*.12f;
-            var foot=At(center,ex,ey,radius,angle);
-            canvas.DrawLine(foot,foot-new Vector2(0,tile*1.5f),new Color(color,strength*.26f),1.2f,true);
+            var rib=new Vector2[9];
+            for(int step=0;step<rib.Length;step++)
+            {
+                float elevation=step/(float)(rib.Length-1)*Mathf.Pi*.5f;
+                rib[step]=At(center,ex,ey,radius*MathF.Cos(elevation),angle)-new Vector2(0,tile*3.1f*MathF.Sin(elevation));
+            }
+            canvas.DrawPolyline(rib,new Color(color,strength*.2f),1.2f,true);
         }
-        canvas.DrawPolyline(Loop(center-new Vector2(0,tile*5.6f),ex,ey,radius*.72f,30),new Color(color,strength*.3f),2f,true);
     }
     // Drifting motes inside a lingering hazard field (radiation). Deterministic: each mote is a function of its
     // index and the clock, so the cloud moves but never rewinds differently between replays.

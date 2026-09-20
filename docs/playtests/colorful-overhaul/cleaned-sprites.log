@@ -1,0 +1,10 @@
+PASS Assets/Factions/Bastion/command-core-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Bastion/vehicle-factory-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Bastion/storm-conduit-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Veil/command-core-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Veil/vehicle-factory-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Resonance/command-core-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Resonance/vehicle-factory-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Resonance/signal-spire-v1.png: high-resolution PNG with transparent border
+PASS Assets/Buildings/fusion-plant-v1.png: high-resolution PNG with transparent border
+PASS Assets/Buildings/drone-bay-v1.png: high-resolution PNG with transparent border

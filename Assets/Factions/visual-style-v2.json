@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "colorSpace": "sRGB",
+  "factions": {
+    "Bastion": { "paint": "b94f3d", "secondary": "d9b86c", "dark": "303941", "light": "ffc66f", "glass": "204655" },
+    "Veil": { "paint": "3569b0", "secondary": "dce9ed", "dark": "253748", "light": "79ddf5", "glass": "12394f" },
+    "Resonance": { "paint": "8058b5", "secondary": "48bcaa", "dark": "343348", "light": "8bf5d8", "glass": "203e50" }
+  },
+  "materials": {
+    "paintMetallic": 0.25,
+    "paintRoughness": 0.42,
+    "secondaryMetallic": 0.35,
+    "secondaryRoughness": 0.34,
+    "cavityDistance": 0.32
+  },
+  "lighting": {
+    "keyEnergy": 850,
+    "fillEnergy": 300,
+    "viewTransform": "AgX"
+  }
+}

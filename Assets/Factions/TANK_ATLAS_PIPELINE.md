@@ -1,5 +1,7 @@
 # 坦克离线图集实验
 
+当前正在执行全资源彩色升级：材质由 `Assets/Factions/visual-style-v2.json` 统一定义，经 `tools/faction_visual_style.py` 转换 sRGB 到 Blender 线性颜色；红金、蓝白、紫绿涂装替代下文历史记录中的统一暖灰。`tools/refine_visual_models.py` 增补可编辑机械结构，`tools/render_visual_library.py` 按已有元数据批量渲染，保持方向数、枢轴和逻辑显示尺寸。候选资源可通过 `--output-root` 暂存，通过结构与实机检查后接入。当前状态和未完成项见 `docs/playtests/colorful-overhaul/README.md`。
+
 可编辑源模型由 `tools/render_faction_tanks.py` 创建；不使用下载的模型、运行时烘焙或 AI 图片编辑。当前三方各 16 朝向，底盘和炮塔分层，共 96 帧。
 
 ```sh
@@ -38,10 +40,16 @@ Blender --background --factory-startup --python tools/render_faction_tanks.py --
 
 ## 材质配色
 
+### 坦克与 Hornet 第二轮细化（2026-09-20）
+
+三方 Tank / Hornet 使用脚本内限定于这两类单位的第二套细化参数：深色陶瓷嵌板、缎面护甲边条、耐热铜色机械件，以及离线烘焙的凹槽遮蔽。共享建筑和其他载具的材质参数保持原样，因此这轮只需重渲六套模型。壁垒采用宽炮塔与分块重装甲，帷幕采用窄楔形炮塔与翼面嵌板，共鸣采用分段环形结构与光学核心。
+
+重现时 Tank 用 `--directions 16 --size 192 --samples 48`，Hornet 用 `--unit Hornet --directions 32 --size 192 --samples 48`，分别运行三阵营。重新生成对应的可编辑 `.blend`、图集与元数据后，更新素材清单中的九张 PNG 哈希。帧尺寸、逻辑尺寸、方向数、枢轴及炮口位置不变。对比和验证记录见 [第二轮验收](../../docs/playtests/vehicle-art-refinement/README.md)。
+
 手绘建筑精灵被采样后落在**色相 25–33 度**（暖橙棕）。Blender 侧原先按阵营用色相区分（壁垒暖黑 / 帷幕蓝 / 共鸣紫），实测受光面是 183–247 度，与建筑并排时读作不同材质。
 
 现在的规则：**阵营身份靠明度与饱和度承载，色相统一留在暖带内**。`armor` 三阵营分别为 `(.225,.208,.175)` / `(.44,.432,.415)` / `(.345,.305,.288)`，`edge` 为 `(.71,.702,.685)`。改色后实测受光面为 39.8 / 43.6 / 20.6 度。
 
 青色只保留在发光件（`light`，emission 0.7）上，作为科技点缀——与手绘建筑"restrained cyan lights"一致。所以按最亮四分位采样会读到青色，那是发光件而不是护甲；判断配色要看主体而非高光。
 
-改动材质后必须重渲全部产物：脚本产出的 50 个资源（36 套单位图集 + 14 套建筑精灵）共用同一份材质定义。
+改动共享基础材质后必须重渲全部产物：脚本产出的 50 个资源（36 套单位图集 + 14 套建筑精灵）共用基础材质定义。只修改限定于 Tank / Hornet 的第二轮细化参数时，重渲对应六套模型即可。
