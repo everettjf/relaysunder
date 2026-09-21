@@ -1252,10 +1252,10 @@
     "terrain-eight-styles": "eight normal/near environment captures and unchanged hashes; occlusion/order checks passed; full-scene user feedback pending",
     "effects-and-states": "39 native captures and 24-second dense-combat clip reviewed; final all-scene acceptance pending",
     "hud-and-icons": "shared theme/catalog source art, bilingual menu/settings/manual/320 encyclopedia entries/debrief and aspect checks passed; ownership shape/number cues reviewed",
-    "menus-and-brand": "menu and new twilight icon integrated; bilingual/window menu and settings checks passed; packed icon verification pending",
+    "menus-and-brand": "twilight menu/icon integrated; bilingual/window menu checks and packed ICNS grid verification passed",
     "legacy-and-fallbacks": "legacy industrial scene and turret construction reviewed; explicit tank/aircraft fallback capture and 450 simulation hash comparisons passed",
     "performance": "final same-optimization ABBA: P95 +1.301%, texture +0.161%; warm-cache engine Load Game +0.0150s; relative budget passed; stable 60 fps not established",
-    "natural-play-and-export": "candidate export, standalone self-test and all three ordinary-resource scripted matches passed; final export after asset cleanup pending",
-    "pull-request-and-ci": "pending"
+    "natural-play-and-export": "final clean-commit macOS package passes standalone 2455 tests, full mobile/building suites and all three ordinary-resource scripted matches with debrief replay; final-package/results.json",
+    "pull-request-and-ci": "PR https://github.com/everettjf/ra7/pull/1 open and mergeable; no Actions workflows or remote checks configured; source/package 2455 tests and final native suites/matches pass"
   }
 }
