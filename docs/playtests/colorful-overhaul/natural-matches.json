@@ -1,0 +1,29 @@
+{
+  "scope": "Exported app, ordinary resources, scripted combined-arms player vs Standard AI on Ashen Crossing; not human play",
+  "matches": [
+    {
+      "faction": "bastion",
+      "success": true,
+      "returncode": 0,
+      "seconds": 438.9371570829535,
+      "completion": "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=413.72 wallSeconds=434.52 frames=24765 medianMs=16.66 p95Ms=17.95 maxMs=3973.22 peakLiving=47 peakNaval=0 sampledPeakManagedMB=15.4 audioFrames=10320 pixels=(3840, 2160)",
+      "log": "natural-bastion.log"
+    },
+    {
+      "faction": "veil",
+      "success": true,
+      "returncode": 0,
+      "seconds": 378.8530128749553,
+      "completion": "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=354.93 wallSeconds=373.82 frames=21248 medianMs=16.67 p95Ms=17.03 maxMs=4028.38 peakLiving=49 peakNaval=0 sampledPeakManagedMB=14.9 audioFrames=8457 pixels=(3840, 2160)",
+      "log": "natural-veil.log"
+    },
+    {
+      "faction": "resonance",
+      "success": true,
+      "returncode": 0,
+      "seconds": 480.86707608308643,
+      "completion": "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=447.68 wallSeconds=476.26 frames=28652 medianMs=16.64 p95Ms=17.12 maxMs=3974.16 peakLiving=49 peakNaval=0 sampledPeakManagedMB=13.6 audioFrames=11943 pixels=(3840, 2160)",
+      "log": "natural-resonance.log"
+    }
+  ]
+}

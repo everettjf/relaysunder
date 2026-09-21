@@ -1,0 +1,4 @@
+PASS Assets/Buildings/refinery-v1.png: high-resolution PNG with transparent border
+PASS Assets/Buildings/barracks-v1.png: high-resolution PNG with transparent border
+PASS Assets/Buildings/turret-platform-v1.png: high-resolution PNG with transparent border
+PASS Assets/Factions/Veil/missile-silo-v1.png: high-resolution PNG with transparent border

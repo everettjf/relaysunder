@@ -164,7 +164,9 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--factory-render")||OS.GetCmdlineUserArgs().Contains("--barracks-render")||OS.GetCmdlineUserArgs().Contains("--drone-bay-render"))
             {
-                sim=new Simulation(expandedMap:false){ComputerEnabled=false};selected.Clear();
+                var factionOption=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--building-faction="));
+                var artFaction=factionOption==null?Faction.Legacy:Enum.Parse<Faction>(factionOption.Split('=',2)[1]);
+                sim=new Simulation(playerFaction:artFaction,enemyFaction:artFaction,expandedMap:false){ComputerEnabled=false};selected.Clear();
                 sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
                 sim.Spawn(0,Kind.PowerPlant,new(5,11));
                 sim.Spawn(0,Kind.Refinery,new(7,13));
@@ -326,6 +328,15 @@ public partial class Main
                             Loc.SetLanguage(language,ui);RefreshMenuLanguage();SelectMenuTab(false);_Process(0);
                             await Capture($"menu-{size.X}x{size.Y}-{language}");
                             if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(menu.GetGlobalRect()))throw new Exception("Menu leaves viewport at "+size);
+                            if(OS.GetCmdlineUserArgs().Contains("--overlay-render")&&size.Y==800)
+                            {
+                                ToggleAudioSettings();
+                                await Capture($"settings-{language}");
+                                audioSettings.Visible=false;paused=settingsWasPaused;
+                                ShowModelProvider();await Capture($"provider-{language}");providerDialog.Hide();
+                                ShowManualPage(0);ToggleFieldManual();
+                                await Capture($"manual-{language}");ToggleFieldManual();
+                            }
                         }
                     }
                     Loc.SetLanguage(originalLanguage,ui);RefreshMenuLanguage();SelectMenuTab(false);
@@ -380,7 +391,7 @@ public partial class Main
                             var c=shot.GetPixel(x,y);
                             if(shades.Any(shade=>Near(c,shade,.045f)))waterPixels++;
                             if(Near(c,crest,.12f))crestPixels++;
-                            if(Near(c,new Color(map.GroundA),.16f))groundPixels++;
+                            if(Near(c,TerrainPalette.Ground(map.Style),.16f))groundPixels++;
                             if(Near(c,accent,.10f))accentPixels++;
                         }
                         if(groundPixels<400)throw new Exception($"Map {index} preview does not draw its ground: {groundPixels} pixels");

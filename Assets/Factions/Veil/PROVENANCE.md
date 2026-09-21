@@ -11,3 +11,7 @@ Both core and factory import at maximum 512 px with mipmaps; full 1254 px RGBA o
 ## missile-silo-v1
 
 Generated with built-in imagegen. Original: `/Users/eevv/.codex/generated_images/01a09bb0-61d9-7643-a2f3-68a7b05e17bc/exec-ab6562b2-f5ce-4a64-bfdf-9feb6411cbcf.png`; prompt: `missile-silo-v1.prompt.txt`. RGBA copied unchanged, engine import limited to 512 px with mipmaps and alpha-border fix. Native normal/near and powered-ready captures inspected; sampled alpha picking passed. See docs/playtests/three-faction-buildings/lineup-results.json. Full animation, interaction and performance acceptance pending.
+
+## Colorful overhaul alpha cleanup (2026-09-20)
+
+The selected colorful building replacements now use user-authorized alpha-only cleanup; earlier statements about unchanged generated PNGs describe the historical versions. RGB channels remain identical to their selected generated candidates. Source/output hashes, cleanup thresholds and reviewed interior-hole seeds are recorded in `docs/playtests/colorful-overhaul/alpha-cleanup.json`; authorization in `alpha-cleanup-authorization.md`. The full generation prompts for industrial/specialist buildings remain in the corresponding `industrial-prompts.json` and `superweapon-prompts.json`. Native picking and whole-scene review follow integration.

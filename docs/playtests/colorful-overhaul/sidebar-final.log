@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+CAMERA_FRAME sidebar-catalog-bastion zoom=1.000 size=(1280, 800)
+CAMERA_FRAME sidebar-catalog-veil zoom=1.000 size=(1280, 800)
+CAMERA_FRAME sidebar-catalog-resonance zoom=1.000 size=(1280, 800)
+CAMERA_FRAME sidebar-placement zoom=1.000 size=(1280, 800)
+CAMERA_FRAME sidebar-build zoom=1.000 size=(1280, 800)
+CAMERA_FRAME sidebar-production zoom=1.000 size=(1280, 800)
+CAMERA_FRAME display-fit-1600x1000 zoom=1.000 size=(1600, 1000)
+DISPLAY_FIT_OK window=(1600, 1000) canvas=(1536, 960) sidebar reaches right/bottom edges; last recruit accessible
+CAMERA_FRAME display-fit-1600x900 zoom=1.000 size=(1600, 900)
+DISPLAY_FIT_OK window=(1600, 900) canvas=(1706, 960) sidebar reaches right/bottom edges; last recruit accessible
+CAMERA_FRAME display-fit-1920x810 zoom=1.000 size=(1920, 810)
+DISPLAY_FIT_OK window=(1920, 810) canvas=(2275, 960) sidebar reaches right/bottom edges; last recruit accessible
+RESPONSIVE_SIDEBAR_OK logical=(2275, 960) battleRight=1975 troop/building/idle contexts, catalog data, wide camera anchor

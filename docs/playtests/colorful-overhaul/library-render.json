@@ -1,0 +1,363 @@
+{
+  "samples": 48,
+  "jobs": [
+    {
+      "faction": "Bastion",
+      "unit": "Aegis",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.95,
+      "log": ".build-cache/colorful-render/Bastion-Aegis.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Artillery",
+      "success": true,
+      "returncode": 0,
+      "seconds": 14.03,
+      "log": ".build-cache/colorful-render/Bastion-Artillery.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Atlas",
+      "success": true,
+      "returncode": 0,
+      "seconds": 19.78,
+      "log": ".build-cache/colorful-render/Bastion-Atlas.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "FieldEmitter",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.91,
+      "log": ".build-cache/colorful-render/Bastion-FieldEmitter.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Harvester",
+      "success": true,
+      "returncode": 0,
+      "seconds": 10.91,
+      "log": ".build-cache/colorful-render/Bastion-Harvester.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Kestrel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 13.78,
+      "log": ".build-cache/colorful-render/Bastion-Kestrel.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Lifter",
+      "success": true,
+      "returncode": 0,
+      "seconds": 18.83,
+      "log": ".build-cache/colorful-render/Bastion-Lifter.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Marauder",
+      "success": true,
+      "returncode": 0,
+      "seconds": 15.95,
+      "log": ".build-cache/colorful-render/Bastion-Marauder.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Medic",
+      "success": true,
+      "returncode": 0,
+      "seconds": 8.34,
+      "log": ".build-cache/colorful-render/Bastion-Medic.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "PhotonArray",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.59,
+      "log": ".build-cache/colorful-render/Bastion-PhotonArray.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Sentinel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.37,
+      "log": ".build-cache/colorful-render/Bastion-Sentinel.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Shipyard",
+      "success": true,
+      "returncode": 0,
+      "seconds": 2.27,
+      "log": ".build-cache/colorful-render/Bastion-Shipyard.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Skyhammer",
+      "success": true,
+      "returncode": 0,
+      "seconds": 14.22,
+      "log": ".build-cache/colorful-render/Bastion-Skyhammer.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Tidebreaker",
+      "success": true,
+      "returncode": 0,
+      "seconds": 14.85,
+      "log": ".build-cache/colorful-render/Bastion-Tidebreaker.log"
+    },
+    {
+      "faction": "Bastion",
+      "unit": "Wisp",
+      "success": true,
+      "returncode": 0,
+      "seconds": 10.47,
+      "log": ".build-cache/colorful-render/Bastion-Wisp.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Aegis",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.46,
+      "log": ".build-cache/colorful-render/Resonance-Aegis.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Artillery",
+      "success": true,
+      "returncode": 0,
+      "seconds": 12.26,
+      "log": ".build-cache/colorful-render/Resonance-Artillery.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Atlas",
+      "success": true,
+      "returncode": 0,
+      "seconds": 17.75,
+      "log": ".build-cache/colorful-render/Resonance-Atlas.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Harvester",
+      "success": true,
+      "returncode": 0,
+      "seconds": 8.75,
+      "log": ".build-cache/colorful-render/Resonance-Harvester.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Kestrel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 13.76,
+      "log": ".build-cache/colorful-render/Resonance-Kestrel.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Lifter",
+      "success": true,
+      "returncode": 0,
+      "seconds": 15.74,
+      "log": ".build-cache/colorful-render/Resonance-Lifter.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Marauder",
+      "success": true,
+      "returncode": 0,
+      "seconds": 11.5,
+      "log": ".build-cache/colorful-render/Resonance-Marauder.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Medic",
+      "success": true,
+      "returncode": 0,
+      "seconds": 6.2,
+      "log": ".build-cache/colorful-render/Resonance-Medic.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "PhotonArray",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.59,
+      "log": ".build-cache/colorful-render/Resonance-PhotonArray.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Sentinel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.47,
+      "log": ".build-cache/colorful-render/Resonance-Sentinel.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Shipyard",
+      "success": true,
+      "returncode": 0,
+      "seconds": 2.24,
+      "log": ".build-cache/colorful-render/Resonance-Shipyard.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Skyhammer",
+      "success": true,
+      "returncode": 0,
+      "seconds": 13.18,
+      "log": ".build-cache/colorful-render/Resonance-Skyhammer.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Tidebreaker",
+      "success": true,
+      "returncode": 0,
+      "seconds": 16.37,
+      "log": ".build-cache/colorful-render/Resonance-Tidebreaker.log"
+    },
+    {
+      "faction": "Resonance",
+      "unit": "Wisp",
+      "success": true,
+      "returncode": 0,
+      "seconds": 10.07,
+      "log": ".build-cache/colorful-render/Resonance-Wisp.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Aegis",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.36,
+      "log": ".build-cache/colorful-render/Veil-Aegis.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Artillery",
+      "success": true,
+      "returncode": 0,
+      "seconds": 11.22,
+      "log": ".build-cache/colorful-render/Veil-Artillery.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Atlas",
+      "success": true,
+      "returncode": 0,
+      "seconds": 16.33,
+      "log": ".build-cache/colorful-render/Veil-Atlas.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "ChronoChamber",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.76,
+      "log": ".build-cache/colorful-render/Veil-ChronoChamber.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Harvester",
+      "success": true,
+      "returncode": 0,
+      "seconds": 7.88,
+      "log": ".build-cache/colorful-render/Veil-Harvester.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Kestrel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 11.64,
+      "log": ".build-cache/colorful-render/Veil-Kestrel.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Lifter",
+      "success": true,
+      "returncode": 0,
+      "seconds": 16.59,
+      "log": ".build-cache/colorful-render/Veil-Lifter.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Marauder",
+      "success": true,
+      "returncode": 0,
+      "seconds": 11.94,
+      "log": ".build-cache/colorful-render/Veil-Marauder.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Medic",
+      "success": true,
+      "returncode": 0,
+      "seconds": 6.7,
+      "log": ".build-cache/colorful-render/Veil-Medic.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "PhotonArray",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.33,
+      "log": ".build-cache/colorful-render/Veil-PhotonArray.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Sentinel",
+      "success": true,
+      "returncode": 0,
+      "seconds": 1.22,
+      "log": ".build-cache/colorful-render/Veil-Sentinel.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Shipyard",
+      "success": true,
+      "returncode": 0,
+      "seconds": 2.09,
+      "log": ".build-cache/colorful-render/Veil-Shipyard.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Skyhammer",
+      "success": true,
+      "returncode": 0,
+      "seconds": 12.39,
+      "log": ".build-cache/colorful-render/Veil-Skyhammer.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Tidebreaker",
+      "success": true,
+      "returncode": 0,
+      "seconds": 13.47,
+      "log": ".build-cache/colorful-render/Veil-Tidebreaker.log"
+    },
+    {
+      "faction": "Veil",
+      "unit": "Wisp",
+      "success": true,
+      "returncode": 0,
+      "seconds": 7.83,
+      "log": ".build-cache/colorful-render/Veil-Wisp.log"
+    }
+  ],
+  "sources": {
+    "tools/render_faction_tanks.py": "11cbf15e62b624e7c456d4dce18c1345f42d38573238616d70792150a2752871",
+    "tools/faction_visual_style.py": "115ac8181defcc74b2ed2b9e71d5f4b3c8767275e39c3107668455edd6853250",
+    "tools/refine_visual_models.py": "0788ae3b20e4c60d7dfeaa7bc21e08b558ae05fa0b648a28a8dae19c258f1eab",
+    "Assets/Factions/visual-style-v2.json": "86ad57e8c8b9570cd54faa4c198b593bc29f1ab1b7cec1a6987a748e180f25f6"
+  }
+}

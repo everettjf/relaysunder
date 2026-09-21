@@ -16,7 +16,7 @@ public partial class Main
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
-            var surface=InterfaceSurface(state switch{"hover"=>"f8d6ad","pressed"=>"f9bb80","disabled"=>"e1d2bd",_=>UiPalette.PaperRaised},"00000000",4);
+            var surface=InterfaceSurface(state switch{"hover"=>"d1e8e9","pressed"=>"f4ce87","disabled"=>"cbd9de",_=>UiPalette.PaperRaised},"00000000",4);
             if(state is "normal" or "hover")AddLift(surface,3,.14f);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
             surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:UiPalette.Border);
@@ -51,6 +51,9 @@ public partial class Main
     }
     private void SetFactionGlyph(CatalogGlyph glyph,Faction faction)
     {
+                // Static faction structures use the same art as their battlefield and encyclopedia.
+                // The conventional turret retains its live gun-over-platform composition.
+                glyph.SetBuildingTexture(glyph.Kind==Kind.Turret?null:CatalogThumbnail(glyph.Kind,faction));
                 if(glyph.Faction!=faction){glyph.Faction=faction;glyph.QueueRedraw();}
                 if(glyph.Kind==Kind.Tank&&factionTankAtlases.TryGetValue(faction,out var tank))glyph.SetAtlas(tank.Hull,tank.Turret,tank.Frame);
                 else if(glyph.Kind==Kind.Artillery&&factionArtilleryAtlases.TryGetValue(faction,out var siege))glyph.SetAtlas(siege.Hull,siege.Turret,siege.Frame);

@@ -52,7 +52,7 @@ public partial class Main
             models.Clear();AddModelChoice(auditModel);models.Select(0);
             string Choice(string name,string fallback)=>OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(name+"=")) is { } arg?arg[(name.Length+1)..]:fallback;
             int auditMap=Choice("--audit-map","ashen") switch{"ashen"=>0,"split"=>1,"tidal"=>2,"frontier"=>3,"iron"=>4,"tempest"=>5,"mesa"=>10,_=>throw new Exception("Unknown audit map; use ashen, split, tidal, frontier, iron, tempest or mesa")};
-            int auditFaction=Choice("--audit-faction","bastion") switch{"bastion"=>0,"veil"=>1,_=>throw new Exception("Unknown audit faction; use bastion or veil")};
+            int auditFaction=Choice("--audit-faction","bastion") switch{"bastion"=>0,"veil"=>1,"resonance"=>2,_=>throw new Exception("Unknown audit faction; use bastion, veil or resonance")};
             string policy=Choice("--audit-policy","baseline");
             bool fortified=policy=="fortified";
             bool combined=policy switch{"baseline"=>false,"combined-arms" or "fortified"=>true,_=>throw new Exception("Unknown audit policy")};

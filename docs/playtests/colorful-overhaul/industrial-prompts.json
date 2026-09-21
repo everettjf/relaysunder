@@ -1,0 +1,31 @@
+{
+  "mode": "built-in image_gen",
+  "jobs": [
+    {
+      "kind": "PowerPlant",
+      "source": "Assets/Buildings/fusion-plant-v1.png",
+      "prompt": "Use case: style-transfer. Edit target: the existing isolated isometric PowerPlant game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve the glowing cyan reactor ring, two chimneys and all pipes. Paint the reactor casing and buttress armor engineering yellow; use ivory on the tall service housings. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged."
+    },
+    {
+      "kind": "Refinery",
+      "source": "Assets/Buildings/refinery-v1.png",
+      "prompt": "Use case: style-transfer. Edit target: the existing isolated isometric Refinery game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve the ore-filled conveyor, crusher, tanks and drive machinery. Use engineering yellow on the crusher frame and front portal; ivory tanks, dark graphite conveyors and orange-gold ore. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged."
+    },
+    {
+      "kind": "Barracks",
+      "source": "Assets/Buildings/barracks-v1.png",
+      "prompt": "Use case: style-transfer. Edit target: the existing isolated isometric Barracks game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve the low bunker, open infantry entrance, rooftop vents and antenna. Use engineering yellow roof bands and front armored buttresses, ivory roof centers, graphite recesses. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged."
+    },
+    {
+      "kind": "DroneBay",
+      "source": "Assets/Buildings/drone-bay-v1.png",
+      "prompt": "Use case: style-transfer. Edit target: the existing isolated isometric DroneBay game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve the circular landing pad, control booth, two articulated service arms and ramp. Engineering yellow service arms and perimeter armor, ivory booth, dark graphite landing deck and cyan guidance lights. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged."
+    },
+    {
+      "kind": "Turret",
+      "source": "Assets/Buildings/turret-platform-v1.png",
+      "prompt": "Use case: style-transfer. Edit target: the existing isolated isometric Turret game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve this empty turret mounting platform with its circular bearing and four supports; do not add a gun, as the game draws its moving gun separately. Engineering yellow perimeter armor and support caps, ivory side panels, dark graphite bearing. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged."
+    }
+  ],
+  "extractionPrompt": "Extract the exact industrial building from image 1. Remove the checkerboard background completely and return genuine transparent PNG alpha. All outer empty margins and four corners must have alpha zero. Preserve the building colors, shape, camera and position exactly. No backdrop, no checkerboard preview, no new architecture, no shadows outside the silhouette. This output will be composited over moving terrain in a game."
+}

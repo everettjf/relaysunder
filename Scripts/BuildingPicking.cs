@@ -48,10 +48,13 @@ public partial class Main
     {
         var key=(kind,faction);
         if(catalogThumbnails.TryGetValue(key,out var cached))return cached;
-        if(BuildingSprite(kind,faction).Texture is not { } source)return null;
+        var sprite=BuildingSprite(kind,faction);
+        if(sprite.Texture is not { } source)return null;
         using var image=source.GetImage();
         if(image==null||image.IsEmpty())return null;
-        image.Resize(128,128,Image.Interpolation.Lanczos);
+        var display=sprite.Bounds.Size;
+        float fit=128/Mathf.Max(display.X,display.Y);
+        image.Resize(Mathf.Max(1,Mathf.RoundToInt(display.X*fit)),Mathf.Max(1,Mathf.RoundToInt(display.Y*fit)),Image.Interpolation.Lanczos);
         image.GenerateMipmaps();
         var thumbnail=ImageTexture.CreateFromImage(image);
         catalogThumbnails[key]=thumbnail;

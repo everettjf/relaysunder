@@ -1,0 +1,64 @@
+[
+  {
+    "name": "mobile",
+    "success": true,
+    "returncode": 0,
+    "wallSeconds": 109.67605895793531,
+    "completion": [
+      "AIR_FOCUS_NATIVE_OK actual artillery impact then aircraft shot, +50% before armor, source counter, 38 save checks, rendering unchanged",
+      "REPAIR_LINKS_NATIVE_OK actual primary and two extra heals, exact credits, two tagged links, save/render unchanged",
+      "MOBILE_REPAIR_NATIVE_OK moving target and rover, actual heal during movement, player control, 150 saved ticks and render hashes",
+      "REPAIR_ACTIVITY_NATIVE_OK three paid repairs, flash/sweep/ring, 18 saved ticks and expiry",
+      "REPAIR_ATLAS_NATIVE_OK three factions, 16 headings, 55296 alpha samples, selection and simulation isolation",
+      "HARVESTER_CYCLE_NATIVE_OK three actual 160-credit deliveries, movement, feedback, expiry and 279 saved ticks",
+      "HARVESTER_ATLAS_NATIVE_OK three factions, 16 headings, 55296 alpha samples, selection and simulation isolation",
+      "FACTION_AIRCRAFT_AUDIT_OK three factions, 32 directions, 442368 alpha samples, 336 rendered bodies, simulation isolated"
+    ]
+  },
+  {
+    "name": "buildings",
+    "success": true,
+    "returncode": 0,
+    "wallSeconds": 29.720246957964264,
+    "completion": [
+      "LOCALE_FONT_OK bundled CJK face is the default font",
+      "THREE_FACTION_CORE_CAPTURE_OK same camera and neutral building tint, player markers independent",
+      "THREE_FACTION_CATALOG_OK factory, infantry, faction vehicle and static building glyphs refresh across forward/reverse faction changes; building display aspects preserved",
+      "THREE_FACTION_ART_OK nine distinct textures, 1458 native alpha hit checks at two zoom levels",
+      "THREE_FACTION_UI_OK lobby selection, persisted Resonance preference, local ownership, charged V input and mouse-targeted signal storm"
+    ]
+  },
+  {
+    "name": "match-bastion",
+    "success": true,
+    "returncode": 0,
+    "wallSeconds": 429.0914079590002,
+    "completion": [
+      "LOCALE_FONT_OK bundled CJK face is the default font",
+      "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=413.72 wallSeconds=422.55 frames=24711 medianMs=16.67 p95Ms=19.11 maxMs=2919.37 peakLiving=47 peakNaval=0 sampledPeakManagedMB=15.4 audioFrames=10308 pixels=(3840, 2160)",
+      "NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button"
+    ]
+  },
+  {
+    "name": "match-veil",
+    "success": true,
+    "returncode": 0,
+    "wallSeconds": 335.5480197920697,
+    "completion": [
+      "LOCALE_FONT_OK bundled CJK face is the default font",
+      "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=318.21 wallSeconds=325.87 frames=18850 medianMs=16.68 p95Ms=20.07 maxMs=3199.23 peakLiving=46 peakNaval=0 sampledPeakManagedMB=15.6 audioFrames=6547 pixels=(3840, 2160)",
+      "NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button"
+    ]
+  },
+  {
+    "name": "match-resonance",
+    "success": true,
+    "returncode": 0,
+    "wallSeconds": 470.03673529205844,
+    "completion": [
+      "LOCALE_FONT_OK bundled CJK face is the default font",
+      "NATIVE_MATCH_COMPLETE winner=1 reason=Command core destroyed gameSeconds=447.68 wallSeconds=455.62 frames=26738 medianMs=16.68 p95Ms=18.20 maxMs=2083.43 peakLiving=49 peakNaval=0 sampledPeakManagedMB=15.8 audioFrames=10767 pixels=(3840, 2160)",
+      "NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button"
+    ]
+  }
+]

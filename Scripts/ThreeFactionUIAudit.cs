@@ -93,6 +93,17 @@ public partial class Main
                 foreach(var other in Factions.Playable.Where(f=>f!=faction))
                     if(expectedArtwork==CatalogThumbnail(Kind.Factory,other))
                         throw new Exception($"Factory catalog shares artwork between {faction} and {other}");
+                foreach(var kind in new[]{Kind.Aegis,Kind.Sentinel,Kind.Shipyard,Kind.ChronoChamber,Kind.FieldEmitter})
+                {
+                    if(!FactionRoster.Get(faction,kind).Available)continue;
+                    var glyph=buildButtons[kind].GetChildren().OfType<CatalogGlyph>().Single();
+                    var thumbnail=CatalogThumbnail(kind,faction);
+                    if(thumbnail==null||glyph.BuildingTexture!=thumbnail)
+                        throw new Exception($"Building icon retained procedural or previous faction artwork: {kind}/{faction}");
+                    var display=BuildingSprite(kind,faction).Bounds.Size;
+                    if(Mathf.Abs(thumbnail.GetWidth()/(float)thumbnail.GetHeight()-display.X/display.Y)>.02f)
+                        throw new Exception($"Building thumbnail distorted the battlefield aspect: {kind}/{faction}");
+                }
                 foreach(var kind in new[]{Kind.Infantry,Kind.Rocket,Kind.Tank,Kind.Artillery,Kind.Hornet,Kind.Medic})
                 {
                     var glyph=trainButtons[kind].GetChildren().OfType<CatalogGlyph>().Single();
@@ -105,7 +116,7 @@ public partial class Main
                 trainTab.Visible=true;buildTab.Visible=false;
                 using var recruit=await TerrainShot();SaveTerrainShot(recruit,$"three-faction-recruit-{faction}");
             }
-            GD.Print("THREE_FACTION_CATALOG_OK factory, infantry and faction vehicle recruitment glyphs refresh across forward/reverse faction changes");
+            GD.Print("THREE_FACTION_CATALOG_OK factory, infantry, faction vehicle and static building glyphs refresh across forward/reverse faction changes; building display aspects preserved");
             GD.Print($"THREE_FACTION_ART_OK nine distinct textures, {hitChecks} native alpha hit checks at two zoom levels");
             GD.Print("THREE_FACTION_UI_OK lobby selection, persisted Resonance preference, local ownership, charged V input and mouse-targeted signal storm");
             QuitWithAudio();

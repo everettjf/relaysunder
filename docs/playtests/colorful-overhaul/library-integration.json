@@ -1,0 +1,715 @@
+{
+  "stage": "integrated-awaiting-runtime-review",
+  "staticCropChanges": [
+    {
+      "asset": "Bastion/Aegis/sprite-v1.json",
+      "old": [
+        128,
+        155
+      ],
+      "new": [
+        128,
+        155
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Bastion/FieldEmitter/sprite-v1.json",
+      "old": [
+        133,
+        196
+      ],
+      "new": [
+        133,
+        196
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Bastion/PhotonArray/sprite-v1.json",
+      "old": [
+        159,
+        215
+      ],
+      "new": [
+        159,
+        215
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Bastion/Sentinel/sprite-v1.json",
+      "old": [
+        132,
+        132
+      ],
+      "new": [
+        140,
+        140
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Bastion/Shipyard/sprite-v1.json",
+      "old": [
+        287,
+        250
+      ],
+      "new": [
+        286,
+        249
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Resonance/Aegis/sprite-v1.json",
+      "old": [
+        128,
+        155
+      ],
+      "new": [
+        128,
+        155
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Resonance/PhotonArray/sprite-v1.json",
+      "old": [
+        162,
+        219
+      ],
+      "new": [
+        161,
+        218
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Resonance/Sentinel/sprite-v1.json",
+      "old": [
+        124,
+        124
+      ],
+      "new": [
+        134,
+        134
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Resonance/Shipyard/sprite-v1.json",
+      "old": [
+        273,
+        239
+      ],
+      "new": [
+        273,
+        239
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Veil/Aegis/sprite-v1.json",
+      "old": [
+        128,
+        155
+      ],
+      "new": [
+        128,
+        155
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Veil/ChronoChamber/sprite-v1.json",
+      "old": [
+        142,
+        166
+      ],
+      "new": [
+        142,
+        166
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Veil/PhotonArray/sprite-v1.json",
+      "old": [
+        128,
+        173
+      ],
+      "new": [
+        128,
+        173
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Veil/Sentinel/sprite-v1.json",
+      "old": [
+        129,
+        129
+      ],
+      "new": [
+        139,
+        139
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    },
+    {
+      "asset": "Veil/Shipyard/sprite-v1.json",
+      "old": [
+        284,
+        247
+      ],
+      "new": [
+        282,
+        246
+      ],
+      "note": "Auto-cropped source; fixed logical display rectangle unchanged"
+    }
+  ],
+  "files": [
+    {
+      "path": "Assets/Factions/Bastion/Aegis/Source/aegis-source-v1.blend",
+      "sha256": "ea37d869939f678d194730a90af55f0efa6f09c664e858fb2592f6fc54be06e9"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Aegis/aegis-v1.png",
+      "sha256": "568eb08205f9634a6bdbd88c32a2ac677153294f288f2a78642b65cee87ac3d5"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Aegis/sprite-v1.json",
+      "sha256": "702868ca63f43079de43841a16bbb1f8743779f509bdd15ca801bc2d917368d1"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Artillery/Source/artillery-source-v1.blend",
+      "sha256": "30af37ed6e51da63c8d70dacd728ed7cd1cb79dfccac4b85987f49f0e4aaee24"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Artillery/atlas-v1.json",
+      "sha256": "55028884417583a5b96c6388b81d0d2d641c9097b2ba5037335a82cdde5025d5"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Artillery/hull-atlas-v1.png",
+      "sha256": "0605431d2327a2a4e64dd941a03ea4d6a3fe8ba34ab665e696cd3e0cb5c19dae"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Artillery/turret-atlas-v1.png",
+      "sha256": "5739b53327984fa3a6819925064bd32287bf5bc30f96736226d688e7a16ec35d"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Atlas/Source/atlas-source-v1.blend",
+      "sha256": "91dbe2c9fb44c55b945f9fdd10c70648534b9ab4a93d0de33dd725e18051af75"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Atlas/atlas-v1.json",
+      "sha256": "abaeb2741c7cfe181607e7ffb3209fd93eefa897e077376b9ee3a0a7dfd9d998"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Atlas/body-atlas-v1.png",
+      "sha256": "2a10dc26eb9c94360b5b6811c6064ff262d48ebcdc2258db18a1146178de94b9"
+    },
+    {
+      "path": "Assets/Factions/Bastion/FieldEmitter/Source/fieldemitter-source-v1.blend",
+      "sha256": "040dbc3a27aad924f8093b2b84671fb345ea07bf85afe0026817b749a7342ab2"
+    },
+    {
+      "path": "Assets/Factions/Bastion/FieldEmitter/fieldemitter-v1.png",
+      "sha256": "2c8e4f8e1f94c5b19e73800796924664f5b5b045faab05dc87c174a6f4d0a731"
+    },
+    {
+      "path": "Assets/Factions/Bastion/FieldEmitter/sprite-v1.json",
+      "sha256": "d7f12ba39e44caf84970546492437069582eb865290ff74738d45d4958f6d004"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Harvester/Source/harvester-source-v1.blend",
+      "sha256": "e5ec9e17de56d0d77b08e228c01391d68f3f259bd138848ebbd6feaf179378c1"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Harvester/atlas-v1.json",
+      "sha256": "c88284474db6e104f0b32f6cbb1dfc5f2f946c2f0cf830bb117559499c1a56a0"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Harvester/body-atlas-v1.png",
+      "sha256": "b4881c41e1fb4bd151e121ae472a52950bf6e7936928998e51b7916ca5211812"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Kestrel/Source/kestrel-source-v1.blend",
+      "sha256": "96f8428445298bfc52f8275f4d3d1bdcd95b649c7f2bd5f9edce3232bf4b1b4d"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Kestrel/atlas-v1.json",
+      "sha256": "725e798d52b33d156461111a9e22fc605d2316e580be1ff41c3b5cb999000395"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Kestrel/body-atlas-v1.png",
+      "sha256": "80ea4b08f9fb78b7cae91745505d0eeba971667aa0c8de6ee7abde44895e2d85"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Lifter/Source/lifter-source-v1.blend",
+      "sha256": "5cab76651a1d610b506c53460c38f2513fd14105afadb01956f654f2d07fc91f"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Lifter/atlas-v1.json",
+      "sha256": "85003a7edf5935045fe23ed934dd7a03f2faf1b1f80be96f149ae985540eb398"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Lifter/body-atlas-v1.png",
+      "sha256": "e4135c28617d31cddae9b10650fdfee88968f759f18e0b51510c63b9871e5547"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Marauder/Source/marauder-source-v1.blend",
+      "sha256": "f9327ff9ca6e489f8a10998259fad8a962dc2a79c189e9189b4dab70a4b1775f"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Marauder/atlas-v1.json",
+      "sha256": "f436060e022e5b03192711a3acaf8d44481e868e81509fce3facee2b52194f8e"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Marauder/body-atlas-v1.png",
+      "sha256": "d3f50c9958bb4c4c6ed42db65e42a8a64d95337dfaeba4890a868c334bca2f84"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Medic/Source/medic-source-v1.blend",
+      "sha256": "2629f5a2b4fd34f8e8815d549937bd1d960ee833b844030a2650dc3ee11ae52c"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Medic/atlas-v1.json",
+      "sha256": "2da866cb93b13b101b1125adfcb0129afcd304624f9e2c1d955ac5de94a05e22"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Medic/body-atlas-v1.png",
+      "sha256": "e377d6ef2a6c857b429ed3cd10b5a612a87376c7ecfc3a8501bec977628cd1fb"
+    },
+    {
+      "path": "Assets/Factions/Bastion/PhotonArray/Source/photonarray-source-v1.blend",
+      "sha256": "5156754b8def241f3aca9a66bf025a233bc03926a587e6da98bf34f408c3a710"
+    },
+    {
+      "path": "Assets/Factions/Bastion/PhotonArray/photonarray-v1.png",
+      "sha256": "247bef012fc96cd2aaa9da955ac7dfcceaa8aad2636bbfa06aa8579f02f21bb1"
+    },
+    {
+      "path": "Assets/Factions/Bastion/PhotonArray/sprite-v1.json",
+      "sha256": "5a68e1b8d7fa18fa74a6cc91b44c4957fc6bb40dde0861fc17c4ef468e3de20f"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Sentinel/Source/sentinel-source-v1.blend",
+      "sha256": "84d6f87868d84a5ddd727848e6f6c332a2f143b66801395897418be3dd6397d0"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Sentinel/sentinel-v1.png",
+      "sha256": "1b83f3082901a3ed013ed0faa5a781ff486f512a19b57f946c89b83bfec56683"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Sentinel/sprite-v1.json",
+      "sha256": "6e4a07d72391ae82dcff22af1199668cc99b3f2e4286fd4287e1a96b0d80c028"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Shipyard/Source/shipyard-source-v1.blend",
+      "sha256": "3555942808fb6ab29952d51be8378fe07600db4750e7c9103b926de28f74fda8"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Shipyard/shipyard-v1.png",
+      "sha256": "4f7a7485dec46afc054178e6754cad155b8591a90c4f06c81c419e8337e5b245"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Shipyard/sprite-v1.json",
+      "sha256": "2f7b51092486f1cfe4052daf6f5b980a371c052a499866efc171fc63a7d9e279"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Skyhammer/Source/skyhammer-source-v1.blend",
+      "sha256": "8ab83b25971c5f858e2571e8428ce4ed44d59ef3a1a93d3aeca7fd15ce1c6239"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Skyhammer/atlas-v1.json",
+      "sha256": "7cef4243c955ff4e45a9b04096fa401f595fbe4059eda932b45c18514a2220a8"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Skyhammer/body-atlas-v1.png",
+      "sha256": "210fb5e6a293ec32cd82bcf6027ee7b63c9c131e1716f9b894474a41ed95035f"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Tidebreaker/Source/tidebreaker-source-v1.blend",
+      "sha256": "f48db8aea6920512888d748029ae3312e6dc09d91d7569ee27453c272aa3d51b"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Tidebreaker/atlas-v1.json",
+      "sha256": "704d4e14079d9478ed83203e2b8918e02d5a26bb0060ad42f8a0f517f481aef5"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Tidebreaker/body-atlas-v1.png",
+      "sha256": "81d80e0281f218dd05540c68d1bba18ec1f518c299d0867c753a8541328e29ac"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Wisp/Source/wisp-source-v1.blend",
+      "sha256": "b6ddf3ebf61c6bca8ffff72b9b52a796a48adc32735d6f3806f3159f41b4a783"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Wisp/atlas-v1.json",
+      "sha256": "0eb4383d466e5290c61e3ad289724e73f2ed62430593cfc97f2b35e635db2a58"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Wisp/body-atlas-v1.png",
+      "sha256": "46a7e36143dd75c3f395b1011c55b07f9c7b47b45dd031f6308ba759515de580"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Aegis/Source/aegis-source-v1.blend",
+      "sha256": "3618ade14e763c9983399899200ffeac35419498206e5fdb1d11dde9203ee57e"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Aegis/aegis-v1.png",
+      "sha256": "04184cdde5716c50f99c27bd8e0797112edb59d4edbd38216ae9a07d0e42f4c8"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Aegis/sprite-v1.json",
+      "sha256": "09217b13f9219ca926ef662e34374975b1b274c06917fe82f0dcf8d6365c3c07"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Artillery/Source/artillery-source-v1.blend",
+      "sha256": "46e5d18bd07bf3b503c39598aaf8a36f697fc3265c3b2937406af6eff8214891"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Artillery/atlas-v1.json",
+      "sha256": "bda759234803c5883e606e0aedf6d4e711020eaabbbe45ca43a2af2de53b2f4d"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Artillery/hull-atlas-v1.png",
+      "sha256": "93bea65e92e3d1e8c551118856ffd5eac09f4fcccde396d3f7f43c29b0027a34"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Artillery/turret-atlas-v1.png",
+      "sha256": "a516685bdab22c8ef74dcbe5717c560b0bbbde8ff7dda1c1a7b0d55073905b82"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Atlas/Source/atlas-source-v1.blend",
+      "sha256": "f6ba1a54e9df427381334d2270e0a1cfd210fef9dcb98ba40a4bfa6ba5700dff"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Atlas/atlas-v1.json",
+      "sha256": "dfc40d40c0185dcddefbc56463352b0a4a624bbdf5a494e9ec1b36e2221a6c34"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Atlas/body-atlas-v1.png",
+      "sha256": "dfceb5898f82846b44cf99f260ec7adbe1a292b610054786721fec79769f0459"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Harvester/Source/harvester-source-v1.blend",
+      "sha256": "c1af73fe8c919c088088d769914b7482aaf4cee5af892d34bfc81b44a3b42b82"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Harvester/atlas-v1.json",
+      "sha256": "46758c4cc158a9c17a523fe0d1dc44daa9f14dd381f93917f94efced16a21eb7"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Harvester/body-atlas-v1.png",
+      "sha256": "21f904a7c4edae8bc2b461cc00ad4cc524ac95c0828dd28b63eae9bfbb02494d"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Kestrel/Source/kestrel-source-v1.blend",
+      "sha256": "7159f72c90e5d32358efc27d548a85c58f58d0407cd8c47bf70c10aa68aba169"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Kestrel/atlas-v1.json",
+      "sha256": "851d7b9723ea0e744782b97230a0f97022f8110273816ed876fde20551d9405b"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Kestrel/body-atlas-v1.png",
+      "sha256": "1b2135c0436cb3f5edc2b9a601c0fcefff6cee773f491ea431cf5d3e9eaa852b"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Lifter/Source/lifter-source-v1.blend",
+      "sha256": "89c4a15185dab60b3d45c79c28323e242f8f4c6e6bcc428d3e55fefcd5bdda20"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Lifter/atlas-v1.json",
+      "sha256": "28c664869f56f911ac8ed66520121b75cbc68bbdf200dc6273bb3487c6f25045"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Lifter/body-atlas-v1.png",
+      "sha256": "af270ffc6ebb200357a16fcceb361ab355af9ef3b2a259c2cc4f65147b633408"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Marauder/Source/marauder-source-v1.blend",
+      "sha256": "49201987524109e4a42ab76d753e22d89a268bc442cafe02bce26f31c7258c02"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Marauder/atlas-v1.json",
+      "sha256": "4d515f5d6b4627b106a3d490003e0414bdaa656115db15eb5649676b0faa857b"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Marauder/body-atlas-v1.png",
+      "sha256": "ead2ae0e27763287b806810b1fa7a348803422f4992695252fd971152349260c"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Medic/Source/medic-source-v1.blend",
+      "sha256": "6dc8589031875a00377640323ea45725b70885f09328d16b66c35e3ccd0c1cbf"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Medic/atlas-v1.json",
+      "sha256": "3816cd6b5e019f75454f06c86dd054b4690fe62ed994306604a180d7d54d46e6"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Medic/body-atlas-v1.png",
+      "sha256": "181d8c7cb2f8b252787a95629d2a752d4a31d4f6c88218b9f2d80a4a0d2dd159"
+    },
+    {
+      "path": "Assets/Factions/Resonance/PhotonArray/Source/photonarray-source-v1.blend",
+      "sha256": "d32e532769ac7dabd47459e3c335e5d77738567f47f97a485aabe4a48e1d4ae1"
+    },
+    {
+      "path": "Assets/Factions/Resonance/PhotonArray/photonarray-v1.png",
+      "sha256": "0b7e40bd7815e53481babc8d97f01036af40eb1d7b716600215f004166fb3879"
+    },
+    {
+      "path": "Assets/Factions/Resonance/PhotonArray/sprite-v1.json",
+      "sha256": "5bcd832daf53d621220c6cfb06ab5c091e6c1681ff3e4edc46042f5157de49da"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Sentinel/Source/sentinel-source-v1.blend",
+      "sha256": "b8efeaa176040eeef1d28d976f8a48262548b67c64ebf6d9e2f3e31d4ab302db"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Sentinel/sentinel-v1.png",
+      "sha256": "3e955cf5c3ae2482d9322e089719ac9a4cdf046f1eb89823e43918b564c08451"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Sentinel/sprite-v1.json",
+      "sha256": "44618ca4d1a50b7c91302cc1be843528c88442259f64d366e251f94c53d10b8a"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Shipyard/Source/shipyard-source-v1.blend",
+      "sha256": "29dc23f5a0bff88df0ff5abc14e6e40d6c77fdc7f87b8a989290b1361524e1d5"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Shipyard/shipyard-v1.png",
+      "sha256": "a4c950e57be4eee5781dac77b05594549f13c128f5d56034ef8d0fcd7baf53d8"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Shipyard/sprite-v1.json",
+      "sha256": "82835bfdd7d6ccf11a37ca45546b28c73f73942d9286e6776fcb85852863910e"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Skyhammer/Source/skyhammer-source-v1.blend",
+      "sha256": "e828e09d2f9ef0160ea3b5be5a288b6d32af3fe80307f7ebabf352c9c199b350"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Skyhammer/atlas-v1.json",
+      "sha256": "47cf2a7055a11a6415bff3629f8e165fd58b2d302ea70383d4420def75726469"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Skyhammer/body-atlas-v1.png",
+      "sha256": "1fac4a0b8fcec6e8b34a053c8fd42261c8247e066e70b92616618701538956db"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Tidebreaker/Source/tidebreaker-source-v1.blend",
+      "sha256": "aae3c6cd77cae75cd839da72bebc72230627af07bc9f2302ca497f7f14d58149"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Tidebreaker/atlas-v1.json",
+      "sha256": "e59f8801d1727c7a08edf91b2322fc714f6621da3a324e3de8029c85585fab77"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Tidebreaker/body-atlas-v1.png",
+      "sha256": "26b66631346459abf70eb6cf1f328e1ced3545bfcb5ede141af705fcd09f58e4"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Wisp/Source/wisp-source-v1.blend",
+      "sha256": "d00aab249d705dc7dde543a5e8a0fd084ebb8a2700e205dc2ac591847dfa09f1"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Wisp/atlas-v1.json",
+      "sha256": "320f6752d73339c59ca978e76f2e0a1d54d069880fb9c1d411812e22c267a7b7"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Wisp/body-atlas-v1.png",
+      "sha256": "a93c1ee1fc211248763df4a869ab7cd5ef06e99dd62adbf1a49ae601b401c654"
+    },
+    {
+      "path": "Assets/Factions/Veil/Aegis/Source/aegis-source-v1.blend",
+      "sha256": "475b424d1a54e924b7773c7ffc4ecbca67ddbd7ab76a9ddab978230732485154"
+    },
+    {
+      "path": "Assets/Factions/Veil/Aegis/aegis-v1.png",
+      "sha256": "97d4ef1247d04f08f2e257f27e2e62452b86c5d617aa63edbb351d42e6219ade"
+    },
+    {
+      "path": "Assets/Factions/Veil/Aegis/sprite-v1.json",
+      "sha256": "e026b2212f1afa5082472c3eb930e3d53cc184b69a411f89fe5023f31e3f9aee"
+    },
+    {
+      "path": "Assets/Factions/Veil/Artillery/Source/artillery-source-v1.blend",
+      "sha256": "d559e7b522d470bec40c8e83e5ad855e992cdaa656c35a0eee736e869a79760d"
+    },
+    {
+      "path": "Assets/Factions/Veil/Artillery/atlas-v1.json",
+      "sha256": "e87f9dafeaec337b77b00049791112b3886cd6c001658266d65aa7bc3c3c2869"
+    },
+    {
+      "path": "Assets/Factions/Veil/Artillery/hull-atlas-v1.png",
+      "sha256": "2c9621cbd38d724a93188aca3495297e5e6960fe5a481df8037a56ba62c27cfe"
+    },
+    {
+      "path": "Assets/Factions/Veil/Artillery/turret-atlas-v1.png",
+      "sha256": "82c6336ee6ba6513c8d976f3eeeebe1e3d889b9b559a281b85c511f86b8725d4"
+    },
+    {
+      "path": "Assets/Factions/Veil/Atlas/Source/atlas-source-v1.blend",
+      "sha256": "a21e33ccbfac42f4b396ab2c752f5a8559c6b456384f7012fa89ebfdfae4292d"
+    },
+    {
+      "path": "Assets/Factions/Veil/Atlas/atlas-v1.json",
+      "sha256": "9728fca7ddcf7f5d502ff0c1bdf24e9cdaf57b37012d28349cffa87146f27712"
+    },
+    {
+      "path": "Assets/Factions/Veil/Atlas/body-atlas-v1.png",
+      "sha256": "c7d49bd7c14a68a99d6484d4bc2e4a088de81dae3daaba5810576182fec82335"
+    },
+    {
+      "path": "Assets/Factions/Veil/ChronoChamber/Source/chronochamber-source-v1.blend",
+      "sha256": "a91a402b00666ea2601b683ab2d893ab6be89aacde53f2a9e89f55fe981a711c"
+    },
+    {
+      "path": "Assets/Factions/Veil/ChronoChamber/chronochamber-v1.png",
+      "sha256": "3aae84f5f60cf4e316ebb08b99d0269be312f055eaa67ad867a178f1ccd12c0b"
+    },
+    {
+      "path": "Assets/Factions/Veil/ChronoChamber/sprite-v1.json",
+      "sha256": "4657de432aac0b59f30108a8af53d0f92b8e29743117dc23e452a733790d3c14"
+    },
+    {
+      "path": "Assets/Factions/Veil/Harvester/Source/harvester-source-v1.blend",
+      "sha256": "1886c4cf910c3fb5b2c3d776d79c679f8178f63ae0f00d7137a4626b8f08ee33"
+    },
+    {
+      "path": "Assets/Factions/Veil/Harvester/atlas-v1.json",
+      "sha256": "bb3c72d70129b51c42c1dc5091128c0ed0f7789356431590d83d2b825dfd2583"
+    },
+    {
+      "path": "Assets/Factions/Veil/Harvester/body-atlas-v1.png",
+      "sha256": "e574baae1dcc7d381070217b742774a7bde34e8cabe48f9692f62b6f00379138"
+    },
+    {
+      "path": "Assets/Factions/Veil/Kestrel/Source/kestrel-source-v1.blend",
+      "sha256": "d0bed3ad920f41ba2b65c2d78d7ee81e9706544699eeac8ba070a7662e801858"
+    },
+    {
+      "path": "Assets/Factions/Veil/Kestrel/atlas-v1.json",
+      "sha256": "c2d4c7b83e07cf9e1ea9cd6869cc1c1a0f3efa0cbcba3e916bbd988fd1485150"
+    },
+    {
+      "path": "Assets/Factions/Veil/Kestrel/body-atlas-v1.png",
+      "sha256": "3215bda435bd8b36ed0cc36f676bfa49f9570bb2e3248cda82812e6427282ce3"
+    },
+    {
+      "path": "Assets/Factions/Veil/Lifter/Source/lifter-source-v1.blend",
+      "sha256": "aa748a1f5990a6e164ea381d70e39ddd7654e281dfe0136b01a27a7231ef30c4"
+    },
+    {
+      "path": "Assets/Factions/Veil/Lifter/atlas-v1.json",
+      "sha256": "39fb69d63b69d8765e835d00d42e5449753b409e2c9afd2e6bdc4bdd6be4018d"
+    },
+    {
+      "path": "Assets/Factions/Veil/Lifter/body-atlas-v1.png",
+      "sha256": "213f4739603de65c0befe7023d44b20db52df38c31395745c93a3d781eafb3c9"
+    },
+    {
+      "path": "Assets/Factions/Veil/Marauder/Source/marauder-source-v1.blend",
+      "sha256": "ccecd0c2194bd2f8c55cb2dfd1af5879a52b6d100140781af51d192cb11fa724"
+    },
+    {
+      "path": "Assets/Factions/Veil/Marauder/atlas-v1.json",
+      "sha256": "f5a572c8fca3480059b9d4c07f4ba9e276db7a684b92b5532376529375b9f251"
+    },
+    {
+      "path": "Assets/Factions/Veil/Marauder/body-atlas-v1.png",
+      "sha256": "159bd41e976c8c74cb9dc27114950290cb50e21327704d45f291ced43c56368c"
+    },
+    {
+      "path": "Assets/Factions/Veil/Medic/Source/medic-source-v1.blend",
+      "sha256": "32390d060798436dd559d361c1ddc2f8ef99f4aa2d90c6ed8470f03c13e1ed41"
+    },
+    {
+      "path": "Assets/Factions/Veil/Medic/atlas-v1.json",
+      "sha256": "e1ccdd0c0ea7c41ccdfdbf8f8d6a1bab28e8f5a3854c896eed7f2a230e4c0f17"
+    },
+    {
+      "path": "Assets/Factions/Veil/Medic/body-atlas-v1.png",
+      "sha256": "da468d36e810b8c99e68c8c31831ee987ef828a870fc25ba31cc3bdd0b2b3fb3"
+    },
+    {
+      "path": "Assets/Factions/Veil/PhotonArray/Source/photonarray-source-v1.blend",
+      "sha256": "dfb9aa6a79b48d06fb1efb1cf60b737d6cfcfec0af3ad506d7772e8096c5a8d6"
+    },
+    {
+      "path": "Assets/Factions/Veil/PhotonArray/photonarray-v1.png",
+      "sha256": "a6b4f45f32e39c628d2501ef68118c4f1265a3c5a7844f97653076999e1b8886"
+    },
+    {
+      "path": "Assets/Factions/Veil/PhotonArray/sprite-v1.json",
+      "sha256": "bef46d807dee86807c44f13760e4a3fcc7ced05c9dfe2201025330efd9975ba7"
+    },
+    {
+      "path": "Assets/Factions/Veil/Sentinel/Source/sentinel-source-v1.blend",
+      "sha256": "e1c74cb15f1914b81091cbc254eb3bf9341485c45af9707204c8ff00b8bf2e3f"
+    },
+    {
+      "path": "Assets/Factions/Veil/Sentinel/sentinel-v1.png",
+      "sha256": "4f72ac498c974b272d2810119fbfbc0d7dfacbfc1bfc013d008c0c2a298c48c5"
+    },
+    {
+      "path": "Assets/Factions/Veil/Sentinel/sprite-v1.json",
+      "sha256": "133b228fffb51cb8c155b33400ae79faec344ee6196eefd8cdd8fed1bfe80866"
+    },
+    {
+      "path": "Assets/Factions/Veil/Shipyard/Source/shipyard-source-v1.blend",
+      "sha256": "ceef032158bd8a96590617c18f5c07155f89de9acbd3af4252c18d2bc9878ed0"
+    },
+    {
+      "path": "Assets/Factions/Veil/Shipyard/shipyard-v1.png",
+      "sha256": "b028e1d6375f082e8bd98e5652dd20ead2f16f9fb6ec481b080f531acadd21aa"
+    },
+    {
+      "path": "Assets/Factions/Veil/Shipyard/sprite-v1.json",
+      "sha256": "dac6384ab31f8ea0ff3d43dfa633b8897b29d972672ed8a9dca76c3a1651eac2"
+    },
+    {
+      "path": "Assets/Factions/Veil/Skyhammer/Source/skyhammer-source-v1.blend",
+      "sha256": "a0815473b6a19f61c0b5c63d5faa1cd8b00d6e3f5c8806d8db232d32912733a8"
+    },
+    {
+      "path": "Assets/Factions/Veil/Skyhammer/atlas-v1.json",
+      "sha256": "fe056e272574781487a5971049d0296c0dd5f858a1ef315cbcfaa8e9a8b898dd"
+    },
+    {
+      "path": "Assets/Factions/Veil/Skyhammer/body-atlas-v1.png",
+      "sha256": "c6e20bd910d1f8b3aba4860be5ab309eeca8b1a9eb7cd8e888a3a49cdb825f39"
+    },
+    {
+      "path": "Assets/Factions/Veil/Tidebreaker/Source/tidebreaker-source-v1.blend",
+      "sha256": "5115306477a56777530115fe150052f348e27b9216eaf7acc390249d4336c669"
+    },
+    {
+      "path": "Assets/Factions/Veil/Tidebreaker/atlas-v1.json",
+      "sha256": "62c0a31291a0e548eb72277c1119b772d7e127f55ea6f60f95d5a2159bca3d40"
+    },
+    {
+      "path": "Assets/Factions/Veil/Tidebreaker/body-atlas-v1.png",
+      "sha256": "71305bce5b52e16929faa91b6224c6e535316bb53caa287683d8f53c0d7b0eb4"
+    },
+    {
+      "path": "Assets/Factions/Veil/Wisp/Source/wisp-source-v1.blend",
+      "sha256": "c5a64b42ecb969fd9c77081b45030e55cbd8942739a7ead18fb1e923eaeb0ab5"
+    },
+    {
+      "path": "Assets/Factions/Veil/Wisp/atlas-v1.json",
+      "sha256": "b7e9673ccfff719fd6b62a2bf7c8cfcfe092971ecd9e209c87bc2fcf76fc4df5"
+    },
+    {
+      "path": "Assets/Factions/Veil/Wisp/body-atlas-v1.png",
+      "sha256": "d813dbb47d1c93697eb58782ed81c9a54b56cb0bc0f97b2e42bcd5b809d9d26f"
+    }
+  ]
+}

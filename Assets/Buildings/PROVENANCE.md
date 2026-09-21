@@ -23,3 +23,7 @@ Vehicle factory v1: the adjacent vehicle-factory-v1.prompt.txt records built-in 
 Drone bay v1: the adjacent drone-bay-v1.prompt.txt records built-in image generation using fusion-plant-v1.png as a style reference, rejected alpha candidates and the production extraction history. Rejected candidates are not shipping sprites.
 
 The source hashes for the selected shipping assets are indexed in docs/licenses/ASSET_INVENTORY.json. These are source-file identifiers, not hashes of Godot's imported texture payloads. Records describe the retained project evidence; they are not a blanket rights or originality certification.
+
+## Colorful overhaul alpha cleanup (2026-09-20)
+
+The selected colorful building replacements now use user-authorized alpha-only cleanup; earlier statements about unchanged generated PNGs describe the historical versions. RGB channels remain identical to their selected generated candidates. Source/output hashes, cleanup thresholds and reviewed interior-hole seeds are recorded in `docs/playtests/colorful-overhaul/alpha-cleanup.json`; authorization in `alpha-cleanup-authorization.md`. The full generation prompts for industrial/specialist buildings remain in the corresponding `industrial-prompts.json` and `superweapon-prompts.json`. Native picking and whole-scene review follow integration.

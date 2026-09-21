@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=299 base=637478
+TERRAIN_FRAME building-library-normal (1280, 800)
+TERRAIN_FRAME building-library-near (1280, 800)
+BUILDING_LIBRARY_REVIEW_OK all 14 available rendered structure variants, two zooms, unchanged simulation hashes; staged land fixture, not shipyard placement validation
+VISUAL_LINEUP_REVIEW_OK requested native review fixture completed

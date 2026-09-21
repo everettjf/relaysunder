@@ -6,7 +6,7 @@
   "height": 173,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
-  "samples": 24,
+  "samples": 48,
   "projectionYRatio": 0.57,
   "cameraOrthoSize": 6.8
 }

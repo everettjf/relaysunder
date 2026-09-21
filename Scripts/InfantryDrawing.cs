@@ -43,15 +43,13 @@ public partial class Main
         bool launcher=unit.Kind==Kind.Rocket;
         var direction=InfantryAim(unit.Facing);
         var side=new Vector2(-direction.Y,direction.X);
-        var metal=UnitArtPalette.Cc9b99a;var edge=UnitArtPalette.Cf0e3c9;
-        var dark=UnitArtPalette.C26333c;var mid=UnitArtPalette.C827c70;
+        var style=FactionVisualStyle.For(unit.Faction);
+        var metal=style.Paint;var edge=style.Secondary;
+        var dark=style.Dark;var mid=style.Paint.Darkened(.32f);
         bool bastion=unit.Faction==Faction.Bastion,veil=unit.Faction==Faction.Veil,resonance=unit.Faction==Faction.Resonance;
         float shoulder=bastion?9:veil?6:resonance?8:7;
         float helmetWidth=bastion?4.8f:veil?3.2f:4;
         float crown=resonance?-5:veil?-4:-3;
-        if(bastion){metal=new Color("aab0b5");mid=new Color("697580");}
-        if(veil){metal=new Color("d3d9db");mid=new Color("627985");}
-        if(resonance){metal=new Color("c3bdcf");mid=new Color("716c87");}
         void Line(Vector2 a,Vector2 b,Color color,float width)=>canvas.DrawLine(p+a,p+b,color,width,true);
         void Weapon()
         {

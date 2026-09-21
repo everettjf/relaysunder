@@ -92,7 +92,9 @@ public partial class Main
         network=LabelAt(sidebar,"",new(12,926),new(268,20),9,muted);
         var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Paper));bottom.Theme=CreateInterfaceTheme(true);bottom.SetMeta("paper_surface",true);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
-        feed=LabelAt(ui,"",new(14,61),new(256,35),10,new Color(UiPalette.Ink));
+        feed=LabelAt(ui,"",new(14,61),new(256,35),10,UiPalette.Foreground);
+        // This label floats directly over terrain, unlike the labels on the light sidebar.
+        feed.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Surface+"eb","00000000",3));
     }
     private Unit? SelectedBuilding()=>sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==0&&u.Building&&selected.Contains(u.Id));
     private Simulation? miningProducerWorld;
@@ -297,7 +299,8 @@ public partial class Main
     }
     private void DrawStructure(Unit u,Vector2 p,Color color)
     {
-        var spriteTint=u.Team==0?Colors.White:new Color(1,.75f,.68f);
+        // Modern faction paint stays independent of player ownership. Legacy art keeps its old tint.
+        var spriteTint=u.Faction==Faction.Legacy&&u.Team!=0?new Color(1,.75f,.68f):Colors.White;
         if(u.Construction>0){spriteTint*=new Color(.5f,.6f,.68f);color=color.Darkened(.3f);}
         var dark=color.Darkened(.6f);if(FactionBuildingTexture(u.Kind,u.Faction)==null&&u.Kind is not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
         // Rendered structure bodies are preferred over the procedural drawing for these four kinds;
@@ -310,7 +313,7 @@ public partial class Main
         else if(u.Kind==Kind.Refinery)
         {DrawBuildingSprite(Kind.Refinery,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Factory)
-        {DrawBuildingSprite(Kind.Factory,p,FactionBuildingTexture(u.Kind,u.Faction)!=null?Colors.White:spriteTint,u.Faction);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
+        {DrawBuildingSprite(Kind.Factory,p,spriteTint,u.Faction);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
         else if(u.Kind==Kind.Barracks)
         {DrawBuildingSprite(Kind.Barracks,p,spriteTint);DrawLine(p+new Vector2(-13,14),p+new Vector2(13,14),color,2);}
         else if(u.Kind==Kind.SignalSpire)DrawSignalSpire(u,p,color);

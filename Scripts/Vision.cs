@@ -63,8 +63,9 @@ public partial class Main
     private bool smoothFogEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-fog-art");
     private readonly Vector2[] fogUvs={Vector2.Zero,Vector2.Right,Vector2.One,Vector2.Down};
     private readonly Color[] fogColors={Colors.White,Colors.White,Colors.White,Colors.White};
-    private Color FogColor(bool explored)=>sim.ExpandedMap?new Color(.25f,.18f,.14f,explored?.38f:.58f):
-        explored?new Color(.13f,.09f,.07f,.7f):new Color("594b43");
+    private static readonly Color FogTint=new("263746");
+    private Color FogColor(bool explored)=>sim.ExpandedMap?new Color(FogTint,explored?.38f:.58f):
+        explored?new Color(FogTint,.7f):new Color("354958");
     private void DrawSmoothFog()
     {
         bool resize=fogOverlay==null||fogOverlay.GetWidth()!=sim.Width||fogOverlay.GetHeight()!=sim.Height;
@@ -86,7 +87,7 @@ public partial class Main
             for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
             {
                 byte state=fogStates[y*sim.Width+x];
-                pixels.SetPixel(x,y,state==0?new Color(.25f,.18f,.14f,0):FogColor(state==1));
+                pixels.SetPixel(x,y,state==0?new Color(FogTint,0):FogColor(state==1));
             }
             if(resize){fogOverlay?.Dispose();fogOverlay=ImageTexture.CreateFromImage(pixels);}else fogOverlay!.Update(pixels);
         }
@@ -110,8 +111,7 @@ public partial class Main
                 while(++x<sim.Width&&!ViewerCellVisible(x,y)&&ViewerCellExplored(x,y)==explored){}
                 var first=Project(new(start,y));var last=Project(new(x-1,y));
                 DrawColoredPolygon(new[]{first+new Vector2(0,sim.ExpandedMap?-12:-12.5f),last+new Vector2(sim.ExpandedMap?21:21.5f,0),last+new Vector2(0,sim.ExpandedMap?12:12.5f),first+new Vector2(sim.ExpandedMap?-21:-21.5f,0)},
-                    sim.ExpandedMap?new Color(.25f,.18f,.14f,explored?.38f:.58f):
-                    explored?new Color(.13f,.09f,.07f,.7f):new Color("594b43"));
+                    FogColor(explored));
             }
         }
         // The operational boundary is drawn by the terrain pass instead of here: it has to keep the same
@@ -171,7 +171,7 @@ public partial class Main
         if(!running)return;
         long sectionStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         var corner=minimapOrigin;var cell=minimapCell;int viewer=ViewOwner;
-        DrawRect(new Rect2(corner-new Vector2(6,20),new(156,132)),new Color("202732"));
+        DrawRect(new Rect2(corner-new Vector2(6,20),new(156,140)),new Color("202732"));
         DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,cyan);
         DrawMinimapTerrain(new Rect2(corner,new Vector2(sim.Width,sim.Height)*cell),viewer);
         if(measureDrawSubmission){minimapPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
@@ -180,7 +180,13 @@ public partial class Main
         foreach(var ore in sim.Ores.Where(o=>ViewerOreAmount(o)!=0&&ViewerExplored(o.Position)))
             DrawCachedDot(corner+ore.Position*cell,ore.Grade==OreGrade.Rich?3:ore.Grade==OreGrade.Poor?1.6f:2,
                 new Color(ore.Grade==OreGrade.Rich?"f7dd93":ore.Grade==OreGrade.Poor?"a98b52":"e7b967"));
-        foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u))){var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);if(u.Airborne)DrawArc(position,3,0,Mathf.Tau,10,color,1,true);else DrawCachedDot(position,u.Building?3:2,color);}
+        foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u)))
+        {
+            var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);
+            DrawSeatMarker(position,u.Team,color,u.Building?9:7);
+            if(u.Airborne)DrawArc(position,5.5f,0,Mathf.Tau,12,color,1,true);
+        }
+        DrawSeatLegend();
         if(measureDrawSubmission){minimapPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         var relayMarker=corner+sim.RelayPosition*cell;
         var relayColor=sim.RelayContested?new Color("e7b967"):sim.RelayOwner==0?cyan:sim.RelayOwner==1?red:muted;

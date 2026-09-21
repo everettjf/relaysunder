@@ -1,0 +1,31 @@
+{
+  "source": ".build-cache/colorful-imagegen/Brand-candidate.png",
+  "output": ".build-cache/colorful-cleaned/Brand.png",
+  "mode": "neutral-border",
+  "floor": 100,
+  "tolerance": 18,
+  "seeds": [],
+  "rgbUnchanged": true,
+  "sourceSha256": "44fcb8068be4b50490f0c06c2aff5436a50d119807bbc4384f9913001bfb0ffd",
+  "outputSha256": "13ac7b71972c54ba330abae12e81e90fc0c2220582c79df46beb911982a25287",
+  "target": "Assets/Brand/drone-twilight-v1.png",
+  "grid": {
+    "opaqueBounds": [
+      135,
+      131,
+      1119,
+      1116
+    ],
+    "canvas": [
+      1254,
+      1254
+    ],
+    "existingGridVerifier": "passed",
+    "smallSizesReviewed": [
+      16,
+      32,
+      64,
+      128
+    ]
+  }
+}

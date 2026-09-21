@@ -19,6 +19,7 @@ public partial class Main
             float height=unit.Kind==Kind.Base?-90:unit.Kind==Kind.PhotonArray?-111:unit.Kind==Kind.Turret?-68:unit.Kind==Kind.Aegis?-56:
                 unit.Kind is Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay?-80:unit.Building?-46:unit.Kind==Kind.Rocket?-36:-29;
             var bar=CameraPoint(position+new Vector2(0,height))-new Vector2(width/2,0);
+            DrawSeatBadge(bar+new Vector2(-9,1),unit.Team);
             if(isSelected)DrawRect(new Rect2(bar-new Vector2(1,1),new Vector2(width+2,5)),new Color("d8e7e4"),false,1);
             DrawRect(new Rect2(bar,new Vector2(width,3)),new Color("17252e"));
             DrawRect(new Rect2(bar,new Vector2(width*Math.Clamp(unit.Hp/unit.MaxHp,0,1),3)),color);

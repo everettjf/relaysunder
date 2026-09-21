@@ -1,0 +1,91 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=343 base=637478
+EFFECT_FRAME storm-telegraph (3840, 2160)
+EFFECT_COST storm-telegraph at 1.60s drawMs=2.620 shots=0 shells=0
+EFFECT_FRAME storm-strike-1 (3840, 2160)
+EFFECT_COST storm-strike-1 at 3.20s drawMs=3.993 shots=1 shells=0
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+EFFECT_FRAME storm-strike-2 (3840, 2160)
+EFFECT_COST storm-strike-2 at 4.70s drawMs=4.363 shots=1 shells=0
+EFFECT_FRAME storm-strike-late (3840, 2160)
+EFFECT_COST storm-strike-late at 7.70s drawMs=2.845 shots=1 shells=0
+EFFECT_FRAME warhead-inbound (3840, 2160)
+EFFECT_COST warhead-inbound at 11.70s drawMs=2.262 shots=0 shells=1
+EFFECT_FRAME warhead-blast (3840, 2160)
+EFFECT_COST warhead-blast at 15.90s drawMs=2.781 shots=1 shells=0
+EFFECT_FRAME warhead-radiation (3840, 2160)
+EFFECT_COST warhead-radiation at 18.40s drawMs=1.986 shots=0 shells=0
+EFFECT_FRAME field-rise (3840, 2160)
+EFFECT_COST field-rise at 18.80s drawMs=1.918 shots=0 shells=0
+EFFECT_FRAME field-dome (3840, 2160)
+EFFECT_COST field-dome at 20.00s drawMs=2.237 shots=0 shells=0
+EFFECT_FRAME chrono-mark (3840, 2160)
+EFFECT_COST chrono-mark at 21.00s drawMs=2.158 shots=0 shells=0
+EFFECT_FRAME chrono-arrival (3840, 2160)
+EFFECT_COST chrono-arrival at 21.90s drawMs=2.074 shots=0 shells=0
+EFFECT_FRAME signal-warning (3840, 2160)
+EFFECT_COST signal-warning at 23.10s drawMs=2.287 shots=0 shells=0
+EFFECT_FRAME signal-suppression (3840, 2160)
+EFFECT_COST signal-suppression at 25.70s drawMs=2.054 shots=0 shells=0
+EFFECT_FRAME support-warning (3840, 2160)
+EFFECT_COST support-warning at 26.90s drawMs=2.070 shots=0 shells=0
+EFFECT_FRAME support-impact (3840, 2160)
+EFFECT_COST support-impact at 28.90s drawMs=1.937 shots=1 shells=2
+EFFECT_FRAME destruction (3840, 2160)
+EFFECT_COST destruction at 29.23s drawMs=2.397 shots=0 shells=0
+EFFECT_FRAME scorch (3840, 2160)
+EFFECT_COST scorch at 31.43s drawMs=1.666 shots=0 shells=0
+EFFECT_FRAME blackout (3840, 2160)
+EFFECT_COST blackout at 31.43s drawMs=1.917 shots=0 shells=0
+EFFECT_ARENA screen=(703, 480) attacker=(526.6001, 379.2002)
+EFFECT_FRAME shot-rifle (3840, 2160)
+EFFECT_COST shot-rifle at 31.53s drawMs=1.643 shots=2 shells=0
+EFFECT_FRAME shot-rifle-hit (3840, 2160)
+EFFECT_COST shot-rifle-hit at 31.63s drawMs=1.698 shots=2 shells=0
+EFFECT_FRAME shot-tank (3840, 2160)
+EFFECT_COST shot-tank at 31.73s drawMs=1.921 shots=2 shells=0
+EFFECT_FRAME shot-tank-hit (3840, 2160)
+EFFECT_COST shot-tank-hit at 31.83s drawMs=1.483 shots=2 shells=0
+EFFECT_FRAME shot-rocket (3840, 2160)
+EFFECT_COST shot-rocket at 31.93s drawMs=1.603 shots=2 shells=0
+EFFECT_FRAME shot-rocket-hit (3840, 2160)
+EFFECT_COST shot-rocket-hit at 32.03s drawMs=1.615 shots=2 shells=0
+EFFECT_FRAME shot-turret (3840, 2160)
+EFFECT_COST shot-turret at 32.13s drawMs=1.579 shots=2 shells=0
+EFFECT_FRAME shot-turret-hit (3840, 2160)
+EFFECT_COST shot-turret-hit at 32.23s drawMs=2.033 shots=2 shells=0
+EFFECT_FRAME shot-strafe (3840, 2160)
+EFFECT_COST shot-strafe at 32.33s drawMs=1.684 shots=1 shells=0
+EFFECT_FRAME shot-strafe-hit (3840, 2160)
+EFFECT_COST shot-strafe-hit at 32.43s drawMs=1.713 shots=1 shells=0
+EFFECT_FRAME shot-gunship (3840, 2160)
+EFFECT_COST shot-gunship at 32.53s drawMs=1.469 shots=1 shells=0
+EFFECT_FRAME shot-gunship-hit (3840, 2160)
+EFFECT_COST shot-gunship-hit at 32.63s drawMs=1.643 shots=1 shells=0
+EFFECT_FRAME shot-interceptor (3840, 2160)
+EFFECT_COST shot-interceptor at 32.73s drawMs=1.572 shots=1 shells=0
+EFFECT_FRAME shot-interceptor-hit (3840, 2160)
+EFFECT_COST shot-interceptor-hit at 32.83s drawMs=1.581 shots=1 shells=0
+EFFECT_FRAME shot-flak (3840, 2160)
+EFFECT_COST shot-flak at 32.93s drawMs=1.574 shots=1 shells=0
+EFFECT_FRAME shot-flak-hit (3840, 2160)
+EFFECT_COST shot-flak-hit at 33.03s drawMs=2.027 shots=1 shells=0
+EFFECT_FRAME shot-photon (3840, 2160)
+EFFECT_COST shot-photon at 34.10s drawMs=1.594 shots=1 shells=0
+EFFECT_FRAME shot-photon-hit (3840, 2160)
+EFFECT_COST shot-photon-hit at 34.20s drawMs=1.565 shots=2 shells=0
+EFFECT_FRAME shot-artillery (3840, 2160)
+EFFECT_COST shot-artillery at 36.00s drawMs=1.635 shots=0 shells=1
+EFFECT_FRAME shot-cruise (3840, 2160)
+EFFECT_COST shot-cruise at 39.13s drawMs=1.885 shots=0 shells=1
+EFFECT_FRAME firefight-play-zoom (3840, 2160)
+EFFECT_COST firefight-play-zoom at 39.30s drawMs=1.988 shots=6 shells=0
+EFFECTS_AUDIT_OK 39 captures: storm-telegraph, storm-strike-1, storm-strike-2, storm-strike-late, warhead-inbound, warhead-blast, warhead-radiation, field-rise, field-dome, chrono-mark, chrono-arrival, signal-warning, signal-suppression, support-warning, support-impact, destruction, scorch, blackout, shot-rifle, shot-rifle-hit, shot-tank, shot-tank-hit, shot-rocket, shot-rocket-hit, shot-turret, shot-turret-hit, shot-strafe, shot-strafe-hit, shot-gunship, shot-gunship-hit, shot-interceptor, shot-interceptor-hit, shot-flak, shot-flak-hit, shot-photon, shot-photon-hit, shot-artillery, shot-cruise, firefight-play-zoom

@@ -125,10 +125,60 @@ public partial class Main
             await AuditTerrainOcclusion();
             await AuditTerrainHeightCapture();
             await AuditTerrainComparison();
+            await AuditEnvironmentReadability();
             GD.Print("TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels");
         }
-        catch(Exception e){GD.PrintErr("TERRAIN_RENDER_FAILED "+e);QuitWithAudio();return;}
+        catch(Exception e){GD.PrintErr("TERRAIN_RENDER_FAILED "+e);QuitWithAudio(1);return;}
         QuitWithAudio();
+    }
+    // The same frozen roster on every authored environment. This is a visual review fixture,
+    // not an assertion that a pixel sample can establish aesthetic quality.
+    private async Task AuditEnvironmentReadability()
+    {
+        var previousSim=sim;var previousOffset=battleOffset;float previousZoom=battleZoom;
+        bool previousPaused=paused;int previousViewer=spectatorOwner;
+        try
+        {
+            var maps=Enumerable.Range(0,Maps.All.Length).GroupBy(i=>Maps.All[i].Style).Select(g=>g.Last()).ToArray();
+            if(maps.Length!=Enum.GetValues<TerrainStyle>().Length)throw new Exception("Missing environment in readability fixture");
+            foreach(int index in maps)
+            {
+                sim=new Simulation(index,Faction.Bastion,Faction.Veil){ComputerEnabled=false};
+                spectatorOwner=-1;paused=true;terrainComparisonCapture=true;
+                var origin=sim.Base(0).Position+new Vector2(4,4);
+                // Clear only the presentation staging patch, leaving the surrounding authored map visible.
+                for(int y=-2;y<=10;y++)for(int x=-2;x<=10;x++)
+                {
+                    var cell=Simulation.Cell(origin+new Vector2(x,y));
+                    sim.Rocks.Remove(cell);sim.Water.Remove(cell);
+                }
+                var kinds=new[]{Kind.Infantry,Kind.Tank,Kind.Artillery,Kind.Hornet};
+                for(int row=0;row<3;row++)
+                {
+                    sim.Teams[0].Faction=Factions.Playable[row];
+                    for(int column=0;column<kinds.Length;column++)
+                        sim.Spawn(0,kinds[column],origin+new Vector2(column*2.4f,row*2.6f));
+                }
+                sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+                foreach(float zoom in new[]{.85f,1.4f})
+                {
+                    battleZoom=1;battleOffset=Vector2.Zero;
+                    var target=Project(origin+new Vector2(3.6f,2.6f));
+                    battleZoom=zoom;battleOffset=battleCenter-target*zoom;
+                    var hash=sim.WorldHash();
+                    using var frame=await TerrainShot();
+                    SaveTerrainShot(frame,$"environment-{sim.Map.Style}-{(zoom<1?"normal":"near")}");
+                    if(sim.WorldHash()!=hash)throw new Exception("Environment capture changed simulation");
+                }
+            }
+            GD.Print($"ENVIRONMENT_READABILITY_CAPTURE_OK {maps.Length} styles, three faction rosters, two zooms, unchanged render hashes; visual review required");
+        }
+        finally
+        {
+            sim=previousSim;battleOffset=previousOffset;battleZoom=previousZoom;
+            paused=previousPaused;spectatorOwner=previousViewer;terrainComparisonCapture=false;
+            terrainStyleWorld=null;terrainRockCount=-1;
+        }
     }
     // Freeze one coastal fixture for both render paths: only presentation changes between shots.
     private async Task AuditTerrainComparison()

@@ -4,9 +4,9 @@ namespace SignalFront;
 // Interface-only colors. Team colors and combat markers are intentionally independent.
 internal static class UiPalette
 {
-    internal const string Surface="493b37", Raised="59463e", Hover="705348", Border="af9685";
-    internal const string Text="fff3df", Muted="dfc8b6", Orange="f47b35", Signal="27d9f2";
-    internal const string Paper="f2e4ce", PaperRaised="fff5e5", Ink="382b29", PaperMuted="69564b";
+    internal const string Surface="172a38", Raised="243e50", Hover="355a70", Border="658294";
+    internal const string Text="edf5f7", Muted="b2c8d3", Orange="f1b85b", Signal="65d9db";
+    internal const string Paper="dce8e9", PaperRaised="f1f6f5", Ink="203746", PaperMuted="49616d";
     internal static Color Panel=>new(Surface);
     internal static Color Foreground=>new(Text);
     internal static Color Secondary=>new(Muted);

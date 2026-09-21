@@ -1,0 +1,15 @@
+{
+  "before": "77cfce4 production source plus saved pre-overhaul Assets; audit-only files copied after the final performance run",
+  "after": "current working source and final colorful Assets",
+  "auditOverrides": [
+    {
+      "auditFile": "Scripts/FactionAircraftAudit.cs",
+      "sha256": "2474ff43c7e64d1313178881179f107509714b19f43231074d705d6b86acd375"
+    },
+    {
+      "auditFile": "Scripts/VisualReadabilityReview.cs",
+      "sha256": "99d660e7f875cdf373c2765983feffdfd0e060f387d89241b79678814b1f98b0"
+    }
+  ],
+  "scope": "Same frozen 15-object lineup and 450-tick combat fixture; zooms .2, .85, 1, 1.4, 2.5. Extreme zoom captures may deliberately crop distant groups. No production renderer code copied to baseline."
+}

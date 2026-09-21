@@ -148,9 +148,8 @@ public partial class Main
         else Loc.Refresh(displayModeButton);
     }
     private bool settingsWasPaused;
-    private void UpdateLanguageLabel()=>languageButton.Text=$"{Loc.T("Language")}: {Loc.Name(Loc.Language)}";
-    // The language row is its own control rather than a bound label, because its text names the language it
-    // switches to and would otherwise be re-read from the table in the wrong language.
+    private void UpdateLanguageLabel()=>Loc.BindRender(languageButton,()=>$"{Loc.T("Language")}: {Loc.Name(Loc.Language)}");
+    // Keep the current language name dynamic during both live switches and UI refreshes.
     private void ToggleLanguage()
     {
         Loc.SetLanguage(Loc.Language==GameLanguage.SimplifiedChinese?GameLanguage.English:GameLanguage.SimplifiedChinese,ui);
@@ -272,9 +271,11 @@ public partial class Main
         var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,162),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
         musicSlider.ValueChanged+=v=>{musicVolume=(float)v;UpdateMusic(0);};
         var mute=new CheckButton{Text=Loc.T("Mute all game audio"),Position=new(30,204),Size=new(300,30),ButtonPressed=mutedAudio};box.AddChild(mute);
+        Loc.Bind(mute,"Mute all game audio");
         mute.Toggled+=v=>{mutedAudio=v;if(v)foreach(var voice in voices)voice.Stop();UpdateMusic(0);};
         ButtonAt(box,"Test sound",new(340,204),new(200,30),()=>PlayCue("ready"));
         var focus=new CheckButton{Text=Loc.T("Pause when window loses focus"),Position=new(30,242),Size=new(510,30),ButtonPressed=pauseWhenUnfocused};box.AddChild(focus);
+        Loc.Bind(focus,"Pause when window loses focus");
         focus.TooltipText=Loc.T("Pause local matches when switching apps. Resume manually with Pause.");
         focus.Toggled+=v=>pauseWhenUnfocused=v;
         // An optional rule, not a display setting: off, units walk the grid as they always have.
@@ -282,6 +283,7 @@ public partial class Main
         diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Saved with the other settings.");
         diagonal.Toggled+=v=>Simulation.EightWayMovement=v;
         box.AddChild(diagonal);
+        Loc.Bind(diagonal,"Eight-way movement");
         displayModeButton=ButtonAt(box,"Display: Fullscreen [F11]",new(30,320),new(300,30),ToggleFullscreen);
         displayModeButton.TooltipText=Loc.T("Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.");
         UpdateDisplayModeLabel();
