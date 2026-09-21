@@ -1,0 +1,13 @@
+{
+  "source": {
+    "revision": "c05000795c3c6d2b3cfb149c879e7204b23dc7de",
+    "dirty": false,
+    "files_sha256": "2b70ae8cf630d600af1816a940f90d531c2809afe25d8794999fe67f0b7b018b",
+    "file_count": 3292
+  },
+  "packaged_utc": "2026-09-21T02:05:52.033315+00:00",
+  "build_started_utc": "2026-09-21T02:04:43.924375+00:00",
+  "sha256": "2268cf21f112549d5064c12e14d510865926757c6606d5c8ad3cc575fe9dda44  Signal Front-macOS-local.zip",
+  "standaloneSelfTest": "TESTS_OK 2455",
+  "nativeDialogs": "DIALOG_LAYOUT_OK; 32 captures from /private/tmp outside source tree"
+}

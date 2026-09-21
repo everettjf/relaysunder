@@ -126,9 +126,10 @@ public partial class Main
     {
         dragging=false;panningBattle=false;
         quitWasPaused=paused;if(running)paused=true;
+        quitDialog.CancelButtonText=Loc.T("Keep playing");
         quitDialog.DialogText=message;
         openingQuitDialog=true;
-        try{quitDialog.PopupCentered(new Vector2I(500,160));}
+        try{quitDialog.PopupCentered(new Vector2I(540,188));}
         finally{openingQuitDialog=false;}
     }
     private void ToggleFullscreen()
@@ -258,7 +259,11 @@ public partial class Main
         GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
         quitDialog=new ConfirmationDialog{Title=Loc.T("Quit Signal Front"),OkButtonText=Loc.T("Quit game"),CancelButtonText=Loc.T("Keep playing"),Exclusive=true};
         AddChild(quitDialog);
-        quitDialog.Theme=CreateInterfaceTheme();
+        quitDialog.Theme=CreateDialogTheme();
+        quitDialog.DialogAutowrap=true;
+        quitDialog.GetLabel().VerticalAlignment=VerticalAlignment.Top;
+        AlignDialogActions(quitDialog);
+        StylePrimaryAction(quitDialog.GetOkButton());
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);

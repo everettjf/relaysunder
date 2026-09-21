@@ -32,12 +32,17 @@ public partial class Main
         if(!running||sim.Finished||replaySession!=null||IsParticipantSpectator)return;
         if(superCommandDialog==null)
         {
-            superCommandDialog=new AcceptDialog{Title=Loc.T("Super command"),Size=new(460,140),Exclusive=true,Theme=CreateInterfaceTheme()};
-            superCommandInput=new LineEdit{PlaceholderText=Loc.T("Commands: /money, /fast (toggle fast construction and production)"),Position=new(16,40),Size=new(428,36)};
-            superCommandDialog.AddChild(superCommandInput);AddChild(superCommandDialog);
+            superCommandDialog=new AcceptDialog{Title=Loc.T("Super command"),Size=new(460,140),Exclusive=true,Theme=CreateDialogTheme()};
+            superCommandInput=new LineEdit{PlaceholderText="/money",CustomMinimumSize=new(0,38)};
+            var form=new VBoxContainer();
+            var hint=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(400,0)};
+            Loc.Bind(hint,"Commands: /money, /fast (toggle fast construction and production)");form.AddChild(hint);
+            form.AddChild(superCommandInput);superCommandDialog.AddChild(form);AddChild(superCommandDialog);
+            AlignDialogActions(superCommandDialog);
             superCommandDialog.Confirmed+=SubmitSuperCommand;
             superCommandInput.TextSubmitted+=_=>SubmitSuperCommand();
         }
+        superCommandDialog.Title=Loc.T("Super command");Loc.Refresh(superCommandDialog);
         superCommandWorld=sim;superCommandInput!.Text="/";
         superCommandDialog.PopupCentered();superCommandInput.GrabFocus();superCommandInput.CaretColumn=1;
     }

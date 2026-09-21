@@ -5,6 +5,7 @@ using System.Linq;
 namespace SignalFront;
 public partial class Main
 {
+    private HBoxContainer participantColumnHeadings=null!;
     private AcceptDialog participantLobby=null!;
     private OptionButton participantCount=null!,participantPreset=null!;
     private OptionButton participantCopySource=null!,participantCopyTarget=null!;
@@ -24,8 +25,8 @@ public partial class Main
     }
     private void SetupParticipantLobby()
     {
-        participantLobby=new AcceptDialog{Title=Loc.T("Custom battle / 2–6 participants"),Size=new(1100,500),Exclusive=true,DialogHideOnOk=false,Theme=CreateInterfaceTheme()};
-        AddChild(participantLobby);participantLobby.GetOkButton().Text="Start custom battle";
+        participantLobby=new AcceptDialog{Title=Loc.T("Custom battle / 2–6 participants"),Size=new(1100,500),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};
+        AddChild(participantLobby);AlignDialogActions(participantLobby);participantLobby.GetOkButton().Text="Start custom battle";
         var form=new VBoxContainer();participantLobby.AddChild(form);
         participantBattlefield=LobbyChoice(new[]{"Convergence","Tidal Ring"},300);form.AddChild(participantBattlefield);
         var settings=new HBoxContainer();form.AddChild(settings);
@@ -34,7 +35,7 @@ public partial class Main
         participantHuman=new CheckBox{Text="Play as seat 1",ButtonPressed=true};settings.AddChild(participantHuman);
         participantShared=new CheckBox{Text="Share alliance vision"};settings.AddChild(participantShared);
         var profiles=new Button{Text="Model connections"};settings.AddChild(profiles);profiles.Pressed+=ShowParticipantProfiles;
-        var headings=new HBoxContainer();form.AddChild(headings);
+        var headings=new HBoxContainer();participantColumnHeadings=headings;form.AddChild(headings);
         string[] names={"Seat","Faction","Alliance","Rule set","Difficulty","Model connection","Model role"};
         float[] widths={42,120,65,155,105,205,165};
         for(int i=0;i<names.Length;i++)headings.AddChild(new Label{Text=names[i],CustomMinimumSize=new(widths[i],25),SizeFlagsHorizontal=i==0?Control.SizeFlags.Fill:Control.SizeFlags.ExpandFill});
@@ -120,9 +121,23 @@ public partial class Main
             Factions.FromChoice(r.Faction.Selected),participantColors[id],participantSpawns[id],(OpponentDifficulty)r.Difficulty.Selected)
             {RuleSet=(RuleSet)r.Rules.Selected,Model=participantBudgetSettings[id] with{ProfileId=r.Profile.GetItemMetadata(r.Profile.Selected).AsString(),Roles=(ModelRole)r.Roles.Selected}}),participantShared.ButtonPressed,(ParticipantMap)participantBattlefield.Selected);
     }
+    private void AlignParticipantColumns()
+    {
+        for(int column=0;column<participantColumnHeadings.GetChildCount();column++)
+        {
+            var header=participantColumnHeadings.GetChild<Control>(column);
+            float width=header.GetCombinedMinimumSize().X;
+            foreach(var row in participantRows)width=Mathf.Max(width,row.Box.GetChild<Control>(column).GetCombinedMinimumSize().X);
+            header.CustomMinimumSize=new(width,header.CustomMinimumSize.Y);
+            foreach(var row in participantRows)
+            {
+                var cell=row.Box.GetChild<Control>(column);cell.CustomMinimumSize=new(width,cell.CustomMinimumSize.Y);
+            }
+        }
+    }
     private void ShowParticipantLobby()
     {
-        participantLobbyGeneration++;participantLobbyError.Text="";RefreshParticipantProfileChoices();participantLobby.PopupCentered();
+        participantLobbyGeneration++;participantLobbyError.Text="";RefreshParticipantProfileChoices();AlignParticipantColumns();participantLobby.PopupCentered();
     }
     private async System.Threading.Tasks.Task ConfirmParticipantMatch()
     {

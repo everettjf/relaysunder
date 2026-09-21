@@ -11,14 +11,14 @@ public partial class Main
     private readonly HBoxContainer[] participantPlacementRows=new HBoxContainer[6];
     private void SetupParticipantPlacement()
     {
-        participantPlacementDialog=new AcceptDialog{Title=Loc.T("Colors and starting positions"),Size=new(650,440),Exclusive=true,Theme=CreateInterfaceTheme()};
-        participantLobby.AddChild(participantPlacementDialog);var form=new VBoxContainer();participantPlacementDialog.AddChild(form);
+        participantPlacementDialog=new AcceptDialog{Title=Loc.T("Colors and starting positions"),Size=new(650,440),Exclusive=true,Theme=CreateDialogTheme()};
+        participantLobby.AddChild(participantPlacementDialog);AlignDialogActions(participantPlacementDialog);var form=new VBoxContainer();participantPlacementDialog.AddChild(form);
         var header=new HBoxContainer();form.AddChild(header);
-        foreach(var title in new[]{"Seat","Color","Starting position"})header.AddChild(new Label{Text=title,CustomMinimumSize=new(180,28)});
+        foreach(var title in new[]{"Seat","Color","Starting position"})header.AddChild(new Label{Text=title,CustomMinimumSize=new(180,28),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});
         for(int id=0;id<6;id++)
         {
             int owner=id;var row=new HBoxContainer();participantPlacementRows[id]=row;form.AddChild(row);
-            row.AddChild(new Label{Text=(id+1).ToString(),CustomMinimumSize=new(180,34)});
+            row.AddChild(new Label{Text=(id+1).ToString(),CustomMinimumSize=new(180,34),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});
             var color=LobbyChoice(new[]{"Cyan","Coral","Green","Violet","Gold","Blue"},180);
             var spawn=LobbyChoice(new[]{"1","2","3","4","5","6"},180);
             participantColorFields[id]=color;participantSpawnFields[id]=spawn;row.AddChild(color);row.AddChild(spawn);

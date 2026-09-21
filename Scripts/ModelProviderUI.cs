@@ -13,17 +13,20 @@ public partial class Main
     {
         providerDialog=new AcceptDialog{Title=Loc.T("Optional OpenAI-compatible API"),Size=new(620,390),Exclusive=true};
         AddChild(providerDialog);providerDialog.GetOkButton().Text=Loc.T("Apply API settings");
-        providerDialog.Theme=CreateInterfaceTheme();
+        providerDialog.Theme=CreateDialogTheme();
+        AlignDialogActions(providerDialog);
         providerDialog.DialogHideOnOk=false;
         var form=new VBoxContainer();providerDialog.AddChild(form);
-        form.AddChild(new Label{Text=Loc.T("Base URL (include /v1 if required by your server)")});
+        Label Caption(string source){var label=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(560,0)};Loc.Bind(label,source);return label;}
+        form.AddChild(Caption("Base URL (include /v1 if required by your server)"));
         providerUrl=new LineEdit{Text="http://127.0.0.1:1234/v1",CustomMinimumSize=new(560,36)};form.AddChild(providerUrl);
-        form.AddChild(new Label{Text=Loc.T("Model name")});providerName=new LineEdit{PlaceholderText=Loc.T("Exact model ID"),CustomMinimumSize=new(560,36)};form.AddChild(providerName);
-        form.AddChild(new Label{Text=Loc.T("API key (optional; kept only for this session)")});
+        form.AddChild(Caption("Model name"));providerName=new LineEdit{PlaceholderText=Loc.T("Exact model ID"),CustomMinimumSize=new(560,36)};form.AddChild(providerName);
+        form.AddChild(Caption("API key (optional; kept only for this session)"));
         providerKey=new LineEdit{Secret=true,CustomMinimumSize=new(560,36),Text=System.Environment.GetEnvironmentVariable("RA7_AI_API_KEY")??""};form.AddChild(providerKey);
         providerJson=new CheckBox{Text=Loc.T("Request JSON mode (disable if unsupported)"),ButtonPressed=true};form.AddChild(providerJson);
-        form.AddChild(new Label{Text=Loc.T("Rules keep running while the model responds.\nSelecting this provider sends battle observations to your server.")});
-        providerError=new Label();form.AddChild(providerError);
+        form.AddChild(Caption("Rules keep running while the model responds.\nSelecting this provider sends battle observations to your server."));
+        Loc.Bind(providerJson,"Request JSON mode (disable if unsupported)");
+        providerError=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(560,22)};form.AddChild(providerError);
         var config=new ConfigFile();
         if(config.Load(ProviderConfigPath)==Error.Ok)
         {
@@ -85,6 +88,8 @@ public partial class Main
     private void ShowModelProvider()
     {
         providerUrl.Text=brain.CompatibleBaseUrl;providerName.Text=compatibleModelName;providerKey.Text=brain.CompatibleApiKey;providerJson.ButtonPressed=brain.CompatibleJsonMode;
+        providerDialog.Title=Loc.T("Optional OpenAI-compatible API");providerDialog.OkButtonText=Loc.T("Apply API settings");
+        providerName.PlaceholderText=Loc.T("Exact model ID");Loc.Refresh(providerDialog);
         providerError.Text="";providerDialog.PopupCentered(new Vector2I(620,390));
     }
 }
