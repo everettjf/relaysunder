@@ -13,3 +13,5 @@ Validation:
 `quit-after.png` and `lobby-after.png` are unedited native captures. Other captures remain under `/private/tmp/ra7-dialog-verified`. No API request or credential save is performed by the new dialog sweep; capture fields are cleared for secrets.
 
 Theme behavior follows the engine's [AcceptDialog documentation](https://docs.godotengine.org/en/stable/classes/class_acceptdialog.html), [Window theme documentation](https://docs.godotengine.org/en/stable/classes/class_window.html), and [button spacer implementation](https://github.com/godotengine/godot/blob/4.7/scene/gui/dialogs.cpp).
+
+Final macOS export: standalone `TESTS_OK 2455`, signing/package checks and the same 32-view native dialog sweep all pass from outside the source tree. `package.json` binds the candidate to clean implementation commit `c050007`; subsequent documentation changes do not alter the app. Local archive: `dist/Signal Front-macOS-local.zip`. [PR #2](https://github.com/everettjf/ra7/pull/2) is open; no Actions workflows are configured.
