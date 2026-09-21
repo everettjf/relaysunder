@@ -10,12 +10,12 @@ public partial class Main
     private readonly HBoxContainer[] participantBudgetRows=new HBoxContainer[6];
     private void SetupParticipantBudgets()
     {
-        participantBudgetDialog=new AcceptDialog{Title=Loc.T("Model budgets and timing"),Size=new(1050,440),Exclusive=true,Theme=CreateInterfaceTheme()};
-        participantLobby.AddChild(participantBudgetDialog);
+        participantBudgetDialog=new AcceptDialog{Title=Loc.T("Model budgets and timing"),Size=new(1050,440),Exclusive=true,Theme=CreateDialogTheme()};
+        participantLobby.AddChild(participantBudgetDialog);AlignDialogActions(participantBudgetDialog);
         var form=new VBoxContainer();participantBudgetDialog.AddChild(form);
         var headers=new HBoxContainer();form.AddChild(headers);
         foreach(string name in new[]{"Seat","Requests / minute","Requests / match","Tokens / match","Strategy / seconds","Tactics / seconds"})
-            headers.AddChild(new Label{Text=name,CustomMinimumSize=new(name=="Seat"?45:185,32)});
+            headers.AddChild(new Label{Text=name,CustomMinimumSize=new(name=="Seat"?45:185,32),SizeFlagsHorizontal=name=="Seat"?Control.SizeFlags.Fill:Control.SizeFlags.ExpandFill});
         int[] minimum={1,1,1000,10,2},maximum={60,10000,10000000,120,60};
         for(int owner=0;owner<6;owner++)
         {
@@ -23,7 +23,7 @@ public partial class Main
             row.AddChild(new Label{Text=(owner+1).ToString(),CustomMinimumSize=new(45,34),Modulate=new Color(ParticipantColors[owner])});
             for(int column=0;column<5;column++)
             {
-                var field=new SpinBox{MinValue=minimum[column],MaxValue=maximum[column],Step=1,CustomMinimumSize=new(185,34)};
+                var field=new SpinBox{MinValue=minimum[column],MaxValue=maximum[column],Step=1,CustomMinimumSize=new(185,34),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
                 participantBudgetFields[owner,column]=field;row.AddChild(field);
             }
         }

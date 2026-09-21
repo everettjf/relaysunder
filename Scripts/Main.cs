@@ -196,6 +196,7 @@ public partial class Main : Node2D
         GetViewport().SizeChanged+=ApplyResponsiveLayout;
         if(OS.GetCmdlineUserArgs().Contains("--naval-training-audit")){SetProcess(false);_=AuditNavalTraining();return;}
         if(OS.GetCmdlineUserArgs().Contains("--tutorial-flow-audit")){SetProcess(false);_=AuditTutorialFlow();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--dialog-layout-audit")){SetProcess(false);_=AuditDialogLayout();return;}
         if(OS.GetCmdlineUserArgs().Contains("--quit-flow-audit"))
         {RequestQuit();GD.Print("QUIT_CONFIRM_SENT");quitDialog.EmitSignal(ConfirmationDialog.SignalName.Confirmed);return;}
         if(OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")){SetProcess(false);_=AuditAircraftPerformance();return;}

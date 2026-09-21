@@ -31,8 +31,8 @@ public partial class Main
     }
     private void SetupParticipantProfiles()
     {
-        participantProfileDialog=new AcceptDialog{Title=Loc.T("Model connections"),Size=new(670,620),Exclusive=true,DialogHideOnOk=false,Theme=CreateInterfaceTheme()};
-        participantLobby.AddChild(participantProfileDialog);participantProfileDialog.GetOkButton().Text="Save connection";
+        participantProfileDialog=new AcceptDialog{Title=Loc.T("Model connections"),Size=new(670,620),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};
+        participantLobby.AddChild(participantProfileDialog);AlignDialogActions(participantProfileDialog);participantProfileDialog.GetOkButton().Text="Save connection";
         var form=new VBoxContainer();participantProfileDialog.AddChild(form);
         profileSelect=LobbyChoice(new[]{"New connection"},500);form.AddChild(profileSelect);
         LineEdit Field(string title,bool secret=false){form.AddChild(new Label{Text=title});var edit=new LineEdit{CustomMinimumSize=new(600,32),Secret=secret};form.AddChild(edit);return edit;}
