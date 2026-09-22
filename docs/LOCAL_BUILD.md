@@ -143,3 +143,5 @@ Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed
 ## Jev player
 
 Choose **Jev plays / API** to watch Jev control Bastion against the rules AI. Set JEV_API_KEY in your environment or as a literal assignment in ~/.zshrc, or paste it into the session-only password field. The right-hand panel shows decisions and API metrics and collapses from its header. Uncheck Use Jev to control the player through the authenticated local API at 127.0.0.1:18771. Each match has a new token, available from Copy API connection.
+
+New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for all seats. Jev defaults to a 200 ms request interval, adjustable to 100/500/1,000 ms, with one request in flight. New resource fields occupy a broad mineral bed with rock clusters and a mine entrance. Click anywhere in the field to assign a harvester. Starting fields favor the perimeter where land access permits; contested fields remain in the interior. Archived saves retain their original resource layout.

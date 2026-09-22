@@ -13,7 +13,9 @@ public partial class Main
     // A grade has to be readable before a player commits a refinery to it, so the crystal cluster itself carries
     // it: a rich seam is a taller, wider, brighter cluster than a poor one. The amount label still reports the
     // exact figure once the field is visible.
-    private static (Vector2[] Centers,float[] Heights,Color[] Faces) OreArt(OreGrade grade)
+    private static readonly (Vector2[] Centers,float[] Heights,Color[] Faces)[] OreVariants={BuildOreArt(OreGrade.Poor),BuildOreArt(OreGrade.Standard),BuildOreArt(OreGrade.Rich)};
+    private static (Vector2[] Centers,float[] Heights,Color[] Faces) OreArt(OreGrade grade)=>OreVariants[(int)grade];
+    private static (Vector2[] Centers,float[] Heights,Color[] Faces) BuildOreArt(OreGrade grade)
     {
         if(grade==OreGrade.Standard)return (OreCenters,OreHeights,OreFaces);
         bool rich=grade==OreGrade.Rich;
@@ -26,17 +28,17 @@ public partial class Main
         for(int i=0;i<faces.Length;i++)faces[i]=rich?OreFaces[i].Lightened(.12f):OreFaces[i].Darkened(.22f);
         return (centers,heights,faces);
     }
-    private void DrawOreDeposit(Vector2 position,bool depleted,OreGrade grade=OreGrade.Standard)
+    private void DrawOreDeposit(Vector2 position,bool depleted,OreGrade grade=OreGrade.Standard,float size=1)
     {
         var (centers,heights,faces)=OreArt(grade);
-        Diamond(position+new Vector2(1,5),23,12,new Color(.15f,.14f,.10f,.4f));
+        Diamond(position+new Vector2(1,5),23*size,12*size,new Color(.15f,.14f,.10f,.4f));
         int index=0;
         for(int i=0;i<centers.Length;i++)
         {
-            var center=position+centers[i];float height=depleted?3:heights[i];
-            var top=center+new Vector2(0,-height);var left=center+new Vector2(-6,-2);
-            var bottom=center+new Vector2(0,4);var right=center+new Vector2(6,-2);
-            var ridge=center+new Vector2(0,-1);
+            var center=position+centers[i]*size;float height=(depleted?3:heights[i])*size;
+            var top=center+new Vector2(0,-height);var left=center+new Vector2(-6,-2)*size;
+            var bottom=center+new Vector2(0,4)*size;var right=center+new Vector2(6,-2)*size;
+            var ridge=center+new Vector2(0,-1)*size;
             void Face(Vector2 a,Vector2 b,Vector2 c,int face)
             {
                 var color=(depleted?DepletedOreFaces:faces)[face];
@@ -48,4 +50,34 @@ public partial class Main
         }
         RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),OreFacetIndices,oreFacetVertices,oreFacetColors);
     }
+    private void DrawOreField(Ore ore,int known)
+    {
+        // A continuous mineral bed, with irregular clusters rather than a single icon.
+        // Clip each cell against terrain and exploration; no ore is drawn over water or unseen ground.
+        for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++)
+        {
+            float noise=((x*31+y*17+ore.Id)%13+13)%13/13f;
+            var offset=new Vector2(x*.9f,y*.9f);
+            if(offset.Length()>ore.FieldRadius-.25f-noise*.35f)continue;
+            var world=ore.Position+offset;
+            if(!sim.Terrain(Simulation.Cell(world))||!ViewerExplored(world))continue;
+            var point=SurfacePoint(world);
+            Diamond(point,22,12,new Color(new Color(known==0?"57544d":"a48045"),.34f));
+            DrawOreDeposit(point+new Vector2((noise-.5f)*7,noise*3),known==0,ore.Grade,.42f+noise*.27f);
+        }
+        // A low stone cut and timber mine entrance anchor the field; units still
+        // navigate the shared harvest point normally, with no invisible blocker.
+        var gateWorld=ore.Position+new Vector2(-1.4f,-1.4f);
+        if(!sim.Terrain(Simulation.Cell(gateWorld))||!ViewerExplored(gateWorld))gateWorld=ore.Position;
+        var gate=SurfacePoint(gateWorld);
+        DrawColoredPolygon(new[]{gate+new Vector2(-32,8),gate+new Vector2(-26,-16),gate+new Vector2(-9,-26),gate+new Vector2(20,-18),gate+new Vector2(34,8)},new Color("61594c"));
+        DrawColoredPolygon(new[]{gate+new Vector2(-23,-15),gate+new Vector2(-9,-26),gate+new Vector2(20,-18),gate+new Vector2(7,-10)},new Color("91816a"));
+        DrawRect(new Rect2(gate+new Vector2(-11,-12),new Vector2(22,21)),new Color("202729"));
+        DrawLine(gate+new Vector2(-14,9),gate+new Vector2(-14,-15),new Color("b19567"),4);
+        DrawLine(gate+new Vector2(14,9),gate+new Vector2(14,-15),new Color("b19567"),4);
+        DrawLine(gate+new Vector2(-16,-15),gate+new Vector2(16,-15),new Color("c1a87b"),5);
+        DrawLine(gate+new Vector2(-7,3),gate+new Vector2(-16,23),new Color("787c76"),2);
+        DrawLine(gate+new Vector2(7,3),gate+new Vector2(0,23),new Color("787c76"),2);
+    }
+
 }

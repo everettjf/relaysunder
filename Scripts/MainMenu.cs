@@ -82,6 +82,8 @@ public partial class Main
     // Four decisions and one start button, top to bottom: where, against what, and how to be taught.
     private void BuildQuickPage()
     {
+        MenuLabel(menuQuickPage,"Starting credits",new(MenuPad,MenuPageTop+282),new(185,30),12,muted);
+        var funds=StartingFundsChoice();funds.Position=new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+280);funds.Size=new(MenuHalfButton,30);menuQuickPage.AddChild(funds);
         MenuLabel(menuQuickPage,"BATTLEFIELD",new(MenuPad,MenuPageTop),new(MenuContentWidth,14),10,muted);
         // One entry: the current map, and a page to choose another one.
         mapEntryButton=ButtonAt(menuQuickPage,"",new(MenuPad,MenuPageTop+16),new(MenuContentWidth,30),ShowMapPicker);
@@ -241,7 +243,9 @@ public partial class Main
             }
             var quickControls=Descendants(menuQuickPage).OfType<Control>().Count(c=>c.Visible&&c is Button or OptionButton or HSlider);
             var advancedControls=Descendants(menuAdvancedPage).OfType<Control>().Count(c=>c.Visible&&c is Button or OptionButton or HSlider);
-            if(quickControls>6)
+            if(!fundsChoices.Any(choice=>Descendants(menuQuickPage).Contains(choice)))
+                throw new Exception("Quick start page lost its starting credits selector");
+            if(quickControls>7)
                 throw new Exception($"Quick start page lists {quickControls} interactive controls; keep the first screen minimal");
             foreach(var advancedOnly in new Control[]{models,level,factionChoice,interval})
                 if(Descendants(menuQuickPage).Contains(advancedOnly))

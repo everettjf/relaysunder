@@ -28,7 +28,9 @@ public partial class Main
         participantLobby=new AcceptDialog{Title=Loc.T("Custom battle / 2–6 participants"),Size=new(1100,500),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};
         AddChild(participantLobby);AlignDialogActions(participantLobby);participantLobby.GetOkButton().Text="Start custom battle";
         var form=new VBoxContainer();participantLobby.AddChild(form);
-        participantBattlefield=LobbyChoice(new[]{"Convergence","Tidal Ring"},300);form.AddChild(participantBattlefield);
+        var mapSettings=new HBoxContainer();form.AddChild(mapSettings);
+        participantBattlefield=LobbyChoice(new[]{"Convergence","Tidal Ring"},300);mapSettings.AddChild(participantBattlefield);
+        mapSettings.AddChild(new Label{Text="Starting credits"});mapSettings.AddChild(StartingFundsChoice());
         var settings=new HBoxContainer();form.AddChild(settings);
         participantCount=LobbyChoice(new[]{"2","3","4","5","6"},70);participantCount.Select(1);settings.AddChild(participantCount);
         participantPreset=LobbyChoice(new[]{"Free for all","Player versus computers","Custom alliances"},230);settings.AddChild(participantPreset);
@@ -158,7 +160,7 @@ public partial class Main
     {
         StopParticipantModels();lastParticipantMatch=config;
         // Share ordinary battle reset paths; replace the world before the next frame.
-        StartMatch();sim=new Simulation(participants:config,adaptiveParticipantLayout:true);model=RulesOnlyModel;
+        StartMatch();sim=new Simulation(participants:config,adaptiveParticipantLayout:true,startingCredits:startingFunds,wideOreFields:true);model=RulesOnlyModel;
         spectatorOwner=-1;selected.Clear();placing=null;ResetBattleCamera();RefreshTerrainStyle();
         SaveParticipantSetup(config);UpdateParticipantView();
     }

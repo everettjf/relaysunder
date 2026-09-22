@@ -15,6 +15,7 @@ public static class Tests
         {
             await JevTests.Run(Check);
             if(OS.GetCmdlineUserArgs().Contains("--jev-only")){GD.Print("TESTS_OK "+count);tree.Quit();return;}
+            ResourceSetupTests.Run(Check);
             UnitPresenceTests.Run(Check);
             PlayerBaseDefenseTests.Run(Check);
             ComputerTechnologyBudgetTests.Run(Check);

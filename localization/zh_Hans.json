@@ -969,5 +969,7 @@
   "Assign idle harvester to ore": "派遣空闲矿车采矿",
   "Attack visible enemy": "攻击可见敌军",
   "Waiting for controller": "等待控制器",
-  "Custom battle": "自定义战斗"
+  "Custom battle": "自定义战斗",
+  "Starting credits": "初始资金",
+  "Decision interval": "决策间隔"
 }

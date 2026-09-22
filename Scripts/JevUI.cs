@@ -12,6 +12,8 @@ public partial class Main
     private AcceptDialog jevDialog=null!;
     private LineEdit jevKey=null!;
     private CheckBox jevUseModel=null!;
+    private OptionButton jevCadence=null!;
+    private static readonly double[] JevIntervals={.1,.2,.5,1};
     private Label jevSetupStatus=null!;
     private PanelContainer jevPanel=null!;
     private VBoxContainer jevDetails=null!;
@@ -40,6 +42,10 @@ public partial class Main
         jevDialog=new AcceptDialog{Title=Loc.T("Jev player"),Size=new(490,280),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};AddChild(jevDialog);
         var form=new VBoxContainer();jevDialog.AddChild(form);
         var description=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(450,48)};Loc.Bind(description,"Jev controls Bastion. Watch a match against the rules AI.");form.AddChild(description);
+        var setup=new HBoxContainer();form.AddChild(setup);
+        var fundsLabel=new Label();Loc.Bind(fundsLabel,"Starting credits");setup.AddChild(fundsLabel);setup.AddChild(StartingFundsChoice());
+        var timing=new HBoxContainer();form.AddChild(timing);var timingLabel=new Label();Loc.Bind(timingLabel,"Decision interval");timing.AddChild(timingLabel);
+        jevCadence=new OptionButton();foreach(double seconds in JevIntervals)jevCadence.AddItem($"{seconds*1000:0} ms");jevCadence.Select(1);timing.AddChild(jevCadence);
         jevKey=new LineEdit{Secret=true,PlaceholderText="JEV_API_KEY",CustomMinimumSize=new(440,36)};form.AddChild(jevKey);
         jevUseModel=new CheckBox{Text=Loc.T("Use Jev (uncheck for external API control)"),ButtonPressed=true};form.AddChild(jevUseModel);Loc.Bind(jevUseModel,"Use Jev (uncheck for external API control)");
         jevSetupStatus=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(440,52)};form.AddChild(jevSetupStatus);
@@ -73,7 +79,7 @@ public partial class Main
         catch(Exception){jevSetupStatus.Text=Loc.T("Could not open local API port 18771.");return;}
         var config=new MatchParticipants(new[]{new ParticipantConfig(0,0,ParticipantController.ExternalAgent,Faction.Bastion,0,0),new ParticipantConfig(1,1,ParticipantController.Computer,Faction.Veil,1,1)});
         if(models.ItemCount==0){AddModelChoice(RulesOnlyModel);models.Select(0);}
-        StartParticipantMatch(config);agentServer=server;agentSession=new(sim,0);if(useModel)jev=new(agentSession,key);
+        StartParticipantMatch(config);agentServer=server;agentSession=new(sim,0);if(useModel)jev=new(agentSession,key,intervalSeconds:JevIntervals[Math.Max(0,jevCadence.Selected)]);
         jevKey.Text="";jevDialog.Hide();jevExpanded=true;jevDetails.Visible=true;jevPanel.Size=Vector2.Zero;
         if(!replayRecording)ToggleReplayRecording();UpdateJevPanel();
     }
@@ -108,7 +114,7 @@ public partial class Main
             jevFeed.Text=string.Join("\n",recent.Select(e=>$"{(e.Applied?"✓":"×")} {AgentActionLabel(e.Action)}"));return;
         }
         jevDeadline.Visible=true;
-        jevMetrics.Text=$"{jev.Model}\n"+Loc.F("Calls {0}   Applied {1}   Errors {2}",jev.Calls,jev.Applied,jev.Errors)+"\n"+Loc.F("Latency {0} ms   Late {1}   Tokens {2}",(int)jev.LastLatency,jev.Late,jev.Tokens);
+        jevMetrics.Text=$"{jev.Model} · {jev.IntervalSeconds*1000:0} ms\n"+Loc.F("Calls {0}   Applied {1}   Errors {2}",jev.Calls,jev.Applied,jev.Errors)+"\n"+Loc.F("Latency {0} ms   Late {1}   Tokens {2}",(int)jev.LastLatency,jev.Late,jev.Tokens);
         jevDeadline.Value=jev.DeadlineRemaining;
         jevAction.Text=Loc.T(jev.State=="Deciding"?"Choosing from legal actions":"Latest decision")+"\n"+(last==null?Loc.T("Waiting for Jev"):AgentActionLabel(last.Action));
         var selected=jev.Choices.FirstOrDefault(c=>c.Channel=="economy")??jev.Choices.FirstOrDefault();

@@ -28,6 +28,7 @@ public partial class Main
         {
             var config=new ConfigFile();
             if(config.Load(SessionPath)!=Error.Ok)return;
+            SetStartingFunds(config.GetValue("setup","starting_credits",5000).AsInt32());
             SavedMap=config.GetValue("setup","map",0).AsInt32();
             SavedFaction=config.GetValue("setup","faction",0).AsInt32();
             SavedDifficulty=config.GetValue("setup","difficulty",1).AsInt32();
@@ -51,6 +52,7 @@ public partial class Main
         try
         {
             var config=new ConfigFile();
+            config.SetValue("setup","starting_credits",startingFunds);
             config.SetValue("setup","map",mapChoice.Selected);
             config.SetValue("setup","faction",factionChoice.Selected);
             config.SetValue("setup","difficulty",difficultyChoice.Selected);

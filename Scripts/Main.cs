@@ -192,6 +192,7 @@ public partial class Main : Node2D
         droneBodyBakeTask=BakeDroneBodies();
         ApplyResponsiveLayout();
         GetViewport().SizeChanged+=ApplyResponsiveLayout;
+        if(OS.GetCmdlineUserArgs().Contains("--resource-review")){SetProcess(false);_=ReviewResources();return;}
         if(OS.GetCmdlineUserArgs().Contains("--jev-live-audit")||OS.GetCmdlineUserArgs().Contains("--jev-ui-audit")){SetProcess(false);_=AuditJev(OS.GetCmdlineUserArgs().Contains("--jev-live-audit"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-training-audit")){SetProcess(false);_=AuditNavalTraining();return;}
         if(OS.GetCmdlineUserArgs().Contains("--tutorial-flow-audit")){SetProcess(false);_=AuditTutorialFlow();return;}
@@ -328,7 +329,7 @@ public partial class Main : Node2D
         battleZoom=1;battleOffset=Vector2.Zero;panningBattle=false;
         if(models.ItemCount==0)return;
         airControlsFixture=false;drillMode=false;tutorial=null;navalTraining=false;
-        session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,Factions.FromChoice(factionChoice.Selected),Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected))){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
+        session.Cancel();session.Dispose();session=new();pending=null;sim=new(mapChoice.Selected,Factions.FromChoice(factionChoice.Selected),Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)),startingCredits:startingFunds,wideOreFields:true){Difficulty=(OpponentDifficulty)difficultyChoice.Selected};targetingSupport=false;buildTab.Visible=true;trainTab.Visible=false;selected.Clear();groups.Clear();placing=null;commandFeedbackUntil=-1;requests=0;ResetAiMetrics();cursor=0;nextDecision=0;accumulator=0;
         model=ModelChoiceName(models.Selected);tactical=level.Selected==0;foreach(var u in sim.Units)u.AiLevel=tactical?1:0;foreach(var t in sim.Teams)t.DefaultAi=tactical?1:0;decisionInterval=(float)interval.Value;
         running=true;paused=false;attackMove=false;menu.Visible=false;result.Visible=false;sidebar.Visible=true;status=Loc.T(model==RulesOnlyModel?"Rules active / manual tactical commands":"Preparing unit decisions");lastEvent=Loc.T("Right-click to command. Q returns AI control.");
         ResetBattleCamera();
@@ -753,7 +754,7 @@ public partial class Main : Node2D
                 var ownLifter=target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
                 if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
                 if(target==null&&!sim.InAirBounds(p))return;
-                var oreTarget=sim.Ores.Where(o=>ViewerExplored(o.Position)&&Project(o.Position).DistanceTo(b.Position)<25*battleZoom).FirstOrDefault();
+                var oreTarget=sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?SurfaceUnproject(b.Position).DistanceTo(o.Position)<=o.FieldRadius:Project(o.Position).DistanceTo(b.Position)<25*battleZoom)).FirstOrDefault();
                 var ordered=sim.Units.Where(u=>u.Alive&&!u.Building&&selected.Contains(u.Id)).ToArray();
                 bool relayClicked=RelayHit(b.Position);
                 var movers=ordered.Where(u=>!(relayClicked&&u.Kind is Kind.Infantry or Kind.Rocket)&&!(u.Kind==Kind.Harvester&&oreTarget!=null)).ToArray();

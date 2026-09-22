@@ -67,6 +67,8 @@ public sealed class JevDriver : IDisposable
     private double next,started,totalLatency;
     private readonly Func<double> now;
     public bool Paused { get=>paused; set {paused=value;if(value&&pending!=null)pendingInvalidated=true;} }
+    public const int MaxCalls=10000,MaxInputTokens=20000000;
+    public double IntervalSeconds {get;}
     public int Calls,Errors,Late,Applied,Rejected,Tokens;
     public string State="Ready",Model="jev-1.13.0",LastError="";
     public JevChoice[] Choices=Array.Empty<JevChoice>();
@@ -74,9 +76,9 @@ public sealed class JevDriver : IDisposable
     public double LastLatency;
     public double AverageLatency=>Calls-Errors>0?totalLatency/(Calls-Errors):0;
     public double DeadlineRemaining=>pending==null?0:Math.Max(0,8-(now()-started));
-    public JevDriver(AgentSession session,string key,Func<double>? clock=null,HttpMessageHandler? handler=null)
-    {Session=session;client=new(key,handler);now=clock??(()=>Stopwatch.GetTimestamp()/(double)Stopwatch.Frequency);}
-    public object Status()=>new{session=Session.Id,owner=Session.Owner,state=State,model=Model,calls=Calls,errors=Errors,late=Late,applied=Applied,rejected=Rejected,inputTokens=Tokens,lastLatencyMs=LastLatency,averageLatencyMs=AverageLatency,lastError=LastError,paused=Paused,choices=Choices,candidates=Candidates,deadlineSeconds=DeadlineRemaining};
+    public JevDriver(AgentSession session,string key,Func<double>? clock=null,HttpMessageHandler? handler=null,double intervalSeconds=.2)
+    {IntervalSeconds=double.IsFinite(intervalSeconds)?Math.Clamp(intervalSeconds,.1,2):.2;Session=session;client=new(key,handler);now=clock??(()=>Stopwatch.GetTimestamp()/(double)Stopwatch.Frequency);}
+    public object Status()=>new{session=Session.Id,owner=Session.Owner,state=State,model=Model,intervalMs=IntervalSeconds*1000,requestLimit=MaxCalls,calls=Calls,errors=Errors,late=Late,applied=Applied,rejected=Rejected,inputTokens=Tokens,lastLatencyMs=LastLatency,averageLatencyMs=AverageLatency,lastError=LastError,paused=Paused,choices=Choices,candidates=Candidates,deadlineSeconds=DeadlineRemaining};
     public void Tick(bool gamePaused=false)
     {
         double time=now();if(gamePaused&&pending!=null)pendingInvalidated=true;
@@ -98,11 +100,11 @@ public sealed class JevDriver : IDisposable
         }
         if(!Session.Active){State="Match ended";return;}
         if(Paused||gamePaused){State="Paused";return;}
-        if(Calls>=2000||Tokens>=4000000){State="Budget reached";return;}
+        if(Calls>=MaxCalls||Tokens>=MaxInputTokens){State="Budget reached";return;}
         if(pending!=null||time<next)return;
         packet=Session.Decide();Candidates=packet.Candidates;
-        if(Candidates.All(c=>c.Action=="wait")){State="Watching";next=time+2;return;}
-        pendingInvalidated=false;Calls++;State="Deciding";started=time;next=time+2;pending=client.Choose(packet,cancellation.Token);
+        if(Candidates.All(c=>c.Action=="wait")){State="Watching";next=time+IntervalSeconds;return;}
+        pendingInvalidated=false;Calls++;State="Deciding";started=time;next=time+IntervalSeconds;pending=client.Choose(packet,cancellation.Token);
     }
     public void Dispose(){cancellation.Cancel();client.Dispose();if(pending!=null)_=pending.ContinueWith(t=>{_ = t.Exception;},TaskContinuationOptions.OnlyOnFaulted);}
 }

@@ -22,6 +22,7 @@ public sealed class AgentSession
     private readonly Dictionary<string,(AgentDecision Decision,float At)> snapshots=new();
     private readonly Dictionary<string,(string Payload,AgentReceipt Receipt)> receipts=new();
     private long sequence;
+    private readonly Dictionary<Kind,Vector2> buildSites=new();
     public bool Active=>!World.Finished&&World.Lifecycle?.IsActive(Owner)==true;
     public AgentSession(Simulation world,int owner)
     {
@@ -37,7 +38,7 @@ public sealed class AgentSession
             map=new{width=s.Width,height=s.Height,relay=new{x=s.RelayPosition.X,y=s.RelayPosition.Y,owner=s.RelayOwner}},
             own=s.Units.Where(u=>u.Alive&&u.Team==Owner).Select(u=>new{id=u.Id,kind=u.Kind.ToString(),hp=u.Hp,maxHp=u.MaxHp,x=u.Position.X,y=u.Position.Y,construction=u.Construction,action=u.Action,cargo=u.Cargo,revision=u.Revision,queue=u.Queue.Select(q=>q.Kind.ToString())}).ToArray(),
             visible=s.Units.Where(u=>u.Alive&&u.Team!=Owner&&s.CanSee(Owner,u)).Select(u=>new{id=u.Id,owner=u.Team,kind=u.Kind.ToString(),hp=u.Hp,x=u.Position.X,y=u.Position.Y,hostile=s.AreHostile(Owner,u.Team)}).ToArray(),
-            ores=s.Ores.Where(o=>s.IsExplored(Owner,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=s.KnownOreAmount(Owner,o)}).ToArray()};
+            ores=s.Ores.Where(o=>s.IsExplored(Owner,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=s.KnownOreAmount(Owner,o),radius=o.FieldRadius}).ToArray()};
     }
     public AgentDecision Decide()
     {
@@ -54,11 +55,17 @@ public sealed class AgentSession
             foreach(var kind in Content.Buildings)
             {
                 if(s.BuildRequirement(Owner,kind)!="")continue;
-                var sites=(from x in Enumerable.Range(0,s.Width) from y in Enumerable.Range(0,s.Height)
-                    let p=new Vector2(x,y) where s.IsExplored(Owner,p)&&s.CanBuild(Owner,kind,p)==""
-                    orderby kind==Kind.Refinery?s.Ores.Where(o=>s.IsExplored(Owner,o.Position)&&s.KnownOreAmount(Owner,o)>0).Select(o=>o.Position.DistanceSquaredTo(p)).DefaultIfEmpty(100000).Min():p.DistanceSquaredTo(home)
-                    select p).Take(1).ToArray();
-                if(sites.Length>0){var def=Content.Get(kind);Add("build_"+kind,"economy",$"Build {kind}: cost {def.Cost}, power {def.Power}, prerequisite {def.Prereq}","build",kind,point:sites[0]);}
+                if(!buildSites.TryGetValue(kind,out var site)||s.CanBuild(Owner,kind,site)!="")
+                {
+                    var knownOre=s.Ores.Where(o=>s.IsExplored(Owner,o.Position)&&s.KnownOreAmount(Owner,o)>0).ToArray();
+                    var sites=(from x in Enumerable.Range(0,s.Width) from y in Enumerable.Range(0,s.Height)
+                        let p=new Vector2(x,y) where s.IsExplored(Owner,p)
+                        orderby kind==Kind.Refinery?knownOre.Select(o=>o.Position.DistanceSquaredTo(p)).DefaultIfEmpty(100000).Min():p.DistanceSquaredTo(home)
+                        select p).Where(p=>s.CanBuild(Owner,kind,p)=="").Take(1).ToArray();
+                    if(sites.Length==0)continue;
+                    site=sites[0];buildSites[kind]=site;
+                }
+                var def=Content.Get(kind);Add("build_"+kind,"economy",$"Build {kind}: cost {def.Cost}, power {def.Power}, prerequisite {def.Prereq}","build",kind,point:site);
             }
             foreach(var kind in Content.Troops)
             {

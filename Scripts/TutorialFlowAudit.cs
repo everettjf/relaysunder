@@ -16,7 +16,7 @@ public partial class Main
                 mapChoice.Select(map);factionChoice.Select(faction);UpdateMenuStartHint();
                 if(!menuStartHint.Text.Contains(Loc.T(Factions.FromChoice(faction).ToString())))throw new Exception("Training start summary describes wrong faction");
                 MenuButton("GUIDED TRAINING").EmitSignal(Button.SignalName.Pressed);
-                if(tutorial==null||sim.ComputerEnabled||sim.Teams[0].Credits!=1200||sim.Teams[0].Faction!=Factions.FromChoice(faction))throw new Exception("Training opening differs from real starting economy");
+                if(tutorial==null||sim.ComputerEnabled||sim.Teams[0].Credits!=startingFunds||sim.Teams[0].Faction!=Factions.FromChoice(faction))throw new Exception("Training opening differs from real starting economy");
                 void StepTo(int stage,float limit=120)
                 {
                     float deadline=sim.Time+limit;
@@ -59,7 +59,7 @@ public partial class Main
                 GD.Print($"TUTORIAL_FLOW_CASE_OK map={map} faction={sim.Teams[0].Faction} time={sim.Time:F1} earned={sim.Teams[0].Earned} spent={sim.Teams[0].Spent} stages={tutorial.Stage}");
                 if(!debriefSkirmish.Visible||outcome.Text!="TRAINING COMPLETE")throw new Exception("Training completion has no clear next-match action");
                 debriefSkirmish.EmitSignal(Button.SignalName.Pressed);
-                if(tutorial!=null||drillMode||navalTraining||sim.Finished||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=1200||sim.MapIndex!=map||sim.Teams[0].Faction!=Factions.FromChoice(faction)||result.Visible)
+                if(tutorial!=null||drillMode||navalTraining||sim.Finished||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=startingFunds||sim.MapIndex!=map||sim.Teams[0].Faction!=Factions.FromChoice(faction)||result.Visible)
                     throw new Exception("Graduation failed to start a fresh ordinary skirmish");
                 ShowMenu();
             }

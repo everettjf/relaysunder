@@ -16,7 +16,7 @@ public sealed partial class Simulation
         if(point.DistanceTo(refinery.Position)<1)
         {refinery.MiningRally=-1;refinery.Rally=refinery.Position;message="New harvesters: automatic ore selection.";return true;}
         var ore=Ores.Where(o=>IsExplored(refinery.Team,o.Position)&&KnownOreAmount(refinery.Team,o)>0&&
-            o.Position.DistanceTo(point)<1.2f&&refinery.Position.DistanceTo(o.Position)<5)
+            o.Position.DistanceTo(point)<Mathf.Max(1.2f,o.FieldRadius)&&refinery.Position.DistanceTo(o.Position)<5)
             .OrderBy(o=>o.Position.DistanceSquaredTo(point)).FirstOrDefault(o=>RefineryCanReach(refinery,o));
         if(ore==null)return false;
         refinery.MiningRally=ore.Id;refinery.Rally=ore.Position;

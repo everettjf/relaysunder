@@ -23,13 +23,13 @@ public partial class Main
             // Session setup round-trips through its file (the audit skips the player's own session file).
             string previousSessionPath=SessionPath;
             SessionPath=ProjectSettings.GlobalizePath("user://session-fixture.cfg");
-            mapChoice.Select(3);factionChoice.Select(1);difficultyChoice.Select(0);
+            mapChoice.Select(3);factionChoice.Select(1);difficultyChoice.Select(0);SetStartingFunds(10000);
             SaveSessionSettings();
-            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(2);
+            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(2);SetStartingFunds(1200);
             ReloadSessionSettings();
-            if(mapChoice.Selected!=3||factionChoice.Selected!=1||difficultyChoice.Selected!=0)
+            if(mapChoice.Selected!=3||factionChoice.Selected!=1||difficultyChoice.Selected!=0||startingFunds!=10000||fundsChoices.Any(c=>StartingFundsOptions[c.Selected]!=10000))
                 throw new Exception($"Session settings did not round-trip (map {mapChoice.Selected}, faction {factionChoice.Selected}, difficulty {difficultyChoice.Selected})");
-            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(1);SyncMapEntry();UpdateMenuStartHint();
+            mapChoice.Select(0);factionChoice.Select(0);difficultyChoice.Select(1);SetStartingFunds(5000);SyncMapEntry();UpdateMenuStartHint();
             try{System.IO.File.Delete(SessionPath);}catch(System.Exception){}
             SessionPath=previousSessionPath;
             AuditPauseInteraction();

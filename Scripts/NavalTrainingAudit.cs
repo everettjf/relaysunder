@@ -44,7 +44,7 @@ public partial class Main
             var completedWorld=sim;
             if(!debriefSkirmish.Visible||!debriefSkirmish.Text.Contains("Tidal Reach"))throw new Exception("Naval graduation does not identify its next battlefield");
             debriefSkirmish.EmitSignal(Button.SignalName.Pressed);
-            if(navalTraining||sim.MapIndex!=2||model!=RulesOnlyModel||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=1200)
+            if(navalTraining||sim.MapIndex!=2||model!=RulesOnlyModel||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=startingFunds)
                 throw new Exception("Naval graduation lost map/mode or retained training state");
             GD.Print("NAVAL_GRADUATION_OK: Tidal Reach rules-only skirmish, fresh economy and enabled opponent");
             sim=completedWorld;navalTraining=true;result.Visible=true;UpdateDebrief();

@@ -93,6 +93,7 @@ public sealed class Ore(int id, Vector2 position)
     public const int PoorAmount=6000,StandardAmount=8000,RichAmount=15000;
     public int Id=id;
     public Vector2 Position=position;
+    public float FieldRadius; // Zero in archived saves: retains the original compact deposit.
     public OreGrade Grade=OreGrade.Standard;
     public int Amount=StandardAmount;
 }
@@ -158,14 +159,15 @@ public sealed partial class Simulation
     private int nextId;
     private float directorAt;
     public int MapIndex {get;private set;}
-    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true,MatchParticipants? participants=null,bool adaptiveParticipantLayout=false)
+    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true,MatchParticipants? participants=null,bool adaptiveParticipantLayout=false,int startingCredits=1200,bool wideOreFields=false)
     {
+        if(startingCredits is <0 or >100000)throw new ArgumentOutOfRangeException(nameof(startingCredits));
         if(mapIndex<0||mapIndex>=Maps.All.Length||!expandedMap&&mapIndex>=Maps.LegacyCount)throw new ArgumentOutOfRangeException(nameof(mapIndex));
         Participants=participants;AdaptiveParticipantLayout=participants!=null&&adaptiveParticipantLayout;
         if(AdaptiveParticipantLayout)ParticipantRulesRevision=20;
         Lifecycle=participants==null?null:new ParticipantLifecycle(participants);
         participantMap=participants==null?null:ParticipantBattlefield.Create(participants.Players.Count,participants.Battlefield,AdaptiveParticipantLayout);
-        Teams=Enumerable.Range(0,participants?.Players.Count??2).Select(_=>new Economy()).ToArray();
+        Teams=Enumerable.Range(0,participants?.Players.Count??2).Select(_=>new Economy{Credits=startingCredits}).ToArray();
         directorTimes=new float[Teams.Length];
         if(participants!=null)foreach(var player in participants.Players)Teams[player.Id].Faction=player.Faction;
         else {Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;}
@@ -181,6 +183,7 @@ public sealed partial class Simulation
         for(int i=0;i<map.Ore.Length;i++)Ores.Add(new Ore(10000+i,map.Ore[i]));
         if(participants==null){Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));}
         else foreach(var player in participants.Players)Spawn(player.Id,Kind.Base,ParticipantBattlefield.Start(participants.Players.Count,player.SpawnSlot,AdaptiveParticipantLayout));
+        if(wideOreFields)ExpandOreFields();
         AssignOreGrades();
         foreach (int team in Enumerable.Range(0,Teams.Length))
         {
@@ -667,7 +670,7 @@ public sealed partial class Simulation
         }
         foreach(var strategy in ModelStrategies.Values.Where(p=>p.Until>Time).OrderBy(p=>p.Owner))
         {Mix(strategy.Owner);Mix(strategy.Enemy);MixText(strategy.Production);Mix(strategy.Expand?1:0);Mix((long)MathF.Round(strategy.Until*1000));}
-        foreach(var ore in Ores.OrderBy(o=>o.Id)){Mix(ore.Id);Mix(ore.Amount);}
+        foreach(var ore in Ores.OrderBy(o=>o.Id)){Mix(ore.Id);Mix(ore.Amount);if(ore.FieldRadius>0){MixText("ore-field-v1");Mix((long)MathF.Round(ore.FieldRadius*1000));Mix((long)MathF.Round(ore.Position.X*1000));Mix((long)MathF.Round(ore.Position.Y*1000));}}
         foreach(var unit in Units.OrderBy(u=>u.Id))
         {
             if(ParticipantRulesRevision>=13){Mix(unit.PulseSource);Mix((long)MathF.Round(unit.PulseUntil*1000));Mix((long)MathF.Round(unit.PulseCenter.X*1000));Mix((long)MathF.Round(unit.PulseCenter.Y*1000));}
@@ -787,7 +790,7 @@ public sealed partial class Simulation
         if(p.DistanceTo(RelayPosition)<2)return "Keep the relay approach clear.";
         var blocker=Units.FirstOrDefault(u=>u.Alive&&!u.Airborne&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f));
         if(blocker!=null)return blocker.Building?"Leave more space between buildings.":"Area occupied.";
-        if(Ores.Any(o=>o.Position.DistanceTo(p)<1.8f))return "Too close to ore.";
+        if(Ores.Any(o=>o.Position.DistanceTo(p)<Math.Max(1.8f,o.FieldRadius+.3f)))return "Too close to ore.";
         return "";
     }
     public bool Build(int team,Kind kind,Vector2 p,out string message,bool external=false)

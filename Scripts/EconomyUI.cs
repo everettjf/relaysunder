@@ -285,7 +285,7 @@ public partial class Main
         foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
             int known=ViewerOreAmount(ore);
-            DrawOreDeposit(Project(ore.Position),known==0,ore.Grade);
+            if(ore.FieldRadius>0)DrawOreField(ore,known);else DrawOreDeposit(Project(ore.Position),known==0,ore.Grade);
         }
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {

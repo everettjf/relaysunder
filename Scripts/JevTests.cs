@@ -56,8 +56,18 @@ public static class JevTests
             check(driver.Late==1&&driver.Applied==0,"Jev: pausing invalidates a pending decision even after resuming");
             clock=3;driver.Tick();await Task.Delay(30);driver.Tick();
             check(driver.Applied>0,"Jev: a fresh decision after resume executes");
-            driver.Calls=2000;clock=6;driver.Tick();
+            driver.Calls=JevDriver.MaxCalls;clock=6;driver.Tick();
             check(driver.State=="Budget reached","Jev: request budget stops paid calls");
+        }
+        world=World();session=new(world,0);packet=session.Decide();
+        double cadenceClock=0;
+        using(var fast=new JevDriver(session,"test-only",()=>cadenceClock,new FakeHandler()))
+        {
+            fast.Tick();await Task.Delay(30);fast.Tick();cadenceClock=.199;fast.Tick();
+            check(fast.Calls==1,"Jev: 200ms cadence does not issue early requests");
+            cadenceClock=.2;fast.Tick();
+            check(fast.Calls==2&&fast.IntervalSeconds==.2,"Jev: next request starts at 200ms without a two-second floor");
+            fast.Tick();check(fast.Calls==2,"Jev: high-frequency loop never queues duplicate in-flight calls");
         }
         world=World();session=new(world,0);packet=session.Decide();
         var portProbe=new System.Net.Sockets.TcpListener(IPAddress.Loopback,0);portProbe.Start();int port=((IPEndPoint)portProbe.LocalEndpoint).Port;portProbe.Stop();

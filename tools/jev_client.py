@@ -21,7 +21,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:18771')
     parser.add_argument('--calls', type=int, default=120, help='Maximum paid model calls')
+    parser.add_argument("--interval", type=float, default=.2, help="Seconds between request starts (minimum 0.1)")
     args = parser.parse_args()
+    if not .1 <= args.interval <= 2:
+        parser.error("Interval must be between 0.1 and 2 seconds")
     args.url = args.url.rstrip('/')
     if args.url != 'http://127.0.0.1:18771':
         parser.error('Use the game loopback endpoint http://127.0.0.1:18771')
@@ -46,7 +49,7 @@ def main():
                         'Choose one legal action; other channels decide independently.',
                         'criteria': {c['Id']: c['Label'] for c in candidates}}
             if not questions:
-                time.sleep(2)
+                time.sleep(args.interval)
                 continue
             answer = request('https://api.typesafe.ai/v1/systemone', key, {
                 'model': 'jev-1.13.0', 'state': packet['Observation'], 'questions': questions})
@@ -63,7 +66,7 @@ def main():
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
             print('Request failed or returned an invalid response; stopping. No credentials logged.')
             return 1
-        time.sleep(max(0, 2 - (time.monotonic() - started)))
+        time.sleep(max(0, args.interval - (time.monotonic() - started)))
     return 0
 
 
