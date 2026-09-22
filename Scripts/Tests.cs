@@ -13,6 +13,8 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            await JevTests.Run(Check);
+            if(OS.GetCmdlineUserArgs().Contains("--jev-only")){GD.Print("TESTS_OK "+count);tree.Quit();return;}
             UnitPresenceTests.Run(Check);
             PlayerBaseDefenseTests.Run(Check);
             ComputerTechnologyBudgetTests.Run(Check);

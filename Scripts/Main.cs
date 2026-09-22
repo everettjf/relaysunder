@@ -174,7 +174,7 @@ public partial class Main : Node2D
         SetupMainMenu();
         SetupDebrief();
         SetupModelProviderUI();
-        SetupParticipantLobby();SetupParticipantProfiles();SetupParticipantView();
+        SetupParticipantLobby();SetupParticipantProfiles();SetupParticipantView();SetupJev();
         sidebar.Visible=false;
         supportButton=ButtonAt(ui,"Support [R]",new(205,105),new(300,32),BeginSupport);supportButton.Visible=false;supportButton.TooltipText=Loc.T("Operational factory, full power, $400. 90s cooldown, 2.5s warning. Interrupt by destroying/disabling the factory or cutting power.");
         SetupAiDiagnostics();
@@ -192,6 +192,7 @@ public partial class Main : Node2D
         droneBodyBakeTask=BakeDroneBodies();
         ApplyResponsiveLayout();
         GetViewport().SizeChanged+=ApplyResponsiveLayout;
+        if(OS.GetCmdlineUserArgs().Contains("--jev-live-audit")||OS.GetCmdlineUserArgs().Contains("--jev-ui-audit")){SetProcess(false);_=AuditJev(OS.GetCmdlineUserArgs().Contains("--jev-live-audit"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-training-audit")){SetProcess(false);_=AuditNavalTraining();return;}
         if(OS.GetCmdlineUserArgs().Contains("--tutorial-flow-audit")){SetProcess(false);_=AuditTutorialFlow();return;}
         if(OS.GetCmdlineUserArgs().Contains("--dialog-layout-audit")){SetProcess(false);_=AuditDialogLayout();return;}
@@ -337,7 +338,7 @@ public partial class Main : Node2D
         RefreshTerrainStyle();
         GD.Print($"MATCH_START model={model} tactical={tactical}");
     }
-    private void ShowMenu(){StopParticipantModels();SaveSessionSettings();AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
+    private void ShowMenu(){StopJev();StopParticipantModels();SaveSessionSettings();AutoSaveRecording("Left the match");airControlsFixture=false;running=false;paused=false;session.Cancel();ResetTrackedRequest();pending=null;menu.Visible=true;sidebar.Visible=false;result.Visible=false;mapPicker.Visible=false;SelectMenuTab(false);SyncMapEntry();RefreshSaveEntry();UpdateMenuAiControls();}
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     private string? replayStartSnapshot;
     // The path of the last recording saved this session, so tests and the event feed can name the file
@@ -437,6 +438,7 @@ public partial class Main : Node2D
     private void Hold(){if(!running||sim.Finished||BattleSuspended)return;attackMove=false;foreach(var u in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Alive)){sim.Order(u,"hold",-1,u.Position,Loc.T("Holding player position"),true);u.LockUntil=float.PositiveInfinity;}lastEvent=Loc.T("Holding position. Press Q to restore AI control.");}
     public override void _Process(double delta)
     {
+        TickJev();
         long processCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocMark=profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
         if(running&&!BattleSuspended&&(!sim.Finished||replaySession!=null))
@@ -1075,5 +1077,5 @@ public partial class Main : Node2D
         ReportDrawPhases();
         if(measureDrawSubmission){drawSubmissionMilliseconds+=System.Diagnostics.Stopwatch.GetElapsedTime(drawStarted).TotalMilliseconds;drawSubmissionCount++;allocDraw+=GC.GetAllocatedBytesForCurrentThread()-drawAllocatedBefore;}
     }
-    public override void _ExitTree(){DisposeTankPoses();DisposeDroneBodies();StopParticipantModels();foreach(var provider in participantProviders.Values)provider.Dispose();AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
+    public override void _ExitTree(){StopJev();DisposeTankPoses();DisposeDroneBodies();StopParticipantModels();foreach(var provider in participantProviders.Values)provider.Dispose();AutoSaveRecording("Application exited");if(systemQuitConnected){GetWindow().CloseRequested-=HandleSystemQuit;systemQuitConnected=false;}foreach(var stream in StopAudioPlayback())stream.Dispose();foreach(var image in buildingHitImages.Values)image.Dispose();buildingHitImages.Clear();TeardownFocusPause();ResetTrackedRequest();session.Cancel();session.Dispose();lifetime.Cancel();lifetime.Dispose();brain.Dispose();}
 }

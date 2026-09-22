@@ -4,7 +4,7 @@ using System.Linq;
 namespace SignalFront;
 public sealed partial class Simulation
 {
-    private bool CanReachOre(Unit u,Ore ore)=>u.Position.DistanceTo(ore.Position)<1.2f||FindPath(u.Position,ore.Position).Count>0;
+    internal bool CanReachOre(Unit u,Ore ore)=>u.Position.DistanceTo(ore.Position)<1.2f||FindPath(u.Position,ore.Position).Count>0;
     public Ore? PreferredOre(Unit u)=>Ores.Where(o=>IsExplored(u.Team,o.Position)&&KnownOreAmount(u.Team,o)!=0&&InHarvestArea(u,o.Position)).OrderBy(o=>o.Position.DistanceSquaredTo(u.Position)).FirstOrDefault(o=>CanReachOre(u,o));
     public bool AssignMining(Unit u,int oreId,out string message)
     {
