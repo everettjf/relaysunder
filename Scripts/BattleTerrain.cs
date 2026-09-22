@@ -44,8 +44,6 @@ public partial class Main
     private Decal[] decals=Array.Empty<Decal>();
     private Rect2 terrainView;
     private Color terrainBase,terrainBand,terrainShore,terrainRockTop,terrainRockSide,terrainRockRim;
-    // Ground beyond the operational boundary, and the wire that marks where it starts.
-    private Color terrainOutside,terrainBorder;
     private int mesaFlush;
     private Vector2[] terrainVariationWorld=Array.Empty<Vector2>(),terrainVariationScreen=Array.Empty<Vector2>();
     private Color[] terrainVariationColors=Array.Empty<Color>();
@@ -54,16 +52,16 @@ public partial class Main
 
     private void BuildTerrainVariation()
     {
-        const int divisions=16,stride=divisions+1;
+        const int divisions=48,stride=divisions+1;
         terrainVariationWorld=new Vector2[stride*stride];terrainVariationScreen=new Vector2[stride*stride];
         terrainVariationColors=new Color[stride*stride];terrainVariationIndices=new int[divisions*divisions*6];
-        using var noise=new FastNoiseLite{Seed=731,NoiseType=FastNoiseLite.NoiseTypeEnum.SimplexSmooth,Frequency=.065f};
+        using var noise=new FastNoiseLite{Seed=731,NoiseType=FastNoiseLite.NoiseTypeEnum.SimplexSmooth,Frequency=.028f};
         for(int y=0;y<=divisions;y++)for(int x=0;x<=divisions;x++)
         {
-            int i=y*stride+x;var point=new Vector2(-.5f+x*sim.Width/(float)divisions,-.5f+y*sim.Height/(float)divisions);
+            int i=y*stride+x;var point=new Vector2(-sim.Width-.5f+x*sim.Width*3f/divisions,-sim.Height-.5f+y*sim.Height*3f/divisions);
             terrainVariationWorld[i]=point;
             float value=noise.GetNoise2D(point.X,point.Y);
-            terrainVariationColors[i]=new Color(value>=0?terrainBand:terrainBase.Darkened(.35f),MathF.Abs(value)*.18f);
+            terrainVariationColors[i]=new Color(value>=0?terrainBand:terrainBase.Darkened(.35f),MathF.Abs(value)*.42f);
         }
         int offset=0;
         for(int y=0;y<divisions;y++)for(int x=0;x<divisions;x++)
@@ -92,9 +90,6 @@ public partial class Main
         terrainStyleWorld=sim;terrainRockCount=sim.Rocks.Count;
         var map=sim.Map;
         terrainBase=TerrainPalette.Ground(map.Style);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
-        // The same ground, muted, instead of the near-black it used to be: at 0.42 the far side read as
-        // empty page and the battlefield looked like a bright diamond floating on it.
-        terrainOutside=terrainBase.Darkened(.16f);terrainBorder=TerrainPalette.Border(map.Style);
         BuildTerrainVariation();
         terrainRockTop=TerrainPalette.Rock(map.Style);terrainRockSide=terrainRockTop.Darkened(.5f);terrainRockRim=terrainRockTop.Lightened(.22f);
         // Shore bands are cached: water never changes during a match, and rows of touching land are
@@ -121,6 +116,7 @@ public partial class Main
         Array.Sort(mesaOrder,(a,b)=>mesaKeys[a].CompareTo(mesaKeys[b]));
         roads=BuildRoads();
         decals=BuildDecals();
+        BuildEnvironmentArt();
         int high=0;foreach(float height in mesaRunHeight)if(height>MesaStep)high++;
         GD.Print($"TERRAIN_STYLE map={map.Name} style={map.Style} shoreRuns={shorelineRuns.Length} mesaRuns={mesaRuns.Length} highRuns={high} ramps={terrainRamps.Count} roads={roads.Length} decals={decals.Length} base={terrainBase.ToHtml(false)}");
     }
@@ -181,6 +177,7 @@ public partial class Main
         var scree=new Color(terrainRockSide.Lightened(.04f),.95f);
         foreach(var cell in terrainRamps)
         {
+            if(!legacyEnvironment&&!sim.RampCell[cell.Y*sim.Width+cell.X])continue;
             var centre=Project((Vector2)cell);
             if(centre.X<terrainView.Position.X-64||centre.X>terrainView.End.X+64
                 ||centre.Y<terrainView.Position.Y-64||centre.Y>terrainView.End.Y+64)continue;
@@ -269,6 +266,11 @@ public partial class Main
             TerrainStyle.Volcanic=>.28f,
             _=>.24f
         };
+        if(!legacyEnvironment&&environmentSurfaces.TryGetValue(EnvironmentSurface,out var material))
+        {
+            DrawPolygon(screen,new[]{EnvironmentMaterialTint},world.Select(p=>(p+Vector2.One*.5f)/12).ToArray(),material);
+            return;
+        }
         DrawPolygon(screen,new[]{new Color(1,1,1,detail)},
             world.Select(p=>(p+Vector2.One*.5f)/8).ToArray(),groundTexture);
     }
@@ -276,17 +278,10 @@ public partial class Main
     {
         RefreshTerrainStyle();
         terrainView=new Rect2(new Vector2(-72,-112),ScreenSize+new Vector2(144,164));
-        if(sim.ExpandedMap)
-        {
-            // Continue the same terrain texture beyond the operational boundary.
-            // This is scenery only: movement, construction and the minimap use Map bounds.
-            var corners=new[]{Vector2.Zero,new Vector2(ScreenSize.X,0),ScreenSize,new Vector2(0,ScreenSize.Y)};
-            var world=corners.Select(Unproject).ToArray();
-            DrawTerrainSurface(world,terrainOutside);
-        }
-        var ground=new[]{new Vector2(-.5f,-.5f),new Vector2(sim.Width-.5f,-.5f),
-            new Vector2(sim.Width-.5f,sim.Height-.5f),new Vector2(-.5f,sim.Height-.5f)};
-        DrawTerrainSurface(ground,terrainBase);
+        // Every map fills the viewport. The simulation boundary belongs to map/input logic,
+        // not a second outlined diamond inside the game window.
+        var corners=new[]{new Vector2(-2,-2),new Vector2(ScreenSize.X+2,-2),ScreenSize+new Vector2(2,2),new Vector2(-2,ScreenSize.Y+2)};
+        DrawTerrainSurface(corners.Select(Unproject).ToArray(),terrainBase);
         // Interpolated macro variation crosses logical cells without adding hard strip edges.
         // Retain the old bands only for same-camera visual comparisons.
         var band=new Color(terrainBand,.13f);
@@ -303,7 +298,7 @@ public partial class Main
             TerrainQuad[2]=Project(new Vector2(sim.Width-.5f,y1));TerrainQuad[3]=Project(new Vector2(-.5f,y1));
             DrawColoredPolygon(TerrainQuad,band);
         }
-        DrawOperationalBoundary();
+        DrawEnvironmentGround();
         DrawTerrainDecals();
         DrawTerrainRoads();
         if(legacyTerrainBands&&shorelineRuns.Length>0)
@@ -321,20 +316,7 @@ public partial class Main
         // order with the units themselves, so a structure behind a plateau is partly hidden by it and
         // a unit in front of the same plateau keeps drawing on top.
         for(int i=0;i<mesaOrder.Length;i++)DrawMesaShadow(mesaOrder[i]);
-        mesaFlush=0;
-    }
-    // The ground now continues past the boundary, so the boundary itself has to be drawn or the player
-    // cannot tell where construction and movement stop. Widths are divided by the zoom because the battle
-    // canvas transform scales them, and the wire has to keep the same weight on screen from 0.2x to 2.5x.
-    private static readonly Vector2[] BoundaryRun=new Vector2[5];
-    private void DrawOperationalBoundary()
-    {
-        BoundaryRun[0]=Project(new Vector2(-.5f,-.5f));BoundaryRun[1]=Project(new Vector2(sim.Width-.5f,-.5f));
-        BoundaryRun[2]=Project(new Vector2(sim.Width-.5f,sim.Height-.5f));BoundaryRun[3]=Project(new Vector2(-.5f,sim.Height-.5f));
-        BoundaryRun[4]=BoundaryRun[0];
-        float wide=Mathf.Clamp(5f/battleZoom,1f,40f),narrow=Mathf.Clamp(1.8f/battleZoom,.6f,18f);
-        DrawPolyline(BoundaryRun,new Color(0,0,0,.38f),wide,true);
-        DrawPolyline(BoundaryRun,new Color(terrainBorder,.85f),narrow,true);
+        mesaFlush=0;environmentRockFlush=0;
     }
     // A run is drawn when its raised silhouette plus its cast shadow can reach the viewport.
     private bool ProjectRun(Vector2[] run,float height)
@@ -349,6 +331,7 @@ public partial class Main
     }
     private void DrawMesaShadow(int index)
     {
+        if(!legacyEnvironment&&environmentRockRuns[index])return;
         if(!ProjectRun(mesaRuns[index],mesaRunHeight[index]))return;
         // Two offset copies give a penumbra without a blurred texture.
         for(int pass=0;pass<2;pass++)
@@ -360,6 +343,7 @@ public partial class Main
     }
     private void DrawMesaBody(int index)
     {
+        if(!legacyEnvironment&&environmentRockRuns[index])return;
         float height=mesaRunHeight[index];
         if(!ProjectRun(mesaRuns[index],height))return;
         // Ground footprint, a middle step and the raised top face read as a shaded wall whose depth
@@ -383,6 +367,7 @@ public partial class Main
     // after it and may therefore hide the part of the unit that stands behind its raised top edge.
     private void DrawMesaBodiesBehind(int depth)
     {
+        DrawEnvironmentRocksBehind(depth);
         while(mesaFlush<mesaOrder.Length&&mesaKeys[mesaOrder[mesaFlush]]<depth)
         {
             DrawMesaBody(mesaOrder[mesaFlush]);mesaFlush++;
@@ -398,6 +383,13 @@ public partial class Main
             {
                 var a=Project(road[i]);var b=Project(road[i+1]);
                 if(!SegmentVisible(a,b))continue;
+                if(!legacyEnvironment)
+                {
+                    var dirt=sim.Map.Style==TerrainStyle.Snow?new Color("93a6ad"):new Color("ad9468");
+                    DrawLine(a,b,new Color(dirt,.08f),20,true);
+                    DrawLine(a,b,new Color(dirt,.12f),16,true);
+                    DrawLine(a,b,new Color(dirt,.19f),12,true);
+                }
                 DrawLine(a,b,bed,8,true);
                 var direction=(b-a).Normalized();var lateral=new Vector2(-direction.Y,direction.X)*2.6f;
                 DrawLine(a+lateral,b+lateral,rut,2,true);

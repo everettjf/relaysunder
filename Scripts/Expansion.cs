@@ -6,18 +6,18 @@ public sealed partial class Simulation
 {
     public float CoreBuildRadius=>ExpandedMap?9:6.5f;
     public bool ExpandingBuildArea=true;
-    // Doubled from 4.5 at the owner's request: a completed structure projects a much larger buildable
-    // ring, so a base can leapfrog outward instead of creeping one short step at a time. The core radius
-    // is deliberately unchanged — on a compact 24 x 20 map 6.5 is already a quarter of the map, and
-    // doubling it would put the whole battlefield inside the opening build area.
-    public const float StructureBuildRadius=9f;
+    // New/continued games give completed structures enough reach for spaced-out bases.
+    // Recorded snapshots retain the prior radius so replay construction stays deterministic.
+    public bool WideConstructionArea=true;
+    public const float StructureBuildRadius=14f;
+    public float CompletedStructureBuildRadius=>WideConstructionArea?StructureBuildRadius:9f;
     public System.Collections.Generic.IEnumerable<(Vector2 Center,float Radius)> BuildAreas(int team)
     {
         yield return (Base(team).Position,CoreBuildRadius);
         if(AreAllied(RelayOwner,team))yield return (RelayPosition,6);
         if(ExpandingBuildArea)
             foreach(var building in Units.Where(u=>u.Team==team&&u.Building&&u.Ready&&u.Kind!=Kind.Base))
-                yield return (building.Position,StructureBuildRadius);
+                yield return (building.Position,CompletedStructureBuildRadius);
     }
     public bool InBuildArea(int team,Vector2 point)=>BuildAreas(team).Any(area=>point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius);
     // Ore grades come from the map's geometry instead of a hand-written table per map: the deposit beside a core

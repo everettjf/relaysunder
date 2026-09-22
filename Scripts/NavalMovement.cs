@@ -72,6 +72,7 @@ public partial class Main
     private void DrawWater()
     {
         if(sim.Water.Count==0)return;
+        float waterTime=reduceEnvironmentMotion?0:sim.Time;
         long waterStage=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         PrepareWaterGeometry();
         if(waterProjectionOrigin!=origin)
@@ -83,8 +84,8 @@ public partial class Main
         {
             var position=waterWorld[i];
             float swell=legacyTerrainBands
-                ?Mathf.Sin(position.X*1.7f+position.Y*.8f-sim.Time*.35f)*.035f+Mathf.Sin(position.X*.6f-position.Y*2.1f+sim.Time*.23f)*.025f
-                :Mathf.Sin(position.X*.32f+position.Y*.18f-sim.Time*.35f)*.025f+Mathf.Sin(position.X*.16f-position.Y*.29f+sim.Time*.23f)*.02f;
+                ?Mathf.Sin(position.X*1.7f+position.Y*.8f-waterTime*.35f)*.035f+Mathf.Sin(position.X*.6f-position.Y*2.1f+waterTime*.23f)*.025f
+                :Mathf.Sin(position.X*.32f+position.Y*.18f-waterTime*.35f)*.025f+Mathf.Sin(position.X*.16f-position.Y*.29f+waterTime*.23f)*.02f;
             waterColors[i]=waterBaseColors[i].Lightened(swell);
         }
         if(measureDrawSubmission){waterPhaseCosts.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
@@ -102,7 +103,7 @@ public partial class Main
             var midpoint=(p+Project(shore.Tile+shore.Direction))*.5f;
             var edge=shore.Direction.X!=0?new Vector2(10.5f,-6):new Vector2(10.5f,6);
             DrawLine(midpoint-edge,midpoint+edge,new Color("456b69"),2,true);
-            float foam=.16f+.1f*Mathf.Sin(sim.Time*.7f+shore.Tile.X*.9f+shore.Tile.Y);
+            float foam=.16f+.1f*Mathf.Sin(waterTime*.7f+shore.Tile.X*.9f+shore.Tile.Y);
             DrawLine(midpoint-edge+new Vector2(0,1),midpoint+edge+new Vector2(0,1),new Color(.65f,.87f,.82f,foam),1,true);
         }
         if(measureDrawSubmission){waterPhaseCosts.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
@@ -111,13 +112,13 @@ public partial class Main
         {
             if(!view.HasPoint(CameraPoint(Project(tile))))continue;
             float phase=tile.X*2.39f+tile.Y*5.17f;
-            float shimmer=Mathf.Pow(Mathf.Max(0,Mathf.Sin(phase+sim.Time*.55f)),3);
+            float shimmer=Mathf.Pow(Mathf.Max(0,Mathf.Sin(phase+waterTime*.55f)),3);
             if(shimmer>.08f)
             {
                 for(int i=0;i<waterRipple.Length;i++)
                 {
                     float offset=(i-2)*.11f;
-                    waterRipple[i]=Project((Vector2)tile+new Vector2(offset,-offset+.06f*Mathf.Sin(phase+i*.8f+sim.Time*.4f)));
+                    waterRipple[i]=Project((Vector2)tile+new Vector2(offset,-offset+.06f*Mathf.Sin(phase+i*.8f+waterTime*.4f)));
                 }
                 var color=new Color(.42f,.73f,.79f,.22f*shimmer);
                 for(int i=0;i<waterRipple.Length-1;i++)

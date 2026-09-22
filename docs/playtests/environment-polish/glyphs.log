@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=931 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+UI_GLYPH {"kind":"PowerPlant","inkPercent":38.7,"contrast":130.8,"edgeInk":0}
+UI_GLYPH {"kind":"Refinery","inkPercent":43.9,"contrast":130.2,"edgeInk":0}
+UI_GLYPH {"kind":"Barracks","inkPercent":41.8,"contrast":124.4,"edgeInk":2}
+UI_GLYPH {"kind":"Factory","inkPercent":37.1,"contrast":141.3,"edgeInk":0}
+UI_GLYPH {"kind":"Turret","inkPercent":37.3,"contrast":127,"edgeInk":0}
+UI_GLYPH {"kind":"DroneBay","inkPercent":41.5,"contrast":132.6,"edgeInk":2}
+UI_GLYPH {"kind":"Sentinel","inkPercent":30.8,"contrast":156.4,"edgeInk":0}
+UI_GLYPH {"kind":"PhotonArray","inkPercent":17,"contrast":136.9,"edgeInk":0}
+UI_GLYPH {"kind":"Aegis","inkPercent":27,"contrast":147.7,"edgeInk":0}
+UI_GLYPH {"kind":"Shipyard","inkPercent":36.1,"contrast":129.4,"edgeInk":0}
+UI_GLYPH {"kind":"StormConduit","inkPercent":30.8,"contrast":138.5,"edgeInk":8}
+UI_GLYPH {"kind":"MissileSilo","inkPercent":36.9,"contrast":136.3,"edgeInk":0}
+UI_GLYPH {"kind":"ChronoChamber","inkPercent":31.1,"contrast":112.2,"edgeInk":0}
+UI_GLYPH {"kind":"FieldEmitter","inkPercent":19.1,"contrast":130.7,"edgeInk":0}
+UI_GLYPH {"kind":"SignalSpire","inkPercent":29.9,"contrast":105.3,"edgeInk":0}
+UI_GLYPH {"kind":"Infantry","inkPercent":30.8,"contrast":118.5,"edgeInk":0}
+UI_GLYPH {"kind":"Tank","inkPercent":52,"contrast":120.7,"edgeInk":0}
+UI_GLYPH {"kind":"Medic","inkPercent":51.6,"contrast":118.3,"edgeInk":0}
+UI_GLYPH {"kind":"Harvester","inkPercent":51.9,"contrast":130.3,"edgeInk":1}
+UI_GLYPH {"kind":"Rocket","inkPercent":32.2,"contrast":117.5,"edgeInk":0}
+UI_GLYPH {"kind":"Artillery","inkPercent":49.7,"contrast":109.5,"edgeInk":0}
+UI_GLYPH {"kind":"Wisp","inkPercent":41.9,"contrast":100.1,"edgeInk":0}
+UI_GLYPH {"kind":"Hornet","inkPercent":54.5,"contrast":123,"edgeInk":0}
+UI_GLYPH {"kind":"Kestrel","inkPercent":47.4,"contrast":109.8,"edgeInk":0}
+UI_GLYPH {"kind":"Atlas","inkPercent":41.6,"contrast":135.1,"edgeInk":0}
+UI_GLYPH {"kind":"Tidebreaker","inkPercent":43.3,"contrast":117.1,"edgeInk":0}
+UI_GLYPH {"kind":"Skyhammer","inkPercent":45.7,"contrast":117.9,"edgeInk":0}
+UI_GLYPH {"kind":"Marauder","inkPercent":53.1,"contrast":125,"edgeInk":0}
+UI_GLYPH {"kind":"Lifter","inkPercent":47,"contrast":115.8,"edgeInk":0}
+UI_GLYPH_AUDIT_OK 29 icons measured for ink coverage, contrast and clipping

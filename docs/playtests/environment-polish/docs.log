@@ -1,0 +1,2 @@
+DOC_CHECK paths=134 flags=251 documents=51
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source

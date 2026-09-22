@@ -166,6 +166,8 @@ public partial class Main
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
         {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;var diagonal=config.GetValue("gameplay","eight_way_movement",false);if(diagonal.VariantType==Variant.Type.Bool)Simulation.EightWayMovement=(bool)diagonal;}
+        var motionPreference=config.GetValue("display","reduce_environment_motion",false);
+        reduceEnvironmentMotion=motionPreference.VariantType==Variant.Type.Bool&&(bool)motionPreference;
         var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
         if((musicPreference.VariantType is Variant.Type.Float or Variant.Type.Int)&&double.IsFinite(musicPreference.AsDouble()))
         {
@@ -267,7 +269,7 @@ public partial class Main
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,200),new(570,456),ink);
+        var box=Panel(audioSettings,new(355,200),new(570,494),ink);
         LabelAt(box,"GAME SETTINGS",new(30,22),new(510,36),22);
         LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
         var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
@@ -296,11 +298,13 @@ public partial class Main
         languageButton.Pressed+=()=>{ToggleLanguage();PlayCue("click");};box.AddChild(languageButton);
         languageButton.TooltipText=Loc.T("Switch between English and Simplified Chinese. The change applies immediately and is saved with the other settings.");
         UpdateLanguageLabel();
-        settingsSaveStatus=LabelAt(box,"",new(30,356),new(510,20),12);
-        StylePrimaryAction(ButtonAt(box,"Save and close",new(30,386),new(180,34),CloseAudioSettings));
-        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,386),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
+        var motion=new CheckButton{Position=new(30,356),Size=new(510,30),ButtonPressed=reduceEnvironmentMotion};
+        box.AddChild(motion);Loc.Bind(motion,"Reduce environment motion");motion.Toggled+=v=>reduceEnvironmentMotion=v;
+        settingsSaveStatus=LabelAt(box,"",new(30,394),new(510,20),12);
+        StylePrimaryAction(ButtonAt(box,"Save and close",new(30,424),new(180,34),CloseAudioSettings));
+        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,424),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
         closeUnsaved.TooltipText=Loc.T("Keep changes for this session without saving them for the next launch.");
-        ButtonAt(box,"Quit game",new(375,386),new(165,34),RequestQuit);
+        ButtonAt(box,"Quit game",new(375,424),new(165,34),RequestQuit);
     }
     private void ToggleAudioSettings()
     {
@@ -312,7 +316,7 @@ public partial class Main
         =>SaveAndCloseAudioSettings("user://settings.cfg");
     private void SaveAndCloseAudioSettings(string path)
     {
-        using var config=new ConfigFile();config.Load(path);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
+        using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
         if(config.Save(path)!=Error.Ok)
         {
             settingsSaveStatus.Text=Loc.T("Could not save settings. Check free disk space and try again.");

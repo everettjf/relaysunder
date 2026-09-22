@@ -15,6 +15,14 @@ public partial class Main
         try
         {
             if(DisplayServer.GetName()=="headless"||seconds<10||seconds>1800)throw new ArgumentException("Native stress requires a window and 10–1800 seconds.");
+            // Settle the native fullscreen transition before constructing the measured world.
+            // Otherwise macOS can report the old window dimensions or drop focus mid-warmup.
+            // MovieWriter fixes its capture dimensions at launch; preserve its configured window.
+            if(!OS.GetCmdlineArgs().Contains("--write-movie"))
+                await WaitForWindowMode(Window.ModeEnum.Fullscreen);
+            await ToSignal(GetTree().CreateTimer(.75),SceneTreeTimer.SignalName.Timeout);
+            GetWindow().GrabFocus();
+            await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
             pauseWhenUnfocused=false;measureDrawSubmission=true;profileUnitDrawing=true;unitDrawTotals.Clear();
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4),Faction=OS.GetCmdlineUserArgs().Contains("--three-factions")?Factions.FromChoice(p.Id%3):p.Faction}));

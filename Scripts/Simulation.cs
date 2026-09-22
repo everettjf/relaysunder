@@ -647,6 +647,7 @@ public sealed partial class Simulation
         if(DefensiveSuppressionBudget)MixText("defensive-suppression-budget-v1");
         if(AdaptiveParticipantLayout)MixText("adaptive-participant-layout-v1");
         if(FastProduction){MixText("player-fast-production");}
+        if(WideConstructionArea)MixText("wide-construction-area-v1");
         if(StationaryArmorEnabled)MixText(ActualStationaryArmor?"stationary-armor-v2":"stationary-armor-v1");
         Mix(TickIndex);Mix(RelayOwner);Mix((long)MathF.Round(RelayProgress*1000));
         Mix((long)MathF.Round(Teams[0].Credits));Mix((long)MathF.Round(Teams[1].Credits));

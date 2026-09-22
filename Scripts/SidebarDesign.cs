@@ -16,7 +16,7 @@ public partial class Main
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
-            var surface=InterfaceSurface(state switch{"hover"=>"d1e8e9","pressed"=>"f4ce87","disabled"=>"cbd9de",_=>UiPalette.PaperRaised},"00000000",4);
+            var surface=InterfaceSurface(paperBattleHud?state switch{"hover"=>"d1e8e9","pressed"=>"f4ce87","disabled"=>"cbd9de",_=>UiPalette.PaperRaised}:state switch{"hover"=>UiPalette.Hover,"pressed"=>"385465","disabled"=>"203440",_=>UiPalette.Raised},"00000000",4);
             if(state is "normal" or "hover")AddLift(surface,3,.14f);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
             surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:UiPalette.Border);
@@ -34,18 +34,18 @@ public partial class Main
         };
         if(thumbnail!=null)
         {
-            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[0].Faction)??thumbnail,Position=new(6,2),Size=new(38,31),
+            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[0].Faction)??thumbnail,Position=new(6,2),Size=new(48,34),
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter=Control.MouseFilterEnum.Ignore};
             button.AddChild(image);catalogImages[button]=(kind,image);
         }
-        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,2),Size=new(38,30),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(6,32),new(102,16),10,UiPalette.Foreground);
-        name.AutowrapMode=TextServer.AutowrapMode.WordSmart;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(54,4),new(54,14),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
-        var status=LabelAt(button,"",new(6,56),new(102,13),9,Colors.White);
+        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,2),Size=new(48,34),MouseFilter=Control.MouseFilterEnum.Ignore});
+        var name=LabelAt(button,"",new(6,36),new(102,20),10,UiPalette.Foreground);
+        name.AutowrapMode=TextServer.AutowrapMode.Off;name.MaxLinesVisible=1;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        var price=LabelAt(button,"",new(58,5),new(50,14),10,UiPalette.Technology);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var status=LabelAt(button,"",new(6,62),new(102,13),9,Colors.White);
         status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(102,13);
-        var progress=new CatalogProgress{Position=new(6,74),Size=new(102,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        var progress=new CatalogProgress{Position=new(6,80),Size=new(102,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);
     }
@@ -77,9 +77,9 @@ public partial class Main
         button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
         var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=compact;
         // The warning colour keys off the template, not the rendered words, so it survives a language switch.
-        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color("8e431f"):new Color(UiPalette.PaperMuted));
-        labels.Name.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.PaperMuted:UiPalette.Ink));
-        labels.Price.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.PaperMuted:"086777"));
+        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color(paperBattleHud?"8e431f":"f4c78b"):new Color(paperBattleHud?UiPalette.PaperMuted:UiPalette.Muted));
+        labels.Name.AddThemeColorOverride("font_color",new Color(paperBattleHud?(unavailable?UiPalette.PaperMuted:UiPalette.Ink):(unavailable?UiPalette.Muted:UiPalette.Text)));
+        labels.Price.AddThemeColorOverride("font_color",new Color(paperBattleHud?(unavailable?UiPalette.PaperMuted:"086777"):(unavailable?UiPalette.Muted:UiPalette.Signal)));
     }
     // A catalog line is a template plus its values: the button needs the short form, the tooltip needs the
     // full one, and both have to be rendered in the language that is active when they are drawn.

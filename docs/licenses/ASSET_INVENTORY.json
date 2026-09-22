@@ -1161,6 +1161,72 @@
       "evidence": [
         "Assets/icon.svg"
       ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/blend-mask.png",
+      "bytes": 16389,
+      "sha256": "6aed969da4c043d138deca85485208e9dd240ce4cae40981ba165078fa583cd4",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/gravel.png",
+      "bytes": 73011,
+      "sha256": "9df41b6fb59b6ae0953af9b929c00e1dc58be03244cee7a19f8da24802aebf67",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/snow.png",
+      "bytes": 72084,
+      "sha256": "3ef27d7cd3f44a5a43751c78295732cd9d409debbbd51d5b312d3dc4999015c1",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/grass.png",
+      "bytes": 81718,
+      "sha256": "7defaed31425e39c513c3ce53371051fda0b725c80881b12280c61f7e86f4799",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/soil.png",
+      "bytes": 60778,
+      "sha256": "add641039ad50f0df36a2ca802979de0364f23afef0360081ba7728ff3662fd3",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Environment/modules.png",
+      "bytes": 380488,
+      "sha256": "e62104e7098602cd6ecdda4a2426be237c5319a76f56216375b319137edec5d4",
+      "origin": "original-procedural",
+      "evidence": [
+        "Assets/Terrain/Environment/PROVENANCE.md",
+        "tools/render_environment.py",
+        "Assets/Terrain/Environment/Source/environment-source.blend"
+      ]
     }
   ]
 }

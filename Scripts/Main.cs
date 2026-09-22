@@ -116,6 +116,7 @@ public partial class Main : Node2D
         fusionTexture=GD.Load<Texture2D>("res://Assets/Buildings/fusion-plant-v1.png");
         turretPlatformTexture=GD.Load<Texture2D>("res://Assets/Buildings/turret-platform-v1.png");
         groundTexture=GD.Load<Texture2D>("res://Assets/Terrain/earth-v1.png");
+        LoadEnvironmentArt();
         LoadFactionArt();LoadFactionTankAtlases();LoadFactionAircraftAtlases();LoadFactionArtilleryAtlases();LoadFactionRepairAtlases();LoadFactionHarvesterAtlases();
         if(OS.GetCmdlineUserArgs().Contains("--faction-art-load-audit"))
         {
@@ -203,6 +204,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")){SetProcess(false);_=AuditFactionAircraft();return;}
         if(OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")){SetProcess(false);_=AuditFactionArtillery();return;}
         if(OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")){SetProcess(false);_=AuditFactionTanks();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--environment-review")){SetProcess(false);_=AuditEnvironmentReview();return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);QuitWithAudio(ReplayBenchmark.Run());return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-compare")){SetProcess(false);QuitWithAudio(ReplayComparisonCli.Run(GD.Print,GD.PrintErr));return;}
@@ -941,7 +943,7 @@ public partial class Main : Node2D
         long drawStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         long drawAllocatedBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         long phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
-        DrawTacticalBackdrop();RecordDrawPhase("tacticalBackdrop",phaseStart);
+        DrawRect(new Rect2(Vector2.Zero,ScreenSize),new Color("182b35"));RecordDrawPhase("tacticalBackdrop",phaseStart);
         hoveredBuildingLabel=HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin=ViewportOrigin();drawingBattle=true;
         worldLabels.Clear();
@@ -954,6 +956,7 @@ public partial class Main : Node2D
         if(measureDrawSubmission)drawAdditionalPhaseMilliseconds.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStart).TotalMilliseconds;
         long phaseStarted=measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        DrawWaterSurround();
         DrawWater();RecordDrawPhase("water",phaseStart);
         DrawBattleScars();
         // Ground half of the area effects, under the units: a radius tints the battlefield instead of covering
@@ -1031,6 +1034,7 @@ public partial class Main : Node2D
         DrawWeaponFeedback();
 
         DrawDestructions();
+        DrawEnvironmentAtmosphere();
         long allocFogBefore=measureDrawSubmission?GC.GetAllocatedBytesForCurrentThread():0;
         phaseStart=System.Diagnostics.Stopwatch.GetTimestamp();
         DrawFogAndMinimap();RecordDrawPhase("fogAndMinimap",phaseStart);

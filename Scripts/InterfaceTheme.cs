@@ -104,8 +104,9 @@ public partial class Main
     // The shell theme is dark and the sidebar is paper, so a control that visually sits in the sidebar column
     // but is parented to the root would otherwise render in the shell's palette. This gives such a control the
     // paper surface explicitly. Parentage is not changed: only the look is made consistent.
-    private static void StyleSidebarAction(Button button)
+    private void StyleSidebarAction(Button button)
     {
+        if(!paperBattleHud){button.Theme=CreateInterfaceTheme();return;}
         button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.PaperRaised,"9c7961",6));
         button.AddThemeStyleboxOverride("hover",InterfaceSurface("f8d6ad",UiPalette.Orange,6));
         button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.Orange,UiPalette.Orange,6));

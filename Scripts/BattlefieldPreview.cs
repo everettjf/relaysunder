@@ -21,6 +21,7 @@ public partial class BattlefieldPreview : Control
     private Dictionary<Vector2I,int> raisedSet=new();
     private HashSet<Vector2I> wetSet=new();
     private MapDefinition? builtMap;
+    private Texture2D? surfaceMaterial;
     private int ridgeTiles,waterTiles,peakCount;
     private static readonly Vector2I[] Neighbours={Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right};
     // Stable per-tile value in [0,1). Terrain texture must not shimmer between redraws, and a preview is
@@ -42,6 +43,8 @@ public partial class BattlefieldPreview : Control
         var (deep,shelf)=TerrainPalette.Water(style);
         if(builtMap!=map)
         {
+            string material=style switch{TerrainStyle.Basin or TerrainStyle.Coast or TerrainStyle.Highland=>"grass",TerrainStyle.Snow=>"snow",TerrainStyle.Desert=>"soil",_=>"gravel"};
+            surfaceMaterial=GD.Load<Texture2D>($"res://Assets/Terrain/Environment/{material}.png");
             builtMap=map;rockSet=new HashSet<Vector2I>(map.Rocks);
             raisedSet=new Dictionary<Vector2I,int>();
             foreach(var rockTile in map.Rocks)raisedSet[rockTile]=1;
@@ -64,6 +67,7 @@ public partial class BattlefieldPreview : Control
         // --- ground: one flat sheet would read as a draft, so every tile is mottled in its own tone ---
         DrawRect(new Rect2(origin-new Vector2(3,3),dimensions+new Vector2(6,6)),new Color(0,0,0,.45f));
         DrawRect(new Rect2(origin,dimensions),ground);
+        if(surfaceMaterial!=null)DrawTextureRect(surfaceMaterial,new Rect2(origin,dimensions),true,new Color(1,1,1,.3f));
         // Shading is drawn as overlapping soft patches rather than one rectangle per tile: at eleven pixels
         // a tile a per-tile fill reads as camouflage, which is what made the first version look unfinished.
         int patch=(int)Mathf.Max(2,Mathf.Round(9f/cell));

@@ -8,8 +8,9 @@ public partial class Main
     // Compact catalog metrics. The card is the widest the layout audit allows and short enough that fourteen
     // buildings fit above the command block without scrolling; every margin in the right column is 12.
     private const float CatalogColumnStep=118f;
-    private const float CatalogRowStep=84f;
-    private const float CatalogCardHeight=78f;
+    private const float CatalogRowStep=90f;
+    private const float CatalogCardHeight=84f;
+    private readonly bool paperBattleHud=OS.GetCmdlineUserArgs().Contains("--paper-battle-hud");
     private Kind? placing;
     private Control buildList=null!,buildTab=null!,trainTab=null!,bottomHud=null!;
     private Label economyHint=null!,queueInfo=null!;
@@ -18,10 +19,11 @@ public partial class Main
     private readonly Dictionary<Kind,Button> buildButtons=new();
     private void SetupEconomyUI()
     {
-        sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Paper));sidebar.Theme=CreateInterfaceTheme(true);sidebar.SetMeta("paper_surface",true);
+        sidebar=Panel(ui,new(988,0),new(292,800),new Color(paperBattleHud?UiPalette.Paper:UiPalette.Surface));sidebar.Theme=CreateInterfaceTheme(paperBattleHud);if(paperBattleHud)sidebar.SetMeta("paper_surface",true);
         LabelAt(sidebar,"SIGNAL FRONT",new(12,10),new(198,24),15,UiPalette.Foreground);
         // Resources occupy the sidebar header; the battlefield has no header bar.
         hud.Reparent(sidebar);
+        hud.AddThemeColorOverride("font_color",new Color(paperBattleHud?UiPalette.Ink:UiPalette.Text));
         SetupBattleOptions();
         economyHint=LabelAt(sidebar,"",new(12,84),new(268,20),10,UiPalette.Technology);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(12,108),new(131,26),()=>{buildTab.Visible=true;trainTab.Visible=false;});
@@ -90,7 +92,7 @@ public partial class Main
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(12,898),new(268,24),SelectAll);
         network=LabelAt(sidebar,"",new(12,926),new(268,20),9,muted);
-        var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Paper));bottom.Theme=CreateInterfaceTheme(true);bottom.SetMeta("paper_surface",true);bottomHud=bottom;
+        var bottom=Panel(ui,new(20,680),new(944,107),new Color(paperBattleHud?UiPalette.Paper:UiPalette.Surface));bottom.Theme=CreateInterfaceTheme(paperBattleHud);if(paperBattleHud)bottom.SetMeta("paper_surface",true);bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
         feed=LabelAt(ui,"",new(14,61),new(256,35),10,UiPalette.Foreground);
         // This label floats directly over terrain, unlike the labels on the light sidebar.
@@ -153,7 +155,7 @@ public partial class Main
         var e=sim.Teams[0];
         hud.Text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",(int)e.Credits,sim.Demand(0),sim.Supply(0),sim.MobileCount(0),Simulation.UnitCap,BattleSuspended?Loc.T("PAUSED"):$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",BattleMapName,Difficulties.Get(sim.Difficulty).Name,(int)Math.Max(0,sim.Base(0).Hp)):Loc.T("SIGNAL FRONT   /   BASE OPERATIONS");
         hud.TooltipText=hud.Text;hud.Text=string.Join("\n",hud.Text.Split('\n')[0].Split("     "));
-        hud.AddThemeFontSizeOverride("font_size",11);
+        hud.AddThemeFontSizeOverride("font_size",12);
         economyHint.Text=placing.HasValue?Loc.F("PLACE {0}\nClick terrain / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
         if(profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
