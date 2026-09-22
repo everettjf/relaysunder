@@ -135,7 +135,7 @@ public partial class Main
         foreach(var unit in sim.Units)
         {
             if(!unit.Alive||!unit.Building||!CanView(unit))continue;
-            var p=Project(unit.Position);if(!EnvironmentOnScreen(p,90))continue;
+            var p=SurfacePoint(unit.Position);if(!EnvironmentOnScreen(p,90))continue;
             var size=unit.Kind==Kind.Base?new Vector2(110,58):new Vector2(76,40);
             var tint=sim.Map.Style==TerrainStyle.Snow?new Color("80929b",.28f):new Color("8f7d5b",.32f);
             DrawTextureRect(environmentMask,new Rect2(p-size*.5f,size),false,tint);
@@ -166,7 +166,7 @@ public partial class Main
         {
             if(count>=40)break;
             if(!unit.Alive||unit.Building||unit.Airborne||unit.Seaborne||unit.Path.Count==0||!CanView(unit)||unit.Kind is Kind.Infantry or Kind.Rocket)continue;
-            var p=Project(unit.Position-unit.Facing*.45f);if(!EnvironmentOnScreen(p,32))continue;
+            var p=SurfacePoint(unit.Position-unit.Facing*.45f);if(!EnvironmentOnScreen(p,32))continue;
             float pulse=.8f+.2f*Mathf.Sin(sim.Time*3+unit.Id);
             Color dust=sim.Map.Style==TerrainStyle.Snow?new Color("e3edf0",.14f):new Color("c5af83",.12f);
             DrawTextureRect(environmentMask,new Rect2(p-new Vector2(15,5),new Vector2(30,13)*pulse),false,dust);count++;

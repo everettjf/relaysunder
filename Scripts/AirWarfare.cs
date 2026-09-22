@@ -63,7 +63,40 @@ public sealed partial class Simulation
 }
 public partial class Main
 {
-    private Vector2 UnitScreen(Unit u)=>Project(u.Position)+(u.Airborne?new Vector2(0,-25)*(drawingBattle?1:battleZoom):Vector2.Zero);
+    private float SurfaceHeight(Vector2 point)
+    =>SurfaceHeightAtCell(Simulation.Cell(point),point);
+    private float SurfaceHeightAtCell(Vector2I cell,Vector2 point)
+    {
+        float level=sim.ElevationAt(cell);
+        if(sim.IsRamp(cell))
+        {
+            Vector2I downhill=Vector2I.Zero;
+            // Follow the authored staircase axis, not a cliff beside the ramp.
+            foreach(var direction in ShoreDirections)
+                if(sim.ElevationAt(cell+direction)==level+1&&sim.ElevationAt(cell-direction)==level-1)
+                {downhill=-direction;break;}
+            if(downhill==Vector2I.Zero)
+                foreach(var direction in ShoreDirections)
+                    if(sim.ElevationAt(cell+direction)==level-1){downhill=direction;break;}
+            if(downhill!=Vector2I.Zero)
+                level=Math.Clamp(level-.5f-(point-(Vector2)cell).Dot(downhill),level-1,level);
+        }
+        return level*MesaStep;
+    }
+    private Vector2 SurfacePoint(Vector2 point)=>Project(point)-new Vector2(0,SurfaceHeight(point))*(drawingBattle?1:battleZoom);
+    private Vector2 SurfaceUnproject(Vector2 screen)
+    {
+        for(int level=Simulation.MaxElevation;level>=0;level--)
+        {
+            float height=level*MesaStep;Vector2 point=Unproject(screen);
+            for(int step=0;step<16;step++){point=Unproject(screen+new Vector2(0,height*battleZoom));height=SurfaceHeight(point);}
+            var projected=Project(point)-new Vector2(0,height*(drawingBattle?1:battleZoom));
+            if(drawingBattle)projected=CameraPoint(projected);
+            if(projected.DistanceTo(screen)<1)return point;
+        }
+        return Unproject(screen);
+    }
+    private Vector2 UnitScreen(Unit u)=>u.Airborne?Project(u.Position)+new Vector2(0,-25)*(drawingBattle?1:battleZoom):SurfacePoint(u.Position);
     private static readonly Vector2[] RotorOffsets={new(-12,-5),new(12,5),new(-12,5),new(12,-5)};
     private void DrawWisp(Unit u,Vector2 p,Color color)
     {

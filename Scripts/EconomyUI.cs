@@ -141,6 +141,15 @@ public partial class Main
         }
         // Compacted height, so the list does not keep empty rows where the removed buildings used to be.
         buildList.CustomMinimumSize=new(250,((slot+1)/2)*CatalogRowStep);
+        slot=0;
+        foreach(var kind in Content.Troops)
+        {
+            if(!trainButtons.TryGetValue(kind,out var button))continue;
+            button.Visible=FactionRoster.Get(sim.Teams[0].Faction,kind).Available;
+            if(!button.Visible)continue;
+            button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);slot++;
+        }
+        if(trainButtons.Count>0)((Control)trainButtons.Values.First().GetParent()).CustomMinimumSize=new(250,((slot+1)/2)*CatalogRowStep);
     }
     private readonly System.Collections.Generic.Dictionary<Kind,Unit> catalogConstruction=new();
     private bool catalogBuildSuspended;
@@ -246,7 +255,7 @@ public partial class Main
         queueInfo.Text=ProductionSummary(producer);
         network.Text=Loc.T(model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA"));
         network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
-        if(placing!=null)feed.Text=sim.CanBuild(0,placing.Value,Simulation.Cell(Unproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
+        if(placing!=null)feed.Text=sim.CanBuild(0,placing.Value,Simulation.Cell(SurfaceUnproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Right-click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
         selectionCaption.TooltipText=details.Text;feed.TooltipText=feed.Text;
@@ -260,14 +269,14 @@ public partial class Main
         {
             if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;return true;}
             if(b.Pressed&&b.ButtonIndex==MouseButton.Left)
-            {if(sim.Build(0,placing.Value,Unproject(b.Position),out lastEvent)){selected.Clear();selected.Add(sim.Units[^1].Id);placing=null;}return true;}
+            {if(sim.Build(0,placing.Value,SurfaceUnproject(b.Position),out lastEvent)){selected.Clear();selected.Add(sim.Units[^1].Id);placing=null;}return true;}
             return true;
         }
         // Shift-selection and control groups may contain both a producer and troops.
         // Their combat orders take priority over changing the producer's rally point.
         bool troopsSelected=sim.Units.Any(u=>u.Alive&&u.Team==0&&!u.Building&&selected.Contains(u.Id));
         if(b.Pressed&&b.ButtonIndex==MouseButton.Right&&!troopsSelected&&SelectedBuilding() is { } factory&&IsProductionBuilding(factory)&&factory.Ready)
-        {var p=Unproject(b.Position);sim.SetPlayerRally(factory,p,out lastEvent);return true;}
+        {var p=SurfaceUnproject(b.Position);sim.SetPlayerRally(factory,p,out lastEvent);return true;}
         return false;
     }
     private void DrawEconomy()
@@ -280,9 +289,9 @@ public partial class Main
         }
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {
-            var goal=(Vector2)Simulation.Cell(Unproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
-            DrawBuildingSprite(placing.Value,Project(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[0].Faction);
-            Diamond(Project(goal),27,16,new Color(ok?cyan:red,.6f));
+            var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=sim.CanBuild(0,placing.Value,goal)=="";
+            DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[0].Faction);
+            Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
             // Show actual exclusion distances around neighboring structures, not sprite bounds.
             foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))
             {
@@ -297,7 +306,7 @@ public partial class Main
                 DrawPolyline(ring,new Color(cyan,.35f),1,true);
             }
         }
-        var b=SelectedBuilding();if(b!=null&&(b.Queue.Count>0||b.Kind==Kind.Refinery&&b.MiningRally>=0)){var p=Project(b.Rally);DrawArc(p,9,0,Mathf.Tau,24,cyan,1);DrawLine(Project(b.Position),p,new Color(cyan,.3f),1);}
+        var b=SelectedBuilding();if(b!=null&&(b.Queue.Count>0||b.Kind==Kind.Refinery&&b.MiningRally>=0)){var p=SurfacePoint(b.Rally);DrawArc(p,9,0,Mathf.Tau,24,cyan,1);DrawLine(SurfacePoint(b.Position),p,new Color(cyan,.3f),1);}
     }
     private void DrawStructure(Unit u,Vector2 p,Color color)
     {

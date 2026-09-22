@@ -24,6 +24,7 @@ public static class Combat
         Kind.Aegis=>"Intercepts visible cruise missiles / needs full power / vulnerable to salvos and ground attacks",
         Kind.Atlas=>"Conventional cruise missile / range 4-10 / deploy 2s / impact 3s / needs allied vision\nTactical: advances along scouted routes toward visible buildings. Basic: fires from its current position. H holds; Q restores AI.",
         Kind.Kestrel=>"Fast air interceptor / air targets only / vulnerable to Sentinel arrays\nLocal interception protects nearby airspace. Tactical units return to drone bays for paid repair.",
+        Kind.PrismTank=>"Bastion prism tank / charge 0.85s / beam splits to two nearby visible enemies / light armor / needs Photon array",
         Kind.PhotonArray=>"Charged ground beam / needs full power / vulnerable to aircraft and siege",
         Kind.Wisp=>"Air scout / unarmed / vulnerable to Sentinel arrays\nBasic: explores public sectors, then holds. Tactical: revisits lost vision and routes around observed air defenses. Manual orders take priority.",
         Kind.Hornet=>"Air raider / ground targets only / countered by Sentinel arrays",

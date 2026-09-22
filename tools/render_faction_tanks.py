@@ -18,7 +18,7 @@ from refine_visual_models import refine_models
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
-parser.add_argument('--unit', choices=['Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter'], default='Tank')
+parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter'], default='Tank')
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
@@ -131,7 +131,75 @@ def aircraft_surface(mat):
     mat.node_tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
     mat.node_tree.links.new(bump.outputs['Normal'],mat.node_tree.nodes.get('Principled BSDF').inputs['Normal'])
 
-if args.unit=='Tank':
+if args.unit in ['Infantry','Rocket']:
+    # Human proportions with distinct readable armor groups, boots, visor, rifle and equipment.
+    heavy=args.faction=='Bastion';slim=args.faction=='Veil'
+    cloth=material('Woven uniform',tuple(v*.55 for v in colors['dark']),0,.92)
+    width=.43 if heavy else .32 if slim else .38
+    for sign in [-1,1]:
+        y=sign*.21
+        box('Boot',( .10,y,.15),(.46,.29,.28),rubber,.075)
+        box('Shin',(0,y,.46),(.25,.24,.46),armor,.06)
+        box('Knee cap',(.14,y,.73),(.15,.29,.24),edge,.06)
+        box('Thigh',(-.035,y,.96),(.30,.29,.47),cloth,.07)
+        box('Thigh plate',(.13,y,.98),(.11,.24,.31),armor,.025)
+    box('Pelvis',(-.03,0,1.22),(.38,.62,.27),cloth,.075)
+    box('Armored torso',(-.025,0,1.58),(.47,width*2,.62),armor,.13)
+    box('Chest insert',(.225,0,1.62),(.08,width*1.35,.33),panel,.04)
+    for sign in [-1,1]:
+        box('Chest pouch',(.29,sign*.17,1.40),(.15,.20,.18),dark,.03)
+        box('Shoulder',(0,sign*(width+.07),1.80),(.40,.28,.30),edge if heavy else armor,.10)
+        arm=box('Upper arm',(.11,sign*(width+.1),1.53),(.25,.23,.36),cloth,.055)
+        arm.rotation_euler[1]=-.45
+        box('Forearm',(.34,sign*.36,1.36),(.38,.22,.22),armor,.06)
+        box('Glove',(.56,sign*.30,1.35),(.21,.19,.20),rubber,.065)
+    box('Field pack',(-.36,0,1.55),(.29,.55,.53),panel,.07)
+    cylinder('Pack canister',(-.38,-.36,1.49),.10,.43,steel)
+    cylinder('Collar',(-.015,0,1.96),.23,.12,dark)
+    box('Helmet',(0,0,2.18),(.49,.54,.44),armor,.12)
+    box('Black faceplate',(.245,0,2.17),(.055,.42,.18),dark,.055)
+    box('Visor',(.282,0,2.20),(.025,.34,.07),light,.015)
+    box('Helmet crest',(-.03,0,2.40),(.27,.11,.055),edge,.025)
+    if args.unit=='Rocket':
+        cylinder('Launcher tube',(.53,-.30,1.72),.18,1.55,dark,'X')
+        cylinder('Launcher casing',(.27,-.30,1.72),.205,.72,armor,'X')
+        cylinder('Launcher rim',(1.30,-.30,1.72),.205,.08,steel,'X')
+        cylinder('Launcher bore',(1.345,-.30,1.72),.15,.012,recess,'X')
+        box('Launcher sight',(.57,-.30,1.96),(.27,.10,.13),dark,.025)
+    else:
+        box('Rifle stock',(.30,-.10,1.42),(.45,.16,.20),dark,.045)
+        box('Rifle receiver',(.65,-.10,1.42),(.50,.16,.22),panel,.035)
+        cylinder('Rifle barrel',(1.02,-.10,1.43),.052,.36,steel,'X')
+        cylinder('Muzzle',(1.23,-.10,1.43),.077,.12,dark,'X')
+        box('Magazine',(.62,-.10,1.23),(.15,.13,.24),dark,.025)
+        box('Optic',(.69,-.10,1.59),(.20,.12,.09),recess,.025)
+elif args.unit=='PrismTank':
+    # Original split-track chassis and a tri-prism optical head, no conventional gun barrel.
+    armor_hull('Optical chassis',[(-1.5,-.66),(1.45,-.66),(1.65,-.35),(1.65,.35),(1.45,.66),(-1.5,.66)],.30,.72,.91,armor)
+    for sign in [-1,1]:
+        box('Track belt',(-.05,sign*.84,.29),(3.15,.40,.49),rubber,.17)
+        box('Track shoulder',(-.06,sign*.84,.63),(2.85,.49,.21),armor,.055)
+        for x in [-1.15,-.58,0,.58,1.15]:
+            cylinder('Road wheel',(x,sign*1.05,.29),.18,.035,steel,'Y')
+        for x in [-1.20,-.60,0,.60,1.20]:
+            box('Shoulder panel',(x,sign*.84,.765),(.48,.35,.055),edge,.016)
+        for x in [-1.0,-.8,-.6]:
+            box('Cooling louver',(x,sign*.42,.76),(.075,.27,.04),dark,.007)
+    cylinder('Optical bearing',(0,0,.81),.51,.17,dark)
+    cylinder('Turret plinth',(0,0,.98),.44,.25,armor,vertices=8)
+    cylinder('Crystal socket',(.1,0,1.18),.33,.15,bronze,vertices=8)
+    crystal=material('Ionized optical crystal',(.18,.68,.91),.32,.14,1.5)
+    for x,y,z in [(.19,0,1.53),(-.19,-.32,1.41),(-.19,.32,1.41)]:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1,location=(x,y,z))
+        obj=bpy.context.object;obj.scale=(.24,.19,.47);finish(obj,'Focusing prism',crystal)
+    for sign in [-1,1]:
+        rail=box('Optical fork',(.20,sign*.43,1.29),(1.04,.12,.23),edge,.025)
+        rail.rotation_euler[1]=-.20
+        box('Capacitor',(-.92,sign*.38,.88),(.49,.26,.22),panel,.025)
+        box('Capacitor glow',(-.90,sign*.38,1.0),(.30,.055,.025),light,.008)
+    box('Driver viewport',(1.18,0,.76),(.24,.47,.12),dark,.025)
+    box('Driver glass',(1.31,0,.78),(.02,.32,.05),light,.006)
+elif args.unit=='Tank':
     if args.faction == 'Resonance':
         armor_hull('Hover deck', [(-1.55,-.62),(.9,-.85),(1.7,-.4),(1.8,0),(1.7,.4),(.9,.85),(-1.55,.62),(-1.8,0)], .27,.66,.87,armor)
         for sign in [-1,1]:
@@ -1119,7 +1187,7 @@ for name in render_layers:
     atlas.filepath_raw=str(output/f'{name}-atlas-v1.png');atlas.file_format='PNG';atlas.save()
     bpy.data.images.remove(atlas)
 metadata={'version':1,'faction':args.faction,'directions':args.directions,'columns':columns,'rows':rows,
-    'framePixels':args.size,'logicalFrameSize':96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
+    'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
     'projectionYRatio':.57,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles CPU','samples':args.samples,
     'unit':args.unit,'layers':[name+'-atlas-v1.png' for name in render_layers]}
 if args.unit=='Artillery':
