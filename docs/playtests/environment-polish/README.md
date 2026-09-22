@@ -85,9 +85,22 @@ frame timings are **not** used as performance evidence.
 
 ## Candidate delivery
 
-Initial clean implementation revision `aa809f4`; standalone package rules suite: 2460 passed.
-The exported application also passed the three-environment bilingual native review
-(`package-review.log`), and its Chinese catalog screenshot was visually checked.
-Archive verification results are appended after completion. The local macOS package
-is a development candidate, not a notarized public release. No GitHub Actions workflow exists;
-local engine, rules, asset, localization and archive checks provide the verification evidence.
+Final candidate exports clean implementation revision `1422072`; standalone package rules
+suite: 2460 passed. The earlier candidate passed the full existing archive verifier
+(`archive-initial.log`). After replacing the unnecessary language repaint with a pixel
+assertion, the final archive passed checksum/CRC, signature, source-independent runtime,
+layout/settings, localization and the native three-environment bilingual icon check
+(`archive-final.log`, `package-ui.log`, `package-locale.log`, `package-review.log`).
+The final archive's application was extracted to a temporary directory and launched with
+system-only PATH and external DOTNET/COREHOST variables removed.
+
+Local deliverables:
+
+- `dist/Signal Front-macOS-local.zip` and `dist/Signal Front.app`.
+- `.build-cache/environment-combat.mp4`: 24-second art review clip.
+- This directory's `review-final/` and `.build-cache/environment-package-review/`: screenshots.
+
+Archive SHA-256: `ef3cd636c516b0160ce9ad8cd9c1936d470c4d5e92ff48398baec55958da5b74`.
+The package is a local development candidate, not a notarized public release.
+No GitHub Actions workflow exists; the local engine and archive checks are the gate.
+Later commits only record verification evidence and do not change the candidate runtime.

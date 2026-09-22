@@ -20,3 +20,4 @@ TERRAIN_FRAME review-Desert-en (1600, 1000)
 TERRAIN_FRAME review-Desert-zh_Hans (1600, 1000)
 TERRAIN_FRAME review-settings (1600, 1000)
 ENVIRONMENT_REVIEW_OK three authored maps, paid base construction, natural fog, bilingual HUD, unchanged render hashes
+sandbox_extension_issue_file_to_process failed for /var/folders/dz/5mvl6d3937n0xdcx7ky841w40000gn/T/ra7-final-environment-8zol2uw2/SignalFrontLocal/Signal Front.app: 1 (Operation not permitted)

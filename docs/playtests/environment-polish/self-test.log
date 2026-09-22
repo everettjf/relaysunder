@@ -1319,7 +1319,7 @@ PASS replay file: a saved recording carries a checksum of its inputs
 PASS replay file: an altered recording is reported as damaged rather than replayed as a match
 PASS replay file: a recording's file checksum can be reported for sharing
 PASS replay file: a divergent replay reports the order that preceded the split (after 00:04 move unit 2 -> (14,12))
-PASS replay file: a diverging replay writes a diagnostics bundle (20260921-223557-divergence-tick150.json)
+PASS replay file: a diverging replay writes a diagnostics bundle (20260921-225620-divergence-tick150.json)
 PASS replay file: the bundle names the divergent tick and both hashes
 PASS replay file: the bundle lists the recorded orders around the split
 PASS replay file: the bundle snapshots both teams and the living units
