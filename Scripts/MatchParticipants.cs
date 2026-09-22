@@ -6,7 +6,7 @@ namespace SignalFront;
 
 public enum ParticipantMap { Convergence, TidalRing }
 
-public enum ParticipantController { LocalHuman, Computer }
+public enum ParticipantController { LocalHuman, Computer, ExternalAgent }
 
 // Owner IDs are dense simulation indices. Alliance, faction, colour and spawn slot are
 // independent identities; never use any of them to index an owner's economy.

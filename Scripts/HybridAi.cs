@@ -15,6 +15,7 @@ public sealed partial class Simulation
         TickGroundStandingOrders();
         foreach(var u in Units.Where(u=>u.Ready&&!u.Building&&Time>=u.LockUntil&&Time>=u.DisabledUntil))
         {
+            if(Participants?.Players[u.Team].Controller==ParticipantController.ExternalAgent)continue;
             if(TryEvadeShell(u))continue;
             if(ContinueDroneService(u))continue;
             bool critical=u.Hp<u.MaxHp*u.RetreatThreshold;

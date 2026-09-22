@@ -389,3 +389,7 @@ Command & Conquer: Red Alert™ are trademarks or registered trademarks of Elect
 independent project that is not affiliated with, endorsed by or supported by Electronic Arts Inc.
 
 The project policy is closed source / rights retained and is stated in the root [`LICENSE`](LICENSE). Until 2026-09-16 thirty-three source files carried a conflicting GPL notice referring to that then-absent file; the owner removed those notices as a policy decision, and the provenance question they raised is **not** resolved by their removal. The evidence, the affected files and the upstream screen are retained in [SOURCE_LICENSE_REVIEW.md](docs/SOURCE_LICENSE_REVIEW.md) and `docs/playtests/license-header-history.json`. Public distribution clearance remains open.
+
+## Jev player
+
+**Jev plays / API** starts a Bastion player driven by TypeSafe Jev, with a collapsible decision panel and a loopback API for external controllers. See [setup, API contract and verification](docs/JEV_PLAYER_API.md).

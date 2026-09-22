@@ -139,3 +139,7 @@ Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed
 ## Optional distribution preflight
 
 `python3 tools/check_macos_release.py` inspects the app signature, Developer ID, hardened runtime, stapled ticket and Gatekeeper assessment without modifying or uploading the app. A nonzero result means those checks have not all passed; it is not gameplay acceptance. Notarization execution is currently deferred at the user’s request. The current local package remains ad-hoc signed.
+
+## Jev player
+
+Choose **Jev plays / API** to watch Jev control Bastion against the rules AI. Set JEV_API_KEY in your environment or as a literal assignment in ~/.zshrc, or paste it into the session-only password field. The right-hand panel shows decisions and API metrics and collapses from its header. Uncheck Use Jev to control the player through the authenticated local API at 127.0.0.1:18771. Each match has a new token, available from Copy API connection.
