@@ -16,17 +16,17 @@ public partial class Main
     public const float ShotLife=.24f;
     private Vector2 ShotMuzzle(Shot shot)
     {
-        var a=Project(shot.From)+new Vector2(0,shot.FromAir?-25:-8);
+        var a=(shot.FromAir?Project(shot.From):SurfacePoint(shot.From))+new Vector2(0,shot.FromAir?-25:-8);
         // Launch facts belong to the shot: turning, moving or losing the
         // shooter must not move a tracer that has already been fired.
         if(shot.SourceKind==Kind.Hornet&&factionAircraftAtlasEnabled&&factionAircraftAtlases.ContainsKey(shot.SourceFaction))
             a=Project(shot.From)+new Vector2(0,-25)+AircraftMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
-        if(shot.SourceKind==Kind.Tank)a=Project(shot.From)+TankMuzzleOffset(shot.To-shot.From);
-        if(shot.SourceKind==Kind.Turret)a=Project(shot.From)+TurretMuzzleOffset(shot.To-shot.From);
-        if(shot.SourceKind is Kind.Infantry or Kind.Rocket)a=Project(shot.From)+InfantryMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From);
+        if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+TankMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind is Kind.Infantry or Kind.Rocket)a=SurfacePoint(shot.From)+InfantryMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From);
         return a;
     }
-    private Vector2 ShotImpact(Shot shot)=>Project(shot.To)+new Vector2(0,shot.ToAir?-25:-8);
+    private Vector2 ShotImpact(Shot shot)=>(shot.ToAir?Project(shot.To):SurfacePoint(shot.To))+new Vector2(0,shot.ToAir?-25:-8);
     // Muzzle flash: a short convex kite along the barrel plus a hot core, gone in a few frames.
     private void DrawMuzzleFlash(Vector2 at,Vector2 direction,Color color,float age,float scale)
     {
@@ -153,16 +153,26 @@ public partial class Main
             if(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil)
             {
                 // Veil's rail shot is an instant beam, not a projectile: it stays as it was.
-                var railFrom=Project(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
-                var railTo=Project(shot.To)+new Vector2(0,-8);float railFade=1-age/ShotLife;
+                var railFrom=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
+                var railTo=SurfacePoint(shot.To)+new Vector2(0,-8);float railFade=1-age/ShotLife;
                 DrawLine(railFrom,railTo,new Color(.3f,.8f,1,.3f*railFade),5,true);
                 DrawLine(railFrom,railTo,new Color(.8f,.95f,1,railFade),1.5f,true);
                 continue;
             }
+            if(shot.SourceKind==Kind.PrismTank)
+            {
+                var from=SurfacePoint(shot.From)+new Vector2(0,shot.PhotonLink?-8:-23);
+                var to=SurfacePoint(shot.To)+new Vector2(0,-8);float fade=1-age/ShotLife;
+                var violet=new Color(.57f,.42f,1,fade);
+                DrawLine(from,to,new Color(violet,.22f*fade),shot.PhotonLink?6:10,true);
+                DrawLine(from,to,new Color(.6f,.9f,1,fade),shot.PhotonLink?2:3,true);
+                DrawLine(from,to,new Color(1,1,1,fade),1,true);
+                DrawCircle(to,7*fade,new Color(violet,.6f*fade));continue;
+            }
             if(shot.Photon)
             {
-                var from=Project(shot.From)+new Vector2(0,-66);
-                var to=Project(shot.To)+new Vector2(0,shot.PhotonLink?-66:-8);
+                var from=SurfacePoint(shot.From)+new Vector2(0,-66);
+                var to=SurfacePoint(shot.To)+new Vector2(0,shot.PhotonLink?-66:-8);
                 float fade=1-age/ShotLife;
                 DrawLine(from,to,new Color(.2f,1,1,.22f*fade),12,true);
                 DrawLine(from,to,new Color(.6f,1,1,fade),4,true);

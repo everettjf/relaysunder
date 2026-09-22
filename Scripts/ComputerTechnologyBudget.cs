@@ -10,6 +10,8 @@ public sealed partial class Simulation
         // Count surviving and queued roles: losses must be replenished, and other producers
         // must not advance the factory's composition sequence.
         if(tanks<2)return Kind.Tank;
+        if(PrismTechnology&&Teams[team].Faction==Faction.Bastion&&tanks>=3&&Has(team,Kind.PhotonArray)&&
+            Teams[team].Credits>=Content.Get(Kind.PrismTank).Cost&&CountWithQueues(team,Kind.PrismTank)<Math.Max(1,tanks/4))return Kind.PrismTank;
         if(repairs==0)return Kind.Medic;
         if(ParticipantRulesRevision>=7&&tanks>=4&&siege==0)return Kind.Artillery;
         bool exposedStructures=Units.Any(u=>u.Ready&&u.Building&&AreHostile(team,u.Team)&&CanSee(team,u));

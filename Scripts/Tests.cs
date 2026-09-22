@@ -13,6 +13,10 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            UnitPresenceTests.Run(Check);
+            PlayerBaseDefenseTests.Run(Check);
+            ComputerTechnologyBudgetTests.Run(Check);
+            if(OS.GetCmdlineUserArgs().Contains("--presence-only")){GD.Print("TESTS_OK "+count);tree.Quit();return;}
             ParticipantLayoutTests.Run(Check);
             var skirmish=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}))){ComputerEnabled=false,ParticipantRulesRevision=10};
             skirmish.Rocks.Clear();var skirmisher=skirmish.Spawn(0,Kind.Tank,new Vector2(12,12));var pursuer=skirmish.Spawn(1,Kind.Tank,new Vector2(14,12));skirmish.RefreshVision();
@@ -209,7 +213,6 @@ public static class Tests
             NavalRepairTests.Run(Check);
             ComputerNavyTests.Run(Check);
             CoastalBuildSpaceTests.Run(Check);
-            ComputerTechnologyBudgetTests.Run(Check);
             ComputerMiningTests.Run(Check);
             MiningProductionTests.Run(Check);
             RefineryRallyTests.Run(Check);
@@ -217,7 +220,6 @@ public static class Tests
             ComputerAirDefenseBudgetTests.Run(Check);
             AirDefensePlacementTests.Run(Check);
             BuildingClearanceTests.Run(Check);
-            PlayerBaseDefenseTests.Run(Check);
             CruiseMissileTests.Run(Check);
             MissileDefenseTests.Run(Check);
             ComputerMissileDefenseTests.Run(Check);

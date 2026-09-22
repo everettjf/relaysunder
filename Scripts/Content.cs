@@ -10,6 +10,7 @@ public static class Content
     public const float MiningBatchSeconds=2.4f;
     public static readonly Dictionary<Kind, Definition> Definitions = new()
     {
+        [Kind.PrismTank]=new("Prism tank",650,28,160,Producer:Kind.Factory,Targets:CombatLayer.Ground,Prereq:Kind.PhotonArray,Owner:Faction.Bastion),
         [Kind.SignalSpire]=new("Signal spire",1300,42,650,-150,Prereq:Kind.Factory,Owner:Faction.Resonance),
         [Kind.Shipyard]=new("Coastal shipyard",400,20,650,-25,Prereq:Kind.Factory),
         [Kind.Tidebreaker]=new("Tidebreaker frigate",380,20,360,Producer:Kind.Shipyard,Targets:CombatLayer.Ground),
@@ -54,7 +55,7 @@ public static class Content
         [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
     };
     public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire };
-    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter };
+    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank };
     public static Definition Get(Kind k) => Definitions[k];
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change
     // with the interface language.

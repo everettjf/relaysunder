@@ -357,6 +357,12 @@ Scroll over the battlefield to zoom (75–250%), anchored under the pointer. Hol
 
 Click the tactical minimap to center the battlefield on that location; the small white ring marks the current view center. Minimap clicks preserve selection and pending building placement, and do not issue unit orders.
 
+### Prism tank (Bastion only)
+
+A completed Photon array unlocks the Prism tank at the vehicle factory: $650, 28 seconds, 160 HP. It charges for 0.85 seconds, fires a ground-only beam at up to 6.2 tiles, and splits into at most two nearby visible enemies at half damage. Primary damage is 18 against infantry, 55 against vehicles and 80 against structures; recovery is 3.2 seconds. Movement and losing the target cancel charging. Its light armor makes screening units important. Veil and Resonance cannot produce it.
+
+Armored ground vehicles now use body spacing and steer around each other; formation destinations spread with the selection size. Infantry and support workers retain soft crowd separation so service areas remain usable. Walkable plateaus lift units, contact shadows and weapon effects, and clicks map back to the raised surface. The three factions have original Blender infantry and rocket-infantry models rendered in 16 directions; this adds equipment detail, not a skeletal walking animation.
+
 ### Photon array
 
 A completed vehicle factory unlocks the Photon array: $420, 18 seconds, 420 HP, 50 power demand. Scroll the BUILD list to find it. It requires full power, charges a ground-target beam for one second, then deals 80 damage to armor/buildings or 30 to infantry before 2.8 seconds of recovery. Blackout, insufficient power, or loss of target interrupts charge. Air units and longer-range siege are its intended counters. Up to two ready allied arrays within 4 tiles and with a clear link can contribute +50% damage each. Contributors enter cooldown and cannot also fire their own shot.

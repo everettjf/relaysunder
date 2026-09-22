@@ -13,7 +13,7 @@ public partial class Main
     // Hornet's layered set: strike aircraft, the transport and scout drones in the air, the missile
     // carrier on the ground and the frigate at sea. The art stays optional here, so a pair with no
     // atlas keeps its procedural drawing, which is also what --legacy-aircraft-art selects.
-    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker};
+    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Infantry,Kind.Rocket,Kind.PrismTank};
     private readonly Dictionary<(Faction Faction,Kind Kind),AircraftAtlas> factionRenderedBodies=new();
     private bool factionAircraftAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-aircraft-art");
     private long aircraftArtDrawCount;
@@ -49,7 +49,7 @@ public partial class Main
         // Rendered strike and transport bodies are loaded after the Hornet set that every audit measures.
         foreach(var faction in Factions.Playable)
         foreach(var kind in RenderedBodies)
-            if(LoadBodyAtlas(faction,kind) is {} strike)factionRenderedBodies[(faction,kind)]=strike;
+            if(FactionRoster.Get(faction,kind).Available&&LoadBodyAtlas(faction,kind) is {} strike)factionRenderedBodies[(faction,kind)]=strike;
     }
     // Returns null when this faction and kind has no rendered body yet, so a partially rendered set
     // degrades to the procedural drawing instead of refusing to start. A present but malformed atlas
@@ -75,10 +75,13 @@ public partial class Main
     {
         if(!factionAircraftAtlasEnabled||!factionRenderedBodies.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
         aircraftArtDrawCount++;
+        bool infantry=unit.Kind is Kind.Infantry or Kind.Rocket;
+        if(infantry&&unit.Path.Count>0)position.Y-=MathF.Abs(MathF.Sin(sim.Time*10+unit.Id))*1.1f;
         var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+        if(infantry){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float artScale=atlas.LogicalSize/80;
         Vector2 P(float x,float y,float z=0)=>position+TankArtPoint(heading,x,y,z)*artScale;

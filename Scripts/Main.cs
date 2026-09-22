@@ -102,6 +102,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--ai-reason-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree(),false,true);return;}
         if(OS.GetCmdlineUserArgs().Contains("--ai-input-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree(),true);return;}
         if(OS.GetCmdlineUserArgs().Contains("--ai-benchmark")){SetProcess(false);_=AiBenchmark.Run(GetTree());return;}
+        if(OS.GetCmdlineUserArgs().Contains("--traffic-match-audit")){SetProcess(false);UnitPresenceTests.AuditMatch(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--self-test")){SetProcess(false);_ = Tests.Run(GetTree(),OS.GetCmdlineUserArgs().Contains("--live-ollama"));return;}
         if(OS.GetCmdlineUserArgs().Contains("--mining-benchmark")){SetProcess(false);MiningBenchmark.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--routing-benchmark")){SetProcess(false);RoutingBenchmark.Run(GetTree());return;}
@@ -122,12 +123,10 @@ public partial class Main : Node2D
         {
             SetProcess(false);
             bool loaded=factionBuildingArt.Count==23&&factionBuildingArt.Values.All(t=>t!=null&&t.GetWidth()>0)&&factionTankAtlases.Count==3&&factionAircraftAtlases.Count==3&&factionArtilleryAtlases.Count==3&&factionRepairAtlases.Count==3&&factionHarvesterAtlases.Count==3&&
-                factionRenderedBodies.Count==Factions.Playable.Count*RenderedBodies.Length;
+                factionRenderedBodies.Count==Factions.Playable.Sum(f=>RenderedBodies.Count(k=>FactionRoster.Get(f,k).Available));
             // Counts only prove that the sets which were expected did load. This proves the other direction:
             // every kind a playable faction can own reaches the screen with art, so a new Kind cannot ship
-            // invisible while every count above still matches. Infantry and rockets are drawn procedurally
-            // with a stride and an independent aim, which a static atlas would lose, so they are the two
-            // deliberate exceptions rather than an omission.
+            // invisible while every count above still matches.
             bool HasArt(Faction faction,Kind kind)
             {
                 if(factionRenderedBodies.ContainsKey((faction,kind)))return true;
@@ -136,8 +135,7 @@ public partial class Main : Node2D
                 // through RawBuildingSprite, not in the per-faction building dictionary.
                 if(RawBuildingSprite(kind).Texture!=null)return true;
                 // The five original unit categories still keep a dictionary each rather than the shared
-                // keyed set, and two infantry kinds are drawn procedurally on purpose: an animated stride
-                // and an independent aim are things a static direction atlas would lose.
+                // keyed set. Infantry now belongs to that shared rendered-body set.
                 return kind switch
                 {
                     Kind.Tank=>factionTankAtlases.ContainsKey(faction),
@@ -145,7 +143,6 @@ public partial class Main : Node2D
                     Kind.Medic=>factionRepairAtlases.ContainsKey(faction),
                     Kind.Harvester=>factionHarvesterAtlases.ContainsKey(faction),
                     Kind.Hornet=>factionAircraftAtlases.ContainsKey(faction),
-                    Kind.Infantry or Kind.Rocket=>true,
                     _=>false,
                 };
             }
@@ -159,7 +156,7 @@ public partial class Main : Node2D
             }
             loaded=loaded&&unartworked.Count==0;
             GD.Print(loaded?$"FACTION_ART_LOAD_OK every kind a faction can own has art ({checkedPairs} faction/kind pairs checked): twenty-three structure sprites, three tank, three aircraft, three artillery, three repair, three harvester and {factionRenderedBodies.Count} rendered bodies":
-                $"FACTION_ART_LOAD_FAILED strike={factionRenderedBodies.Count}/{Factions.Playable.Count*RenderedBodies.Length} unartworked=[{string.Join(", ",unartworked)}]");
+                $"FACTION_ART_LOAD_FAILED strike={factionRenderedBodies.Count}/{Factions.Playable.Sum(f=>RenderedBodies.Count(k=>FactionRoster.Get(f,k).Available))} unartworked=[{string.Join(", ",unartworked)}]");
             GetTree().Quit(loaded?0:1);return;
         }
         commandHub=GD.Load<Texture2D>("res://Assets/Buildings/command-hub-v1.png");
@@ -204,6 +201,7 @@ public partial class Main : Node2D
         if(OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")){SetProcess(false);_=AuditFactionAircraft();return;}
         if(OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")){SetProcess(false);_=AuditFactionArtillery();return;}
         if(OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")){SetProcess(false);_=AuditFactionTanks();return;}
+        if(OS.GetCmdlineUserArgs().Contains("--unit-presence-review")){SetProcess(false);_=AuditUnitPresence();return;}
         if(OS.GetCmdlineUserArgs().Contains("--environment-review")){SetProcess(false);_=AuditEnvironmentReview();return;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-audit")){SetProcess(false);_=AuditTerrainRendering();return;}
         if(OS.GetCmdlineUserArgs().Contains("--replay-benchmark")){SetProcess(false);QuitWithAudio(ReplayBenchmark.Run());return;}
@@ -739,7 +737,7 @@ public partial class Main : Node2D
             }
             if(b.ButtonIndex==MouseButton.Right&&!b.Pressed)
             {
-                var p=Unproject(b.Position);
+                var p=SurfaceUnproject(b.Position);
                 // Ctrl forces fire on whatever is under the pointer, visible or not, and forces a
                 // plain move on empty ground, matching the original's force modifiers.
                 bool force=b.CtrlPressed||b.MetaPressed;
@@ -1010,13 +1008,18 @@ public partial class Main : Node2D
             else if(u.Kind==Kind.Kestrel&&DrawRenderedBody(u,p,color)){ }
             else if(u.Kind==Kind.Kestrel)DrawKestrel(u,p,color);
             else if(u.Kind==Kind.Tank){if(!DrawFactionTank(u,p,color)&&!DrawCachedTank(u,p,color))DrawBattleTank(u,p,color);DrawStationaryArmor(u,p,color);DrawSignalFocus(u,p,color);}
+            else if(u.Kind==Kind.PrismTank)
+            {
+                if(!DrawRenderedBody(u,p,color)){DrawBattleTank(u,p,color);DrawCircle(p+new Vector2(0,-23),5,new Color("9bedff"));}
+                if(u.PhotonCharge>0)DrawCircle(p+new Vector2(0,-23),2+u.PhotonCharge*4,new Color(.7f,.9f,1,.65f));
+            }
             else if(u.Kind==Kind.Artillery)DrawSiegeCrawler(u,p,color);
             else if(u.Kind is Kind.Harvester or Kind.Medic)DrawUtilityVehicle(u,p,color);
             else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter){DrawWisp(u,p,color);if(u.Kind==Kind.Hornet)DrawSignalFocus(u,p,color);}
             else if(u.Kind==Kind.Base)
             {DrawBuildingSprite(Kind.Base,p,u.Faction==Faction.Legacy&&u.Team!=0?new Color(1,.75f,.68f):Colors.White,u.Faction);DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)DrawStructure(u,p,color);
-            else if(u.Kind is Kind.Infantry or Kind.Rocket)DrawInfantry(u,p,color);
+            else if(u.Kind is Kind.Infantry or Kind.Rocket){if(!DrawRenderedBody(u,p,color))DrawInfantry(u,p,color);}
             else missingBodyRenderers?.Add(u.Kind);
 
             if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))

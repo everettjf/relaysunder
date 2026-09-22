@@ -97,6 +97,7 @@ public partial class Main
         if(status.Key=="Needs completed {0}")return Loc.F("Needs {0}",status.Args[0]);
         string? shortForm=status.Key switch
         {
+            "Requires completed photon array."=>"Needs Photon array",
             "Requires completed vehicle factory."=>"Needs Factory",
             "Bastion technology only."=>"Needs Bastion tech",
             "Veil technology only."=>"Needs Veil tech",

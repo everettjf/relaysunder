@@ -1,0 +1,12 @@
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS keyed output rejects missing unknown duplicate or ambiguous fields
+PASS action-only experiment preserves model identity and action without inventing a rationale
+PASS compact reply preserves identity revision and model reason
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+PASS malformed compact contract rejected
+TESTS_OK 2479

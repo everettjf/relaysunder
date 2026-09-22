@@ -1,4 +1,9 @@
 {
+  "Needs Photon array": "需要光子阵列",
+  "Prism tank": "光棱坦克",
+  "Bastion prism tank / charge 0.85s / beam splits to two nearby visible enemies / light armor / needs Photon array": "堡垒光棱坦克 / 蓄能 0.85 秒 / 光束分叉攻击附近两名可见敌人 / 轻装甲 / 需要光子阵列",
+  "Requires completed photon array.": "需要已建成的光子阵列。",
+  "Technology unavailable in this recording.": "此回放未启用该科技。",
   "Capture the crossing": "夺取路口",
   "Then fall back": "随后撤回",
   "Reduce environment motion": "减少环境动态效果",

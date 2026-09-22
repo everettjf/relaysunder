@@ -23,7 +23,7 @@ public static class SoundSynthesis
             Kind.Atlas=>"missile",
             Kind.Sentinel=>"aa",
             Kind.Aegis=>"pd",
-            Kind.PhotonArray=>"photon",
+            Kind.PhotonArray or Kind.PrismTank=>"photon",
             Kind.Tidebreaker=>"naval",
             Kind.Hornet=>"drone_gun",
             Kind.Kestrel=>"airshot",

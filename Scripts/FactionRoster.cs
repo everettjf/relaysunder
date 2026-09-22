@@ -43,7 +43,7 @@ public static class FactionRoster
                 economy.Layer==CombatLayer.Air?MovementClass.Air:MovementClass.Ground;
             float speed=movement==MovementClass.Static?0:kind switch
             {
-                Kind.Tidebreaker=>1.1f,Kind.Atlas=>.65f,Kind.Kestrel=>3.2f,Kind.Lifter=>2.2f,
+                Kind.PrismTank=>.9f,Kind.Tidebreaker=>1.1f,Kind.Atlas=>.65f,Kind.Kestrel=>3.2f,Kind.Lifter=>2.2f,
                 Kind.Skyhammer=>2.88f,Kind.Marauder=>1.44f,Kind.Wisp=>2.1f,Kind.Hornet=>1.8f,
                 Kind.Artillery=>.7f,Kind.Rocket=>1.1f,Kind.Tank=>1.05f,Kind.Harvester=>1.25f,_=>1.4f
             };
@@ -52,7 +52,7 @@ public static class FactionRoster
             if(faction==Faction.Veil&&kind!=Kind.Harvester)speed*=1.15f;
             float range=kind switch
             {
-                Kind.Lifter=>0,Kind.Skyhammer=>3.2f,Kind.Marauder=>4.4f,Kind.Tidebreaker=>7,
+                Kind.PrismTank=>6.2f,Kind.Lifter=>0,Kind.Skyhammer=>3.2f,Kind.Marauder=>4.4f,Kind.Tidebreaker=>7,
                 Kind.Aegis=>4.5f,Kind.Atlas=>10,Kind.Kestrel=>4.6f,Kind.PhotonArray=>5,
                 Kind.Sentinel=>5.8f,Kind.Rocket=>4.2f,Kind.Artillery=>6.5f,Kind.Base=>3.3f,
                 Kind.Tank=>3.7f,Kind.Turret=>4.1f,Kind.Medic=>2.3f,_=>2.8f
@@ -75,6 +75,7 @@ public static class FactionRoster
         Kind.Infantry=>UnitRole.Scout|UnitRole.AntiInfantry,
         Kind.Tank or Kind.Marauder=>UnitRole.AntiArmor|UnitRole.AntiInfantry,
         Kind.Rocket=>UnitRole.AntiArmor,
+        Kind.PrismTank=>UnitRole.Siege|UnitRole.AntiArmor,
         Kind.Artillery or Kind.Atlas or Kind.Skyhammer=>UnitRole.Siege,
         Kind.Kestrel or Kind.Sentinel=>UnitRole.AntiAir,
         Kind.Medic=>UnitRole.Repair,
@@ -88,7 +89,7 @@ public static class FactionRoster
     };
     private static WeaponProfile Weapon(Kind kind)=>kind switch
     {
-        Kind.Tidebreaker=>new(14,32,36,1.8f),Kind.Atlas=>new(35,80,180,9),
+        Kind.PrismTank=>new(18,55,80,3.2f),Kind.Tidebreaker=>new(14,32,36,1.8f),Kind.Atlas=>new(35,80,180,9),
         Kind.Kestrel=>new(24,24,24,.9f),Kind.Lifter=>new(0,0,0,1),
         Kind.Skyhammer=>new(45,70,90,14),Kind.Marauder=>new(22,26,10,.55f),
         Kind.PhotonArray=>new(30,80,80,2.8f),Kind.Infantry=>new(9,4,3,.7f),

@@ -1,0 +1,12 @@
+TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=7c8766
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=718e76
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=637478
+LOCALE_MATCH_OK: sidebar, HUD, feed, AI report, save entry, narration and debrief run in Chinese
+LOCALE_MANUAL_OK pages=6: translated bodies and live language roundtrip
+LOCALE_AUDIT language=zh_Hans translated=936 missing=0
+LOCALE_AUDIT_OK language=zh_Hans translated=936 bound=124

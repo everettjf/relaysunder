@@ -213,7 +213,7 @@ public static class ReplayRunner
             restored.ResetPathPlanning();
             return restored;
         }
-        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty,ExpandingBuildArea=false,WideConstructionArea=false};
+        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty,ExpandingBuildArea=false,WideConstructionArea=false,VehicleFootprints=false,PrismTechnology=false};
     }
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {

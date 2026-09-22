@@ -5,6 +5,9 @@ using System.Collections.Generic;
 namespace SignalFront;
 public sealed partial class Simulation
 {
+    public bool VehicleFootprints=true;
+    private static bool SolidVehicle(Unit unit)=>!unit.Airborne&&unit.Kind is not (Kind.Infantry or Kind.Rocket or Kind.Harvester or Kind.Medic);
+    public static float BodyRadius(Unit unit)=>unit.Kind is Kind.Infantry or Kind.Rocket?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
     public Dictionary<int,Vector2> FormationSlots(Unit[] units,Vector2 center)
     {
         var remaining=units.Where(u=>u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToList();
@@ -44,29 +47,84 @@ public sealed partial class Simulation
             slots[ship.Id]=candidate;ships.Remove(ship);if(ships.Count==0)break;
         }
         if(remaining.Count==0)return slots;
+        float formationRadius=VehicleFootprints?Math.Max(6,MathF.Sqrt(remaining.Count)*remaining.Max(BodyRadius)*2):6;
         var candidates=Enumerable.Range(0,Width).SelectMany(x=>Enumerable.Range(0,Height).Select(y=>new Vector2(x,y)))
-            .Where(p=>p.DistanceSquaredTo(center)<=36&&Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
+            .Where(p=>p.DistanceSquaredTo(center)<=formationRadius*formationRadius&&Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
         foreach(var candidate in candidates)
         {
             var unit=remaining.OrderBy(u=>u.Position.DistanceSquaredTo(candidate)).ThenBy(u=>u.Id)
-                .FirstOrDefault(u=>Cell(u.Position)==Cell(candidate)||FindPath(u.Position,candidate).Count>0);
+                .FirstOrDefault(u=>(!VehicleFootprints||!slots.Any(slot=>Get(slot.Key) is { } other&&!other.Airborne&&!other.Seaborne&&slot.Value.DistanceTo(candidate)<BodyRadius(u)+BodyRadius(other)+.05f))&&(Cell(u.Position)==Cell(candidate)||FindPath(u.Position,candidate).Count>0));
             if(unit==null)continue;
             slots[unit.Id]=candidate;remaining.Remove(unit);if(remaining.Count==0)break;
         }
         return slots;
     }
+    private readonly Dictionary<Vector2I,List<Unit>> crowdBuckets=new();
+    private readonly List<Unit> nearbyTraffic=new();
+    private static Vector2I CrowdBucket(Vector2 point)=>new((int)MathF.Floor(point.X/2),(int)MathF.Floor(point.Y/2));
+    private void RebuildCrowdBuckets()
+    {
+        foreach(var bucket in crowdBuckets.Values)bucket.Clear();
+        foreach(var unit in Units)
+        {
+            if(!unit.Ready||unit.Building)continue;
+            var key=CrowdBucket(unit.Position);
+            if(!crowdBuckets.TryGetValue(key,out var bucket))crowdBuckets[key]=bucket=new();
+            bucket.Add(unit);
+        }
+    }
+    private void FindTrafficNeighbors(Unit unit,int radius=1)
+    {
+        nearbyTraffic.Clear();var key=CrowdBucket(unit.Position);
+        for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++)
+            if(crowdBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))nearbyTraffic.AddRange(bucket);
+    }
+    private static readonly float[] TrafficAngles={MathF.PI/6,-MathF.PI/6,MathF.PI/3,-MathF.PI/3,MathF.PI/2,-MathF.PI/2};
+    private Vector2 TrafficStep(Unit unit,Vector2 desired)
+    {
+        if(!VehicleFootprints||!SolidVehicle(unit))return desired;
+        FindTrafficNeighbors(unit,2);
+        var step=desired-unit.Position;
+        bool Clear(Vector2 point)
+        {
+            if(!CanMoveTo(unit,point))return false;
+            foreach(var other in nearbyTraffic)
+            {
+                if(other==unit||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=unit.Seaborne)continue;
+                float radius=BodyRadius(unit)+BodyRadius(other);
+                float before=unit.Position.DistanceSquaredTo(other.Position),after=point.DistanceSquaredTo(other.Position);
+                // Already overlapping spawns may move outward but never deeper through a neighbor.
+                if(after<radius*radius-.0001f&&after<before+.000001f)return false;
+            }
+            return true;
+        }
+        if(Clear(desired))return desired;
+        foreach(float angle in TrafficAngles)
+        {
+            var candidate=unit.Position+step.Rotated(angle);
+            if(Clear(candidate))return candidate;
+        }
+        return unit.Position;
+    }
     private readonly HashSet<int> trafficMovers=new();
     private void ResolveCrowding(float dt)
     {
         var mobile=Units.Where(u=>u.Ready&&!u.Building).OrderBy(u=>u.Id).ToArray();
-        const float spacing=.7f;
-        for(int i=0;i<mobile.Length;i++)for(int j=i+1;j<mobile.Length;j++)
+        for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
-            var a=mobile[i];var b=mobile[j];if(a.Layer!=b.Layer)continue;var offset=a.Position-b.Position;float distance=offset.Length();
+        if(VehicleFootprints)RebuildCrowdBuckets();
+        for(int i=0;i<mobile.Length;i++)
+        {
+        var a=mobile[i];
+        if(VehicleFootprints){FindTrafficNeighbors(a,2);nearbyTraffic.Sort((left,right)=>left.Id.CompareTo(right.Id));}
+        else {nearbyTraffic.Clear();nearbyTraffic.AddRange(mobile.Skip(i+1));}
+        for(int j=0;j<nearbyTraffic.Count;j++)
+        {
+            var b=nearbyTraffic[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;float spacing=solid?BodyRadius(a)+BodyRadius(b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
             if(distance>=spacing)continue;
             // Stable symmetry breaking handles exactly coincident spawn/path endpoints.
             var direction=distance>.001f?offset/distance:Vector2.FromAngle(((a.Id*31+b.Id*17)&7)*MathF.PI/4);
-            var correction=direction*(spacing-distance)*Math.Min(.5f,dt*3);
+            var correction=direction*(spacing-distance)*(solid?.5f:Math.Min(.5f,dt*3));
             // Aircraft may pass settled player aircraft without moving their formation slots.
             // Treating these as ground traffic blocks slower mixed-speed arrivals.
             if(a.Airborne&&b.Airborne&&(a.Path.Count==0&&a.Source=="Player"&&b.Path.Count>0||b.Path.Count==0&&b.Source=="Player"&&a.Path.Count>0))continue;
@@ -75,7 +133,7 @@ public sealed partial class Simulation
             // path motion and separation cancel indefinitely. Pass on opposite sides
             // of the shared route, without replacing either mission. Aircraft retain
             // their separate formation/overflight behavior.
-            if(a.Team==b.Team&&!a.Airborne&&!b.Airborne&&trafficMovers.Contains(a.Id)&&trafficMovers.Contains(b.Id)&&a.Path.Count>0&&b.Path.Count>0)
+            if(pass==0&&a.Team==b.Team&&!a.Airborne&&!b.Airborne&&trafficMovers.Contains(a.Id)&&trafficMovers.Contains(b.Id)&&a.Path.Count>0&&b.Path.Count>0)
             {
                 var headingA=(a.Path[0]-a.Position).Normalized();var headingB=(b.Path[0]-b.Position).Normalized();
                 if(headingA.Dot(headingB)<-.5f)
@@ -87,11 +145,13 @@ public sealed partial class Simulation
                 }
             }
         }
+        }
+        }
         void Displace(Unit unit,Vector2 correction)
         {
             var next=unit.Position+correction;if(!(CanMoveTo(unit,next)))return;
-            if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>.00000001f)unit.Deployed=0;
-            if(StationaryArmorEnabled&&correction.LengthSquared()>.00000001f)unit.BraceTimer=0;
+            if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.Deployed=0;
+            if(StationaryArmorEnabled&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.BraceTimer=0;
             unit.Position=next;
         }
     }

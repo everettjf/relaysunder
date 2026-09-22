@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank }
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
@@ -25,6 +25,7 @@ public sealed class Unit
     [System.Text.Json.Serialization.JsonIgnore] public float SchedulingStartedAt;
     public Vector2 Position, Goal, Rally, Facing = Vector2.Right;
     public float Deployed, PhotonCharge;
+    public int PrismTarget=-1;
     public float BraceTimer;
     public Vector2 BracePosition;
     public float SignalCharge;
@@ -647,6 +648,8 @@ public sealed partial class Simulation
         if(DefensiveSuppressionBudget)MixText("defensive-suppression-budget-v1");
         if(AdaptiveParticipantLayout)MixText("adaptive-participant-layout-v1");
         if(FastProduction){MixText("player-fast-production");}
+        if(PrismTechnology)MixText("prism-technology-v1");
+        if(VehicleFootprints)MixText("vehicle-footprints-v1");
         if(WideConstructionArea)MixText("wide-construction-area-v1");
         if(StationaryArmorEnabled)MixText(ActualStationaryArmor?"stationary-armor-v2":"stationary-armor-v1");
         Mix(TickIndex);Mix(RelayOwner);Mix((long)MathF.Round(RelayProgress*1000));
@@ -670,6 +673,7 @@ public sealed partial class Simulation
             if(ParticipantRulesRevision>=13){Mix(unit.PulseSource);Mix((long)MathF.Round(unit.PulseUntil*1000));Mix((long)MathF.Round(unit.PulseCenter.X*1000));Mix((long)MathF.Round(unit.PulseCenter.Y*1000));}
             if(StationaryArmorEnabled)Mix((long)MathF.Round(unit.BraceTimer*1000));
             if(StationaryArmorEnabled&&ActualStationaryArmor){Mix((long)MathF.Round(unit.BracePosition.X*1000));Mix((long)MathF.Round(unit.BracePosition.Y*1000));}
+            if(unit.Kind==Kind.PrismTank){Mix(unit.PrismTarget);Mix((long)MathF.Round(unit.PhotonCharge*1000));}
             if(unit.Kind==Kind.SignalSpire)Mix((long)MathF.Round(unit.SignalCharge*1000));
             Mix(unit.Id);Mix((int)unit.Kind);Mix(unit.Team);Mix(unit.Alive?1:0);Mix(unit.Building?1:0);
             Mix((long)MathF.Round(unit.Position.X*1000));Mix((long)MathF.Round(unit.Position.Y*1000));
@@ -806,7 +810,10 @@ public sealed partial class Simulation
     {
         if(Finished)return "Match has ended.";
         var def=Content.Get(kind);var producer=Get(producerId);
+        if(kind==Kind.PrismTank&&!PrismTechnology)return "Technology unavailable in this recording.";
+        if(!FactionRoster.Get(Teams[team].Faction,kind).Available)return "Bastion technology only.";
         if(producer==null||producer.Team!=team||producer.Kind!=def.Producer||!producer.Ready)return "Select a completed production building.";
+        if(kind==Kind.PrismTank&&!Has(team,Kind.PhotonArray))return "Requires completed photon array.";
         if(def.Prereq is { } gate&&!Has(team,gate))return $"Requires completed {Content.Get(gate).Name.ToLowerInvariant()}.";
         if(producer.Queue.Count>=5)return "Queue full (5).";
         if(ReservedMobileCount(team)>=UnitCap)return $"Unit limit reached ({UnitCap}).";
@@ -1036,6 +1043,7 @@ public sealed partial class Simulation
         // Every unit in this pass sees the same starting health: the volley it fires is resolved
         // after the loop, in ResolvePendingDirectDamage, so turn order cannot decide a fight.
         pendingDirectDamage.Clear();
+        if(VehicleFootprints)RebuildCrowdBuckets();
         foreach(var u in Units.Where(u=>u.Alive).ToArray())
         {
             if(!u.Ready)continue;u.Cooldown-=dt*WeaponRecoveryRate(u);if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;
@@ -1083,14 +1091,25 @@ public sealed partial class Simulation
                     }
                     enemy=best;
                 }
+                if(u.Kind==Kind.PrismTank&&(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range))
+                {u.PhotonCharge=0;u.PrismTarget=-1;}
                 if(enemy!=null&&u.Position.DistanceTo(enemy.Position)<=u.Range)
                 {
                     u.Facing=(enemy.Position-u.Position).Normalized();
                     float deploy=u.Kind==Kind.Atlas?2:u.Kind==Kind.Artillery?1.25f:0;
-                    if(u.Cooldown<=0&&u.Deployed>=deploy)
+                    bool prismReady=true;
+                    if(u.Kind==Kind.PrismTank)
+                    {
+                        if(u.PrismTarget!=enemy.Id||u.Cooldown>0||u.Action is "move" or "retreat")u.PhotonCharge=0;
+                        u.PrismTarget=enemy.Id;
+                        if(u.Cooldown<=0&&u.Action is not ("move" or "retreat"))u.PhotonCharge=Math.Min(.85f,u.PhotonCharge+dt);
+                        prismReady=u.PhotonCharge>=.85f;
+                    }
+                    if(u.Cooldown<=0&&u.Deployed>=deploy&&prismReady)
                     {
                         u.LastVisualShotAt=Time;
-                        if(u.Kind==Kind.Atlas||u.Kind==Kind.Artillery&&!(ParticipantRulesRevision>=12&&u.Faction==Faction.Veil))
+                        if(u.Kind==Kind.PrismTank)FirePrismTank(u,enemy);
+                        else if(u.Kind==Kind.Atlas||u.Kind==Kind.Artillery&&!(ParticipantRulesRevision>=12&&u.Faction==Faction.Veil))
                             Shells.Add(new(u.Team,u.Position,enemy.Position,Time,Time+(u.Kind==Kind.Atlas?3:1.2f),u.Kind==Kind.Atlas,SourceFaction:ParticipantRulesRevision>=11?u.Faction:null,SourceUnitId:ParticipantRulesRevision>=13&&u.Kind==Kind.Artillery&&u.Faction==Faction.Resonance?u.Id:-1));
                         else {
                             float directDamage=DirectFireDamage(u,enemy),focusBonus=directDamage-Combat.Damage(u,enemy);
@@ -1159,14 +1178,20 @@ public sealed partial class Simulation
                     float manhattan=Math.Abs(delta.X)+Math.Abs(delta.Y);
                     if(manhattan>.0001f)stepLength*=delta.Length()/manhattan;
                 }
-                var p=u.Position+delta.LimitLength(stepLength);if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);if(StationaryArmorEnabled&&ActualStationaryArmor&&p.DistanceSquaredTo(u.Position)>.00000001f)u.BraceTimer=0;u.Position=p;}
+                var p=TrafficStep(u,u.Position+delta.LimitLength(stepLength));if(u.Kind==Kind.PrismTank&&p.DistanceSquaredTo(u.Position)>.000001f)u.PhotonCharge=0;if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);if(StationaryArmorEnabled&&ActualStationaryArmor&&p.DistanceSquaredTo(u.Position)>.00000001f)u.BraceTimer=0;u.Position=p;}
                 if(delta.Length()>.01f)u.Facing=delta.Normalized();
                 // Surface steering may pass an intermediate node within its cell,
                 // instead of forcing opposing vehicles through the exact same point.
                 // Final destinations and aircraft retain their precise arrival tolerance.
-                float waypointTolerance=u.Path.Count>1&&!u.Airborne?.42f:.08f;
-                if(u.Position.DistanceTo(u.Path[0])<waypointTolerance)u.Path.RemoveAt(0);
+                float waypointTolerance=u.Path.Count>1&&!u.Airborne?(VehicleFootprints?Math.Max(.42f,BodyRadius(u)*2.25f):.42f):.08f;
+                if(u.Position.DistanceTo(u.Path[0])<waypointTolerance&&(!VehicleFootprints||u.Path.Count==1||PathStepClear(u.Position,u.Path[1],u.Seaborne)))u.Path.RemoveAt(0);
             }
+            // Shared AI rally/recovery points are areas: settle beside a parked ally
+            // instead of waiting forever for its occupied final waypoint.
+            if(VehicleFootprints&&!u.Airborne&&u.Source is "Rules" or "Rally"&&u.Action is "move" or "retreat"&&
+                u.Path.Count>0&&u.Position.DistanceTo(u.Goal)<2.5f&&
+                Units.Any(other=>other!=u&&other.Ready&&!other.Building&&other.Team==u.Team&&other.Path.Count==0&&other.Position.DistanceTo(u.Goal)<1.5f))
+            {u.Goal=u.Position;u.Path.Clear();}
             if(float.IsPositiveInfinity(u.LockUntil)&&!PathPending(u)&&!(u.Kind==Kind.Skyhammer&&u.PassUntil>Time)
                 &&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
             {

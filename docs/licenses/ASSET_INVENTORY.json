@@ -1227,6 +1227,83 @@
         "tools/render_environment.py",
         "Assets/Terrain/Environment/Source/environment-source.blend"
       ]
+    },
+    {
+      "path": "Assets/Factions/Bastion/Infantry/body-atlas-v1.png",
+      "sha256": "32bf843b0d79082b79dcddff04b596b498b84be1a751228bc21f14e52e527b6f",
+      "bytes": 243487,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Bastion/Infantry/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Bastion/Infantry/Source/infantry-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Bastion/PrismTank/body-atlas-v1.png",
+      "sha256": "1719abebf75d3778efa2cc21c0b0e7e7cf1721034e8f2205e14bdbbceb8fcda3",
+      "bytes": 352092,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Bastion/PrismTank/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Bastion/PrismTank/Source/prismtank-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Bastion/Rocket/body-atlas-v1.png",
+      "sha256": "7488b3c9f9aae26c05a1a6f0d2ca86436de9506b79082698992d7b62dd052bc2",
+      "bytes": 248657,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Bastion/Rocket/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Bastion/Rocket/Source/rocket-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Resonance/Infantry/body-atlas-v1.png",
+      "sha256": "8a2335675a167e89f1e678f56043d49379e45387ca329a52a36a117f8feaf2d9",
+      "bytes": 240344,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Resonance/Infantry/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Resonance/Infantry/Source/infantry-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Resonance/Rocket/body-atlas-v1.png",
+      "sha256": "f1016f5afa917e1667d0b2a1760eeec519b45f378bd41eb0399a51ec9c8d8a6f",
+      "bytes": 246259,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Resonance/Rocket/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Resonance/Rocket/Source/rocket-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Veil/Infantry/body-atlas-v1.png",
+      "sha256": "45d9d4c31e9c65981e2f99a4bdec8ed117280703592f9b756981baeeb5ff5ad9",
+      "bytes": 239947,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Veil/Infantry/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Veil/Infantry/Source/infantry-source-v1.blend"
+      ]
+    },
+    {
+      "path": "Assets/Factions/Veil/Rocket/body-atlas-v1.png",
+      "sha256": "72bf3eac2a70337777ec7583a87f6944e9c092a598709b5871a88d4bd879add0",
+      "bytes": 246250,
+      "type": "original Blender render",
+      "evidence": [
+        "Assets/Factions/Veil/Rocket/PROVENANCE.md",
+        "tools/render_faction_tanks.py",
+        "Assets/Factions/Veil/Rocket/Source/rocket-source-v1.blend"
+      ]
     }
   ]
 }

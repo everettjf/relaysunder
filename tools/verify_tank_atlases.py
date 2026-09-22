@@ -9,11 +9,11 @@ from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--unit",choices=["Tank","Hornet","Artillery","Medic","Harvester","Skyhammer","Marauder","Lifter","Wisp","Kestrel","Atlas","Tidebreaker"],default="Tank")
+parser.add_argument("--unit",choices=["Tank","Hornet","Artillery","Medic","Harvester","Skyhammer","Marauder","Lifter","Wisp","Kestrel","Atlas","Tidebreaker","Infantry","Rocket","PrismTank"],default="Tank")
 parser.add_argument("--root",type=Path,default=root/'Assets'/'Factions',help="candidate Factions root to validate before promotion")
 options=parser.parse_args();unit=options.unit
 frames=0
-for faction in ['Bastion','Veil','Resonance']:
+for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonance']):
     folder=options.root/faction/unit
     metadata=json.loads((folder/'atlas-v1.json').read_text())
     assert metadata['faction']==faction and metadata['version']==1
