@@ -12,6 +12,7 @@ Validation on 2026-09-22:
 - Native resource review: funding choices and Jev setup verified, screenshots inspected for grass, snow, and ashen battlefields. Rendering leaves the world hash unchanged.
 - Real Jev match at 200 ms: 371 requests over 84.57 wall-clock seconds, average response 178.54 ms, zero API errors and zero late decisions. 220 applied decisions and 24 rejected actions; the replay verified 270 inputs and 338 hashes.
 - The real match used accelerated simulation and Jev lost to the rules opponent. This validates request throughput and replay correctness, not an improved win rate.
+- UI/settings persistence, all 33 map/faction teaching cases, and naval graduation checks pass. The batch tutorial audit yields one frame between cases to drain queued UI updates.
 - Documentation and localization checks pass: 973 translated entries, no missing glyphs.
 
 Reproduce the targeted native review with `--resource-review`; use `--self-test`, `--ui-layout-audit`, `--tutorial-flow-audit`, and `--naval-training-audit` for rules, settings, and teaching flows. The macOS archive verifier repeats the packaged regression and teaching checks outside the repository.

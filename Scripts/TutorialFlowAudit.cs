@@ -62,6 +62,8 @@ public partial class Main
                 if(tutorial!=null||drillMode||navalTraining||sim.Finished||!sim.ComputerEnabled||sim.Time!=0||sim.Teams[0].Credits!=startingFunds||sim.MapIndex!=map||sim.Teams[0].Faction!=Factions.FromChoice(faction)||result.Visible)
                     throw new Exception("Graduation failed to start a fresh ordinary skirmish");
                 ShowMenu();
+                // Drain UI updates between cases instead of queueing 33 complete matches in one frame.
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
             GD.Print($"TUTORIAL_FLOW_OK: {Maps.All.Length*Factions.Playable.Count} map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
             await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();
