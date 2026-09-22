@@ -97,7 +97,7 @@ public sealed class AgentSession
     }
     public AgentReceipt Submit(AgentSubmission input)
     {
-        if(string.IsNullOrWhiteSpace(input.RequestId)||input.RequestId.Length>100||input.Choices==null||input.Choices.Length>3)throw new ArgumentException("Invalid action request");
+        if(string.IsNullOrWhiteSpace(input.RequestId)||input.RequestId.Length>100||string.IsNullOrWhiteSpace(input.Snapshot)||input.Snapshot.Length>100||input.Choices==null||input.Choices.Length>3||input.Choices.Any(id=>string.IsNullOrWhiteSpace(id)||id.Length>100))throw new ArgumentException("Invalid action request");
         var payload=JsonSerializer.Serialize(new{input.Snapshot,input.Choices});
         if(receipts.TryGetValue(input.RequestId,out var previous))
         {if(previous.Payload!=payload)throw new ArgumentException("Request id already used for a different payload");return previous.Receipt;}

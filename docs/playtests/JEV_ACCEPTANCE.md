@@ -16,3 +16,5 @@ Command: native Godot `--jev-live-audit`; game advances at 4× wall time to shor
 This is integration evidence for one real match, not a win-rate or general model-strength benchmark. No scripted economy/tactics director ran for the external seat. Jev built structures, recruited units and issued army orders through the same validated adapter exposed by the HTTP API.
 
 Final-layout rerun: finished at 214.48 simulated seconds (54.12 wall seconds), 24 calls, 55,777 input tokens, 150.4 ms mean latency, 0 API errors, 0 late replies. Veil won again. All 43 recorded inputs and 216 hash checkpoints reproduced. The final cyan probability bars and compact header were visually inspected; the panel clears the existing manual/monitor buttons. Native `--ui-layout-audit` passed, and localization verification reports 971 entries with zero missing strings.
+
+Final boundary regression: all 19 Jev tests pass after rejecting null/empty candidate IDs before they reach telemetry. The pure API panel now shrinks to its content; the Chinese native expanded/collapsed audit passes with the smaller panel.

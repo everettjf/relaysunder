@@ -30,6 +30,8 @@ public static class JevTests
         check(!session.Submit(new("stale",packet.Snapshot,new[]{tactical.Id})).Results.Single().Applied,"Jev: stale unit revisions rejected");
         packet=session.Decide();world.Time+=16;
         check(!session.Submit(new("expired",packet.Snapshot,new[]{"economy_wait"})).Results.Single().Applied,"Jev: expired snapshot rejected");
+        bool malformed=false;try{session.Submit(new("null-choice",packet.Snapshot,new[]{(string)null!}));}catch(ArgumentException){malformed=true;}
+        check(malformed,"Jev: null candidate IDs are rejected before entering the event feed");
         var recorder=(Session:(AgentSession?)null,World:(Simulation?)null);
         var (log,report)=ReplayRunner.RecordAndVerify("external-agent",()=>World(),180,(s,tick)=>
         {

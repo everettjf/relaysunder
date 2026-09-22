@@ -90,7 +90,7 @@ public partial class Main
     private void UpdateJevPanel()
     {
         if(agentSession==null)return;
-        jevPanel.Visible=running;jevPanel.CustomMinimumSize=new(Math.Min(338,ScreenSize.X-28),0);
+        jevPanel.Visible=running;jevPanel.CustomMinimumSize=new(Math.Min(338,ScreenSize.X-28),0);jevPanel.Size=jevPanel.GetCombinedMinimumSize();
         PositionJevPanel();
         if(Time.GetTicksMsec()<jevUiAt)return;jevUiAt=Time.GetTicksMsec()+200;
         jevPause.Disabled=jev==null;jevPause.Text=Loc.T(jev?.Paused==true?"Resume Jev":"Pause Jev");
