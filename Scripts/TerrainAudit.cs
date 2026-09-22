@@ -350,6 +350,7 @@ public partial class Main
         // A capture resumed from FramePostDraw can precede the next queued canvas update.
         for(int settle=0;settle<3;settle++)
         {
+            UpdateEconomyUI();
             QueueRedraw();
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);

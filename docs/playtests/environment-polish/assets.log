@@ -1,0 +1,1 @@
+ENVIRONMENT_ASSETS_OK {"modules": 22, "safeMargins": true, "matchingSnowBounds": true, "surfaceSeams": {"grass": {"mean": 1.7213541666666667, "max": 7}, "snow": {"mean": 0.623046875, "max": 3}, "soil": {"mean": 0.5227864583333334, "max": 2}, "gravel": {"mean": 1.9576822916666667, "max": 20}}}

@@ -142,6 +142,8 @@ public partial class Main
             var settingsTest=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-settings-"+Guid.NewGuid().ToString("N"));
             try
             {
+                var motionToggle=settingsBox.GetChildren().OfType<CheckButton>().Single(button=>button.Text==Loc.T("Reduce environment motion"));
+                motionToggle.ButtonPressed=!reduceEnvironmentMotion;
                 SaveAndCloseAudioSettings(System.IO.Path.Combine(settingsTest,"preferences.cfg"));
                 if(!audioSettings.Visible||!paused||!settingsSaveStatus.Text.Contains("Could not save"))
                     throw new Exception("Settings save failure did not preserve the modal and pause");
@@ -152,6 +154,7 @@ public partial class Main
                 if(audioSettings.Visible||paused||savedPreferences.Load(preferences)!=Error.Ok||
                    Math.Abs(savedPreferences.GetValue("audio","volume").AsDouble()-effectsVolume)>.001||
                    savedPreferences.GetValue("audio","mute").AsBool()!=mutedAudio||
+                   savedPreferences.GetValue("display","reduce_environment_motion").AsBool()!=reduceEnvironmentMotion||
                    Math.Abs(savedPreferences.GetValue("audio","music").AsDouble()-musicVolume)>.001||
                    savedPreferences.GetValue("gameplay","pause_unfocused").AsBool()!=pauseWhenUnfocused)
                     throw new Exception("Settings retry did not persist preferences and restore pause state");

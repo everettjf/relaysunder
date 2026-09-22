@@ -1,0 +1,50 @@
+{
+  "scope": "Warm-cache native engine startup to two iterations and process exit, ABBA. Engine Load Game and Main::Start timings overlap; do not add them. Process wall time includes shutdown and is not time-to-interactive. Not a cold disk benchmark.",
+  "rounds": [
+    {
+      "version": "before",
+      "report": "startup-1-before.json",
+      "processWallSeconds": 1.9330693750016508,
+      "loadGameSeconds": 0.206978,
+      "mainStartSeconds": 0.243447
+    },
+    {
+      "version": "after",
+      "report": "startup-2-after.json",
+      "processWallSeconds": 1.9127549580007326,
+      "loadGameSeconds": 0.209797,
+      "mainStartSeconds": 0.233633
+    },
+    {
+      "version": "after",
+      "report": "startup-3-after.json",
+      "processWallSeconds": 1.8184914590019616,
+      "loadGameSeconds": 0.208117,
+      "mainStartSeconds": 0.262003
+    },
+    {
+      "version": "before",
+      "report": "startup-4-before.json",
+      "processWallSeconds": 1.8683631669991883,
+      "loadGameSeconds": 0.204795,
+      "mainStartSeconds": 0.222997
+    }
+  ],
+  "metrics": {
+    "processWallSeconds": {
+      "before": 1.9007162710004195,
+      "after": 1.865623208501347,
+      "percentChange": -1.8463072597679986
+    },
+    "loadGameSeconds": {
+      "before": 0.2058865,
+      "after": 0.208957,
+      "percentChange": 1.4913556741214196
+    },
+    "mainStartSeconds": {
+      "before": 0.23322199999999998,
+      "after": 0.24781799999999998,
+      "percentChange": 6.258414729313699
+    }
+  }
+}

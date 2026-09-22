@@ -18,10 +18,12 @@ parser.add_argument('--after', required=True, type=pathlib.Path)
 parser.add_argument('--engine', default='/Applications/Godot_mono.app/Contents/MacOS/Godot')
 parser.add_argument('--seconds', type=int, default=30)
 parser.add_argument('--output', required=True, type=pathlib.Path)
+parser.add_argument('--resolution', help='pin startup dimensions, e.g. 3840x2160, to avoid native fullscreen transition races')
 parser.add_argument('--startup', action='store_true', help='also compare engine startup timings in ABBA order')
 args = parser.parse_args()
 if not 10 <= args.seconds <= 1800:
     parser.error('--seconds must be between 10 and 1800')
+engine_arguments = ['--resolution', args.resolution, '--fullscreen'] if args.resolution else []
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 # Incremental build inputs do not reliably include command-line Optimize changes.
@@ -38,7 +40,7 @@ for index, version in enumerate(('before', 'after', 'after', 'before'), 1):
     name = f'ground-{index}-{version}'
     print(f'Running {name}', flush=True)
     with (output / f'{name}.log').open('w') as log:
-        subprocess.run([args.engine, '--path', str(root), '--',
+        subprocess.run([args.engine, *engine_arguments, '--path', str(root), '--',
                         f'--participant-native-stress={args.seconds}', '--three-factions',
                         f'--capture-dir={output / name}'], cwd=root, stdout=log,
                        stderr=subprocess.STDOUT, check=True, timeout=args.seconds + 180)
@@ -81,7 +83,7 @@ if args.startup:
         report_path = output / f'{name}.json'
         began = time.monotonic()
         with (output / f'{name}.log').open('w') as log:
-            subprocess.run([args.engine, '--path', str(root), '--benchmark',
+            subprocess.run([args.engine, *engine_arguments, '--path', str(root), '--benchmark',
                             '--benchmark-file', str(report_path), '--quit-after', '2'],
                            cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
         report = json.loads(report_path.read_text())

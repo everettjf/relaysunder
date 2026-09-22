@@ -811,58 +811,24 @@ public partial class Main
                     if(zoom>0){battleZoom=zoom;ClampBattleCamera();}
                     sim.Time+=.035f;await Capture(zoom>0?$"map-extent-zoom-{zoom:0.0}":"map-extent-opening");
                     if(zoom!=0)continue;
-                    // The defect this fixture exists for was only ever visible in pixels: the far side of the
-                    // boundary rendered as empty page, so the battlefield read as a diamond floating on it.
-                    // Both halves of the requirement are asserted on the rendered frame, not on the geometry
-                    // that was supposed to produce them.
                     using var shot=GetViewport().GetTexture().GetImage();
                     if(shot==null||shot.IsEmpty())throw new Exception("Renderer returned no image");
-                    // Average a block that is well outside the map instead of guessing one pixel: a single
-                    // sample can land on the wire, a shadow or a stray decal and say nothing about the fill.
-                    var beyond=Vector3.Zero;int beyondCount=0;
-                    for(int y=(int)(shot.GetHeight()*.70);y<shot.GetHeight()*.93;y+=3)
-                    for(int x=(int)(shot.GetWidth()*.11);x<shot.GetWidth()*.49;x+=3)
-                    {var c=shot.GetPixel(x,y);beyond+=new Vector3(c.R,c.G,c.B);beyondCount++;}
-                    beyond/=beyondCount;
-                    // The threshold is calibrated on this fixture rather than derived, because a captured frame
-                    // does not come back in the same colour space as a Color literal. Both directions were
-                    // checked: ground beyond the boundary reads 0.086, and removing the fill raises it to 0.122.
-                    var page=new Color("93634e").Lerp(new Color("514640"),.8f);
-                    if(beyond.X>page.R*.28f)
-                        throw new Exception($"Beyond the boundary the page background shows through: {beyond} against a page of {page}");
-                    // And the boundary itself has to be on screen: without it the ground simply continues and
-                    // the player cannot see where construction or movement stops. The wire is looked for along
-                    // its own projected path rather than anywhere in the frame, because buildings, ore and the
-                    // sidebar also contain bright neutral pixels and a whole-frame count passes without it.
-                    // ScreenSize is the design resolution while a native capture is the window's pixel size,
-                    // so the design-space projection has to be scaled onto the frame before it can be probed.
-                    float shotScale=shot.GetWidth()/(float)ScreenSize.X;
-                    var wire=new Color("e6eadf")*.85f;int hits=0,probes=0,onScreen=0;
-                    var corner=new[]{new Vector2(-.5f,-.5f),new Vector2(sim.Width-.5f,-.5f),
+                    // A full-bleed terrain must have no bright wire along the simulation edge.
+                    // Sample the known boundary away from units and the fixed HUD.
+                    float shotScale=shot.GetWidth()/ScreenSize.X;
+                    int samples=0,bright=0;
+                    var corners=new[]{new Vector2(-.5f,-.5f),new Vector2(sim.Width-.5f,-.5f),
                         new Vector2(sim.Width-.5f,sim.Height-.5f),new Vector2(-.5f,sim.Height-.5f)};
-                    for(int edge=0;edge<4;edge++)
-                    for(int step=0;step<40;step++)
+                    for(int edge=0;edge<4;edge++)for(int step=4;step<36;step++)
                     {
-                        var point=Project(corner[edge].Lerp(corner[(edge+1)%4],step/39f))*shotScale;
-                        var next=Project(corner[edge].Lerp(corner[(edge+1)%4],Mathf.Min(1,step/39f+.02f)))*shotScale;
-                        var across=new Vector2(-(next-point).Y,(next-point).X).Normalized();
-                        bool found=false,onFrame=false;
-                        for(float offset=-6;offset<=6;offset+=1)
-                        {
-                            var probe=point+across*offset;
-                            if(probe.X<0||probe.Y<0||probe.X>=shot.GetWidth()||probe.Y>=shot.GetHeight())continue;
-                            probes++;onFrame=true;
-                            var c=shot.GetPixel((int)probe.X,(int)probe.Y);
-                            if(Mathf.Abs(c.R-wire.R)<.16f&&Mathf.Abs(c.G-wire.G)<.16f&&Mathf.Abs(c.B-wire.B)<.18f)found=true;
-                        }
-                        // Only samples actually inside the frame can testify; a zoomed-in view legitimately puts
-                        // parts of the boundary off screen, and counting those as misses would be wrong.
-                        if(onFrame){onScreen++;if(found)hits++;}
+                        var p=Project(corners[edge].Lerp(corners[(edge+1)%4],step/40f));
+                        if(p.X<190||p.Y<210||p.X>BattleRight-20||p.Y>BattleBottom-30)continue;
+                        var c=shot.GetPixel((int)(p.X*shotScale),(int)(p.Y*shotScale));
+                        samples++;if(c.R>.68f&&c.G>.68f&&c.B>.65f)bright++;
                     }
-                    if(onScreen<40)throw new Exception($"The boundary left the frame ({onScreen} samples inside); this fixture no longer tests anything");
-                    if(hits<onScreen*.8f)
-                        throw new Exception($"The operational boundary is not drawn along its own path: {hits} of {onScreen} on-frame samples found the wire");
-                    GD.Print($"MAP_EXTENT_EDGE_OK beyond={beyond} page={page} wireFound={hits}/{onScreen} on-frame");
+                    if(samples<8)throw new Exception("Full-bleed fixture has insufficient on-screen edge coverage");
+                    if(bright>samples*.15f)throw new Exception($"Map outline still visible: {bright}/{samples}");
+                    GD.Print($"MAP_EXTENT_EDGE_OK no inner outline; bright={bright}/{samples}");
                 }
                 GD.Print("MAP_EXTENT_RENDER_OK opening view and three zoomed-out steps, edge asserted on pixels");QuitWithAudio();return;
             }

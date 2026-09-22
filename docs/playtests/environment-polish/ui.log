@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=931 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+EFFECT_FRAME ui-main-menu (3840, 2160)
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+EFFECT_FRAME ui-map-picker (3840, 2160)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+EFFECT_FRAME ui-battle-build-none (3840, 2160)
+EFFECT_FRAME ui-battle-recruit-none (3840, 2160)
+EFFECT_FRAME ui-battle-building-selected (3840, 2160)
+EFFECT_FRAME ui-battle-troops-selected (3840, 2160)
+EFFECT_FRAME ui-battle-move-order (3840, 2160)
+EFFECT_FRAME ui-settings (3840, 2160)
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+EFFECT_FRAME ui-field-manual (3840, 2160)
+EFFECT_FRAME ui-ai-monitor (3840, 2160)
+EFFECT_FRAME ui-participant-lobby (3840, 2160)
+EFFECT_FRAME ui-replay-browser (3840, 2160)
+EFFECT_FRAME ui-debrief (3840, 2160)
+UI_CAPTURE_OK

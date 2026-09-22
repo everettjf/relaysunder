@@ -1,0 +1,26 @@
+/private/tmp/ra7-environment-baseline/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/private/tmp/ra7-environment-baseline/Scripts/SkirmishCompareTests.cs(5,7): warning CS0105: The using directive for 'System.Linq' appeared previously in this namespace [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ChronoFieldTests.cs(199,43): warning CS8604: Possible null reference argument for parameter 'entry' in 'void ReplayRunner.ApplyEntry(Simulation sim, ReplayEntry entry)'. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ChronoFieldTests.cs(199,89): warning CS8604: Possible null reference argument for parameter 'entry' in 'void ReplayRunner.ApplyEntry(Simulation sim, ReplayEntry entry)'. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/Replay.cs(178,43): warning CS8600: Converting null literal or possible null value to non-nullable type. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/Replay.cs(186,32): warning CS8602: Dereference of a possibly null reference. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/PlaytestSuite.cs(283,15): warning CS0219: The variable 'overtimeWindow' is assigned but its value is never used [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/PlaytestSuite.cs(286,14): warning CS8321: The local function 'Check' is declared but never used [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ReplayAudit.cs(301,29): warning CS8602: Dereference of a possibly null reference. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+  RA7 -> /private/tmp/ra7-environment-baseline/.godot/mono/temp/bin/Debug/RA7.dll
+
+Build succeeded.
+
+/private/tmp/ra7-environment-baseline/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/private/tmp/ra7-environment-baseline/Scripts/SkirmishCompareTests.cs(5,7): warning CS0105: The using directive for 'System.Linq' appeared previously in this namespace [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ChronoFieldTests.cs(199,43): warning CS8604: Possible null reference argument for parameter 'entry' in 'void ReplayRunner.ApplyEntry(Simulation sim, ReplayEntry entry)'. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ChronoFieldTests.cs(199,89): warning CS8604: Possible null reference argument for parameter 'entry' in 'void ReplayRunner.ApplyEntry(Simulation sim, ReplayEntry entry)'. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/Replay.cs(178,43): warning CS8600: Converting null literal or possible null value to non-nullable type. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/Replay.cs(186,32): warning CS8602: Dereference of a possibly null reference. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/PlaytestSuite.cs(283,15): warning CS0219: The variable 'overtimeWindow' is assigned but its value is never used [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/PlaytestSuite.cs(286,14): warning CS8321: The local function 'Check' is declared but never used [/private/tmp/ra7-environment-baseline/RA7.csproj]
+/private/tmp/ra7-environment-baseline/Scripts/ReplayAudit.cs(301,29): warning CS8602: Dereference of a possibly null reference. [/private/tmp/ra7-environment-baseline/RA7.csproj]
+    9 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.28

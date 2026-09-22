@@ -1,4 +1,7 @@
 {
+  "Capture the crossing": "夺取路口",
+  "Then fall back": "随后撤回",
+  "Reduce environment motion": "减少环境动态效果",
   "\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.": "\n可在紧邻水域的陆地建造。生产破潮护卫舰；右键水面设置集结点。\n可就近维修一艘舰船：12 生命/秒，每点生命 $1。电力不足会减慢维修。",
   "\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.": "\n充能后发射强力地面光束。需要满电力；无法攻击飞机。\n附近最多两座就绪阵列可协同强化射击，并各自消耗冷却。",
   "\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.": "\n专用防空。可防御侦察机、突袭机与截击机；无法攻击地面单位。",

@@ -1,0 +1,114 @@
+{
+  "scope": "Sequential ABBA; protected 384-unit mixed ground fixture; real-time simulation. Round quantiles averaged, not pooled. No claim of natural-play or absolute budget acceptance.",
+  "beforeRoot": "/private/tmp/ra7-environment-baseline",
+  "afterRoot": "/Users/eevv/github/game/ra7",
+  "buildCommand": [
+    "dotnet",
+    "build",
+    "--no-restore",
+    "--nologo",
+    "-t:Rebuild",
+    "-p:Optimize=true"
+  ],
+  "comparableEnvironment": false,
+  "rounds": [
+    {
+      "version": "before",
+      "report": "ground-1-before.json",
+      "meanMs": 17.65626266548985,
+      "p95Ms": 22.6214,
+      "p99Ms": 23.7201,
+      "focusedPercent": 80.75904677846425,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 255407104,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 25.33329,
+      "wallSeconds": 25.0138181
+    },
+    {
+      "version": "after",
+      "report": "ground-2-after.json",
+      "meanMs": 17.14543964041096,
+      "p95Ms": 20.8895,
+      "p99Ms": 22.2294,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 262288384,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 25.33329,
+      "wallSeconds": 25.0249172
+    },
+    {
+      "version": "after",
+      "report": "ground-3-after.json",
+      "meanMs": 17.148580462724937,
+      "p95Ms": 21.0334,
+      "p99Ms": 22.4676,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 262288384,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 25.33329,
+      "wallSeconds": 25.0198617
+    },
+    {
+      "version": "before",
+      "report": "ground-4-before.json",
+      "meanMs": 17.15169031705227,
+      "p95Ms": 21.1143,
+      "p99Ms": 22.5174,
+      "focusedPercent": 100,
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "textureBytes": 255407104,
+      "minimum": 384,
+      "maximum": 384,
+      "gameSeconds": 25.33329,
+      "wallSeconds": 25.0187697
+    }
+  ],
+  "metrics": {
+    "meanMs": {
+      "before": 17.40397649127106,
+      "after": 17.147010051567946,
+      "percentChange": -1.476481192858392
+    },
+    "p95Ms": {
+      "before": 21.86785,
+      "after": 20.96145,
+      "percentChange": -4.144897646545054
+    },
+    "p99Ms": {
+      "before": 23.11875,
+      "after": 22.3485,
+      "percentChange": -3.331711273317106
+    },
+    "textureBytes": {
+      "before": 255407104,
+      "after": 262288384,
+      "percentChange": 2.6942398595146466
+    }
+  }
+}

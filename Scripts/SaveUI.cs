@@ -79,6 +79,7 @@ public partial class Main
     {
         var restored=Simulation.Restore(data);
         restored.ExpandingBuildArea=true;
+        restored.WideConstructionArea=true;
         // Finish the old world's recording only after the incoming save validates,
         // and before replacing sim; snapshots, events and hashes must share a world.
         AutoSaveRecording("Save loaded");

@@ -96,16 +96,31 @@ public static class Tests
             var growthBuilding=growth.Spawn(0,Kind.PowerPlant,anchor);growthBuilding.Construction=10;
             Check(!growth.InBuildArea(0,frontier),"unfinished structure does not extend construction area");
             growthBuilding.Construction=0;
-            // The bound moves with StructureBuildRadius: a completed structure reaches 9 tiles and no
+            // The bound moves with StructureBuildRadius: a completed structure reaches 14 tiles and no
             // further, which is what keeps a chain of buildings a chain rather than one giant area.
             Check(growth.InBuildArea(0,frontier)&&!growth.InBuildArea(0,anchor+new Vector2(Simulation.StructureBuildRadius+.1f,0)),"completed structure adds bounded construction radius");
             Check(!growth.InBuildArea(1,frontier),"enemy structures do not extend construction area");
+            var wideSite=anchor+new Vector2(12,0);
+            Check(growth.InBuildArea(0,wideSite),"completed structure now reaches a site twelve tiles away");
+            var oldRadius=growth.Snapshot();oldRadius.WideConstructionArea=false;
+            Check(!Simulation.Restore(SaveGame.Decode(SaveGame.Encode(oldRadius))).InBuildArea(0,wideSite),"recorded old construction radius remains reproducible");
+            Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(growth.Snapshot()))).InBuildArea(0,wideSite),"wide construction radius survives snapshot round trip");
             var nextBuilding=growth.Spawn(0,Kind.PowerPlant,frontier);nextBuilding.Construction=0;
             Check(growth.InBuildArea(0,frontier+new Vector2(4,0)),"completed buildings extend construction area in a chain");
             nextBuilding.Hp=0;growthBuilding.Hp=0;
             Check(!growth.InBuildArea(0,frontier),"destroyed buildings remove their construction radius");
             growthBuilding.Hp=growthBuilding.MaxHp;
             Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(growth.Snapshot()))).InBuildArea(0,frontier),"expanding construction survives save and restore");
+            var spacious=new Simulation(){ComputerEnabled=false};
+            spacious.Rocks.Clear();spacious.Ores.Clear();spacious.Units.RemoveAll(u=>!u.Building);
+            spacious.Base(0).Position=new Vector2(4,10);
+            spacious.Spawn(0,Kind.PowerPlant,new Vector2(10,10)).Construction=0;
+            spacious.Teams[0].Credits=2000;
+            var spaciousSite=new Vector2(22,10);spacious.RefreshVision();
+            Check(spacious.CanBuild(0,Kind.PowerPlant,spaciousSite).Contains("Scout"),"wide construction still requires scouting outside home sector");
+            spacious.Spawn(0,Kind.Infantry,spaciousSite+Vector2.Down*2);spacious.RefreshVision();
+            int spaciousCount=spacious.Units.Count;float spaciousCredits=spacious.Teams[0].Credits;
+            Check(spacious.Build(0,Kind.PowerPlant,spaciousSite,out _)&&spacious.Units.Count==spaciousCount+1&&spacious.Teams[0].Credits==spaciousCredits-Content.Get(Kind.PowerPlant).Cost,"actual paid construction succeeds twelve tiles from a completed building");
             var legacyGrowth=growth.Snapshot();legacyGrowth.ExpandingBuildArea=false;
             Check(!Simulation.Restore(legacyGrowth).InBuildArea(0,frontier),"archived construction rule remains reproducible");
             var recoverySnapshot=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--economy-recovery-snapshot="));

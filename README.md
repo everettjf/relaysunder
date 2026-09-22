@@ -63,7 +63,7 @@ You begin with $1200, a core, two guards and a harvester. **Build Power → Refi
 
 ### Build and recruit
 
-- BUILD: choose a structure, then left-click a free tile within the core's highlighted radius, 9 tiles of a completed friendly structure, or the captured relay's forward radius. Esc/right-click cancels placement. Construction takes time and occupies a navigation cell.
+- BUILD: choose a structure, then left-click a free tile within the core's highlighted radius, 14 tiles of a completed friendly structure, or the captured relay's forward radius. Esc/right-click cancels placement. Construction takes time and occupies a navigation cell.
 - Completed power plants provide supply. If demand exceeds supply, production and powered defenses operate at 35% rate.
 - RECRUIT: enqueue units at their required producer. Clicking a unit button automatically selects the appropriate completed building, preferring the current selection.
 - Select a building and right-click ground to set its rally point. Up to five items per producer; 64 mobile units per team including reserved queued units.

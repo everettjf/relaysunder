@@ -96,6 +96,35 @@ public partial class Main
         fogVertices[0]=Project(new(-.5f,-.5f));fogVertices[1]=Project(new(sim.Width-.5f,-.5f));
         fogVertices[2]=Project(new(sim.Width-.5f,sim.Height-.5f));fogVertices[3]=Project(new(-.5f,sim.Height-.5f));
         DrawPolygon(fogVertices,fogColors,fogUvs,fogOverlay);
+        DrawFogSurround();
+    }
+    // Extend the edge texels into the surrounding scenery, so shroud does not reveal a
+    // rectangular map cut-out. These pixels never affect entity visibility or targeting.
+    private void DrawFogSurround()
+    {
+        if(fogOverlay==null)return;
+        var topLeft=Unproject(Vector2.Zero);var topRight=Unproject(new(ScreenSize.X,0));
+        var bottomLeft=Unproject(new(0,ScreenSize.Y));var bottomRight=Unproject(ScreenSize);
+        float minX=Mathf.Min(Mathf.Min(topLeft.X,topRight.X),Mathf.Min(bottomLeft.X,bottomRight.X))-2;
+        float minY=Mathf.Min(Mathf.Min(topLeft.Y,topRight.Y),Mathf.Min(bottomLeft.Y,bottomRight.Y))-2;
+        float maxX=Mathf.Max(Mathf.Max(topLeft.X,topRight.X),Mathf.Max(bottomLeft.X,bottomRight.X))+2;
+        float maxY=Mathf.Max(Mathf.Max(topLeft.Y,topRight.Y),Mathf.Max(bottomLeft.Y,bottomRight.Y))+2;
+        float[] xs={Mathf.Min(minX,-.5f),-.5f,sim.Width-.5f,Mathf.Max(maxX,sim.Width-.5f)};
+        float[] ys={Mathf.Min(minY,-.5f),-.5f,sim.Height-.5f,Mathf.Max(maxY,sim.Height-.5f)};
+        var points=new Vector2[4];var uv=new Vector2[4];
+        for(int y=0;y<3;y++)for(int x=0;x<3;x++)
+        {
+            if(x==1&&y==1)continue;
+            points[0]=new(xs[x],ys[y]);points[1]=new(xs[x+1],ys[y]);
+            points[2]=new(xs[x+1],ys[y+1]);points[3]=new(xs[x],ys[y+1]);
+            for(int i=0;i<4;i++)
+            {
+                uv[i]=new(Mathf.Clamp((points[i].X+.5f)/sim.Width,.5f/sim.Width,1-.5f/sim.Width),
+                    Mathf.Clamp((points[i].Y+.5f)/sim.Height,.5f/sim.Height,1-.5f/sim.Height));
+                points[i]=Project(points[i]);
+            }
+            DrawPolygon(points,fogColors,uv,fogOverlay);
+        }
     }
     private void DrawFogAndMinimap()
     {
@@ -114,8 +143,7 @@ public partial class Main
                     FogColor(explored));
             }
         }
-        // The operational boundary is drawn by the terrain pass instead of here: it has to keep the same
-        // weight on screen from 0.2x to 2.5x, and a width-1 line in this pass vanished when zoomed out.
+        // Bounds are communicated by the minimap and placement feedback; scenery fills the viewport.
         foreach(var ore in sim.Ores.Where(o=>ViewerExplored(o.Position)))
         {
             int amount=ViewerOreAmount(ore);

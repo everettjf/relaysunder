@@ -1,0 +1,5 @@
+ui UI_LAYOUT_OK
+locale LOCALE_AUDIT_OK
+review ENVIRONMENT_REVIEW_OK
+ENVIRONMENT_FINAL_ARCHIVE_OK checksum, CRC, signature, isolated runtime, layout/settings, locale, native three-environment bilingual icon pixels
+SHA256 ef3cd636c516b0160ce9ad8cd9c1936d470c4d5e92ff48398baec55958da5b74
