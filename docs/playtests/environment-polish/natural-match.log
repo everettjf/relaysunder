@@ -1,0 +1,95 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=931 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_BEGIN Frontier Expanse / Bastion / Standard / scripted baseline / real-time _Process / quiet live audio / model=Rules only (no model) / no resets
+NATIVE_MATCH_CPU game=30.0 windowCores=0.370 averageCores=0.370; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=30.0 wall=30.1 living=8 cores=2600/2600 managedMB=17.6 residentMB=498.2 audioFrames=28 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=60.0 windowCores=0.369 averageCores=0.369; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=60.0 wall=60.1 living=14 cores=2600/2600 managedMB=17.6 residentMB=499.6 audioFrames=74 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+NATIVE_MATCH_CPU game=90.0 windowCores=0.355 averageCores=0.364; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=90.0 wall=90.1 living=27 cores=2600/2600 managedMB=19.2 residentMB=493.9 audioFrames=102 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=90.13
+WINDOW_FOCUS_LOST running=True enabled=False at=90.60
+WINDOW_FOCUS_LOST running=True enabled=False at=96.10
+WINDOW_FOCUS_LOST running=True enabled=False at=101.83
+WINDOW_FOCUS_LOST running=True enabled=False at=107.27
+NATIVE_MATCH_CPU game=120.0 windowCores=0.295 averageCores=0.347; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=120.0 wall=121.7 living=40 cores=2600/2600 managedMB=17.5 residentMB=371.8 audioFrames=130 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=126.73
+NATIVE_MATCH_CPU game=150.0 windowCores=0.320 averageCores=0.341; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=150.0 wall=152.2 living=50 cores=2600/2600 managedMB=15.5 residentMB=372.3 audioFrames=158 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=162.57
+WINDOW_FOCUS_LOST running=True enabled=False at=167.54
+WINDOW_FOCUS_LOST running=True enabled=False at=172.87
+NATIVE_MATCH_CPU game=180.0 windowCores=0.454 averageCores=0.360; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=180.0 wall=182.1 living=51 cores=2600/2600 managedMB=11.2 residentMB=384.1 audioFrames=465 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=180.01
+WINDOW_FOCUS_LOST running=True enabled=False at=181.21
+WINDOW_FOCUS_LOST running=True enabled=False at=188.74
+WINDOW_FOCUS_LOST running=True enabled=False at=208.92
+NATIVE_MATCH_CPU game=210.0 windowCores=0.400 averageCores=0.366; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=210.0 wall=212.6 living=43 cores=2600/2600 managedMB=11.6 residentMB=238.5 audioFrames=1408 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+WINDOW_FOCUS_LOST running=True enabled=False at=212.12
+WINDOW_FOCUS_LOST running=True enabled=False at=221.22
+WINDOW_FOCUS_LOST running=True enabled=False at=226.42
+NATIVE_MATCH_CPU game=240.0 windowCores=0.354 averageCores=0.364; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=240.0 wall=242.9 living=41 cores=2600/2600 managedMB=17.3 residentMB=247.4 audioFrames=2353 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+WINDOW_FOCUS_LOST running=True enabled=False at=244.59
+WINDOW_FOCUS_LOST running=True enabled=False at=248.66
+WINDOW_FOCUS_LOST running=True enabled=False at=253.09
+WINDOW_FOCUS_LOST running=True enabled=False at=256.96
+WINDOW_FOCUS_LOST running=True enabled=False at=268.39
+NATIVE_MATCH_CPU game=270.0 windowCores=0.504 averageCores=0.379; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=270.0 wall=272.6 living=35 cores=2600/2600 managedMB=12.4 residentMB=209.6 audioFrames=4356 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+WINDOW_FOCUS_LOST running=True enabled=False at=271.09
+WINDOW_FOCUS_LOST running=True enabled=False at=278.25
+REPLAY_DIFF_SHOWN identical=True firstDifference=-1
+WINDOW_FOCUS_LOST running=True enabled=False at=282.99
+WINDOW_FOCUS_LOST running=True enabled=False at=287.55
+REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260921-224826-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
+WINDOW_FOCUS_LOST running=True enabled=False at=294.08
+WINDOW_FOCUS_LOST running=True enabled=False at=299.25
+NATIVE_MATCH_CPU game=300.0 windowCores=0.422 averageCores=0.384; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=300.0 wall=303.2 living=35 cores=2600/2276 managedMB=17.8 residentMB=237.2 audioFrames=5426 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=False
+WINDOW_FOCUS_LOST running=True enabled=False at=302.05
+WINDOW_FOCUS_LOST running=True enabled=False at=309.88
+NATIVE_MATCH_CPU game=330.0 windowCores=0.418 averageCores=0.387; this process only, all threads, not GPU time
+NATIVE_MATCH_SAMPLE game=330.0 wall=333.3 living=36 cores=2600/75 managedMB=19.7 residentMB=231.7 audioFrames=6543 requests=0 applied=0 failures=0 cancelled=0 inFlight=0 focused=True
+MATCH_END winner=0 time=330.3409 decisions=0
+NATIVE_SUPPORT_RESULT decisions=0 applied=0 repairPulses=78; pulses include local-rule repairs
+NATIVE_SIEGE_LAUNCHES player=10 computer=4
+NATIVE_MATCH_AI model=Rules only (no model) requests=0 applied=0 failures=0 cancelled=0 rejected=0
+NATIVE_SLOW_FRAME frame=17648 intervalMs=1012.40 processMs=0.37 drawMs=2.73 restMs=1009.30 gen0CollectionsInsideFrame=0 living=42; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=19800 intervalMs=112.74 processMs=0.38 drawMs=2.53 restMs=109.83 gen0CollectionsInsideFrame=0 living=43; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=16072 intervalMs=102.82 processMs=0.42 drawMs=5.00 restMs=97.39 gen0CollectionsInsideFrame=0 living=46; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=15917 intervalMs=95.11 processMs=1.19 drawMs=3.67 restMs=90.25 gen0CollectionsInsideFrame=0 living=47; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=16510 intervalMs=76.81 processMs=1.57 drawMs=2.95 restMs=72.29 gen0CollectionsInsideFrame=0 living=47; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=16026 intervalMs=71.83 processMs=0.41 drawMs=3.34 restMs=68.08 gen0CollectionsInsideFrame=0 living=47; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=18772 intervalMs=68.94 processMs=0.42 drawMs=2.65 restMs=65.86 gen0CollectionsInsideFrame=0 living=41; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=15833 intervalMs=60.44 processMs=0.65 drawMs=6.96 restMs=52.82 gen0CollectionsInsideFrame=0 living=49; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=16397 intervalMs=54.69 processMs=0.60 drawMs=3.36 restMs=50.74 gen0CollectionsInsideFrame=0 living=46; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=17642 intervalMs=46.68 processMs=0.48 drawMs=2.61 restMs=43.59 gen0CollectionsInsideFrame=0 living=42; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=17027 intervalMs=45.63 processMs=0.56 drawMs=2.72 restMs=42.35 gen0CollectionsInsideFrame=0 living=46; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=20102 intervalMs=40.42 processMs=0.55 drawMs=5.31 restMs=34.56 gen0CollectionsInsideFrame=0 living=44; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=20404 intervalMs=38.70 processMs=0.59 drawMs=3.67 restMs=34.44 gen0CollectionsInsideFrame=0 living=45; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=18280 intervalMs=34.97 processMs=0.57 drawMs=3.42 restMs=30.98 gen0CollectionsInsideFrame=0 living=41; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=16058 intervalMs=34.59 processMs=0.41 drawMs=3.98 restMs=30.20 gen0CollectionsInsideFrame=0 living=46; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_SLOW_FRAME frame=21555 intervalMs=33.50 processMs=8.55 drawMs=3.56 restMs=21.39 gen0CollectionsInsideFrame=0 living=44; process and draw are the two measured callbacks, rest is scheduling, present/GPU wait and engine work outside them
+NATIVE_MATCH_PACING all[n=21556 medianMs=16.65 p95Ms=16.86 maxMs=1070.94 over33=75 over50=53] inferenceInFlight[n=0] idle[n=21556 medianMs=16.65 p95Ms=16.86 maxMs=1070.94 over33=75 over50=53]; frames whose interval began with a model request in flight, not isolated GPU or display timestamps
+NATIVE_MATCH_CONCURRENCY requests=0 applied=0 failed=0 cancelled=0 rejected=0 pendingFrames=0 maxBatchUnits=0 simSecondsDuringInference=0.00 wallSecondsDuringInference=0.00 inferenceRealTimeRatio=0.000; measured wall-delta simulation keeps advancing while inference is in flight, requests are serialized by the single pending slot, maxBatchUnits is units per request not concurrent requests
+NATIVE_MATCH_MODEL_LATENCY samples=0 medianS=0.00 p95S=0.00 maxS=0.00; last 0 completed requests
+NATIVE_MATCH_APPLY replies=0 totalMs=0.0 meanMs=0.00 maxMs=0.00; time spent applying model decisions inside _Process, including the pathfinding their orders trigger
+NATIVE_MATCH_CPU_SUMMARY cpuSeconds=129.36 wallSeconds=333.94 averageCores=0.387 cpuMsPerFrame=6.001; whole process CPU, so a low value beside slow frames means the frame waited outside the game's own CPU work
+NATIVE_MATCH_FOCUS frames=21556 focusedFrames=14629 focusedWallSeconds=244.5 wallSeconds=333.9; an unfocused window changes the pacing regime on this machine
+NATIVE_MATCH_MEMORY baselineResidentMB=498.20 peakSampledResidentMB=499.64 peakManagedMB=19.68; sparse 30-second samples, not a leak proof or peak GPU memory measurement
+NATIVE_MATCH_COMPLETE winner=0 reason=Command core destroyed gameSeconds=330.34 wallSeconds=333.94 frames=21556 medianMs=16.65 p95Ms=16.86 maxMs=1070.94 peakLiving=59 peakNaval=0 sampledPeakManagedMB=19.7 audioFrames=6563 pixels=(3840, 2160)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+NATIVE_MATCH_REPLAY_OK fresh live world after actual debrief button

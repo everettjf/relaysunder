@@ -15,8 +15,8 @@ and larger completed-building construction influence. Baseline: `db3f39d`.
   New and resumed games use the larger radius; old replay snapshots retain the original
   rule. Core and relay radii stay unchanged. Forward sites still require scouting.
 - Dark blue-gray HUD selected after same-scene paper/dark comparison; larger production
-  icons, distinct prices/status/progress. Language changes repaint retained child controls,
-  fixing icons and prices disappearing after a Chinese switch.
+  icons, distinct prices/status/progress. Bilingual native review also checks icon-region pixels rather than relying on downscaled
+  screenshot previews.
 - Gentle vegetation sway, visible-ground snow and bounded vehicle dust. A localized,
   persisted setting reduces environment motion, including water animation.
 
@@ -74,8 +74,20 @@ Startup uses a separate four-run ABBA; its two engine phases overlap and must no
 Process lifetime includes shutdown, so it is not time-to-interactive. See
 `performance-final/startup-comparison.json`. Raw attempts are preserved for transparency.
 
+## Normal-match regression
+
+`natural-match.log`: native Frontier Expanse/Bastion, standard rules-only opponent,
+scripted ordinary player orders, no protected health, resets or simulation acceleration.
+The match ended by destroying the enemy command core after 330.34 simulated seconds
+(333.94 wall seconds), with up to 59 living mobile units. The real debrief button started
+a fresh playable world. This run overlapped export work and other capture windows; its
+frame timings are **not** used as performance evidence.
+
 ## Candidate delivery
 
-Package and archive verification results are appended after export. The local macOS package
+Initial clean implementation revision `aa809f4`; standalone package rules suite: 2460 passed.
+The exported application also passed the three-environment bilingual native review
+(`package-review.log`), and its Chinese catalog screenshot was visually checked.
+Archive verification results are appended after completion. The local macOS package
 is a development candidate, not a notarized public release. No GitHub Actions workflow exists;
 local engine, rules, asset, localization and archive checks provide the verification evidence.

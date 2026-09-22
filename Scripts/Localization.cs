@@ -102,9 +102,6 @@ public static class Loc
         if(root is Control control&&control.HasMeta(BoundKey))
             SetText(control,Renderers.TryGetValue(control.GetInstanceId(),out var render)?render():T(control.GetMeta(BoundKey).AsString()));
         foreach(var child in root.GetChildren())Refresh(child);
-        // Theme/font changes can leave retained child draw commands clipped to stale
-        // control bounds. Repaint the whole control tree after the language refresh.
-        if(root is CanvasItem canvas)canvas.QueueRedraw();
     }
     private static readonly Dictionary<ulong,Func<string>> Renderers=new();
     private static int pruneCountdown;

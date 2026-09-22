@@ -40,6 +40,14 @@ public partial class Main
                     battleOffset=battleCenter-Project(home+new Vector2(5,3));
                     var hash=sim.WorldHash();
                     using var shot=await TerrainShot();SaveTerrainShot(shot,$"review-{style}-{Loc.Store(language)}");
+                    foreach(var icon in catalogImages.Values.Where(icon=>icon.Image.IsVisibleInTree()))
+                    {
+                        var rect=icon.Image.GetGlobalRect();var colors=new System.Collections.Generic.HashSet<uint>();
+                        for(int y=(int)rect.Position.Y+2;y<(int)rect.End.Y-2;y++)
+                        for(int x=(int)rect.Position.X+2;x<(int)rect.End.X-2;x++)
+                            colors.Add(shot.GetPixel(x,y).ToRgba32());
+                        if(colors.Count<16)throw new Exception($"Catalog icon disappeared: {icon.Kind}, {language}, colors={colors.Count}");
+                    }
                     if(sim.WorldHash()!=hash)throw new Exception("Review drawing changed simulation");
                 }
                 Loc.SetLanguage(GameLanguage.English,ui);
