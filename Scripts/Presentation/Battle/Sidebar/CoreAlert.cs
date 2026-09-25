@@ -44,7 +44,7 @@ public partial class Main
         });
         coreAlertButton.AddThemeFontSizeOverride("font_size",11);
         foreach(string state in new[]{"normal","hover","pressed","disabled"})
-            coreAlertButton.AddThemeStyleboxOverride(state,new StyleBoxFlat{BgColor=new Color(state=="hover"?"443540":"302832"),ContentMarginLeft=8,ContentMarginRight=8,ContentMarginTop=2,ContentMarginBottom=2,CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3});
+            coreAlertButton.AddThemeStyleboxOverride(state,new StyleBoxFlat{BgColor=new Color(state=="hover"?UiPalette.AlertHover:UiPalette.AlertSurface),ContentMarginLeft=8,ContentMarginRight=8,ContentMarginTop=2,ContentMarginBottom=2,CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3});
         coreAlertButton.Size=new(282,22);
         coreAlertButton.AddThemeColorOverride("font_color",red);
         coreAlertButton.TooltipText=Loc.T("Your command core is taking damage. Click to center the battlefield on it.");

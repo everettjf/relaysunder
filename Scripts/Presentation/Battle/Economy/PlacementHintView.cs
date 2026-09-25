@@ -41,7 +41,7 @@ public partial class Main
     {
         if(PlacementHint() is not {} hint)return;
         var color=!hint.Valid?red:hint.Exposed?new Color("e7b967"):cyan;
-        DrawRect(hint.Bounds,new Color(.035f,.05f,.075f,.96f));
+        DrawRect(hint.Bounds,new Color(UiPalette.Panel,.96f));
         DrawRect(hint.Bounds,new Color(color,.55f),false,1);
         DrawString(font,hint.Bounds.Position+new Vector2(12,19),hint.Text,HorizontalAlignment.Left,-1,12,color);
     }

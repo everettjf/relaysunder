@@ -57,6 +57,10 @@ public partial class Main
         for(int id=0;id<6;id++)
         {
             var row=new HBoxContainer();form.AddChild(row);row.AddChild(new Label{Text=(id+1).ToString(),CustomMinimumSize=new(widths[0],34),Modulate=new Color(ParticipantColors[id])});
+            var seatLabel=(Label)row.GetChild(0);
+            seatLabel.AddThemeColorOverride("font_color",Colors.White);
+            seatLabel.AddThemeColorOverride("font_outline_color",UiPalette.Panel);
+            seatLabel.AddThemeConstantOverride("outline_size",3);
             var controller=LobbyChoice(new[]{"Human","Jev","Laya","Rules"},widths[1]);controller.Select(id==0?0:3);row.AddChild(controller);
             var faction=LobbyChoice(Factions.Playable.Select(Factions.SourceName).ToArray(),widths[2]);faction.Select(id%Factions.Playable.Count);row.AddChild(faction);
             var alliance=LobbyChoice(new[]{"1","2","3","4","5","6"},widths[3]);alliance.Select(id);row.AddChild(alliance);

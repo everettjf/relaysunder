@@ -38,6 +38,9 @@ public partial class Main
                 SaveEffectShot(GetViewport().GetTexture().GetImage(),name);
             }
             await Shot("ui-main-menu");
+            SelectMenuTab(true);
+            await Shot("ui-advanced-menu");
+            SelectMenuTab(false);
             // The map picker only opens from the home page, before a match exists.
             ShowMapPicker();
             await Shot("ui-map-picker");
@@ -103,6 +106,8 @@ public partial class Main
             ToggleAudioSettings();
             ToggleFieldManual();
             await Shot("ui-field-manual");
+            OpenEncyclopedia();
+            await Shot("ui-encyclopedia");
             ToggleFieldManual();
             ToggleAiMonitor();
             await Shot("ui-ai-monitor");

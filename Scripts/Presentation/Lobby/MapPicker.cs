@@ -31,7 +31,7 @@ public partial class Main
     private void SetupMapPicker()
     {
         mapPicker=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.88f),Visible=false};ui.AddChild(mapPicker);
-        pickerBox=Panel(mapPicker,Vector2.Zero,new(1180,740),ink);
+        pickerBox=Panel(mapPicker,Vector2.Zero,new(1180,740),new Color(UiPalette.Paper));
         MenuLabel(pickerBox,"SELECT PLANETARY BATTLEFIELD",new(28,16),new(800,36),26,cyan);
         MenuLabel(pickerBox,"Choose a ground theater in the interplanetary war.",new(28,58),new(700,20),12,muted);
         MenuLabel(pickerBox,"MAP",new(28,86),new(PickerListWidth,18),11,muted);

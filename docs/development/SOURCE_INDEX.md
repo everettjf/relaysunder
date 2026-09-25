@@ -386,7 +386,7 @@
 | [Scripts/Presentation/Rendering/ShipyardDrawing.cs](../../Scripts/Presentation/Rendering/ShipyardDrawing.cs) | 按岸线方向绘制船厂结构 | ShipyardDirection、ShipyardPoint、DrawShipyard |
 | [Scripts/Presentation/Rendering/SiegeCrawlerDrawing.cs](../../Scripts/Presentation/Rendering/SiegeCrawlerDrawing.cs) | 绘制攻城载具装甲、线条与炮口 | SiegeMuzzleOffset、DrawSiegeLines、DrawSiegePlates、DrawSiegeCrawler |
 | [Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs](../../Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs) | 绘制攻城弹道中的飞行炮弹 | DrawSiegeProjectiles |
-| [Scripts/Presentation/Rendering/TacticalBackdrop.cs](../../Scripts/Presentation/Rendering/TacticalBackdrop.cs) | 绘制战场底图与外围背景 | DrawTacticalBackdrop |
+| [Scripts/Presentation/Rendering/TacticalBackdrop.cs](../../Scripts/Presentation/Rendering/TacticalBackdrop.cs) | 绘制菜单插画缺失时的中性背景 | DrawTacticalBackdrop |
 | [Scripts/Presentation/Rendering/TankPoseCache.cs](../../Scripts/Presentation/Rendering/TankPoseCache.cs) | 烘焙并复用坦克姿态，退出时释放缓存纹理 | DrawCachedTank、BakeTankPose、DisposeTankPoses |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |

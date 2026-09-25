@@ -175,8 +175,8 @@ public partial class Main
         if(!running)return;
         long sectionStarted=metrics.measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         var corner=minimapOrigin;var cell=minimapCell;int viewer=ViewOwner;
-        canvas.DrawRect(MinimapPanel,new Color("202732"));
-        canvas.DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,cyan);
+        canvas.DrawRect(MinimapPanel,UiPalette.Panel);
+        canvas.DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,UiPalette.Secondary);
         DrawMinimapTerrain(MinimapBounds,viewer,canvas);
         if(metrics.measureDrawSubmission){minimapPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         // The minimap dot carries the grade too: a rich seam is a bigger, brighter mark than a poor one, so the

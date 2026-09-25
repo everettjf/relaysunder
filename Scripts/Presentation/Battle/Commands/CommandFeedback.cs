@@ -48,7 +48,7 @@ public partial class Main
         float width=Mathf.Clamp(font.GetStringSize(commandRejection,HorizontalAlignment.Left,-1,13).X+12,150,350);
         var position=new Vector2(Mathf.Clamp(commandRejectionPosition.X+14,8,BattleRight-width-8),
             Mathf.Clamp(commandRejectionPosition.Y-12,24,BattleBottom-12));
-        DrawRect(new Rect2(position+new Vector2(-5,-17),new Vector2(width,23)),new Color(0.08f,0.10f,0.13f,0.88f));
-        DrawString(font,position,commandRejection,HorizontalAlignment.Left,width-10,13,new Color("ffbb84"));
+        DrawRect(new Rect2(position+new Vector2(-5,-17),new Vector2(width,23)),new Color(UiPalette.Panel,.88f));
+        DrawString(font,position,commandRejection,HorizontalAlignment.Left,width-10,13,new Color(UiPalette.Warning));
     }
 }

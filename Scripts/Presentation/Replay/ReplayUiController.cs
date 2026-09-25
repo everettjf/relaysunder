@@ -183,13 +183,13 @@ public partial class Main
             DrawRect(ReplayContextRect, new Color(ink, .8f));
             float bracketStart = left + (right - left) * Mathf.Clamp((float)viewStart / duration, 0, 1);
             float bracketWidth = (right - left) * Mathf.Clamp((float)span / duration, 0, 1);
-            DrawRect(new Rect2(bracketStart, ReplayContextRect.Position.Y, Mathf.Max(2, bracketWidth), ReplayContextRect.Size.Y), new Color(cyan, .75f));
+            DrawRect(new Rect2(bracketStart, ReplayContextRect.Position.Y, Mathf.Max(2, bracketWidth), ReplayContextRect.Size.Y), new Color(UiPalette.Accent, .75f));
         }
 
         DrawRect(track, new Color(ink, .85f));
         int playhead = replayUi.Scrubbing ? replayUi.ScrubTick : replayUi.Session.Sim.TickIndex;
         float head = ReplayXForTick(playhead, track);
-        DrawRect(new Rect2(left + 1, y + 1, Mathf.Max(0, head - left - 1), height - 2), cyan);
+        DrawRect(new Rect2(left + 1, y + 1, Mathf.Max(0, head - left - 1), height - 2), UiPalette.Accent);
         foreach (var entry in replayUi.Session.Log.Entries)
         {
             if (entry.Tick < viewStart || entry.Tick > viewStart + span)

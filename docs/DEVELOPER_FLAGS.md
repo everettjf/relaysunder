@@ -68,7 +68,7 @@ Flags: 276.
 | `--destruction-preview` | `Scripts/Diagnostics/StartupDiagnostics.cs` | Added a native visual-only --destruction-preview, with Space playback and 1/2/3 phase inspection, and isolated its input from uninitialized game UI. Observed 0.12-second flash/ring… |
 | `--determinism` | `tools/verify_release.py` | 新版带窗口整轮检查已执行（含 --determinism --native）：20/21 通过，22 个地图/阵营教程案例通过，两次完整脚本基准的 91 行输出逐字节一致。独立包原生旋转检查实际完成了 18 种角色，但 Python 校验仍写死 15，导致这一项失败；已改为根据当前 Content.Troops 加四种防御设施计算期望数量，并单独重跑完整独立… |
 | `--dialog-before` | `Scripts/Diagnostics/Audits/DialogLayoutAudit.cs` | not described in prose yet |
-| `--dialog-layout-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
+| `--dialog-layout-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | 修改颜色后先构建，再运行 --ui-layout-audit 检查布局与文字对比度；原生窗口运行 --ui-capture 和 --dialog-layout-audit 检查实际截图、双语与弹窗状态。截图可用 --capture-dir 保存到 .build-cache/，无头检查不能替代视觉复核。 |
 | `--direct-drone-bodies` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs`, `Scripts/Presentation/Rendering/DroneBodyCache.cs` | not described in prose yet |
 | `--display` | `tools/check_macos_release.py` | not described in prose yet |
 | `--draw-phases` | `Scripts/Main.cs` | | --draw-phases | breaks the draw callback into sections for the first three frames | |

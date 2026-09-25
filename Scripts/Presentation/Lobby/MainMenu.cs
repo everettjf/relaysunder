@@ -71,11 +71,9 @@ public partial class Main
     // re-flowed text really fits it.
     private Label MenuLabel(Control parent,string text,Vector2 position,Vector2 size,int fontSize,Color? color=null)
     {
-        bool onPaper=menu!=null&&(parent==menu||menu.IsAncestorOf(parent));
-        var menuColor=onPaper
-            ?color==muted?new Color(UiPalette.PaperMuted):color==cyan?new Color("006e82"):color??new Color(UiPalette.Ink)
-            :color??UiPalette.Foreground;
-        var label=LabelAt(parent,text,position,size,fontSize,menuColor);
+        // LabelAt resolves the owning surface once; pre-converting here would erase
+        // secondary/accent roles when the paper ancestor resolves the label again.
+        var label=LabelAt(parent,text,position,size,fontSize,color);
         label.Size=size;
         return label;
     }

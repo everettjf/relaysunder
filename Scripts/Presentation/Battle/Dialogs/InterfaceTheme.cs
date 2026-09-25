@@ -19,11 +19,11 @@ public partial class Main
         var theme=new Theme{DefaultFontSize=11};
         string surface=light?UiPalette.Paper:UiPalette.Surface;
         string raised=light?UiPalette.PaperRaised:UiPalette.Raised;
-        string hover=light?"d1e8e9":UiPalette.Hover;
+        string hover=light?UiPalette.PaperHover:UiPalette.Hover;
         string text=light?UiPalette.Ink:UiPalette.Text;
         string secondary=light?UiPalette.PaperMuted:UiPalette.Muted;
-        string focusColor=light?"006e82":UiPalette.Signal;
-        string border=light?"809da7":UiPalette.Border;
+        string focusColor=light?UiPalette.PaperFocus:UiPalette.Orange;
+        string border=light?UiPalette.PaperBorder:UiPalette.Border;
         foreach(var type in new[]{"Label","RichTextLabel","CheckBox","CheckButton"})
         {
             theme.SetColor("font_color",type,new Color(text));
@@ -31,6 +31,7 @@ public partial class Main
             theme.SetColor("font_hover_color",type,new Color(text));
             theme.SetColor("font_focus_color",type,new Color(text));
             theme.SetColor("font_pressed_color",type,new Color(text));
+            theme.SetColor("font_hover_pressed_color",type,new Color(text));
             theme.SetColor("font_disabled_color",type,new Color(secondary));
         }
         foreach(var type in new[]{"CheckBox","CheckButton"})
@@ -58,6 +59,7 @@ public partial class Main
             theme.SetColor("font_color",type,new Color(text));
             theme.SetColor("font_hover_color",type,new Color(text));
             theme.SetColor("font_pressed_color",type,new Color(UiPalette.Ink));
+            theme.SetColor("font_hover_pressed_color",type,new Color(UiPalette.Ink));
             theme.SetColor("font_focus_color",type,new Color(text));
             theme.SetColor("font_disabled_color",type,new Color(secondary));
             theme.SetColor("icon_normal_color",type,new Color(text));
@@ -88,7 +90,7 @@ public partial class Main
             theme.SetColor("font_color",type,new Color(text));
             theme.SetColor("font_placeholder_color",type,new Color(secondary));
             theme.SetColor("caret_color",type,new Color(focusColor));
-            theme.SetColor("selection_color",type,new Color(light?"addce4":"225b66"));
+            theme.SetColor("selection_color",type,new Color(light?UiPalette.PaperSelection:UiPalette.Selection));
         }
         theme.SetStylebox("scroll","VScrollBar",InterfaceSurface(surface,surface,3));
         foreach(var state in new[]{"grabber","grabber_highlight","grabber_pressed"})
@@ -105,19 +107,50 @@ public partial class Main
             track.ContentMarginTop=track.ContentMarginBottom=2;
             theme.SetStylebox(state,"HSlider",track);
         }
+        // These controls otherwise fall back to Godot's blue selection and dark list panel,
+        // which is especially unreadable inside the paper encyclopedia and settings pages.
+        theme.SetStylebox("panel","ItemList",InterfaceSurface(raised,border));
+        theme.SetStylebox("focus","ItemList",InterfaceSurface("00000000",focusColor));
+        foreach(var state in new[]{"selected","selected_focus","hovered_selected","hovered_selected_focus"})
+            theme.SetStylebox(state,"ItemList",InterfaceSurface(UiPalette.Orange,UiPalette.Orange));
+        theme.SetStylebox("hovered","ItemList",InterfaceSurface(hover,border));
+        foreach(var state in new[]{"cursor","cursor_unfocused"})
+            theme.SetStylebox(state,"ItemList",InterfaceSurface("00000000",focusColor));
+        theme.SetColor("font_color","ItemList",new Color(text));
+        theme.SetColor("font_selected_color","ItemList",new Color(UiPalette.Ink));
+        theme.SetColor("font_hovered_selected_color","ItemList",new Color(UiPalette.Ink));
+        theme.SetColor("font_hovered_color","ItemList",new Color(text));
+        theme.SetColor("font_color","ProgressBar",new Color(text));
+        theme.SetStylebox("background","ProgressBar",InterfaceSurface(raised,"00000000",2));
+        theme.SetStylebox("fill","ProgressBar",InterfaceSurface(UiPalette.Orange,"00000000",2));
+        theme.SetColor("font_selected_color","LineEdit",new Color(text));
+        theme.SetColor("font_selected_color","TextEdit",new Color(text));
+        theme.SetConstant("modulate_arrow","OptionButton",1);
+        foreach(var direction in new[]{"up","down"})
+            foreach(var state in new[]{"","_hover","_pressed","_disabled"})
+                theme.SetColor(direction+state+"_icon_modulate","SpinBox",
+                    new Color(state=="_disabled"?secondary:text));
+        foreach(var type in new[]{"CheckBox","CheckButton"})
+        {
+            string prefix=type=="CheckBox"?"checkbox":"button";
+            theme.SetColor(prefix+"_checked_color",type,new Color(focusColor));
+            theme.SetColor(prefix+"_unchecked_color",type,new Color(secondary));
+        }
+        foreach(var state in new[]{"scroll","grabber","grabber_highlight","grabber_pressed"})
+            theme.SetStylebox(state,"HScrollBar",theme.GetStylebox(state,"VScrollBar"));
         if(Loc.Theme?.DefaultFont is { } localeFont)theme.DefaultFont=localeFont;
         return theme;
     }
-    // The shell theme is dark and the sidebar is paper, so a control that visually sits in the sidebar column
+    // The optional paper sidebar differs from the graphite shell, so a control in its column
     // but is parented to the root would otherwise render in the shell's palette. This gives such a control the
     // paper surface explicitly. Parentage is not changed: only the look is made consistent.
     private void StyleSidebarAction(Button button)
     {
         if(!paperBattleHud){button.Theme=CreateInterfaceTheme();return;}
-        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.PaperRaised,"9c7961",6));
-        button.AddThemeStyleboxOverride("hover",InterfaceSurface("f8d6ad",UiPalette.Orange,6));
+        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.PaperRaised,UiPalette.PaperBorder,6));
+        button.AddThemeStyleboxOverride("hover",InterfaceSurface(UiPalette.PaperHover,UiPalette.PaperFocus,6));
         button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.Orange,UiPalette.Orange,6));
-        button.AddThemeStyleboxOverride("disabled",InterfaceSurface(UiPalette.Paper,"cbb69f",6));
+        button.AddThemeStyleboxOverride("disabled",InterfaceSurface(UiPalette.Paper,UiPalette.PaperBorder,6));
         button.AddThemeColorOverride("font_color",new Color(UiPalette.Ink));
         button.AddThemeColorOverride("font_hover_color",new Color(UiPalette.Ink));
         button.AddThemeColorOverride("font_pressed_color",new Color(UiPalette.Ink));
@@ -134,15 +167,15 @@ public partial class Main
     }
     private static void StylePrimaryAction(Button button)
     {
-        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Orange,"b54f1e",6));
-        button.AddThemeStyleboxOverride("hover",InterfaceSurface("ffa15f","a4481c",6));
-        button.AddThemeStyleboxOverride("pressed",InterfaceSurface("f18a48","a4481c",6));
+        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Orange,UiPalette.Orange,6));
+        button.AddThemeStyleboxOverride("hover",InterfaceSurface(UiPalette.AccentHover,UiPalette.AccentHover,6));
+        button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.AccentPressed,UiPalette.AccentPressed,6));
         // The primary action stays visibly primary when it is unavailable: the theme's default disabled surface
         // is the same paper as everything else, which made START SKIRMISH look like every other row until a map
         // was chosen.
-        var disabled=InterfaceSurface("d8a986","b98a63",6);
+        var disabled=InterfaceSurface(UiPalette.AccentDisabled,UiPalette.AccentDisabled,6);
         button.AddThemeStyleboxOverride("disabled",disabled);
-        button.AddThemeColorOverride("font_disabled_color",new Color("6b5546"));
+        button.AddThemeColorOverride("font_disabled_color",new Color(UiPalette.PaperMuted));
         foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color"})
             button.AddThemeColorOverride(state,new Color(UiPalette.Ink));
     }

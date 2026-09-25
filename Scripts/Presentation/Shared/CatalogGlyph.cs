@@ -94,7 +94,8 @@ public partial class CatalogGlyph : Control
         }
         // The vector silhouettes float for the same reason; one plate under all of them is enough.
         GroundPlate(new Vector2(18,25),12,3.2f);
-        var color=new Color("47666c");
+        // Fallback silhouettes follow the owning panel so they remain legible on both palettes.
+        var color=GetThemeColor("font_color","Label");
         if(Kind is Kind.Infantry or Kind.Rocket)
         {
             DrawSetTransform(new Vector2(12,22),0,new Vector2(.9f,.9f));

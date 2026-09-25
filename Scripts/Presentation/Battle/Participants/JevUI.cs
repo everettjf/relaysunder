@@ -66,7 +66,7 @@ public partial class Main
         jevSetupStatus=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(440,52)};form.AddChild(jevSetupStatus);
         jevDialog.GetOkButton().Text=Loc.T("Start AI match");jevDialog.Confirmed+=()=>StartJevMatch(jevProviderChoice.Selected==2?null:jevProviderChoice.Selected==1?AgentProvider.Laya:AgentProvider.Jev,jevKey.Text);
         jevPanel=new PanelContainer{Visible=false,MouseFilter=Control.MouseFilterEnum.Stop};ui.AddChild(jevPanel);
-        jevPanel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("0b192bea"),BorderColor=new Color("31566a"),BorderWidthTop=1,BorderWidthLeft=1,BorderWidthBottom=1,BorderWidthRight=1,CornerRadiusTopLeft=10,CornerRadiusTopRight=10,CornerRadiusBottomLeft=10,CornerRadiusBottomRight=10,ContentMarginLeft=14,ContentMarginRight=14,ContentMarginTop=10,ContentMarginBottom=10});
+        jevPanel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color(UiPalette.Surface+"ea"),BorderColor=new Color(UiPalette.Border),BorderWidthTop=1,BorderWidthLeft=1,BorderWidthBottom=1,BorderWidthRight=1,CornerRadiusTopLeft=10,CornerRadiusTopRight=10,CornerRadiusBottomLeft=10,CornerRadiusBottomRight=10,ContentMarginLeft=14,ContentMarginRight=14,ContentMarginTop=10,ContentMarginBottom=10});
         jevPanel.Resized+=PositionJevPanel;
         var column=new VBoxContainer();column.AddThemeConstantOverride("separation",8);jevPanel.AddChild(column);
         jevHeader=new Button{Text="JEV",Flat=true,ClipText=true,Alignment=HorizontalAlignment.Left};column.AddChild(jevHeader);
@@ -76,7 +76,7 @@ public partial class Main
         jevDeadline=new ProgressBar{MaxValue=8,ShowPercentage=false,CustomMinimumSize=new(0,4)};jevDetails.AddChild(jevDeadline);
         jevAction=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(300,34)};jevDetails.AddChild(jevAction);
         for(int i=0;i<3;i++)
-        {jevOptions[i]=new Label{TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};jevOptions[i].AddThemeFontSizeOverride("font_size",11);jevDetails.AddChild(jevOptions[i]);jevBars[i]=new ProgressBar{MaxValue=1,ShowPercentage=false,CustomMinimumSize=new(0,5)};jevBars[i].AddThemeStyleboxOverride("fill",new StyleBoxFlat{BgColor=new Color("63d5c5"),CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3});jevDetails.AddChild(jevBars[i]);}
+        {jevOptions[i]=new Label{TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};jevOptions[i].AddThemeFontSizeOverride("font_size",11);jevDetails.AddChild(jevOptions[i]);jevBars[i]=new ProgressBar{MaxValue=1,ShowPercentage=false,CustomMinimumSize=new(0,5)};jevBars[i].AddThemeStyleboxOverride("fill",new StyleBoxFlat{BgColor=UiPalette.Accent,CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3});jevDetails.AddChild(jevBars[i]);}
         jevFeed=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(300,65)};jevFeed.AddThemeFontSizeOverride("font_size",11);jevDetails.AddChild(jevFeed);
         var controls=new HBoxContainer();jevDetails.AddChild(controls);
         jevPause=new Button{Text=Loc.T("Pause model")};controls.AddChild(jevPause);jevPause.Pressed+=()=>{if(jev!=null)jev.Paused=!jev.Paused;};

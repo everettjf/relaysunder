@@ -168,7 +168,7 @@ public partial class Main : Node2D, IBattleUnitArt
         var s = new StyleBoxFlat
         {
             BgColor = color,
-            BorderColor = new Color(UiPalette.Border),
+            BorderColor = new Color(color == new Color(UiPalette.Paper) ? UiPalette.PaperBorder : UiPalette.Border),
             BorderWidthBottom = 1,
             BorderWidthTop = 1,
             BorderWidthLeft = 1,
@@ -180,6 +180,13 @@ public partial class Main : Node2D, IBattleUnitArt
         };
         c.AddThemeStyleboxOverride("panel", s);
         parent.AddChild(c);
+        // Mark paper ancestry before children are created, so explicit labels and inherited
+        // control themes agree in menus, settings and reading panels.
+        if (color == new Color(UiPalette.Paper))
+        {
+            c.Theme = CreateInterfaceTheme(true);
+            c.SetMeta("paper_surface", true);
+        }
         return c;
     }
 
@@ -189,8 +196,8 @@ public partial class Main : Node2D, IBattleUnitArt
     {
         for (Node? node = parent; node != null; node = node.GetParent())
             if (node.HasMeta("paper_surface"))
-                return color == muted ? new Color(UiPalette.PaperMuted) : color == cyan || color == UiPalette.Technology ? new Color("086777") : color == red ? new Color("a43d2d") : new Color(UiPalette.Ink);
-        return color ?? UiPalette.Foreground;
+                return color == muted ? new Color(UiPalette.PaperMuted) : color == cyan || color == UiPalette.Technology ? new Color(UiPalette.PaperFocus) : color == red ? new Color(UiPalette.PaperDanger) : new Color(UiPalette.Ink);
+        return color == cyan ? UiPalette.Accent : color ?? UiPalette.Foreground;
     }
 
     private Label LabelAt(Control parent, string text, Vector2 p, Vector2 size, int fs, Color? color = null)

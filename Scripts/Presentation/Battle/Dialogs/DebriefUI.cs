@@ -26,7 +26,8 @@ public partial class Main
         debriefStats=LabelAt(result,"",new(36,180),new(608,44),13);
         debriefComparison=new Control{Position=new(36,232),Size=new(608,112),MouseFilter=Control.MouseFilterEnum.Ignore};result.AddChild(debriefComparison);
         LabelAt(debriefComparison,"BATTLE SUMMARY",Vector2.Zero,new(280,22),12,muted);
-        LabelAt(debriefComparison,"YOU",new(290,0),new(135,22),12,cyan);
+        // This caption denotes the allied side, not an interactive UI accent.
+        LabelAt(debriefComparison,"YOU",new(290,0),new(135,22),12).AddThemeColorOverride("font_color",cyan);
         LabelAt(debriefComparison,"OPPONENT",new(440,0),new(160,22),12,red);
         LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining",new(0,28),new(280,84),13,muted);
         debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,84),13);

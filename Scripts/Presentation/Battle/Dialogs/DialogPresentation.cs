@@ -11,8 +11,8 @@ public partial class Main
 {
     private static Theme CreateDialogTheme()
     {
-        var theme=CreateInterfaceTheme();theme.DefaultFontSize=14;
-        var panel=InterfaceSurface(UiPalette.Surface,UiPalette.Border,8);
+        var theme=CreateInterfaceTheme(true);theme.DefaultFontSize=14;
+        var panel=InterfaceSurface(UiPalette.Paper,UiPalette.PaperBorder,8);
         panel.ContentMarginLeft=panel.ContentMarginRight=24;
         panel.ContentMarginTop=panel.ContentMarginBottom=20;
         theme.SetStylebox("panel","AcceptDialog",panel);
@@ -21,13 +21,25 @@ public partial class Main
         theme.SetConstant("buttons_separation","AcceptDialog",20);
         theme.SetConstant("separation","VBoxContainer",8);
         theme.SetConstant("separation","HBoxContainer",8);
-        var frame=InterfaceSurface(UiPalette.Raised,UiPalette.Border,8);
+        var frame=InterfaceSurface(UiPalette.PaperRaised,UiPalette.PaperBorder,8);
         frame.ExpandMarginTop=36;frame.ExpandMarginLeft=frame.ExpandMarginRight=frame.ExpandMarginBottom=1;
         frame.ShadowColor=new Color(0,0,0,.35f);frame.ShadowSize=12;
         theme.SetStylebox("embedded_border","Window",frame);
         theme.SetStylebox("embedded_unfocused_border","Window",frame);
-        theme.SetColor("title_color","Window",new Color(UiPalette.Text));
+        theme.SetColor("title_color","Window",new Color(UiPalette.Ink));
         theme.SetFontSize("title_font_size","Window",16);
+        // Godot's default close icons are white. Preserve their alpha/shape while tinting
+        // them for the paper title bar; the resulting texture belongs to this UI theme.
+        foreach(var name in new[]{"close","close_pressed"})
+        {
+            using var image=ThemeDB.GetDefaultTheme().GetIcon(name,"Window").GetImage();
+            image.Convert(Image.Format.Rgba8);
+            var tint=new Color(UiPalette.Ink);
+            for(int y=0;y<image.GetHeight();y++)
+                for(int x=0;x<image.GetWidth();x++)
+                    image.SetPixel(x,y,new Color(tint,image.GetPixel(x,y).A));
+            theme.SetIcon(name,"Window",ImageTexture.CreateFromImage(image));
+        }
         return theme;
     }
     private static void AlignDialogActions(AcceptDialog dialog)

@@ -28,6 +28,10 @@ public partial class Main
         {
             var row=new HBoxContainer();participantBudgetRows[owner]=row;form.AddChild(row);
             row.AddChild(new Label{Text=(owner+1).ToString(),CustomMinimumSize=new(45,34),Modulate=new Color(ParticipantColors[owner])});
+            var seatLabel=(Label)row.GetChild(0);
+            seatLabel.AddThemeColorOverride("font_color",Colors.White);
+            seatLabel.AddThemeColorOverride("font_outline_color",UiPalette.Panel);
+            seatLabel.AddThemeConstantOverride("outline_size",3);
             for(int column=0;column<5;column++)
             {
                 var field=new SpinBox{MinValue=minimum[column],MaxValue=maximum[column],Step=1,CustomMinimumSize=new(185,34),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};

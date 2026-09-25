@@ -35,7 +35,7 @@ public partial class Main
         var at=Project(selectionFeedbackWorldPosition)+new Vector2(0,-52);
         at.X=Mathf.Clamp(at.X,width/2+8,BattleRight-width/2-8);
         at.Y=Mathf.Clamp(at.Y,28,BattleBottom-25);
-        DrawRect(new Rect2(at-new Vector2(width/2,16),new Vector2(width,25)),new Color(.055f,.085f,.12f,.88f*alpha));
+        DrawRect(new Rect2(at-new Vector2(width/2,16),new Vector2(width,25)),new Color(UiPalette.Panel,.88f*alpha));
         DrawRect(new Rect2(at-new Vector2(width/2,16),new Vector2(3,25)),new Color(cyan,alpha));
         DrawString(font,at+new Vector2(-width/2+11,2),selectionFeedback,HorizontalAlignment.Left,width-18,12,new Color(Colors.White,alpha));
     }

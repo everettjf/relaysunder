@@ -18,11 +18,11 @@ public partial class Main
     private void SetupAbilityPanel()
     {
         abilityPanel=new ColorRect{Position=new(AbilityPanelX,AbilityPanelTop),Size=new(AbilityPanelWidth,AbilityHeaderHeight),
-            Color=new Color("202732"),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
+            Color=UiPalette.Panel,Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
         ui.AddChild(abilityPanel);
         // Parented to the root so it draws over the panel; the ability buttons are created after this and draw
         // over both.
-        abilityTitle=LabelAt(ui,"FIELD POWERS",new(AbilityPanelX+6,AbilityPanelTop+5),new(AbilityPanelWidth-12,14),9,new Color("9fb3c4"));
+        abilityTitle=LabelAt(ui,"FIELD POWERS",new(AbilityPanelX+6,AbilityPanelTop+5),new(AbilityPanelWidth-12,14),9,UiPalette.Secondary);
         abilityTitle.Visible=false;
         abilityTitle.MouseFilter=Control.MouseFilterEnum.Ignore;
     }

@@ -18,6 +18,6 @@ public partial class Main
         float factor=Mathf.Max(ScreenSize.X/dimensions.X,ScreenSize.Y/dimensions.Y);
         var fitted=dimensions*factor;
         DrawTextureRect(menuBackdrop,new Rect2((ScreenSize-fitted)*.5f,fitted),false);
-        DrawRect(new Rect2(Vector2.Zero,ScreenSize),new Color(.06f,.12f,.20f,.06f));
+        DrawRect(new Rect2(Vector2.Zero,ScreenSize),new Color(new Color(UiPalette.Surface),.06f));
     }
 }

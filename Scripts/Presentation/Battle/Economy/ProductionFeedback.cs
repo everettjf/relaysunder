@@ -15,7 +15,7 @@ public partial class Main
         var bar=catalogProgress[button];bar.Visible=fraction.HasValue&&running&&!sim.Finished;
         if(!bar.Visible)return;
         bar.Value=Mathf.Clamp(fraction!.Value,0,1);
-        bar.FillColor=waiting?new Color("edc780"):cyan;
+        bar.FillColor=waiting?new Color(UiPalette.Warning):UiPalette.Accent;
     }
     private string ProductionSummary(Unit? producer)
     {

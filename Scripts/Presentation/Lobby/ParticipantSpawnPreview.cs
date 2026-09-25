@@ -29,8 +29,8 @@ public sealed partial class ParticipantSpawnPreview : Control
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero,Size),new Color("14252e"));
-        DrawRect(new Rect2(new Vector2(12,9),Size-new Vector2(24,18)),new Color("708c98"),false,1);
+        DrawRect(new Rect2(Vector2.Zero,Size),UiPalette.Panel);
+        DrawRect(new Rect2(new Vector2(12,9),Size-new Vector2(24,18)),new Color(UiPalette.Border),false,1);
         var map=ParticipantBattlefield.Create(Count,Battlefield,true);
         Vector2 Point(Vector2 p)=>new(20+p.X/map.Width*(Size.X-40),16+p.Y/map.Height*(Size.Y-32));
         var tile=new Vector2((Size.X-40)/map.Width,(Size.Y-32)/map.Height);
@@ -47,7 +47,7 @@ public sealed partial class ParticipantSpawnPreview : Control
             var at=PositionFor(slot);
             int seat=Array.IndexOf(AssignedSpawns,slot);
             var color=seat>=0&&seat<SeatColors.Length?SeatColors[seat]:Colors.White;
-            DrawCircle(at,seat==SelectedSeat?16:13,new Color("10202b"));
+            DrawCircle(at,seat==SelectedSeat?16:13,UiPalette.Panel);
             DrawArc(at,seat==SelectedSeat?15:12,0,Mathf.Tau,32,color,seat==SelectedSeat?3:2);
             DrawString(GetThemeDefaultFont(),at+new Vector2(-4,5),(slot+1).ToString(),HorizontalAlignment.Left,-1,15,Colors.White);
         }

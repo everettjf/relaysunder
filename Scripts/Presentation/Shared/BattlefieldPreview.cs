@@ -79,7 +79,7 @@ public partial class BattlefieldPreview : Control
     }
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero,Size),new Color("0d151d"));
+        DrawRect(new Rect2(Vector2.Zero,Size),UiPalette.Panel);
         if(Map is not { } map)return;
         var style=map.Style;
         var ground=TerrainPalette.Ground(map.Style);
@@ -324,7 +324,7 @@ public partial class BattlefieldPreview : Control
                 DrawLine(new Vector2(lx+5,ly-7),new Vector2(lx+5,ly+3),rock.Lightened(.5f),1);
             }
             else DrawRect(new Rect2(lx,ly-5,10,10),color);
-            DrawString(Loc.File,new Vector2(lx+14,ly+4),label,HorizontalAlignment.Left,-1,10,new Color("cdd6e0"));
+            DrawString(Loc.File,new Vector2(lx+14,ly+4),label,HorizontalAlignment.Left,-1,10,UiPalette.Foreground);
             lx+=18+Loc.File.GetStringSize(label,HorizontalAlignment.Left,-1,10).X;
         }
         if(ShowHeight)
@@ -333,13 +333,13 @@ public partial class BattlefieldPreview : Control
             Swatch(new Color("79bca8"),"H1");
             Swatch(new Color("e7c977"),"H2");
             Swatch(new Color("f09a68"),"H3");
-            DrawString(Loc.File,new Vector2(lx+8,ly+4),Loc.T("/ ramp   ▲ blocked ridge"),HorizontalAlignment.Left,-1,10,new Color("cdd6e0"));
+            DrawString(Loc.File,new Vector2(lx+8,ly+4),Loc.T("/ ramp   ▲ blocked ridge"),HorizontalAlignment.Left,-1,10,UiPalette.Foreground);
         }
         else
         {
             Swatch(deep,$"SEA {Mathf.RoundToInt(100f*waterTiles/(map.Width*map.Height))}%");
             Swatch(ground,"",true);
-            DrawString(Loc.File,new Vector2(lx+14,ly+4),$"RIDGE {ridgeTiles}  PEAK {peakCount}",HorizontalAlignment.Left,-1,10,new Color("cdd6e0"));
+            DrawString(Loc.File,new Vector2(lx+14,ly+4),$"RIDGE {ridgeTiles}  PEAK {peakCount}",HorizontalAlignment.Left,-1,10,UiPalette.Foreground);
         }
     }
 }

@@ -57,6 +57,14 @@ Simulation 先推进世界系统，再执行单位行为，最后统一结算已
 | 绘制成本、遮挡 | BattleRenderer、TerrainGeometryCache、FrameMetrics | 原生渲染审计及有控制条件的采样 |
 | 打包或平台运行 | 项目配置、导出脚本、tools/README | 对应平台编译、归档与实际运行 |
 
+## 界面配色与页面职责
+
+界面颜色集中在 `Presentation/Shared/UiPalette.cs`，控件状态在 `Presentation/Battle/Dialogs/InterfaceTheme.cs`。战斗侧栏、AI 监控与回放使用石墨灰；主菜单、地图选择、设置、手册和配置弹窗使用暖灰浅色。琥珀色用于主操作、选中状态与进度，普通价格使用正文色，禁用说明仍须可读。
+
+通过 `Main.Panel` 创建的 Paper 面板会登记 `paper_surface` 并应用浅色主题。`LabelAt` 按祖先面板转换文本角色，`MenuLabel` 不重复转换；直接创建的 RichTextLabel、ItemList 和独立 Window 需使用对应主题。不要把界面色板用于战争迷雾、地形、阵营颜色或战斗标记。
+
+修改颜色后先构建，再运行 `--ui-layout-audit` 检查布局与文字对比度；原生窗口运行 `--ui-capture` 和 `--dialog-layout-audit` 检查实际截图、双语与弹窗状态。截图可用 `--capture-dir` 保存到 `.build-cache/`，无头检查不能替代视觉复核。
+
 ## 哪些文件适合直接写注释
 
 所有维护中的 C#、Python、启动脚本与配置都有文件头或格式允许的注释。源码中重点解释入口、关键类型和容易误用的约束；历史注释仍保留。
