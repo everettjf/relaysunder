@@ -7,14 +7,13 @@ namespace SignalFront;
 
 public partial class Main
 {
-    private sealed record AircraftAtlas(Texture2D Body,int Directions,int Columns,int Frame,float LogicalSize);
-    private readonly Dictionary<Faction,AircraftAtlas> factionAircraftAtlases=new();
+    private readonly Dictionary<Faction,DirectionalAtlas> factionAircraftAtlases=new();
     // Units whose art is a single rendered body are keyed by kind as well as faction, unlike the
     // Hornet's layered set: strike aircraft, the transport and scout drones in the air, the missile
     // carrier on the ground and the frigate at sea. The art stays optional here, so a pair with no
     // atlas keeps its procedural drawing, which is also what --legacy-aircraft-art selects.
     private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Infantry,Kind.Rocket,Kind.PrismTank};
-    private readonly Dictionary<(Faction Faction,Kind Kind),AircraftAtlas> factionRenderedBodies=new();
+    private readonly Dictionary<(Faction Faction,Kind Kind),DirectionalAtlas> factionRenderedBodies=new();
     private bool factionAircraftAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-aircraft-art");
     private long aircraftArtDrawCount;
     private Texture2D? aircraftLightTexture;
@@ -37,14 +36,7 @@ public partial class Main
         foreach(var faction in Factions.Playable)
         {
             string path=$"res://Assets/Factions/{faction}/Hornet/";
-            using var document=JsonDocument.Parse(FileAccess.GetFileAsString(path+"atlas-v1.json"));
-            var root=document.RootElement;int count=root.GetProperty("directions").GetInt32();
-            int columns=root.GetProperty("columns").GetInt32(),pixels=root.GetProperty("framePixels").GetInt32();
-            var texture=GD.Load<Texture2D>(path+"body-atlas-v1.png");
-            if(root.GetProperty("version").GetInt32()!=1||count<4||columns<=0||pixels<=0||texture==null||
-                texture.GetSize()!=new Vector2(columns*pixels,(count+columns-1)/columns*pixels))
-                throw new InvalidOperationException($"Invalid aircraft atlas: {faction}");
-            factionAircraftAtlases[faction]=new(texture,count,columns,pixels,root.GetProperty("logicalFrameSize").GetSingle());
+            factionAircraftAtlases[faction]=DirectionalAtlas.Load(path,$"aircraft: {faction}");
         }
         // Rendered strike and transport bodies are loaded after the Hornet set that every audit measures.
         foreach(var faction in Factions.Playable)
@@ -54,18 +46,11 @@ public partial class Main
     // Returns null when this faction and kind has no rendered body yet, so a partially rendered set
     // degrades to the procedural drawing instead of refusing to start. A present but malformed atlas
     // still throws: a half-written file must not pass silently as "no art".
-    private AircraftAtlas? LoadBodyAtlas(Faction faction,Kind kind)
+    private DirectionalAtlas? LoadBodyAtlas(Faction faction,Kind kind)
     {
         string path=$"res://Assets/Factions/{faction}/{kind}/";
         if(!FileAccess.FileExists(path+"atlas-v1.json"))return null;
-        using var document=JsonDocument.Parse(FileAccess.GetFileAsString(path+"atlas-v1.json"));
-        var root=document.RootElement;int count=root.GetProperty("directions").GetInt32();
-        int columns=root.GetProperty("columns").GetInt32(),pixels=root.GetProperty("framePixels").GetInt32();
-        var texture=GD.Load<Texture2D>(path+"body-atlas-v1.png");
-        if(root.GetProperty("version").GetInt32()!=1||count<4||columns<=0||pixels<=0||texture==null||
-            texture.GetSize()!=new Vector2(columns*pixels,(count+columns-1)/columns*pixels))
-            throw new InvalidOperationException($"Invalid {kind} atlas: {faction}");
-        return new(texture,count,columns,pixels,root.GetProperty("logicalFrameSize").GetSingle());
+        return DirectionalAtlas.Load(path,$"{kind}: {faction}");
     }
     // Rendered body plus the same owner stripe the Hornet carries. The rotating overlays stay
     // Hornet-specific: these atlases bake their own rotor discs and wing geometry, so drawing a second
@@ -80,7 +65,7 @@ public partial class Main
         var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+            atlas.Region(frame));
         if(infantry){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float artScale=atlas.LogicalSize/80;
@@ -106,7 +91,7 @@ public partial class Main
         var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+            atlas.Region(frame));
         // Dynamic attachments must use the same quantized pose and scale as the rendered body.
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float artScale=atlas.LogicalSize/80;

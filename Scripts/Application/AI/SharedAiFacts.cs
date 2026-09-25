@@ -2,7 +2,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace SignalFront;
-public sealed partial class OllamaBrain
+public static partial class TacticsRequestBuilder
 {
     // Only identical static attributes are shared; all unit state stays explicit.
     public static JsonObject ShareRequestedFacts(object requested)

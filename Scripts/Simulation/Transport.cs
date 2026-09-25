@@ -22,7 +22,7 @@ public sealed partial class Simulation
         int room=LifterCapacity-transport.Passengers.Count;
         if(room<=0){message=GameText.T("The lifter is full.");return false;}
         var boarding=riders.Take(room).ToArray();
-        foreach(var rider in boarding){Units.Remove(rider);transport.Passengers.Add(rider);rider.Revision++;}
+        foreach(var rider in boarding){MutableUnits.Remove(rider);transport.Passengers.Add(rider);rider.Revision++;}
         transport.Revision++;
         message=GameText.F("Loaded {0} of {1}. Cargo {2}/{3}.",boarding.Length,riders.Length,transport.Passengers.Count,LifterCapacity);
         if(team==LocalHumanOwner)Notice=message;
@@ -38,7 +38,7 @@ public sealed partial class Simulation
             var landing=LandingSpot(transport.Team,transport.Position,dropped.Count);
             if(landing==null)continue;
             rider.Position=landing.Value;rider.Goal=landing.Value;rider.Path.Clear();rider.RepathAt=Time+.5f;
-            rider.Revision++;Units.Add(rider);dropped.Add(rider);transport.Passengers.Remove(rider);
+            rider.Revision++;MutableUnits.Add(rider);dropped.Add(rider);transport.Passengers.Remove(rider);
         }
         if(dropped.Count==0){message=GameText.T("No clear ground to unload onto.");return false;}
         transport.Revision++;

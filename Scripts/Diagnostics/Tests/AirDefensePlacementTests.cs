@@ -6,7 +6,7 @@ internal static class AirDefensePlacementTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         s.Spawn(1,Kind.Barracks,new(23,13));s.Spawn(1,Kind.PowerPlant,new(23,16));
         var air=s.Spawn(0,Kind.Hornet,new(19,6));s.RefreshVision();
         Vector2[] sites={new(20,13),new(19,8)};

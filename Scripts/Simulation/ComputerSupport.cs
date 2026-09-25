@@ -14,13 +14,13 @@ public sealed partial class Simulation
         if(Finished||Time<Difficulties.Get(DifficultyFor(team)).SupportAt||Time<Teams[team].SupportReadyAt||
             Efficiency(team)<1||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2||
             !Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Factory&&u.DisabledUntil<=Time))return null;
-        if(Teams[team].Faction==Faction.Resonance&&ParticipantRulesRevision>=3)
+        if(Teams[team].Faction==Faction.Resonance&&Rules.SignalTechnology)
         {
             var threats=Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&!u.Building&&!u.Airborne&&u.Armed&&CanSee(team,u)).ToArray();
             // Coverage depends on the threatened unit, not on the candidate field center.
             // Cache it for this decision instead of repeating the whole army scan for every overlap.
             var coverage=new int[threats.Length];
-            if(ParticipantRulesRevision>=9)
+            if(Rules.DefensiveSignalTargeting)
             {
                 var tanks=Units.Where(a=>a.Ready&&a.Kind==Kind.Tank&&a.Faction==Faction.Resonance&&AreAllied(a.Team,team)).ToArray();
                 for(int index=0;index<threats.Length;index++)

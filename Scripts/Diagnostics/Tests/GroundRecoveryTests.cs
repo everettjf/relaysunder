@@ -6,7 +6,7 @@ public static class GroundRecoveryTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){Time=200};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){Time=200};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var soldiers=Enumerable.Range(0,4).Select(i=>sim.Spawn(1,Kind.Tank,new(18+i%2,10+i/2))).ToArray();
         foreach(var u in soldiers){sim.Order(u,"retreat",-1,u.Position,"Emergency: critical health under threat");u.Source="Rules";u.Path.Clear();u.Hp=u.MaxHp*.3f;}
         sim.TickHybridAi();check(soldiers.All(u=>u.Action=="retreat"),"ground recovery: damaged survivors keep recovering");
@@ -23,7 +23,7 @@ public static class GroundRecoveryTests
         check(player.Action=="hold"&&player.Source=="Rules","ground recovery: player unit awaits orders instead of attacking automatically");
         sim.Order(player,"retreat",-1,player.Position,"Player retreat",true);player.Path.Clear();sim.TickHybridAi();
         check(player.Action=="retreat"&&player.Source=="Player","ground recovery: explicit player retreat remains untouched");
-        var model=new Simulation(expandedMap:false){Time=220};model.Rocks.Clear();model.Units.RemoveAll(u=>!u.Building);
+        var model=new Simulation(expandedMap:false){Time=220};model.Rocks.Clear();model.MutableUnits.RemoveAll(u=>!u.Building);
         var reserves=Enumerable.Range(0,4).Select(i=>model.Spawn(1,Kind.Tank,new(18+i%2,10+i/2))).ToArray();
         foreach(var u in reserves){model.Order(u,"retreat",-1,u.Position,"Model regroup retreat");u.LastDecisionAt=220;}
         model.Time=239;model.TickHybridAi();

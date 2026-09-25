@@ -32,7 +32,7 @@ public static class DefenseCoverageTests
         check(hidden.SequenceEqual(changed)&&!hidden.Any(c=>c.Cell==new Vector2I(5,10)),
             "defense coverage: unseen intervening terrain is omitted and cannot reveal hidden rocks");
         sim.Rocks.Add(new(5,12));sim.Explored[0,5,12]=true;
-        sim.Units.Clear();sim.Spawn(0,Kind.Base,new(0,0));sim.Spawn(1,Kind.Base,new(23,19));
+        sim.MutableUnits.Clear();sim.Spawn(0,Kind.Base,new(0,0));sim.Spawn(1,Kind.Base,new(23,19));
         sim.Spawn(0,Kind.PowerPlant,new(0,3));sim.Spawn(0,Kind.Turret,origin);sim.Spawn(0,Kind.Wisp,new(6,10));
         var covered=sim.Spawn(1,Kind.Infantry,new(3,13));var blocked=sim.Spawn(1,Kind.Tank,new(5,10));sim.RefreshVision();
         for(int i=0;i<120;i++)sim.Tick(1f/30);

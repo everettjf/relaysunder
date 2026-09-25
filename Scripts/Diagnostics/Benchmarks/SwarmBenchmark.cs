@@ -12,7 +12,7 @@ public static class SwarmBenchmark
     internal static Simulation FullArmyFixture(bool autonomousScouts=false,bool defenseHeavy=false,bool expandedTheater=false,bool strikeAircraft=false)
     {
         var sim=new Simulation(expandedTheater?5:2,expandedMap:expandedTheater){ComputerEnabled=false,Time=250};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         for(int team=0;team<2;team++)
         {
             float shift=expandedTheater?36:0,landShift=expandedTheater?20:0;
@@ -43,7 +43,7 @@ public static class SwarmBenchmark
     internal static (Simulation Sim,Unit[] Drones) Fixture(int count)
     {
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};
-        sim.Units.RemoveAll(u=>!u.Building);
+        sim.MutableUnits.RemoveAll(u=>!u.Building);
         for(int i=0;i<24;i++)sim.Spawn(1,i%3==0?Kind.Tank:Kind.Infantry,new(17+i%4,3+i/4));
         var drones=Enumerable.Range(0,count).Select(i=>sim.Spawn(0,i%2==0?Kind.Wisp:Kind.Hornet,new(4+(i%8)*.7f,5+(i/8)*.7f))).ToArray();
         sim.RefreshVision();return(sim,drones);

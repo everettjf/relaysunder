@@ -6,7 +6,7 @@ internal static class RefineryRallyTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         s.Ores.Clear();s.Ores.Add(new(10000,new(3,6)));s.Ores.Add(new(10001,new(7,8)));
         var refinery=s.Spawn(0,Kind.Refinery,new(3,8));s.Spawn(0,Kind.PowerPlant,new(5,11));
         s.RefreshVision();s.Teams[0].Credits=1000;

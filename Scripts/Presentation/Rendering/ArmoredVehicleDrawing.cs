@@ -5,7 +5,7 @@ public partial class Main
 {
     private void DrawSignalFocus(Unit unit,Vector2 p,Color owner)
     {
-        if(sim.ParticipantRulesRevision<8||unit.Faction!=Faction.Resonance||!selected.Contains(unit.Id))return;
+        if(!sim.Rules.ResonanceFocus||unit.Faction!=Faction.Resonance||!selected.Contains(unit.Id))return;
         bool available=sim.Units.Any(target=>target.Alive&&sim.CanSee(unit.Team,target)&&Combat.CanTarget(unit,target)&&
             sim.ResonanceFocusActive(unit,target)&&unit.Position.DistanceSquaredTo(target.Position)<=unit.Range*unit.Range&&sim.ClearWeaponLine(unit,target));
         if(!available)return;

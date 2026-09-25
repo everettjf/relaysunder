@@ -9,7 +9,7 @@ public static class RepairLinkTests
         foreach(int revision in new[]{19,20})foreach(bool building in new[]{false,true})
         {
             var sim=new Simulation(participants:MatchParticipants.FreeForAll(2,true)){ComputerEnabled=false,ParticipantRulesRevision=revision};
-            sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var rover=sim.Spawn(0,Kind.Medic,new(10,10));rover.Faction=Faction.Bastion;
             var target=sim.Spawn(0,building?Kind.PowerPlant:Kind.Tank,new(11,10));
             var source=sim.Spawn(1,Kind.Artillery,new(16,10));source.Faction=Faction.Resonance;
@@ -56,7 +56,7 @@ public static class RepairLinkTests
         foreach(int mobileRevision in new[]{18,19})
         {
             var setup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=Faction.Veil}));
-            var sim=new Simulation(participants:setup){ComputerEnabled=false,ParticipantRulesRevision=mobileRevision};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(participants:setup){ComputerEnabled=false,ParticipantRulesRevision=mobileRevision};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var rover=sim.Spawn(0,Kind.Medic,new(10,10));var target=sim.Spawn(0,Kind.Tank,new(12,10));target.Hp-=60;
             sim.Teams[0].Credits=100;sim.Order(target,"move",-1,new(18,10),"Player convoy",true);
             sim.Order(rover,"repair",target.Id,target.Position,"Player mobile repair",true);sim.RefreshVision();
@@ -73,7 +73,7 @@ public static class RepairLinkTests
         }
         foreach(int revision in new[]{17,18})foreach(float credits in new[]{3f,4f,20f})
         {
-            var sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=revision};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=revision};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var rover=sim.Spawn(0,Kind.Medic,new(11,12));var primary=sim.Spawn(0,Kind.Tank,new(12,12));primary.Hp-=30;
             var neighbors=Enumerable.Range(0,3).Select(i=>sim.Spawn(0,Kind.Tank,new(12,12.3f+i*.3f))).ToArray();foreach(var u in neighbors)u.Hp-=30;
             var foreign=sim.Spawn(1,Kind.Tank,new(12,12.5f));foreign.Hp-=30;
@@ -92,7 +92,7 @@ public static class RepairLinkTests
         }
         foreach(string scenario in new[]{"nearly-full","full-primary","outside-primary","outside-rover","rock"})
         {
-            var sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=18};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=18};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var rover=sim.Spawn(0,Kind.Medic,new(10,10));var primary=sim.Spawn(0,Kind.Tank,new(11,10));primary.Hp-=20;
             var extra=sim.Spawn(0,Kind.Tank,new(11,11));extra.Hp-=1;
             if(scenario=="full-primary")primary.Hp=primary.MaxHp;

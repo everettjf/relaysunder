@@ -17,7 +17,7 @@ public static class CounterBenchmark
             foreach(var faction in new[]{Faction.Bastion,Faction.Veil})
             {
                 var sim=new Simulation(0,faction,faction,expandedMap:false){ComputerEnabled=false};
-                sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+                sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
                 sim.Base(0).Position=new(1,1);sim.Base(1).Position=new(23,19);
                 Kind left=reverse?pair.Item2:pair.Item1,right=reverse?pair.Item1:pair.Item2;
                 var kinds=new[]{left,right};
@@ -66,7 +66,7 @@ public static class CounterBenchmark
         foreach(var faction in new[]{Faction.Bastion,Faction.Veil})
         {
             var sim=new Simulation(0,faction,faction,expandedMap:false){ComputerEnabled=false};
-            sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+            sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
             sim.Base(0).Position=new(1,1);sim.Base(1).Position=new(23,19);
             var rosters=reverse?new[]{composition,swarm}:new[]{swarm,composition};
             var fighters=new System.Collections.Generic.List<Unit>();

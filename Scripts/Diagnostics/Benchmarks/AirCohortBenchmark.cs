@@ -16,7 +16,7 @@ public static class AirCohortBenchmark
             bool pass=true;
             foreach(var kind in OS.GetCmdlineUserArgs().Contains("--air-idle-only")?Array.Empty<Kind>():new[]{Kind.Wisp,Kind.Hornet})
             {
-                var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+                var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
                 sim.Spawn(1,Kind.Harvester,new(6,8));sim.Spawn(1,Kind.Sentinel,new(19,10));
                 var batch=Enumerable.Range(0,8).Select(i=>
                 {
@@ -41,7 +41,7 @@ public static class AirCohortBenchmark
                 }
             }
             bool opening=OS.GetCmdlineUserArgs().Contains("--air-opening");
-            var idle=new Simulation(expandedMap:false){ComputerEnabled=false,Time=opening?60:220};idle.Units.RemoveAll(u=>!u.Building);
+            var idle=new Simulation(expandedMap:false){ComputerEnabled=false,Time=opening?60:220};idle.MutableUnits.RemoveAll(u=>!u.Building);
             int count=int.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--air-idle-count="))?.Split('=',2)[1],out var requestedCount)?Math.Clamp(requestedCount,1,8):8;
             bool reasons=OS.GetCmdlineUserArgs().Contains("--air-reasons");
             bool named=OS.GetCmdlineUserArgs().Contains("--air-named-output");

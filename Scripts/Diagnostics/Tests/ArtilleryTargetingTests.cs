@@ -8,7 +8,7 @@ public static class ArtilleryTargetingTests
     {
         (Simulation sim,Unit gun,Unit infantry) Fixture()
         {
-            var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var gun=sim.Spawn(0,Kind.Artillery,new(16,10));
             var infantry=sim.Spawn(1,Kind.Infantry,new(19,10));sim.RefreshVision();
             return(sim,gun,infantry);

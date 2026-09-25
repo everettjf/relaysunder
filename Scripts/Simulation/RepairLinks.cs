@@ -6,7 +6,7 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public readonly Dictionary<int,int> EngineeringResets=new();
-    public bool NeedsEngineeringReset(Unit rover,Unit target)=>ParticipantRulesRevision>=20&&
+    public bool NeedsEngineeringReset(Unit rover,Unit target)=>Rules.EngineeringReset&&
         rover.Kind==Kind.Medic&&rover.Faction==Faction.Bastion&&target.Ready&&target.Team==rover.Team&&
         target.Id!=rover.Id&&!target.Airborne&&(ArtilleryPulseActive(target)||target.Building&&target.DisabledUntil>Time);
     internal bool TryEngineeringReset(Unit rover,Unit target)
@@ -23,7 +23,7 @@ public sealed partial class Simulation
     }
     internal bool FollowRepairTarget(Unit rover,Unit target,float dt)
     {
-        if(ParticipantRulesRevision<19||rover.Kind!=Kind.Medic||rover.Faction!=Faction.Veil||rover.Action!="repair"||
+        if(!Rules.MobileRepair||rover.Kind!=Kind.Medic||rover.Faction!=Faction.Veil||rover.Action!="repair"||
             !target.Ready||target.Team!=rover.Team||target.Building||target.Airborne||target.Path.Count==0||
             rover.Position.DistanceSquaredTo(target.Position)<=1.4f*1.4f)return false;
         var next=rover.Position.MoveToward(target.Position,rover.Speed*dt);
@@ -33,7 +33,7 @@ public sealed partial class Simulation
     }
     private void RepairResonanceNeighbors(Unit rover,Unit primary)
     {
-        if(ParticipantRulesRevision<18||rover.Faction!=Faction.Resonance)return;
+        if(!Rules.RepairLinks||rover.Faction!=Faction.Resonance)return;
         foreach(var ally in Units.Where(u=>u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&u.Id!=primary.Id&&!u.Building&&!u.Airborne&&
             u.Hp<u.MaxHp&&u.Position.DistanceSquaredTo(primary.Position)<=1.4f*1.4f&&u.Position.DistanceSquaredTo(rover.Position)<=rover.Range*rover.Range&&ClearShot(rover.Position,u.Position))
             .OrderBy(u=>u.Hp/u.MaxHp).ThenBy(u=>u.Id).Take(2))

@@ -6,7 +6,7 @@ public static class InterceptorTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var ridge=new Simulation(expandedMap:false){ComputerEnabled=false};ridge.Units.RemoveAll(u=>!u.Building);ridge.Rocks.Clear();
+        var ridge=new Simulation(expandedMap:false){ComputerEnabled=false};ridge.MutableUnits.RemoveAll(u=>!u.Building);ridge.Rocks.Clear();
         for(int y=0;y<ridge.Height;y++)ridge.Rocks.Add(new(10,y));
         var leftJet=ridge.Spawn(0,Kind.Kestrel,new(8,8));var rightJet=ridge.Spawn(1,Kind.Kestrel,new(12,8));
         ridge.RefreshVision();

@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace SignalFront;
-public sealed partial class OllamaBrain
+public static partial class TacticsRequestBuilder
 {
     public static JsonNode KeyedSchema(object constrainedSchema,IEnumerable<int> ids,IReadOnlySet<int>? basicUnits=null)
     {

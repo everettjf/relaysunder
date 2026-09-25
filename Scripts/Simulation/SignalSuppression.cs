@@ -3,7 +3,7 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public bool ArtilleryPulseActive(Unit target)
-        =>ParticipantRulesRevision>=13&&target.Alive&&target.Armed&&!target.Building&&!target.Airborne&&Time<target.PulseUntil&&
+        =>Rules.ArtilleryPulse&&target.Alive&&target.Armed&&!target.Building&&!target.Airborne&&Time<target.PulseUntil&&
             target.Position.DistanceSquaredTo(target.PulseCenter)<=.85f*.85f&&
             Get(target.PulseSource) is {Ready:true,Kind:Kind.Artillery,Faction:Faction.Resonance} source&&source.DisabledUntil<=Time&&AreHostile(source.Team,target.Team);
     public bool SignalSourceOperational(SupportStrike field)
@@ -13,7 +13,7 @@ public sealed partial class Simulation
     }
     public bool ResonanceFocusActive(Unit attacker,Unit target)
     {
-        if(ParticipantRulesRevision<8||(attacker.Kind!=Kind.Tank&&!(ParticipantRulesRevision>=16&&attacker.Kind==Kind.Hornet))||attacker.Faction!=Faction.Resonance||!AreHostile(attacker.Team,target.Team)||
+        if(!Rules.ResonanceFocus||(attacker.Kind!=Kind.Tank&&!(Rules.AirFocus&&attacker.Kind==Kind.Hornet))||attacker.Faction!=Faction.Resonance||!AreHostile(attacker.Team,target.Team)||
             target.Building||target.Airborne||!target.Armed)return false;
         if(ArtilleryPulseActive(target)&&Get(target.PulseSource) is {} pulseSource&&AreAllied(attacker.Team,pulseSource.Team))return true;
         foreach(var field in Supports)

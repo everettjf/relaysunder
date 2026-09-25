@@ -5,22 +5,13 @@ using System.Text.Json;
 namespace SignalFront;
 public partial class Main
 {
-    private sealed record HarvesterAtlas(Texture2D Body,int Directions,int Columns,int Frame,float LogicalSize);
-    private readonly Dictionary<Faction,HarvesterAtlas> factionHarvesterAtlases=new();
+    private readonly Dictionary<Faction,DirectionalAtlas> factionHarvesterAtlases=new();
     private void LoadFactionHarvesterAtlases()
     {
         foreach(var faction in Factions.Playable)
         {
             string path=$"res://Assets/Factions/{faction}/Harvester/";
-            using var document=JsonDocument.Parse(FileAccess.GetFileAsString(path+"atlas-v1.json"));
-            var root=document.RootElement;
-            int count=root.GetProperty("directions").GetInt32(),columns=root.GetProperty("columns").GetInt32(),pixels=root.GetProperty("framePixels").GetInt32();
-            var texture=GD.Load<Texture2D>(path+"body-atlas-v1.png");
-            float size=root.GetProperty("logicalFrameSize").GetSingle();
-            if(root.GetProperty("version").GetInt32()!=1||count<4||columns<=0||pixels<=0||!float.IsFinite(size)||size<=0||texture==null||
-                texture.GetSize()!=new Vector2(columns*pixels,(count+columns-1)/columns*pixels))
-                throw new InvalidOperationException($"Invalid harvester atlas: {faction}");
-            factionHarvesterAtlases[faction]=new(texture,count,columns,pixels,size);
+            factionHarvesterAtlases[faction]=DirectionalAtlas.Load(path,$"harvester: {faction}");
         }
     }
     private bool DrawFactionHarvester(Unit unit,Vector2 position,Color owner)
@@ -28,7 +19,7 @@ public partial class Main
         if(!factionHarvesterAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         int frame=TankDirectionIndex(unit.Facing,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+            atlas.Region(frame));
         var heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float scale=atlas.LogicalSize/6.8f;
         // The camera compresses model height by cos(asin(.57)); match the atlas projection.
@@ -89,11 +80,7 @@ public partial class Main
     private bool FactionHarvesterHit(Unit unit,Vector2 point)
     {
         if(unit.Kind!=Kind.Harvester||!factionHarvesterAtlases.TryGetValue(unit.Faction,out var atlas))return false;
-        var local=(point-UnitScreen(unit))/camera.Zoom+Vector2.One*atlas.LogicalSize*.5f;
-        if(local.X<0||local.Y<0||local.X>=atlas.LogicalSize||local.Y>=atlas.LogicalSize)return false;
-        if(!buildingHitImages.TryGetValue(atlas.Body,out var mask))buildingHitImages[atlas.Body]=mask=atlas.Body.GetImage();
-        int frame=TankDirectionIndex(unit.Facing,atlas.Directions);
-        var pixel=local/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
-        return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+        return atlas.Hit((point-UnitScreen(unit))/camera.Zoom,
+            TankDirectionIndex(unit.Facing,atlas.Directions),buildingHitImages);
     }
 }

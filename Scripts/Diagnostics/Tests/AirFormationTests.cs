@@ -9,7 +9,7 @@ public static class AirFormationTests
         foreach(int revision in new[]{14,15})foreach(var faction in new[]{Faction.Bastion,Faction.Veil,Faction.Resonance})
         {
             var setup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?faction:Faction.Veil}));
-            var burst=new Simulation(participants:setup){ComputerEnabled=false,ParticipantRulesRevision=revision};burst.Rocks.Clear();burst.Units.RemoveAll(u=>!u.Building);
+            var burst=new Simulation(participants:setup){ComputerEnabled=false,ParticipantRulesRevision=revision};burst.Rocks.Clear();burst.MutableUnits.RemoveAll(u=>!u.Building);
             var gun=burst.Spawn(0,Kind.Hornet,new(12,12));var primary=burst.Spawn(1,Kind.Harvester,new(14,12));
             var nearby=burst.Spawn(1,Kind.Infantry,new(14,12.4f));var rocket=burst.Spawn(1,Kind.Rocket,new(14,11.6f));
             var far=burst.Spawn(1,Kind.Infantry,new(14,13));var friendly=burst.Spawn(0,Kind.Infantry,new(14,12.3f));
@@ -27,7 +27,7 @@ public static class AirFormationTests
         }
         var orbitSetup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}));
         var orbit=new Simulation(participants:orbitSetup){ComputerEnabled=false,ParticipantRulesRevision=14};
-        orbit.Rocks.Clear();orbit.Units.RemoveAll(u=>!u.Building);
+        orbit.Rocks.Clear();orbit.MutableUnits.RemoveAll(u=>!u.Building);
         var runner=orbit.Spawn(1,Kind.Harvester,new(15,15));
         orbit.Order(runner,"move",-1,new(18,15),"Moving orbit target",true);
         var wing=Enumerable.Range(0,4).Select(i=>orbit.Spawn(0,Kind.Hornet,new Vector2(15,15)+Vector2.FromAngle(i*Mathf.Tau/4)*2)).ToArray();
@@ -52,7 +52,7 @@ public static class AirFormationTests
         if(boundaryPlane.Id%2==0)boundaryPlane.Position=new(.01f,3);
         var boundaryStart=boundaryPlane.Position;orbit.RefreshVision();
         check(!orbit.TryOrbitFireStep(boundaryPlane,runner,.1f)&&boundaryPlane.Position==boundaryStart,"orbit cannot rotate past map edge");
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);
         var drones=Enumerable.Range(0,64).Select(i=>sim.Spawn(0,Kind.Wisp,new(4+i%8*.8f,4+i/8*.8f))).ToArray();
         var corner=sim.FormationSlots(drones,Vector2.Zero);
         check(corner.Count==64&&corner.Values.Distinct().Count()==64&&corner.Values.All(sim.InAirBounds),"air formation: full-cap swarm gets unique valid slots at map corner");

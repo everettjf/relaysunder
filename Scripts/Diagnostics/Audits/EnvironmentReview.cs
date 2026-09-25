@@ -30,7 +30,7 @@ public partial class Main
                 foreach(var site in Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height).Select(y=>new Vector2(x,y)))
                     .Where(p=>sim.Terrain(Simulation.Cell(p))&&p.DistanceSquaredTo(home+new Vector2(5,3))<16&&sim.Units.All(u=>u.Position.DistanceSquaredTo(p)>3)).Take(5))
                     sim.Spawn(0,Kind.Tank,site);
-                sim.RefreshVision();terrainStyleWorld=null;spectatorOwner=0;ApplyResponsiveLayout();ResetBattleCamera();
+                sim.RefreshVision();terrainGeometry.Invalidate();spectatorOwner=0;ApplyResponsiveLayout();ResetBattleCamera();
                 using(var shot=await TerrainShot())SaveTerrainShot(shot,$"review-{style}-natural");
                 spectatorOwner=-1;
                 for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;

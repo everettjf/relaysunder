@@ -33,14 +33,14 @@ public static class HornetTests
         var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
         check(restored.Get(saved.Id) is {Kind:Kind.Hornet,AiLevel:0,Airborne:true},"Hornet type and per-unit AI level survive save restore");
         saved.Position=new(10,10);sim.RefreshVision();
-        var choices=OllamaBrain.PackedAirChoices(sim,new[]{saved},BattleObservation.Observe(sim,new[]{saved}),true);
+        var choices=TacticsRequestBuilder.PackedAirChoices(sim,new[]{saved},BattleObservation.Observe(sim,new[]{saved}),true);
         check(!choices[saved.Id].Contains("retreat:-1")&&!choices[saved.Id].Contains($"attack:{air.Id}")&&choices[saved.Id].Contains("hold:-1"),"packed air choices respect basic AI and enemy target layers");
         var revisions=new System.Collections.Generic.Dictionary<int,int>{{saved.Id,saved.Revision}};
-        var decoded=OllamaBrain.DecodePackedAir($"{{\"{saved.Id}\":\"hold:-1\"}}",revisions,choices).Single();
+        var decoded=TacticsRequestBuilder.DecodePackedAir($"{{\"{saved.Id}\":\"hold:-1\"}}",revisions,choices).Single();
         check(decoded.Id==saved.Id&&decoded.Revision==saved.Revision&&decoded.Action=="hold","packed air decoder preserves per-unit identity and revision");
         foreach(var invalid in new[]{"{}",$"{{\"{saved.Id}\":\"retreat:-1\"}}",$"{{\"{saved.Id}\":\"hold:-1\",\"{saved.Id}\":\"hold:-1\"}}"})
         {
-            bool rejected=false;try{OllamaBrain.DecodePackedAir(invalid,revisions,choices);}catch(System.Text.Json.JsonException){rejected=true;}
+            bool rejected=false;try{TacticsRequestBuilder.DecodePackedAir(invalid,revisions,choices);}catch(System.Text.Json.JsonException){rejected=true;}
             check(rejected,"packed air rejects missing, forbidden or duplicate unit decisions");
         }
     }

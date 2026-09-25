@@ -6,7 +6,7 @@ public static class PhotonArrayTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         sim.Teams[0].Credits=2000;
         check(sim.BuildRequirement(0,Kind.PhotonArray)!="","photon: requires completed factory");
         sim.Spawn(0,Kind.Factory,new(2,12));sim.Spawn(0,Kind.PowerPlant,new(2,15));
@@ -36,7 +36,7 @@ public static class PhotonArrayTests
         bool rejected=false;try{SaveGame.Decode(SaveGame.Encode(bad));}catch{rejected=true;}
         check(rejected,"photon: invalid saved charge rejected");
         var computer=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};
-        computer.Units.RemoveAll(u=>u.Team==1&&u.Kind!=Kind.Base);
+        computer.MutableUnits.RemoveAll(u=>u.Team==1&&u.Kind!=Kind.Base);
         computer.Teams[1].Credits=1000;
         computer.Spawn(1,Kind.Factory,new(18,12));
         computer.Spawn(1,Kind.Refinery,new(18,15));

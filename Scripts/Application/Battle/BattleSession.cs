@@ -2,6 +2,8 @@ using System;
 
 namespace SignalFront;
 
+internal enum BattleMode { Menu, Live, Loaded, Replay }
+
 // The live session owns the world and the fixed-step clock. It has no Godot node or UI dependency.
 internal sealed class BattleSession
 {
@@ -21,6 +23,16 @@ internal sealed class BattleSession
     }
     public bool Running { get; set; }
     public bool Paused { get; set; }
+    public BattleMode Mode { get; private set; }
+    public void Transition(Simulation? next, BattleMode mode)
+    {
+        if(mode!=BattleMode.Menu&&next==null)throw new ArgumentNullException(nameof(next));
+        if(next!=null)World=next;
+        Mode=mode;
+        Running=mode!=BattleMode.Menu;
+        Paused=mode==BattleMode.Loaded;
+        Accumulator=0;
+    }
     public float Accumulator { get; set; }
     public void AddFrameTime(double delta)=>Accumulator+=MathF.Min((float)delta,.1f);
 

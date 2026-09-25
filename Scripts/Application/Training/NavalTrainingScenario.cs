@@ -12,7 +12,7 @@ internal sealed class NavalTrainingScenario
     public NavalTrainingScenario(Faction player,Faction enemy)
     {
         World=new Simulation(2,player,enemy,expandedMap:false){ComputerEnabled=false};
-        World.Units.RemoveAll(u=>!u.Building);World.Teams[0].Credits=2600;
+        World.MutableUnits.RemoveAll(u=>!u.Building);World.Teams[0].Credits=2600;
         World.Spawn(0,Kind.PowerPlant,new(4,10));World.Spawn(0,Kind.Factory,new(4,8));
         World.Spawn(0,Kind.PowerPlant,new(4,13));
         World.Spawn(0,Kind.Barracks,new(5,11));World.Spawn(0,Kind.Refinery,new(3,8));

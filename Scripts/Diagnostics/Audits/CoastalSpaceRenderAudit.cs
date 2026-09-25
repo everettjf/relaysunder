@@ -7,7 +7,7 @@ public partial class Main
 {
     private async Task AuditCoastalSpace(Func<string,Task> capture)
     {
-        sim=new Simulation(5){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
+        sim=new Simulation(5){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);
         selected.Clear();model=RulesOnlyModel;paused=false;running=true;
         var home=sim.Base(0).Position;
         foreach(var entry in new[]{(Kind.Refinery,new Vector2(3,3)),(Kind.PowerPlant,new Vector2(3,-3)),

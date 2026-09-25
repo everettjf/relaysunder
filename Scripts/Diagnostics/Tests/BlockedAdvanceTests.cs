@@ -9,7 +9,7 @@ public static class BlockedAdvanceTests
         Simulation Fixture()
         {
             var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};
-            sim.Rocks.Clear();sim.Water.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.Water.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var core=sim.Base(1);
             foreach(var delta in new[]{Vector2.Left,Vector2.Right,Vector2.Up,Vector2.Down})
                 sim.Spawn(1,Kind.Refinery,core.Position+delta);

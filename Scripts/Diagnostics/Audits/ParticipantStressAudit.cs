@@ -19,7 +19,7 @@ public static class ParticipantStressAudit
             {
                 var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4)}));
                 var sim=new Simulation(participants:config);
-                sim.Units.RemoveAll(u=>!u.Building);
+                sim.MutableUnits.RemoveAll(u=>!u.Building);
                 Kind[] kinds={Kind.Infantry,Kind.Tank,Kind.Rocket,Kind.Artillery};
                 for(int owner=0;owner<6;owner++)
                 {

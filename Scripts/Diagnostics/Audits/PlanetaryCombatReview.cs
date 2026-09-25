@@ -10,8 +10,8 @@ public partial class Main
     private async Task AuditPlanetaryCombatReview(int mapIndex,bool shortReview,Func<string,Task> capture)
     {
         sim=new Simulation(mapIndex,Faction.Bastion,mapIndex==5?Faction.Veil:Faction.Resonance){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
-        terrainStyleWorld=null;terrainRockCount=-1;RefreshTerrainStyle();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+        terrainGeometry.Invalidate();RefreshTerrainStyle();
         var center=mapIndex==5?new Vector2(47.5f,28):new Vector2(47.5f,35.5f);
         camera.Zoom=mapIndex==5?1f:1.15f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(center);
         Vector2 Open(Vector2 preferred)

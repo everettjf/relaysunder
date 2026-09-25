@@ -50,7 +50,7 @@ public partial class Main
                 for(int team=0;team<sim.Teams.Length;team++)
                 for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)
                     sim.Visible[team,x,y]=sim.Explored[team,x,y]=true;
-                terrainStyleWorld=null;terrainRockCount=-1;RefreshTerrainStyle();
+                terrainGeometry.Invalidate();RefreshTerrainStyle();
                 var map=Maps.All[index];
                 for(int view=0;view<ScenicViews.Length;view++)
                 {

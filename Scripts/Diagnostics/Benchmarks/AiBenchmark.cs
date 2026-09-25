@@ -33,7 +33,7 @@ public static class AiBenchmark
                 var batch=homogeneous?sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.Infantry).Take(8).ToArray():roles;
                 if(cohortKind is { } kind)
                 {
-                    sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+                    sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
                     batch=Enumerable.Range(0,8).Select(i=>sim.Spawn(0,kind,new Vector2(17,8+i%4))).ToArray();
                     for(int i=0;i<batch.Length;i++){batch[i].Faction=i<4?Faction.Bastion:Faction.Veil;batch[i].Hp=batch[i].MaxHp;}
                     for(int i=0;i<4;i++)sim.Spawn(1,Kind.Infantry,new Vector2(19,8+i));

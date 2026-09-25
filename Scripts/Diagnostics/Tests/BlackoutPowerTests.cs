@@ -6,7 +6,7 @@ public static class BlackoutPowerTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(0,Faction.Veil,Faction.Bastion,expandedMap:false){ComputerEnabled=false,Time=100};
-        sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         sim.Teams[0].Credits=2000;sim.Teams[1].Credits=2000;
         sim.Spawn(0,Kind.Factory,new(3,13));sim.Spawn(0,Kind.PowerPlant,new(2,15));
         var generator=sim.Spawn(1,Kind.PowerPlant,new(13,8));

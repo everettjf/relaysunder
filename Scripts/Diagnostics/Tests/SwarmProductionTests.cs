@@ -7,7 +7,7 @@ public static class SwarmProductionTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         sim.Spawn(0,Kind.PowerPlant,new(4,12));
         var bay=sim.Spawn(0,Kind.DroneBay,new(5,12));
         sim.Teams[0].Credits=20000;

@@ -7,7 +7,7 @@ public static class SignalSuppressionTests
     public static void Run(Action<bool,string> check)
     {
         var approachWorld=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=17,Time=3};
-        approachWorld.Rocks.Clear();approachWorld.Units.RemoveAll(u=>!u.Building);
+        approachWorld.Rocks.Clear();approachWorld.MutableUnits.RemoveAll(u=>!u.Building);
         var approachSource=approachWorld.Spawn(0,Kind.Factory,new(9,9));
         approachWorld.Spawn(0,Kind.PowerPlant,new(8,9));approachWorld.Spawn(0,Kind.PowerPlant,new(8,10));
         var approachPlane=approachWorld.Spawn(0,Kind.Hornet,new(12,12));var approachTarget=approachWorld.Spawn(1,Kind.Tank,new(15.2f,12));
@@ -28,7 +28,7 @@ public static class SignalSuppressionTests
         foreach(int airRevision in new[]{15,16})foreach(string phase in new[]{"warning","active","disabled","expired"})
         {
             var airWorld=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=airRevision,Time=phase=="warning"?1:phase=="expired"?11:3};
-            airWorld.Rocks.Clear();airWorld.Units.RemoveAll(u=>!u.Building);
+            airWorld.Rocks.Clear();airWorld.MutableUnits.RemoveAll(u=>!u.Building);
             var airSource=airWorld.Spawn(0,Kind.Factory,new(10,10));
             airWorld.Spawn(0,Kind.PowerPlant,new(9,10));airWorld.Spawn(0,Kind.PowerPlant,new(9,11));
             var raider=airWorld.Spawn(0,Kind.Hornet,new(12,12));var target=airWorld.Spawn(1,Kind.Tank,new(14,12));

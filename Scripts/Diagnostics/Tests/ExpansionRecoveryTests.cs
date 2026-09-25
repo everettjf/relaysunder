@@ -6,7 +6,7 @@ internal static class ExpansionRecoveryTests
 {
     internal static Simulation Fixture()
     {
-        var sim=new Simulation(1){Time=400,RelayOwner=1};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        var sim=new Simulation(1){Time=400,RelayOwner=1};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         foreach(var ore in sim.Ores)ore.Amount=0;sim.Ores[3].Amount=8000;
         sim.Spawn(1,Kind.PowerPlant,new(37,18));sim.Spawn(1,Kind.Refinery,new(39,21));
         sim.Spawn(1,Kind.Factory,new(37,15));sim.Spawn(1,Kind.Barracks,new(40,15));
@@ -47,7 +47,7 @@ internal static class ExpansionRecoveryTests
             rights.Units.Any(u=>u.Team==1&&u.Kind==Kind.Barracks&&u.Queue.Any(q=>q.Kind==Kind.Infantry)),
             "expansion recovery: missing rights funds a capturer instead of illegal forward construction");
         var unknown=Fixture();unknown.RelayOwner=-1;Array.Clear(unknown.Explored);Preserved(unknown,"for an unscouted remote field");
-        var poor=Fixture();poor.Units.RemoveAll(u=>u.Kind is Kind.Factory or Kind.Barracks);Preserved(poor,"when refunds cannot fund a working replacement");
+        var poor=Fixture();poor.MutableUnits.RemoveAll(u=>u.Kind is Kind.Factory or Kind.Barracks);Preserved(poor,"when refunds cannot fund a working replacement");
         var restricted=Fixture();restricted.Units.Single(u=>u.Kind==Kind.Harvester).HarvestRadius=1;Preserved(restricted,"when worker settings cannot service the planned field");
         var productive=Fixture();productive.Ores[1].Amount=8000;productive.RefreshVision();Preserved(productive,"while the existing mining area still has ore");
         var cargo=Fixture();cargo.Units.Single(u=>u.Kind==Kind.Harvester).Cargo=80;Preserved(cargo,"while a worker is carrying income home");

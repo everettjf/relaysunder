@@ -101,14 +101,14 @@ Flags: 276.
 | `--fortified-player` | `Scripts/Diagnostics/Benchmarks/SkirmishBenchmark.cs` | not described in prose yet |
 | `--frame-interval-probe` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
 | `--frigate-headings-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
-| `--full-armies` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
+| `--full-armies` | `Scripts/Diagnostics/Audits/RenderAuditOptions.cs` | not described in prose yet |
 | `--generate-map-previews` | `Scripts/Diagnostics/StartupDiagnostics.cs` | | --generate-map-previews | recapture each map's three real battle-camera views; then run python3 tools/verify_map_previews.py --record | |
 | `--godot` | `tools/verify_release.py` | not described in prose yet |
 | `--grid-movement` | `Scripts/Diagnostics/StartupDiagnostics.cs` | ("Eight-way movement"), --eight-way-movement forces it for an audit run and --grid-movement forces the |
 | `--headless` | `Scripts/Diagnostics/Audits/StrikeAirAudit.cs`, `Scripts/Diagnostics/Audits/SuperweaponAudit.cs`, `tools/verify_release.py` | Driver/timing isolation: the engine's help confirms --headless selects Dummy audio. Running --display-driver headless --audio-driver CoreAudio successfully initializes CoreAudio bu… |
 | `--hide-wetland-layer` | `Scripts/Presentation/Rendering/BattleTerrain.cs` | | --hide-wetland-layer | diagnostic render-only switch for measuring the wetland overlay's draw cost | |
 | `--hornet-controls-fixture` | `Scripts/Diagnostics/Audits/AirControlsFixture.cs`, `Scripts/Main.cs` | Native CUA verified --hornet-controls-fixture: Hornet #11 moved into firing range and shot visible harvester #13 with elevated tracer origin; the harvester was destroyed. RECRUIT d… |
-| `--hornet-range-facts` | `Scripts/Infrastructure/Models/OllamaBrain.cs` | The prior Hornet prompt is restored. The range fact is opt-in via --hornet-range-facts; request dumping is opt-in via --dump-ai-request. These flags exist for diagnosis, not normal… |
+| `--hornet-range-facts` | `Scripts/Application/AI/TacticsRequestBuilder.cs` | The prior Hornet prompt is restored. The range fact is opt-in via --hornet-range-facts; request dumping is opt-in via --dump-ai-request. These flags exist for diagnosis, not normal… |
 | `--hybrid-ai` | `Scripts/Diagnostics/Benchmarks/LiveAirBenchmark.cs` | not described in prose yet |
 | `--identity` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--infantry-art-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
@@ -154,7 +154,7 @@ Flags: 276.
 | `--music-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | | --music-audit | the score's layers, ducking, transitions and clean shutdown | |
 | `--native` | `tools/verify_macos_archive.py`, `tools/verify_release.py` | RELEASE_SWEEP_OK n/n or the failing gate's own output. Add --native to include the archive's native render |
 | `--native-match-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | | --native-match-audit | a full 4K native match with per-frame pacing, slow-frame attribution and CPU/memory samples | |
-| `--native-resolution` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs`, `tools/verify_release.py` | not described in prose yet |
+| `--native-resolution` | `Scripts/Diagnostics/Audits/RenderAuditOptions.cs`, `tools/verify_release.py` | not described in prose yet |
 | `--naval-model-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | Real naval model probe: --naval-model-audit sent two requests through the actual OllamaBrain path to local qwen2.5:7b, one Tactical and one Basic frigate, with both a visible hosti… |
 | `--naval-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | Shipyard visual pass: the procedural dock now has a raised control block, glazing, equipment housing, twin illuminated piers and a servicing gantry. Its orientation derives from ad… |
 | `--naval-training-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | | --naval-training-audit | the naval drill's build, sail, combat, paid repair and graduation path | |
@@ -203,7 +203,7 @@ Flags: 276.
 | `--relay-objective` | `Scripts/Diagnostics/Benchmarks/SkirmishBenchmark.cs` | not described in prose yet |
 | `--relay-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
 | `--release` | `tools/verify_release.py` | 1. **资源许可**。docs/licenses/ 复核在项目里是**暂停**状态（TODO.md 记为 "paused at the owner's request, not cleared"）。本轮新增的美术全部是 Blender 自制（tools/render_faction_tanks.py 生成，无外部来源），但 ASSET_INVENTORY.… |
-| `--render-performance` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
+| `--render-performance` | `Scripts/Diagnostics/Audits/RenderAuditOptions.cs` | not described in prose yet |
 | `--repeat` | `tools/probe_ai_schema.py` | not described in prose yet |
 | `--replay-benchmark` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | | --replay-benchmark | records, replays and hash-verifies six long matches (including Mesa Shelf, Mire Delta and Frost Summit), then writes one recording to disk | |
 | `--replay-compare` | `Scripts/Diagnostics/StartupDiagnostics.cs` | | --replay-compare | compares the two newest recordings and writes a report | |
@@ -243,19 +243,19 @@ Flags: 276.
 | `--super-command-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
 | `--superweapon-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | and leaves radiation for fifteen seconds. --superweapon-audit plays both superweapons through the real |
 | `--support-cohort-benchmark` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
-| `--support-cohorts` | `Scripts/Diagnostics/Audits/NativeMatchAudit.cs`, `Scripts/Infrastructure/Models/OllamaBrain.cs`, `Scripts/Presentation/Runtime/ModelDecisionView.cs` | not described in prose yet |
+| `--support-cohorts` | `Scripts/Application/AI/TacticsRequestOptions.cs`, `Scripts/Diagnostics/Audits/NativeMatchAudit.cs`, `Scripts/Presentation/Runtime/ModelDecisionView.cs` | not described in prose yet |
 | `--support-diagnostics` | `Scripts/Diagnostics/Tests/ParticipantSimulationTests.cs` | not described in prose yet |
-| `--support-facts` | `Scripts/Infrastructure/Models/OllamaBrain.cs` | not described in prose yet |
+| `--support-facts` | `Scripts/Application/AI/TacticsRequestOptions.cs` | not described in prose yet |
 | `--support-model-benchmark` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
 | `--support-player` | `Scripts/Diagnostics/Benchmarks/SkirmishBenchmark.cs` | not described in prose yet |
-| `--support-role-prompt` | `Scripts/Infrastructure/Models/OllamaBrain.cs` | not described in prose yet |
-| `--support-task-facts` | `Scripts/Infrastructure/Models/OllamaBrain.cs` | not described in prose yet |
+| `--support-role-prompt` | `Scripts/Application/AI/TacticsRequestOptions.cs` | not described in prose yet |
+| `--support-task-facts` | `Scripts/Application/AI/TacticsRequestOptions.cs` | not described in prose yet |
 | `--swarm-benchmark` | `Scripts/Diagnostics/StartupDiagnostics.cs` | Reproduce the quality check with ./run-macos.command --headless -- --ai-air-cohort-benchmark --packed-air. Omit --packed-air for the existing format. --swarm-benchmark --swarm-mode… |
 | `--swarm-model` | `Scripts/Diagnostics/Benchmarks/SwarmBenchmark.cs` | Reproduce: ./run-macos.command --headless -- --swarm-benchmark --swarm-model. Omit --swarm-model for simulation-only measurements. Optional --benchmark-model=NAME selects an alread… |
 | `--tank-atlas-benchmark` | `Scripts/Diagnostics/Audits/FactionTankAudit.cs` | Modern faction tanks now use offline-rendered hull and turret direction atlases, with independent aiming, ownership stripes and recoil. --legacy-tank-art restores the previous rend… |
 | `--tank-fire-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
 | `--tank-pose-cache` | `Scripts/Presentation/Rendering/TankPoseCache.cs` | 新增 --tank-pose-cache 实验路径，按精确朝向、配色和细节级别缓存，最多 64 张 512² 带 mipmap 纹理；超过精度范围回到直接绘制。默认关闭。 |
-| `--tempest-performance` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
+| `--tempest-performance` | `Scripts/Diagnostics/Audits/RenderAuditOptions.cs` | not described in prose yet |
 | `--terrain-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | offset. --terrain-audit verifies the ordering with real pixels: the structure behind loses part of |
 | `--terrain-performance-combat` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs`, `Scripts/Diagnostics/Audits/CameraRenderFixtures.cs` | not described in prose yet |
 | `--terrain-review-wide` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | | --camera-render-audit --render-performance --terrain-performance-map=<index> --long-performance --frame-interval-probe | 1800 native frames of a fixed two-army map battle; the ma… |

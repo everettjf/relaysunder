@@ -8,7 +8,7 @@ public static class PhotonCooperationTests
     {
         (Simulation sim,Unit tower,Unit target,Unit[] donors) Fixture()
         {
-            var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             for(int i=0;i<4;i++)sim.Spawn(0,Kind.PowerPlant,new(2,i+12));
             var tower=sim.Spawn(0,Kind.PhotonArray,new(8,8));
             var donors=new[]{sim.Spawn(0,Kind.PhotonArray,new(6,8)),sim.Spawn(0,Kind.PhotonArray,new(8,5)),sim.Spawn(0,Kind.PhotonArray,new(5,7))};

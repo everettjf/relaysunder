@@ -7,12 +7,12 @@ public static class HybridAiTests
     public static void Run(Action<bool,string> check)
     {
         var original=System.Text.Json.Nodes.JsonNode.Parse("[{\"id\":1,\"role\":\"Tank\",\"team\":0,\"speed\":2.5,\"hp\":20,\"maxHp\":100},{\"id\":2,\"role\":\"Tank\",\"team\":0,\"speed\":2.6,\"hp\":80,\"maxHp\":100}]")!;
-        var factored=OllamaBrain.ShareRequestedFacts(original);
+        var factored=TacticsRequestBuilder.ShareRequestedFacts(original);
         var restoredFacts=factored["units"]!.DeepClone().AsArray();
         foreach(var unit in restoredFacts)foreach(var pair in factored["shared"]!.AsObject())unit![pair.Key]=pair.Value?.DeepClone();
         check(System.Text.Json.Nodes.JsonNode.DeepEquals(original,restoredFacts),"shared facts: exact reconstruction preserves mixed attributes and independent health");
         check(factored["shared"]!["speed"]==null&&factored["shared"]!["hp"]==null&&factored["shared"]!["role"]!.GetValue<string>()=="Tank","shared facts: only identical static attributes are shared");
-        var supportReview=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};supportReview.Units.RemoveAll(u=>!u.Building);
+        var supportReview=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};supportReview.MutableUnits.RemoveAll(u=>!u.Building);
         var rover=supportReview.Spawn(0,Kind.Medic,new(6,8));
         var aircraft=supportReview.Spawn(0,Kind.Hornet,new(7,8));
         supportReview.BeginAiRequest(rover);supportReview.Apply(rover.Id,rover.Revision,"hold",-1,"standby",true);
@@ -34,7 +34,7 @@ public static class HybridAiTests
         rallySim.Order(raider,"move",-1,raider.Position,"Player destination",true);raider.Source="Rally";
         rallySim.TickHybridAi();
         check(raider.Action=="move"&&float.IsPositiveInfinity(raider.LockUntil),"hybrid: manual lock wins even with rally source");
-        var blackout=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};blackout.Rocks.Clear();blackout.Units.RemoveAll(u=>!u.Building);
+        var blackout=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};blackout.Rocks.Clear();blackout.MutableUnits.RemoveAll(u=>!u.Building);
         var scout=blackout.Spawn(0,Kind.Wisp,new(16,10));scout.Hp=14;
         var defense=blackout.Spawn(1,Kind.Sentinel,new(19,10));defense.DisabledUntil=230;
         blackout.RefreshVision();blackout.TickHybridAi();
@@ -43,7 +43,7 @@ public static class HybridAiTests
         check(scout.Hp==14,"hybrid: disabled threat sensing matches actual cease-fire");
         blackout.Time=230;blackout.TickHybridAi();
         check(BattleObservation.IncomingThreats(blackout,scout)==1&&scout.Action=="retreat","hybrid: defense reactivation restores threat and retreat");
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var drone=sim.Spawn(0,Kind.Hornet,new(4,8));sim.RefreshVision();
         int old=drone.Revision;sim.TickHybridAi();
         check(drone.Action=="advance"&&drone.Source=="Rules","hybrid: idle raider continues mission without model");

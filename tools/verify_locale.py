@@ -90,7 +90,8 @@ for path in scripts:
 stale = []
 for key in table:
     literal = csharp_literal(key)
-    if literal in source:
+    verbatim = '@"' + key.replace('"', '""') + '"'
+    if literal in source or verbatim in source:
         continue
     if ' ' not in key and re.search(r'\b' + re.escape(key) + r'\b', source):
         continue  # enum or identifier names translated through Loc.T(value.ToString())
@@ -154,6 +155,10 @@ for path in player_paths:
         if not re.search(r'[A-Za-z]{3}', text):
             continue
         if text in table:
+            continue
+        # Whitespace formatting inside a numeric interpolation is not English UI copy.
+        if source_text[max(0, match.start() - 1):match.start()] == '$' and not re.search(
+                r'[A-Za-z]{3}', re.sub(r'\{[^{}]*\}', '', text)):
             continue
         # Interpolated fragments are not sentences: a literal carrying a named placeholder (`{TimeText(…)`)
         # came out of an interpolation, while `{0}` is one of this project's own templates.

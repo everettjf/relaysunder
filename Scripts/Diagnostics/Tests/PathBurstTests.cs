@@ -11,7 +11,7 @@ public static class PathBurstTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-        sim.Rocks.Clear();sim.Water.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        sim.Rocks.Clear();sim.Water.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var units=Enumerable.Range(0,40).Select(i=>sim.Spawn(0,Kind.Tank,new Vector2(4+i%8,4+i/8))).ToArray();
         sim.RefreshVision();
         long before=sim.RepathComputations;
@@ -41,7 +41,7 @@ public static class PathBurstTests
         Simulation Build()
         {
             var world=new Simulation(expandedMap:false){ComputerEnabled=false};
-            world.Rocks.Clear();world.Water.Clear();world.Units.RemoveAll(u=>!u.Building);
+            world.Rocks.Clear();world.Water.Clear();world.MutableUnits.RemoveAll(u=>!u.Building);
             var squad=Enumerable.Range(0,32).Select(i=>world.Spawn(0,Kind.Tank,new Vector2(5+i%8,6+i/8))).ToArray();
             world.RefreshVision();
             for(int i=0;i<squad.Length;i++)world.Order(squad[i],"move",-1,new Vector2(15+i%5,12+i/8),"Burst order",true);
@@ -52,7 +52,7 @@ public static class PathBurstTests
 
         // A save taken while requests are still waiting must not strand the restored units.
         var pending=new Simulation(expandedMap:false){ComputerEnabled=false};
-        pending.Rocks.Clear();pending.Water.Clear();pending.Units.RemoveAll(u=>!u.Building);
+        pending.Rocks.Clear();pending.Water.Clear();pending.MutableUnits.RemoveAll(u=>!u.Building);
         var group=Enumerable.Range(0,20).Select(i=>pending.Spawn(0,Kind.Tank,new Vector2(5+i%5,5+i/5))).ToArray();
         pending.RefreshVision();
         foreach(var unit in group)pending.Order(unit,"move",-1,new Vector2(18,16),"Pending order",true);

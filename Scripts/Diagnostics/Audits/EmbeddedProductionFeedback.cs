@@ -14,7 +14,7 @@ public partial class Main
             var rally=plant.Rally;
             if(!queueInfo.Text.Contains("No recruitment")||EconomyInput(new InputEventMouseButton{Pressed=false,ButtonIndex=MouseButton.Right,Position=new(500,300)})||plant.Rally!=rally)
                 throw new Exception("Non-producer exposes recruitment or consumes rally input");
-            sim.Units.Remove(plant);selected.Clear();
+            sim.MutableUnits.Remove(plant);selected.Clear();
             var barracks=sim.Spawn(0,Kind.Barracks,new(4,12));sim.Spawn(0,Kind.Factory,new(6,12));selected.Add(barracks.Id);
             barracks.Construction=5;UpdateEconomyUI();
             if(!queueInfo.Text.Contains("Under construction")||EconomyInput(new InputEventMouseButton{Pressed=false,ButtonIndex=MouseButton.Right,Position=new(500,300)}))
@@ -40,7 +40,7 @@ public partial class Main
             sim.Tick(1);UpdateEconomyUI();if(barracks.Queue.Count!=0||!queueInfo.Text.Contains("Queue empty"))throw new Exception("Cleared exit did not release completed unit");
             if(bar.Visible)throw new Exception("Completed queue retained its production bar");
             AuditMixedProducerOrders(barracks);
-            sim=new Simulation{ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim=new Simulation{ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             sim.Ores.Clear();sim.Ores.Add(new(10000,new(3,6)));sim.Ores.Add(new(10001,new(10,14)));
             var home=sim.Spawn(0,Kind.Refinery,new(3,8));var forward=sim.Spawn(0,Kind.Refinery,new(10,12));
             sim.Teams[0].Credits=2000;sim.RefreshVision();
@@ -59,7 +59,7 @@ public partial class Main
                 throw new Exception("Refinery right-click did not restore automatic mining");
             GD.Print("REFINERY_RALLY_UI_OK: actual ore-target and refinery-reset mouse input");
             GD.Print("MINING_PRODUCER_UI_OK: actual automatic and explicitly selected paid recruit buttons");
-            sim=new Simulation{ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim=new Simulation{ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var rallyFactory=sim.Spawn(0,Kind.Factory,new(6,8));selected.Clear();selected.Add(rallyFactory.Id);
             var isolated=new Vector2(12,10);var originalRally=rallyFactory.Rally;
             foreach(var d in new[]{Vector2I.Right,Vector2I.Down,Vector2I.Left,Vector2I.Up})sim.Rocks.Add(Simulation.Cell(isolated)+d);

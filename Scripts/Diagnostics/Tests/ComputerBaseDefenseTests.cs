@@ -6,7 +6,7 @@ public static class ComputerBaseDefenseTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){Time=100};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){Time=100};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var guard=sim.Spawn(1,Kind.Tank,new(21,11));
         var manual=sim.Spawn(1,Kind.Tank,new(21,12));sim.Order(manual,"hold",-1,manual.Position,"Player hold",true);
         var model=sim.Spawn(1,Kind.Tank,new(20,12));sim.Order(model,"hold",-1,model.Position,"Model guard");

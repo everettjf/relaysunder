@@ -69,7 +69,7 @@ public static class RoutingBenchmark
     {
         var sim=new Simulation(index){ComputerEnabled=false};
         // Keep the bases and generated architecture as real obstacles, drop every unit.
-        sim.Units.RemoveAll(u=>!u.Building);
+        sim.MutableUnits.RemoveAll(u=>!u.Building);
         var startCells=(from x in Enumerable.Range(0,sim.Width)
                         from y in Enumerable.Range(0,sim.Height)
                         let cell=new Vector2I(x,y)

@@ -8,7 +8,7 @@ public partial class Main
     private async Task AuditRepairAtlas()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Ores.Clear();selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Ores.Clear();selected.Clear();
         for(int owner=0;owner<3;owner++)
         for(int direction=0;direction<16;direction++)
         {
@@ -16,7 +16,7 @@ public partial class Main
             var rover=sim.Spawn(owner,Kind.Medic,new(18+column*2+row*3,36-column*2+row*3));
             rover.Facing=Vector2.FromAngle(direction*Mathf.Tau/16);
         }
-        sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+        sim.RefreshVision();terrainGeometry.Invalidate();
         camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(32.5f,36.5f));
         int samples=0;
         foreach(float zoom in new[]{.85f,1.4f})
@@ -45,7 +45,7 @@ public partial class Main
     private async Task AuditRepairActivity()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=19};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
         for(int owner=0;owner<3;owner++)
         {
             var location=new Vector2(20+owner*4,24-owner*4);
@@ -57,7 +57,7 @@ public partial class Main
         foreach(var unit in sim.Units)unit.Cooldown=unit.Kind==Kind.Medic?0:100;
         sim.RefreshVision();var saved=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
         camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(24.5f,20));
-        camera.Zoom=1.8f;camera.Offset=battleCenter-center*camera.Zoom;terrainStyleWorld=null;terrainRockCount=-1;
+        camera.Zoom=1.8f;camera.Offset=battleCenter-center*camera.Zoom;terrainGeometry.Invalidate();
         for(int tick=0;tick<18;tick++)
         {
             sim.Tick(1f/30);saved.Tick(1f/30);

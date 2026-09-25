@@ -9,7 +9,7 @@ public static class ComputerSupportTests
         Simulation Ready()
         {
             var s=new Simulation(0,Faction.Bastion,Faction.Veil,expandedMap:false){Time=200};
-            s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);s.Teams[1].Credits=500;
+            s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);s.Teams[1].Credits=500;
             s.Spawn(1,Kind.Factory,new(19,13));s.Spawn(1,Kind.Refinery,new(21,13));
             s.Spawn(1,Kind.Barracks,new(19,16));s.Spawn(1,Kind.PowerPlant,new(23,13));
             s.Spawn(1,Kind.DroneBay,new(23,10));s.Spawn(1,Kind.PowerPlant,new(23,16));
@@ -50,7 +50,7 @@ public static class ComputerSupportTests
         check(composition.ComputerVehicleChoice(1)==Kind.Tank,"queued siege counts toward composition instead of duplicate orders");
         repair.Hp=0;
         check(composition.ComputerVehicleChoice(1)==Kind.Medic,"lost repair role is replenished independently of production counter");
-        composition.Units.RemoveAll(u=>u.Team==0);factory.Queue.Clear();repair.Hp=repair.MaxHp;
+        composition.MutableUnits.RemoveAll(u=>u.Team==0);factory.Queue.Clear();repair.Hp=repair.MaxHp;
         composition.Spawn(1,Kind.Tank,new(18,12));composition.Spawn(1,Kind.Tank,new(18,13));
         composition.ParticipantRulesRevision=6;composition.RefreshVision();
         check(composition.ComputerVehicleChoice(1)==Kind.Tank,"revision six keeps scouting requirement for first artillery");
@@ -99,7 +99,7 @@ public static class ComputerSupportTests
         // Enough for the director's rule-set expansion ($650 threshold, $300 refinery) plus the drone bay
         // the check is about: the expansion is paid first and the air building still goes up, which is the
         // behaviour under test. The support cast stays unaffordable, so nothing is spent on it.
-        s=Ready();s.Units.RemoveAll(u=>u.Team==1&&u.Kind==Kind.DroneBay);
+        s=Ready();s.MutableUnits.RemoveAll(u=>u.Team==1&&u.Kind==Kind.DroneBay);
         s.Teams[1].Credits=650+Content.Get(Kind.Refinery).Cost;s.Tick(.1f);
         check(s.Units.Any(u=>u.Team==1&&u.Kind==Kind.DroneBay&&!u.Ready)&&s.Supports.Count==0,
             $"support budget: initial air infrastructure may spend before optional support (credits {s.Teams[1].Credits:0}, supports {s.Supports.Count}, building {string.Join("|",s.Units.Where(u=>u.Team==1&&u.Building&&u.Construction>0).Select(u=>u.Kind+"@"+u.Position))})");

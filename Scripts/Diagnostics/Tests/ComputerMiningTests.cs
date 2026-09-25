@@ -6,7 +6,7 @@ internal static class ComputerMiningTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){Time=100};sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        var sim=new Simulation(expandedMap:false){Time=100};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         sim.Ores.Clear();sim.Ores.Add(new(10000,new(19,15)));sim.Ores.Add(new(10001,new(12,15)));
         sim.Spawn(1,Kind.Refinery,new(19,13));var expansion=sim.Spawn(1,Kind.Refinery,new(12,13));
         sim.Spawn(1,Kind.PowerPlant,new(22,14));sim.RefreshVision();

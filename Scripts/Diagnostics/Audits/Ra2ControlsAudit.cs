@@ -16,7 +16,7 @@ public partial class Main
         try
         {
             sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-            sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
             sim.Spawn(0,Kind.Base,new(6,6));
             var tank=sim.Spawn(0,Kind.Tank,new(8,8));
             var mate=sim.Spawn(0,Kind.Tank,new(9,8));

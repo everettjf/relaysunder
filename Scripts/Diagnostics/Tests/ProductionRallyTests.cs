@@ -6,7 +6,7 @@ internal static class ProductionRallyTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         s.Spawn(0,Kind.Barracks,new(3,13));s.Spawn(0,Kind.PowerPlant,new(4,14));
         var factory=s.Spawn(0,Kind.Factory,new(6,8));s.Teams[0].Credits=2000;
         var isolated=new Vector2(12,10);

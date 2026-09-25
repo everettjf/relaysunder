@@ -62,7 +62,7 @@ public partial class Main
             {
                 sim.Storms.Clear();sim.Shells.Clear();sim.Supports.Clear();sim.Fields.Clear();sim.ChronoShifts.Clear();
                 sim.Blasts.Clear();sim.Radiation.Clear();sim.Destructions.Clear();sim.BattleScars.Clear();sim.Shots.Clear();
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
                 sim.Teams[0].Credits=20000;sim.Teams[0].SupportReadyAt=0;
                 sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;sim.Teams[0].StormChargedAt=sim.Time;
                 sim.Teams[0].NukeCharge=Simulation.NukeChargeSeconds;sim.Teams[0].NukeChargedAt=sim.Time;
@@ -99,7 +99,7 @@ public partial class Main
             {
                 sim.Storms.Clear();sim.Shells.Clear();sim.Supports.Clear();sim.Fields.Clear();sim.ChronoShifts.Clear();
                 sim.Blasts.Clear();sim.Radiation.Clear();sim.Destructions.Clear();sim.BattleScars.Clear();sim.Shots.Clear();
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
                 // The attacker sits exactly `gap` tiles from the target, so a range check in the fixture is the
                 // separation the weapon actually has to reach.
                 sim.Spawn(0,attacker,arena-new Vector2(gap,0));

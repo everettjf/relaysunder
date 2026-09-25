@@ -7,7 +7,7 @@ public static class GroundStandingOrdersTests
     public static void Run(Action<bool,string> check)
     {
         var capped=new Simulation(expandedMap:false){Time=299,Difficulty=OpponentDifficulty.Relaxed};
-        capped.Rocks.Clear();capped.Units.RemoveAll(u=>!u.Building);
+        capped.Rocks.Clear();capped.MutableUnits.RemoveAll(u=>!u.Building);
         var limited=Enumerable.Range(0,3).Select(i=>capped.Spawn(1,Kind.Tank,new Vector2(15+i%2,10+i/2))).ToArray();
         for(int i=0;i<9;i++)capped.Spawn(1,Kind.Harvester,new Vector2(20,10));
         capped.TickGroundStandingOrders();
@@ -21,12 +21,12 @@ public static class GroundStandingOrdersTests
         check(limited.Take(2).All(u=>u.Action=="advance")&&limited[2].Action=="hold",
             "ground capacity: capped reserves launch without overriding a manual hold");
         var single=new Simulation(expandedMap:false){Time=600,Difficulty=OpponentDifficulty.Relaxed};
-        single.Rocks.Clear();single.Units.RemoveAll(u=>!u.Building);
+        single.Rocks.Clear();single.MutableUnits.RemoveAll(u=>!u.Building);
         var survivor=single.Spawn(1,Kind.Tank,new Vector2(15,10));
         for(int i=0;i<11;i++)single.Spawn(1,Kind.Harvester,new Vector2(20,10));
         single.TickGroundStandingOrders();
         check(survivor.Action=="hold","ground capacity: a lone survivor is not sent on a forced attack");
-        var scattered=new Simulation(expandedMap:false){Time=200};scattered.Rocks.Clear();scattered.Units.RemoveAll(u=>!u.Building);scattered.Teams[1].Credits=0;
+        var scattered=new Simulation(expandedMap:false){Time=200};scattered.Rocks.Clear();scattered.MutableUnits.RemoveAll(u=>!u.Building);scattered.Teams[1].Credits=0;
         var reserves=new[]{new Vector2(15,5),new Vector2(21,5),new Vector2(15,15),new Vector2(21,15)}
             .Select(p=>scattered.Spawn(1,Kind.Tank,p)).ToArray();
         scattered.TickGroundStandingOrders();
@@ -44,7 +44,7 @@ public static class GroundStandingOrdersTests
         bool launched=false;
         for(int i=0;i<1800&&!launched;i++){scattered.TickHybridAi();scattered.Tick(1f/30);launched=reserves.Any(u=>u.Action=="advance");}
         check(launched,"ground rules: dispersed reserves actually converge and launch an attack");
-        var sim=new Simulation(expandedMap:false){Time=200};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){Time=200};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var squad=Enumerable.Range(0,4).Select(i=>sim.Spawn(1,Kind.Tank,new Vector2(15+i%2,10+i/2))).ToArray();
         foreach(var u in squad){sim.Order(u,"move",-1,u.Position,"Factory rally point");u.Source="Rally";u.Path.Clear();}
         squad[3].LockUntil=float.PositiveInfinity;

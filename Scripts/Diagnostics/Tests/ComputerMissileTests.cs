@@ -6,7 +6,7 @@ public static class ComputerMissileTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){Time=240};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Teams[1].Credits=0;
+        var sim=new Simulation(expandedMap:false){Time=240};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Teams[1].Credits=0;
         var carrier=sim.Spawn(1,Kind.Atlas,new(17,10));var scout=sim.Spawn(1,Kind.Wisp,new(7,10));
         sim.Order(scout,"hold",-1,scout.Position,"Test spotter",true);sim.RefreshVision();
         Array.Clear(sim.Explored);sim.TickHybridAi();
@@ -20,7 +20,7 @@ public static class ComputerMissileTests
         defense.Hp=0;carrier.RepathAt=0;sim.TickHybridAi();
         for(int i=0;i<1200;i++){sim.TickHybridAi();sim.Tick(1f/30);}
         check(sim.Base(0).Hp<sim.Base(0).MaxHp&&carrier.Position.DistanceTo(sim.Base(0).Position)>=carrier.MinRange,"computer battery relocates, deploys and damages core from stand-off range");
-        var player=new Simulation(expandedMap:false){ComputerEnabled=false};player.Units.RemoveAll(u=>!u.Building);player.Rocks.Clear();
+        var player=new Simulation(expandedMap:false){ComputerEnabled=false};player.MutableUnits.RemoveAll(u=>!u.Building);player.Rocks.Clear();
         var playerCarrier=player.Spawn(0,Kind.Atlas,new(5,10));playerCarrier.AiLevel=1;
         player.Spawn(0,Kind.Wisp,new(18,10));player.RefreshVision();Array.Clear(player.Explored);
         player.TickHybridAi();check(playerCarrier.Action=="hold","player Tactical missile refuses an unexplored route");

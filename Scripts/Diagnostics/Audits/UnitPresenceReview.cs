@@ -13,9 +13,9 @@ public partial class Main
             await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
             running=true;paused=false;pauseWhenUnfocused=false;terrainComparisonCapture=true;
             menu.Visible=false;sidebar.Visible=true;selected.Clear();placing=null;
-            void Reveal(){for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;terrainStyleWorld=null;ApplyResponsiveLayout();}
+            void Reveal(){for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)sim.Visible[0,x,y]=sim.Explored[0,x,y]=true;terrainGeometry.Invalidate();ApplyResponsiveLayout();}
             void Frame(Vector2 point,float zoom){camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(point);}
-            sim=new Simulation(1,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+            sim=new Simulation(1,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
             var center=new Vector2(sim.Width/2-7,sim.Height/2-7);
             for(int row=0;row<3;row++)for(int col=0;col<4;col++)
             {
@@ -26,7 +26,7 @@ public partial class Main
             foreach(bool atlas in new[]{false,true})
             {factionAircraftAtlasEnabled=atlas;using var shot=await TerrainShot();SaveTerrainShot(shot,atlas?"infantry-models-near":"infantry-procedural-before");}
             Frame(center+new Vector2(1,5),1);using(var shot=await TerrainShot())SaveTerrainShot(shot,"infantry-models-normal");
-            sim=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+            sim=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
             center=new(sim.Width/2,sim.Height/2);
             var prism=sim.Spawn(0,Kind.PrismTank,center-Vector2.Right*3);sim.Order(prism,"hold",-1,prism.Position,"Review",true);
             foreach(var offset in new[]{new Vector2(1,0),new Vector2(1,2),new Vector2(1,-2)})
@@ -40,7 +40,7 @@ public partial class Main
             Reveal();using(var shot=await TerrainShot())SaveTerrainShot(shot,"prism-branching");
             selected.Clear();
             int map=Array.FindIndex(Maps.All,m=>m.Style==TerrainStyle.Highland);
-            sim=new Simulation(map,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
+            sim=new Simulation(map,Faction.Bastion,Faction.Veil){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);
             var high=Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height).Select(y=>new Vector2I(x,y)))
                 .First(cell=>sim.ElevationAt(cell)>=2&&!sim.IsRamp(cell)&&sim.Terrain(cell));
             var highTank=sim.Spawn(0,Kind.Tank,high);Reveal();Frame(high,1.5f);selected.Add(highTank.Id);

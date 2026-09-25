@@ -6,7 +6,7 @@ public static class ArtilleryRallyTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.Clear();
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.Clear();
         sim.Spawn(0,Kind.Base,new(0,0));sim.Spawn(1,Kind.Base,new(23,19));
         sim.Spawn(0,Kind.PowerPlant,new(3,15));var factory=sim.Spawn(0,Kind.Factory,new(4,10));factory.Rally=new(6,10);
         sim.Spawn(0,Kind.Wisp,new(8,10));var target=sim.Spawn(1,Kind.Refinery,new(10,10));sim.RefreshVision();

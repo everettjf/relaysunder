@@ -187,7 +187,7 @@ public static class ModelProviderTests
         var origin=squad[0].Position;
         for(int i=0;i<90;i++){sim.TickHybridAi();sim.Tick(1f/30);}
         check(!pending.IsCompleted&&squad.All(u=>u.Source=="Rules")&&squad[0].Position.DistanceTo(origin)>.3f,"Local commander launches and moves ground squad while API never responds");
-        var standby=new Simulation(expandedMap:false){Time=200};standby.Rocks.Clear();standby.Units.RemoveAll(u=>!u.Building);
+        var standby=new Simulation(expandedMap:false){Time=200};standby.Rocks.Clear();standby.MutableUnits.RemoveAll(u=>!u.Building);
         var reserves=Enumerable.Range(0,4).Select(i=>standby.Spawn(1,Kind.Tank,new Godot.Vector2(15+i%2,10+i/2))).ToArray();
         foreach(var u in reserves){standby.Order(u,"hold",-1,u.Position,"Model standby");u.LastDecisionAt=standby.Time;}
         standby.Time=219;standby.TickHybridAi();

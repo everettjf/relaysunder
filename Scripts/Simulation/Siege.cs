@@ -14,7 +14,7 @@ public sealed partial class Simulation
             foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&AreHostile(u.Team,shell.Team)&&u.Position.DistanceTo(shell.To)<=.85f))
             {
                 ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Faction=shell.SourceFaction??Faction.Legacy},unit),shell.Team);
-                if(ParticipantRulesRevision>=13&&!shell.CruiseMissile&&shell.SourceFaction==Faction.Resonance&&unit.Alive&&unit.Armed&&!unit.Building&&
+                if(Rules.ArtilleryPulse&&!shell.CruiseMissile&&shell.SourceFaction==Faction.Resonance&&unit.Alive&&unit.Armed&&!unit.Building&&
                     Get(shell.SourceUnitId) is {Ready:true,Kind:Kind.Artillery,Faction:Faction.Resonance} source&&source.Team==shell.Team&&source.DisabledUntil<=Time)
                 {unit.PulseUntil=Time+2;unit.PulseSource=source.Id;unit.PulseCenter=shell.To;}
             }

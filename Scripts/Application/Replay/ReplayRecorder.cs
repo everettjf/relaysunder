@@ -5,7 +5,7 @@ using System.Linq;
 namespace SignalFront;
 
 // Recording owns its start state and hash schedule; presentation decides where to save the result.
-internal sealed class ReplayRecorder
+internal sealed class ReplayRecorder(Func<SavedGame,string> encodeSnapshot)
 {
     public bool Active { get; private set; }
     public int HashCount=>hashes.Count;
@@ -19,7 +19,7 @@ internal sealed class ReplayRecorder
         if(world.Participants!=null)world.ResetPathPlanning();
         world.Replay.Clear();world.Recording=true;
         Active=true;startedUtc=DateTime.UtcNow.ToString("O");hybridRules=rules;
-        initialSnapshot=SaveGame.Encode(world.Snapshot(model,tactical,gap));
+        initialSnapshot=encodeSnapshot(world.Snapshot(model,tactical,gap));
         hashes.Clear();
     }
     public void BeforeTick(Simulation world)

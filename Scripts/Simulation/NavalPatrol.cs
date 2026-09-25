@@ -5,7 +5,7 @@ public sealed partial class Simulation
 {
     private void TryPatrolComputerNavy(Unit ship)
     {
-        if(!IsComputer(ship.Team)||Time<(AdaptiveParticipantLayout&&ParticipantRulesRevision>=5?NavalPlanningAt:180)||Time<ship.RepathAt)return;
+        if(!IsComputer(ship.Team)||Time<(AdaptiveParticipantLayout&&Rules.EarlyNavalPatrol?NavalPlanningAt:180)||Time<ship.RepathAt)return;
         ship.RepathAt=Time+3;
         // Scout public coast geometry, never an unseen opponent's unit position.
         var reserved=Units.Where(u=>u.Ready&&u.Team==ship.Team&&u.Seaborne&&u.Id!=ship.Id&&u.Source=="Rules"&&u.Action=="move"&&u.Path.Count>0)

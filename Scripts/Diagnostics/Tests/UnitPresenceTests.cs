@@ -25,7 +25,7 @@ public static class UnitPresenceTests
         Simulation Open()
         {
             var world=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false};
-            world.Rocks.Clear();world.Units.RemoveAll(u=>!u.Building);
+            world.Rocks.Clear();world.MutableUnits.RemoveAll(u=>!u.Building);
             Array.Clear(world.Elevation);Array.Clear(world.RampCell);return world;
         }
         void Hold(Simulation world,Unit unit){world.Order(unit,"hold",-1,unit.Position,"Presence check",true);unit.Cooldown=1000;}

@@ -13,7 +13,7 @@ public static class SnapshotIsolationTests
         var world=new Simulation { ComputerEnabled=false };
         var carrier=world.Spawn(0,Kind.Lifter,new Vector2(8,8));
         var rider=world.Spawn(0,Kind.Infantry,new Vector2(8,8));
-        world.Units.Remove(rider);
+        world.MutableUnits.Remove(rider);
         carrier.Passengers.Add(rider);
         rider.Path.Add(new Vector2(9,9));
         rider.Orders.Add(new QueuedOrder("move",-1,new Vector2(10,10)));

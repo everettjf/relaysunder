@@ -14,7 +14,7 @@ public static class NavalModelAudit
             using var brain=new OllamaBrain();using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(90));
             foreach(bool basic in new[]{false,true})
             {
-                var sim=new Simulation(2,Faction.Bastion,Faction.Veil,expandedMap:false){ComputerEnabled=false,Time=250};sim.Units.RemoveAll(u=>!u.Building);
+                var sim=new Simulation(2,Faction.Bastion,Faction.Veil,expandedMap:false){ComputerEnabled=false,Time=250};sim.MutableUnits.RemoveAll(u=>!u.Building);
                 var ship=sim.Spawn(0,Kind.Tidebreaker,new(10,3));ship.AiLevel=basic?0:1;
                 var enemy=sim.Spawn(1,Kind.Tidebreaker,new(14,3));sim.Spawn(1,Kind.Kestrel,new(11,3));sim.RefreshVision();sim.BeginAiRequest(ship);
                 var reply=await brain.Decide("qwen2.5:7b",sim,new[]{ship},true,timeout.Token,includeReason:false,keyedOutput:true);
@@ -25,7 +25,7 @@ public static class NavalModelAudit
                 for(int i=0;i<60;i++)sim.Tick(1f/30);
                 if(enemy.Hp==enemy.MaxHp||!sim.SeaWalkable(Simulation.Cell(ship.Position)))throw new Exception("Model-controlled ship failed surface engagement or water constraint");
             }
-            var live=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=250};live.Units.RemoveAll(u=>!u.Building);
+            var live=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=250};live.MutableUnits.RemoveAll(u=>!u.Building);
             var vessel=live.Spawn(0,Kind.Tidebreaker,new(10,3));live.RefreshVision();live.BeginAiRequest(vessel);
             var pending=brain.Decide("qwen2.5:7b",live,new[]{vessel},true,timeout.Token,includeReason:false,keyedOutput:true);
             var start=vessel.Position;live.Order(vessel,"move",-1,new(1,1),"Player overrides pending model",true);

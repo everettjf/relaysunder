@@ -30,7 +30,7 @@ public partial class Main
             bool photon=OS.GetCmdlineUserArgs().Contains("--photon-render-audit");
             if(photon)
             {
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
                 sim.Spawn(0,Kind.PowerPlant,new(7,12));
                 sim.Spawn(0,Kind.Refinery,new(11,12));
                 var tower=sim.Spawn(0,Kind.PhotonArray,new(8,8));selected.Add(tower.Id);
@@ -44,7 +44,7 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--scout-route-render"))
             {
-                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+                sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
                 sim.Spawn(1,Kind.PowerPlant,new(13,9));sim.Spawn(1,Kind.Sentinel,new(10,10));
                 var spotter=sim.Spawn(0,Kind.Wisp,new(8,5));sim.Order(spotter,"hold",-1,spotter.Position,"Fixture spotter",true);
                 var scout=sim.Spawn(0,Kind.Wisp,new(2,10));scout.AiLevel=1;
@@ -67,7 +67,7 @@ public partial class Main
             }
             if(OS.GetCmdlineUserArgs().Contains("--interceptor-render"))
             {
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
                 sim.Spawn(0,Kind.PowerPlant,new(5,11));sim.Spawn(0,Kind.DroneBay,new(7,11));
                 var fighter=sim.Spawn(0,Kind.Kestrel,new(9,9));selected.Add(fighter.Id);
                 sim.Spawn(1,Kind.Hornet,new(12,9));sim.Spawn(1,Kind.Tank,new(10,12));
@@ -76,7 +76,7 @@ public partial class Main
             bool cruise=OS.GetCmdlineUserArgs().Contains("--cruise-render");
             if(cruise)
             {
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
                 sim.Spawn(0,Kind.PowerPlant,new(5,15));sim.Spawn(0,Kind.Factory,new(7,15));
                 var friendlyTarget=sim.Spawn(0,Kind.Refinery,new(8,8));var hostileTarget=sim.Spawn(1,Kind.Refinery,new(14,12));
                 var friendly=sim.Spawn(0,Kind.Atlas,new(6,12));var hostile=sim.Spawn(1,Kind.Atlas,new(15,8));selected.Add(friendly.Id);
@@ -89,7 +89,7 @@ public partial class Main
             bool pointDefense=OS.GetCmdlineUserArgs().Contains("--point-defense-render");
             if(pointDefense)
             {
-                sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
+                sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();selected.Clear();
                 sim.Spawn(0,Kind.PowerPlant,new(5,13));sim.Spawn(0,Kind.Factory,new(7,15));
                 var protectedBuilding=sim.Spawn(0,Kind.Refinery,new(8,8));var defense=sim.Spawn(0,Kind.Aegis,new(8,10));selected.Add(defense.Id);
                 float oldZoom=camera.Zoom;

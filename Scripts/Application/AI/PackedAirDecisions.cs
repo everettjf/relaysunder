@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace SignalFront;
-public sealed partial class OllamaBrain
+public static partial class TacticsRequestBuilder
 {
     public static Dictionary<int,string[]> PackedAirChoices(Simulation sim,Unit[] batch,Observation[] observed,bool tactical)
         =>batch.ToDictionary(u=>u.Id,u=>

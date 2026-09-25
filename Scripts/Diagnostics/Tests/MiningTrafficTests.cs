@@ -9,7 +9,7 @@ internal static class MiningTrafficTests
         foreach(var kind in new[]{Kind.Tank,Kind.Harvester,Kind.Tidebreaker})
         foreach(bool obstruction in new[]{false,true})
         {
-            var crossing=new Simulation(2){ComputerEnabled=false};crossing.Units.RemoveAll(u=>!u.Building);crossing.Rocks.Clear();
+            var crossing=new Simulation(2){ComputerEnabled=false};crossing.MutableUnits.RemoveAll(u=>!u.Building);crossing.Rocks.Clear();
             float row=kind==Kind.Tidebreaker?8:18;
             if(obstruction)crossing.Rocks.Add(new(22,(int)row));
             var left=new Vector2(20,row);var right=new Vector2(24,row);
@@ -27,7 +27,7 @@ internal static class MiningTrafficTests
             check(a.Source=="Player"&&b.Source=="Player"&&a.Goal==right&&b.Goal==left,
                 $"surface traffic {kind}/{obstruction}: passing preserves both player destinations and ownership");
         }
-        var firing=new Simulation{ComputerEnabled=false};firing.Units.RemoveAll(u=>!u.Building);firing.Rocks.Clear();
+        var firing=new Simulation{ComputerEnabled=false};firing.MutableUnits.RemoveAll(u=>!u.Building);firing.Rocks.Clear();
         var batteryA=firing.Spawn(0,Kind.Artillery,new(20,18));var batteryB=firing.Spawn(0,Kind.Artillery,new(20.6f,18));
         firing.Spawn(1,Kind.Tank,new(24,18));
         firing.Order(batteryA,"advance",-1,new(22,18),"Advance until contact",true);

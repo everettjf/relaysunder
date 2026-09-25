@@ -8,7 +8,7 @@ public partial class Main
     private async Task AuditHarvesterAtlas()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Ores.Clear();selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Ores.Clear();selected.Clear();
         for(int owner=0;owner<3;owner++)
         for(int direction=0;direction<16;direction++)
         {
@@ -17,7 +17,7 @@ public partial class Main
             rover.Facing=Vector2.FromAngle(direction*Mathf.Tau/16);
         }
         foreach(var unit in sim.Units.Where(u=>u.Kind==Kind.Harvester))unit.Cargo=unit.Id%3*80;
-        sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+        sim.RefreshVision();terrainGeometry.Invalidate();
         camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(32.5f,36.5f));
         int samples=0;
         foreach(float zoom in new[]{.85f,1.4f})
@@ -47,7 +47,7 @@ public partial class Main
     private async Task AuditHarvesterCycle()
     {
         sim=new Simulation(participants:sim.Participants,adaptiveParticipantLayout:true){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
         var miners=new Unit[3];var deposits=new Ore[3];
         for(int owner=0;owner<3;owner++)
         {
@@ -61,7 +61,7 @@ public partial class Main
         int[] earned=sim.Teams.Select(team=>team.Earned).ToArray();var starts=miners.Select(u=>u.Position).ToArray();
         bool[] extracted=new bool[3],delivered=new bool[3];bool miningShot=false,deliveryShot=false;int ticks=0;
         camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(30,26));
-        camera.Zoom=1.8f;camera.Offset=battleCenter-center*camera.Zoom;terrainStyleWorld=null;terrainRockCount=-1;
+        camera.Zoom=1.8f;camera.Offset=battleCenter-center*camera.Zoom;terrainGeometry.Invalidate();
         async Task CaptureCycle(string name)
         {
             ulong hash=sim.WorldHash();using var shot=await TerrainShot();SaveTerrainShot(shot,name);

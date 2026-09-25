@@ -37,11 +37,11 @@ public partial class Main
                 throw new Exception("Native input path failed to launch signal storm");
             using var frame=await TerrainShot();SaveTerrainShot(frame,"three-faction-signal-ui");
             sim=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)}))){ComputerEnabled=false};
-            sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);spectatorOwner=-1;paused=true;terrainComparisonCapture=true;
+            sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);spectatorOwner=-1;paused=true;terrainComparisonCapture=true;
             for(int i=0;i<3;i++)sim.Base(i).Position=new Vector2(28+i*4,32-i*4);
             sim.RefreshVision();camera.Offset=Vector2.Zero;camera.Zoom=1;
             var focus=Project(new Vector2(32,28));camera.Zoom=1.4f;camera.Offset=battleCenter-focus*camera.Zoom;
-            terrainStyleWorld=null;terrainRockCount=-1;selected.Clear();targetingStorm=false;
+            terrainGeometry.Invalidate();selected.Clear();targetingStorm=false;
             using var comparison=await TerrainShot();SaveTerrainShot(comparison,"three-faction-core-comparison");
             GD.Print("THREE_FACTION_CORE_CAPTURE_OK same camera and neutral building tint, player markers independent");
             foreach(var core in sim.Units.ToArray())sim.Spawn(core.Team,Kind.Factory,core.Position+new Vector2(4,4));

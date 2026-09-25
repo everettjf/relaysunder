@@ -75,13 +75,13 @@ public partial class Main
         BuildWaterSurround();
         BuildLandscape();
         environmentRocks=sim.Rocks.Where(p=>!landscapeFootprints.Contains(p)).OrderBy(p=>p.X+p.Y).ThenBy(p=>p.X).ToArray();
-        environmentRockRuns=new bool[mesaRuns.Length];
-        for(int i=0;i<mesaRuns.Length;i++)
+        environmentRockRuns=new bool[terrainGeometry.mesaRuns.Length];
+        for(int i=0;i<terrainGeometry.mesaRuns.Length;i++)
         {
-            var p=mesaRuns[i][0]+new Vector2(.5f,.5f);
+            var p=terrainGeometry.mesaRuns[i][0]+new Vector2(.5f,.5f);
             bool onlyRocks=true;
-            for(int y=(int)p.Y;y<mesaRuns[i][2].Y+.5f;y++)
-            for(int x=(int)p.X;x<mesaRuns[i][2].X+.5f;x++)
+            for(int y=(int)p.Y;y<terrainGeometry.mesaRuns[i][2].Y+.5f;y++)
+            for(int x=(int)p.X;x<terrainGeometry.mesaRuns[i][2].X+.5f;x++)
                 if(!sim.Rocks.Contains(new(x,y)))onlyRocks=false;
             environmentRockRuns[i]=onlyRocks;
         }
@@ -152,7 +152,7 @@ public partial class Main
             }
             else if(((hash&31)>3||field>-.15f)&&!nearRock)continue;
             if(sim.Units.Any(u=>u.Building&&u.Position.DistanceSquaredTo(cell)<5))continue;
-            if(roads.Any(road=>road.Any(p=>p.DistanceSquaredTo(cell)<1.8f)))continue;
+            if(terrainGeometry.roads.Any(road=>road.Any(p=>p.DistanceSquaredTo(cell)<1.8f)))continue;
             environmentTufts.Add(((Vector2)cell+new Vector2(((hash>>8)&7)/16f-.2f,((hash>>12)&7)/16f-.2f),16+((hash>>16)&3),
                 wetland?72+(hash&7)*3:55+(hash&7)*2));
         }

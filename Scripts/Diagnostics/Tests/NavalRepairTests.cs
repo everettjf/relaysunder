@@ -5,7 +5,7 @@ public static class NavalRepairTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);
         var yard=sim.Spawn(0,Kind.Shipyard,new(8,5));sim.Spawn(0,Kind.PowerPlant,new(8,8));
         var ship=sim.Spawn(0,Kind.Tidebreaker,new(8,4));ship.Hp=60;
         float funds=sim.Teams[0].Credits;sim.Tick(.5f);

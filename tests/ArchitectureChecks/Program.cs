@@ -39,11 +39,15 @@ bool IsGodotNode(ISymbol symbol)
         if(type.Name=="Node"&&type.ContainingNamespace.ToDisplayString()=="Godot")return true;
     return false;
 }
-List<string> Check(IEnumerable<SyntaxTree> input)
+List<string> Check(IEnumerable<SyntaxTree> input,bool requireResolved=false)
 {
     var trees=input.ToArray();
     var compilation=CSharpCompilation.Create("BoundaryInspection",trees,references,new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
     var errors=new HashSet<string>();
+    if(requireResolved)
+        foreach(var diagnostic in compilation.GetDiagnostics().Where(d=>d.Severity==DiagnosticSeverity.Error))
+            errors.Add("Unresolved compilation: "+diagnostic);
+
     foreach(var tree in trees)
     {
         string from=Layer(tree.FilePath);
@@ -59,6 +63,9 @@ List<string> Check(IEnumerable<SyntaxTree> input)
                 string to=Owner(symbol);
                 bool illegal=from=="Domain"&&(to is "Application" or "Infrastructure" or "Presentation" or "Diagnostics" or "Replay" or "Bootstrap");
                 illegal|=(from is "Application" or "Infrastructure" or "Replay")&&to=="Presentation";
+                illegal|=from=="Application"&&to=="Infrastructure";
+                illegal|=symbol.Name=="MutableUnits"&&symbol.ContainingType?.Name=="Simulation"&&
+                    from!="Domain"&&!tree.FilePath.Replace('\\','/').Contains("Scripts/Application/Training/");
                 illegal|=(from is "Application" or "Domain")&&IsGodotNode(symbol);
                 var api=(symbol as INamedTypeSymbol??symbol.ContainingType)?.ToDisplayString();
                 illegal|=from=="Domain"&&(api is "System.IO.File" or "System.IO.Directory" or "System.Net.Http.HttpClient" or "System.Net.HttpListener" or "Godot.GD" or "Godot.ResourceLoader");
@@ -71,6 +78,7 @@ List<string> Check(IEnumerable<SyntaxTree> input)
 // Regression fixtures check semantic resolution, including aliases, qualified names and partial types.
 var fixtures=new[]{
     ("alias transport", "Scripts/Core/Bad.cs", "using X=SignalFront.Codec; namespace SignalFront; class Rule { void Run(){X.Save();} }", "Scripts/Infrastructure/Codec.cs", "namespace SignalFront; class Codec { public static void Save(){} }",true),
+    ("application transport", "Scripts/Application/Bad.cs", "namespace SignalFront; class Runner { Codec codec=new(); }", "Scripts/Infrastructure/Codec.cs", "namespace SignalFront; class Codec {}",true),
     ("qualified UI", "Scripts/Application/Bad.cs", "namespace SignalFront; class Runner { SignalFront.Main view=null!; }", "Scripts/Presentation/View.cs", "namespace SignalFront; partial class Main {}",true),
     ("domain orchestration", "Scripts/Simulation/Bad.cs", "namespace SignalFront; class Rule { Runner runner=null!; }", "Scripts/Application/Runner.cs", "namespace SignalFront; class Runner {}",true),
     ("UI control alias", "Scripts/Application/Bad.cs", "using C=Godot.Control; class Runner { C view=null!; }", "External.cs", "",true),
@@ -82,12 +90,16 @@ var fixtures=new[]{
 foreach(var (label,path,source,otherPath,otherSource,expected) in fixtures)
     if((Check(new[]{Parse(path,source),Parse(otherPath,otherSource)}).Count>0)!=expected)throw new Exception("Boundary fixture failed: "+label+"\n"+string.Join("\n",Check(new[]{Parse(path,source),Parse(otherPath,otherSource)})));
 Console.WriteLine($"ARCHITECTURE_RULE_TESTS_OK {fixtures.Length}");
-var sources=Directory.EnumerateFiles(Path.Combine(root,"Scripts"),"*.cs",SearchOption.AllDirectories)
-    .Where(p=>!p.EndsWith("ProductionStartup.cs")).Select(p=>Parse(Path.GetRelativePath(root,p),File.ReadAllText(p))).ToArray();
-var syntaxErrors=sources.SelectMany(t=>t.GetDiagnostics()).Where(d=>d.Severity==DiagnosticSeverity.Error).ToArray();
-if(syntaxErrors.Length>0){foreach(var error in syntaxErrors)Console.Error.WriteLine(error);return 1;}
-var violations=Check(sources);
-foreach(var violation in violations)Console.Error.WriteLine(violation);
-if(violations.Count>0)return 1;
-Console.WriteLine($"ARCHITECTURE_SEMANTIC_OK {sources.Length} C# sources; symbol ownership and Godot Node dependencies");
+foreach(bool diagnostics in new[]{true,false})
+{
+    var parseOptions=new CSharpParseOptions(LanguageVersion.Latest,
+        preprocessorSymbols:diagnostics?new[]{"DIAGNOSTICS"}:Array.Empty<string>());
+    var sources=Directory.EnumerateFiles(Path.Combine(root,"Scripts"),"*.cs",SearchOption.AllDirectories)
+        .Where(p=>diagnostics?!p.EndsWith("ProductionStartup.cs"):!p.Replace('\\','/').Contains("/Diagnostics/"))
+        .Select(p=>CSharpSyntaxTree.ParseText(File.ReadAllText(p),parseOptions,path:Path.GetRelativePath(root,p).Replace('\\','/'))).ToArray();
+    var violations=Check(sources,requireResolved:true);
+    foreach(var violation in violations)Console.Error.WriteLine(violation);
+    if(violations.Count>0)return 1;
+    Console.WriteLine($"ARCHITECTURE_SEMANTIC_OK {(diagnostics?"Debug":"Production")} {sources.Length} C# sources; resolved symbols and layer dependencies");
+}
 return 0;

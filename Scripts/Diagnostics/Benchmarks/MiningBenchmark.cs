@@ -14,7 +14,7 @@ public static class MiningBenchmark
             for(int miners=1;miners<=2;miners++)
             {
                 var sim=new Simulation(map){ComputerEnabled=false};
-                sim.Units.RemoveAll(u=>!u.Building&&u.Team!=team);
+                sim.MutableUnits.RemoveAll(u=>!u.Building&&u.Team!=team);
                 var sites=from x in Enumerable.Range(0,sim.Width)
                           from y in Enumerable.Range(0,sim.Height)
                           let p=new Vector2(x,y)

@@ -14,7 +14,7 @@ public partial class Main
             StartParticipantMatch(new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)})));
             if(!running||factionAircraftAtlases.Count!=3)throw new Exception("Aircraft audit setup failed");
             SetProcess(false);pauseWhenUnfocused=false;paused=true;terrainComparisonCapture=true;spectatorOwner=-1;
-            sim.ComputerEnabled=false;sim.Units.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+            sim.ComputerEnabled=false;sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
             if(OS.GetCmdlineUserArgs().Contains("--visual-lineup-review"))
             {
                 await WaitForWindowMode(Window.ModeEnum.Windowed);GetWindow().Size=new(1280,800);
@@ -32,7 +32,7 @@ public partial class Main
                 var unit=sim.Spawn(owner,Kind.Hornet,new Vector2(18+col*2+row*3,36-col*2+row*3));
                 unit.Facing=Vector2.FromAngle(direction*Mathf.Tau/32);
             }
-            sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+            sim.RefreshVision();terrainGeometry.Invalidate();
             camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(32.5f,36.5f));
             camera.Offset=battleCenter-center;UpdateEconomyUI();
             foreach(bool atlas in new[]{false,true})
@@ -84,7 +84,7 @@ public partial class Main
                 foreach(var faction in Factions.Playable)
                     if(!factionRenderedBodies.ContainsKey((faction,kind)))
                         throw new Exception($"{kind} atlas missing for {faction}");
-                sim.Units.RemoveAll(u=>u.Kind==kind);
+                sim.MutableUnits.RemoveAll(u=>u.Kind==kind);
                 for(int owner=0;owner<3;owner++)
                 for(int direction=0;direction<16;direction++)
                 {
@@ -108,14 +108,14 @@ public partial class Main
     private async Task AuditMobileRepair()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=19};
-        sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new(5+owner*20,5);
         var rover=sim.Spawn(1,Kind.Medic,new(20,20));var target=sim.Spawn(1,Kind.Tank,new(22,20));target.Hp-=60;
         sim.Teams[1].Credits=100;sim.Order(target,"move",-1,new(28,20),"Player convoy",true);
         sim.Order(rover,"repair",target.Id,target.Position,"Player escort repair",true);sim.RefreshVision();
         var reference=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
         camera.Zoom=1;camera.Offset=Vector2.Zero;var focus=Project(new Vector2(24,20));camera.Zoom=1.4f;camera.Offset=battleCenter-focus*camera.Zoom;
-        terrainStyleWorld=null;terrainRockCount=-1;selected.Clear();selected.Add(rover.Id);bool movingHeal=false;
+        terrainGeometry.Invalidate();selected.Clear();selected.Add(rover.Id);bool movingHeal=false;
         for(int tick=0;tick<150;tick++)
         {
             var before=rover.Position;sim.Tick(1f/30);reference.Tick(1f/30);
@@ -134,7 +134,7 @@ public partial class Main
     private async Task AuditRepairLinks()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=18};
-        sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new(5+owner*20,5);
         var rover=sim.Spawn(2,Kind.Medic,new(20.8f,20));var primary=sim.Spawn(2,Kind.Tank,new(22,20));
         var extras=new[]{sim.Spawn(2,Kind.Tank,new(22,19)),sim.Spawn(2,Kind.Tank,new(22,21))};
@@ -146,7 +146,7 @@ public partial class Main
             sim.Shots.Count(s=>s.Heal&&s.SourceKind==Kind.Medic&&s.SourceFaction==Faction.Resonance)!=2)throw new Exception("Native repair links health cost or visual events mismatch");
         camera.Zoom=1;camera.Offset=Vector2.Zero;var focus=Project(primary.Position);
         camera.Zoom=1.4f;camera.Offset=battleCenter-focus*camera.Zoom;selected.Clear();selected.Add(rover.Id);
-        terrainStyleWorld=null;terrainRockCount=-1;ulong hash=sim.WorldHash();
+        terrainGeometry.Invalidate();ulong hash=sim.WorldHash();
         using(var frame=await TerrainShot())SaveTerrainShot(frame,"repair-links-active");
         if(sim.WorldHash()!=hash||hash!=reference.WorldHash())throw new Exception("Repair links save/render mismatch");
         GD.Print("REPAIR_LINKS_NATIVE_OK actual primary and two extra heals, exact credits, two tagged links, save/render unchanged");
@@ -154,7 +154,7 @@ public partial class Main
     private async Task AuditAirFocusImpact()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=16};
-        sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new(5+owner*20,5);
         var artillery=sim.Spawn(2,Kind.Artillery,new(20,20));
         var victim=sim.Spawn(0,Kind.Tank,new(24,20));
@@ -178,7 +178,7 @@ public partial class Main
         if(Mathf.Abs(hp-victim.Hp-expected)>.001f||sim.WorldHash()!=reference.WorldHash())throw new Exception("Air focus actual shot damage or save mismatch");
         camera.Zoom=1;camera.Offset=Vector2.Zero;var focus=Project(aircraft.Position);
         camera.Zoom=1.4f;camera.Offset=battleCenter-focus*camera.Zoom;selected.Clear();selected.Add(aircraft.Id);
-        terrainStyleWorld=null;terrainRockCount=-1;ulong hash=sim.WorldHash();
+        terrainGeometry.Invalidate();ulong hash=sim.WorldHash();
         using(var shot=await TerrainShot())SaveTerrainShot(shot,"air-focus-active");
         if(sim.WorldHash()!=hash)throw new Exception("Air focus rendering mutated world");
         artillery.DisabledUntil=sim.Time+10;
@@ -189,7 +189,7 @@ public partial class Main
     private async Task AuditFragmentationImpact()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=15};
-        sim.Rocks.Clear();sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new(5+owner*20,5);
         var gun=sim.Spawn(0,Kind.Hornet,new(20,20));
         var target=sim.Spawn(1,Kind.Harvester,new(22,20));
@@ -205,7 +205,7 @@ public partial class Main
             throw new Exception("Fragmentation visual event absent");
         camera.Zoom=1;camera.Offset=Vector2.Zero;var focus=Project(target.Position);
         camera.Zoom=1.4f;camera.Offset=battleCenter-focus*camera.Zoom;
-        terrainStyleWorld=null;terrainRockCount=-1;selected.Clear();selected.Add(gun.Id);
+        terrainGeometry.Invalidate();selected.Clear();selected.Add(gun.Id);
         ulong hash=sim.WorldHash();
         using(var shot=await TerrainShot())SaveTerrainShot(shot,"fragmentation-impact");
         if(hash!=sim.WorldHash()||hash!=reference.WorldHash())throw new Exception("Fragmentation save/render mismatch");
@@ -213,7 +213,7 @@ public partial class Main
     }
     private async Task AuditAircraftBattleAndLineup()
     {
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();
         for(int owner=0;owner<3;owner++)
         {
             var home=new Vector2(24+owner*8,36-owner*8);
@@ -235,9 +235,9 @@ public partial class Main
         }
         // Start a valid fresh world: removing ore from a presentation fixture leaves exploration memory intentionally unsuitable for saves.
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=14};
-        terrainStyleWorld=null;terrainRockCount=-1;
+        terrainGeometry.Invalidate();
         // Genuine simulation ticks: movement, air-to-ground fire, then hostile anti-air.
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new Vector2(5+owner*20,5);
         var aircraft=new Unit[3];var victims=new Unit[3];var starts=new Vector2[3];
         for(int owner=0;owner<3;owner++)

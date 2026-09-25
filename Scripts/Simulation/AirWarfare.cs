@@ -7,7 +7,7 @@ public sealed partial class Simulation
 {
     internal Unit? NearbyAirFocusTarget(Unit aircraft)
     {
-        if(ParticipantRulesRevision<17||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Resonance||
+        if(!Rules.AirFormation||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Resonance||
             aircraft.Source!="Rules"||aircraft.Action!="advance"||aircraft.Target>=0||aircraft.ServiceBay>=0||
             aircraft.Hp<aircraft.MaxHp*.5f||aircraft.DisabledUntil>Time)return null;
         foreach(var target in Units.Where(t=>t.Alive&&t.Position.DistanceSquaredTo(aircraft.Position)<=Mathf.Pow(aircraft.Range+1.2f,2)&&
@@ -25,7 +25,7 @@ public sealed partial class Simulation
     // queued with it rather than applied inside the firing unit's own turn.
     private void QueueFragmentation(Unit aircraft,Unit primary)
     {
-        if(ParticipantRulesRevision<15||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Bastion)return;
+        if(!Rules.Fragmentation||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Bastion)return;
         foreach(var victim in Units.Where(u=>u.Alive&&u.Id!=primary.Id&&u.Kind is Kind.Infantry or Kind.Rocket&&
             AreHostile(aircraft.Team,u.Team)&&u.Position.DistanceSquaredTo(primary.Position)<=.65f*.65f).ToArray())
         {

@@ -71,7 +71,7 @@ public static class Tests
             Check(MathF.Abs(braceHp-braceTank.Hp-20)<.001f,"moving tank loses stationary armor immediately");
             var braceSave=SaveGame.Decode(SaveGame.Encode(braceWorld.Snapshot()));
             Check(Simulation.Restore(braceSave).StationaryArmorEnabled,"stationary armor rule persists in save");
-            braceWorld.Units.RemoveAll(u=>!u.Building&&u!=braceTank);braceTank.Path.Clear();braceTank.BraceTimer=0;
+            braceWorld.MutableUnits.RemoveAll(u=>!u.Building&&u!=braceTank);braceTank.Path.Clear();braceTank.BraceTimer=0;
             braceWorld.Order(braceTank,"hold",-1,braceTank.Position,"Brace timing",true);
             Step(braceWorld,1);
             Check(braceTank.BraceTimer<1.5f,"stationary armor requires full setup time");
@@ -82,7 +82,7 @@ public static class Tests
             braceWorld.Order(braceTank,"move",-1,braceTank.Position+new Vector2(3,0),"Brace move",true);
             braceWorld.Order(braceTank,"hold",-1,braceTank.Position,"Brace stop",true);
             Check(braceTank.BraceTimer==0,"move then stop cannot retain armor setup");
-            var engagement=new Simulation(){ComputerEnabled=false};engagement.Units.RemoveAll(u=>!u.Building);
+            var engagement=new Simulation(){ComputerEnabled=false};engagement.MutableUnits.RemoveAll(u=>!u.Building);
             var defender=engagement.Spawn(0,Kind.Tank,new Vector2(12,12));defender.Faction=Faction.Bastion;
             var stationaryTarget=engagement.Spawn(1,Kind.Harvester,new Vector2(15,12));stationaryTarget.Hp=10000;
             engagement.Order(stationaryTarget,"hold",-1,stationaryTarget.Position,"Armor engagement",true);
@@ -127,7 +127,7 @@ public static class Tests
             growthBuilding.Hp=growthBuilding.MaxHp;
             Check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(growth.Snapshot()))).InBuildArea(0,frontier),"expanding construction survives save and restore");
             var spacious=new Simulation(){ComputerEnabled=false};
-            spacious.Rocks.Clear();spacious.Ores.Clear();spacious.Units.RemoveAll(u=>!u.Building);
+            spacious.Rocks.Clear();spacious.Ores.Clear();spacious.MutableUnits.RemoveAll(u=>!u.Building);
             spacious.Base(0).Position=new Vector2(4,10);
             spacious.Spawn(0,Kind.PowerPlant,new Vector2(10,10)).Construction=0;
             spacious.Teams[0].Credits=2000;
@@ -147,7 +147,7 @@ public static class Tests
             {
                 var orbitSetup=new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}));
                 var orbit=new Simulation(participants:orbitSetup){ComputerEnabled=false,ParticipantRulesRevision=orbitRevision};
-                orbit.Rocks.Clear();orbit.Units.RemoveAll(u=>!u.Building);
+                orbit.Rocks.Clear();orbit.MutableUnits.RemoveAll(u=>!u.Building);
                 var raider=orbit.Spawn(0,Kind.Hornet,new(12,12));var victim=orbit.Spawn(1,Kind.Harvester,new(14,12));
                 orbit.Order(victim,"hold",-1,victim.Position,"Orbit target",true);
                 orbit.Order(raider,"attack",victim.Id,victim.Position,"Orbit audit",true);orbit.RefreshVision();
@@ -663,20 +663,20 @@ public static class Tests
             Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0,"dead threats and artillery inside minimum range are excluded");
             closeArtillery.Position=new(20,10);threatWorld.RefreshVision();
             Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==1,"artillery coverage counts within its firing band");
-            var keyedOrder=OllamaBrain.DecodeKeyed("""{"42":{"a":"hold","t":-1}}""",contractRevisions).Single();
+            var keyedOrder=TacticsRequestBuilder.DecodeKeyed("""{"42":{"a":"hold","t":-1}}""",contractRevisions).Single();
             Check(keyedOrder.Id==42&&keyedOrder.Revision==7&&keyedOrder.Action=="hold","keyed output preserves requested unit and revision");
             var levelSchema=System.Text.Json.Nodes.JsonNode.Parse("""{"properties":{"d":{"items":{"properties":{"i":{"type":"integer"},"a":{"enum":["hold","retreat","scout"]},"t":{"type":"integer"}},"required":["i","a","t"]}}}}""")!;
-            var scopedSchema=OllamaBrain.KeyedSchema(OllamaBrain.ConstrainTargets(levelSchema,true),new[]{42,43},new System.Collections.Generic.HashSet<int>{42});
+            var scopedSchema=TacticsRequestBuilder.KeyedSchema(TacticsRequestBuilder.ConstrainTargets(levelSchema,true),new[]{42,43},new System.Collections.Generic.HashSet<int>{42});
             Check(!scopedSchema["properties"]!["42"]!.ToJsonString().Contains("retreat")&&scopedSchema["properties"]!["43"]!.ToJsonString().Contains("retreat"),"keyed schema limits retreat per unit AI level without constraining tactical peers");
             Check(scopedSchema["properties"]!["42"]!.ToJsonString().Contains("scout")&&scopedSchema["properties"]!["42"]!.ToJsonString().Contains("hold"),"basic schema preserves multiple model-selected legal actions");
             foreach(string invalid in new[]{"{}","""{"99":{"a":"hold","t":-1}}""","""{"42":{"a":"hold","t":-1},"42":{"a":"retreat","t":-1}}""","""{"42":{"a":"hold","a":"retreat","t":-1}}""","""{"42":{"a":"hold"}}""","""{"042":{"a":"hold","t":-1}}""","""{"42":{"a":"hold","t":-1,"i":99}}"""})
-            {bool refused=false;try{OllamaBrain.DecodeKeyed(invalid,contractRevisions);}catch(System.Text.Json.JsonException){refused=true;}Check(refused,"keyed output rejects missing unknown duplicate or ambiguous fields");}
-            var actionOnly=OllamaBrain.Decode("{\"d\":[{\"i\":42,\"a\":\"hold\",\"t\":-1}]}",contractRevisions,true,false).Single();
+            {bool refused=false;try{TacticsRequestBuilder.DecodeKeyed(invalid,contractRevisions);}catch(System.Text.Json.JsonException){refused=true;}Check(refused,"keyed output rejects missing unknown duplicate or ambiguous fields");}
+            var actionOnly=TacticsRequestBuilder.Decode("{\"d\":[{\"i\":42,\"a\":\"hold\",\"t\":-1}]}",contractRevisions,true,false).Single();
             Check(actionOnly.Id==42&&actionOnly.Revision==7&&actionOnly.Action=="hold"&&actionOnly.Reason=="Model-selected action","action-only experiment preserves model identity and action without inventing a rationale");
-            var compactOrder=OllamaBrain.Decode("{\"d\":[{\"i\":42,\"a\":\"hold\",\"t\":-1,\"r\":\"defend\"}]}",contractRevisions,true).Single();
+            var compactOrder=TacticsRequestBuilder.Decode("{\"d\":[{\"i\":42,\"a\":\"hold\",\"t\":-1,\"r\":\"defend\"}]}",contractRevisions,true).Single();
             Check(compactOrder.Id==42&&compactOrder.Revision==7&&compactOrder.Reason=="Defend current position","compact reply preserves identity revision and model reason");
             foreach(var badReply in new[]{"{\"d\":[]}","{\"d\":[{\"i\":99}]}","{\"d\":[{\"i\":42,\"a\":\"hold\",\"t\":-1,\"r\":\"invented\"}]}"})
-            {bool refused=false;try{OllamaBrain.Decode(badReply,contractRevisions,true);}catch(System.Text.Json.JsonException){refused=true;}Check(refused,"malformed compact contract rejected");}
+            {bool refused=false;try{TacticsRequestBuilder.Decode(badReply,contractRevisions,true);}catch(System.Text.Json.JsonException){refused=true;}Check(refused,"malformed compact contract rejected");}
             if(live)
             {
                 using var brain=new OllamaBrain();using var ct=new CancellationTokenSource(TimeSpan.FromSeconds(90));

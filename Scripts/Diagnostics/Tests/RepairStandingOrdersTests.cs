@@ -6,7 +6,7 @@ public static class RepairStandingOrdersTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var rover=sim.Spawn(0,Kind.Medic,new(8,8));var tank=sim.Spawn(0,Kind.Tank,new(10,8));tank.Hp-=18;
         var drone=sim.Spawn(0,Kind.Hornet,new(9,8));drone.Hp=1;
         sim.TickHybridAi();check(rover.Target==tank.Id&&rover.Source=="Rules","repair rules: select damaged ground ally, not aircraft");
@@ -40,7 +40,7 @@ public static class RepairStandingOrdersTests
         var alternate=sim.Spawn(0,Kind.Tank,new(8,11));alternate.Hp-=20;
         sim.Time=rover.RepathAt;sim.TickHybridAi();
         check(rover.Target==alternate.Id,"repair rules: blocked active route switches to reachable casualty");
-        sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         rover=sim.Spawn(0,Kind.Medic,new(8,8));rover.Hp=1;
         tank=sim.Spawn(0,Kind.Tank,new(9,8));tank.Hp-=30;
         sim.Order(rover,"retreat",-1,rover.Position,"Emergency retreat");rover.Source="Rules";rover.Path.Clear();

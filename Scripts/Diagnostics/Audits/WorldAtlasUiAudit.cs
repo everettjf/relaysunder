@@ -38,7 +38,7 @@ public partial class Main
                 for(int owner=0;owner<sim.Teams.Length;owner++)for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
                     sim.Visible[owner,x,y]=sim.Explored[owner,x,y]=true;
                 running=true;paused=true;terrainComparisonCapture=true;selected.Clear();
-                terrainStyleWorld=null;terrainRockCount=-1;RefreshTerrainStyle();
+                terrainGeometry.Invalidate();RefreshTerrainStyle();
                 var anchors=new List<(string Name,Vector2 Position)>{("city",ScenicAnchor(map,2)),("center",map.Relay!.Value)};
                 var hill=map.Plateaus!.OrderByDescending(p=>p.Level).First();anchors.Add(("highland",new(hill.X+hill.Width/2f,hill.Y)));
                 var samples=new List<double>();metrics.measureDrawSubmission=true;

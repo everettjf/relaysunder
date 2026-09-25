@@ -59,7 +59,7 @@ public sealed partial class Simulation
 {
     // Revisions 0/1 preserve archived behavior; revision 2 resolves near-equal core distances by spawn order.
     internal int ParticipantRulesRevision { get; set; }=3;
-    internal bool RadialBuildSites {get=>Participants!=null&&ParticipantRulesRevision>=1;set=>ParticipantRulesRevision=value?Math.Max(1,ParticipantRulesRevision):0;}
+    internal bool RadialBuildSites {get=>Participants!=null&&Rules.RadialConstruction;set=>ParticipantRulesRevision=value?Math.Max(1,ParticipantRulesRevision):0;}
     public MatchParticipants? Participants { get; }
     public int? LocalHumanOwner=>Participants==null?0:Participants.LocalHumanOwner;
     public bool AdaptiveParticipantLayout { get; }
@@ -75,7 +75,7 @@ public sealed partial class Simulation
     public Unit EnemyBase(int owner)
     {
         var enemies=Units.Where(u=>u.Kind==Kind.Base&&u.Alive&&AreHostile(owner,u.Team));
-        if(Participants==null||ParticipantRulesRevision<2)
+        if(Participants==null||!Rules.ParticipantDirector)
             return enemies.OrderBy(u=>StrategyFor(owner)?.Enemy==u.Team?0:1).ThenBy(u=>u.Position.DistanceSquaredTo(Base(owner).Position)).ThenBy(u=>u.Team).FirstOrDefault()??Base(owner);
         var candidates=enemies.ToArray();if(candidates.Length==0)return Base(owner);
         if(StrategyFor(owner) is {} strategy&&candidates.FirstOrDefault(u=>u.Team==strategy.Enemy) is {} preferred)return preferred;

@@ -45,7 +45,7 @@ public static class JevTests
             advisedSession.Submit(new("laya-renew",renewal.Snapshot,new[]{"strategy_armor"})).Results.Single().Applied&&
             advised.StrategyFor(0)?.Until==83,
             "Laya: strategic plan renews before expiry without a rules-only production gap");
-        var localSupport=World();localSupport.Units.RemoveAll(u=>!u.Building);
+        var localSupport=World();localSupport.MutableUnits.RemoveAll(u=>!u.Building);
         var rover=localSupport.Spawn(0,Kind.Medic,new(8,8));
         var casualty=localSupport.Spawn(0,Kind.Tank,new(9,8));casualty.Hp-=30;
         localSupport.TickHybridAi();
@@ -55,7 +55,7 @@ public static class JevTests
         localSupport.TickHybridAi();
         check(rover.Source=="Player"&&rover.Action=="hold",
             "Jev: external owner explicit support order remains authoritative");
-        var baseGuard=World();baseGuard.Units.RemoveAll(u=>!u.Building);
+        var baseGuard=World();baseGuard.MutableUnits.RemoveAll(u=>!u.Building);
         var guard=baseGuard.Spawn(0,Kind.Tank,baseGuard.Base(0).Position+new Vector2(2,0));
         var raider=baseGuard.Spawn(1,Kind.Infantry,baseGuard.Base(0).Position+new Vector2(4,0));
         baseGuard.RefreshVision();baseGuard.TickHybridAi();

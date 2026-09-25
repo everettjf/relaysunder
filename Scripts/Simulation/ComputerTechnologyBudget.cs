@@ -13,7 +13,7 @@ public sealed partial class Simulation
         if(PrismTechnology&&Teams[team].Faction==Faction.Bastion&&tanks>=3&&Has(team,Kind.PhotonArray)&&
             Teams[team].Credits>=Content.Get(Kind.PrismTank).Cost&&CountWithQueues(team,Kind.PrismTank)<Math.Max(1,tanks/4))return Kind.PrismTank;
         if(repairs==0)return Kind.Medic;
-        if(ParticipantRulesRevision>=7&&tanks>=4&&siege==0)return Kind.Artillery;
+        if(Rules.SiegeBudget&&tanks>=4&&siege==0)return Kind.Artillery;
         bool exposedStructures=Units.Any(u=>u.Ready&&u.Building&&AreHostile(team,u.Team)&&CanSee(team,u));
         int tankScreen=Teams[team].Faction==Faction.Resonance?2:3;
         if((exposedStructures||StrategyFor(team)?.Production=="siege")&&siege<Math.Max(1,tanks/tankScreen))return Kind.Artillery;

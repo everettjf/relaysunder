@@ -7,7 +7,7 @@ public partial class Main
 {
     private async System.Threading.Tasks.Task AuditBuildingLibrary()
     {
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Shots.Clear();sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new Vector2(3+owner*10,3);
         var kinds=new[]{Kind.Sentinel,Kind.PhotonArray,Kind.Aegis,Kind.Shipyard,Kind.ChronoChamber,Kind.FieldEmitter};
         int count=0;
@@ -21,7 +21,7 @@ public partial class Main
             unit.Hp*=.8f;count++;
         }
         if(count!=14)throw new Exception($"Expected 14 static building variants, got {count}");
-        sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+        sim.RefreshVision();terrainGeometry.Invalidate();
         camera.Zoom=1;camera.Offset=Vector2.Zero;var focus=Project(new Vector2(36,40));
         foreach(float zoom in new[]{.85f,1.4f})
         {
@@ -36,8 +36,8 @@ public partial class Main
     private async System.Threading.Tasks.Task AuditOwnershipMarkers()
     {
         sim=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id%3)}))){ComputerEnabled=false};
-        terrainStyleWorld=null;terrainRockCount=-1;
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+        terrainGeometry.Invalidate();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
         for(int owner=0;owner<6;owner++)
         {
             var point=new Vector2(24+owner*3,36-owner*3);

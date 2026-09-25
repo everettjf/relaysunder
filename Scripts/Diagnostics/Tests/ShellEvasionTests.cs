@@ -8,7 +8,7 @@ public static class ShellEvasionTests
     {
         foreach(Faction? sourceFaction in new Faction?[]{null,Faction.Resonance,Faction.Bastion})
         {
-            var impact=new Simulation(){ComputerEnabled=false};impact.Units.RemoveAll(u=>!u.Building);
+            var impact=new Simulation(){ComputerEnabled=false};impact.MutableUnits.RemoveAll(u=>!u.Building);
             var victim=impact.Spawn(0,Kind.Tank,new(12,12));impact.Order(victim,"hold",-1,victim.Position,"Impact test",true);
             impact.Shells.Add(new(1,new(16,12),victim.Position,0,.5f,SourceFaction:sourceFaction));
             var saved=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(impact.Snapshot())));
@@ -19,7 +19,7 @@ public static class ShellEvasionTests
         }
         foreach(int railRevision in new[]{11,12})
         {
-            var rail=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=railRevision};rail.Rocks.Clear();rail.Units.RemoveAll(u=>!u.Building);
+            var rail=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=railRevision};rail.Rocks.Clear();rail.MutableUnits.RemoveAll(u=>!u.Building);
             var gun=rail.Spawn(0,Kind.Artillery,new(12,12));gun.Deployed=2;
             var target=rail.Spawn(1,Kind.Harvester,new(16,12));var bystander=rail.Spawn(1,Kind.Harvester,new(16,12.4f));
             rail.Order(gun,"attack",target.Id,target.Position,"Rail test",true);gun.Deployed=2;rail.RefreshVision();
@@ -32,7 +32,7 @@ public static class ShellEvasionTests
         }
         foreach(int armorRevision in new[]{11,12})
         {
-            var duel=new Simulation(playerFaction:Faction.Veil,enemyFaction:Faction.Bastion){ComputerEnabled=false,ParticipantRulesRevision=armorRevision};duel.Rocks.Clear();duel.Units.RemoveAll(u=>!u.Building);
+            var duel=new Simulation(playerFaction:Faction.Veil,enemyFaction:Faction.Bastion){ComputerEnabled=false,ParticipantRulesRevision=armorRevision};duel.Rocks.Clear();duel.MutableUnits.RemoveAll(u=>!u.Building);
             var armorBattery=duel.Spawn(0,Kind.Artillery,new(12,12));var armored=duel.Spawn(1,Kind.Tank,new(16,12));
             duel.Order(armorBattery,"attack",armored.Id,armored.Position,"Armor interaction",true);armorBattery.Deployed=2;
             duel.Order(armored,"hold",-1,armored.Position,"Armor interaction",true);armored.BraceTimer=1.5f;duel.RefreshVision();
@@ -40,14 +40,14 @@ public static class ShellEvasionTests
             check(Math.Abs(before-armored.Hp-(armorRevision==12?24:30))<.001f,
                 "precision artillery direct hit respects stationary armor while legacy area shell bypasses it");
         }
-        var obstructed=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=12};obstructed.Rocks.Clear();obstructed.Units.RemoveAll(u=>!u.Building);
+        var obstructed=new Simulation(playerFaction:Faction.Veil){ComputerEnabled=false,ParticipantRulesRevision=12};obstructed.Rocks.Clear();obstructed.MutableUnits.RemoveAll(u=>!u.Building);
         var blockedGun=obstructed.Spawn(0,Kind.Artillery,new(12,12));var blockedTarget=obstructed.Spawn(1,Kind.Harvester,new(16,12));
         obstructed.Rocks.Add(new(14,12));obstructed.Order(blockedGun,"hold",-1,blockedGun.Position,"Rail obstruction",true);blockedGun.Deployed=2;obstructed.RefreshVision();
         float blockedHp=blockedTarget.Hp;obstructed.Tick(1f/30);
         check(blockedTarget.Hp==blockedHp&&blockedGun.LastVisualShotAt<obstructed.Time,"precision rail cannot fire through blocking terrain");
         foreach(int pulseRevision in new[]{12,13})
         {
-            var pulse=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=pulseRevision};pulse.Rocks.Clear();pulse.Units.RemoveAll(u=>!u.Building);
+            var pulse=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=pulseRevision};pulse.Rocks.Clear();pulse.MutableUnits.RemoveAll(u=>!u.Building);
             var pulseGun=pulse.Spawn(0,Kind.Artillery,new(12,12));var pulseVictim=pulse.Spawn(1,Kind.Tank,new(16,12));
             var focusAlly=pulse.Spawn(0,Kind.Tank,new(12,13));
             pulse.Order(pulseGun,"attack",pulseVictim.Id,pulseVictim.Position,"Pulse test",true);pulseGun.Deployed=2;
@@ -80,7 +80,7 @@ public static class ShellEvasionTests
             pulse.Time=pulseVictim.PulseUntil;
             check(!pulse.ArtilleryPulseActive(pulseVictim),"artillery disruption expires without removing player control");
         }
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var tactical=sim.Spawn(0,Kind.Infantry,new(8,8));tactical.AiLevel=1;
         var basic=sim.Spawn(0,Kind.Infantry,new(8,12));basic.AiLevel=0;
         var manual=sim.Spawn(0,Kind.Infantry,new(12,8));
@@ -94,7 +94,7 @@ public static class ShellEvasionTests
         check(tactical.Revision==revision,"shell evasion: active dodge does not churn orders");
         for(int i=0;i<40;i++){sim.TickHybridAi();sim.Tick(1f/30);}
         check(tactical.Hp==tactical.MaxHp&&basic.Hp<basic.MaxHp&&manual.Hp<manual.MaxHp,"shell evasion: actual movement avoids damage while stationary units are hit");
-        var siege=new Simulation(expandedMap:false){ComputerEnabled=false};siege.Rocks.Clear();siege.Units.RemoveAll(u=>!u.Building);
+        var siege=new Simulation(expandedMap:false){ComputerEnabled=false};siege.Rocks.Clear();siege.MutableUnits.RemoveAll(u=>!u.Building);
         var battery=siege.Spawn(0,Kind.Artillery,new(8,10));
         siege.Spawn(0,Kind.Wisp,new(11,10));
         var tower=siege.Spawn(1,Kind.PhotonArray,new(14,10));
@@ -111,7 +111,7 @@ public static class ShellEvasionTests
         miner=mining.Get(miner.Id)!;
         for(int i=0;i<900;i++){mining.TickHybridAi();mining.Tick(1f/30);}
         check(miner.Action=="harvest"&&miner.Source=="Economy"&&mining.Teams[0].Earned>0,"shell evasion: saved miner resumes work and delivers cargo without model");
-        var attack=new Simulation(expandedMap:false){Time=200};attack.Rocks.Clear();attack.Units.RemoveAll(u=>!u.Building);
+        var attack=new Simulation(expandedMap:false){Time=200};attack.Rocks.Clear();attack.MutableUnits.RemoveAll(u=>!u.Building);
         var raider=attack.Spawn(1,Kind.Tank,new(12,10));
         attack.Order(raider,"advance",-1,attack.Base(0).Position,"Standing mission");raider.Source="Rules";
         attack.Shells.Add(new(0,new(6,10),raider.Position,200,201.2f));attack.RefreshVision();attack.TickHybridAi();

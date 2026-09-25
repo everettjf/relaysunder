@@ -6,7 +6,7 @@ public static class MissileDefenseTests
 {
     private static (Simulation Sim,Unit Defense,Unit Target,Unit Power) Fixture()
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         var power=sim.Spawn(0,Kind.PowerPlant,new(5,12));var target=sim.Spawn(0,Kind.Refinery,new(8,8));var defense=sim.Spawn(0,Kind.Aegis,new(8,10));sim.RefreshVision();
         return(sim,defense,target,power);
     }

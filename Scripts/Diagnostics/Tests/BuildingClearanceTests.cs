@@ -6,9 +6,9 @@ internal static class BuildingClearanceTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         var current=new Simulation(){ComputerEnabled=false};
-        current.Units.RemoveAll(u=>!u.Building);current.Rocks.Clear();current.Water.Clear();
+        current.MutableUnits.RemoveAll(u=>!u.Building);current.Rocks.Clear();current.Water.Clear();
         var center=current.Base(0).Position;
         check(current.BuildSiteRequirement(0,Kind.PowerPlant,center+new Vector2(3,0))=="Leave more space between buildings.",
             "building clearance: current maps reserve a wider three-tile boundary");
@@ -20,7 +20,7 @@ internal static class BuildingClearanceTests
         check(s.Build(0,Kind.PowerPlant,new(5,12),out _),"building clearance: diagonal clearance still permits a real paid build");
         // Existing saves may contain the former legal two-tile spacing. Keep them
         // playable; only future placement uses the new clearance.
-        var old=new Simulation(expandedMap:false){ComputerEnabled=false};old.Units.RemoveAll(u=>!u.Building);old.Rocks.Clear();
+        var old=new Simulation(expandedMap:false){ComputerEnabled=false};old.MutableUnits.RemoveAll(u=>!u.Building);old.Rocks.Clear();
         var legacy=old.Spawn(0,Kind.PowerPlant,new(2,12));
         var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(old.Snapshot())));
         check(restored.Get(legacy.Id)?.Position==legacy.Position&&restored.Has(0,Kind.PowerPlant),

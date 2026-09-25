@@ -7,7 +7,7 @@ internal static class MiningProductionTests
     internal static void Run(Action<bool,string> check)
     {
         var routing=new Simulation(expandedMap:false){ComputerEnabled=false};
-        routing.Rocks.Clear();routing.Units.RemoveAll(u=>!u.Building);routing.Ores.Clear();
+        routing.Rocks.Clear();routing.MutableUnits.RemoveAll(u=>!u.Building);routing.Ores.Clear();
         var near=new Ore(10000,new(6,8));var far=new Ore(10001,new(3,13));
         routing.Ores.Add(near);routing.Ores.Add(far);
         var worker=routing.Spawn(0,Kind.Harvester,new(4,8));routing.Spawn(0,Kind.Refinery,new(3,11));routing.RefreshVision();
@@ -22,7 +22,7 @@ internal static class MiningProductionTests
         routing.Rocks.Remove(new(5,8));worker.Position=new(4,8);
         check(routing.PreferredOre(worker)==near&&routing.AssignMining(worker,near.Id,out _),"ore routing: cleared route restores field selection and manual assignment");
         var delivery=new Simulation(expandedMap:false){ComputerEnabled=false};
-        delivery.Rocks.Clear();delivery.Units.RemoveAll(u=>!u.Building);delivery.Ores.Clear();
+        delivery.Rocks.Clear();delivery.MutableUnits.RemoveAll(u=>!u.Building);delivery.Ores.Clear();
         var blocked=delivery.Spawn(0,Kind.Refinery,new(6,8));
         var accessible=delivery.Spawn(0,Kind.Refinery,new(3,13));
         foreach(var d in new[]{Vector2I.Right,Vector2I.Down,Vector2I.Left,Vector2I.Up})delivery.Rocks.Add(Simulation.Cell(blocked.Position)+d);
@@ -38,7 +38,7 @@ internal static class MiningProductionTests
         delivery.Rocks.Remove(new(5,8));
         for(int i=0;i<900&&loaded.Cargo>0;i++)delivery.Tick(1f/30);
         check(loaded.Cargo==0&&delivery.Teams[0].Earned==320,"mining delivery: opening a route automatically resumes cargo delivery");
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         s.Ores.Clear();s.Ores.Add(new(10000,new(3,6)));s.Ores.Add(new(10001,new(10,14)));
         var home=s.Spawn(0,Kind.Refinery,new(3,8));var forward=s.Spawn(0,Kind.Refinery,new(10,12));
         s.Spawn(0,Kind.PowerPlant,new(5,10));s.RefreshVision();s.Teams[0].Credits=1000;

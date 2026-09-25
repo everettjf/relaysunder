@@ -5,7 +5,7 @@ public static class MissileStandingOrdersTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         var carrier=sim.Spawn(0,Kind.Atlas,new(6,8));var power=sim.Spawn(1,Kind.PowerPlant,new(14,8));
         var infantry=sim.Spawn(1,Kind.Infantry,new(10,8));var eye=sim.Spawn(0,Kind.Wisp,new(13,8));
         sim.RefreshVision();sim.TickHybridAi();
@@ -22,7 +22,7 @@ public static class MissileStandingOrdersTests
         check(carrier.Source=="Player"&&carrier.Revision==revision,"manual carrier reposition retains priority");
         carrier.LockUntil=0;sim.Order(carrier,"advance",-1,sim.Base(1).Position,"Model maneuver");revision=carrier.Revision;sim.TickHybridAi();
         check(carrier.Source=="Ollama"&&carrier.Revision==revision,"explicit model carrier maneuver retains priority");
-        var group=new Simulation(expandedMap:false){Time=200};group.Units.RemoveAll(u=>!u.Building);group.Rocks.Clear();
+        var group=new Simulation(expandedMap:false){Time=200};group.MutableUnits.RemoveAll(u=>!u.Building);group.Rocks.Clear();
         var battery=group.Spawn(1,Kind.Atlas,new(16,10));
         for(int i=0;i<4;i++)group.Spawn(1,Kind.Tank,new(16+i*.3f,11));
         group.TickGroundStandingOrders();

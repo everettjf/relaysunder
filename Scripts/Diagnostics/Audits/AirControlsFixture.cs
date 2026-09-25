@@ -7,7 +7,7 @@ public partial class Main
     private void StartAirControlsFixture()
     {
         airControlsFixture=true;sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Teams[0].Credits=3000;
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Teams[0].Credits=3000;
         sim.Spawn(0,Kind.PowerPlant,new(3,12));sim.Spawn(0,Kind.Barracks,new(5,12));
         var bay=sim.Spawn(0,Kind.DroneBay,new(8,8));
         bool hornet=OS.GetCmdlineUserArgs().Contains("--hornet-controls-fixture");

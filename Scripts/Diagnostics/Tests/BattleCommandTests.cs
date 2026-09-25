@@ -10,6 +10,10 @@ public static class BattleCommandTests
     {
         var world=new Simulation { ComputerEnabled=false,Recording=true };
         var session=new BattleSession { World=world };
+        var invalidOwner=session.Commands.Execute(new SurrenderCommand(-1));
+        check(!invalidOwner.Accepted&&invalidOwner.Failure==CommandFailure.InvalidOwner,"command result identifies invalid owner");
+        foreach(var action in Enum.GetValues<UnitAction>())
+            check(UnitActions.TryParse(UnitActions.ToWire(action),out var decoded)&&decoded==action,"domain action wire round trip: "+action);
         var unit=world.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry);
         var goal=unit.Position+new Vector2(2,0);
         int revision=unit.Revision,entries=world.Replay.Count;
@@ -28,6 +32,13 @@ public static class BattleCommandTests
             unit.Action=="hold"&&unit.LockUntil==0&&unit.Orders.Count==0,"guard clears pending mission and enables local reactions");
         var selection=new System.Collections.Generic.HashSet<int>{unit.Id,world.Base(1).Id};
         var selectedStatus=session.Queries.SelectedUnits(0,selection);
+        var core=world.Base(0);
+        var condition=session.Queries.Building(core.Id);
+        core.DisabledUntil=world.Time+5;
+        check(condition.BlackoutRemaining==0&&session.Queries.Building(core.Id).BlackoutRemaining==5,"building query isolates operational state from live mutation");
+        core.DisabledUntil=0;
+        var guard=session.Commands.Execute(new PlayerControlCommand(0,unit.Id,PlayerControl.Guard));
+        check(guard.Accepted&&guard.Failure==CommandFailure.None&&guard.Message=="","successful command result never carries stale rejection text");
         check(selectedStatus.Length==1&&selectedStatus[0].Id==unit.Id,"selection query excludes foreign units");
         float oldHp=unit.Hp;unit.Hp-=1;
         check(selectedStatus[0].Hp==oldHp&&session.Queries.SelectedUnits(0,selection)[0].Hp==oldHp-1,

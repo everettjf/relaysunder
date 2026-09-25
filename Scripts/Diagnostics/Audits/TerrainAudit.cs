@@ -18,11 +18,11 @@ public partial class Main
             for(int index=0;index<Maps.All.Length;index++)
             {
                 sim=new Simulation(index){ComputerEnabled=false};
-                terrainStyleWorld=null;terrainRockCount=-1;
+                terrainGeometry.Invalidate();
                 RefreshTerrainStyle();
-                if(sim.Rocks.Count>0&&mesaRuns.Length==0)throw new Exception($"Rock set produced no plateau geometry on map {index}");
+                if(sim.Rocks.Count>0&&terrainGeometry.mesaRuns.Length==0)throw new Exception($"Rock set produced no plateau geometry on map {index}");
                 var covered=new Dictionary<Vector2I,int>();
-                foreach(var run in mesaRuns)
+                foreach(var run in terrainGeometry.mesaRuns)
                 {
                     if(run[1].X<=run[0].X||run[2].Y<=run[0].Y)throw new Exception("Plateau run is not a rectangle");
                     for(int x=Mathf.RoundToInt(run[0].X+.5f);x<=Mathf.RoundToInt(run[1].X-.5f);x++)
@@ -32,11 +32,21 @@ public partial class Main
                         covered.TryGetValue(cell,out int prior);covered[cell]=prior+1;
                     }
                 }
-                mesas+=mesaRuns.Length;
+                mesas+=terrainGeometry.mesaRuns.Length;
                 // The raised runs cover the rock set exactly, and — on a map that authors its own elevation —
                 // also the authored high ground, because the renderer takes the higher of the two levels.
                 var raised=sim.Rocks.Concat(Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height)
                     .Select(y=>new Vector2I(x,y))).Where(cell=>sim.ElevationAt(cell)>=1)).ToHashSet();
+                bool authoredLandscape=sim.Map.LayoutRevision>0;
+                if(authoredLandscape)
+                {
+                    // Authored maps draw continuous hill quads, including their one-cell slope apron.
+                    // Decorative rock footprints have their own landscape objects, not mesa bodies.
+                    var highGround=raised.Where(cell=>sim.ElevationAt(cell)>0).ToArray();
+                    raised=highGround.SelectMany(cell=>Enumerable.Range(-1,3).SelectMany(dx=>
+                        Enumerable.Range(-1,3).Select(dy=>cell+new Vector2I(dx,dy))))
+                        .Where(cell=>sim.Terrain(cell)).ToHashSet();
+                }
                 if(covered.Count!=raised.Count||covered.Any(pair=>pair.Value!=1||!raised.Contains(pair.Key)))
                     throw new Exception($"Plateau runs do not cover the rock set and authored elevation exactly on map {index}");
                 // Decorative rock height derives from rock cells, while authored walkable elevation also
@@ -49,15 +59,19 @@ public partial class Main
                     if(level==1)level1++;else if(level==2)level2++;
                     else throw new Exception($"Rock cell has no terrain height on map {index}: {rock}");
                 }
-                for(int run=0;run<mesaRuns.Length;run++)
+                for(int run=0;run<terrainGeometry.mesaRuns.Length;run++)
                 {
-                    float expected=(HeightAt(Mathf.RoundToInt(mesaRuns[run][0].X+.5f),Mathf.RoundToInt(mesaRuns[run][0].Y+.5f)))*MesaStep;
-                    if(Math.Abs(mesaRunHeight[run]-expected)>.01f)throw new Exception("Plateau run height does not match its cells");
-                    if(mesaRunHeight[run]>MesaStep)high++;
+                    var cell=Simulation.Cell(terrainGeometry.mesaRuns[run][0]+Vector2.One*.5f);
+                    float expected=authoredLandscape
+                        ? Enumerable.Range(-1,3).SelectMany(dx=>Enumerable.Range(-1,3)
+                            .Select(dy=>sim.ElevationAt(cell+new Vector2I(dx,dy)))).Max()*MesaStep
+                        : HeightAt(cell.X,cell.Y)*MesaStep;
+                    if(Math.Abs(terrainGeometry.mesaRunHeight[run]-expected)>.01f)throw new Exception("Plateau run height does not match its cells");
+                    if(terrainGeometry.mesaRunHeight[run]>MesaStep)high++;
                 }
-                if(level2>0&&high==0)throw new Exception($"Interior rock did not raise any run on map {index}");
+                if(!authoredLandscape&&level2>0&&high==0)throw new Exception($"Interior rock did not raise any run on map {index}");
                 var seenRamps=new HashSet<Vector2I>();
-                foreach(var ramp in terrainRamps)
+                foreach(var ramp in terrainGeometry.terrainRamps)
                 {
                     if(!seenRamps.Add(ramp))throw new Exception($"Duplicate scree ramp on map {index}");
                     if(!sim.Terrain(ramp))throw new Exception($"Scree ramp is not walkable land at {ramp}");
@@ -68,18 +82,18 @@ public partial class Main
                         // Either a long rock cliff (the derived scree) or an authored height difference the
                         // ramp is there to join.
                         if(sim.ElevationAt(next)>sim.ElevationAt(ramp)){cliff=true;break;}
-                        if(HeightAt(next.X,next.Y)>=1&&RockRunLength(next,direction)>=3){cliff=true;break;}
+                        if(HeightAt(next.X,next.Y)>=1&&terrainGeometry.RockRunLength(next,direction)>=3){cliff=true;break;}
                     }
                     if(!cliff)throw new Exception($"Scree ramp at {ramp} is not at the foot of a cliff or a level step");
                 }
-                if(terrainRamps.Count>MaxRamps)throw new Exception("Ramp layer exceeded its cap");
+                if(terrainGeometry.terrainRamps.Count>MaxRamps)throw new Exception("Ramp layer exceeded its cap");
                 // Rebuilding the cache must produce the same height field and ramps.
-                var levels=terrainLevel.ToArray();var ramps=terrainRamps.ToArray();
-                terrainStyleWorld=null;terrainRockCount=-1;RefreshTerrainStyle();
-                if(!levels.SequenceEqual(terrainLevel)||!ramps.SequenceEqual(terrainRamps))
+                var levels=terrainGeometry.terrainLevel.ToArray();var ramps=terrainGeometry.terrainRamps.ToArray();
+                terrainGeometry.Invalidate();RefreshTerrainStyle();
+                if(!levels.SequenceEqual(terrainGeometry.terrainLevel)||!ramps.SequenceEqual(terrainGeometry.terrainRamps))
                     throw new Exception($"Terrain height is not deterministic on map {index}");
-                rampsTotal+=terrainRamps.Count;levelOne+=level1;levelTwo+=level2;
-                foreach(var road in roads)
+                rampsTotal+=terrainGeometry.terrainRamps.Count;levelOne+=level1;levelTwo+=level2;
+                foreach(var road in terrainGeometry.roads)
                 {
                     if(road.Length<2)throw new Exception("Road has fewer than two points");
                     for(int i=0;i<road.Length;i++)if(!sim.Terrain(Simulation.Cell(road[i])))throw new Exception("Road leaves usable land");
@@ -89,16 +103,19 @@ public partial class Main
                         if(!SegmentStaysOnLand(road[i],road[i+1]))throw new Exception("Road segment crosses rock or water");
                     }
                 }
-                if(decals.Length>MaxDecals+MaxSpeckle)throw new Exception("Decal layer exceeded its cap");
-                foreach(var decal in decals)if(!sim.Terrain(Simulation.Cell(decal.Position)))throw new Exception("Decal is not on usable land");
+                if(terrainGeometry.decals.Length>MaxDecals+MaxSpeckle)throw new Exception("Decal layer exceeded its cap");
+                foreach(var decal in terrainGeometry.decals)if(!sim.Terrain(Simulation.Cell(decal.Position)))throw new Exception("Decal is not on usable land");
                 // A cap applied in scan order would fill up on the northern rows of a large map.
-                int north=decals.Count(decal=>decal.Position.Y<sim.Height*.5f);
-                if(decals.Length>=40&&(north<decals.Length*.25f||north>decals.Length*.75f))
-                    throw new Exception($"Decals are not spread across map {index} (north={north}/{decals.Length})");
+                int north=terrainGeometry.decals.Count(decal=>decal.Position.Y<sim.Height*.5f);
+                var usable=Enumerable.Range(0,sim.Width).SelectMany(x=>Enumerable.Range(0,sim.Height)
+                    .Select(y=>new Vector2I(x,y))).Where(sim.Terrain).ToArray();
+                float northLand=(float)usable.Count(cell=>cell.Y<sim.Height*.5f)/Math.Max(1,usable.Length);
+                if(terrainGeometry.decals.Length>=40&&Math.Abs((float)north/terrainGeometry.decals.Length-northLand)>.25f)
+                    throw new Exception($"Decals are not spread across usable land on map {index} (north={north}/{terrainGeometry.decals.Length}, land={northLand:P0})");
             }
             GD.Print($"TERRAIN_GEOMETRY_OK {Maps.All.Length} maps, {mesas} merged plateau runs ({levelOne} rim cells, {levelTwo} interior cells), {rampsTotal} scree ramps and {roadSegments} road segments on land");
         }
-        finally{sim=previousSim;terrainStyleWorld=null;terrainRockCount=-1;}
+        finally{sim=previousSim;terrainGeometry.Invalidate();}
     }
     private bool SegmentStaysOnLand(Vector2 from,Vector2 to)
     {
@@ -158,7 +175,7 @@ public partial class Main
                     for(int column=0;column<kinds.Length;column++)
                         sim.Spawn(0,kinds[column],origin+new Vector2(column*2.4f,row*2.6f));
                 }
-                sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+                sim.RefreshVision();terrainGeometry.Invalidate();
                 foreach(float zoom in new[]{.85f,1.4f})
                 {
                     camera.Zoom=1;camera.Offset=Vector2.Zero;
@@ -176,7 +193,7 @@ public partial class Main
         {
             sim=previousSim;camera.Offset=previousOffset;camera.Zoom=previousZoom;
             paused=previousPaused;spectatorOwner=previousViewer;terrainComparisonCapture=false;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
         }
     }
     // Freeze one coastal fixture for both render paths: only presentation changes between shots.
@@ -194,7 +211,7 @@ public partial class Main
             sim.Spawn(0,Kind.Tank,core+new Vector2(-1,3));
             sim.Spawn(0,Kind.Infantry,core+new Vector2(0,3));
             sim.Spawn(0,Kind.Hornet,core+new Vector2(-2,4));
-            sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+            sim.RefreshVision();terrainGeometry.Invalidate();
             foreach(float zoom in new[]{.85f,1.4f})
             {
                 camera.Zoom=1;camera.Offset=Vector2.Zero;
@@ -215,7 +232,7 @@ public partial class Main
         {
             sim=previousSim;camera.Offset=previousOffset;camera.Zoom=previousZoom;
             paused=previousPaused;legacyTerrainBands=previousBands;spectatorOwner=previousViewer;terrainComparisonCapture=false;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
         }
     }
     // Review fixture for the height model: a wide mass with a raised spine beside a one-cell wall, so a
@@ -228,7 +245,7 @@ public partial class Main
         try
         {
             sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-            sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
             sim.Spawn(0,Kind.Base,new(3,3));
             for(int x=6;x<=10;x++)for(int y=6;y<=10;y++)sim.Rocks.Add(new Vector2I(x,y));
             for(int y=6;y<=12;y++)sim.Rocks.Add(new Vector2I(13,y));
@@ -238,20 +255,20 @@ public partial class Main
             camera.Offset=Vector2.Zero;camera.Zoom=1;
             var target=Project(new Vector2(9,9));
             camera.Zoom=1.2f;camera.Offset=battleCenter-target*camera.Zoom;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
             GetWindow().GrabFocus();
             using var frame=await TerrainShot();
             SaveTerrainShot(frame,"terrain-height-levels");
-            int raised=0;foreach(float height in mesaRunHeight)if(height>MesaStep)raised++;
-            if(raised==0||terrainRamps.Count==0)
+            int raised=0;foreach(float height in terrainGeometry.mesaRunHeight)if(height>MesaStep)raised++;
+            if(raised==0||terrainGeometry.terrainRamps.Count==0)
                 throw new Exception("Height fixture produced no raised spine or scree ramps");
-            GD.Print($"TERRAIN_HEIGHT_OK raisedRuns={raised} runs={mesaRuns.Length} ramps={terrainRamps.Count}");
+            GD.Print($"TERRAIN_HEIGHT_OK raisedRuns={raised} runs={terrainGeometry.mesaRuns.Length} ramps={terrainGeometry.terrainRamps.Count}");
         }
         finally
         {
             sim=previousSim;camera.Offset=previousOffset;camera.Zoom=previousZoom;
             running=previousRunning;paused=previousPaused;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
         }
     }
     private async Task AuditTerrainOcclusion()
@@ -262,7 +279,7 @@ public partial class Main
         try
         {
             sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-            sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
             sim.Spawn(0,Kind.Base,new(3,3));
             // A structure behind the plateau and a soldier in front of it. A one-tile plateau's raised
             // top face is 12 px high, which is taller than a soldier's body reaches but well inside a
@@ -278,7 +295,7 @@ public partial class Main
             camera.Offset=Vector2.Zero;camera.Zoom=1;
             var target=Project(new Vector2(7,9));
             camera.Zoom=1.4f;camera.Offset=battleCenter-target*camera.Zoom;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
             using var clean=await TerrainShot();
             sim.Rocks.Add(new Vector2I(7,9));
             using var rocky=await TerrainShot();
@@ -292,9 +309,9 @@ public partial class Main
             // The old full silhouette rectangle included background and anti-aliased shoulder edges.
             // Sample the opaque inner chest plate; verify the sample with the soldier removed as well.
             var frontBox=SpriteBox(front,new Rect2(-2,-13,4,4),pixelScale,rocky);
-            sim.Units.Remove(front);
+            sim.MutableUnits.Remove(front);
             using var withoutFront=await TerrainShot();
-            sim.Units.Add(front);
+            sim.MutableUnits.Add(front);
             int coverage=0;
             for(int y=frontBox.Position.Y;y<frontBox.End.Y;y++)
             for(int x=frontBox.Position.X;x<frontBox.End.X;x++)
@@ -321,7 +338,7 @@ public partial class Main
         {
             sim=previousSim;camera.Offset=previousOffset;camera.Zoom=previousZoom;
             running=previousRunning;paused=previousPaused;
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
         }
     }
     private Rect2I SpriteBox(Unit unit,Rect2 local,float pixelScale,Image frame)

@@ -34,9 +34,9 @@ public partial class Main
             for(int page=0;page<manualPages;page++)
             {
                 ShowManualPage(page);
-                if(!Loc.Has(ManualPages[page])||manualText.Text==ManualPages[page])
+                if(!Loc.Has(FieldManualContent.Pages[page])||manualText.Text==FieldManualContent.Pages[page])
                     throw new Exception($"Manual page {page} has no Chinese body");
-                if(manualText.Text!=Loc.T(ManualPages[page]))throw new Exception($"Manual page {page} did not use its translation");
+                if(manualText.Text!=Loc.T(FieldManualContent.Pages[page]))throw new Exception($"Manual page {page} did not use its translation");
             }
             if(running||sidebar.Visible)throw new Exception("The locale audit disturbed the menu state");
             ShowManualPage(0);

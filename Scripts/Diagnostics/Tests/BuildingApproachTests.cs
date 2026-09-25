@@ -5,7 +5,7 @@ public static class BuildingApproachTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var cover=new Simulation(expandedMap:false){ComputerEnabled=false};cover.Rocks.Clear();cover.Units.RemoveAll(u=>!u.Building);
+        var cover=new Simulation(expandedMap:false){ComputerEnabled=false};cover.Rocks.Clear();cover.MutableUnits.RemoveAll(u=>!u.Building);
         var damaged=cover.Spawn(0,Kind.Factory,new(10,10));damaged.Hp=300;
         var medic=cover.Spawn(0,Kind.Medic,new(8,10));cover.Rocks.Add(new(9,10));
         cover.Order(medic,"repair",damaged.Id,damaged.Position,"Manual repair behind cover",true);
@@ -13,7 +13,7 @@ public static class BuildingApproachTests
         check(damaged.Hp==300&&cover.Teams[0].Credits==funds,"repair cannot cross rock cover or charge for blocked work");
         for(int i=0;i<300;i++)cover.Tick(1f/30);
         check(damaged.Hp>300&&cover.ClearShot(medic.Position,damaged.Position),"manual repair follows route around cover before restoring health");
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var target=sim.Spawn(0,Kind.Factory,new(10,10));target.Hp=300;
         foreach(var rock in new[]{new Vector2I(8,10),new Vector2I(9,9),new Vector2I(9,11)})sim.Rocks.Add(rock);
         var rover=sim.Spawn(0,Kind.Medic,new(7,10));

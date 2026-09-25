@@ -9,7 +9,7 @@ public partial class Main
     {
         metrics.missingBodyRenderers=new();
         sim=new Simulation(2){ComputerEnabled=false,Time=100};
-        sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
+        sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();model=RulesOnlyModel;
         var roster=Content.Troops.Concat(new[]{Kind.Turret,Kind.Sentinel,Kind.PhotonArray,Kind.Aegis}).ToArray();
         var actors=new System.Collections.Generic.List<Unit>();int index=0;
         foreach(int team in new[]{0,1})foreach(var kind in roster)
@@ -49,7 +49,7 @@ public partial class Main
         await Heading(Mathf.Pi/4);await capture("rotation-diagonal");
         // The full roster extends beyond a small window. Isolate strike aircraft
         // so their appearance is inspectable, not just present in the actor list.
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base&&!new[]{Kind.Skyhammer,Kind.Marauder,Kind.Lifter}.Contains(u.Kind));
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base&&!new[]{Kind.Skyhammer,Kind.Marauder,Kind.Lifter}.Contains(u.Kind));
         var aircraft=sim.Units.Where(u=>!u.Building).ToArray();
         for(int i=0;i<aircraft.Length;i++)
         {
@@ -68,7 +68,7 @@ public partial class Main
         for(int turn=0;turn<4;turn++)
         {await Heading(turn*Mathf.Pi/2);await capture($"strike-air-loaded-{turn}");}
         // Isolated support/defense sheet keeps both teams visible in small windows.
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);actors.Clear();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);actors.Clear();
         var reviewKinds=new[]{Kind.Infantry,Kind.Rocket,Kind.Turret,Kind.Sentinel,Kind.PhotonArray,Kind.Aegis};
         for(int team=0;team<2;team++)for(int role=0;role<reviewKinds.Length;role++)
         {
@@ -79,7 +79,7 @@ public partial class Main
         for(int turn=0;turn<4;turn++)
         {await Heading(turn*Mathf.Pi/2);await capture($"infantry-defense-heading-{turn}");}
         sim=new Simulation(3,expandedMap:true){ComputerEnabled=false};
-        sim.Units.RemoveAll(u=>!u.Building);selected.Clear();
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
         var airKinds=new[]{Kind.Wisp,Kind.Hornet,Kind.Kestrel,Kind.Skyhammer,Kind.Marauder,Kind.Lifter};
         var formation=Enumerable.Range(0,64).Select(i=>sim.Spawn(0,airKinds[i%6],new Vector2(35+i%8*1.25f,20+i/8*1.25f))).ToArray();
         var slots=sim.FormationSlots(formation,new Vector2(48,30));

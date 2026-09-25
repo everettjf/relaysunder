@@ -42,7 +42,7 @@ public static class ComputerNavyTests
         var ships=sim.Units.Where(u=>u.Team==1&&u.Kind==Kind.Tidebreaker&&u.Ready).ToArray();
         check(ships.Length==2&&sim.CountWithQueues(1,Kind.Tidebreaker)==2,"computer completes two frigates and respects fleet cap");
         check(ships.All(u=>sim.SeaWalkable(Simulation.Cell(u.Position))),"computer-produced frigates remain on water");
-        var raid=new Simulation(2,expandedMap:false){Time=240,ComputerEnabled=false};raid.Units.RemoveAll(u=>!u.Building);
+        var raid=new Simulation(2,expandedMap:false){Time=240,ComputerEnabled=false};raid.MutableUnits.RemoveAll(u=>!u.Building);
         var frigate=raid.Spawn(1,Kind.Tidebreaker,new(21,3));
         var coastal=raid.Spawn(0,Kind.Refinery,new(6,6));raid.RefreshVision();
         check(!raid.CanSee(1,coastal),"naval patrol fixture begins with hidden coastal target");
@@ -57,7 +57,7 @@ public static class ComputerNavyTests
         raid.Order(frigate,"move",-1,new(18,2),"Model maneuver");frigate.Source="Model";revision=frigate.Revision;
         raid.TickHybridAi();check(frigate.Source=="Model"&&frigate.Revision==revision,"naval patrol preserves explicit model maneuver");
 
-        var explored=new Simulation(2,expandedMap:false){Time=180};explored.Units.RemoveAll(u=>!u.Building);explored.Teams[1].Credits=0;
+        var explored=new Simulation(2,expandedMap:false){Time=180};explored.MutableUnits.RemoveAll(u=>!u.Building);explored.Teams[1].Credits=0;
         var patrol=explored.Spawn(1,Kind.Tidebreaker,new(21,3));
         var coastalTarget=explored.Spawn(0,Kind.Refinery,new(6,6));
         for(int x=0;x<explored.Width;x++)for(int y=0;y<explored.Height;y++)explored.Explored[1,x,y]=true;

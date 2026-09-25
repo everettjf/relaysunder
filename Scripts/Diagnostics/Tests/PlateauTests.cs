@@ -10,7 +10,7 @@ public static class PlateauTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(0,expandedMap:false){ComputerEnabled=false};
-        sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+        sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
         // Both cores are required by the save format, so the fixture keeps one per team.
         sim.Spawn(0,Kind.Base,new(2,2));sim.Spawn(1,Kind.Base,new(21,17));
         var walker=sim.Spawn(0,Kind.Tank,new(6,10));
@@ -54,7 +54,7 @@ public static class PlateauTests
         check(sim.HeightStep(new Vector2I(15,14),new Vector2I(16,14)),"plateau: a ramp beside a cliff still joins one level");
         // High ground sees one tile further than the plain.
         var plain=new Simulation(0,expandedMap:false){ComputerEnabled=false};
-        plain.Units.Clear();plain.Rocks.Clear();plain.Water.Clear();
+        plain.MutableUnits.Clear();plain.Rocks.Clear();plain.Water.Clear();
         var lookout=plain.Spawn(0,Kind.Infantry,new(10,10));plain.RefreshVision();
         int before=Enumerable.Range(0,plain.Width*plain.Height).Count(i=>plain.Visible[0,i%plain.Width,i/plain.Width]);
         plain.SetElevation(new Vector2I(10,10),2);plain.RefreshVision();

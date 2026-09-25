@@ -8,12 +8,12 @@ public static class ExhaustedEconomyTests
     {
         Simulation Fixture(bool observed,bool refinery)
         {
-            var sim=new Simulation(expandedMap:false){Time=100};sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();
+            var sim=new Simulation(expandedMap:false){Time=100};sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);sim.Rocks.Clear();
             foreach(var ore in sim.Ores)ore.Amount=0;
             if(observed)
             {
                 foreach(var ore in sim.Ores)sim.Spawn(1,Kind.Wisp,ore.Position);
-                sim.RefreshVision();sim.Units.RemoveAll(u=>u.Kind==Kind.Wisp);
+                sim.RefreshVision();sim.MutableUnits.RemoveAll(u=>u.Kind==Kind.Wisp);
             }
             var home=sim.Base(1).Position;
             sim.Spawn(1,Kind.PowerPlant,home+new Vector2(-2,0));

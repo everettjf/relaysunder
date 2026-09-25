@@ -6,7 +6,7 @@ internal static class PlayerBaseDefenseTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         var guard=s.Spawn(0,Kind.Tank,new(2,15));guard.Source="Rally";guard.Action="move";
         var basic=s.Spawn(0,Kind.Tank,new(2,14));basic.AiLevel=0;
         var manual=s.Spawn(0,Kind.Tank,new(3,14));s.Order(manual,"hold",-1,manual.Position,"Player hold",true);

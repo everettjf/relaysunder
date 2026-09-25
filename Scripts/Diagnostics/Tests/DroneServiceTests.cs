@@ -6,7 +6,7 @@ public static class DroneServiceTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         sim.Spawn(0,Kind.PowerPlant,new(2,3));
         var bay=sim.Spawn(0,Kind.DroneBay,new(5,8));
         var drone=sim.Spawn(0,Kind.Hornet,new(8,8));drone.Hp=14;sim.RefreshVision();
@@ -30,7 +30,7 @@ public static class DroneServiceTests
         check(drone.ServiceBay==-1&&drone.Source=="Player","service: manual order cancels autonomous service");
         drone.LockUntil=0;sim.TickHybridAi();bay.Hp=0;sim.TickHybridAi();
         check(drone.ServiceBay==-1&&!Simulation.RuleRetreatInProgress(drone),"service: destroyed bay releases waiting drone");
-        var slots=new Simulation(expandedMap:false){ComputerEnabled=false};slots.Units.RemoveAll(u=>!u.Building);slots.Rocks.Clear();
+        var slots=new Simulation(expandedMap:false){ComputerEnabled=false};slots.MutableUnits.RemoveAll(u=>!u.Building);slots.Rocks.Clear();
         var power=slots.Spawn(0,Kind.PowerPlant,new(2,3));var workshop=slots.Spawn(0,Kind.DroneBay,new(5,8));
         var first=slots.Spawn(0,Kind.Wisp,workshop.Position);first.Hp=10;
         var second=slots.Spawn(0,Kind.Wisp,workshop.Position);second.Hp=30;
@@ -48,7 +48,7 @@ public static class DroneServiceTests
         check(raider.Hp>14&&target.Hp==targetHp,"service: active repair prevents simultaneous weapon fire");
         raider.Position=new(8,8);slots.RefreshVision();slots.Tick(.1f);
         check(target.Hp<targetHp,"service: leaving service range restores weapon fire");
-        var queue=new Simulation(expandedMap:false){ComputerEnabled=false,Time=60};queue.Rocks.Clear();queue.Units.RemoveAll(u=>!u.Building);
+        var queue=new Simulation(expandedMap:false){ComputerEnabled=false,Time=60};queue.Rocks.Clear();queue.MutableUnits.RemoveAll(u=>!u.Building);
         queue.Spawn(0,Kind.PowerPlant,new(2,3));queue.Spawn(0,Kind.DroneBay,new(5,8));
         var returning=Enumerable.Range(0,8).Select(i=>queue.Spawn(0,Kind.Hornet,new(8,6+i*.5f))).ToArray();
         foreach(var unit in returning)unit.Hp=14;
@@ -58,7 +58,7 @@ public static class DroneServiceTests
             GD.Print("SERVICE_QUEUE_STATE "+string.Join("; ",returning.Select(u=>$"{u.Id}: hp={u.Hp}, pos={u.Position}, path={u.Path.Count}, bay={u.ServiceBay}, action={u.Action}")));
         check(returning.All(u=>u.Hp>=u.MaxHp-.01f&&u.ServiceBay==-1),"service: eight returning drones finish repairs without crowding deadlock");
         check(Math.Abs(queue.Teams[0].Credits-(2000-8*(85-14)))<.2f,"service: multi-drone cycle charges only restored health");
-        var recovery=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};recovery.Units.RemoveAll(u=>!u.Building);recovery.Rocks.Clear();
+        var recovery=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};recovery.MutableUnits.RemoveAll(u=>!u.Building);recovery.Rocks.Clear();
         recovery.Spawn(0,Kind.PowerPlant,new(2,3));
         var oldBay=recovery.Spawn(0,Kind.DroneBay,new(5,8));
         var replacement=recovery.Spawn(0,Kind.DroneBay,new(8,12));

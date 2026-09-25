@@ -49,8 +49,8 @@ public partial class Main
     private async Task AuditArtilleryBattle()
     {
         sim=new Simulation(participants:sim.Participants){ComputerEnabled=false,ParticipantRulesRevision=12};
-        terrainStyleWorld=null;terrainRockCount=-1;
-        sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        terrainGeometry.Invalidate();
+        sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         for(int owner=0;owner<3;owner++)sim.Base(owner).Position=new Vector2(5+owner*20,5);
         var guns=new Unit[3];var targets=new Unit[3];var bystanders=new Unit[3];var captured=new bool[3];
         for(int owner=0;owner<3;owner++)
@@ -122,7 +122,7 @@ public partial class Main
             StartParticipantMatch(new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)})));
             if(!running)throw new Exception("Artillery audit did not enter a running match");
             SetProcess(false);pauseWhenUnfocused=false;paused=true;terrainComparisonCapture=true;spectatorOwner=-1;
-            sim.ComputerEnabled=false;sim.Units.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+            sim.ComputerEnabled=false;sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
             for(int owner=0;owner<3;owner++)
             for(int direction=0;direction<16;direction++)
             {
@@ -132,7 +132,7 @@ public partial class Main
                 if(TankDirectionIndex(tank.Facing,16)!=direction)throw new Exception("Artillery heading quantization failed");
             }
             if(factionArtilleryAtlases.Count!=3)throw new Exception("Missing faction artillery atlas");
-            sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+            sim.RefreshVision();terrainGeometry.Invalidate();
             camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(32.5f,36.5f));
             camera.Offset=battleCenter-center;UpdateEconomyUI();
             ulong hash=sim.WorldHash();

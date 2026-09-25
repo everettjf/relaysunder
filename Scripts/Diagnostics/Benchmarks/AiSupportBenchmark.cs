@@ -16,7 +16,7 @@ public static class AiSupportBenchmark
             bool all=true;
             foreach(bool packed in new[]{false,true})
             {
-                var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+                var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
                 var batch=Enumerable.Range(0,8).Select(i=>
                 {
                     var medic=sim.Spawn(0,Kind.Medic,new(3+i%4*5,5+i/4*8));
@@ -73,7 +73,7 @@ public static class AiSupportBenchmark
             foreach(bool packed in new[]{false,true,true,false})
             {
                 var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};
-                sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+                sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
                 var tank=sim.Spawn(0,Kind.Tank,new(7,8));
                 var worker=sim.Spawn(0,scenario=="mining-income"?Kind.Harvester:Kind.Medic,new(5,8));
                 if(scenario=="damaged-ally")tank.Hp-=60;

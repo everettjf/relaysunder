@@ -6,7 +6,7 @@ internal static class ComputerMedicalSupportTests
 {
     private static Simulation Fixture()
     {
-        var sim=new Simulation(5){Time=480};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        var sim=new Simulation(5){Time=480};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         foreach(var ore in sim.Ores)ore.Amount=0;
         sim.Spawn(1,Kind.Refinery,new(84,29));sim.Spawn(1,Kind.Factory,new(82,23));
         sim.Spawn(1,Kind.PowerPlant,new(80,27));sim.Spawn(1,Kind.PowerPlant,new(80,31));

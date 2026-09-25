@@ -7,7 +7,9 @@ public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery,
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 public sealed class Unit
 {
-    public int Id, Team, Revision, Target = -1, Decisions, AiLevel = 1, Cargo;
+    [System.Text.Json.Serialization.JsonInclude] public int Id { get; internal set; }
+    [System.Text.Json.Serialization.JsonInclude] public int Team { get; internal set; }
+    public int Revision, Target = -1, Decisions, AiLevel = 1, Cargo;
     public RetreatPolicy RetreatPolicy;
     public int ServiceBay=-1;
     public int MiningRally=-1;
@@ -47,7 +49,16 @@ public sealed class Unit
     // this froze four of them completely, with every mobile unit of both sides on retreat and no
     // damage, movement or production for over twenty minutes.
     public float RetreatUntil;
-    public string Action = "hold", Reason = "Awaiting local AI orders", Source = "Pending";
+    [System.Text.Json.Serialization.JsonIgnore]
+    public UnitAction CurrentAction { get; internal set; } = UnitAction.Hold;
+    // Wire names remain stable for snapshots, model protocols and historical replays.
+    [System.Text.Json.Serialization.JsonInclude] public string Action
+    {
+        get => UnitActions.ToWire(CurrentAction);
+        internal set => CurrentAction = UnitActions.TryParse(value,out var action)
+            ? action : throw new System.ArgumentException("Unknown unit action: "+value);
+    }
+    public string Reason = "Awaiting local AI orders", Source = "Pending";
     public List<Vector2> Path = new();
     public List<Production> Queue = new();
     // Shift-queued player orders, executed in order as each one finishes. Bounded, saved with the unit,

@@ -8,7 +8,7 @@ public static class GroundRelayMissionTests
     {
         Simulation Fixture()
         {
-            var sim=new Simulation(expandedMap:false){Time=200,DiagnosticRelayAssault=true};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation(expandedMap:false){Time=200,DiagnosticRelayAssault=true};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             sim.Teams[0].Credits=sim.Teams[1].Credits=0;
             sim.Spawn(1,Kind.Infantry,new(15,9));sim.Spawn(1,Kind.Rocket,new(15,10));
             sim.Spawn(1,Kind.Tank,new(16,9));sim.Spawn(1,Kind.Tank,new(16,10));sim.RefreshVision();return sim;
@@ -38,7 +38,7 @@ public static class GroundRelayMissionTests
         check(controlled.Source=="Ollama"&&controlled.Action=="hold","relay mission: capture completion preserves explicit model replacement");
         var depleted=Fixture();depleted.DiagnosticRelayAssault=false;depleted.RelayOwner=0;
         var survivor=depleted.Units.First(u=>u.Kind==Kind.Infantry);
-        depleted.Units.RemoveAll(u=>!u.Building&&u!=survivor);
+        depleted.MutableUnits.RemoveAll(u=>!u.Building&&u!=survivor);
         depleted.Spawn(1,Kind.Harvester,depleted.Base(1).Position+Vector2.Down);
         foreach(var ore in depleted.Ores)ore.Amount=0;
         depleted.Ores[2].Amount=8000;depleted.Spawn(1,Kind.Wisp,depleted.Ores[2].Position);depleted.RefreshVision();

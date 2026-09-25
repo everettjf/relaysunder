@@ -28,7 +28,7 @@ public partial class Main
             var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4),Faction=OS.GetCmdlineUserArgs().Contains("--three-factions")?Factions.FromChoice(p.Id%3):p.Faction}));
             StartParticipantMatch(config);
             if(OS.GetCmdlineUserArgs().Contains("--stress-player-view"))spectatorOwner=0;
-            sim.Units.RemoveAll(u=>!u.Building);
+            sim.MutableUnits.RemoveAll(u=>!u.Building);
             Kind[] kinds={Kind.Infantry,Kind.Tank,Kind.Rocket,Kind.Artillery};
             for(int owner=0;owner<6;owner++)for(int i=0;i<64;i++)
             {

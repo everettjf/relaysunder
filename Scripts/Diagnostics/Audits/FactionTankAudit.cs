@@ -15,7 +15,7 @@ public partial class Main
             StartParticipantMatch(new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)})));
             if(!running)throw new Exception("Tank audit did not enter a running match");
             SetProcess(false);pauseWhenUnfocused=false;paused=true;terrainComparisonCapture=true;spectatorOwner=-1;
-            sim.ComputerEnabled=false;sim.Units.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
+            sim.ComputerEnabled=false;sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Ores.Clear();sim.Rocks.Clear();selected.Clear();
             for(int owner=0;owner<3;owner++)
             for(int direction=0;direction<16;direction++)
             {
@@ -25,7 +25,7 @@ public partial class Main
                 if(TankDirectionIndex(tank.Facing,16)!=direction)throw new Exception("Tank heading quantization failed");
             }
             if(factionTankAtlases.Count!=3)throw new Exception("Missing faction tank atlas");
-            sim.RefreshVision();terrainStyleWorld=null;terrainRockCount=-1;
+            sim.RefreshVision();terrainGeometry.Invalidate();
             camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(32.5f,36.5f));
             camera.Offset=battleCenter-center;UpdateEconomyUI();
             ulong hash=sim.WorldHash();
@@ -58,7 +58,7 @@ public partial class Main
             using var aimed=await TerrainShot();SaveTerrainShot(aimed,"faction-tanks-moving-fire");
             if(OS.GetCmdlineUserArgs().Contains("--tank-atlas-benchmark"))
             {
-                sim.Units.RemoveAll(u=>!u.Building);sim.Shots.Clear();
+                sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Shots.Clear();
                 for(int i=0;i<384;i++)
                 {
                     int col=i%16,row=i/16;
@@ -90,7 +90,7 @@ public partial class Main
                     System.Text.Json.JsonSerializer.Serialize(new{scope="384 frozen tanks, UI and draw, ABBA; excludes simulation and model work",resolution=GetWindow().Size.ToString(),rounds},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
             }
             sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=8,Time=3};
-            sim.Rocks.Clear();sim.Ores.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.Ores.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var focusTank=sim.Spawn(0,Kind.Tank,new(12,12));
             var focusTarget=sim.Spawn(1,Kind.Tank,new(14,12));
             var focusSource=sim.Spawn(0,Kind.Factory,new(10,10));
@@ -98,7 +98,7 @@ public partial class Main
             sim.Supports.Add(new(0,focusSource.Id,focusTarget.Position,Faction.Resonance,2.5f));
             sim.RefreshVision();selected.Clear();selected.Add(focusTank.Id);factionTankAtlasEnabled=true;
             camera.Zoom=1.4f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(focusTank.Position);
-            terrainStyleWorld=null;terrainRockCount=-1;
+            terrainGeometry.Invalidate();
             foreach(bool enabled in new[]{true,false})
             {
                 focusSource.DisabledUntil=enabled?0:sim.Time+10;
@@ -107,13 +107,13 @@ public partial class Main
                 if(sim.WorldHash()!=before)throw new Exception("Focus rendering changed combat state");
             }
             sim=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(2,true).Players.Select(p=>p with{Faction=p.Id==0?Faction.Veil:Faction.Bastion}))){ComputerEnabled=false,ParticipantRulesRevision=10,Time=200};
-            sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var strider=sim.Spawn(0,Kind.Tank,new(12,12));var opponent=sim.Spawn(1,Kind.Tank,new(14,12));opponent.Hp=opponent.MaxHp;
             sim.Order(strider,"attack",opponent.Id,opponent.Position,"Skirmish audit",true);
             sim.Order(opponent,"hold",-1,opponent.Position,"Skirmish audit",true);sim.RefreshVision();
             var continuation=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
             selected.Clear();selected.Add(strider.Id);camera.Zoom=1.4f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(strider.Position);
-            terrainStyleWorld=null;terrainRockCount=-1;float initialDistance=strider.Position.DistanceTo(opponent.Position),initialHp=opponent.Hp;
+            terrainGeometry.Invalidate();float initialDistance=strider.Position.DistanceTo(opponent.Position),initialHp=opponent.Hp;
             using(var opening=await TerrainShot())SaveTerrainShot(opening,"veil-skirmish-opening");
             for(int tick=1;tick<=120;tick++)
             {

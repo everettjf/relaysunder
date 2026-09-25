@@ -6,7 +6,7 @@ internal static class ComputerAirDefenseBudgetTests
 {
     internal static void Run(Action<bool,string> check)
     {
-        var s=new Simulation(expandedMap:false){Time=100};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        var s=new Simulation(expandedMap:false){Time=100};s.Rocks.Clear();s.MutableUnits.RemoveAll(u=>!u.Building);
         s.Spawn(1,Kind.Factory,new(19,13));var refinery=s.Spawn(1,Kind.Refinery,new(21,13));
         s.Spawn(1,Kind.Barracks,new(19,16));s.Spawn(1,Kind.PowerPlant,new(23,13));s.Spawn(1,Kind.PowerPlant,new(23,16));
         var miner=s.Spawn(1,Kind.Harvester,new(20,12));s.Spawn(1,Kind.Harvester,new(21,12));

@@ -14,7 +14,7 @@ public static class AiCancellationBenchmark
         {
             using var brain=new OllamaBrain();using var session=new CancellationTokenSource(TimeSpan.FromSeconds(90));
             using var request=CancellationTokenSource.CreateLinkedTokenSource(session.Token);
-            var sim=new Simulation{ComputerEnabled=false};sim.Units.RemoveAll(u=>!u.Building);
+            var sim=new Simulation{ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);
             var units=Enumerable.Range(0,8).Select(i=>sim.Spawn(0,Kind.Wisp,new(4+i*.2f,8))).ToArray();sim.RefreshVision();
             var revisions=units.ToDictionary(u=>u.Id,u=>u.Revision);
             var pending=brain.Decide("qwen2.5:7b",sim,units,true,request.Token,includeReason:false,keyedOutput:true);

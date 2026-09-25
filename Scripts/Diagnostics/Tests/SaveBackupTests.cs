@@ -19,6 +19,18 @@ public static class SaveBackupTests
             sim.Time=30;SaveGame.WriteAtomic(path,sim.Snapshot());
             check(SaveGame.Read(path).Time==30&&SaveGame.Read(path+".bak").Time==10,"save backup: corrupt primary cannot replace good backup on next save");
             string primary=File.ReadAllText(path),backup=File.ReadAllText(path+".bak");
+            foreach(string field in new[]{"Passengers","Orders","Path","Queue"})
+            {
+                var malformed=System.Text.Json.Nodes.JsonNode.Parse(primary)!;
+                malformed["Units"]![0]![field]=null;
+                File.WriteAllText(path,malformed.ToJsonString());
+                check(SaveGame.ReadWithBackup(path,out recovered).Time==10&&recovered,
+                    "save backup: null unit "+field+" is rejected and recovers backup");
+                bool contextual=false;
+                try{SaveGame.Read(path);}catch(InvalidDataException error){contextual=error.Message.Contains("Units[id=");}
+                check(contextual,"save validation identifies malformed unit "+field);
+            }
+            File.WriteAllText(path,primary);
             var invalid=sim.Snapshot();invalid.Time=float.NaN;bool rejected=false;
             try{SaveGame.WriteAtomic(path,invalid);}catch(Exception e) when(e is ArgumentException or InvalidDataException){rejected=true;}
             check(rejected&&File.ReadAllText(path)==primary&&File.ReadAllText(path+".bak")==backup,"save backup: rejected new state leaves both copies untouched");

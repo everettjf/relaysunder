@@ -561,6 +561,7 @@ public partial class Main
                 throw new Exception("Result menu transition retained battle UI or inference");
             GD.Print("MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests");
             AuditTutorialModes();
+            AuditSessionTransitions();
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             int refresh=++modelRefreshRevision;ApplyModelList(refresh,new[]{"qwen2.5:7b","qwen2.5:7b"});
             if(models.Selected!=0||models.ItemCount!=2)throw new Exception("Model discovery changed rules choice or duplicated entries");

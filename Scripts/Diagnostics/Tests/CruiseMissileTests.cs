@@ -6,7 +6,7 @@ public static class CruiseMissileTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};sim.Units.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();
         var launcher=sim.Spawn(0,Kind.Atlas,new(6,8));var target=sim.Spawn(1,Kind.Refinery,new(14,8));
         sim.Order(launcher,"hold",-1,launcher.Position,"Test",true);sim.RefreshVision();
         for(int i=0;i<75;i++)sim.Tick(1f/30);
@@ -23,7 +23,7 @@ public static class CruiseMissileTests
         check(target.Hp==hp-180&&restored.Get(target.Id)!.Hp==target.Hp,"missile delivers conventional building damage after launcher destroyed and restore");
         check(friendly.Hp==friendly.MaxHp&&air.Hp==air.MaxHp&&dodger.Hp==dodger.MaxHp,$"cruise impact spares friendlies and air while moving ground units can dodge (friendly={friendly.Hp}, air={air.Hp}, dodger={dodger.Hp}, position={dodger.Position})");
         check(Combat.Damage(new Unit{Kind=Kind.Atlas},air)==0&&new Unit{Kind=Kind.Atlas}.MinRange==4,"cruise launcher excludes aircraft and has close-range blind zone");
-        var setup=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};setup.Units.RemoveAll(u=>!u.Building);setup.Rocks.Clear();
+        var setup=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};setup.MutableUnits.RemoveAll(u=>!u.Building);setup.Rocks.Clear();
         var battery=setup.Spawn(0,Kind.Atlas,new(7,8));var close=setup.Spawn(1,Kind.Harvester,new(10,8));setup.RefreshVision();
         for(int i=0;i<90;i++)setup.Tick(1f/30);
         check(setup.Shells.Count==0,"missile carrier cannot launch inside minimum range");

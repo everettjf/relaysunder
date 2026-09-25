@@ -10,7 +10,7 @@ public static class QueueOrderTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};
-        sim.Rocks.Clear();sim.Water.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        sim.Rocks.Clear();sim.Water.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var tank=sim.Spawn(0,Kind.Tank,new(6,6));
         var second=sim.Spawn(0,Kind.Tank,new(6,8));
         sim.RefreshVision();
@@ -57,7 +57,7 @@ public static class QueueOrderTests
         check(blocked.Position.DistanceTo(new Vector2(13,16))<1.6f,"queue: the plan resumes after a blocked leg");
         // Save and restore keeps the queued plan and it still runs.
         var queued=new Simulation(expandedMap:false){ComputerEnabled=false};
-        queued.Rocks.Clear();queued.Water.Clear();queued.Units.RemoveAll(u=>!u.Building);
+        queued.Rocks.Clear();queued.Water.Clear();queued.MutableUnits.RemoveAll(u=>!u.Building);
         var saved=queued.Spawn(0,Kind.Tank,new(6,6));queued.RefreshVision();
         queued.Order(saved,"move",-1,new(9,6),"Restored leg one",true);
         queued.Order(saved,"move",-1,new(12,6),"Restored leg two",true,true);

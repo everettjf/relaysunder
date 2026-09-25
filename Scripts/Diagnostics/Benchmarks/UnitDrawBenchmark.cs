@@ -27,7 +27,7 @@ public partial class Main
             // A 16-wide grid of the four mobile arms, each third one moving so the stride, tread and recoil
             // paths are exercised rather than only the standing pose.
             Kind[] kinds={Kind.Infantry,Kind.Rocket,Kind.Tank,Kind.Artillery};
-            sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+            sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
             for(int i=0;i<384;i++)
             {
                 int col=i%16,row=i/16;

@@ -8,7 +8,7 @@ internal static class CoastalBuildSpaceTests
     {
         // Recorded mature Tempest layout: the central shoreline is occupied by
         // the drone bay, leaving port sites only beyond the old 6.5-tile radius.
-        var sim=new Simulation(5){Time=240};sim.Units.RemoveAll(u=>!u.Building);
+        var sim=new Simulation(5){Time=240};sim.MutableUnits.RemoveAll(u=>!u.Building);
         foreach(var entry in new[]{(Kind.Refinery,new Vector2(82,29)),(Kind.PowerPlant,new Vector2(82,23)),
             (Kind.Barracks,new Vector2(87,23)),(Kind.Factory,new Vector2(87,29)),
             (Kind.Sentinel,new Vector2(80,26)),(Kind.PowerPlant,new Vector2(89,26)),(Kind.DroneBay,new Vector2(85,20))})
@@ -29,10 +29,10 @@ internal static class CoastalBuildSpaceTests
         // These two assert the core's own radius, so they are measured on a map whose only friendly
         // structure is the core: a completed structure now projects 9 tiles of its own, and the shipyard
         // just built above would otherwise decide the answer.
-        var coreOnly=new Simulation(5);coreOnly.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        var coreOnly=new Simulation(5);coreOnly.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         check(!coreOnly.InBuildArea(1,coreOnly.Base(1).Position+Vector2.Down*9.1f)&&coreOnly.InBuildArea(1,coreOnly.Base(1).Position+Vector2.Down*8.9f),
             "coastal space: expanded home construction remains bounded");
-        var compact=new Simulation(2,expandedMap:false);compact.Units.RemoveAll(u=>u.Kind!=Kind.Base);
+        var compact=new Simulation(2,expandedMap:false);compact.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);
         check(!compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*7)&&compact.InBuildArea(1,compact.Base(1).Position+Vector2.Down*6),
             "coastal space: compact legacy construction radius is preserved");
     }

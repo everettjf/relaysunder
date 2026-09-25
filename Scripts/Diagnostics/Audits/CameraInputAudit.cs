@@ -119,7 +119,7 @@ public partial class Main
         var previous=sim;var previousZoom=camera.Zoom;var previousOffset=camera.Offset;
         try
         {
-            sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.Clear();paused=false;placing=null;
+            sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.MutableUnits.Clear();paused=false;placing=null;
             var factory=sim.Spawn(0,Kind.Factory,new(8,10));
             var enemy=sim.Spawn(1,Kind.Factory,new(12,8));
             var tank=sim.Spawn(0,Kind.Tank,new(10,9));sim.RefreshVision();
@@ -139,7 +139,7 @@ public partial class Main
                 if(tank.Target!=enemy.Id)throw new Exception("Right-click factory roof did not target enemy at zoom "+zoom);
             }
             GD.Print("BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels");
-            sim.Units.Clear();sim.Rocks.Clear();
+            sim.MutableUnits.Clear();sim.Rocks.Clear();
             var rear=sim.Spawn(0,Kind.Factory,new(8,9));var front=sim.Spawn(0,Kind.Factory,new(8,10));
             foreach(float zoom in new[]{.75f,1f,2.5f})
             {
@@ -158,7 +158,7 @@ public partial class Main
                 rear.Hp=0;Click(true);if(!selected.SetEquals(new[]{front.Id}))throw new Exception("Option-click included destroyed building");rear.Hp=rear.MaxHp;
             }
             GD.Print("BUILDING_CYCLE_OK actual Alt/Option input reaches rear, wraps and excludes destroyed buildings at three zooms");
-            sim.Units.Clear();sim.Rocks.Clear();
+            sim.MutableUnits.Clear();sim.Rocks.Clear();
             var yard=sim.Spawn(0,Kind.Shipyard,new(10,10));
             foreach(var direction in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right})
             {

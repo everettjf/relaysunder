@@ -11,7 +11,7 @@ public static class HierarchicalPathTests
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(3,expandedMap:true){ComputerEnabled=false};
-        sim.Units.Clear();sim.Rocks.Clear();sim.Water.Clear();
+        sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
         sim.Spawn(0,Kind.Base,new(4,4));sim.Spawn(1,Kind.Base,new(90,66));
         var walker=sim.Spawn(0,Kind.Tank,new(6,6));
         sim.RefreshVision();

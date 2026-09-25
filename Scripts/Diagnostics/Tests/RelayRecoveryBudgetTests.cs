@@ -9,7 +9,7 @@ internal static class RelayRecoveryBudgetTests
         Simulation Fixture()
         {
             var sim=new Simulation(expandedMap:false){Time=400,RelayOwner=0};
-            sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             foreach(var ore in sim.Ores)ore.Amount=0;
             sim.Ores[2].Amount=8000;
             sim.Spawn(1,Kind.Wisp,sim.Ores[2].Position);

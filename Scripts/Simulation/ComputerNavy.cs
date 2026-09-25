@@ -4,7 +4,7 @@ using System.Linq;
 namespace SignalFront;
 public sealed partial class Simulation
 {
-    private float NavalPlanningAt=>AdaptiveParticipantLayout&&ParticipantRulesRevision>=5?90:AdaptiveParticipantLayout&&ParticipantRulesRevision>=4?120:180;
+    private float NavalPlanningAt=>AdaptiveParticipantLayout&&Rules.EarlyNavalPatrol?90:AdaptiveParticipantLayout&&Rules.EarlierNavalPlanning?120:180;
     internal bool NavalCapacityPlan(int team)=>Water.Count>0&&Has(team,Kind.Factory)&&Has(team,Kind.Refinery)&&CountWithQueues(team,Kind.Harvester)>=2;
     internal bool NavalEconomyReady(int team)=>Time>=NavalPlanningAt&&NavalCapacityPlan(team);
     internal Kind? PlannedShipyard(int team)

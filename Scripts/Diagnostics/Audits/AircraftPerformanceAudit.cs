@@ -17,7 +17,7 @@ public partial class Main
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             StartParticipantMatch(new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)})));
             SetProcess(false);pauseWhenUnfocused=false;paused=true;terrainComparisonCapture=true;spectatorOwner=-1;
-            sim.ComputerEnabled=false;sim.Units.RemoveAll(u=>u.Kind!=Kind.Base);selected.Clear();
+            sim.ComputerEnabled=false;sim.MutableUnits.RemoveAll(u=>u.Kind!=Kind.Base);selected.Clear();
             for(int owner=0;owner<3;owner++)
             {
                 var victim=sim.Spawn((owner+1)%3,Kind.Harvester,new Vector2(27+owner*5,32-owner*5));
@@ -31,7 +31,7 @@ public partial class Main
             }
             sim.RefreshVision();string initial=SaveGame.Encode(sim.Snapshot());
             camera.Zoom=1;camera.Offset=Vector2.Zero;var center=Project(new Vector2(31,27));camera.Offset=battleCenter-center;
-            terrainStyleWorld=null;terrainRockCount=-1;GetWindow().GrabFocus();
+            terrainGeometry.Invalidate();GetWindow().GrabFocus();
             if(droneBodyBakeTask!=null)await droneBodyBakeTask;
             var rounds=new List<object>();ulong? expectedHash=null;
             foreach(bool atlas in new[]{false,true,true,false})

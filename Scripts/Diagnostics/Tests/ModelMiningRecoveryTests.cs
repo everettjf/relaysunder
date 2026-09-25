@@ -9,7 +9,7 @@ public static class ModelMiningRecoveryTests
         (Simulation sim,Unit miner) Fixture()
         {
             var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};
-            sim.Rocks.Clear();sim.Water.Clear();sim.Units.RemoveAll(u=>!u.Building);
+            sim.Rocks.Clear();sim.Water.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             sim.Spawn(0,Kind.Refinery,sim.Ores[0].Position+Vector2.Left*2);
             var miner=sim.Spawn(0,Kind.Harvester,sim.Base(0).Position+Vector2.Down*2);
             sim.RefreshVision();sim.Order(miner,"retreat",-1,miner.Position,"Model safety retreat");miner.LastDecisionAt=sim.Time;

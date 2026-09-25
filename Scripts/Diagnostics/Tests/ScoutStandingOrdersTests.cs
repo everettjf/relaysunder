@@ -6,7 +6,7 @@ public static class ScoutStandingOrdersTests
 {
     public static void Run(Action<bool,string> check)
     {
-        var routing=new Simulation(expandedMap:false){ComputerEnabled=false};routing.Units.Clear();
+        var routing=new Simulation(expandedMap:false){ComputerEnabled=false};routing.MutableUnits.Clear();
         var routeScout=routing.Spawn(0,Kind.Wisp,new(2,10));
         var defense=routing.Spawn(1,Kind.Sentinel,new(10,10));routing.RefreshVision();
         var goal=new Vector2(18,10);
@@ -23,7 +23,7 @@ public static class ScoutStandingOrdersTests
         route=routing.ScoutRoute(routeScout,new(2,10));
         check(route.Count>0&&route[0].X<9,"scout already inside coverage can escape outward");
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();
-        sim.Units.RemoveAll(u=>!u.Building);
+        sim.MutableUnits.RemoveAll(u=>!u.Building);
         var first=sim.Spawn(0,Kind.Wisp,new(3,8));var second=sim.Spawn(0,Kind.Wisp,new(3,9));
         first.AiLevel=0;second.AiLevel=0;
         sim.RefreshVision();sim.TickHybridAi();

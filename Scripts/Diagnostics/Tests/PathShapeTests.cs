@@ -16,7 +16,7 @@ internal static class PathShapeTests
         {
             Simulation.EightWayMovement=false;
             var grid=new Simulation(expandedMap:false){ComputerEnabled=false};
-            grid.Units.Clear();grid.Rocks.Clear();grid.Water.Clear();
+            grid.MutableUnits.Clear();grid.Rocks.Clear();grid.Water.Clear();
             var staircase=grid.FindPath(new Vector2(4,4),new Vector2(14,14));
             var gridPrevious=Simulation.Cell(new Vector2(4,4));bool axisOnly=staircase.Count>0;
             foreach(var waypoint in staircase)
@@ -36,7 +36,7 @@ internal static class PathShapeTests
         {
         // An open diagonal must be a straight run. Under four-way movement this returned one waypoint per tile.
         var open=new Simulation(expandedMap:false){ComputerEnabled=false};
-        open.Units.Clear();open.Rocks.Clear();open.Water.Clear();
+        open.MutableUnits.Clear();open.Rocks.Clear();open.Water.Clear();
         var diagonal=open.FindPath(new Vector2(4,4),new Vector2(14,14));
         check(diagonal.Count>0&&diagonal.Count<=4,
             $"path: an open ten-tile diagonal is a straight run, not a staircase ({diagonal.Count} waypoints)");
@@ -45,7 +45,7 @@ internal static class PathShapeTests
         // A diagonal tile step is only legal when both orthogonal neighbours can be entered. With those two
         // blocked the route may not step between them, however much shorter it looks.
         var corner=new Simulation(expandedMap:false){ComputerEnabled=false};
-        corner.Units.Clear();corner.Rocks.Clear();corner.Water.Clear();
+        corner.MutableUnits.Clear();corner.Rocks.Clear();corner.Water.Clear();
         corner.Rocks.Add(new Vector2I(6,7));corner.Rocks.Add(new Vector2I(7,6));
         var around=corner.FindPath(new Vector2(6,6),new Vector2(7,7));
         check(around.Count>0&&Simulation.Cell(around[0])!=new Vector2I(7,7),
@@ -54,7 +54,7 @@ internal static class PathShapeTests
 
         // Straightening may not punch a straight line through a wall: the route has to keep the gap it found.
         var wall=new Simulation(expandedMap:false){ComputerEnabled=false};
-        wall.Units.Clear();wall.Rocks.Clear();wall.Water.Clear();
+        wall.MutableUnits.Clear();wall.Rocks.Clear();wall.Water.Clear();
         for(int y=0;y<wall.Height;y++)if(y!=10)wall.Rocks.Add(new Vector2I(8,y));
         var through=wall.FindPath(new Vector2(5,10),new Vector2(12,10));
         // The wall spans the map's full height, so the gap is the only way through: a route that exists, stays

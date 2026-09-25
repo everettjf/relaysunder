@@ -12,7 +12,7 @@ public partial class Main
         if(participantModelWorld!=sim)
         {
             StopParticipantModels();participantModelWorld=sim;
-            participantModels=new(sim,participantProviders.Values);
+            participantModels=new(sim,participantProviders.Values,tacticsOptions:TacticsRequestOptions.FromArguments(Godot.OS.GetCmdlineUserArgs()));
         }
         participantModels!.Tick();
     }

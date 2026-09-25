@@ -12,7 +12,7 @@ public static class BattleSessionTests
         {
             var world=new Simulation(participants:participants?MatchParticipants.FreeForAll(2):null) { ComputerEnabled=false };
             var session=new BattleSession { World=world,Running=true };
-            var recorder=new ReplayRecorder();
+            var recorder=new ReplayRecorder(SaveGame.Encode);
             recorder.Start(world,"Rules only (no model)",true,1,false);
             var unit=world.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry);
             world.Order(unit,"move",-1,unit.Position+new Vector2(2,0),"session replay test",true);
@@ -30,10 +30,21 @@ public static class BattleSessionTests
             check(replay.Finished&&replay.Verified,$"session recording preserves tick/hash boundaries, participants={participants}: {replay.Status}");
         }
         var paused=new BattleSession();
-        var idleRecorder=new ReplayRecorder();
+        var idleRecorder=new ReplayRecorder(SaveGame.Encode);
         paused.AddFrameTime(1);
         check(Math.Abs(paused.Accumulator-.1f)<.0001f,"session bounds a stalled frame to 100 ms");
         paused.Advance(false,idleRecorder,static ()=>true);
         check(paused.Paused&&paused.World.TickIndex==1&&paused.Accumulator==0,"session pause stops after one complete tick");
+        var previousCommands=paused.Commands;
+        foreach(var mode in new[]{BattleMode.Live,BattleMode.Loaded,BattleMode.Replay,BattleMode.Menu})
+        {
+            paused.Accumulator=.05f;
+            var next=mode==BattleMode.Menu?null:new Simulation {ComputerEnabled=false};
+            paused.Transition(next,mode);
+            check(paused.Mode==mode&&paused.Running==(mode!=BattleMode.Menu)&&paused.Paused==(mode==BattleMode.Loaded)&&paused.Accumulator==0,
+                "session transition resets clock and run state: "+mode);
+            if(next!=null)check(paused.World==next&&!ReferenceEquals(previousCommands,paused.Commands),"session transition rebinds command gateway: "+mode);
+            previousCommands=paused.Commands;
+        }
     }
 }

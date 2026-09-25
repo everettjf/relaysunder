@@ -31,7 +31,7 @@ public static class NavalTests
         var escort=sim.Spawn(0,Kind.Tidebreaker,new(15,2));
         var formation=sim.FormationSlots(new[]{ship,escort,ship},new(12,9));
         check(formation.Count==2&&formation.Values.Distinct().Count()==2&&formation.Values.All(p=>sim.SeaWalkable(Simulation.Cell(p))),"naval formation assigns distinct water destinations for a land click");
-        var guard=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=200};guard.Units.RemoveAll(u=>!u.Building);
+        var guard=new Simulation(2,expandedMap:false){ComputerEnabled=false,Time=200};guard.MutableUnits.RemoveAll(u=>!u.Building);
         var defender=guard.Spawn(0,Kind.Tidebreaker,new(10,3));
         var hostile=guard.Spawn(1,Kind.Tidebreaker,new(13,3));
         guard.Spawn(1,Kind.Tank,new(10,5));guard.RefreshVision();guard.TickHybridAi();
@@ -43,7 +43,7 @@ public static class NavalTests
         guard.Order(defender,"hold",-1,defender.Position,"Player sector hold",true);guard.TickHybridAi();
         check(defender.Source=="Player"&&defender.Action=="hold","manual orders retain priority over naval guard");
         defender.LockUntil=0;defender.Source="Rules";hostile.Position=new(23,0);
-        guard.Units.RemoveAll(u=>u.Kind==Kind.Tank);guard.RefreshVision();guard.TickHybridAi();
+        guard.MutableUnits.RemoveAll(u=>u.Kind==Kind.Tank);guard.RefreshVision();guard.TickHybridAi();
         check(defender.Action=="hold"&&defender.Target==-1,"naval guard does not acquire unseen targets");
         defender.AiLevel=1;guard.Shells.Add(new(1,new(18,3),defender.Position,guard.Time,guard.Time+3));
         guard.TickHybridAi();
