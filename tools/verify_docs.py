@@ -75,7 +75,7 @@ def source_flags(root):
     """Every flag literal the source handles, with the file that names it."""
     found = {}
     for directory in ("Scripts", "tools"):
-        for path in sorted((root / directory).rglob("*")):
+        for path in sorted((root / directory).rglob("*"), key=lambda path: path.as_posix()):
             if path.suffix not in (".cs", ".py") or not path.is_file():
                 continue
             if path.name == "verify_docs.py":
@@ -88,12 +88,14 @@ def source_flags(root):
 
 def flag_descriptions(root):
     """A one-line description for each flag, taken from the documentation that mentions it."""
+    # pathlib ordering is case-insensitive on Windows; use the same POSIX text order
+    # everywhere because the first description wins when several documents name a flag.
     descriptions = {}
     documents = [root / name for name in DOC_FILES if (root / name).is_file()]
     # The index itself lists every flag, so reading it as a description source would make the generated file
     # depend on its own previous contents.
-    documents += [path for path in sorted((root / "docs").glob("*.md")) if path.name != "DEVELOPER_FLAGS.md"]
-    documents += sorted((root / "docs/development").glob("*.md"))
+    documents += [path for path in sorted((root / "docs").glob("*.md"), key=lambda path: path.as_posix()) if path.name != "DEVELOPER_FLAGS.md"]
+    documents += sorted((root / "docs/development").glob("*.md"), key=lambda path: path.as_posix())
     for document in documents:
         for line in document.read_text(encoding="utf-8").splitlines():
             for flag in re.findall(r"`(--[a-z][a-z0-9-]{2,})", line):
@@ -150,8 +152,8 @@ def main():
         print(f"FLAG_INDEX_OK {len(flags)} flags documented in docs/DEVELOPER_FLAGS.md")
         return 0
     sources = [root / name for name in DOC_FILES if (root / name).is_file()]
-    sources += sorted((root / "docs").glob("*.md"))
-    sources += sorted((root / "docs/development").glob("*.md"))
+    sources += sorted((root / "docs").glob("*.md"), key=lambda path: path.as_posix())
+    sources += sorted((root / "docs/development").glob("*.md"), key=lambda path: path.as_posix())
     known_files = {path.name for path in root.rglob("*") if path.is_file()
                    and path.parts[len(root.parts)] not in (".build-cache", ".godot")}
     # Paths the game writes at run time, not files that live in the repository.

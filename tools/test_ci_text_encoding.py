@@ -37,6 +37,19 @@ class CiTextEncodingTests(unittest.TestCase):
             runpy.run_path(str(Path(__file__).with_name('verify_architecture.py')))
         self.assertIn('ARCHITECTURE_OK', output.getvalue())
 
+    def test_flag_description_order_is_platform_independent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            flag = '--' + 'ordering-fixture'
+            (root / 'docs/Z_FIRST.md').write_text(
+                '`' + flag + '` first description wins.\n', encoding='utf-8')
+            (root / 'docs/a_SECOND.md').write_text(
+                '`' + flag + '` second description loses.\n', encoding='utf-8')
+            with patch.object(Path, '__lt__', lambda left, right: str(left).lower() < str(right).lower()):
+                descriptions = verify_docs.flag_descriptions(root)
+            self.assertIn('first description wins', descriptions[flag])
+
     def test_bilingual_docs_and_index_roundtrip(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
