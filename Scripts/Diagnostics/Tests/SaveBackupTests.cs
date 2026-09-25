@@ -53,7 +53,10 @@ public static class SaveBackupTests
             check(rejected,"save backup: two invalid copies fail instead of inventing a game");
             File.WriteAllText(path,primary);File.Delete(path+".bak");Directory.CreateDirectory(path+".bak");
             sim.Time=50;rejected=false;
-            try{SaveGame.WriteAtomic(path,sim.Snapshot());}catch(IOException){rejected=true;}
+            // Replacing a directory fails as IOException on Unix and UnauthorizedAccessException
+            // on Windows. Both must preserve the primary save and remove temporary files.
+            try { SaveGame.WriteAtomic(path,sim.Snapshot()); }
+            catch(Exception error) when(error is IOException or UnauthorizedAccessException) { rejected=true; }
             check(rejected&&File.ReadAllText(path)==primary,"save backup: failed backup replacement leaves current game intact");
             check(!File.Exists(path+".tmp")&&!File.Exists(path+".bak.tmp"),"save backup: no temporary files after completed writes");
         }
