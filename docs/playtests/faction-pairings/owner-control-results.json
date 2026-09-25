@@ -1,0 +1,279 @@
+[
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "1": 211.99995
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Veil",
+        "Bastion"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 387.39365,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 4360653249422001730
+    },
+    "participants": [
+      {
+        "Id": 0,
+        "AllianceId": 0,
+        "Controller": 1,
+        "Faction": 2,
+        "ColorSlot": 0,
+        "SpawnSlot": 1,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      },
+      {
+        "Id": 1,
+        "AllianceId": 1,
+        "Controller": 1,
+        "Faction": 1,
+        "ColorSlot": 1,
+        "SpawnSlot": 0,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      }
+    ],
+    "replaySamples": 389,
+    "replay": "docs/playtests/faction-pairings/replays/owner-control-Veil-Bastion.json"
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {
+        "1": 98.12
+      },
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 161.40552,
+      "firstOwnerCombat": [
+        161.43886,
+        161.40552
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Resonance",
+        "Bastion"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 301.04807,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 17271907304169915411
+    },
+    "participants": [
+      {
+        "Id": 0,
+        "AllianceId": 0,
+        "Controller": 1,
+        "Faction": 3,
+        "ColorSlot": 0,
+        "SpawnSlot": 1,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      },
+      {
+        "Id": 1,
+        "AllianceId": 1,
+        "Controller": 1,
+        "Faction": 1,
+        "ColorSlot": 1,
+        "SpawnSlot": 0,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      }
+    ],
+    "replaySamples": 303,
+    "replay": "docs/playtests/faction-pairings/replays/owner-control-Resonance-Bastion.json"
+  },
+  {
+    "match": {
+      "result": "multi-participant",
+      "stationaryArmor": true,
+      "armorPrevented": {},
+      "adaptive": true,
+      "width": 56,
+      "height": 56,
+      "firstCombat": 160.63869,
+      "firstOwnerCombat": [
+        160.63869,
+        160.63869
+      ],
+      "count": 2,
+      "mixed": false,
+      "threeFactions": false,
+      "factions": [
+        "Resonance",
+        "Veil"
+      ],
+      "coastal": false,
+      "rotation": 1,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 320.90988,
+      "Finished": true,
+      "Winner": 1,
+      "economies": true,
+      "fighters": true,
+      "hash": 17214803538477184683
+    },
+    "participants": [
+      {
+        "Id": 0,
+        "AllianceId": 0,
+        "Controller": 1,
+        "Faction": 3,
+        "ColorSlot": 0,
+        "SpawnSlot": 1,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      },
+      {
+        "Id": 1,
+        "AllianceId": 1,
+        "Controller": 1,
+        "Faction": 2,
+        "ColorSlot": 1,
+        "SpawnSlot": 0,
+        "Difficulty": 0,
+        "RuleSet": 0,
+        "Model": {
+          "ProfileId": "",
+          "Roles": 0,
+          "RequestsPerMinute": 12,
+          "RequestsPerMatch": 300,
+          "TokensPerMatch": 100000,
+          "TacticsInterval": 8,
+          "StrategyInterval": 25
+        }
+      }
+    ],
+    "replaySamples": 322,
+    "replay": "docs/playtests/faction-pairings/replays/owner-control-Resonance-Veil.json"
+  }
+]

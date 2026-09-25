@@ -1,0 +1,18 @@
+{
+  "scope": "Stale participant provider preparation and lobby start guard",
+  "nativeAuditPassed": true,
+  "checks": [
+    "credential task stays pending until released",
+    "cancelled context rejects delayed preparation",
+    "prior world and provider count unchanged",
+    "existing lobby configuration workflow still passes"
+  ],
+  "limitations": [
+    "Delayed credential resolution is injected in the native audit; this does not test cancellation during a real Keychain prompt.",
+    "Complete save/restart/model-use flow and release acceptance remain pending."
+  ],
+  "logs": {
+    "lobby-cancel-build.log": "0b461cf8779371203e790d95b4e47a669a028e6fddc110323ebb87c5887dc2cf",
+    "lobby-cancel-native.log": "382127ee7d77e791d44897233ce8c81c108eb59d8f53f71c0940d896d45e93d3"
+  }
+}

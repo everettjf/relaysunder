@@ -1,0 +1,24 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+internal static class AirDefensePlacementTests
+{
+    internal static void Run(Action<bool,string> check)
+    {
+        var s=new Simulation(expandedMap:false){ComputerEnabled=false};s.Rocks.Clear();s.Units.RemoveAll(u=>!u.Building);
+        s.Spawn(1,Kind.Barracks,new(23,13));s.Spawn(1,Kind.PowerPlant,new(23,16));
+        var air=s.Spawn(0,Kind.Hornet,new(19,6));s.RefreshVision();
+        Vector2[] sites={new(20,13),new(19,8)};
+        check(s.CanSee(1,air)&&s.AirDefenseSites(1,sites).First()==sites[1],"air defense placement: covers observed northern raid instead of southern preset");
+        air.Position=new(19,14);s.RefreshVision();
+        check(s.AirDefenseSites(1,sites).First()==sites[0],"air defense placement: responds to observed southern approach");
+        air.Position=new(1,1);s.RefreshVision();var hidden=s.AirDefenseSites(1,sites).ToArray();
+        air.Position=new(2,1);s.RefreshVision();
+        check(!s.CanSee(1,air)&&hidden.SequenceEqual(s.AirDefenseSites(1,sites)),"air defense placement: hidden aircraft movement cannot affect site order");
+        check(s.BuildSiteRequirement(1,Kind.Sentinel,new(22,7))==""&&s.AirDefenseSites(1,new[]{new Vector2(22,7),new Vector2(16,10)}).First()==new Vector2(16,10),
+            "air defense placement: preserve front approach coverage instead of rear-only protection");
+        s.Rocks.Add(Simulation.Cell(sites[0]));
+        check(!s.AirDefenseSites(1,sites).Contains(sites[0]),"air defense placement: invalid terrain excluded");
+    }
+}

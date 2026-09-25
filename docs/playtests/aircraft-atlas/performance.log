@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+AIRCRAFT_PERFORMANCE_ROUND {"atlas":false,"frames":300,"meanMs":19.609994333333336,"p95Ms":20.0925,"p99Ms":20.331,"maxMs":26.734,"focusedPercent":100,"simulationSeconds":12.000047,"shots":2745,"totalTravel":4563.934,"hash":13509032459842719053,"textureBytes":105179520,"drawCalls":2650}
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+AIRCRAFT_PERFORMANCE_ROUND {"atlas":true,"frames":300,"meanMs":18.755390000000002,"p95Ms":19.2748,"p99Ms":19.4577,"maxMs":19.9067,"focusedPercent":100,"simulationSeconds":12.000047,"shots":2745,"totalTravel":4563.934,"hash":13509032459842719053,"textureBytes":105179520,"drawCalls":2777}
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+AIRCRAFT_PERFORMANCE_ROUND {"atlas":true,"frames":300,"meanMs":18.869853000000013,"p95Ms":19.4266,"p99Ms":19.8783,"maxMs":20.0734,"focusedPercent":100,"simulationSeconds":12.000047,"shots":2745,"totalTravel":4563.934,"hash":13509032459842719053,"textureBytes":105179520,"drawCalls":2777}
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+AIRCRAFT_PERFORMANCE_ROUND {"atlas":false,"frames":300,"meanMs":19.84156133333335,"p95Ms":20.2517,"p99Ms":20.4323,"maxMs":21.214,"focusedPercent":100,"simulationSeconds":12.000047,"shots":2745,"totalTravel":4563.934,"hash":13509032459842719053,"textureBytes":105179520,"drawCalls":2650}
+AIRCRAFT_PERFORMANCE_OK matched initial saves and final world hashes

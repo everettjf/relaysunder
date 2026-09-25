@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+WINDOW_FOCUS_LOST running=False enabled=True at=0.00
+MATCH_START model=qwen2.5:7b tactical=True
+OLLAMA_REQUEST unit=2 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 3 latency=5.4 inputTokens=821 outputTokens=57 prefill=2.23s generation=3.02s total=3
+OLLAMA_REQUEST unit=5 team=1 at=1.0 schedulingAge=1.0 priority=13.0 trigger=Control delegated
+OLLAMA_REQUEST unit=6 team=1 at=1.0 schedulingAge=1.0 priority=13.0 trigger=Control delegated
+OLLAMA_REQUEST unit=7 team=1 at=1.0 schedulingAge=1.0 priority=1.0 trigger=Initial review
+OLLAMA_APPLIED 3 latency=5.1 inputTokens=863 outputTokens=57 prefill=2.15s generation=2.84s total=6
+OLLAMA_REQUEST unit=4 team=0 at=7.2 schedulingAge=7.2 priority=7.2 trigger=Mining access changed
+OLLAMA_APPLIED 1 latency=2.4 inputTokens=597 outputTokens=22 prefill=1.19s generation=1.10s total=7
+WINDOW_FOCUS_LOST running=True enabled=True at=15.40

@@ -1,0 +1,15 @@
+# Automatic harvester production at underworked fields
+
+The current native Tidal/Veil review found all four early miners at the home field despite a ready forward refinery. Source inspection confirmed the unselected recruitment UI breaks empty-queue ties by building insertion order, while a newly produced miner selects its nearest known field. This could leave an available expansion unstaffed when players use automatic producer selection.
+
+Automatic harvester recruitment now prefers a ready refinery serving a known nonempty field reachable from a walkable exit, with fewer assigned and queued workers. Refineries sharing the same field share its worker/queue count. Disabled or full-queue refineries are deprioritized; absent viable fields, existing queue-order fallback remains available. Explicit selected-refinery recruitment and existing worker orders remain under player control. Existing workers are not forcibly redistributed and hidden ore amounts are not used.
+
+The sidebar caches its automatic choice for half a simulation second to avoid path searches on every frame. A paid recruit click always recomputes it; explicit selected producers bypass this cache. The English harvester tooltip explains the choice. The diagnostic combined-arms player uses the same selector instead of its previous oldest-refinery bias. The computer director and global balance values are unchanged.
+
+Source build passed with zero warnings/errors. Six new rule checks cover unstaffed expansion preference, queued demand, preserving existing manual orders, actual paid worker production and extraction, depleted fields and unreachable fields. All 675 rule checks passed. The UI audit exercised actual recruitment button signals: automatic recruitment queued at the forward refinery, and explicit selection queued at the home refinery (`MINING_PRODUCER_UI_OK`).
+
+All six Standard combined-arms cases completed through core destruction without economy/population invariant errors. Ashen Bastion/Veil remain player wins (430/533 seconds); Split Bastion/Veil remain losses (433/220); Tidal Bastion/Veil remain losses (331/422). Prior times were 491/424/433/220/307/223. Tidal/Bastion produced player and computer frigates; Tidal/Veil built a player shipyard and Atlas and a computer frigate, but did not field a player frigate. This improves the realism of automatic recruitment and broadens some match progression; it does not establish human balance, universal income gains or native performance acceptance.
+
+Evidence: mining-production-build.log, mining-production-tests.log, mining-production-ui.log, mining-production-combined.log and mining-production-results.json. Mac export and independent extraction verification are pending at this checkpoint.
+
+The macOS package built at 2026-09-10T00:54:01.735372+00:00 passed independent extraction with 675 standalone checks, actual UI recruitment/lifecycle validation, all six map/faction tutorials and naval training, plus integrity and signature checks. See mining-production-export.log, mining-production-archive.log and mining-production-archive-ui.log. This remains an ad-hoc signed development build.

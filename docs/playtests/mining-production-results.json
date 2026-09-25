@@ -1,0 +1,97 @@
+[
+  {
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 430,
+    "winner": 0,
+    "milestones": {
+      "playerRelay": 72.1,
+      "playerSecondRefinery": 87.73,
+      "team0DroneBay": 104.9,
+      "team0Hornet": 125.17,
+      "team1DroneBay": 219.35,
+      "team0Atlas": 226.35,
+      "team0EightHornets": 290.58,
+      "team1CoreDamage": 392.19
+    }
+  },
+  {
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 533,
+    "winner": 0,
+    "milestones": {
+      "playerRelay": 70.93,
+      "playerSecondRefinery": 87.73,
+      "team0DroneBay": 104.9,
+      "team0Hornet": 125.17,
+      "team1DroneBay": 222.35,
+      "team0Atlas": 238.36,
+      "team1Atlas": 310.71,
+      "team1CoreDamage": 503.03
+    }
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 433,
+    "winner": 1,
+    "milestones": {
+      "team1DroneBay": 101.9,
+      "team0DroneBay": 107.93,
+      "team0Hornet": 179.31,
+      "team0Atlas": 216.08,
+      "team0CoreDamage": 222.99
+    }
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 220,
+    "winner": 1,
+    "milestones": {
+      "team1DroneBay": 101.9,
+      "team0DroneBay": 107.93,
+      "team0Hornet": 179.31,
+      "team0CoreDamage": 208.92
+    }
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 331,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 72.13,
+      "playerSecondRefinery": 87.73,
+      "team0DroneBay": 104.9,
+      "team1DroneBay": 120.1,
+      "team0Hornet": 128.2,
+      "team0Shipyard": 204.31,
+      "team0Tidebreaker": 225.32,
+      "team1Shipyard": 228.35,
+      "team1Tidebreaker": 249.36,
+      "team0CoreDamage": 305.98,
+      "team1Atlas": 316.78
+    }
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 422,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 70.97,
+      "playerSecondRefinery": 87.73,
+      "team0DroneBay": 104.9,
+      "team1DroneBay": 120.1,
+      "team0Hornet": 128.2,
+      "team0Shipyard": 201.31,
+      "team0Atlas": 208.35,
+      "team0CoreDamage": 212.55,
+      "team1Shipyard": 228.35,
+      "team1Tidebreaker": 270.36,
+      "team1Atlas": 289.48
+    }
+  }
+]

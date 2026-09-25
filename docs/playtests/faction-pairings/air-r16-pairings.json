@@ -1,0 +1,509 @@
+{
+  "scope": "Six fixed-rule natural pairings, both spawn rotations; not a balance pass or performance benchmark. Focus counters combine tank and aircraft.",
+  "results": [
+    {
+      "case": "air-r16-Bastion-Resonance-rot1",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 76.71999
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 161.40552,
+        "firstOwnerCombat": [
+          161.43886,
+          161.40552
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 302.08115,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 13457454842154646502
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 59.7666666666664,
+        "focusShots": {
+          "1": 2
+        },
+        "focusRawBonus": {
+          "1": 7.6500006
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 304,
+        "ticks": 9062,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Bastion-Resonance-rot1.json"
+      }
+    },
+    {
+      "case": "air-r16-Bastion-Resonance",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 158.53824,
+        "firstOwnerCombat": [
+          158.57158,
+          158.53824
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 208.14883,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 1914383182680160168
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 54.36666666666673,
+        "focusShots": {
+          "1": 4
+        },
+        "focusRawBonus": {
+          "1": 19.800003
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 210,
+        "ticks": 6244,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Bastion-Resonance.json"
+      }
+    },
+    {
+      "case": "air-r16-Bastion-Veil-rot1",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 91.200005
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 160.63869,
+        "firstOwnerCombat": [
+          160.63869,
+          160.63869
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 341.5715,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 17753976345697786170
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 343,
+        "ticks": 10247,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Bastion-Veil-rot1.json"
+      }
+    },
+    {
+      "case": "air-r16-Bastion-Veil",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 14
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 157.93811,
+        "firstOwnerCombat": [
+          157.97145,
+          157.93811
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 212.44975,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 8798752868070879683
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 214,
+        "ticks": 6373,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Bastion-Veil.json"
+      }
+    },
+    {
+      "case": "air-r16-Veil-Resonance-rot1",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 160.63869,
+        "firstOwnerCombat": [
+          160.63869,
+          160.63869
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 369.4647,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 154507103763396958
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 31.966666666666708,
+        "focusShots": {
+          "1": 9
+        },
+        "focusRawBonus": {
+          "1": 26.999996
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 371,
+        "ticks": 11084,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Veil-Resonance-rot1.json"
+      }
+    },
+    {
+      "case": "air-r16-Veil-Resonance",
+      "match": {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 157.93811,
+        "firstOwnerCombat": [
+          157.97145,
+          157.93811
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 202.24757,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 15277899483772209360
+      },
+      "abilities": {
+        "result": "participant-abilities",
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      "replay": {
+        "samples": 204,
+        "ticks": 6067,
+        "path": "docs/playtests/faction-pairings/replays/air-r16-Veil-Resonance.json"
+      }
+    }
+  ]
+}

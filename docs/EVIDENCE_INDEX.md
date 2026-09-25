@@ -1,0 +1,111 @@
+# Evidence and documentation index
+
+## Source-of-truth planning documents
+
+- `TODO.md`: current remaining work list and release-handoff status.
+- `docs/RELEASE.md`: release gates, latest acceptance status, and current package identity.
+- `docs/ROADMAP.md`: checkpoint context and next high-level direction.
+- `README.md`: player-facing checkpoint status and quick play summary.
+
+## Build and run references
+
+- `docs/LOCAL_BUILD.md`: local build, run, export and verification commands.
+- `docs/LOCALIZATION.md`: the bilingual interface, the translation table, the lookup rules, the bundled font and its license, and the measured gaps.
+- `docs/SIGNING.md`: Developer ID signing and notarization runbook, plus `tools/sign_and_notarize_macos.py`.
+- `run-macos.command`: local launcher flow and log path behavior.
+- `docs/MACOS_PRIORITY.md`: macOS-first completion sequencing.
+- `docs/WINDOWS_BUILD.md`: deferred Windows notes.
+
+## Current diagnostics (authoritative execution notes)
+
+- `docs/PLAYTEST.md`: current native/manual testing status and recent validation notes.
+- `docs/BUILD_CHECKPOINT.json`: current package identity.
+- `.build-cache/*` and `dist/*` (local only): generated evidence produced during source verification.
+
+## Current M1–M4 evidence
+
+- [Current 2–6 seat macOS test package](PLAYTEST_CANDIDATE.md): ZIP SHA-256, pre-commit source snapshot, packaged 2739 self-tests and independent archive verification.
+- [Custom battle controllers](CUSTOM_BATTLE_CONTROLLERS.md): per-seat Human/Jev/Laya/Rules selection, default setup, numbered spawns, key handling and verification limits.
+- [Participant release checklist](PARTICIPANT_RELEASE_CHECKLIST.md): remaining real-provider, manual, performance and distribution gates.
+
+- [Defense and counterplay optimization](playtests/defense-optimization-2026-09-13.md): early visible-threat warnings, contextual debriefs and capped-army recovery with controlled match comparisons.
+- [2–6 participant implementation plan](MULTI_PARTICIPANT_PLAN.md): local 1v1–1v5, free-for-all, alliances and AI spectating; networking is a separate planned milestone.
+
+- [2026-09-13 release readiness and playtest](playtests/release-readiness-2026-09-13.md): real-input onboarding findings, Chinese tutorial/pause fixes, 18 complete scripted focus matches and current package verification.
+
+- [Unified scope and gates](DEVELOPMENT_PLAN_V1.md).
+- [Bombing mission recovery](playtests/m1/bombing-mission-recovery.md): 1310 rules and saved in-flight mission recovery.
+- [Recovered difficulty matrix](playtests/m2/focus-difficulty-recovered.md): 18/18 focus cases finish on source `0e5055b`.
+- [Open native focus gate](playtests/m4/edge-focus-review.md) and [unfocused strike workload](playtests/m4/strike-workload-review.md).
+
+The reports below are historical; their pass counts do not certify the current candidate.
+
+## Latest release-work evidence
+
+- `docs/playtests/macos-archive-verification.log`: the freshly exported package verified from inside its own archive — `TESTS_OK 1007`, UI/music/quit audits, all twenty training cases, the naval training lifecycle and `ARCHIVE_OK`, plus the four documented signing gates the preflight still reports.
+- `docs/playtests/release-asset-gates.log`: sprite and asset-inventory gates after the drone bay corner alpha was cleared, with the macOS preflight output.
+- `docs/playtests/native-match-rules-slow-frames.log`, `docs/playtests/native-match-hybrid-qwen25-7b.log`: 4K native full matches with per-frame attribution — the only rules-only frame over budget is the first one (41.39 ms, no collection), and the hybrid tail is explained by local inference in flight.
+- `docs/playtests/routing-flat-at-cap.log`, `docs/playtests/routing-hierarchical-fixed.log`, `docs/playtests/routing-burst-smoothed-at-cap.log`, `docs/playtests/routing-repeat.log`: pathfinding at the 64-unit cap, the corrected hierarchical measurement and the burst smoothing.
+- `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
+- `docs/playtests/replay-file.log`
+- `docs/playtests/windows-package-refresh.log`
+- `docs/playtests/docs-consistency.log`
+- `docs/playtests/docs-review.log`
+- `docs/playtests/flag-index.log`
+- `docs/playtests/release-sweep.log`
+- `docs/playtests/eleventh-map.log` and `skirmish-baseline-eleven-maps.log`: the first authored-elevation battlefield, its checks and the measured baseline extension (22 matches, no existing result changed). and `release-sweep-caught-stale-archive.log`: the whole gate set in one sweep at this commit, and the stale-archive failure it caught first.: the developer flag index generated, kept current, and its staleness check self-tested.: reconciliation of stale current-state claims (the OpenRA reference's "we have no replay", the plan's check counts, answered open questions, annotated TODO items).: the documentation-versus-source check and its self-test. and `docs/playtests/windows-rebuild-script.log`: the Windows package re-exported from this session's source, and the documented `export-windows.command` run end to end., `docs/playtests/replay-playback-ui.log`, `docs/playtests/replay-benchmark.log`: replay file verification, the in-game record/playback/browser/autosave audit, and the benchmark recordings.
+- `docs/playtests/final-sector-sweep.log`, `docs/playtests/gap-sweep.log`: terrain, camera, menu, tutorial-flow, expanded-map and routing sweeps.
+
+- `docs/playtests/dense-endurance.md`: packaged dense-army baseline, five-minute source-native runtime/memory evidence, complete frame-interval attribution with the focused-window rerun, and the native confirmation of the three simulation fixes.
+
+- `docs/playtests/large-map-routing.md`: large-theater pathfinding validation, cold path and sustained movement cost, whole-army re-order bursts and the armed-unit control matrix.
+
+- `docs/playtests/model-concurrency.md`: native live-model matches on Frontier Expanse with inference-in-flight pacing, real-time concurrency ratio, reply-application cost, memory, a no-model/1.5B/7B controlled comparison with in-process CPU accounting, and a reproduced 900-second hybrid stall.
+
+- `docs/playtests/tank-armor.md`: procedural tank armor, turret walls, close-view detail and native firing review.
+
+- `docs/playtests/debrief-summary.md`: current post-match comparison, native layouts and final extracted-package checks.
+
+- `docs/playtests/intel-runtime.md` and `intel-archive.log`: forced x86_64 Rosetta archive/native verification with bundled .NET and isolated runtime search environment.
+
+- `docs/playtests/interactive-frontier.md`: actual mouse/keyboard economy, capture, expansion, defeat and replay; bounded usability evidence.
+- `docs/playtests/system-quit.md`: native Cmd+Q protection, repeat/cancel state and regression evidence.
+
+- `docs/playtests/map-briefing.md` and `map-briefing-archive.log`: current package, six-map preview and complete independent archive verification.
+
+- `docs/playtests/tempest-repaired-hybrid.md`: complete repaired native coastal model match, replay and measured frame pacing.
+
+- `docs/playtests/drain-rotation-archive.log`: preceding extracted package, audio immediate exit and native cached/direct all-heading geometry verification.
+- `docs/playtests/audio-mixer-drain.md`: audio shutdown failure, correction and evidence.
+- `docs/playtests/half-size-tiles.md`: 0.4 then 0.2 default zoom and six-map native checks; its original audio warning was subsequently repaired.
+- `docs/playtests/tempest-hybrid-render-failure.md`: historical full-match error and repaired geometry; see subsequent repaired-match report.
+
+- `docs/playtests/tempest-native-stall.md`: native rules-only stall, cause, paid repair recovery and completed rerun.
+- `docs/playtests/tempest-water-performance.md`: water profiling, native visual comparison and sustained 4K runtime measurements.
+- `docs/playtests/menu-release-review.md`: original menu artwork and aspect-ratio checks.
+- `docs/playtests/music-review.md`: original adaptive score, controls and audio shutdown.
+- `docs/playtests/recovery-music-water-archive.log`: preceding package extracted rule/music/UI/tutorial validation.
+
+## Historical playtest logs (reference only)
+
+- `docs/playtests/` contains historical fixture/acceptance markdown, logs, and screenshots.
+- `docs/playtests/` files are preserved for traceability but are no longer the first place to determine current release readiness.
+- For current gates and blockers, read `docs/RELEASE.md` and `TODO.md` first.
+
+## AI and game-system references
+
+- `docs/LOCALIZATION.md`
+- `docs/SUPERWEAPONS.md`
+- `docs/HYBRID_AI.md`
+- `docs/LIVE_AI_FINDINGS.md`
+- `docs/BALANCE_REFERENCES.md`
+- `docs/GAME_DESIGN.md`
+- `docs/LOCAL_BUILD.md`
+
+## Gameplay feature references
+
+- `docs/FUTURE_WARFARE.md`
+- `docs/MODERN_WARFARE.md`
+- `docs/PACKED_AIR_EXPERIMENT.md`
+
+If a file in `docs/playtests/` seems contradictory, treat it as historical context and follow the source-of-truth items above.

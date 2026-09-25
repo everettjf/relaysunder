@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=689 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME menu-quick zoom=1.000 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME overlay-settings zoom=1.000 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME overlay-provider zoom=1.000 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME overlay-manual zoom=1.000 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME menu-advanced zoom=1.000 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME menu-quick-after-quit-cancel zoom=1.000 size=(3840, 2160)
+MENU_RENDER_OK quick/advanced pages captured, tab switch isolated, quit asks for confirmation and cancels back to the home screen

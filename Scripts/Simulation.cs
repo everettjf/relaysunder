@@ -1,0 +1,524 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SignalFront;
+public sealed partial class Simulation
+{
+    public int Width=>Map.Width;
+    public int Height=>Map.Height;
+    public bool ExpandedMap {get;}
+    public MapDefinition Map=>participantMap??Maps.Get(MapIndex,ExpandedMap);
+    public const int UnitCap = 64;
+    public const float BuildingClearance=3.5f;
+    internal float DiagnosticBuildingClearance=BuildingClearance;
+    internal float BuildingSeparation(Kind first,Kind second)
+    {
+        bool Compact(Kind kind)=>kind is Kind.Turret or Kind.Sentinel or Kind.Aegis or Kind.PhotonArray;
+        // Archived compact maps have too little shoreline/build area for the new spacing.
+        if(!ExpandedMap)return Compact(first)||Compact(second)?2:2.5f;
+        return Compact(first)&&Compact(second)?2.5f:DiagnosticBuildingClearance;
+    }
+    public readonly List<Unit> Units = new();
+    public readonly List<Shot> Shots = new();
+    // Direct fire inside one tick is collected and applied after every unit has had its turn.
+    // Applying it inside the loop made the result depend on unit list order: the unit processed
+    // first could kill a target before that target fired back in the same tick. That gave the
+    // owner spawned first a first-strike advantage and decided mirror matches by spawn slot
+    // instead of by play, so an identical army on identical ground could not draw or be reversed.
+    private readonly List<(Unit Target,float Amount,int Owner,bool DirectFire,bool Fragment)> pendingDirectDamage=new();
+    public readonly HashSet<Vector2I> Rocks = new();
+    // Ground elevation per cell (0 = plain, 1..MaxElevation = high ground) and the cells that join two
+    // heights. Built from map data; the diagnostic fixtures set cells directly through SetElevation.
+    public const int MaxElevation=3;
+    public readonly byte[] Elevation=null!;
+    public readonly bool[] RampCell=null!;
+    public readonly List<Ore> Ores = new() { new(10000, new(2,3)), new(10001,new(21,17)), new(10002,new(8,17)), new(10003,new(15,3)) };
+    public readonly Economy[] Teams;
+    public float Time;
+    public int Winner = -1, Applied;
+    public bool Finished, ComputerEnabled = true;
+    public bool Surrender(int team)
+    {
+        if(Participants!=null)
+        {
+            bool accepted=SurrenderParticipant(team);
+            if(accepted&&Recording)Replay.Add(new(TickIndex,team,"surrender",-1,0,0,"Surrender",false){Owner=team});
+            return accepted;
+        }
+        if(Finished||team<0||team>1)return false;
+        Finished=true;Winner=1-team;EndReason=GameText.T(team==0?"You surrendered":"Opponent surrendered");
+        return true;
+    }
+    public string EndReason = "", Notice = "Build a power plant, then a refinery.";
+    public bool StationaryArmorEnabled=true;
+    public bool ActualStationaryArmor=true;
+    private int nextId;
+    private float directorAt;
+    public int MapIndex {get;private set;}
+    public Simulation(int mapIndex=0,Faction playerFaction=Faction.Legacy,Faction enemyFaction=Faction.Legacy,bool expandedMap=true,MatchParticipants? participants=null,bool adaptiveParticipantLayout=false,int startingCredits=1200,bool wideOreFields=false)
+    {
+        if(startingCredits is <0 or >100000)throw new ArgumentOutOfRangeException(nameof(startingCredits));
+        if(mapIndex<0||mapIndex>=Maps.All.Length||!expandedMap&&mapIndex>=Maps.LegacyCount)throw new ArgumentOutOfRangeException(nameof(mapIndex));
+        Participants=participants;AdaptiveParticipantLayout=participants!=null&&adaptiveParticipantLayout;
+        if(AdaptiveParticipantLayout)ParticipantRulesRevision=20;
+        Lifecycle=participants==null?null:new ParticipantLifecycle(participants);
+        participantMap=participants==null?null:ParticipantBattlefield.Create(participants.Players.Count,participants.Battlefield,AdaptiveParticipantLayout);
+        Teams=Enumerable.Range(0,participants?.Players.Count??2).Select(_=>new Economy{Credits=startingCredits}).ToArray();
+        directorTimes=new float[Teams.Length];
+        if(participants!=null)foreach(var player in participants.Players)Teams[player.Id].Faction=player.Faction;
+        else {Teams[0].Faction=playerFaction;Teams[1].Faction=enemyFaction;}
+        if(participants!=null&&(int)participants.Battlefield>=5)mapIndex=WorldAtlas.FirstIndex+(int)participants.Battlefield-5;
+        MapIndex=mapIndex;ExpandedMap=expandedMap;var map=Map;
+        Visible=new bool[Teams.Length,Width,Height];Explored=new bool[Teams.Length,Width,Height];Elevation=new byte[Width*Height];RampCell=new bool[Width*Height];
+        if(map.Water!=null)Water.UnionWith(map.Water);foreach(var rock in map.Rocks)Rocks.Add(rock);
+        ApplyMapElevation(map);
+        // Both paths build the list from the map. The two-player path used to reposition the four deposits the
+        // field is seeded with and never add any, so the maps that author six or eight - Glacier Strait, Canyon
+        // Pass, Ashfall Atoll and Bitumen Flats - silently dropped everything past the fourth in a normal 1v1,
+        // including the central deposits their briefings promise. The ore check caught it.
+        Ores.Clear();
+        for(int i=0;i<map.Ore.Length;i++)Ores.Add(new Ore(10000+i,map.Ore[i]));
+        if(participants==null){Spawn(0,Kind.Base,map.PlayerStart??new(2,10)); Spawn(1,Kind.Base,map.EnemyStart??new(21,10));}
+        else foreach(var player in participants.Players)Spawn(player.Id,Kind.Base,ParticipantBattlefield.StartForMap(participants.Players.Count,player.SpawnSlot,participants.Battlefield,AdaptiveParticipantLayout));
+        if(wideOreFields)ExpandOreFields();
+        AssignOreGrades();
+        foreach (int team in Enumerable.Range(0,Teams.Length))
+        {
+            var home=Base(team).Position;
+            var initialOre=participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf
+                ?Ores.OrderBy(ore=>ore.Position.DistanceSquaredTo(home)).First():Ores[participants?.Players[team].SpawnSlot??team];
+            // Two guards stand one step in front of the core, one to each side of the facing
+            // direction, so their placement is the same shape on every map orientation.
+            var forward=HomeForward(team);var side=new Vector2(-forward.Y,forward.X);
+            Spawn(team,Kind.Infantry,home+forward*2-side); Spawn(team,Kind.Infantry,home+forward*2+side);
+            var h=Spawn(team,Kind.Harvester,expandedMap?home+(initialOre.Position-home).Normalized()*3:new(team==0?2:21,team==0?7:13));
+            Order(h,"harvest",initialOre.Id,initialOre.Position,"Initial mining assignment"); h.Source="Economy";
+        }
+        RefreshVision();
+        for(int team=0;team<Teams.Length;team++)
+        {
+            var home=Base(team).Position;
+            var initialOre=participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf
+                ?Ores.OrderBy(ore=>ore.Position.DistanceSquaredTo(home)).First():Ores[participants?.Players[team].SpawnSlot??team];
+            var c=Cell(initialOre.Position);Explored[team,c.X,c.Y]=true;
+        }
+    }
+    public Unit Spawn(int team, Kind kind, Vector2 p)
+    {
+        var u=new Unit{SchedulingStartedAt=Time,Id=nextId++,Team=team,Kind=kind,Faction=Teams[team].Faction,Position=p,BracePosition=p,Goal=p,Rally=p+HomeForward(team)*2,AiLevel=Teams[team].DefaultAi};
+        if(kind==Kind.Shipyard)
+        {
+            var coast=SeaApproach(p,p);
+            u.Rally=SeaApproach(p+(coast-p)*3,coast);
+        }
+        u.Hp=u.MaxHp; Units.Add(u); return u;
+    }
+    public Unit? Get(int id) => Units.FirstOrDefault(u=>u.Id==id && u.Alive);
+    public Unit Base(int team) => Units.First(u=>u.Team==team && u.Kind==Kind.Base);
+    // Direct fire is queued during the unit pass and applied once every unit has had its turn, so a
+    // unit destroyed in this tick still returns fire. Resolving each shot inside the loop gave
+    // whichever owner appears first in the unit list a first-strike advantage, which decided mirror
+    // matches by spawn slot instead of by play.
+    private void QueueDirectDamage(Unit target,float amount,int owner,bool directFire=true)=>
+        pendingDirectDamage.Add((target,amount,owner,directFire,false));
+    private void QueueFragmentationDamage(Unit victim,float amount,int owner)=>
+        pendingDirectDamage.Add((victim,amount,owner,false,true));
+    private void ResolvePendingDirectDamage()
+    {
+        foreach(var shot in pendingDirectDamage)
+        {
+            if(shot.Target==null)continue;
+            float before=shot.Target.Hp;
+            ApplyDamage(shot.Target,shot.Amount,shot.Owner,directFire:shot.DirectFire);
+            if(shot.Fragment&&shot.Target.Hp<before)
+            {
+                FragmentHits[shot.Owner]=FragmentHits.GetValueOrDefault(shot.Owner)+1;
+                FragmentDamage[shot.Owner]=FragmentDamage.GetValueOrDefault(shot.Owner)+before-MathF.Max(0,shot.Target.Hp);
+            }
+        }
+        pendingDirectDamage.Clear();
+    }
+    // The direction a team faces: from its own core toward the enemy, or on a radial
+    // participant map toward the map centre, which is where the relay and the other owners are.
+    //
+    // Owner IDs must never encode a compass direction. The classic two-player maps put owner 0 in
+    // the west, so "team 0 faces +X" happened to hold there; the radial layout places owners at
+    // arbitrary angles, so the same expression pointed one owner at the map edge and the other at
+    // the enemy. That decided mirror matches by spawn slot rather than by play.
+    public Vector2 HomeForward(int team)
+    {
+        if(Participants!=null&&team>=0&&team<Participants.Players.Count)
+        {
+            int count=Participants.Players.Count;
+            var centre=Map.LayoutRevision>0?new Vector2(Width/2f,Height/2f):ParticipantBattlefield.Center(count,AdaptiveParticipantLayout);
+            var start=Map.LayoutRevision>0?Map.Spawns![Participants.Players[team].SpawnSlot]:ParticipantBattlefield.Start(count,Participants.Players[team].SpawnSlot,AdaptiveParticipantLayout);
+            var inward=centre-start;
+            return inward.LengthSquared()>1e-6f?inward.Normalized():Vector2.Right;
+        }
+        var toEnemy=(Map.EnemyStart??Vector2.Zero)-(Map.PlayerStart??Vector2.Zero);
+        if(toEnemy.LengthSquared()>1e-6f)
+        {
+            var forward=toEnemy.Normalized();
+            return team==0?forward:-forward;
+        }
+        // Archived maps predate the start metadata. They are the original east-west two-player
+        // layouts, so owner order is the only orientation they carry; without this both owners
+        // would face the same way and one would rally off the map edge.
+        return team==0?Vector2.Right:Vector2.Left;
+    }
+    public bool Has(int team,Kind k) => Units.Any(u=>u.Team==team&&u.Kind==k&&u.Ready);
+    public int Supply(int team)=>Units.Where(u=>u.Team==team&&u.Ready&&u.DisabledUntil<=Time).Sum(u=>Math.Max(0,Content.Get(u.Kind).Power));
+    public int Demand(int team)=>Units.Where(u=>u.Team==team&&u.Ready).Sum(u=>Math.Max(0,-Content.Get(u.Kind).Power));
+    public float Efficiency(int team)=>Demand(team)<=Supply(team)?1f:.35f;
+    public int MobileCount(int team)=>Units.Count(u=>u.Team==team&&u.Alive&&!u.Building);
+    public bool Terrain(Vector2I p) => p.X>=0 && p.Y>=0 && p.X<Width && p.Y<Height && !Rocks.Contains(p)&&!Water.Contains(p);
+    public bool Walkable(Vector2I p)=>Terrain(p)&&!Units.Any(u=>u.Alive&&u.Building&&Cell(u.Position)==p);
+    public int ElevationAt(Vector2I p)=>p.X<0||p.Y<0||p.X>=Width||p.Y>=Height?0:Elevation[p.Y*Width+p.X];
+    public bool IsRamp(Vector2I p)=>p.X>=0&&p.Y>=0&&p.X<Width&&p.Y<Height&&RampCell[p.Y*Width+p.X];
+    // High ground is walkable terrain: a unit may step between equal heights freely, and between heights
+    // that differ by one level only where a ramp cell joins them. Anything else is a cliff.
+    public bool HeightStep(Vector2I from,Vector2I to)
+    {
+        int step=Math.Abs(ElevationAt(to)-ElevationAt(from));
+        if(step==0)return true;
+        if(step>1)return false;
+        return IsRamp(to)||IsRamp(from);
+    }
+    // Map-authored elevation: plateaus raise walkable ground, ramps join two levels. Elevation is map data,
+    // so a loaded save takes it from the map definition rather than carrying it in the file.
+    public void ApplyMapElevation(MapDefinition map)
+    {
+        foreach(var plateau in map.Plateaus??System.Array.Empty<Plateau>())
+            for(int x=plateau.X;x<plateau.X+plateau.Width;x++)
+            for(int y=plateau.Y;y<plateau.Y+plateau.Height;y++)
+                if(x>=0&&y>=0&&x<Width&&y<Height)
+                    Elevation[y*Width+x]=(byte)Math.Clamp(Math.Max(Elevation[y*Width+x],plateau.Level),1,MaxElevation);
+        foreach(var ramp in map.Ramps??System.Array.Empty<Vector2I>())
+            if(ramp.X>=0&&ramp.Y>=0&&ramp.X<Width&&ramp.Y<Height)RampCell[ramp.Y*Width+ramp.X]=true;
+    }
+    // Diagnostic fixtures can override authored elevation directly; saves still reload shipped map data.
+    public void SetElevation(Vector2I cell,int level,bool ramp=false)
+    {
+        if(cell.X<0||cell.Y<0||cell.X>=Width||cell.Y>=Height)return;
+        Elevation[cell.Y*Width+cell.X]=(byte)Math.Clamp(level,0,MaxElevation);
+        if(ramp)RampCell[cell.Y*Width+cell.X]=true;
+    }
+    public const int MaxQueuedOrders=8;
+    // Replay support: the simulation is deterministic, so the only inputs that have to be replayed are
+    // the ones that come from outside it. Player orders and model or scripted-player decisions are
+    // recorded with the tick they arrived on; the rules AI runs inside Tick and is reproduced by
+    // re-simulating rather than by recording.
+    public bool Recording;
+    public readonly List<ReplayEntry> Replay=new();
+    // Derived from the clock rather than stored, so a restored world reports the same tick as the one
+    // that was saved without needing extra serialisation.
+    public int TickIndex=>(int)MathF.Round(Time*30f);
+    private void RecordReplay(Unit u,string action,int target,Vector2 goal,string reason,bool queued,bool modelOrder=false)
+    {
+        if(!Recording)return;
+        Replay.Add(new ReplayEntry(TickIndex,u.Id,action,target,goal.X,goal.Y,reason.Length>70?reason[..70]:reason,queued)
+            {Owner=Participants==null?-1:u.Team,ModelOrder=Participants!=null&&modelOrder,Revision=Participants!=null&&modelOrder?u.Revision:-1});
+    }
+    // A stable hash of everything a replay must reproduce. Scheduling bookkeeping (revisions, request
+    // ages, decision counters) is deliberately excluded: it does not affect the simulated world and
+    // would turn harmless timing differences into false divergence reports.
+    public ulong WorldHash()
+    {
+        ulong hash=14695981039346656037UL;
+        void Mix(long value){unchecked{hash^=(ulong)value;hash*=1099511628211UL;}}
+        void MixText(string text){foreach(char c in text)Mix(c);Mix(0);}
+        if(DefensiveSuppressionBudget)MixText("defensive-suppression-budget-v1");
+        if(AdaptiveParticipantLayout)MixText("adaptive-participant-layout-v1");
+        if(FastProduction){MixText("player-fast-production");}
+        if(PrismTechnology)MixText("prism-technology-v1");
+        if(VehicleFootprints)MixText("vehicle-footprints-v1");
+        if(WideConstructionArea)MixText("wide-construction-area-v1");
+        if(StationaryArmorEnabled)MixText(ActualStationaryArmor?"stationary-armor-v2":"stationary-armor-v1");
+        Mix(TickIndex);Mix(RelayOwner);Mix((long)MathF.Round(RelayProgress*1000));
+        Mix((long)MathF.Round(Teams[0].Credits));Mix((long)MathF.Round(Teams[1].Credits));
+        Mix(Teams[0].Earned);Mix(Teams[1].Earned);Mix(Teams[0].Produced);Mix(Teams[1].Produced);
+        if(Participants!=null)
+        {
+            Mix(Teams.Length);
+            foreach(var player in Participants.Players)
+            {
+                Mix(player.Id);Mix(player.AllianceId);Mix((int)player.RuleSet);Mix((int)player.Controller);Mix((int)player.Difficulty);
+                Mix((long)MathF.Round(Teams[player.Id].Credits*1000));Mix(Teams[player.Id].Earned);Mix(Teams[player.Id].Produced);
+                Mix(Lifecycle!.IsActive(player.Id)?1:0);Mix((long)MathF.Round(directorTimes[player.Id]*1000));
+            }
+        }
+        foreach(var strategy in ModelStrategies.Values.Where(p=>p.Until>Time).OrderBy(p=>p.Owner))
+        {Mix(strategy.Owner);Mix(strategy.Enemy);MixText(strategy.Production);Mix(strategy.Expand?1:0);Mix((long)MathF.Round(strategy.Until*1000));}
+        foreach(var ore in Ores.OrderBy(o=>o.Id)){Mix(ore.Id);Mix(ore.Amount);if(ore.FieldRadius>0){MixText("ore-field-v1");Mix((long)MathF.Round(ore.FieldRadius*1000));Mix((long)MathF.Round(ore.Position.X*1000));Mix((long)MathF.Round(ore.Position.Y*1000));}}
+        foreach(var unit in Units.OrderBy(u=>u.Id))
+        {
+            if(ParticipantRulesRevision>=13){Mix(unit.PulseSource);Mix((long)MathF.Round(unit.PulseUntil*1000));Mix((long)MathF.Round(unit.PulseCenter.X*1000));Mix((long)MathF.Round(unit.PulseCenter.Y*1000));}
+            if(StationaryArmorEnabled)Mix((long)MathF.Round(unit.BraceTimer*1000));
+            if(StationaryArmorEnabled&&ActualStationaryArmor){Mix((long)MathF.Round(unit.BracePosition.X*1000));Mix((long)MathF.Round(unit.BracePosition.Y*1000));}
+            if(unit.Kind==Kind.PrismTank){Mix(unit.PrismTarget);Mix((long)MathF.Round(unit.PhotonCharge*1000));}
+            if(unit.Kind==Kind.SignalSpire)Mix((long)MathF.Round(unit.SignalCharge*1000));
+            Mix(unit.Id);Mix((int)unit.Kind);Mix(unit.Team);Mix(unit.Alive?1:0);Mix(unit.Building?1:0);
+            Mix((long)MathF.Round(unit.Position.X*1000));Mix((long)MathF.Round(unit.Position.Y*1000));
+            Mix((long)MathF.Round(unit.Goal.X*1000));Mix((long)MathF.Round(unit.Goal.Y*1000));
+            Mix((long)MathF.Round(unit.Hp*100));Mix((long)MathF.Round(unit.Construction*100));
+            Mix((long)MathF.Round(unit.Cooldown*100));Mix((long)MathF.Round(unit.Deployed*100));
+            Mix((long)MathF.Round(unit.DisabledUntil*100));Mix(unit.Cargo);Mix(unit.Target);
+            MixText(unit.Action);Mix(unit.Path.Count);
+            if(unit.Path.Count>0){Mix((long)MathF.Round(unit.Path[0].X*1000));Mix((long)MathF.Round(unit.Path[0].Y*1000));}
+            Mix(unit.Queue.Count);Mix(unit.Orders.Count);
+            if(unit.Orders.Count>0)MixText(unit.Orders[0].Action);
+        }
+        foreach(var shell in Shells){if(shell.SourceUnitId>=0){MixText("pulse-source");Mix(shell.SourceUnitId);}if(shell.SourceFaction.HasValue){MixText("shell-faction");Mix((int)shell.SourceFaction.Value);}Mix(shell.Team);Mix((long)MathF.Round(shell.Impact*1000));
+            Mix((long)MathF.Round(shell.To.X*1000));Mix((long)MathF.Round(shell.To.Y*1000));}
+        foreach(var field in Supports.Where(v=>v.Faction==Faction.Resonance))
+        {Mix(field.Team);Mix(field.Caster);Mix(field.Superweapon?1:0);Mix((long)MathF.Round(field.Activates*1000));
+            Mix((long)MathF.Round(field.Target.X*1000));Mix((long)MathF.Round(field.Target.Y*1000));}
+        return hash;
+    }
+    public bool Order(Unit u,string action,int target,Vector2 goal,string reason,bool manual=false,bool queue=false)
+    {
+        // A player order always replaces the plan, so a plain right-click drops anything still queued.
+        // Shift-queued orders are appended instead and start when the current player order finishes.
+        if(manual&&!queue)u.Orders.Clear();
+        if(queue)
+        {
+            if(u.Orders.Count>=MaxQueuedOrders)return false;
+            RecordReplay(u,action,target,goal,reason,true);
+            u.Orders.Add(new QueuedOrder(action,target,goal));
+            if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
+            // Nothing is running, so the first queued order becomes the current one immediately.
+            if(u.Path.Count==0&&u.Action=="hold")StartQueuedOrder(u);
+            return true;
+        }
+        if(manual)RecordReplay(u,action,target,goal,reason,false);
+        u.ResumeGroundAdvance=false;
+        // A new order restarts the recovery clock: the wait belongs to one fall-back, not to the unit.
+        if(action!="retreat")u.RetreatUntil=0;
+        u.Revision++;u.Action=action;u.Target=target;u.Reason=reason;u.Source=manual?"Player":"Ollama";Destination(u,goal);
+        if(action=="hold"){u.Goal=u.Position;u.Path.Clear();}
+        if(manual){u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;}
+        return true;
+    }
+    // Pop the next queued order and run it as a player order. Returns false when nothing was queued.
+    private bool StartQueuedOrder(Unit u)
+    {
+        if(u.Orders.Count==0)return false;
+        var next=u.Orders[0];u.Orders.RemoveAt(0);
+        u.Revision++;u.Action=next.Action;u.Target=next.Target;u.Reason="Queued player order";u.Source="Player";
+        u.ResumeGroundAdvance=false;u.LockUntil=float.PositiveInfinity;u.ServiceBay=-1;
+        Destination(u,next.Goal);
+        if(next.Action=="hold"){u.Goal=u.Position;u.Path.Clear();}
+        return true;
+    }
+    public bool Apply(int id,int revision,string action,int target,string reason,bool tactical)=>Apply(id,revision,action,target,reason,tactical,out _);
+    public bool Apply(int id,int revision,string action,int target,string reason,bool tactical,out string rejection)
+    {
+        rejection="Unit unavailable";var u=Get(id);if(u==null||u.Building)return false;
+        rejection="Order revision changed";if(u.Revision!=revision)return false;
+        rejection="Player control active";if(Time<u.LockUntil)return false;
+        rejection="Emergency retreat in progress";if(RuleRetreatInProgress(u))return false;
+        rejection="Action requires target -1";if(action is "hold" or "advance" or "retreat"&&target!=-1)return false;
+        rejection="Action violates unit or target rules";
+        var t=Get(target);Vector2 goal=u.Position;
+        switch(action)
+        {
+            case "attack":
+                rejection="Attack target unavailable";if(t==null)return false;
+                rejection="Attack target friendly";if(!AreHostile(t.Team,u.Team))return false;
+                rejection="Attack target out of sight";if(!CanSee(u.Team,t))return false;
+                rejection="Unit cannot attack";if(!u.Armed)return false;
+                rejection="Weapon cannot target this layer";if(!Combat.CanTarget(u,t))return false;
+                rejection="Opening attack constraint";if(Time<150&&t.Position.DistanceTo(u.Position)>4)return false;
+                goal=t.Position;break;
+            case "repair":if(u.Kind!=Kind.Medic||t==null||t.Team!=u.Team||t.Id==u.Id||t.Airborne)return false;goal=t.Position;break;
+            case "harvest":var ore=Ores.FirstOrDefault(o=>o.Id==target&&o.Amount>0);if(u.Kind!=Kind.Harvester||ore==null||!InHarvestArea(u,ore.Position)||!IsExplored(u.Team,ore.Position)||KnownOreAmount(u.Team,ore)==0)return false;rejection="No route to ore deposit";if(!CanReachOre(u,ore))return false;goal=ore.Position;break;
+            case "advance":if(!u.Armed||Time<150)return false;goal=EnemyBase(u.Team).Position;break;
+            // Fall back behind the core, away from the enemy. The old team==0 offset sent owner 0
+            // toward its own attacker while owner 1 retreated correctly.
+            case "retreat":if(!tactical||u.AiLevel==0)return false;goal=Base(u.Team).Position-HomeForward(u.Team)*2;break;
+            case "capture":if(u.Kind is not (Kind.Infantry or Kind.Rocket)||target!=20000)return false;goal=RelayPosition;break;
+            case "scout":if(u.Kind!=Kind.Wisp||!TryScoutSite(target,out goal))return false;break;
+            case "hold":break;
+            default:return false;
+        }
+        rejection="";RecordReplay(u,action,target,goal,reason,false,true);Order(u,action,target,goal,reason.Length>70?reason[..70]:reason);u.Decisions++;u.LastDecisionAt=Time;ConfirmAiReview(u,revision);Applied++;return true;
+    }
+    public void Tick(float dt)
+    {
+        trafficMovers.Clear();
+        if(Finished)return;Time+=dt;TickSignalCharge(dt);TickStormCharge(dt);TickStorms();TickNukeCharge(dt);TickRadiation(dt);
+        if(StationaryArmorEnabled)foreach(var tank in Units.Where(u=>u.Alive&&u.Kind==Kind.Tank&&u.Faction==Faction.Bastion))
+        {
+            bool still=ActualStationaryArmor?tank.Position.DistanceSquaredTo(tank.BracePosition)<.00000001f:tank.Path.Count==0&&!PathPending(tank);
+            tank.BraceTimer=still?MathF.Min(1.5f,tank.BraceTimer+dt):0;
+            if(ActualStationaryArmor)tank.BracePosition=tank.Position;
+        }
+        BattleScars.RemoveAll(e=>Time-e.At>=90);
+        TickChronoFieldCharges(dt);TickChronoShifts();TickFields();DrainRepaths();if(Time>=visionAt)RefreshVision();Shots.RemoveAll(s=>Time-s.At>.24f);Destructions.RemoveAll(e=>Time-e.At>DestructionDuration);foreach(var owner in Enumerable.Range(0,Teams.Length))RememberMissileThreat(owner);TickMissileDefense();ResolveShells();TickSupport();TickRelay(dt);TickOvertime(dt);EconomyTick(dt);TickDroneService(dt);ComputerTick();
+        // Every unit in this pass sees the same starting health: the volley it fires is resolved
+        // after the loop, in ResolvePendingDirectDamage, so turn order cannot decide a fight.
+        pendingDirectDamage.Clear();
+        if(VehicleFootprints)RebuildCrowdBuckets();
+        foreach(var u in Units.Where(u=>u.Alive).ToArray())
+        {
+            if(!u.Ready)continue;u.Cooldown-=dt*WeaponRecoveryRate(u);if(u.Kind==Kind.PhotonArray){TickPhotonArray(u,dt);continue;}if(u.Building&&u.DisabledUntil>Time)continue;
+            // Production rallies retain their move mission after arrival. A stopped
+            // battery must still deploy; actual movement/crowding resets it below.
+            if(u.Kind is Kind.Artillery or Kind.Atlas)u.Deployed=u.Path.Count>0&&u.Action is "move" or "retreat"?0:u.Deployed+dt;
+            if(u.Kind==Kind.Harvester&&u.Action=="harvest")Harvest(u,dt);
+            var target=Get(u.Target);
+            if(u.Action=="repair"&&target!=null&&target.Team==u.Team&&u.Kind==Kind.Medic&&!target.Airborne&&u.Position.DistanceTo(target.Position)<=u.Range&&ClearShot(u.Position,target.Position))
+            {if(TryEngineeringReset(u,target))continue;if(u.Cooldown<=0&&target.Hp<target.MaxHp&&Teams[u.Team].Credits>=3){target.Hp=MathF.Min(target.MaxHp,target.Hp+u.Variant.RepairAmount);Teams[u.Team].Credits-=3;u.LastVisualRepairAt=Time;RepairResonanceNeighbors(u,target);u.Cooldown=.7f;Shots.Add(new(u.Position,target.Position,true,Time));}FollowRepairTarget(u,target,dt);continue;}
+            if(u.Armed&&!servicedUnits.Contains(u.Id))
+            {
+                var airFocus=NearbyAirFocusTarget(u);
+                if(airFocus!=null&&u.Position.DistanceTo(airFocus.Position)>u.Range)
+                {
+                    var next=u.Position.MoveToward(airFocus.Position,u.Speed*dt);
+                    if(InAirBounds(next)){u.Facing=(airFocus.Position-u.Position).Normalized();u.Position=next;trafficMovers.Add(u.Id);continue;}
+                }
+                var enemy=airFocus??(target!=null&&AreHostile(target.Team,u.Team)&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)&&ClearWeaponLine(u,target)&&u.Position.DistanceTo(target.Position)>=u.MinRange?target:null);
+                if(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range)
+                {
+                    // Single pass with the cheapest tests first. This replaces a per-unit
+                    // Where/OrderBy/ThenBy query that allocated and sorted for every armed unit
+                    // on every tick, and it hoists the Range/MinRange switch expressions out of
+                    // the candidate loop. Selection is unchanged: artillery still prefers
+                    // buildings, then the nearest target, then the lowest id.
+                    bool artillery=u.Kind==Kind.Artillery;
+                    float rangeSquared=u.Range*u.Range,minRangeSquared=u.MinRange*u.MinRange;
+                    Unit? best=null;float bestDistanceSquared=0;bool bestPreferred=false;
+                    for(int i=0;i<Units.Count;i++)
+                    {
+                        var candidate=Units[i];
+                        if(!candidate.Alive||!AreHostile(candidate.Team,u.Team)||!Combat.CanTarget(u,candidate))continue;
+                        // The visibility grid lookup is cheap and rejects most candidates, so it
+                        // stays ahead of the distance arithmetic; the weapon-line raycast is the
+                        // expensive test and stays last, after the range rejection.
+                        if(!CanSee(u.Team,candidate))continue;
+                        float distanceSquared=candidate.Position.DistanceSquaredTo(u.Position);
+                        if(distanceSquared>rangeSquared||distanceSquared<minRangeSquared)continue;
+                        if(!ClearWeaponLine(u,candidate))continue;
+                        bool preferred=artillery&&candidate.Building;
+                        if(best==null||preferred&&!bestPreferred
+                            ||preferred==bestPreferred&&(distanceSquared<bestDistanceSquared||distanceSquared==bestDistanceSquared&&candidate.Id<best.Id))
+                        {best=candidate;bestDistanceSquared=distanceSquared;bestPreferred=preferred;}
+                    }
+                    enemy=best;
+                }
+                if(u.Kind==Kind.PrismTank&&(enemy==null||u.Position.DistanceTo(enemy.Position)>u.Range))
+                {u.PhotonCharge=0;u.PrismTarget=-1;}
+                if(enemy!=null&&u.Position.DistanceTo(enemy.Position)<=u.Range)
+                {
+                    u.Facing=(enemy.Position-u.Position).Normalized();
+                    float deploy=u.Kind==Kind.Atlas?2:u.Kind==Kind.Artillery?1.25f:0;
+                    bool prismReady=true;
+                    if(u.Kind==Kind.PrismTank)
+                    {
+                        if(u.PrismTarget!=enemy.Id||u.Cooldown>0||u.Action is "move" or "retreat")u.PhotonCharge=0;
+                        u.PrismTarget=enemy.Id;
+                        if(u.Cooldown<=0&&u.Action is not ("move" or "retreat"))u.PhotonCharge=Math.Min(.85f,u.PhotonCharge+dt);
+                        prismReady=u.PhotonCharge>=.85f;
+                    }
+                    if(u.Cooldown<=0&&u.Deployed>=deploy&&prismReady)
+                    {
+                        u.LastVisualShotAt=Time;
+                        if(u.Kind==Kind.PrismTank)FirePrismTank(u,enemy);
+                        else if(u.Kind==Kind.Atlas||u.Kind==Kind.Artillery&&!(ParticipantRulesRevision>=12&&u.Faction==Faction.Veil))
+                            Shells.Add(new(u.Team,u.Position,enemy.Position,Time,Time+(u.Kind==Kind.Atlas?3:1.2f),u.Kind==Kind.Atlas,SourceFaction:ParticipantRulesRevision>=11?u.Faction:null,SourceUnitId:ParticipantRulesRevision>=13&&u.Kind==Kind.Artillery&&u.Faction==Faction.Resonance?u.Id:-1));
+                        else {
+                            float directDamage=DirectFireDamage(u,enemy),focusBonus=directDamage-Combat.Damage(u,enemy);
+                            if(u.Kind==Kind.Hornet)
+                            {
+                                RaiderShots[u.Team]=RaiderShots.GetValueOrDefault(u.Team)+1;
+                                if(focusBonus>0){RaiderFocusShots[u.Team]=RaiderFocusShots.GetValueOrDefault(u.Team)+1;RaiderFocusRawBonus[u.Team]=RaiderFocusRawBonus.GetValueOrDefault(u.Team)+focusBonus;}
+                            }
+                            if(focusBonus>0)
+                            {
+                                SignalFocusShots[u.Team]=SignalFocusShots.GetValueOrDefault(u.Team)+1;
+                                SignalFocusRawBonus[u.Team]=SignalFocusRawBonus.GetValueOrDefault(u.Team)+focusBonus;
+                            }
+                            QueueDirectDamage(enemy,directDamage,u.Team);QueueFragmentation(u,enemy);Shots.Add(new(u.Position,enemy.Position,false,Time,u.Airborne,enemy.Airborne,SourceKind:u.Kind,SourceFaction:u.Faction));}
+                        u.Cooldown=Combat.Reload(u)/(u.Building?Efficiency(u.Team):1);
+                        if(u.Kind==Kind.Skyhammer)
+                        {
+                            var heading=(enemy.Position-u.Position);
+                            u.PassHeading=heading.LengthSquared()>.01f?heading.Normalized():u.Facing;
+                            u.PassUntil=Time+1.6f;
+                            u.Reason="Bomb released / breaking away";
+                        }
+                    }
+                    // A strike fighter on its pass keeps flying even while a target is in range: that is the
+                    // difference between a pass and a hover.
+                    TrySkirmishStep(u,enemy,dt);
+                    TryOrbitFireStep(u,enemy,dt);
+                    if(u.Action!="move"&&u.Action!="retreat"&&!(u.Kind==Kind.Skyhammer&&u.PassUntil>Time))continue;
+                }
+            }
+            if(u.Kind==Kind.Skyhammer&&u.PassUntil>Time)
+            {
+                var exit=u.Position+u.PassHeading*7f;
+                exit=new(Math.Clamp(exit.X,0.5f,Width-.5f),Math.Clamp(exit.Y,0.5f,Height-.5f));
+                u.Path.Clear();u.Path.Add(exit);u.RepathAt=Time+.5f;
+            }
+            else if(u.Kind==Kind.Skyhammer&&u.PassUntil>0)
+            {
+                // The bombing pass is temporary steering, not a replacement mission.
+                u.PassUntil=0;u.Path.Clear();u.RepathAt=Time;
+                if(u.Action is "move" or "advance" or "retreat")RequestPath(u);
+            }
+            if(u.Building||u.Action=="hold")continue;
+            if(target!=null&&(u.Action=="repair"||(u.Action=="attack"&&Combat.CanTarget(u,target)&&CanSee(u.Team,target)))&&Time>=u.RepathAt)Destination(u,target.Position);
+            // A movement order with no path is either still waiting for its turn or has lost its route,
+            // for example across a save and restore. Both cases re-request rather than completing.
+            // Only a unit that is genuinely away from its goal re-requests: a unit that has effectively
+            // arrived must stay settled, otherwise it would oscillate between "arrived" and "moving" and
+            // the rules that watch for a settled group would never see one.
+            if(u.Path.Count==0&&!PathPending(u)&&Time>=u.RepathAt&&u.Position.DistanceTo(u.Goal)>.6f
+                &&u.Action is "move" or "advance" or "retreat")
+                RequestPath(u);
+            if(u.Path.Count>0)
+            {
+                if(!(CanMoveTo(u,u.Path[0]))){RequestPath(u);continue;}
+                var delta=u.Path[0]-u.Position;
+                float stepLength=u.Speed*dt;
+                if(EightWayMovement)
+                {
+                    // A straight segment crosses less ground than the staircase the four-way search would have
+                    // walked between the same two points, and a unit that simply follows the shorter line would
+                    // arrive sooner than it used to. Scaling the step by the segment's Euclidean-over-Manhattan
+                    // ratio keeps the travel time of every segment equal to the grid route it replaced - an axis
+                    // leg is unchanged, a 45-degree leg is walked at 1/sqrt(2) - so the smoother route is not a
+                    // free speed increase. Airborne movement is straight-line already and is not scaled.
+                    float manhattan=Math.Abs(delta.X)+Math.Abs(delta.Y);
+                    if(manhattan>.0001f)stepLength*=delta.Length()/manhattan;
+                }
+                var p=TrafficStep(u,u.Position+delta.LimitLength(stepLength));if(u.Kind==Kind.PrismTank&&p.DistanceSquaredTo(u.Position)>.000001f)u.PhotonCharge=0;if(CanMoveTo(u,p)){if(u.Kind is Kind.Artillery or Kind.Atlas&&p.DistanceTo(u.Position)>.0001f)u.Deployed=0;if(p.DistanceSquaredTo(u.Position)>.00000001f)trafficMovers.Add(u.Id);if(StationaryArmorEnabled&&ActualStationaryArmor&&p.DistanceSquaredTo(u.Position)>.00000001f)u.BraceTimer=0;u.Position=p;}
+                if(delta.Length()>.01f)u.Facing=delta.Normalized();
+                // Surface steering may pass an intermediate node within its cell,
+                // instead of forcing opposing vehicles through the exact same point.
+                // Final destinations and aircraft retain their precise arrival tolerance.
+                float waypointTolerance=u.Path.Count>1&&!u.Airborne?(VehicleFootprints?Math.Max(.42f,BodyRadius(u)*2.25f):.42f):.08f;
+                if(u.Position.DistanceTo(u.Path[0])<waypointTolerance&&(!VehicleFootprints||u.Path.Count==1||PathStepClear(u.Position,u.Path[1],u.Seaborne)))u.Path.RemoveAt(0);
+            }
+            // Shared AI rally/recovery points are areas: settle beside a parked ally
+            // instead of waiting forever for its occupied final waypoint.
+            if(VehicleFootprints&&!u.Airborne&&u.Source is "Rules" or "Rally"&&u.Action is "move" or "retreat"&&
+                u.Path.Count>0&&u.Position.DistanceTo(u.Goal)<2.5f&&
+                Units.Any(other=>other!=u&&other.Ready&&!other.Building&&other.Team==u.Team&&other.Path.Count==0&&other.Position.DistanceTo(u.Goal)<1.5f))
+            {u.Goal=u.Position;u.Path.Clear();}
+            if(float.IsPositiveInfinity(u.LockUntil)&&!PathPending(u)&&!(u.Kind==Kind.Skyhammer&&u.PassUntil>Time)
+                &&((u.Action=="move"&&u.Path.Count==0)||(u.Action=="attack"&&target==null)))
+            {
+                // A queued plan continues from here; without one the unit stops and stays player-locked.
+                if(!StartQueuedOrder(u)){u.LockUntil=0;u.Action="hold";u.Reason="Player objective complete";u.Revision++;}
+            }
+        }
+        ResolvePendingDirectDamage();
+        ResolveCrowding(dt);
+        if(Participants!=null){ResolveParticipantEliminations();return;}
+        if(!Base(0).Alive||!Base(1).Alive){Finished=true;Winner=Base(0).Alive?0:Base(1).Alive?1:2;EndReason=GameText.T("Command core destroyed");}
+    }
+}

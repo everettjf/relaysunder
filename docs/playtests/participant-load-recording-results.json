@@ -1,0 +1,10 @@
+{
+  "scope": "Headless Main UI lifecycle: record three-owner game then load six-owner coast save",
+  "exitCode": 0,
+  "passed": true,
+  "logSha256": "b377991d347a0b109e8eedaf4c1ce7c487e2e636c82567bbbbe27eb5ba397da9",
+  "limitations": [
+    "Uses ApplyLoadedGame directly; not a native F9 keyboard or save-file picker test.",
+    "Not yet included in exported package."
+  ]
+}

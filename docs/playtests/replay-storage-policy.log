@@ -1,0 +1,11 @@
+Replay storage: retention policy, in-game editor and cleanup preview.
+
+=== usage, policy and what the next cleanup would remove:
+REPLAY_STORAGE recordings 29 (1.4 MB) / diagnostics 3 (0.0 MB) / diffs 5 (0.0 MB) / comparisons 5 (0.0 MB) / keep 50 recordings, 20 of each report kind and 200 benchmark files, no size limit / next cleanup removes nothing
+REPLAY_STORAGE_POLICY keep 50 recordings, 20 of each report kind and 200 benchmark files, no size limit
+
+=== the same line after lowering the keep count to 20 in the game (audit does this):  see REPLAY_PLAYBACK_OK marker
+
+=== benchmark retention now follows the policy (keep_benchmark, default 200); preview example:
+PRUNE_OK pruned 2 file(s), freed 0.0 MB, 0.2 MB kept
+kept: run-3.json run-4.json run-5.json run-6.json 

@@ -1,0 +1,33 @@
+Burst smoothing baseline change (20 scripted matches, --skirmish-benchmark)
+
+Determinism gate: two consecutive runs of this build are byte-identical (pair_diff_lines=0).
+Against the previous build (flat search, no burst smoothing): 175 differing JSON lines,
+because whole-army orders now start moving up to eight ticks later.
+
+Every match changed timeline; every winner is unchanged:
+
+map              faction   winner before  winner after  seconds before  seconds after
+Ashen Crossing   Bastion               1             1             276            215
+Ashen Crossing   Veil                  1             1             366            214
+Ashfall Atoll    Bastion               0             0             275            429
+Ashfall Atoll    Veil                  0             0             788            407
+Bitumen Flats    Bastion               1             1             452            396
+Bitumen Flats    Veil                  1             1             458            290
+Canyon Pass      Bastion               0             0             249            270
+Canyon Pass      Veil                  0             0             242            265
+Frontier Expanse Bastion               1             1             464            405
+Frontier Expanse Veil                  1             1             364            447
+Glacier Strait   Bastion               0             0             282            401
+Glacier Strait   Veil                  0             0             303            302
+Iron Corridor    Bastion               1             1             422            388
+Iron Corridor    Veil                  1             1             402            332
+Split Basin      Bastion               1             1             276            215
+Split Basin      Veil                  1             1             366            214
+Tempest Coast    Bastion               1             1             400            415
+Tempest Coast    Veil                  1             1             291            411
+Tidal Reach      Bastion               1             1             237            207
+Tidal Reach      Veil                  1             1             269            214
+
+winners preserved: 20/20
+Setting Simulation.MaxRepathsPerTick high restores the old single-tick scheduling if a build
+needs to reproduce the previous timeline exactly.

@@ -1,0 +1,45 @@
+OLLAMA_REQUEST unit=4 team=0 at=116.6 sinceRequest=116.6 priority=116.6 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=0 at=116.6 sinceRequest=116.6 priority=116.6 trigger=Initial review
+OLLAMA_APPLIED 2 latency=6.4 inputTokens=954 outputTokens=85 prefill=2.46s generation=3.87s total=36
+OLLAMA_REQUEST unit=5 team=1 at=124.0 sinceRequest=124.0 priority=124.0 trigger=Initial review
+OLLAMA_REQUEST unit=6 team=1 at=124.0 sinceRequest=124.0 priority=124.0 trigger=Initial review
+OLLAMA_REQUEST unit=7 team=1 at=124.0 sinceRequest=124.0 priority=124.0 trigger=Initial review
+OLLAMA_REQUEST unit=13 team=1 at=124.0 sinceRequest=124.0 priority=124.0 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.7 inputTokens=1287 outputTokens=151 prefill=2.49s generation=6.96s total=40
+OLLAMA_REQUEST unit=16 team=1 at=134.7 sinceRequest=134.7 priority=134.7 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=134.7 sinceRequest=134.7 priority=134.7 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=1 at=134.7 sinceRequest=134.7 priority=134.7 trigger=Initial review
+OLLAMA_REQUEST unit=19 team=1 at=134.7 sinceRequest=134.7 priority=134.7 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.4 inputTokens=1340 outputTokens=90 prefill=3.97s generation=4.14s total=44
+OLLAMA_REQUEST unit=20 team=1 at=144.0 sinceRequest=144.0 priority=144.0 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=144.0 sinceRequest=144.0 priority=144.0 trigger=Initial review
+OLLAMA_REQUEST unit=22 team=1 at=144.0 sinceRequest=144.0 priority=144.0 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=144.0 sinceRequest=144.0 priority=144.0 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.4 inputTokens=1354 outputTokens=90 prefill=3.99s generation=4.16s total=48
+OLLAMA_REQUEST unit=24 team=1 at=153.5 sinceRequest=153.5 priority=153.5 trigger=Initial review
+OLLAMA_REQUEST unit=26 team=1 at=153.5 sinceRequest=153.5 priority=153.5 trigger=Initial review
+OLLAMA_REQUEST unit=27 team=1 at=153.5 sinceRequest=153.5 priority=153.5 trigger=Initial review
+OLLAMA_REQUEST unit=28 team=1 at=153.5 sinceRequest=153.5 priority=153.5 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.3 inputTokens=1352 outputTokens=89 prefill=4.07s generation=4.18s total=52
+OLLAMA_REQUEST unit=29 team=1 at=162.8 sinceRequest=162.8 priority=162.8 trigger=Initial review
+OLLAMA_REQUEST unit=30 team=1 at=162.8 sinceRequest=162.8 priority=162.8 trigger=Initial review
+OLLAMA_REQUEST unit=31 team=1 at=162.8 sinceRequest=162.8 priority=162.8 trigger=Initial review
+OLLAMA_REQUEST unit=32 team=1 at=162.8 sinceRequest=162.8 priority=162.8 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.4 inputTokens=1350 outputTokens=90 prefill=3.93s generation=4.41s total=56
+OLLAMA_REQUEST unit=33 team=1 at=172.2 sinceRequest=172.2 priority=172.2 trigger=Initial review
+OLLAMA_REQUEST unit=34 team=1 at=172.2 sinceRequest=172.2 priority=172.2 trigger=Initial review
+OLLAMA_REQUEST unit=35 team=1 at=172.2 sinceRequest=172.2 priority=172.2 trigger=Initial review
+OLLAMA_REQUEST unit=36 team=1 at=172.2 sinceRequest=172.2 priority=172.2 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.1 inputTokens=1347 outputTokens=90 prefill=4.26s generation=4.59s total=60
+OLLAMA_REQUEST unit=37 team=1 at=182.2 sinceRequest=182.2 priority=182.2 trigger=Initial review
+OLLAMA_REQUEST unit=5 team=1 at=182.2 sinceRequest=58.3 priority=58.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 team=1 at=182.2 sinceRequest=58.3 priority=58.3 trigger=Opening phase ended
+OLLAMA_REQUEST unit=13 team=1 at=182.2 sinceRequest=58.3 priority=58.3 trigger=Nearby threats changed
+OLLAMA_APPLIED 4 latency=11.7 inputTokens=1330 outputTokens=148 prefill=4.20s generation=7.48s total=64
+OLLAMA_REQUEST unit=4 team=0 at=195.0 sinceRequest=78.4 priority=78.4 trigger=Mining access changed
+OLLAMA_APPLIED 1 latency=4.1 inputTokens=949 outputTokens=26 prefill=2.57s generation=1.32s total=65
+OLLAMA_REQUEST unit=7 team=1 at=200.1 sinceRequest=76.2 priority=76.2 trigger=Periodic review
+OLLAMA_REQUEST unit=16 team=1 at=200.1 sinceRequest=65.5 priority=65.5 trigger=Opening phase ended
+OLLAMA_REQUEST unit=17 team=1 at=200.1 sinceRequest=65.5 priority=65.5 trigger=Nearby threats changed
+OLLAMA_REQUEST unit=18 team=1 at=200.1 sinceRequest=65.5 priority=65.5 trigger=Nearby threats changed
+MATCH_END winner=1 time=203.0144 decisions=65

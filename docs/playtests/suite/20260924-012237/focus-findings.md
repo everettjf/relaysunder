@@ -1,0 +1,7 @@
+# Focus-map gameplay follow-up
+
+The [51-match report](report.md) extends the scripted-player focus matrix to all 18 ordered faction pairings on Frontier Expanse, Tempest Coast and Mesa Shelf. All matches finished. The fixed owner-0 player policy won 0/6 as Bastion, 2/6 as Veil and 2/6 as Resonance. This policy always starts at the classic map's authored player spawn, uses the same build/order routine for every faction and cannot stand in for a person. These counts are not faction win rates.
+
+A separate Standard Frontier Expanse Bastion-vs-Veil trace used `--skirmish-benchmark --benchmark-map=3 --combined-arms-player --fortified-player --economy-trace`. First mobile damage occurred at 170s. The scripted player held the relay at 93s and lost it at 181s. At 180s it had 20 living mobile units and 2,227 credits against the computer's 31 units and 234 credits. At 360s the counts were 16 versus 26; the player core first took damage at 445s and fell at 477s. The early unit gap is visible before an early cash shortage, but the trace does not isolate whether production choices, army losses or map positioning caused it.
+
+Next, observe a real Mac opening on Frontier Expanse with Bastion: record idle credits and queue state at 2–3 minutes, the first relay fight, and whether a player sees a clear way to replace losses or hold a second route. Repeat with the other factions and swap sides where the match setup permits before changing faction damage, health or opponent pressure.

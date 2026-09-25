@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+WINDOW_FOCUS_LOST running=True enabled=False at=400.00
+EXPANDED_VIEW expansion-recovery-0 center=(32, 18) coreScreen=(73, 98)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expansion-recovery-0 zoom=1.200 size=(3840, 2160)
+EXPANSION_RECOVERY_FRAME elapsed=0.00 credits=0 earned=0 factory=True refineries=(39, 21):construction=0
+EXPANDED_VIEW expansion-recovery-1 center=(32, 18) coreScreen=(73, 98)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expansion-recovery-1 zoom=1.200 size=(3840, 2160)
+EXPANSION_RECOVERY_FRAME elapsed=1.03 credits=75 earned=0 factory=False refineries=(25, 14):construction=10.999987
+EXPANDED_VIEW expansion-recovery-15 center=(32, 18) coreScreen=(73, 98)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expansion-recovery-15 zoom=1.200 size=(3840, 2160)
+EXPANSION_RECOVERY_FRAME elapsed=15.03 credits=75 earned=0 factory=False refineries=(25, 14):construction=0
+EXPANDED_VIEW expansion-recovery-80 center=(32, 18) coreScreen=(73, 98)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expansion-recovery-80 zoom=1.200 size=(3840, 2160)
+EXPANSION_RECOVERY_FRAME elapsed=80.01 credits=95 earned=1120 factory=False refineries=(25, 14):construction=0
+EXPANDED_VIEW expansion-recovery-180 center=(32, 18) coreScreen=(73, 98)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expansion-recovery-180 zoom=1.200 size=(3840, 2160)
+EXPANSION_RECOVERY_FRAME elapsed=172.82 credits=231 earned=4160 factory=True refineries=(25, 14):construction=0
+EXPANSION_RECOVERY_RENDER_OK paid salvage, construction, renewed deliveries and operational factory

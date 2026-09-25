@@ -1,0 +1,73 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Globalization;
+namespace SignalFront;
+public partial class Main
+{
+    private Label debriefReason=null!,debriefStats=null!,debriefPlayer=null!,debriefOpponent=null!,debriefAdvice=null!;
+    private Control debriefComparison=null!;
+    private Button debriefSkirmish=null!,debriefReplay=null!,debriefMenu=null!;
+    private ColorRect debriefShade=null!;
+    private void SetupDebrief()
+    {
+        debriefShade=new ColorRect{Color=new Color(0,0,0,.55f),Size=ScreenSize,Visible=false,MouseFilter=Control.MouseFilterEnum.Stop};ui.AddChild(debriefShade);
+        result=Panel(ui,new(260,225),new(680,330),ink);result.Visible=false;
+        LabelAt(result,"AFTER ACTION REPORT",new(36,24),new(608,20),11,muted);
+        outcome=LabelAt(result,"",new(36,53),new(608,44),32);
+        debriefReason=LabelAt(result,"",new(36,107),new(608,56),14,muted);
+        debriefStats=LabelAt(result,"",new(36,180),new(608,44),13);
+        debriefComparison=new Control{Position=new(36,232),Size=new(608,112),MouseFilter=Control.MouseFilterEnum.Ignore};result.AddChild(debriefComparison);
+        LabelAt(debriefComparison,"BATTLE SUMMARY",Vector2.Zero,new(280,22),12,muted);
+        LabelAt(debriefComparison,"YOU",new(290,0),new(135,22),12,cyan);
+        LabelAt(debriefComparison,"OPPONENT",new(440,0),new(160,22),12,red);
+        LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining",new(0,28),new(280,84),13,muted);
+        debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,84),13);
+        debriefOpponent=LabelAt(debriefComparison,"",new(440,28),new(160,84),13);
+        debriefAdvice=LabelAt(result,"",new(36,359),new(608,84),13,muted);
+        debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),StartSkirmishAfterTraining);
+        debriefSkirmish.Visible=false;
+        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);else StartMatch();});
+        debriefMenu=ButtonAt(result,"Main menu",new(352,254),new(292,40),ShowMenu);
+    }
+    private void UpdateDebrief()
+    {
+        if(sim.Participants!=null){UpdateParticipantDebrief();return;}
+        debriefAdvice.Position=new(36,359);debriefAdvice.Size=new(608,84);
+        bool training=tutorial!=null||navalTraining||drillMode;
+        bool graduate=training&&sim.Winner==0;
+        outcome.Text=Loc.T(graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW");
+        outcome.Modulate=sim.Winner==1?red:cyan;
+        debriefReason.Text=Loc.Maybe(sim.EndReason);
+        debriefStats.Text=Loc.F("TIME  {0}     /     UNITS BUILT  {1}\nCREDITS EARNED  ${2}     /     MODEL ORDERS  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",sim.Teams[LocalOwner].Produced,sim.Teams[LocalOwner].Earned,sim.Applied);
+        debriefSkirmish.Visible=graduate;
+        debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",BattleMapName);
+        debriefComparison.Visible=debriefAdvice.Visible=!training;
+        string TeamSummary(int team)
+        {
+            var economy=sim.Teams[team];
+            int surviving=sim.Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed);
+            string Money(float value)=>"$"+Math.Max(0,value).ToString("N0",CultureInfo.InvariantCulture);
+            return $"{Money(economy.Earned)}\n{economy.Produced}\n{surviving}\n{Money(economy.Credits)}";
+        }
+        if(!training)
+        {
+            debriefStats.Text=Loc.F("TIME  {0}  /  {1}  /  {2}\nMODEL ORDERS (BOTH SIDES)  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",BattleMapName,Difficulties.Get(sim.Difficulty).Name,sim.Applied);
+            debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
+            debriefAdvice.Text=DefenseGuidance.Debrief(sim,0);
+        }
+        int footer=training?(graduate?304:254):456;
+        result.Size=new(680,footer+76);
+        debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
+        debriefShade.MoveToFront();result.MoveToFront();
+        ApplyResponsiveLayout();
+    }
+    private void StartSkirmishAfterTraining()
+    {
+        mapChoice.Select(sim.MapIndex);
+        for(int i=0;i<models.ItemCount;i++)
+            if(ModelChoiceName(i)==model){models.Select(i);StartMatch();return;}
+        AddModelChoice(model);models.Select(models.ItemCount-1);StartMatch();
+    }
+}

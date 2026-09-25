@@ -1,0 +1,176 @@
+[
+  {
+    "kind": "PowerPlant",
+    "inkPercent": 40.1,
+    "contrast": 137,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Refinery",
+    "inkPercent": 43.6,
+    "contrast": 134.6,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Barracks",
+    "inkPercent": 41.3,
+    "contrast": 127.6,
+    "edgeInk": 2
+  },
+  {
+    "kind": "Factory",
+    "inkPercent": 37.1,
+    "contrast": 141.4,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Turret",
+    "inkPercent": 31.8,
+    "contrast": 135.8,
+    "edgeInk": 0
+  },
+  {
+    "kind": "DroneBay",
+    "inkPercent": 42.2,
+    "contrast": 130.7,
+    "edgeInk": 2
+  },
+  {
+    "kind": "Sentinel",
+    "inkPercent": 30.8,
+    "contrast": 156.4,
+    "edgeInk": 0
+  },
+  {
+    "kind": "PhotonArray",
+    "inkPercent": 17,
+    "contrast": 136.9,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Aegis",
+    "inkPercent": 27,
+    "contrast": 147.7,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Shipyard",
+    "inkPercent": 36.1,
+    "contrast": 129.4,
+    "edgeInk": 0
+  },
+  {
+    "kind": "StormConduit",
+    "inkPercent": 30.3,
+    "contrast": 137.9,
+    "edgeInk": 8
+  },
+  {
+    "kind": "MissileSilo",
+    "inkPercent": 36.9,
+    "contrast": 136.3,
+    "edgeInk": 0
+  },
+  {
+    "kind": "ChronoChamber",
+    "inkPercent": 31.1,
+    "contrast": 112.2,
+    "edgeInk": 0
+  },
+  {
+    "kind": "FieldEmitter",
+    "inkPercent": 19.1,
+    "contrast": 130.7,
+    "edgeInk": 0
+  },
+  {
+    "kind": "SignalSpire",
+    "inkPercent": 29.9,
+    "contrast": 105.3,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Infantry",
+    "inkPercent": 30.8,
+    "contrast": 118.5,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Tank",
+    "inkPercent": 52,
+    "contrast": 120.7,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Medic",
+    "inkPercent": 51.6,
+    "contrast": 118.3,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Harvester",
+    "inkPercent": 51.9,
+    "contrast": 130.3,
+    "edgeInk": 1
+  },
+  {
+    "kind": "Rocket",
+    "inkPercent": 32.2,
+    "contrast": 117.5,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Artillery",
+    "inkPercent": 49.7,
+    "contrast": 109.5,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Wisp",
+    "inkPercent": 41.9,
+    "contrast": 100.1,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Hornet",
+    "inkPercent": 54.5,
+    "contrast": 123,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Kestrel",
+    "inkPercent": 47.4,
+    "contrast": 109.8,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Atlas",
+    "inkPercent": 41.6,
+    "contrast": 135.1,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Tidebreaker",
+    "inkPercent": 43.3,
+    "contrast": 117.1,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Skyhammer",
+    "inkPercent": 45.7,
+    "contrast": 117.9,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Marauder",
+    "inkPercent": 53.1,
+    "contrast": 125,
+    "edgeInk": 0
+  },
+  {
+    "kind": "Lifter",
+    "inkPercent": 47,
+    "contrast": 115.8,
+    "edgeInk": 0
+  }
+]

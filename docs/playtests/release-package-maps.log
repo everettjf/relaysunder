@@ -1,0 +1,68 @@
+Audit output: /private/tmp/ra7-release-maps
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-0-opening center=(10, 18) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-0-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-0-base center=(10, 18) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-0-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-0-overview center=(23.5, 18) coreScreen=(443.125, 309.5)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-0-overview zoom=0.750 size=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-1-opening center=(10, 18) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-1-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-1-base center=(10, 18) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-1-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-1-overview center=(23.5, 18) coreScreen=(443.125, 309.5)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-1-overview zoom=0.750 size=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-2-opening center=(10, 15) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-2-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-2-base center=(10, 15) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-2-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-2-overview center=(23.5, 15) coreScreen=(443.125, 309.5)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-2-overview zoom=0.750 size=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-3-opening center=(13, 36) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-3-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-3-base center=(13, 36) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-3-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-3-overview center=(47.5, 36) coreScreen=(387.99997, 278)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-3-overview zoom=0.400 size=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-4-opening center=(12, 30) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-4-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-4-base center=(12, 30) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-4-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-4-overview center=(39.5, 30) coreScreen=(446.8, 311.6)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-4-overview zoom=0.400 size=(3840, 2160)
+MATCH_START model=Rules only (no model) tactical=True
+EXPANDED_VIEW expanded-5-opening center=(13, 26) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-5-opening zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-5-base center=(13, 26) coreScreen=(652.6, 429.2)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-5-base zoom=0.800 size=(3840, 2160)
+EXPANDED_VIEW expanded-5-overview center=(47.5, 26) coreScreen=(388, 278)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME expanded-5-overview zoom=0.400 size=(3840, 2160)
+EXPANDED_MAP_RENDER_OK 6 maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp

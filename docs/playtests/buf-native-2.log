@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(1600, 1000)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(1600, 1000)
+WINDOW_FOCUS_LOST running=True enabled=False at=251.20
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.015 shoreMs=0.013 rippleMs=0.036
+DRAW_PHASE_MEANS waterMs=0.072 unitsMs=5.105 effectsFogMs=0.863 labelsMs=0.252; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.738 p95Ms=8.566 maxMs=12.289; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=16.67 p95Ms=17.17 maxMs=26.15 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=16.55 p95Ms=18.58 maxMs=18.58 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.67 p95Ms=17.18 maxMs=26.15 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.903 processP95Ms=4.860 simulationSeconds=30.01 audioActiveFrames=1681 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(1600, 1000)
+RENDER_FRAME_PACING samples=1800 medianMs=16.65 p95Ms=17.15 maxMs=26.12 window=(1600, 1000) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(1600, 1000)
+NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(1600, 1000)
+CAMERA_RENDER_OK

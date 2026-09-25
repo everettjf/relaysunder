@@ -1,0 +1,4 @@
+two consecutive --skirmish-benchmark runs after the replay/hash work
+DIFF_LINES=       0
+matches=20
+SKIRMISH_BENCHMARK_COMPLETE: 20 matches across 1 difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input

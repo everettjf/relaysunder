@@ -1,0 +1,47 @@
+using Godot;
+namespace SignalFront;
+public partial class Main
+{
+    private Vector2 commandFeedbackPosition;
+    private bool commandFeedbackAttack;
+    private float commandFeedbackUntil=-1;
+    private string commandRejection="";
+    private Vector2 commandRejectionPosition;
+    private float commandRejectionUntil=-1;
+    private void ShowCommandRejection(string message,Vector2 screenPosition)
+    {
+        commandRejection=Loc.T(message);
+        commandRejectionPosition=screenPosition;
+        commandRejectionUntil=sim.Time+1.5f;
+    }
+    private void DrawAttackMoveCursor()
+    {
+        if(groundTarget==GroundTarget.None||BattleSuspended||!running||sim.Finished)return;
+        var point=GetViewport().GetMousePosition();
+        if(!new Rect2(Vector2.Zero,new Vector2(BattleRight,BattleBottom)).HasPoint(point))return;
+        DrawArc(point,10,0,Mathf.Tau,24,(attackMove?new Color("ed765e"):cyan),2,true);
+        foreach(var direction in new[]{Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right})
+            DrawLine(point+direction*6,point+direction*15,(attackMove?new Color("ed765e"):cyan),2,true);
+    }
+    private void DrawCommandFeedback()
+    {
+        if(!running)return;
+        if(sim.Time<commandFeedbackUntil)
+        {
+            float remaining=Mathf.Clamp(commandFeedbackUntil-sim.Time,0,1);
+            var center=Project(commandFeedbackPosition);
+            var color=commandFeedbackAttack?red:cyan;color.A=remaining*.85f;
+            DrawArc(center,8+(1-remaining)*14,0,Mathf.Tau,28,color,1.5f,true);
+            DrawMultiline(new[]{center+new Vector2(-7,0),center+new Vector2(-2,0),center+new Vector2(2,0),center+new Vector2(7,0),center+new Vector2(0,-7),center+new Vector2(0,-2),center+new Vector2(0,2),center+new Vector2(0,7)},color,1.5f,true);
+        }
+    }
+    private void DrawCommandRejection()
+    {
+        if(!running||sim.Time>=commandRejectionUntil||commandRejection.Length==0)return;
+        float width=Mathf.Clamp(font.GetStringSize(commandRejection,HorizontalAlignment.Left,-1,13).X+12,150,350);
+        var position=new Vector2(Mathf.Clamp(commandRejectionPosition.X+14,8,BattleRight-width-8),
+            Mathf.Clamp(commandRejectionPosition.Y-12,24,BattleBottom-12));
+        DrawRect(new Rect2(position+new Vector2(-5,-17),new Vector2(width,23)),new Color(0.08f,0.10f,0.13f,0.88f));
+        DrawString(font,position,commandRejection,HorizontalAlignment.Left,width-10,13,new Color("ffbb84"));
+    }
+}

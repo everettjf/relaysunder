@@ -1,0 +1,11 @@
+DISPLAY_TRANSITION_OK: actual display control roundtrip, repeated input serialized
+RESIZE_LAYOUT_OK window sizes (1920x1080->1706x960, 2560x1080->2275x960, 1600x1200->1536x1152, 1280x1024->1536x1228, 1024x768->1536x1152), sidebar/HUD/controls inside the window, battlefield and click mapping intact
+BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss and Escape-to-menu
+COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions
+COMPACT_BATTLE_CONTROLS_OK: recruit selection/queue, selected-state layout, Shift toggle, both attack-move surfaces, minimap move/queue/visible attack/fog/rally/mixed selection, pause/targeting/spectator isolation and drag release
+UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_FONT_OK: bundled face is the default font and carries CJK glyphs
+LOCALE_AUDIT language=zh_Hans translated=974 missing=0
+LOCALE_AUDIT_OK language=zh_Hans translated=974 bound=128
+TESTS_OK 2543

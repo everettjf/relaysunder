@@ -1,0 +1,188 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    private void AuditCameraOrders()
+    {
+        AuditTrackpadCamera();
+        AuditBuildingPicking();
+        paused=false;selected.Clear();
+        var troop=sim.Units.First(u=>u.Team==0&&!u.Building&&u.Alive);
+        camera.Zoom=2;
+        camera.Offset=Vector2.Zero;
+        camera.Offset=new Vector2(440,350)-UnitScreen(troop);
+        var point=UnitScreen(troop);
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false});
+        if(selected.Count!=1||!selected.Contains(troop.Id))throw new Exception("Zoomed input did not select troop");
+        _UnhandledInput(new InputEventKey{Keycode=Key.Key1,Pressed=true,MetaPressed=true});
+        selected.Clear();
+        _UnhandledInput(new InputEventKey{Keycode=Key.Key1,Pressed=true});
+        if(selected.Count!=1||!selected.Contains(troop.Id))throw new Exception("Mac Cmd group save/recall failed");
+        if(selectionFeedbackWorld!=sim||selectionFeedback!=Loc.F("Group {0} selected: {1}",1,1)||selectionFeedbackUntil<=Time.GetTicksMsec())
+            throw new Exception("Group recall has no immediate battlefield feedback");
+        var storedMembers=selected.ToArray();var groupOffset=camera.Offset;var groupZoom=camera.Zoom;
+        lastRecalledGroup=-1;
+        UseControlGroup(0,false,1000);UseControlGroup(0,false,1500);
+        if(camera.Offset!=groupOffset)throw new Exception("Slow group recall moved the camera");
+        UseControlGroup(0,false,1700);
+        var groupCenter=Vector2.Zero;foreach(int id in storedMembers)groupCenter+=sim.Get(id)!.Position;groupCenter/=storedMembers.Length;
+        if(Project(groupCenter).DistanceTo(battleCenter)>.1f||camera.Zoom!=groupZoom)throw new Exception("Double group recall did not center without changing zoom");
+        camera.Offset=groupOffset;lastRecalledGroup=-1;
+        GD.Print("CONTROL_GROUP_FOCUS_OK timed recall, centered camera and preserved zoom");
+        groups.Remove(1);
+        if(Selection.Pick(new[]{troop},point+new Vector2(35,0),UnitScreen,camera.Zoom)!=troop)
+            throw new Exception("Zoomed selection radius does not match visible size");
+        var site=(from x in Enumerable.Range(0,sim.Width)
+                  from y in Enumerable.Range(0,sim.Height)
+                  let tile=new Vector2I(x,y)
+                  where sim.CanBuild(0,Kind.PowerPlant,tile)==""
+                  select tile).First();
+        camera.Offset=Vector2.Zero;
+        camera.Offset=new Vector2(480,400)-Project(site);
+        point=Project(site);placing=Kind.PowerPlant;
+        int count=sim.Units.Count;
+        var invalidPoint=point;sim.Rocks.Add(site);
+        EconomyInput(new InputEventMouseButton{Position=invalidPoint,ButtonIndex=MouseButton.Left,Pressed=true});
+        if(placing!=Kind.PowerPlant||sim.Units.Count!=count||commandRejection.Length==0||
+            commandRejectionPosition!=invalidPoint||commandRejection!=Loc.T(lastEvent))
+            throw new Exception("Rejected construction did not explain the failed click beside the cursor");
+        sim.Rocks.Remove(site);
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        if(placing!=null||sim.Units.Count!=count+1||sim.Units[^1].Kind!=Kind.PowerPlant||sim.Units[^1].Position.DistanceTo(site)>.01f)
+            throw new Exception("Zoomed build input placed wrong tile");
+        camera.Zoom=1;camera.Offset=Vector2.Zero;selected.Clear();
+        _Input(new InputEventKey{Keycode=Key.Equal,Pressed=true});
+        if(camera.Zoom<=1)throw new Exception("Keyboard zoom did not reach camera");
+        var previousOffset=camera.Offset;
+        _Input(new InputEventKey{Keycode=Key.Right,Pressed=true});
+        if(camera.Offset.X>=previousOffset.X)throw new Exception("Keyboard pan failed");
+        _Input(new InputEventKey{Keycode=Key.Home,Pressed=true});
+        if(camera.Zoom!=DefaultBattleZoom||Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Keyboard reset did not restore the opening view on the home core");
+        placing=Kind.PowerPlant;selected.Add(troop.Id);
+        int revision=troop.Revision,unitCount=sim.Units.Count;
+        var mapTarget=new Vector2(14,10);
+        point=minimapOrigin+mapTarget*minimapCell;
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false});
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=true});
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Right,Pressed=false});
+        if(Project(mapTarget).DistanceTo(battleCenter)>.01f||troop.Revision!=revision||sim.Units.Count!=unitCount||placing!=Kind.PowerPlant||!selected.Contains(troop.Id)||dragging)
+            throw new Exception("Minimap navigation leaked an order, placement or selection input");
+        placing=null;selected.Clear();camera.Offset=Vector2.Zero;
+        // Sidebar GUI consumes a left release; an interrupted selection rectangle must end
+        // before the next click. A lost release is recovered from the next motion mask.
+        selected.Add(troop.Id);
+        point=UnitScreen(troop);
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        _Input(new InputEventMouseButton{Position=new Vector2(BattleRight+10,BattleBottom*.5f),ButtonIndex=MouseButton.Left,Pressed=false});
+        if(dragging||!selected.SetEquals(new[]{troop.Id}))throw new Exception("Sidebar release left selection drag active or changed selection");
+        _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true});
+        _Input(new InputEventMouseMotion{Position=point+new Vector2(20,0),ButtonMask=0});
+        if(dragging)throw new Exception("Missing left release left selection drag active");
+        GD.Print("SELECTION_DRAG_RECOVERY_OK: sidebar release and lost release clear the rectangle without selecting");
+        selected.Clear();
+        GD.Print("CAMERA_INPUT_OK: zoomed troop selection, scaled hit radius and actual power-plant placement");
+    }
+
+    private void AuditTrackpadCamera()
+    {
+        var oldOffset=camera.Offset;float oldZoom=camera.Zoom;
+        try
+        {
+            var point=new Vector2(440,350);camera.Zoom=1;camera.Offset=Vector2.Zero;
+            var anchor=CameraInverse(point);var delta=new Vector2(1.5f,-.75f);
+            _UnhandledInput(new InputEventMagnifyGesture{Position=point,Factor=1.4f});
+            if(Math.Abs(camera.Zoom-1.4f)>.001||CameraPoint(anchor).DistanceTo(point)>.01f)
+                throw new Exception("Trackpad pinch lost its cursor anchor");
+            var offset=camera.Offset;
+            _UnhandledInput(new InputEventPanGesture{Position=point,Delta=delta});
+            if(camera.Offset.DistanceTo(offset-delta*35)>.01f)throw new Exception("Trackpad pan failed");
+            offset=camera.Offset;float zoom=camera.Zoom;
+            foreach(var excluded in new[]{new Vector2(BattleRight+20,300),new Vector2(300,-1),minimapOrigin+new Vector2(10,10),new Vector2(300,BattleBottom+10)})
+            {
+                _UnhandledInput(new InputEventPanGesture{Position=excluded,Delta=delta});
+                _UnhandledInput(new InputEventMagnifyGesture{Position=excluded,Factor=1.2f});
+            }
+            if(camera.Offset!=offset||camera.Zoom!=zoom)throw new Exception("Trackpad gesture over HUD moved the battlefield");
+            _UnhandledInput(new InputEventMagnifyGesture{Position=point,Factor=float.NaN});
+            if(camera.Zoom!=zoom||camera.Offset!=offset)throw new Exception("Invalid pinch corrupted camera");
+            GD.Print("TRACKPAD_CAMERA_OK: pan, anchored pinch, HUD/minimap isolation and invalid-factor guard");
+        }
+        finally{camera.Offset=oldOffset;camera.Zoom=oldZoom;}
+    }
+
+    private void AuditBuildingPicking()
+    {
+        var previous=sim;var previousZoom=camera.Zoom;var previousOffset=camera.Offset;
+        try
+        {
+            sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Units.Clear();paused=false;placing=null;
+            var factory=sim.Spawn(0,Kind.Factory,new(8,10));
+            var enemy=sim.Spawn(1,Kind.Factory,new(12,8));
+            var tank=sim.Spawn(0,Kind.Tank,new(10,9));sim.RefreshVision();
+            foreach(float zoom in new[]{.75f,1f,2.5f})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;
+                camera.Offset=new Vector2(450,400)-UnitScreen(factory);
+                var roof=UnitScreen(factory)+new Vector2(0,-50)*zoom;
+                _UnhandledInput(new InputEventMouseButton{Position=roof,ButtonIndex=MouseButton.Left,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=roof,ButtonIndex=MouseButton.Left,Pressed=false});
+                if(selected.Count!=1||!selected.Contains(factory.Id))throw new Exception("Factory roof click failed at zoom "+zoom);
+                if(BattleHit(factory,UnitScreen(factory)+new Vector2(-53,-79)*zoom))throw new Exception("Transparent sprite corner consumed click");
+                selected.Clear();selected.Add(tank.Id);
+                var targetRoof=UnitScreen(enemy)+new Vector2(0,-50)*zoom;
+                _UnhandledInput(new InputEventMouseButton{Position=targetRoof,ButtonIndex=MouseButton.Right,Pressed=true});
+                _UnhandledInput(new InputEventMouseButton{Position=targetRoof,ButtonIndex=MouseButton.Right,Pressed=false});
+                if(tank.Target!=enemy.Id)throw new Exception("Right-click factory roof did not target enemy at zoom "+zoom);
+            }
+            GD.Print("BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels");
+            sim.Units.Clear();sim.Rocks.Clear();
+            var rear=sim.Spawn(0,Kind.Factory,new(8,9));var front=sim.Spawn(0,Kind.Factory,new(8,10));
+            foreach(float zoom in new[]{.75f,1f,2.5f})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=new Vector2(450,400)-UnitScreen(front);
+                var point=(from x in Enumerable.Range(-50,101) from y in Enumerable.Range(-75,76)
+                    let p=UnitScreen(front)+new Vector2(x,y)*zoom where BattleHit(front,p)&&BattleHit(rear,p) select p).First();
+                void Click(bool alternate)
+                {
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true,AltPressed=alternate});
+                    _UnhandledInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false,AltPressed=alternate});
+                }
+                selected.Clear();Click(false);
+                if(!selected.SetEquals(new[]{front.Id}))throw new Exception("Ordinary overlapping building pick changed");
+                Click(true);if(!selected.SetEquals(new[]{rear.Id}))throw new Exception("Option-click did not reach rear building");
+                Click(true);if(!selected.SetEquals(new[]{front.Id}))throw new Exception("Option-click did not wrap to front building");
+                rear.Hp=0;Click(true);if(!selected.SetEquals(new[]{front.Id}))throw new Exception("Option-click included destroyed building");rear.Hp=rear.MaxHp;
+            }
+            GD.Print("BUILDING_CYCLE_OK actual Alt/Option input reaches rear, wraps and excludes destroyed buildings at three zooms");
+            sim.Units.Clear();sim.Rocks.Clear();
+            var yard=sim.Spawn(0,Kind.Shipyard,new(10,10));
+            foreach(var direction in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right})
+            {
+                sim.Water.Clear();sim.Water.Add(new Vector2I(10,10)+direction);sim.RefreshVision();
+                foreach(float zoom in new[]{.75f,1f,2.5f})
+                {
+                    camera.Zoom=zoom;camera.Offset=Vector2.Zero;
+                    camera.Offset=new Vector2(450,400)-UnitScreen(yard);
+                    Vector2 Screen(float x,float y,float z=0)=>UnitScreen(yard)+ShipyardPoint(direction,x,y,z)*zoom;
+                    foreach(var solid in new[]{Screen(-8,-6,24),Screen(-16,29,4),Screen(16,29,4),Screen(0,14,32)})
+                    {
+                        selected.Clear();
+                        _UnhandledInput(new InputEventMouseButton{Position=solid,ButtonIndex=MouseButton.Left,Pressed=true});
+                        _UnhandledInput(new InputEventMouseButton{Position=solid,ButtonIndex=MouseButton.Left,Pressed=false});
+                        if(!selected.Contains(yard.Id))throw new Exception($"Shipyard solid click failed: {direction} / {zoom} / {solid}");
+                    }
+                    // Farther down the channel, the raised gantry pillar projects over the water.
+                    // This point is visibly clear in all four orientations.
+                    if(BattleHit(yard,Screen(0,20)))throw new Exception($"Shipyard open channel consumed water click: {direction} / {zoom}");
+                    if(BattleHit(yard,UnitScreen(yard)+new Vector2(-54,-63)*zoom))throw new Exception("Shipyard empty bounds corner consumed click");
+                }
+            }
+            GD.Print("SHIPYARD_PICK_OK: roof, two piers and gantry selected through input; channel and empty corner rejected at four orientations and three zooms");
+        }
+        finally{sim=previous;camera.Zoom=previousZoom;camera.Offset=previousOffset;selected.Clear();}
+    }
+}

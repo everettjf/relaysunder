@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":14.0361393,"simulationTime":234.03633,"seconds":13.973687,"applied":8,"rejected":0,"errors":0,"survivingDrones":16,"maxSchedulingAge":14.036331176757812}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":32.7642553,"simulationTime":252.74033,"seconds":17.7211808,"applied":16,"rejected":0,"errors":0,"survivingDrones":16,"maxSchedulingAge":32.740325927734375}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":46.2192891,"simulationTime":266.2052,"seconds":12.4456249,"applied":20,"rejected":0,"errors":0,"survivingDrones":16,"maxSchedulingAge":46.2052001953125}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":65.7126492,"simulationTime":285.70044,"seconds":18.4842206,"applied":25,"rejected":2,"errors":0,"survivingDrones":14,"maxSchedulingAge":50.66389465332031}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":79.2089305,"simulationTime":299.19714,"seconds":12.4836961,"applied":33,"rejected":2,"errors":0,"survivingDrones":13,"maxSchedulingAge":51.66365051269531}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":86.571828,"simulationTime":306.562,"seconds":6.3525894,"applied":35,"rejected":2,"errors":0,"survivingDrones":13,"maxSchedulingAge":51.66365051269531}
+{"metric":"LIVE_AIR_RESULT","packed":false,"wallSeconds":90.0147897,"simulationSeconds":89.96118,"calls":6,"applied":35,"rejected":2,"errors":0,"maxSchedulingAge":51.66365051269531,"survivingDrones":13,"dronesNeverDecided":0,"survivingEnemyGround":24,"cancelledAtEnd":true,"finished":false,"simulationFrozenDuringInference":false,"renderingMeasured":false}

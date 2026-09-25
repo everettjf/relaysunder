@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+UNIT_DRAW_PROFILE kind=Tidebreaker meanFrameMs=0.8154 meanInstanceUs=67.62 meanVisible=12.06; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Kestrel meanFrameMs=0.7535 meanInstanceUs=25.20 meanVisible=29.90; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Tank meanFrameMs=0.5704 meanInstanceUs=37.53 meanVisible=15.20; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Sentinel meanFrameMs=0.5017 meanInstanceUs=40.43 meanVisible=12.41; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Rocket meanFrameMs=0.2644 meanInstanceUs=16.95 meanVisible=15.60; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Hornet meanFrameMs=0.1982 meanInstanceUs=9.21 meanVisible=21.51; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Shipyard meanFrameMs=0.1934 meanInstanceUs=193.44 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Wisp meanFrameMs=0.1297 meanInstanceUs=8.27 meanVisible=15.69; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=PowerPlant meanFrameMs=0.0528 meanInstanceUs=8.80 meanVisible=6.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Factory meanFrameMs=0.0084 meanInstanceUs=8.43 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=DroneBay meanFrameMs=0.0081 meanInstanceUs=8.09 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+UNIT_DRAW_PROFILE kind=Base meanFrameMs=0.0079 meanInstanceUs=7.91 meanVisible=1.00; CPU submission, excludes visibility/sorting and GPU time
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 93
+DRAW_PHASE_MEANS waterMs=0.878 unitsMs=3.662 effectsFogMs=0.827 labelsMs=0.255; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.224 p95Ms=7.646 maxMs=9.672; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+FRAME_CPU_PHASES simulationMedianMs=2.971 simulationP95Ms=6.319 uiMedianMs=0.241 uiP95Ms=0.284; rendering callback and frame scheduling excluded from CPU phases
+RENDER_FRAME_PACING samples=1800 medianMs=16.66 p95Ms=17.58 maxMs=23.39 window=(3840, 2160) alive=132 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

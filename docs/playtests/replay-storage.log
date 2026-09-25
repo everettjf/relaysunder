@@ -1,0 +1,15 @@
+Replay storage policy, usage reporting and the sample diff inside the comparison.
+
+=== usage and policy:
+REPLAY_STORAGE recordings 30 (1.5 MB) / diagnostics 3 (0.0 MB) / diffs 5 (0.0 MB) / comparisons 4 (0.0 MB) / keep 7 recordings and 3 of each report kind, no size limit
+REPLAY_STORAGE_POLICY keep 7 recordings and 3 of each report kind, no size limit
+
+=== pruning with the configured policy (keep 50 recordings, 20 of each report kind):
+PRUNE_OK pruned 18 file(s), freed 2.8 MB, 0.4 MB kept
+
+=== replay comparison now reports the sample diff:
+REPLAY_COMPARE A: Ashen Crossing / Bastion vs Veil / model Rules only (no model) / 00:10 / 3 orders / unfinished after 00:10
+REPLAY_COMPARE B: Ashen Crossing / Bastion vs Veil / model Rules only (no model) / 00:10 / 3 orders / unfinished after 00:10
+REPLAY_COMPARE orders per minute A 3  B 3
+REPLAY_COMPARE sample diff: identical for 10 samples (00:10)
+REPLAY_COMPARE_REPORT path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260912-040851-comparison.json

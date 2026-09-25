@@ -1,0 +1,4496 @@
+[
+  {
+    "case": "Bastion-Bastion-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Bastion",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "1": 101.60001
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 158.53824,
+        "firstOwnerCombat": [
+          158.57158,
+          158.53824
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Bastion"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 215.4504,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 7874125715689849444
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 44,
+          "1": 33
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {
+          "0": 5,
+          "1": 7
+        },
+        "fragmentDamage": {
+          "0": 20,
+          "1": 28
+        },
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Bastion",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 217,
+        "ticks": 6464,
+        "hash": 7874125715689849444,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-431b46fed96145048e819af6b04c9755-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Bastion-0.json"
+  },
+  {
+    "case": "Bastion-Bastion-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Bastion",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 40,
+            "credits": 221,
+            "alive": true,
+            "units": 20
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 39,
+            "credits": 103,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 4246
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 4747
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "1": 144.40001,
+          "0": 132.40002
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 161.40552,
+        "firstOwnerCombat": [
+          161.43886,
+          161.40552
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Bastion"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 325.0422,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 14748240903050993242
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 84,
+          "1": 191
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {
+          "0": 17,
+          "1": 31
+        },
+        "fragmentDamage": {
+          "0": 68,
+          "1": 121
+        },
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Bastion",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 327,
+        "ticks": 9751,
+        "hash": 14748240903050993242,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-dc4672c72bf949ad93a0cf421ec33a3c-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Bastion-1.json"
+  },
+  {
+    "case": "Bastion-Veil-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Veil",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 39.600002
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 157.93811,
+        "firstOwnerCombat": [
+          157.97145,
+          157.93811
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 221.21829,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 14283328651753858611
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 52,
+          "1": 18
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {
+          "0": 10
+        },
+        "fragmentDamage": {
+          "0": 40
+        },
+        "orbitDistance": {
+          "1": 25.252266
+        },
+        "mobileRepairDistance": {
+          "1": 4.2396727
+        },
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 223,
+        "ticks": 6637,
+        "hash": 14283328651753858611,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-8d2df938268d4bf19cb316af87c296d3-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Veil-0.json"
+  },
+  {
+    "case": "Bastion-Veil-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Veil",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 40,
+            "credits": 305,
+            "alive": true,
+            "units": 21
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 40,
+            "credits": 123,
+            "alive": true,
+            "units": 16
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 4549
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 4144
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 111.60002
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 160.63869,
+        "firstOwnerCombat": [
+          160.63869,
+          160.63869
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 294.31638,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 7589406636901025568
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 49,
+          "1": 17
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {
+          "0": 5
+        },
+        "fragmentDamage": {
+          "0": 20
+        },
+        "orbitDistance": {
+          "1": 22.631258
+        },
+        "mobileRepairDistance": {
+          "1": 8.908667
+        },
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 296,
+        "ticks": 8829,
+        "hash": 7589406636901025568,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-a10599960ca745fa8a7961f960d33d2f-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Veil-1.json"
+  },
+  {
+    "case": "Bastion-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 2
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 158.53824,
+        "firstOwnerCombat": [
+          158.57158,
+          158.53824
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 208.14883,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 10368285356935623035
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 54.36666666666673,
+        "focusShots": {
+          "1": 12
+        },
+        "focusRawBonus": {
+          "1": 46.8
+        },
+        "raiderShots": {
+          "0": 40,
+          "1": 41
+        },
+        "raiderFocusShots": {
+          "1": 8
+        },
+        "raiderFocusRawBonus": {
+          "1": 26.999996
+        },
+        "fragmentHits": {
+          "0": 6
+        },
+        "fragmentDamage": {
+          "0": 24
+        },
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {
+          "1": 31.5
+        },
+        "repairLinkCredits": {
+          "1": 10.5
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 210,
+        "ticks": 6244,
+        "hash": 10368285356935623035,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-ddadad2b384c4928be948045a2350d3b-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Resonance-0.json"
+  },
+  {
+    "case": "Bastion-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Bastion,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 40,
+            "credits": 411,
+            "alive": true,
+            "units": 17
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 35,
+            "credits": 188,
+            "alive": true,
+            "units": 12
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 4015
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 5164
+          }
+        ]
+      },
+      {
+        "sample": 360,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 104,
+                "x": 35,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 13.152946
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 34.761436,
+                "y": 27.05975,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 35.5,
+                "goalY": 28
+              },
+              {
+                "Id": 16,
+                "x": 35.266132,
+                "y": 27.544792,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 35,
+                "goalY": 26
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 12.90297,
+                "y": 29.55343,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 1,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 17,
+                "x": 15.941673,
+                "y": 29.01964,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 29
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 11040,
+            "Produced": 57,
+            "credits": 804,
+            "alive": true,
+            "units": 24
+          },
+          {
+            "id": 1,
+            "Earned": 8320,
+            "Produced": 42,
+            "credits": 2,
+            "alive": true,
+            "units": 8
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 7459
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 10183
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {
+          "0": 149.76003
+        },
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 161.40552,
+        "firstOwnerCombat": [
+          161.43886,
+          161.40552
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Bastion",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 367.99838,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 8364574718440324175
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 59.7666666666664,
+        "focusShots": {
+          "1": 15
+        },
+        "focusRawBonus": {
+          "1": 51.74999
+        },
+        "raiderShots": {
+          "0": 165,
+          "1": 130
+        },
+        "raiderFocusShots": {
+          "1": 14
+        },
+        "raiderFocusRawBonus": {
+          "1": 46.799988
+        },
+        "fragmentHits": {
+          "0": 7
+        },
+        "fragmentDamage": {
+          "0": 28
+        },
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {
+          "1": 787.5
+        },
+        "repairLinkCredits": {
+          "1": 262.5
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Bastion",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 369,
+        "ticks": 11040,
+        "hash": 8364574718440324175,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-fd379f433db64b469c4a18c8625d7ba8-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Bastion-Resonance-1.json"
+  },
+  {
+    "case": "Veil-Veil-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Veil",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 36,
+            "credits": 351,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 34,
+            "credits": 294,
+            "alive": true,
+            "units": 6
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 7019
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 3939
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 157.438,
+        "firstOwnerCombat": [
+          157.438,
+          157.438
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 284.8187,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 9670084253730807677
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 9,
+          "1": 110
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {
+          "0": 13.868496,
+          "1": 111.76159
+        },
+        "mobileRepairDistance": {
+          "1": 3.649326,
+          "0": 12.933657
+        },
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 286,
+        "ticks": 8545,
+        "hash": 9670084253730807677,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-dc9217a98f6c40b491fdd4d9f3b1eccd-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Veil-Veil-0.json"
+  },
+  {
+    "case": "Veil-Veil-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Veil",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 39,
+            "credits": 285,
+            "alive": true,
+            "units": 17
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 39,
+            "credits": 338,
+            "alive": true,
+            "units": 16
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 3774
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 4268
+          }
+        ]
+      },
+      {
+        "sample": 360,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 37.07595,
+                "y": 28.178688,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 44,
+                "goalY": 30.000002
+              },
+              {
+                "Id": 16,
+                "x": 36.68417,
+                "y": 28.005499,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 35.5,
+                "goalY": 28
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 18.967443,
+                "y": 27.98358,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 17,
+                "x": 18.983849,
+                "y": 27.985338,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 121,
+                "x": 13.866702,
+                "y": 26,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 8,
+                "goalX": 20.5,
+                "goalY": 28
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 8480,
+            "Produced": 45,
+            "credits": 90,
+            "alive": true,
+            "units": 11
+          },
+          {
+            "id": 1,
+            "Earned": 8800,
+            "Produced": 51,
+            "credits": 1,
+            "alive": true,
+            "units": 11
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 7247
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 8335
+          }
+        ]
+      },
+      {
+        "sample": 480,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 37.07595,
+                "y": 28.178688,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 44,
+                "goalY": 30.000002
+              },
+              {
+                "Id": 16,
+                "x": 43.322365,
+                "y": 28.991224,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 8,
+                "goalX": 35.5,
+                "goalY": 28
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 18.967443,
+                "y": 27.98358,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 17,
+                "x": 18.983849,
+                "y": 27.985338,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 121,
+                "x": 18.172508,
+                "y": 26.999382,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 12,
+                "goalY": 29.999998
+              },
+              {
+                "Id": 123,
+                "x": 14.92999,
+                "y": 26.00001,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 7,
+                "goalX": 20.5,
+                "goalY": 28
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 9280,
+            "Produced": 46,
+            "credits": 119,
+            "alive": true,
+            "units": 9
+          },
+          {
+            "id": 1,
+            "Earned": 9120,
+            "Produced": 52,
+            "credits": 140,
+            "alive": true,
+            "units": 8
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 8309
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 10628
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 159.93854,
+        "firstOwnerCombat": [
+          159.97188,
+          159.93854
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Veil"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 550.95374,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 8441351099851287926
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 46,
+          "1": 16
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {
+          "0": 68.16708,
+          "1": 24.080103
+        },
+        "mobileRepairDistance": {
+          "0": 55.22286,
+          "1": 35.741997
+        },
+        "repairLinkHealing": {},
+        "repairLinkCredits": {},
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 552,
+        "ticks": 16529,
+        "hash": 8441351099851287926,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-b71ff11b0e49461184f00492867308d4-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Veil-Veil-1.json"
+  },
+  {
+    "case": "Veil-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 157.93811,
+        "firstOwnerCombat": [
+          157.97145,
+          157.93811
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 203.11443,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 11018757581032572157
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 0,
+        "focusShots": {},
+        "focusRawBonus": {},
+        "raiderShots": {
+          "0": 20,
+          "1": 40
+        },
+        "raiderFocusShots": {},
+        "raiderFocusRawBonus": {},
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {
+          "0": 9.245739
+        },
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {
+          "1": 39.5
+        },
+        "repairLinkCredits": {
+          "1": 13.166666
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 205,
+        "ticks": 6093,
+        "hash": 11018757581032572157,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-dbbf280dfbb244afb40b2282a5818d66-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Veil-Resonance-0.json"
+  },
+  {
+    "case": "Veil-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Veil,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 39,
+            "credits": 261,
+            "alive": true,
+            "units": 15
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 36,
+            "credits": 251,
+            "alive": true,
+            "units": 13
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 4379
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 3931
+          }
+        ]
+      },
+      {
+        "sample": 360,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 41.858532,
+                "y": 28.63159,
+                "Cargo": 160,
+                "Action": "harvest",
+                "path": 6,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 46.331192,
+                "y": 29.008894,
+                "Cargo": 160,
+                "Action": "harvest",
+                "path": 2,
+                "goalX": 48,
+                "goalY": 30
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 11.032211,
+                "y": 26.002947,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 11,
+                "goalX": 20.5,
+                "goalY": 28
+              },
+              {
+                "Id": 17,
+                "x": 14.742364,
+                "y": 26.344477,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 7,
+                "goalX": 20.5,
+                "goalY": 28
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 8800,
+            "Produced": 50,
+            "credits": 1,
+            "alive": true,
+            "units": 13
+          },
+          {
+            "id": 1,
+            "Earned": 9120,
+            "Produced": 47,
+            "credits": 333,
+            "alive": true,
+            "units": 12
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 7639
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 7091
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 160.63869,
+        "firstOwnerCombat": [
+          160.63869,
+          160.63869
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Veil",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 457.50986,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 8228270668902254922
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 32.60000000000007,
+        "focusShots": {
+          "1": 12
+        },
+        "focusRawBonus": {
+          "1": 38.699993
+        },
+        "raiderShots": {
+          "0": 29,
+          "1": 143
+        },
+        "raiderFocusShots": {
+          "1": 12
+        },
+        "raiderFocusRawBonus": {
+          "1": 38.699993
+        },
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {
+          "0": 45.882023
+        },
+        "mobileRepairDistance": {
+          "0": 58.49666
+        },
+        "repairLinkHealing": {
+          "1": 819.00385
+        },
+        "repairLinkCredits": {
+          "1": 273.00128
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Veil",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 459,
+        "ticks": 13725,
+        "hash": 8228270668902254922,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-aa0d71a4dc4c4e73a31752a90e1bd3bb-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Veil-Resonance-1.json"
+  },
+  {
+    "case": "Resonance-Resonance-0",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Resonance,Resonance",
+      "--spawn-rotation=0",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 16,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 17,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 158.53824,
+        "firstOwnerCombat": [
+          158.57158,
+          158.53824
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Resonance",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 0,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 214.78358,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 14287485309944138327
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 11.433333333333309,
+        "focusShots": {
+          "0": 4
+        },
+        "focusRawBonus": {
+          "0": 18.9
+        },
+        "raiderShots": {
+          "0": 44,
+          "1": 36
+        },
+        "raiderFocusShots": {
+          "0": 2
+        },
+        "raiderFocusRawBonus": {
+          "0": 7.199999
+        },
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {
+          "1": 4.5,
+          "0": 66.59999
+        },
+        "repairLinkCredits": {
+          "1": 1.5,
+          "0": 22.199997
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 0,
+            "signalStorms": 0,
+            "activatedSignalFields": 0,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 216,
+        "ticks": 6444,
+        "hash": 14287485309944138327,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-0-ffa-vision-False-rules-default-revision-20-585dc47169a24332a5d050fd11110f06-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Resonance-Resonance-0.json"
+  },
+  {
+    "case": "Resonance-Resonance-1",
+    "command": [
+      "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+      "--headless",
+      "--path",
+      "/Users/eevv/github/game/ra7",
+      "--",
+      "--multi-participant-benchmark",
+      "--participant-count=2",
+      "--participant-factions=Resonance,Resonance",
+      "--spawn-rotation=1",
+      "--verify-participant-replay"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "sample": 120,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 234,
+            "alive": true,
+            "units": 19
+          }
+        ],
+        "damage": []
+      },
+      {
+        "sample": 240,
+        "coastal": false,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 43,
+              "y": 28.000002
+            },
+            "ore": {
+              "x": 48,
+              "y": 28.000002
+            },
+            "refineries": [
+              {
+                "Id": 8,
+                "x": 48,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 4,
+                "x": 47.775677,
+                "y": 28.461542,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 30
+              },
+              {
+                "Id": 16,
+                "x": 48.37163,
+                "y": 29.133528,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 48,
+                "goalY": 28.000002
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 13,
+              "y": 27.999998
+            },
+            "ore": {
+              "x": 8,
+              "y": 27.999998
+            },
+            "refineries": [
+              {
+                "Id": 9,
+                "x": 8,
+                "y": 26,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 7,
+                "x": 8.223056,
+                "y": 27.544348,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 26
+              },
+              {
+                "Id": 17,
+                "x": 8.372901,
+                "y": 26.860582,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 8,
+                "goalY": 27.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 7360,
+            "Produced": 38,
+            "credits": 234,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 1,
+            "Earned": 7360,
+            "Produced": 37,
+            "credits": 261,
+            "alive": true,
+            "units": 18
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 4261
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 4160
+          }
+        ]
+      },
+      {
+        "result": "multi-participant",
+        "stationaryArmor": true,
+        "armorPrevented": {},
+        "adaptive": true,
+        "width": 56,
+        "height": 56,
+        "firstCombat": 161.40552,
+        "firstOwnerCombat": [
+          161.43886,
+          161.40552
+        ],
+        "count": 2,
+        "mixed": false,
+        "threeFactions": false,
+        "factions": [
+          "Resonance",
+          "Resonance"
+        ],
+        "coastal": false,
+        "rotation": 1,
+        "radial": true,
+        "alliance": "ffa",
+        "sharedVision": false,
+        "noFriendlyDamage": true,
+        "allianceWinner": true,
+        "fixedRule": null,
+        "navalShots": 0,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 312.57858,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 1573575045462512308
+      },
+      {
+        "result": "participant-abilities",
+        "engineeringResets": {},
+        "suppressedUnitSeconds": 89.9000000000012,
+        "focusShots": {
+          "1": 23,
+          "0": 14
+        },
+        "focusRawBonus": {
+          "1": 90.44998,
+          "0": 51.300007
+        },
+        "raiderShots": {
+          "0": 54,
+          "1": 198
+        },
+        "raiderFocusShots": {
+          "1": 16,
+          "0": 8
+        },
+        "raiderFocusRawBonus": {
+          "1": 50.399998,
+          "0": 21.599998
+        },
+        "fragmentHits": {},
+        "fragmentDamage": {},
+        "orbitDistance": {},
+        "mobileRepairDistance": {},
+        "repairLinkHealing": {
+          "0": 733.5,
+          "1": 692.4
+        },
+        "repairLinkCredits": {
+          "0": 244.5,
+          "1": 230.8
+        },
+        "owners": [
+          {
+            "owner": 0,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          },
+          {
+            "owner": 1,
+            "faction": "Resonance",
+            "supportCasts": 1,
+            "signalStorms": 0,
+            "activatedSignalFields": 1,
+            "spires": 0,
+            "maxCharge": 0
+          }
+        ]
+      },
+      {
+        "result": "participant-replay",
+        "count": 2,
+        "coastal": false,
+        "samples": 314,
+        "ticks": 9377,
+        "hash": 1573575045462512308,
+        "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-2-ground-2-rotation-1-ffa-vision-False-rules-default-revision-20-d0dccd10a24a478da067ca43d741e36d-replay.json"
+      }
+    ],
+    "archivedReplay": "docs/playtests/rules20-natural/replays/Resonance-Resonance-1.json"
+  }
+]

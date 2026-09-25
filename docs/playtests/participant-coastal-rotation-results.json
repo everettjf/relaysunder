@@ -1,0 +1,567 @@
+{
+  "scope": "Six cyclic spawn assignments; factions/rules stay with owners; natural rules-only six-way coastal match",
+  "runs": [
+    {
+      "rotation": 0,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 0,
+        "navalShots": 248,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 672.5907,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 16993628435263270293
+      },
+      "logSha256": "877f365afb594055dec827f721b79794be57f61f23b6e065439262a659a1590c"
+    },
+    {
+      "rotation": 1,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 1,
+        "navalShots": 68,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 2
+          }
+        ],
+        "time": 587.5781,
+        "Finished": true,
+        "Winner": 5,
+        "economies": true,
+        "fighters": true,
+        "hash": 17085341832618346400
+      },
+      "logSha256": "3197881379f1449e11204e455c47615f5f6bfc4400f581b2a7cbf8627d184dc2"
+    },
+    {
+      "rotation": 2,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 2,
+        "navalShots": 130,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 472.47287,
+        "Finished": true,
+        "Winner": 4,
+        "economies": true,
+        "fighters": true,
+        "hash": 8478020660016614305
+      },
+      "logSha256": "f037cdae91c3c6c5af8530e8c1e4eecdc9aefe7d7110ca8a9ea804018e295cb8"
+    },
+    {
+      "rotation": 3,
+      "exitCode": 1,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 3,
+        "navalShots": 511,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 1200.0286,
+        "Finished": false,
+        "Winner": -1,
+        "economies": true,
+        "fighters": true,
+        "hash": 15959901936937254392
+      },
+      "logSha256": "a659a713b878aaa31b1bbf0a51ec0c880c37c777ebc5fe60464834e5df2badcc"
+    },
+    {
+      "rotation": 4,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 4,
+        "navalShots": 65,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 459.676,
+        "Finished": true,
+        "Winner": 2,
+        "economies": true,
+        "fighters": true,
+        "hash": 17208614625800428400
+      },
+      "logSha256": "c26f12be07a0921bf8936d5b0a93c12eaf750c6d9ea2e9ce8d6b935b467709af"
+    },
+    {
+      "rotation": 5,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 5,
+        "navalShots": 209,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 562.8175,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 14801355088375153064
+      },
+      "logSha256": "23523ed3e6cfc513f2dc85f44c19591bde111343f0633365b7d7e65d0ce81fbb"
+    }
+  ],
+  "earlyEconomy": [
+    {
+      "rotation": 0,
+      "owner": 0,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 18
+    },
+    {
+      "rotation": 0,
+      "owner": 1,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 15
+    },
+    {
+      "rotation": 0,
+      "owner": 2,
+      "spawnSlot": 2,
+      "earnedAt120": 1440,
+      "producedAt120": 8
+    },
+    {
+      "rotation": 0,
+      "owner": 3,
+      "spawnSlot": 3,
+      "earnedAt120": 1600,
+      "producedAt120": 11
+    },
+    {
+      "rotation": 0,
+      "owner": 4,
+      "spawnSlot": 4,
+      "earnedAt120": 2080,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 0,
+      "owner": 5,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 18
+    },
+    {
+      "rotation": 1,
+      "owner": 0,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 12
+    },
+    {
+      "rotation": 1,
+      "owner": 1,
+      "spawnSlot": 2,
+      "earnedAt120": 1440,
+      "producedAt120": 11
+    },
+    {
+      "rotation": 1,
+      "owner": 2,
+      "spawnSlot": 3,
+      "earnedAt120": 1440,
+      "producedAt120": 8
+    },
+    {
+      "rotation": 1,
+      "owner": 3,
+      "spawnSlot": 4,
+      "earnedAt120": 2080,
+      "producedAt120": 12
+    },
+    {
+      "rotation": 1,
+      "owner": 4,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 15
+    },
+    {
+      "rotation": 1,
+      "owner": 5,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 16
+    },
+    {
+      "rotation": 2,
+      "owner": 0,
+      "spawnSlot": 2,
+      "earnedAt120": 1280,
+      "producedAt120": 8
+    },
+    {
+      "rotation": 2,
+      "owner": 1,
+      "spawnSlot": 3,
+      "earnedAt120": 1440,
+      "producedAt120": 11
+    },
+    {
+      "rotation": 2,
+      "owner": 2,
+      "spawnSlot": 4,
+      "earnedAt120": 2080,
+      "producedAt120": 12
+    },
+    {
+      "rotation": 2,
+      "owner": 3,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 2,
+      "owner": 4,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 18
+    },
+    {
+      "rotation": 2,
+      "owner": 5,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 3,
+      "owner": 0,
+      "spawnSlot": 3,
+      "earnedAt120": 1440,
+      "producedAt120": 9
+    },
+    {
+      "rotation": 3,
+      "owner": 1,
+      "spawnSlot": 4,
+      "earnedAt120": 2080,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 3,
+      "owner": 2,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 3,
+      "owner": 3,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 15
+    },
+    {
+      "rotation": 3,
+      "owner": 4,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 13
+    },
+    {
+      "rotation": 3,
+      "owner": 5,
+      "spawnSlot": 2,
+      "earnedAt120": 1440,
+      "producedAt120": 11
+    },
+    {
+      "rotation": 4,
+      "owner": 0,
+      "spawnSlot": 4,
+      "earnedAt120": 2080,
+      "producedAt120": 14
+    },
+    {
+      "rotation": 4,
+      "owner": 1,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 16
+    },
+    {
+      "rotation": 4,
+      "owner": 2,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 15
+    },
+    {
+      "rotation": 4,
+      "owner": 3,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 13
+    },
+    {
+      "rotation": 4,
+      "owner": 4,
+      "spawnSlot": 2,
+      "earnedAt120": 1440,
+      "producedAt120": 7
+    },
+    {
+      "rotation": 4,
+      "owner": 5,
+      "spawnSlot": 3,
+      "earnedAt120": 1440,
+      "producedAt120": 12
+    },
+    {
+      "rotation": 5,
+      "owner": 0,
+      "spawnSlot": 5,
+      "earnedAt120": 2560,
+      "producedAt120": 15
+    },
+    {
+      "rotation": 5,
+      "owner": 1,
+      "spawnSlot": 0,
+      "earnedAt120": 2880,
+      "producedAt120": 16
+    },
+    {
+      "rotation": 5,
+      "owner": 2,
+      "spawnSlot": 1,
+      "earnedAt120": 1920,
+      "producedAt120": 11
+    },
+    {
+      "rotation": 5,
+      "owner": 3,
+      "spawnSlot": 2,
+      "earnedAt120": 1440,
+      "producedAt120": 8
+    },
+    {
+      "rotation": 5,
+      "owner": 4,
+      "spawnSlot": 3,
+      "earnedAt120": 1440,
+      "producedAt120": 9
+    },
+    {
+      "rotation": 5,
+      "owner": 5,
+      "spawnSlot": 4,
+      "earnedAt120": 1920,
+      "producedAt120": 14
+    }
+  ],
+  "finding": "All five completed matches won by spawn slot 0; rotation 3 did not finish within 1200 simulation seconds. Balance acceptance failed.",
+  "suspectedCause": "ComputerTick uses fixed world-space building offsets at every base. Radial ore orientation differs by slot, so refinery travel is not symmetric. Causal fix not yet tested."
+}

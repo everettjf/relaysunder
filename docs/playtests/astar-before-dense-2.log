@@ -1,0 +1,13 @@
+ERROR: Failed to open 'user://logs/godot2026-09-11T00.36.31.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"ROUTING_COLD","map":"Frontier Expanse","mapIndex":3,"width":96,"height":72,"playableCells":6882,"buildings":50,"units":48,"totalMs":77.776,"medianMs":1.554,"p95Ms":2.171,"maxMs":2.354,"minWaypoints":82,"maxWaypoints":100,"allocatedBytes":13485488,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Frontier Expanse","mapIndex":3,"units":48,"ticks":1800,"simulationSeconds":60,"repaths":432,"repathBursts":9,"repathMedianMs":14.252,"repathMaxMs":47.252,"tickMedianMs":0.242,"tickP95Ms":5.272,"tickMaxMs":11.238,"combinedP95Ms":5.291,"combinedMaxMs":47.76,"allocatedBytesPerTick":67113,"longestRouteWaypoints":100,"furthestTravelledTiles":51.97,"alive":48,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Iron Corridor","mapIndex":4,"width":80,"height":60,"playableCells":4760,"buildings":50,"units":48,"totalMs":17.122,"medianMs":0.348,"p95Ms":0.611,"maxMs":0.846,"minWaypoints":66,"maxWaypoints":88,"allocatedBytes":9647456,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Iron Corridor","mapIndex":4,"units":48,"ticks":1800,"simulationSeconds":60,"repaths":432,"repathBursts":9,"repathMedianMs":9.87,"repathMaxMs":15.005,"tickMedianMs":0.242,"tickP95Ms":5.042,"tickMaxMs":8.552,"combinedP95Ms":5.053,"combinedMaxMs":15.29,"allocatedBytesPerTick":52657,"longestRouteWaypoints":88,"furthestTravelledTiles":52.17,"alive":48,"renderingMeasured":false}
+{"metric":"ROUTING_COLD","map":"Tempest Coast","mapIndex":5,"width":96,"height":72,"playableCells":4988,"buildings":50,"units":48,"totalMs":35.466,"medianMs":0.728,"p95Ms":1.066,"maxMs":1.289,"minWaypoints":83,"maxWaypoints":102,"allocatedBytes":14261336,"renderingMeasured":false}
+{"metric":"ROUTING_SUSTAINED","map":"Tempest Coast","mapIndex":5,"units":48,"ticks":1800,"simulationSeconds":60,"repaths":432,"repathBursts":9,"repathMedianMs":18.502,"repathMaxMs":29.687,"tickMedianMs":0.254,"tickP95Ms":5.066,"tickMaxMs":6.576,"combinedP95Ms":5.082,"combinedMaxMs":29.972,"allocatedBytesPerTick":66073,"longestRouteWaypoints":102,"furthestTravelledTiles":51.8,"alive":48,"renderingMeasured":false}
+ROUTING_BENCHMARK_OK: validated long-distance routes on every large theater, no rendering and no model

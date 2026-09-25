@@ -1,0 +1,9 @@
+# Acknowledge opening construction
+
+Interactive opening review found the sidebar still asking for a refinery while one was already under construction. EconomyGuidance now recognizes alive unfinished power plants, refineries and barracks and displays the nearest completion countdown. Low power retains priority but acknowledges a pending generator. Destroyed construction no longer promises completion. Existing missing/queued miner, carried-cargo and fog-safe depletion guidance remains in place.
+
+The UI audit passed actual simulation countdown changes, each opening building, destruction of pending work and low-power recovery (`CONSTRUCTION_GUIDANCE_OK`), alongside the existing economy and interface cases. The build succeeded with two NU1900 warnings from an unavailable NuGet advisory lookup, not C# compiler errors. Native 4K rendering captured all four guidance states; refinery and power-recovery images were visually inspected and fit the sidebar. Render fixtures place buildings through paid Build calls, then mark prerequisite buildings complete between isolated captures; these are UI states, not full-match pacing evidence.
+
+No simulation balance or AI order changes are included. This does not close human play, tactical balance or release acceptance. See interactive-opening/notes.md for the bounded interactive session and its timing limitations. Evidence: construction-guidance-build.log, construction-guidance-ui.log, construction-guidance-render.log and opening-*.png. Independent updated package validation is pending at this checkpoint.
+
+The macOS package built at 2026-09-10T02:02:10.368146+00:00 passed independent extraction: 688 standalone checks, construction-guidance and existing UI/lifecycle checks, all six map/faction tutorials, naval training, integrity and signature validation. See construction-guidance-export.log, construction-guidance-archive.log and construction-guidance-archive-ui.log. This remains an ad-hoc development build.

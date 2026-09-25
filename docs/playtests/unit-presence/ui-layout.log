@@ -1,0 +1,12 @@
+MATCH_END winner=1 time=0.06666667 decisions=0
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=0.033333335 decisions=0
+MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=audit-model-no-network tactical=True
+TUTORIAL_MODES_OK: rules release, selection/manual safeguards, hybrid decision gate; fixture-based
+MODEL_SELECTION_OK: preserve choice, deduplicate, reject stale list, empty-list fallback
+UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states

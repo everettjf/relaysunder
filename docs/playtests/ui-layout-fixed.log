@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+System.Exception: Overlapping buttons: Rifle squad   $70 / Battle tank   $220
+   at SignalFront.Main.AuditUiLayout() in /Users/eevv/github/game/ra7/Scripts/UiLayoutAudit.cs:line 22

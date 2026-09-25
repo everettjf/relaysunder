@@ -1,0 +1,24 @@
+Windows package re-exported from this session's source and structurally verified.
+
+=== export:
+export exit=0, dist/windows contains Signal Front.exe, Signal Front.pck and data_RA7_windows_x86_64
+
+=== package:
+WINDOWS_PACKAGE_STRUCTURE_OK: x64 PE, game data, .NET 8.0.25, notices, ZIP CRC and SHA256; native Windows execution NOT tested
+
+=== verify:
+WINDOWS_ARCHIVE_OK: independent extraction, checksum, CRC, safe members, x64 PE, runtime metadata and notices; Windows execution NOT tested
+
+=== archive:
+91455010 bytes dist/Signal
+
+=== identity:
+{
+  "version": "0.1.0",
+  "engine": "Godot 4.7.2 .NET",
+  "architecture": "windows-x64",
+  "runtime": "8.0.25",
+  "built_utc": "2026-09-12T12:27:39.753008+00:00",
+  "signing": "unsigned",
+  "status": "cross-exported development build; Windows runtime unverified"
+}

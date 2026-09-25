@@ -1,0 +1,128 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+namespace SignalFront;
+
+public partial class Main
+{
+    private readonly Dictionary<Texture2D,Image> buildingHitImages=new();
+    private float buildingArtScale=1;
+    private (Texture2D? Texture,Rect2 Bounds) RawBuildingSprite(Kind kind)=>kind switch
+    {
+        Kind.Base=>(commandHub,new(-58,-92,116,116)),
+        Kind.PhotonArray=>(photonTexture,new(-43,-105,86,116)),
+        Kind.PowerPlant=>(fusionTexture,new(-46,-77,92,92)),
+        Kind.Refinery=>(refineryTexture,new(-50,-77,100,100)),
+        Kind.Factory=>(factoryTexture,new(-54,-80,108,108)),
+        Kind.Barracks=>(barracksTexture,new(-46,-74,92,92)),
+        Kind.DroneBay=>(droneBayTexture,new(-51,-78,102,102)),
+        Kind.Turret=>(turretPlatformTexture,new(-42,-62,84,84)),
+        // Procedural shipyard: reserve its rotated piers and gantry for label routing.
+        Kind.Shipyard=>(null,new(-55,-64,110,96)),
+        Kind.Aegis=>(null,new(-24,-49,48,58)),
+        Kind.Sentinel=>(null,new(-32,-74,64,64)),
+        // Procedural storm conduit: a mast with a coil head, drawn in Superweapons.cs.
+        Kind.SignalSpire=>(null,new(-52,-96,104,104)),
+        Kind.StormConduit=>(null,new(-52,-96,104,104)),
+        // Procedural missile silo: a low blast door with a raised launch rail, drawn in Warhead.cs.
+        Kind.MissileSilo=>(null,new(-50,-80,100,100)),
+        // Procedural chrono chamber and field emitter, drawn in SuperweaponPowers.cs.
+        Kind.ChronoChamber=>(null,new(-36,-64,72,84)),
+        Kind.FieldEmitter=>(null,new(-30,-70,60,88)),
+        _=>(null,default)
+    };
+    private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)
+    {
+        var sprite=RawBuildingSprite(kind);
+        if(FactionBuildingTexture(kind,faction) is {} texture)sprite=(texture,sprite.Bounds);
+        if(kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay)
+            return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
+        return sprite;
+    }
+    private readonly Dictionary<(Kind,Faction),Texture2D> catalogThumbnails=new();
+    // Catalog cards draw a building into a 38x31 box from a 1254x1254 source, so the GPU was downscaling six
+    // megabytes of texture per card at draw time - soft on screen and expensive in video memory. One cached
+    // 128 px thumbnail per kind and faction is sharper (a proper filtered resize once, with mipmaps) and a
+    // fraction of the footprint. The world renderer keeps using the full-resolution sprite.
+    private Texture2D? CatalogThumbnail(Kind kind,Faction faction)
+    {
+        var key=(kind,faction);
+        if(catalogThumbnails.TryGetValue(key,out var cached))return cached;
+        var sprite=BuildingSprite(kind,faction);
+        if(sprite.Texture is not { } source)return null;
+        using var image=source.GetImage();
+        if(image==null||image.IsEmpty())return null;
+        var display=sprite.Bounds.Size;
+        float fit=128/Mathf.Max(display.X,display.Y);
+        image.Resize(Mathf.Max(1,Mathf.RoundToInt(display.X*fit)),Mathf.Max(1,Mathf.RoundToInt(display.Y*fit)),Image.Interpolation.Lanczos);
+        image.GenerateMipmaps();
+        var thumbnail=ImageTexture.CreateFromImage(image);
+        catalogThumbnails[key]=thumbnail;
+        return thumbnail;
+    }
+    private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint,Faction faction=Faction.Legacy)
+    {
+        var (texture,bounds)=BuildingSprite(kind,faction);
+        if(texture!=null)DrawTextureRect(texture,new Rect2(position+bounds.Position,bounds.Size),false,tint);
+    }
+    private bool BattleHit(Unit unit,Vector2 point)
+    {
+        var (texture,bounds)=BuildingSprite(unit.Kind,unit.Faction);
+        var local=(point-UnitScreen(unit))/camera.Zoom;
+        if(unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
+        if(unit.Kind==Kind.Sentinel)return SentinelHit(local);
+        if(unit.Kind==Kind.Aegis)return AegisHit(local);
+        if(unit.Kind==Kind.Turret&&TurretGunHit(unit,local))return true;
+        if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
+        if(!bounds.HasPoint(local))return false;
+        if(!buildingHitImages.TryGetValue(texture,out var image))
+        {
+            image=texture.GetImage();
+            if(image==null||image.IsEmpty())return false;
+            buildingHitImages[texture]=image;
+        }
+        var pixel=(local-bounds.Position)/bounds.Size*image.GetSize();
+        // Ignore transparent margins and faint cutout residue. Cache CPU images;
+        // do not read a GPU texture on every mouse event.
+        return image.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+    }
+    private bool ShipyardHit(Unit yard,Vector2 point)
+    {
+        var toward=ShipyardDirection(yard);
+        Vector2 P(float x,float y,float z=0)=>ShipyardPoint(toward,x,y,z);
+        bool Block(float x,float y,float width,float depth,float height)
+        {
+            var hull=Geometry2D.ConvexHull(new[]{P(x,y),P(x+width,y),P(x+width,y+depth),P(x,y+depth),
+                P(x,y,height),P(x+width,y,height),P(x+width,y+depth,height),P(x,y+depth,height)});
+            return Geometry2D.IsPointInPolygon(point,hull);
+        }
+        bool Beam(Vector2 a,Vector2 b,float radius)=>point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,a,b))<=radius*radius;
+        // Test solid architecture separately so the open launch channel remains clickable water.
+        return Block(-20,-16,40,22,5)||Block(-20,6,7,28,4)||Block(13,6,7,28,4)
+            ||Block(-17,-13,18,14,24)||Block(5,-12,11,12,10)
+            ||Beam(P(-17,14,4),P(-17,14,32),4)||Beam(P(17,14,4),P(17,14,32),4)
+            ||Beam(P(-17,14,32),P(17,14,32),4);
+    }
+    private Unit? CycleBuildingPick(IEnumerable<Unit> units,Vector2 point,int current)
+    {
+        var hits=units.Where(u=>u.Alive&&u.Building&&BattleHit(u,point))
+            .OrderByDescending(u=>u.Position.X+u.Position.Y).ThenByDescending(u=>u.Id).ToArray();
+        if(hits.Length==0)return PickBattleUnit(units,point);
+        int index=System.Array.FindIndex(hits,u=>u.Id==current);
+        var next=hits[(index+1)%hits.Length];
+        lastEvent=Loc.F("{0} / overlapping structure {1} of {2}",next.Name,(index+1)%hits.Length+1,hits.Length);
+        return next;
+    }
+    private Unit? PickBattleUnit(IEnumerable<Unit> units,Vector2 point)
+    {
+        var candidates=units.Where(u=>u.Alive).ToArray();
+        // Keep troops accessible around large production sprites, using the
+        // established nearest-anchor priority inside their small click radius.
+        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,UnitScreen,camera.Zoom);
+        troop??=candidates.Where(u=>FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
+        return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
+            .OrderByDescending(u=>u.Airborne)
+            .ThenByDescending(u=>u.Position.X+u.Position.Y)
+            .ThenByDescending(u=>u.Id).FirstOrDefault();
+    }
+}

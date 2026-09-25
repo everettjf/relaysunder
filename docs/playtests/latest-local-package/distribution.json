@@ -1,0 +1,32 @@
+{
+  "app": "/Users/eevv/github/game/ra7/dist/Signal Front.app",
+  "version": "0.1.0",
+  "bundle_identifier": "local.ra7.signalfront",
+  "distribution_checks_passed": false,
+  "checks": {
+    "bundle_signature_valid": true,
+    "developer_id_signature": false,
+    "hardened_runtime": false,
+    "notarization_ticket_stapled": false,
+    "gatekeeper_accepts": false
+  },
+  "evidence": {
+    "signature": {
+      "exit_code": 0,
+      "output": "Executable=/Users/eevv/github/game/ra7/dist/Signal Front.app/Contents/MacOS/RA7 \u00b7 Signal Front\nIdentifier=local.ra7.signalfront\nFormat=app bundle with Mach-O universal (x86_64 arm64)\nCodeDirectory v=20400 size=161390 flags=0x2(adhoc) hashes=5033+7 location=embedded\nVersionPlatform=1\nVersionMin=720896\nVersionSDK=1704192\nHash type=sha256 size=32\nCandidateCDHash sha256=f05b21a9ee691b1d9fab18d6d20f9309ff4e979b\nCandidateCDHashFull sha256=f05b21a9ee691b1d9fab18d6d20f9309ff4e979bac0e13f058a5a712d577d5a4\nHash choices=sha256\nCMSDigest=f05b21a9ee691b1d9fab18d6d20f9309ff4e979bac0e13f058a5a712d577d5a4\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=76791808\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=f05b21a9ee691b1d9fab18d6d20f9309ff4e979b\nSignature=adhoc\nInfo.plist entries=25\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=375\nInternal requirements count=0 size=12\nTotal signatures=1\nChosen signature=1"
+    },
+    "verification": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "ticket": {
+      "exit_code": 65,
+      "output": "Processing: /Users/eevv/github/game/ra7/dist/Signal Front.app\nSignal Front.app does not have a ticket stapled to it."
+    },
+    "gatekeeper": {
+      "exit_code": 3,
+      "output": "/Users/eevv/github/game/ra7/dist/Signal Front.app: rejected"
+    }
+  },
+  "scope": "Technical distribution checks only. Gameplay, clean-machine behavior, Intel hardware, legal rights and Steam submission remain separate acceptance gates."
+}

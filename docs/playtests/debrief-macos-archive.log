@@ -1,0 +1,4 @@
+TESTS_OK 601
+ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+ARCHIVE_TRAINING_OK: all six map/faction cases complete paid economy and command tutorial
+ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks

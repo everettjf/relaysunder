@@ -1,0 +1,2 @@
+REPLAY_PLAYBACK_OK inputs=3 hashes=6 ticks=180 recorded-map=Ashen Crossing
+UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states

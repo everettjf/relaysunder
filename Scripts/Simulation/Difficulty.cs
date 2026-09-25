@@ -1,0 +1,35 @@
+using System;
+using System.Linq;
+namespace SignalFront;
+// Keep the archived numeric values stable for saved matches and replays.
+public enum OpponentDifficulty { Standard, Relaxed, Veteran, Brutal }
+public sealed record PressureProfile(string Name,float DirectorInterval,float RecruitAt,int ArmyTarget,int QueueDepth,float SupportAt,string Description);
+public static class Difficulties
+{
+    // Names and descriptions are translated at the accessor, so every screen (menu, debrief, save list,
+    // tooltip) shows the same wording without each call site remembering to ask.
+    public static PressureProfile Get(OpponentDifficulty difficulty)
+    {
+        PressureProfile profile=difficulty switch
+        {
+            // Standard and Veteran both reach the player's own army cap on purpose: the opponent must not
+            // be capped below the player, so the two profiles differ in tempo rather than in army size.
+            //
+            // Slowing Standard's tempo was tried against a 720-1080 second target and reverted: it raised
+            // the computer-versus-computer median from 434 to 503 seconds while LOWERING the scripted
+            // player's median from 615 to 536, because a slower opponent is simply a weaker one. The two
+            // metrics move in opposite directions under this lever, so pacing must be tuned against the
+            // player-facing measurement in PlaytestSuite group F, never against the computer median.
+            OpponentDifficulty.Relaxed=>new("Relaxed",6,60,12,1,240,"Slower buildup; 12-unit army target; support after 4 minutes."),
+            OpponentDifficulty.Veteran=>new("Veteran",1.5f,20,Simulation.UnitCap,2,150,$"Faster buildup; up to {Simulation.UnitCap} units; deeper queues; support after 2:30."),
+            OpponentDifficulty.Brutal=>new("Brutal",1,12,Simulation.UnitCap,3,110,$"Fastest buildup; up to {Simulation.UnitCap} units; three-deep queues; support after 1:50."),
+            _=>new("Standard",3,35,Simulation.UnitCap,1,180,$"Normal buildup; up to {Simulation.UnitCap} units; support after 3 minutes.")
+        };
+        return profile with{Name=GameText.T(profile.Name),Description=GameText.T(profile.Description)};
+    }
+}
+public sealed partial class Simulation
+{
+    public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;
+    public int ReservedMobileCount(int team)=>MobileCount(team)+Units.Where(u=>u.Team==team&&u.Alive).Sum(u=>u.Queue.Count);
+}

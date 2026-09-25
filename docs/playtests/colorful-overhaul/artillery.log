@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=637478
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=2 decals=299 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_FRAME faction-artillery-procedural (3840, 2160)
+TERRAIN_FRAME faction-artillery-atlas (3840, 2160)
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_FRAME faction-artillery-near (3840, 2160)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=637478
+TERRAIN_FRAME artillery-live-shot-0 (3840, 2160)
+TERRAIN_FRAME artillery-live-shot-1 (3840, 2160)
+TERRAIN_FRAME artillery-live-shot-2 (3840, 2160)
+TERRAIN_FRAME artillery-live-impact (3840, 2160)
+TERRAIN_FRAME artillery-pulse-active (3840, 2160)
+TERRAIN_FRAME artillery-pulse-source-disabled (3840, 2160)
+ARTILLERY_PULSE_FEEDBACK_OK actual impact, selected victim range and timer, source disable cancellation, render hash unchanged
+FACTION_ARTILLERY_BATTLE_OK three faction weapons, precision single target versus shell splash, actual recoil, 120 save/render hash matches
+FACTION_ARTILLERY_AUDIT_OK 663552 alpha samples, independent hull and turret, three factions, sixteen directions, unchanged simulation under rendering

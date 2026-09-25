@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.016 shoreMs=0.013 rippleMs=0.037
+DRAW_PHASE_MEANS waterMs=0.075 unitsMs=5.096 effectsFogMs=0.865 labelsMs=0.249; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.884 p95Ms=8.300 maxMs=10.487; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=16.67 p95Ms=17.23 maxMs=22.32 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=16.51 p95Ms=18.67 maxMs=18.67 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=19 medianMs=16.66 p95Ms=16.84 maxMs=16.84 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1772 medianMs=16.67 p95Ms=17.23 maxMs=22.32 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=88.6 maxOrdinaryAllocatedKB=1477.8; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_SLOW_FRAME frame=43 intervalMs=22.32 processMs=9.54 drawMs=6.67 accountedMs=16.22 restMs=6.11; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=253 intervalMs=22.00 processMs=9.00 drawMs=7.16 accountedMs=16.15 restMs=5.85; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1693 intervalMs=21.75 processMs=8.91 drawMs=8.28 accountedMs=17.19 restMs=4.56; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1513 intervalMs=21.54 processMs=8.92 drawMs=8.15 accountedMs=17.07 restMs=4.47; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1153 intervalMs=21.46 processMs=8.90 drawMs=7.98 accountedMs=16.88 restMs=4.58; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=1.11 ordinaryMeanDrawMs=7.77 ordinaryMeanIntervalMs=16.67; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=65 of 1791 meanIntervalMs=18.96 meanProcessMs=6.79 meanDrawMs=7.71; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.67 p95Ms=17.23 maxMs=22.32 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.352 processP95Ms=4.885 simulationSeconds=30.01 audioActiveFrames=1683 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=16.65 p95Ms=17.20 maxMs=22.29 window=(3840, 2160) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

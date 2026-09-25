@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+MATCH_START model=audit-model-no-network tactical=True
+NAVAL_TRAINING_OK: real build, production, manual sailing, combat damage and paid repair; time=129.1, credits=1756
+MATCH_END winner=0 time=129.06528 decisions=0
+MATCH_START model=Rules only (no model) tactical=True
+NAVAL_GRADUATION_OK: Tidal Reach rules-only skirmish, fresh economy and enabled opponent
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+NAVAL_TRAINING_LIFECYCLE_OK: menu entry, victory, retry and ordinary skirmish reset

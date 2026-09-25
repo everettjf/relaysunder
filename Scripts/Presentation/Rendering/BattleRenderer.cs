@@ -1,0 +1,114 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+namespace SignalFront;
+
+// Art adapters provide individual painters; this component owns order, culling and dispatch.
+internal interface IBattleUnitArt
+{
+    bool CanView(Unit unit);
+    Vector2 UnitScreen(Unit unit);
+    Color ParticipantColor(int owner);
+    Rect2 BuildingLabelBounds(Kind kind);
+    void DrawMesaBodiesBehind(int depth);
+    void DrawSelectionMarker(Unit unit,Vector2 point);
+    void DrawContactShadow(Unit unit);
+    void DrawBuildingSprite(Kind kind,Vector2 point,Color color,Faction faction);
+    bool DrawRenderedBody(Unit unit,Vector2 point,Color color);
+    bool DrawFactionTank(Unit unit,Vector2 point,Color color);
+    bool DrawCachedTank(Unit unit,Vector2 point,Color color);
+    void DrawFrigate(Unit unit,Vector2 point,Color color);
+    void DrawAtlas(Unit unit,Vector2 point,Color color);
+    void DrawKestrel(Unit unit,Vector2 point,Color color);
+    void DrawBattleTank(Unit unit,Vector2 point,Color color);
+    void DrawSiegeCrawler(Unit unit,Vector2 point,Color color);
+    void DrawUtilityVehicle(Unit unit,Vector2 point,Color color);
+    void DrawWisp(Unit unit,Vector2 point,Color color);
+    void DrawStructure(Unit unit,Vector2 point,Color color);
+    void DrawInfantry(Unit unit,Vector2 point,Color color);
+    void DrawStationaryArmor(Unit unit,Vector2 point,Color color);
+    void DrawSignalFocus(Unit unit,Vector2 point,Color color);
+    void DrawWreck(Vector2 point);
+}
+
+internal sealed class BattleRenderer
+{
+    private readonly List<Unit> ordered=new();
+    internal IReadOnlyList<Unit> OrderUnits(IEnumerable<Unit> units)
+    {
+        ordered.Clear();ordered.AddRange(units);
+        ordered.Sort(static (left,right)=>
+        {
+            int air=left.Airborne.CompareTo(right.Airborne);
+            if(air!=0)return air;
+            int depth=(left.Position.X+left.Position.Y).CompareTo(right.Position.X+right.Position.Y);
+            // List.Sort is unstable and the query it replaces was not, so equal-depth units keep the
+            // creation order that the original stable sort preserved.
+            return depth!=0?depth:left.Id.CompareTo(right.Id);
+        });
+        return ordered;
+    }
+
+    public void DrawUnits(IEnumerable<Unit> units,CanvasItem canvas,BattleCameraTransform camera,
+        Vector2 screenSize,IReadOnlySet<int> selected,int localOwner,IBattleUnitArt art,FrameMetrics metrics,
+        ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays)
+    {
+        // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
+        var mobileDrawViewport=new Rect2(Vector2.Zero,screenSize).Grow(256*camera.Zoom);
+        // Sorted into a reused buffer instead of a fresh LINQ query every frame. The order is
+        // identical (aircraft last, then back-to-front by depth), but the previous form allocated a
+        // sorted copy and its iterators on every draw: the 90-unit native sample spends about a third
+        // of its 3.3 ms draw submission in this pass alone.
+        OrderUnits(units);
+        foreach(var u in ordered)
+        {
+            // Plateaus shallower than this unit are already on the canvas, so a plateau behind the
+            // unit is drawn while one beside or in front of it still hides what stands behind it.
+            var depthCell=Simulation.Cell(u.Position);
+            art.DrawMesaBodiesBehind(u.Airborne?int.MaxValue:depthCell.X+depthCell.Y);
+            if(!art.CanView(u))continue;
+            var p=art.UnitScreen(u);
+            if(!u.Building&&!mobileDrawViewport.HasPoint(camera.Transform(p)))continue;
+            var color=art.ParticipantColor(u.Team);
+            if(!u.Alive){art.DrawWreck(p);canvas.DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
+            long unitStarted=metrics.profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
+            long unitAllocatedBefore=metrics.profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
+            if(u.Building&&art.BuildingLabelBounds(u.Kind) is var labelBounds&&labelBounds.HasArea())
+                buildingLabelObstacles.Add(new Rect2(camera.Transform(p+labelBounds.Position),labelBounds.Size*camera.Zoom));
+            if(selected.Contains(u.Id))art.DrawSelectionMarker(u,p);
+            art.DrawContactShadow(u);
+            // Rendered bodies are tried first for every kind that has an atlas, so the procedural
+            // drawing below is the fallback rather than a second code path that can drift.
+            if(u.Kind==Kind.Tidebreaker&&art.DrawRenderedBody(u,p,color)){ }
+            else if(u.Kind==Kind.Tidebreaker)art.DrawFrigate(u,p,color);
+            else if(u.Kind==Kind.Atlas&&art.DrawRenderedBody(u,p,color)){ }
+            else if(u.Kind==Kind.Atlas)art.DrawAtlas(u,p,color);
+            else if(u.Kind==Kind.Kestrel&&art.DrawRenderedBody(u,p,color)){ }
+            else if(u.Kind==Kind.Kestrel)art.DrawKestrel(u,p,color);
+            else if(u.Kind==Kind.Tank){if(!art.DrawFactionTank(u,p,color)&&!art.DrawCachedTank(u,p,color))art.DrawBattleTank(u,p,color);art.DrawStationaryArmor(u,p,color);art.DrawSignalFocus(u,p,color);}
+            else if(u.Kind==Kind.PrismTank)
+            {
+                if(!art.DrawRenderedBody(u,p,color)){art.DrawBattleTank(u,p,color);canvas.DrawCircle(p+new Vector2(0,-23),5,new Color("9bedff"));}
+                if(u.PhotonCharge>0)canvas.DrawCircle(p+new Vector2(0,-23),2+u.PhotonCharge*4,new Color(.7f,.9f,1,.65f));
+            }
+            else if(u.Kind==Kind.Artillery)art.DrawSiegeCrawler(u,p,color);
+            else if(u.Kind is Kind.Harvester or Kind.Medic)art.DrawUtilityVehicle(u,p,color);
+            else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter){art.DrawWisp(u,p,color);if(u.Kind==Kind.Hornet)art.DrawSignalFocus(u,p,color);}
+            else if(u.Kind==Kind.Base)
+            {art.DrawBuildingSprite(Kind.Base,p,u.Faction==Faction.Legacy&&u.Team!=localOwner?new Color(1,.75f,.68f):Colors.White,u.Faction);canvas.DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
+            else if(u.Building)art.DrawStructure(u,p,color);
+            else if(u.Kind is Kind.Infantry or Kind.Rocket){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
+            else metrics.missingBodyRenderers?.Add(u.Kind);
+
+            if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
+                healthOverlays.Add((u,p,color));
+            if(metrics.profileUnitDrawing)
+            {
+                double elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(unitStarted).TotalMilliseconds;
+                metrics.unitDrawTotals.TryGetValue(u.Kind,out var prior);metrics.unitDrawTotals[u.Kind]=(prior.Milliseconds+elapsed,prior.Draws+1);
+                metrics.unitAllocTotals.TryGetValue(u.Kind,out var priorAlloc);metrics.unitAllocTotals[u.Kind]=priorAlloc+GC.GetAllocatedBytesForCurrentThread()-unitAllocatedBefore;
+            }
+        }
+    }
+}

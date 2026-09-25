@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+CAMERA_FRAME camera-render-base zoom=1.000 size=(1280, 800)
+RENDER_WORKLOAD scenario=full-armies waterTiles=1920 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+SCOUT_ROUTING_WORKLOAD activeFrames=180 maxWaypoints=2
+RENDER_MIN_MOBILE 94
+WATER_PHASE_MEANS colorMs=0.084 meshSubmitMs=0.040 shoreMs=0.034 rippleMs=0.323
+DRAW_PHASE_MEANS waterMs=0.526 unitsMs=4.840 effectsFogMs=2.087 labelsMs=0.076; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=180 medianMs=9.555 p95Ms=9.897 maxMs=11.340; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=180 medianMs=16.06 p95Ms=19.88 maxMs=31.66 over33=0 over50=0 over100=0] restoreOnly[n=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=2 medianMs=20.01 p95Ms=28.19 maxMs=28.19 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=178 medianMs=16.06 p95Ms=19.84 maxMs=31.66 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=119.8 maxOrdinaryAllocatedKB=1344.2; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_SLOW_FRAME frame=46 intervalMs=31.66 processMs=15.98 drawMs=9.36 accountedMs=25.35 restMs=6.31; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=117 intervalMs=28.19 processMs=12.79 drawMs=9.66 accountedMs=22.45 restMs=5.74; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=83 intervalMs=20.70 processMs=5.10 drawMs=9.53 accountedMs=14.63 restMs=6.07; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=36 intervalMs=20.67 processMs=5.26 drawMs=9.29 accountedMs=14.56 restMs=6.11; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=51 intervalMs=20.63 processMs=5.11 drawMs=9.37 accountedMs=14.48 restMs=6.14; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=1.24 ordinaryMeanDrawMs=9.53 ordinaryMeanIntervalMs=16.48; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=8 of 180 meanIntervalMs=22.79 meanProcessMs=7.54 meanDrawMs=9.33; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_FOCUS focusedSamples=0 samples=180
+RENDER_COMPLETE_INTERVAL samples=180 medianMs=16.06 p95Ms=19.88 maxMs=31.66 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.429 processP95Ms=4.653 simulationSeconds=2.97 audioActiveFrames=180 samples=180; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=180 medianMs=16.03 p95Ms=19.85 maxMs=31.63 window=(1280, 800) alive=128 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=False; wall-frame latency, not isolated GPU time
+CAMERA_FRAME camera-render-zoom zoom=2.500 size=(1280, 800)
+CAMERA_FRAME camera-render-reset zoom=1.177 size=(1280, 800)
+CAMERA_RENDER_OK

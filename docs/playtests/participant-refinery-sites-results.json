@@ -1,0 +1,5697 @@
+{
+  "scope": "Experimental radial placement plus known-ore refinery ranking; default off",
+  "runs": [
+    {
+      "rotation": 0,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 0,
+        "radial": true,
+        "navalShots": 118,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 451.64462,
+        "Finished": true,
+        "Winner": 3,
+        "economies": true,
+        "fighters": true,
+        "hash": 15228610849911468
+      },
+      "logSha256": "080510bec4a881e4687495ca41180902b13c25cceadb0d119884447767351f16"
+    },
+    {
+      "rotation": 1,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 1,
+        "radial": true,
+        "navalShots": 145,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 2,
+            "ships": 2
+          }
+        ],
+        "time": 489.63535,
+        "Finished": true,
+        "Winner": 2,
+        "economies": true,
+        "fighters": true,
+        "hash": 6411045468417159962
+      },
+      "logSha256": "32d883290a4a6e02d35a4e377c36acc0f5bef63c4f40d76defa063a60caf79de"
+    },
+    {
+      "rotation": 2,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 2,
+        "radial": true,
+        "navalShots": 331,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 578.647,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 2940620229592855704
+      },
+      "logSha256": "f93e2277544dd5923315c3038740edb72a308d636a81f9b5211351de4eeddc89"
+    },
+    {
+      "rotation": 3,
+      "exitCode": 1,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 3,
+        "radial": true,
+        "navalShots": 331,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 1200.0286,
+        "Finished": false,
+        "Winner": -1,
+        "economies": true,
+        "fighters": true,
+        "hash": 1225917620059879432
+      },
+      "logSha256": "e464f949af179a6766cb6d5a29d85b8eb95f3f47350113543902d7b15ed13728"
+    },
+    {
+      "rotation": 4,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 4,
+        "radial": true,
+        "navalShots": 168,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 1
+          }
+        ],
+        "time": 606.5735,
+        "Finished": true,
+        "Winner": 0,
+        "economies": true,
+        "fighters": true,
+        "hash": 1977064190184007782
+      },
+      "logSha256": "e4066415a9dddf88c5aff7eb2d60f1e74e09b35cf1cecfeed268e9f4e0f33aee"
+    },
+    {
+      "rotation": 5,
+      "exitCode": 0,
+      "result": {
+        "result": "multi-participant",
+        "count": 6,
+        "mixed": true,
+        "coastal": true,
+        "rotation": 5,
+        "radial": true,
+        "navalShots": 252,
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "time": 449.04526,
+        "Finished": true,
+        "Winner": 1,
+        "economies": true,
+        "fighters": true,
+        "hash": 7764245741508065031
+      },
+      "logSha256": "0e29cfd1576ca759aa597d60f5c59411d1fa76f2132ebb2fc4fe0a4e0156da90"
+    }
+  ],
+  "samples": [
+    {
+      "rotation": 0,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 48,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 49,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 50,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 51,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 52,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 53,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 14,
+            "credits": 453,
+            "alive": true,
+            "units": 12
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 62,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 2,
+            "Earned": 3520,
+            "Produced": 14,
+            "credits": 469,
+            "alive": true,
+            "units": 8
+          },
+          {
+            "id": 3,
+            "Earned": 3360,
+            "Produced": 15,
+            "credits": 584,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3520,
+            "Produced": 17,
+            "credits": 424,
+            "alive": true,
+            "units": 20
+          },
+          {
+            "id": 5,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 204,
+            "alive": true,
+            "units": 16
+          }
+        ],
+        "damage": [
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 861
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 1318
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 1445
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 826
+          }
+        ]
+      },
+      "last": {
+        "sample": 360,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 291,
+                "x": 18,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 19.370695,
+                "y": 32.34802,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20.5,
+                "goalY": 32
+              },
+              {
+                "Id": 48,
+                "x": 19.43912,
+                "y": 31.651379,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20.5,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              },
+              {
+                "Id": 287,
+                "x": 26,
+                "y": 19,
+                "Ready": false,
+                "oreDistance": 13.803388
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 26,
+                "y": 20.874828,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 26.25,
+                "goalY": 22.040707
+              },
+              {
+                "Id": 49,
+                "x": 23.807007,
+                "y": 12.315914,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 44,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154052
+              },
+              {
+                "Id": 288,
+                "x": 38,
+                "y": 19,
+                "Ready": false,
+                "oreDistance": 13.803389
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 40.392212,
+                "y": 16.02715,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 41,
+                "goalY": 17
+              },
+              {
+                "Id": 50,
+                "x": 38.000065,
+                "y": 20.890089,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.75,
+                "goalY": 22.040707
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 196,
+                "x": 46,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 45.108143,
+                "y": 31.75111,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 43.5,
+                "goalY": 32
+              },
+              {
+                "Id": 51,
+                "x": 44.89903,
+                "y": 32.419136,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 43.5,
+                "goalY": 32
+              },
+              {
+                "Id": 223,
+                "x": 44.45597,
+                "y": 31.496847,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 32
+              },
+              {
+                "Id": 241,
+                "x": 44.24685,
+                "y": 32.16487,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 52,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 17.277716,
+                "y": 55.322468,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 53,
+                "x": 17.19795,
+                "y": 56.01789,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 10240,
+            "Produced": 42,
+            "credits": 79,
+            "alive": true,
+            "units": 24
+          },
+          {
+            "id": 1,
+            "Earned": 8800,
+            "Produced": 38,
+            "credits": 39,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 2,
+            "Earned": 8320,
+            "Produced": 25,
+            "credits": 14,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 3,
+            "Earned": 16000,
+            "Produced": 66,
+            "credits": 2046,
+            "alive": true,
+            "units": 49
+          },
+          {
+            "id": 4,
+            "Earned": 6400,
+            "Produced": 33,
+            "credits": 203,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 5,
+            "Earned": 5440,
+            "Produced": 30,
+            "credits": 92,
+            "alive": false,
+            "units": 0
+          }
+        ],
+        "damage": [
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 7944
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 2606
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 7915
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 3767
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 1200
+          },
+          {
+            "from": 5,
+            "to": 1,
+            "amount": 124
+          },
+          {
+            "from": 5,
+            "to": 2,
+            "amount": 54
+          },
+          {
+            "from": 5,
+            "to": 3,
+            "amount": 36
+          },
+          {
+            "from": 3,
+            "to": 5,
+            "amount": 54
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 3957
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 1100
+          },
+          {
+            "from": 4,
+            "to": 0,
+            "amount": 1394
+          },
+          {
+            "from": 0,
+            "to": 4,
+            "amount": 1467
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 3136
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 674
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "amount": 70
+          },
+          {
+            "from": 1,
+            "to": 3,
+            "amount": 470
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 629
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "amount": 216
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 4137
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 5083
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 70
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 1535
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "amount": 70
+          },
+          {
+            "from": 0,
+            "to": 3,
+            "amount": 1154
+          }
+        ]
+      }
+    },
+    {
+      "rotation": 1,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 48,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 49,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 50,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 51,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 52,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 53,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 106,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 394,
+            "alive": true,
+            "units": 13
+          },
+          {
+            "id": 2,
+            "Earned": 3360,
+            "Produced": 14,
+            "credits": 574,
+            "alive": true,
+            "units": 17
+          },
+          {
+            "id": 3,
+            "Earned": 3520,
+            "Produced": 15,
+            "credits": 744,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3520,
+            "Produced": 17,
+            "credits": 370,
+            "alive": true,
+            "units": 12
+          },
+          {
+            "id": 5,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 174,
+            "alive": true,
+            "units": 17
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 527
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 1199
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 740
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 1108
+          }
+        ]
+      },
+      "last": {
+        "sample": 480,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              },
+              {
+                "Id": 300,
+                "x": 23,
+                "y": 20,
+                "Ready": false,
+                "oreDistance": 13.229926
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 22.059006,
+                "y": 14.006504,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 21.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 48,
+                "x": 24.24241,
+                "y": 19.106936,
+                "Cargo": 80,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 21.500002,
+                "goalY": 14.081415
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 44,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 49,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 292,
+                "x": 46,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 44.654243,
+                "y": 32.27802,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 43.5,
+                "goalY": 32
+              },
+              {
+                "Id": 50,
+                "x": 44.511093,
+                "y": 31.592821,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              },
+              {
+                "Id": 174,
+                "x": 38,
+                "y": 45,
+                "Ready": false,
+                "oreDistance": 13.803386
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 38.698196,
+                "y": 42.53266,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.749996,
+                "goalY": 41.959293
+              },
+              {
+                "Id": 51,
+                "x": 37.551815,
+                "y": 43.069447,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.749996,
+                "goalY": 41.959293
+              },
+              {
+                "Id": 206,
+                "x": 38.250767,
+                "y": 43.069443,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.749996,
+                "goalY": 41.959293
+              },
+              {
+                "Id": 218,
+                "x": 37.445488,
+                "y": 42.377773,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.749996,
+                "goalY": 41.959293
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 17.277716,
+                "y": 55.322468,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 52,
+                "x": 17.19795,
+                "y": 56.01789,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 4,
+                "y": 30,
+                "Ready": false,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 293,
+                "x": 18,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              },
+              {
+                "Id": 340,
+                "x": 18,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 17.979158,
+                "y": 33.048157,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 33
+              },
+              {
+                "Id": 53,
+                "x": 19.01205,
+                "y": 31.056566,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19,
+                "goalY": 31
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 2,
+            "ships": 2
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 8000,
+            "Produced": 38,
+            "credits": 224,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 1,
+            "Earned": 5760,
+            "Produced": 31,
+            "credits": 170,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 2,
+            "Earned": 14240,
+            "Produced": 64,
+            "credits": 333,
+            "alive": true,
+            "units": 47
+          },
+          {
+            "id": 3,
+            "Earned": 9120,
+            "Produced": 43,
+            "credits": 23,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 4,
+            "Earned": 6400,
+            "Produced": 30,
+            "credits": 0,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 5,
+            "Earned": 11040,
+            "Produced": 47,
+            "credits": 0,
+            "alive": true,
+            "units": 8
+          }
+        ],
+        "damage": [
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 2144
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 8075
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 3808
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 5122
+          },
+          {
+            "from": 0,
+            "to": 4,
+            "amount": 126
+          },
+          {
+            "from": 4,
+            "to": 1,
+            "amount": 70
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 1338
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "amount": 36
+          },
+          {
+            "from": 4,
+            "to": 2,
+            "amount": 162
+          },
+          {
+            "from": 2,
+            "to": 5,
+            "amount": 6404
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 54
+          },
+          {
+            "from": 0,
+            "to": 3,
+            "amount": 88
+          },
+          {
+            "from": 4,
+            "to": 0,
+            "amount": 108
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "amount": 54
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 3917
+          },
+          {
+            "from": 3,
+            "to": 5,
+            "amount": 1579
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 2021
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 4151
+          },
+          {
+            "from": 5,
+            "to": 3,
+            "amount": 1459
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 772
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "amount": 1947
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 540
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 4317
+          },
+          {
+            "from": 5,
+            "to": 2,
+            "amount": 3063
+          }
+        ]
+      }
+    },
+    {
+      "rotation": 2,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 48,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 49,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 50,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 51,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 52,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 53,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3520,
+            "Produced": 17,
+            "credits": 376,
+            "alive": true,
+            "units": 20
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 50,
+            "alive": true,
+            "units": 14
+          },
+          {
+            "id": 2,
+            "Earned": 3520,
+            "Produced": 13,
+            "credits": 524,
+            "alive": true,
+            "units": 13
+          },
+          {
+            "id": 3,
+            "Earned": 3520,
+            "Produced": 15,
+            "credits": 744,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 334,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 5,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 282,
+            "alive": true,
+            "units": 16
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 979
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 1414
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 778
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 785
+          }
+        ]
+      },
+      "last": {
+        "sample": 480,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 44,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154052
+              },
+              {
+                "Id": 302,
+                "x": 40,
+                "y": 20,
+                "Ready": true,
+                "oreDistance": 13.639317
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 38.12102,
+                "y": 20.941296,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.75,
+                "goalY": 22.040707
+              },
+              {
+                "Id": 48,
+                "x": 38.661236,
+                "y": 21.412798,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.75,
+                "goalY": 22.040707
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 60,
+                "y": 34,
+                "Ready": false,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 306,
+                "x": 46,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 44.607468,
+                "y": 32.36008,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 43.5,
+                "goalY": 32
+              },
+              {
+                "Id": 49,
+                "x": 44.489475,
+                "y": 31.670105,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              },
+              {
+                "Id": 303,
+                "x": 41,
+                "y": 44,
+                "Ready": false,
+                "oreDistance": 13.229925
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 41.932915,
+                "y": 44.349518,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.499992,
+                "goalY": 53.918587
+              },
+              {
+                "Id": 50,
+                "x": 41.2391,
+                "y": 42.004314,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.499992,
+                "goalY": 53.918587
+              },
+              {
+                "Id": 376,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "hold",
+                "path": 0,
+                "goalX": 45.2,
+                "goalY": 56
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              },
+              {
+                "Id": 184,
+                "x": 26,
+                "y": 45,
+                "Ready": false,
+                "oreDistance": 13.803386
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 22.077663,
+                "y": 51.252804,
+                "Cargo": 80,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.499996,
+                "goalY": 53.91858
+              },
+              {
+                "Id": 51,
+                "x": 24.375181,
+                "y": 49.334328,
+                "Cargo": 80,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.499996,
+                "goalY": 53.91858
+              },
+              {
+                "Id": 211,
+                "x": 19.458225,
+                "y": 53.430565,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.499996,
+                "goalY": 53.91858
+              },
+              {
+                "Id": 220,
+                "x": 26,
+                "y": 43.126484,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 26.249998,
+                "goalY": 41.95929
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 307,
+                "x": 18,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 19.356522,
+                "y": 31.687944,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20.5,
+                "goalY": 32
+              },
+              {
+                "Id": 52,
+                "x": 19.52983,
+                "y": 32.366142,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 53,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 1
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 14080,
+            "Produced": 63,
+            "credits": 401,
+            "alive": true,
+            "units": 45
+          },
+          {
+            "id": 1,
+            "Earned": 12800,
+            "Produced": 48,
+            "credits": 206,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 2,
+            "Earned": 10880,
+            "Produced": 45,
+            "credits": 1,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 3,
+            "Earned": 9280,
+            "Produced": 40,
+            "credits": 299,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 4,
+            "Earned": 14400,
+            "Produced": 69,
+            "credits": 438,
+            "alive": true,
+            "units": 33
+          },
+          {
+            "id": 5,
+            "Earned": 6560,
+            "Produced": 33,
+            "credits": 230,
+            "alive": false,
+            "units": 0
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 8957
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 8789
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 3639
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 9492
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "amount": 124
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 70
+          },
+          {
+            "from": 3,
+            "to": 5,
+            "amount": 142
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 8342
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "amount": 2201
+          },
+          {
+            "from": 0,
+            "to": 4,
+            "amount": 977
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 1337
+          },
+          {
+            "from": 4,
+            "to": 1,
+            "amount": 171
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 5183
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 3389
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 36
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 6170
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 18
+          },
+          {
+            "from": 5,
+            "to": 3,
+            "amount": 54
+          },
+          {
+            "from": 1,
+            "to": 3,
+            "amount": 70
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "amount": 746
+          },
+          {
+            "from": 1,
+            "to": 5,
+            "amount": 70
+          },
+          {
+            "from": 4,
+            "to": 2,
+            "amount": 4737
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 2952
+          },
+          {
+            "from": 4,
+            "to": 0,
+            "amount": 2981
+          },
+          {
+            "from": 1,
+            "to": 4,
+            "amount": 229
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 276
+          }
+        ]
+      }
+    },
+    {
+      "rotation": 3,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 48,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 49,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 50,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 51,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 52,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 53,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 334,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 1,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 213,
+            "alive": true,
+            "units": 11
+          },
+          {
+            "id": 2,
+            "Earned": 3520,
+            "Produced": 14,
+            "credits": 650,
+            "alive": true,
+            "units": 16
+          },
+          {
+            "id": 3,
+            "Earned": 3360,
+            "Produced": 15,
+            "credits": 584,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 253,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 5,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 277,
+            "alive": true,
+            "units": 14
+          }
+        ],
+        "damage": [
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 957
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 460
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 1338
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 1100
+          }
+        ]
+      },
+      "last": {
+        "sample": 1200,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 60,
+                "y": 34,
+                "Ready": false,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 293,
+                "x": 46,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              },
+              {
+                "Id": 366,
+                "x": 47,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 13
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 44.825863,
+                "y": 32.9527,
+                "Cargo": 80,
+                "Action": "retreat",
+                "path": 12,
+                "goalX": 56,
+                "goalY": 34.000004
+              },
+              {
+                "Id": 48,
+                "x": 51.03244,
+                "y": 33.93455,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 51,
+                "goalY": 34
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 49,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 18.934404,
+                "y": 54.02329,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.499996,
+                "goalY": 53.91858
+              },
+              {
+                "Id": 50,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 4,
+                "y": 30,
+                "Ready": false,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 257,
+                "x": 18,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 18.790287,
+                "y": 31.563034,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 32
+              },
+              {
+                "Id": 51,
+                "x": 19.076836,
+                "y": 32.596542,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 32
+              },
+              {
+                "Id": 268,
+                "x": 18.085497,
+                "y": 31.477898,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 32
+              },
+              {
+                "Id": 269,
+                "x": 18.500002,
+                "y": 32.199997,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20.5,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 52,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 44,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154052
+              },
+              {
+                "Id": 289,
+                "x": 40,
+                "y": 20,
+                "Ready": false,
+                "oreDistance": 13.639317
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 38.644558,
+                "y": 20.910227,
+                "Cargo": 80,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.5,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 53,
+                "x": 41.829586,
+                "y": 13.9079,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.5,
+                "goalY": 14.081415
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 13160,
+            "Produced": 58,
+            "credits": 1,
+            "alive": true,
+            "units": 31
+          },
+          {
+            "id": 1,
+            "Earned": 5760,
+            "Produced": 33,
+            "credits": 161,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 2,
+            "Earned": 6880,
+            "Produced": 30,
+            "credits": 178,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 3,
+            "Earned": 16000,
+            "Produced": 75,
+            "credits": 0,
+            "alive": true,
+            "units": 24
+          },
+          {
+            "id": 4,
+            "Earned": 8000,
+            "Produced": 29,
+            "credits": 59,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 5,
+            "Earned": 10080,
+            "Produced": 39,
+            "credits": 118,
+            "alive": false,
+            "units": 0
+          }
+        ],
+        "damage": [
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 7201
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 9875
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 2705
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 3337
+          },
+          {
+            "from": 2,
+            "to": 5,
+            "amount": 140
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "amount": 104
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "amount": 90
+          },
+          {
+            "from": 5,
+            "to": 3,
+            "amount": 986
+          },
+          {
+            "from": 5,
+            "to": 2,
+            "amount": 88
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 2496
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 3648
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 5962
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 1058
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 18
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 6190
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 1512
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 9633
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 129
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 614
+          },
+          {
+            "from": 0,
+            "to": 3,
+            "amount": 8602
+          },
+          {
+            "from": 3,
+            "to": 5,
+            "amount": 5034
+          }
+        ]
+      }
+    },
+    {
+      "rotation": 4,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 48,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 49,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 50,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 51,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 52,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 53,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3520,
+            "Produced": 15,
+            "credits": 513,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 1,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 436,
+            "alive": true,
+            "units": 17
+          },
+          {
+            "id": 2,
+            "Earned": 3360,
+            "Produced": 13,
+            "credits": 367,
+            "alive": true,
+            "units": 13
+          },
+          {
+            "id": 3,
+            "Earned": 3360,
+            "Produced": 15,
+            "credits": 584,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3520,
+            "Produced": 17,
+            "credits": 204,
+            "alive": true,
+            "units": 20
+          },
+          {
+            "id": 5,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 129,
+            "alive": true,
+            "units": 15
+          }
+        ],
+        "damage": [
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 925
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 1006
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 1195
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 866
+          }
+        ]
+      },
+      "last": {
+        "sample": 600,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              },
+              {
+                "Id": 323,
+                "x": 40,
+                "y": 45,
+                "Ready": true,
+                "oreDistance": 12.748862
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 39.068714,
+                "y": 43.234303,
+                "Cargo": 160,
+                "Action": "harvest",
+                "path": 2,
+                "goalX": 40,
+                "goalY": 45
+              },
+              {
+                "Id": 48,
+                "x": 38.079296,
+                "y": 43.06158,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.749996,
+                "goalY": 41.959293
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 17.748518,
+                "y": 54.783855,
+                "Cargo": 120,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.499996,
+                "goalY": 53.91858
+              },
+              {
+                "Id": 49,
+                "x": 17.197134,
+                "y": 56.07782,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 4,
+                "y": 30,
+                "Ready": false,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 312,
+                "x": 18,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 15.522151,
+                "y": 29.998348,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 31
+              },
+              {
+                "Id": 50,
+                "x": 4.8516746,
+                "y": 31.280733,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              },
+              {
+                "Id": 180,
+                "x": 26,
+                "y": 19,
+                "Ready": false,
+                "oreDistance": 13.803388
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 24.140902,
+                "y": 19.21296,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 9,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 51,
+                "x": 26.344286,
+                "y": 20.00665,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 12,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 210,
+                "x": 23.692387,
+                "y": 20.060755,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 10,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 221,
+                "x": 25.601732,
+                "y": 20.857162,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 13,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 397,
+                "x": 21.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "hold",
+                "path": 0,
+                "goalX": 21.2,
+                "goalY": 8
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 44,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154052
+              },
+              {
+                "Id": 309,
+                "x": 40,
+                "y": 20,
+                "Ready": false,
+                "oreDistance": 13.639317
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 42.507767,
+                "y": 11.921304,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.5,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 52,
+                "x": 42.33366,
+                "y": 12.952097,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 42.5,
+                "goalY": 14.081415
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 60,
+                "y": 34,
+                "Ready": false,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 313,
+                "x": 46,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 45.66374,
+                "y": 32.959007,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 54,
+                "goalY": 34.000004
+              },
+              {
+                "Id": 53,
+                "x": 44.135265,
+                "y": 31.784586,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 43.5,
+                "goalY": 32
+              },
+              {
+                "Id": 331,
+                "x": 45.708572,
+                "y": 33.23347,
+                "Cargo": 40,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 54,
+                "goalY": 34.000004
+              },
+              {
+                "Id": 345,
+                "x": 60,
+                "y": 35.2,
+                "Cargo": 0,
+                "Action": "hold",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 35.2
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 1,
+            "ships": 1
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 15360,
+            "Produced": 68,
+            "credits": 279,
+            "alive": true,
+            "units": 32
+          },
+          {
+            "id": 1,
+            "Earned": 7680,
+            "Produced": 33,
+            "credits": 157,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 2,
+            "Earned": 11560,
+            "Produced": 38,
+            "credits": 1,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 3,
+            "Earned": 16000,
+            "Produced": 72,
+            "credits": 3,
+            "alive": true,
+            "units": 26
+          },
+          {
+            "id": 4,
+            "Earned": 8000,
+            "Produced": 38,
+            "credits": 0,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 5,
+            "Earned": 8160,
+            "Produced": 37,
+            "credits": 0,
+            "alive": false,
+            "units": 0
+          }
+        ],
+        "damage": [
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 7920
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 3447
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 11374
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 8187
+          },
+          {
+            "from": 5,
+            "to": 1,
+            "amount": 107
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 1223
+          },
+          {
+            "from": 1,
+            "to": 4,
+            "amount": 54
+          },
+          {
+            "from": 4,
+            "to": 0,
+            "amount": 70
+          },
+          {
+            "from": 1,
+            "to": 3,
+            "amount": 90
+          },
+          {
+            "from": 5,
+            "to": 3,
+            "amount": 306
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 4662
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 3932
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 10204
+          },
+          {
+            "from": 1,
+            "to": 5,
+            "amount": 54
+          },
+          {
+            "from": 5,
+            "to": 2,
+            "amount": 36
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "amount": 599
+          },
+          {
+            "from": 2,
+            "to": 5,
+            "amount": 18
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "amount": 34
+          },
+          {
+            "from": 4,
+            "to": 2,
+            "amount": 70
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 52
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 10844
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 337
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 4431
+          },
+          {
+            "from": 3,
+            "to": 5,
+            "amount": 288
+          },
+          {
+            "from": 0,
+            "to": 3,
+            "amount": 4905
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 838
+          }
+        ]
+      }
+    },
+    {
+      "rotation": 5,
+      "opening": {
+        "sample": 120,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 16,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 48,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 4.223069,
+                "y": 31.54435,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 30
+              },
+              {
+                "Id": 49,
+                "x": 4.3728976,
+                "y": 30.86058,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 4,
+                "goalY": 31.999998
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 20,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 18.702568,
+                "y": 8.712897,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20,
+                "goalY": 8
+              },
+              {
+                "Id": 50,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 45.29744,
+                "y": 8.712895,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 8
+              },
+              {
+                "Id": 51,
+                "x": 45.2,
+                "y": 8,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 46,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 60,
+                "y": 34,
+                "Ready": true,
+                "oreDistance": 1.9999962
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 59.779095,
+                "y": 32.441715,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 52,
+                "x": 59.660534,
+                "y": 33.131584,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 32.000004
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 44,
+                "y": 56,
+                "Ready": true,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 53,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 4,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 3520,
+            "Produced": 17,
+            "credits": 554,
+            "alive": true,
+            "units": 13
+          },
+          {
+            "id": 1,
+            "Earned": 3360,
+            "Produced": 19,
+            "credits": 294,
+            "alive": true,
+            "units": 21
+          },
+          {
+            "id": 2,
+            "Earned": 3360,
+            "Produced": 14,
+            "credits": 354,
+            "alive": true,
+            "units": 17
+          },
+          {
+            "id": 3,
+            "Earned": 3520,
+            "Produced": 15,
+            "credits": 744,
+            "alive": true,
+            "units": 18
+          },
+          {
+            "id": 4,
+            "Earned": 3360,
+            "Produced": 16,
+            "credits": 334,
+            "alive": true,
+            "units": 19
+          },
+          {
+            "id": 5,
+            "Earned": 3520,
+            "Produced": 19,
+            "credits": 234,
+            "alive": true,
+            "units": 13
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 940
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 1669
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 513
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 976
+          }
+        ]
+      },
+      "last": {
+        "sample": 360,
+        "coastal": true,
+        "mining": [
+          {
+            "owner": 0,
+            "slot": 5,
+            "home": {
+              "x": 20.499996,
+              "y": 51.91858
+            },
+            "ore": {
+              "x": 17.999996,
+              "y": 56.248707
+            },
+            "refineries": [
+              {
+                "Id": 24,
+                "x": 16,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0154006
+              }
+            ],
+            "miners": [
+              {
+                "Id": 8,
+                "x": 17.29173,
+                "y": 55.301914,
+                "Cargo": 40,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 16,
+                "goalY": 56
+              },
+              {
+                "Id": 48,
+                "x": 17.2,
+                "y": 56,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 17.999996,
+                "goalY": 56.248707
+              }
+            ]
+          },
+          {
+            "owner": 1,
+            "slot": 0,
+            "home": {
+              "x": 9,
+              "y": 31.999998
+            },
+            "ore": {
+              "x": 4,
+              "y": 31.999998
+            },
+            "refineries": [
+              {
+                "Id": 25,
+                "x": 4,
+                "y": 30,
+                "Ready": true,
+                "oreDistance": 1.9999981
+              },
+              {
+                "Id": 286,
+                "x": 18,
+                "y": 32,
+                "Ready": true,
+                "oreDistance": 14
+              }
+            ],
+            "miners": [
+              {
+                "Id": 11,
+                "x": 19.498568,
+                "y": 32.43383,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18,
+                "goalY": 32
+              },
+              {
+                "Id": 49,
+                "x": 19.350992,
+                "y": 31.749573,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 20.5,
+                "goalY": 32
+              }
+            ]
+          },
+          {
+            "owner": 2,
+            "slot": 1,
+            "home": {
+              "x": 20.500002,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 18.000002,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 26,
+                "x": 20,
+                "y": 8,
+                "Ready": false,
+                "oreDistance": 2.0154033
+              }
+            ],
+            "miners": [
+              {
+                "Id": 14,
+                "x": 19.259277,
+                "y": 8.797477,
+                "Cargo": 0,
+                "Action": "retreat",
+                "path": 0,
+                "goalX": 19.500002,
+                "goalY": 14.081415
+              },
+              {
+                "Id": 50,
+                "x": 18.91799,
+                "y": 7.0263324,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 18.000002,
+                "goalY": 7.751288
+              }
+            ]
+          },
+          {
+            "owner": 3,
+            "slot": 2,
+            "home": {
+              "x": 43.5,
+              "y": 12.081415
+            },
+            "ore": {
+              "x": 46,
+              "y": 7.751288
+            },
+            "refineries": [
+              {
+                "Id": 27,
+                "x": 44,
+                "y": 8,
+                "Ready": true,
+                "oreDistance": 2.0154052
+              },
+              {
+                "Id": 176,
+                "x": 38,
+                "y": 19,
+                "Ready": true,
+                "oreDistance": 13.803389
+              }
+            ],
+            "miners": [
+              {
+                "Id": 17,
+                "x": 38.610237,
+                "y": 20.47966,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 38,
+                "goalY": 19
+              },
+              {
+                "Id": 51,
+                "x": 37.27971,
+                "y": 20.217253,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 37.75,
+                "goalY": 22.040707
+              },
+              {
+                "Id": 210,
+                "x": 37.974392,
+                "y": 19.956287,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 38,
+                "goalY": 19
+              },
+              {
+                "Id": 218,
+                "x": 37.924763,
+                "y": 20.654518,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 38,
+                "goalY": 19
+              }
+            ]
+          },
+          {
+            "owner": 4,
+            "slot": 3,
+            "home": {
+              "x": 55,
+              "y": 32.000004
+            },
+            "ore": {
+              "x": 60,
+              "y": 32.000004
+            },
+            "refineries": [
+              {
+                "Id": 28,
+                "x": 60,
+                "y": 34,
+                "Ready": false,
+                "oreDistance": 1.9999962
+              },
+              {
+                "Id": 287,
+                "x": 46,
+                "y": 32,
+                "Ready": false,
+                "oreDistance": 14
+              },
+              {
+                "Id": 330,
+                "x": 47,
+                "y": 35,
+                "Ready": false,
+                "oreDistance": 13.341663
+              }
+            ],
+            "miners": [
+              {
+                "Id": 20,
+                "x": 58.35732,
+                "y": 34.00119,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              },
+              {
+                "Id": 52,
+                "x": 59.0573,
+                "y": 33.998158,
+                "Cargo": 0,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 60,
+                "goalY": 34
+              }
+            ]
+          },
+          {
+            "owner": 5,
+            "slot": 4,
+            "home": {
+              "x": 43.499992,
+              "y": 51.918587
+            },
+            "ore": {
+              "x": 45.999992,
+              "y": 56.248714
+            },
+            "refineries": [
+              {
+                "Id": 29,
+                "x": 44,
+                "y": 56,
+                "Ready": false,
+                "oreDistance": 2.0153978
+              }
+            ],
+            "miners": [
+              {
+                "Id": 23,
+                "x": 45.297432,
+                "y": 55.287098,
+                "Cargo": 120,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 44,
+                "goalY": 56
+              },
+              {
+                "Id": 53,
+                "x": 45.2,
+                "y": 56,
+                "Cargo": 80,
+                "Action": "harvest",
+                "path": 0,
+                "goalX": 45.999992,
+                "goalY": 56.248714
+              }
+            ]
+          }
+        ],
+        "navy": [
+          {
+            "id": 0,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 1,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 2,
+            "yards": 0,
+            "ships": 0
+          },
+          {
+            "id": 3,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 4,
+            "yards": 1,
+            "ships": 2
+          },
+          {
+            "id": 5,
+            "yards": 0,
+            "ships": 0
+          }
+        ],
+        "owners": [
+          {
+            "id": 0,
+            "Earned": 4480,
+            "Produced": 19,
+            "credits": 124,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 1,
+            "Earned": 10240,
+            "Produced": 46,
+            "credits": 495,
+            "alive": true,
+            "units": 28
+          },
+          {
+            "id": 2,
+            "Earned": 8000,
+            "Produced": 35,
+            "credits": 53,
+            "alive": false,
+            "units": 0
+          },
+          {
+            "id": 3,
+            "Earned": 16000,
+            "Produced": 58,
+            "credits": 10,
+            "alive": true,
+            "units": 27
+          },
+          {
+            "id": 4,
+            "Earned": 9640,
+            "Produced": 44,
+            "credits": 26,
+            "alive": true,
+            "units": 28
+          },
+          {
+            "id": 5,
+            "Earned": 5440,
+            "Produced": 29,
+            "credits": 100,
+            "alive": false,
+            "units": 0
+          }
+        ],
+        "damage": [
+          {
+            "from": 0,
+            "to": 5,
+            "amount": 1162
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "amount": 4030
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "amount": 885
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "amount": 3184
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "amount": 54
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "amount": 8546
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "amount": 54
+          },
+          {
+            "from": 5,
+            "to": 1,
+            "amount": 898
+          },
+          {
+            "from": 1,
+            "to": 5,
+            "amount": 1043
+          },
+          {
+            "from": 4,
+            "to": 5,
+            "amount": 3473
+          },
+          {
+            "from": 5,
+            "to": 4,
+            "amount": 872
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "amount": 3969
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "amount": 2027
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "amount": 4490
+          },
+          {
+            "from": 1,
+            "to": 3,
+            "amount": 2654
+          },
+          {
+            "from": 4,
+            "to": 2,
+            "amount": 54
+          },
+          {
+            "from": 3,
+            "to": 1,
+            "amount": 685
+          },
+          {
+            "from": 4,
+            "to": 3,
+            "amount": 6084
+          },
+          {
+            "from": 3,
+            "to": 4,
+            "amount": 6521
+          }
+        ]
+      }
+    }
+  ],
+  "findings": [
+    "Refinery ore distances near 2.00-2.02 cells",
+    "Opening income near 3360-3520 at 120 seconds",
+    "Five of six natural matches end; rotation 3 still unfinished at 1200 seconds",
+    "Incomplete rotation retains owners 0 and 3 with 31/24 mobile units and near-zero credits"
+  ],
+  "limits": [
+    "No default rollout or replay compatibility change yet",
+    "Overall balance and completion not passed"
+  ]
+}

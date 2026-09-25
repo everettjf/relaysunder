@@ -1,0 +1,54 @@
+[
+  {
+    "metric": "ARMY_BATCH_RESULT",
+    "model": "qwen2.5:7b",
+    "keyed": true,
+    "size": 4,
+    "requested": 24,
+    "accepted": 24,
+    "seconds": 62.2846431,
+    "input": 7680,
+    "output": 426,
+    "firstBatchSeconds": 10.803073,
+    "meanUnitCompletionSeconds": 37.38328445
+  },
+  {
+    "metric": "ARMY_BATCH_RESULT",
+    "model": "qwen2.5:7b",
+    "keyed": true,
+    "size": 8,
+    "requested": 24,
+    "accepted": 24,
+    "seconds": 47.0618743,
+    "input": 5100,
+    "output": 417,
+    "firstBatchSeconds": 18.1506656,
+    "meanUnitCompletionSeconds": 32.581154633333334
+  },
+  {
+    "metric": "ARMY_BATCH_RESULT",
+    "model": "qwen2.5:7b",
+    "keyed": true,
+    "size": 8,
+    "requested": 24,
+    "accepted": 24,
+    "seconds": 29.871093100000003,
+    "input": 5100,
+    "output": 417,
+    "firstBatchSeconds": 9.9385444,
+    "meanUnitCompletionSeconds": 19.93303596666667
+  },
+  {
+    "metric": "ARMY_BATCH_RESULT",
+    "model": "qwen2.5:7b",
+    "keyed": true,
+    "size": 4,
+    "requested": 24,
+    "accepted": 24,
+    "seconds": 35.311938,
+    "input": 7680,
+    "output": 426,
+    "firstBatchSeconds": 5.0470725,
+    "meanUnitCompletionSeconds": 20.173652099999998
+  }
+]

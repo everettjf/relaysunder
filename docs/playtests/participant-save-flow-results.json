@@ -1,0 +1,11 @@
+{
+  "scope": "Headless UI methods: absent/valid/corrupt/backup/coastal preview and recording-to-loaded-world transition",
+  "exitCode": 0,
+  "passed": true,
+  "logSha256": "9d882d971e9e14d0cd2fd961f16222e88dc04148923479e798acb1b4bad67f33",
+  "limitations": [
+    "Native F9 input not exercised.",
+    "After execution, assertion changed to use existing localized map label; strict localization passed.",
+    "Not yet exported."
+  ]
+}

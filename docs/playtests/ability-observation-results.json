@@ -1,0 +1,140 @@
+{
+  "observations": {
+    "multi-participant": {
+      "result": "multi-participant",
+      "count": 6,
+      "mixed": true,
+      "threeFactions": true,
+      "factions": [
+        "Bastion",
+        "Veil",
+        "Resonance",
+        "Bastion",
+        "Veil",
+        "Resonance"
+      ],
+      "coastal": false,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "teams",
+      "sharedVision": true,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 0,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 3,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 4,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 5,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 331.87387,
+      "Finished": true,
+      "Winner": 4,
+      "economies": true,
+      "fighters": true,
+      "hash": 14173897540356995085
+    },
+    "participant-abilities": {
+      "result": "participant-abilities",
+      "suppressedUnitSeconds": 85.90000000000042,
+      "owners": [
+        {
+          "owner": 0,
+          "faction": "Bastion",
+          "supportCasts": 0,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 1,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 2,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 3,
+          "faction": "Bastion",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 4,
+          "faction": "Veil",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 0,
+          "spires": 0,
+          "maxCharge": 0
+        },
+        {
+          "owner": 5,
+          "faction": "Resonance",
+          "supportCasts": 1,
+          "signalStorms": 0,
+          "activatedSignalFields": 1,
+          "spires": 0,
+          "maxCharge": 0
+        }
+      ]
+    },
+    "participant-replay": {
+      "result": "participant-replay",
+      "count": 6,
+      "coastal": false,
+      "samples": 333,
+      "ticks": 9956,
+      "hash": 14173897540356995085,
+      "path": "/Users/eevv/github/game/ra7/.build-cache/participant-factions-3-ground-6-rotation-0-teams-vision-True-rules-mixed-revision-3-42eb7847c6884b6987c839784b201979-replay.json"
+    }
+  },
+  "metric": "suppressedUnitSeconds sums each ready affected unit once per simulation tick; overlapping fields do not multiply the count.",
+  "limitations": [
+    "One six-owner mixed-rule alliance match, no balance conclusion.",
+    "No naturally constructed spires or fired signal storms in this 332-second match.",
+    "Observation counters are benchmark-only and do not change saved simulation state."
+  ]
+}

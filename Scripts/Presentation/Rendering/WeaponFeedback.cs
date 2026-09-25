@@ -1,0 +1,201 @@
+using Godot;
+using System;
+namespace SignalFront;
+// Direct-fire feedback: what a shot looks like between the muzzle and the target. Delayed ordnance (artillery
+// shells, cruise missiles, the warhead) travels in `sim.Shells` with its own flight time and is drawn by
+// DrawSiegeProjectiles, DrawCruiseMissiles and DrawWarheads; this file owns the weapons that resolve on the
+// tick they fire, which is every other gun in the game.
+//
+// A shot is a projectile that crosses the gap and then leaves a mark, not a line drawn from A to B: the tracer
+// used to be one 1.2 px pale line that looked like part of the tank's barrel and gave no hit feedback at all.
+// Every family shares the same three beats - muzzle flash, travelling head with a trail, impact burst - and
+// differs in colour, weight and speed so a rifle, an AP shell, a rocket, a chin gun and a flak burst are told
+// apart at playing zoom.
+public partial class Main
+{
+    public const float ShotLife=.24f;
+    private Vector2 ShotMuzzle(Shot shot)
+    {
+        var a=(shot.FromAir?Project(shot.From):SurfacePoint(shot.From))+new Vector2(0,shot.FromAir?-25:-8);
+        // Launch facts belong to the shot: turning, moving or losing the
+        // shooter must not move a tracer that has already been fired.
+        if(shot.SourceKind==Kind.Hornet&&factionAircraftAtlasEnabled&&factionAircraftAtlases.ContainsKey(shot.SourceFaction))
+            a=Project(shot.From)+new Vector2(0,-25)+AircraftMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
+        if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+TankMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind is Kind.Infantry or Kind.Rocket)a=SurfacePoint(shot.From)+InfantryMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From);
+        return a;
+    }
+    private Vector2 ShotImpact(Shot shot)=>(shot.ToAir?Project(shot.To):SurfacePoint(shot.To))+new Vector2(0,shot.ToAir?-25:-8);
+    // Muzzle flash: a short convex kite along the barrel plus a hot core, gone in a few frames.
+    private void DrawMuzzleFlash(Vector2 at,Vector2 direction,Color color,float age,float scale)
+    {
+        float fade=1-age/.08f;
+        if(fade<=0)return;
+        var d=direction.LengthSquared()>.001f?direction.Normalized():Vector2.Right;
+        var side=new Vector2(-d.Y,d.X);
+        DrawColoredPolygon(new[]{at+d*15*scale,at+side*4.5f*scale,at-d*4*scale,at-side*4.5f*scale},new Color(color,fade*.5f));
+        DrawCircle(at+d*3*scale,3.6f*scale*fade,new Color(1,.95f,.82f,fade*.9f));
+    }
+    // Impact: sparks thrown back along the surface plus a brief hot flash. The spread is derived from the hit
+    // position rather than a random source, so a replay and a capture show the same burst.
+    private void DrawImpact(Vector2 at,Color color,float age,float scale,Vector2 incoming)
+    {
+        if(age<0)return;
+        float fade=1-age/ShotLife;
+        if(fade<=0)return;
+        bool directional=incoming.LengthSquared()>.001f;
+        // Sparks are thrown back along the surface the round came in on, with lengths that differ spark by
+        // spark. A burst with no direction (fragmentation, a shell landing) keeps the even star instead.
+        var back=directional?-incoming.Normalized():Vector2.Left;
+        var side=new Vector2(-back.Y,back.X);
+        int seed=(int)(at.X*3.7f+at.Y*7.1f);
+        for(int spark=0;spark<6;spark++)
+        {
+            var dir=directional?(back*1.2f+side*EffectArt.Noise(seed+spark,7)*.9f).Normalized()
+                :new Vector2(MathF.Cos(seed*.1f+spark*1.047f),MathF.Sin(seed*.1f+spark*1.047f)*.55f);
+            float reach=(11+age*44)*(.6f+.55f*MathF.Abs(EffectArt.Noise(spark,11)))*scale;
+            var from=at+dir*3*scale;
+            DrawLine(from,from+dir*reach,new Color(color,fade*.85f),1.4f*scale,true);
+        }
+        DrawCircle(at,3.2f*scale*(1-age/ShotLife*.6f),new Color(1,.96f,.84f,fade*.8f));
+        DrawArc(at,6.5f*scale*(1-age/ShotLife),0,Mathf.Tau,20,new Color(color,fade*.5f),1.4f,true);
+    }
+    private void DrawDirectShot(Shot shot,Vector2 a,Vector2 b,float age)
+    {
+        var kind=shot.SourceKind;
+        // Speed is how much of the shot's short life the projectile needs to cross the gap; the rest is the
+        // impact. Anything at 1.0 or below would arrive after the simulation has already dropped the shot.
+        float speed=kind switch
+        {
+            Kind.Infantry=>3f,Kind.Tank=>2.6f,Kind.Turret=>2.6f,Kind.Base=>2.6f,
+            Kind.Hornet=>2.8f,Kind.Marauder=>2.2f,Kind.Sentinel=>2.2f,Kind.Kestrel=>1.8f,Kind.Rocket=>1.7f,_=>2.2f
+        };
+        var glow=kind switch
+        {
+            Kind.Infantry=>new Color("ffe9a8"),Kind.Tank=>new Color("ffb659"),Kind.Turret=>new Color("ffb659"),
+            Kind.Base=>new Color("ffb659"),Kind.Hornet=>new Color("ffd98a"),Kind.Marauder=>new Color("ffc46a"),
+            Kind.Kestrel=>new Color("bfe0ff"),Kind.Rocket=>new Color("ff9a4a"),Kind.Sentinel=>new Color("cfd6dd"),
+            _=>new Color("ffe3a0")
+        };
+        float travel=Mathf.Min(1,age/ShotLife*speed);
+        float hitAge=age-ShotLife/speed;
+        var head=a.Lerp(b,travel);
+        // Flak answers where the aircraft is: the shell climbs most of the way and bursts short of the target.
+        bool flak=kind==Kind.Sentinel;
+        if(flak)
+        {
+            var burstAt=a.Lerp(b,.72f);
+            if(travel<.72f)
+            {
+                var tail=a.Lerp(b,Mathf.Max(0,travel-.3f));
+                DrawLine(tail,head,new Color(glow,.35f),1.6f,true);
+                DrawCircle(head,1.8f,new Color(1,.97f,.88f,.9f));
+            }
+            else
+            {
+                float burst=Mathf.Clamp((travel-.72f)/.28f,0,1);
+                for(int puff=0;puff<5;puff++)
+                {
+                    float angle=puff*1.2566f;
+                    var at=burstAt+Vector2.FromAngle(angle)*burst*16;
+                    DrawCircle(at,(3+burst*7),new Color(.78f,.8f,.82f,(1-burst)*.5f));
+                }
+                DrawCircle(burstAt,3*(1-burst),new Color(1,.95f,.8f,(1-burst)*.6f));
+            }
+            DrawImpact(b,glow,hitAge,1f,b-a);
+            DrawMuzzleFlash(a,b-a,glow,age,1f);
+            return;
+        }
+        // Trail, head, then the mark it leaves behind.
+        if(travel<1)
+        {
+            var tail=a.Lerp(b,Mathf.Max(0,travel-.3f));
+            DrawLine(tail,head,new Color(glow,.45f),kind==Kind.Rocket?2.6f:1.8f,true);
+            DrawLine(a.Lerp(b,Mathf.Max(0,travel-.12f)),head,new Color(Colors.White,.7f),1,true);
+            // A rocket and an air-to-air missile leave smoke behind them, so the trail outlives the head.
+            if(kind is Kind.Rocket or Kind.Kestrel)
+                for(int dot=1;dot<=3;dot++)
+                {
+                    var at=a.Lerp(b,Mathf.Max(0,travel-.1f*dot));
+                    DrawCircle(at,3.2f+dot*.9f,new Color(.72f,.74f,.76f,.16f*(1-travel)));
+                }
+        }
+        DrawCircle(head,kind is Kind.Rocket or Kind.Marauder?3f:2.2f,new Color(glow,.85f));
+        DrawCircle(head,1.2f,new Color(1,1,.94f,.95f));
+        DrawMuzzleFlash(a,b-a,glow,age,kind==Kind.Rocket?1.2f:1f);
+        DrawImpact(b,glow,hitAge,kind is Kind.Rocket or Kind.Marauder?1.35f:1f,b-a);
+        // A drone's chin gun and the gunship hit in bursts, so a second and third small strike land with it.
+        if((kind is Kind.Hornet or Kind.Marauder)&&hitAge>0)
+            for(int extra=0;extra<2;extra++)
+            {
+                float offset=(extra==0?1:-1)*5.5f;
+                DrawImpact(b+new Vector2(offset,offset*.4f),glow,hitAge-.03f*extra,.7f,b-a);
+            }
+    }
+    private void DrawWeaponFeedback()
+    {
+        foreach(var shot in sim.Shots)
+        {
+            // The storm draws its own bolts from the strike record, so its bookkeeping shot is not a tracer.
+            if(shot.SourceKind==Kind.StormConduit)continue;
+            if(!ViewerVisible(shot.From)||!ViewerVisible(shot.To))continue;
+            float age=sim.Time-shot.At;
+            if(age<0||age>=ShotLife)continue;
+            var a=ShotMuzzle(shot);
+            var b=ShotImpact(shot);
+            if(shot.Heal)
+            {
+                var repairColor=shot.SourceKind==Kind.Medic&&shot.SourceFaction==Faction.Resonance?new Color("c9a7ff"):cyan;
+                DrawLine(a,b,repairColor,1.5f,true);DrawCircle(b,4*(1-age/ShotLife),repairColor);
+                continue;
+            }
+            if(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil)
+            {
+                // Veil's rail shot is an instant beam, not a projectile: it stays as it was.
+                var railFrom=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
+                var railTo=SurfacePoint(shot.To)+new Vector2(0,-8);float railFade=1-age/ShotLife;
+                DrawLine(railFrom,railTo,new Color(.3f,.8f,1,.3f*railFade),5,true);
+                DrawLine(railFrom,railTo,new Color(.8f,.95f,1,railFade),1.5f,true);
+                continue;
+            }
+            if(shot.SourceKind==Kind.PrismTank)
+            {
+                var from=SurfacePoint(shot.From)+new Vector2(0,shot.PhotonLink?-8:-23);
+                var to=SurfacePoint(shot.To)+new Vector2(0,-8);float fade=1-age/ShotLife;
+                var violet=new Color(.57f,.42f,1,fade);
+                DrawLine(from,to,new Color(violet,.22f*fade),shot.PhotonLink?6:10,true);
+                DrawLine(from,to,new Color(.6f,.9f,1,fade),shot.PhotonLink?2:3,true);
+                DrawLine(from,to,new Color(1,1,1,fade),1,true);
+                DrawCircle(to,7*fade,new Color(violet,.6f*fade));continue;
+            }
+            if(shot.Photon)
+            {
+                var from=SurfacePoint(shot.From)+new Vector2(0,-66);
+                var to=SurfacePoint(shot.To)+new Vector2(0,shot.PhotonLink?-66:-8);
+                float fade=1-age/ShotLife;
+                DrawLine(from,to,new Color(.2f,1,1,.22f*fade),12,true);
+                DrawLine(from,to,new Color(.6f,1,1,fade),4,true);
+                DrawLine(from,to,new Color(1,1,1,fade),1,true);
+                DrawCircle(to,8*fade,new Color(.4f,1,1,.5f*fade));
+                continue;
+            }
+            if(shot.From==shot.To)
+            {
+                // Impact-only entries: Bastion's fragmentation spray and the delayed-shell hit flash.
+                if(shot.SourceKind==Kind.Hornet&&shot.SourceFaction==Faction.Bastion)
+                {
+                    float fade=1-age/ShotLife;
+                    for(int ray=0;ray<6;ray++)
+                    {
+                        var direction=Vector2.FromAngle(ray*Mathf.Tau/6);
+                        DrawLine(b+direction*(3+age*12),b+direction*(7+age*24),new Color(1,.7f,.25f,fade),1.3f,true);
+                    }
+                }
+                DrawImpact(b,new Color("fff0b0"),age,1f,Vector2.Zero);
+                continue;
+            }
+            DrawDirectShot(shot,a,b,age);
+        }
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "scope": "Native protected 384-unit ground fixture, rules only, real-time simulation and rendering",
+  "configuration": "Optimize=true; rules revision 1; default VSync; tank cache disabled; source build, not exported release",
+  "exitCode": 0,
+  "completed": true,
+  "performancePassed": false,
+  "targetP95Ms": 33.333333333333336,
+  "result": {
+    "scope": "Native protected 384-unit ground fixture, rules only, real-time simulation and rendering",
+    "tankCache": {
+      "enabled": false,
+      "hits": 0,
+      "misses": 0,
+      "bakes": 0,
+      "evictions": 0,
+      "entries": 0,
+      "failedPoses": 0
+    },
+    "environment": {
+      "window": "(3840, 2160)",
+      "vsync": "Enabled",
+      "maxFps": 0,
+      "refreshHz": 60
+    },
+    "requestedSeconds": 1200,
+    "wallSeconds": 1205.0199986,
+    "gameSeconds": 1204.3275,
+    "frames": 20940,
+    "minimum": 384,
+    "maximum": 384,
+    "p95Ms": 66.6154,
+    "p99Ms": 73.1131,
+    "maxMs": 169.6196,
+    "over33msPercent": 100,
+    "focusedPercent": 94.36485195797516,
+    "hash": 11419036215814066298
+  },
+  "sampledMemory": {
+    "residentFirstBytes": 619413504,
+    "residentLastBytes": 480952320,
+    "residentMinBytes": 406618112,
+    "residentMaxBytes": 622034944
+  },
+  "sampledPaths": {
+    "maxPendingAfterInitialSample": 384,
+    "finalPending": 0
+  },
+  "limitations": [
+    "Protected units and buildings: not a natural battle or balance test.",
+    "Rules only: no model workload.",
+    "Focus was mixed; per-focus frame percentiles are not recorded.",
+    "GPU timing zero is unavailable, not zero GPU cost.",
+    "Sampled memory does not prove absence of leaks; path snapshots do not measure maximum wait duration."
+  ],
+  "sha256": {
+    "participant-native-stress-1200.json": "62bfba423f14c83f499d433b909faeb8810c9336594de8aac30af1fe3f5f1b0d",
+    "participant-native-stress-1200.log": "30829adfd50015929d121c6069e87a68b3400c9ee9aa00bc57f212e1d4683003"
+  }
+}

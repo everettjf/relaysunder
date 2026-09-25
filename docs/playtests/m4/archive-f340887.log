@@ -1,0 +1,16 @@
+ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
+TESTS_OK 1310
+ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+LOCALE_AUDIT_OK language=zh_Hans translated=695 bound=115
+SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter
+STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three
+ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
+ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
+ARCHIVE_TRAINING_OK: all 22 map/faction cases complete paid economy and command tutorial
+ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation
+ARCHIVE_NATIVE_DRONE_OK: cache initialized, rotor selection and orders at three zooms, max-zoom capture; bundle signature intact
+ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact
+ARCHIVE_ROTATION_OK: cached rendering, 18 roles, two teams, 360 headings and 240 critical views
+ARCHIVE_ROTATION_OK: direct rendering, 18 roles, two teams, 360 headings and 240 critical views
+ARCHIVE_MAP_PICKER_OK: 11 battlefield previews, native rendering, confirm applies and cancel closes
+ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks

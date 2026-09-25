@@ -1,0 +1,19 @@
+Tick-level comparison of two recordings of the same match, and storage pruning.
+
+=== two real benchmark runs of the same match (identical):
+REPLAY_DIFF_OK identical for 214 samples (03:34)
+REPLAY_DIFF_REPORT path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diffs/20260912-034914-diff.json
+
+=== a synthetic second recording whose hashes start differing at 00:05 (what two different builds look like to this tool):
+REPLAY_DIFF_ORDER A 00:00 before build:5 unit 0 -> (7,21)
+REPLAY_DIFF_ORDER A 00:03 before build:6 unit 0 -> (5,12)
+REPLAY_DIFF_ORDER A 00:06 after  build:7 unit 0 -> (4,20)
+REPLAY_DIFF_ORDER B 00:00 before build:5 unit 0 -> (7,21)
+REPLAY_DIFF_ORDER B 00:03 before build:6 unit 0 -> (5,12)
+REPLAY_DIFF_ORDER B 00:06 after  build:7 unit 0 -> (4,20)
+REPLAY_DIFF_DIVERGED first difference at 00:06 after 5 identical samples (A ce9b07bc4bb0fe75 vs B 94c15de611eaa42f)
+REPLAY_DIFF_REPORT path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diffs/20260912-034917-diff.json
+
+=== pruning a scratch directory to the newest 3 files:
+PRUNE_OK pruned 2 file(s), freed 0.0 MB, 0.0 MB kept
+kept: run-3.json run-4.json run-5.json 

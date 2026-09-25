@@ -1,0 +1,22 @@
+.godot/
+bin/
+obj/
+.DS_Store
+*.user
+.build-cache/
+dist/
+
+# Local diagnostic captures; retain text evidence and actual game assets.
+docs/**/*.png
+docs/**/*.png.import
+docs/**/*.jpg.import
+__pycache__/
+*.py[cod]
+
+# Blender's automatic scene backups, written beside every rendered source. The .blend itself is
+# retained because the asset inventory uses it as evidence; the .blend1 is a build artifact.
+*.blend1
+
+# Raw per-frame benchmark captures. The project keeps text evidence and summaries (see the rule above);
+# a per-frame dump is a capture, and nothing tracked so far is one.
+docs/playtests/**/*-frames.json

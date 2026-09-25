@@ -1,0 +1,27 @@
+{
+  "mode": "built-in image_gen",
+  "jobs": [
+    {
+      "faction": "Bastion",
+      "kind": "StormConduit",
+      "source": "Assets/Factions/Bastion/storm-conduit-v1.png",
+      "palette": "iron red #B94F3D enamel on the large base armor and both coil housings, sand gold #D9B86C braces, charcoal #303941 exposed machinery; retain the cyan energy slits",
+      "prompt": "Use case: style-transfer. Asset type: production sprite for a colorful semi-realistic science-fiction RTS. Input image 1 is the edit target, an existing StormConduit building. Repaint and polish this exact architecture using iron red #B94F3D enamel on the large base armor and both coil housings, sand gold #D9B86C braces, charcoal #303941 exposed machinery; retain the cyan energy slits. Strong readable medium-scale panels, approximately 55 percent faction paint, 30 percent neutral mechanical structure, 10 percent secondary trim, 5 percent lights. Reduce noisy grunge and tiny scratches; preserve convincing metal, clean bevel highlights and recessed machinery. Keep EXACT camera, silhouette, height, width, location on the canvas, all openings and functional components. Soft upper-left lighting. The entire object remains isolated on genuine transparent PNG alpha: empty background, all four corners fully transparent, transparent ring holes. Do not render a checkerboard, a colored backdrop, a ground plane, any label or watermark. Do not redesign, crop or enlarge the object."
+    },
+    {
+      "faction": "Veil",
+      "kind": "MissileSilo",
+      "source": "Assets/Factions/Veil/missile-silo-v1.png",
+      "palette": "cobalt blue #3569B0 enamel on the outer armor and two large open blast doors, ice white #DCE9ED precision trim, deep navy #253748 recesses; keep the central shaft dark and preserve cyan practical lights",
+      "prompt": "Use case: style-transfer. Asset type: production sprite for a colorful semi-realistic science-fiction RTS. Input image 1 is the edit target, an existing MissileSilo building. Repaint and polish this exact architecture using cobalt blue #3569B0 enamel on the outer armor and two large open blast doors, ice white #DCE9ED precision trim, deep navy #253748 recesses; keep the central shaft dark and preserve cyan practical lights. Strong readable medium-scale panels, approximately 55 percent faction paint, 30 percent neutral mechanical structure, 10 percent secondary trim, 5 percent lights. Reduce noisy grunge and tiny scratches; preserve convincing metal, clean bevel highlights and recessed machinery. Keep EXACT camera, silhouette, height, width, location on the canvas, all openings and functional components. Soft upper-left lighting. The entire object remains isolated on genuine transparent PNG alpha: empty background, all four corners fully transparent, transparent ring holes. Do not render a checkerboard, a colored backdrop, a ground plane, any label or watermark. Do not redesign, crop or enlarge the object."
+    },
+    {
+      "faction": "Resonance",
+      "kind": "SignalSpire",
+      "source": "Assets/Factions/Resonance/signal-spire-v1.png",
+      "palette": "violet #8058B5 ceramic-enamel on the two rings and structural base panels, jade #48BCAA segmented trim and restrained energy seams, deep purple charcoal #343348 mechanical cavities",
+      "prompt": "Use case: style-transfer. Asset type: production sprite for a colorful semi-realistic science-fiction RTS. Input image 1 is the edit target, an existing SignalSpire building. Repaint and polish this exact architecture using violet #8058B5 ceramic-enamel on the two rings and structural base panels, jade #48BCAA segmented trim and restrained energy seams, deep purple charcoal #343348 mechanical cavities. Strong readable medium-scale panels, approximately 55 percent faction paint, 30 percent neutral mechanical structure, 10 percent secondary trim, 5 percent lights. Reduce noisy grunge and tiny scratches; preserve convincing metal, clean bevel highlights and recessed machinery. Keep EXACT camera, silhouette, height, width, location on the canvas, all openings and functional components. Soft upper-left lighting. The entire object remains isolated on genuine transparent PNG alpha: empty background, all four corners fully transparent, transparent ring holes. Do not render a checkerboard, a colored backdrop, a ground plane, any label or watermark. Do not redesign, crop or enlarge the object."
+    }
+  ],
+  "extractionPrompt": "Use case: background-extraction. Extract the exact building in the input image onto a genuinely transparent PNG alpha channel. Remove every checkerboard square from the entire background and from all holes and gaps inside the building. Preserve the building pixels, silhouette, colors, position, dimensions and camera exactly. Fully transparent outer canvas and corners; no shadow plane, backdrop, text or new architecture. Output a clean production sprite, not a preview of transparency."
+}

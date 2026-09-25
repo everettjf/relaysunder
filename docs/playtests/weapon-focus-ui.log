@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=696 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+WINDOW_FOCUS_LOST running=True enabled=True at=0.00
+FOCUS_PAUSE at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+Resize audit could not restore the window: (1706, 960) instead of (3840, 2160)
+System.Exception: Window refused to resize to (1600, 1200); it is (3840, 2160) in mode Fullscreen
+   at SignalFront.Main.AuditResizeLayout() in /Users/eevv/github/game/ra7/Scripts/ResizeLayoutAudit.cs:line 53
+   at SignalFront.Main.AuditResizeLayout() in /Users/eevv/github/game/ra7/Scripts/ResizeLayoutAudit.cs:line 125
+   at SignalFront.Main.AuditUiLayout() in /Users/eevv/github/game/ra7/Scripts/UiLayoutAudit.cs:line 20

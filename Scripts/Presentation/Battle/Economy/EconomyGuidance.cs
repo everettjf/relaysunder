@@ -1,0 +1,35 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    private string EconomyGuidance()
+    {
+        Unit? Pending(Kind kind)=>sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&u.Kind==kind&&u.Construction>0)
+            .OrderBy(u=>u.Construction).FirstOrDefault();
+        string? Building(Kind kind,string name)=>Pending(kind) is { } unit?Loc.F("{0} BUILDING / {1}s",Loc.T(name),Math.Ceiling(unit.Construction)):null;
+        if(sim.Efficiency(LocalOwner)<1)return Pending(Kind.PowerPlant) is { } power?Loc.F("LOW POWER / plant ready in {0}s",Math.Ceiling(power.Construction)):Loc.T("LOW POWER / production at 35%");
+        if(!sim.Has(LocalOwner,Kind.PowerPlant))return Building(Kind.PowerPlant,"POWER PLANT")??Loc.T("START: Build a power plant");
+        var miners=sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&u.Kind==Kind.Harvester).ToArray();
+        bool anyPossibleOre=sim.Ores.Any(o=>!ViewerExplored(o.Position)||ViewerOreAmount(o)!=0);
+        if(!anyPossibleOre&&miners.All(u=>u.Cargo==0))return Loc.T("MINES DEPLETED / conserve credits");
+        if(!sim.Has(LocalOwner,Kind.Refinery))return Building(Kind.Refinery,"REFINERY")??Loc.T("NEXT: Build a refinery");
+        if(miners.Length==0)return Loc.T(sim.CountWithQueues(LocalOwner,Kind.Harvester)>0?"HARVESTER QUEUED / awaiting launch":"NO HARVESTER / recruit at refinery");
+        if(miners.All(u=>u.Cargo==0))
+        {
+            bool localOre=sim.Ores.Any(o=>ViewerExplored(o.Position)&&ViewerOreAmount(o)!=0&&miners.Any(u=>sim.InHarvestArea(u,o.Position)));
+            if(!localOre)return Loc.T("NO LOCAL ORE / scout and expand");
+        }
+        if(!sim.Has(LocalOwner,Kind.Barracks))return Building(Kind.Barracks,"BARRACKS")??Loc.T("NEXT: Build barracks");
+        // The first relay fight can arrive while credits are sitting unused. Show an actionable
+        // production reminder only when a ready, unblocked line can pay for two combat units;
+        // low power, mining failure and missing opening buildings keep priority above it.
+        bool IdleLine(Kind producerKind,Kind recruitKind)=>sim.Time>=90&&sim.Teams[LocalOwner].Credits>=Content.Get(recruitKind).Cost*2&&
+            sim.Units.Any(u=>u.Team==LocalOwner&&u.Kind==producerKind&&u.Ready&&u.Queue.Count==0&&u.DisabledUntil<=sim.Time&&
+                sim.RecruitmentRequirement(LocalOwner,recruitKind,u.Id)=="");
+        if(IdleLine(Kind.Factory,Kind.Tank))return Loc.T("FACTORY IDLE / queue combat units");
+        if(IdleLine(Kind.Barracks,Kind.Infantry))return Loc.T("BARRACKS IDLE / queue infantry");
+        return Loc.T("Economy online / recruit & defend");
+    }
+}

@@ -1,0 +1,12 @@
+APP_ICON_GRID_OK /var/folders/dz/5mvl6d3937n0xdcx7ky841w40000gn/T/signalfront-verify-zr6zk__l/SignalFrontLocal/Signal Front.app/Contents/Resources/icon.icns 1024px, face 0.7852 of the canvas inset 0.1074
+ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
+TESTS_OK 2460
+ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+LOCALE_AUDIT_OK language=zh_Hans translated=931 bound=124
+SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter
+STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three
+ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
+ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
+ARCHIVE_TRAINING_OK: all 33 map/faction cases complete paid economy and command tutorial
+ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation
+ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks

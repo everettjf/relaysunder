@@ -1,0 +1,7 @@
+^DGodot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"SUPPORT_ROLE","model":"qwen2.5:7b","scenario":"critical-medic","packed":false,"Action":"repair","Target":8,"accepted":true,"role":false,"outcome":true,"healed":-16,"creditChange":0,"earned":0,"escortDistance":5.562241,"Seconds":1.8416157,"PromptTokens":701,"OutputTokens":19}
+{"metric":"SUPPORT_ROLE","model":"qwen2.5:7b","scenario":"critical-medic","packed":true,"Action":"retreat","Target":-1,"accepted":true,"role":true,"outcome":true,"healed":-16,"creditChange":0,"earned":0,"escortDistance":5.562241,"Seconds":1.4406376,"PromptTokens":730,"OutputTokens":10}
+{"metric":"SUPPORT_ROLE","model":"qwen2.5:7b","scenario":"critical-medic","packed":true,"Action":"retreat","Target":-1,"accepted":true,"role":true,"outcome":true,"healed":-16,"creditChange":0,"earned":0,"escortDistance":5.562241,"Seconds":0.416692,"PromptTokens":730,"OutputTokens":10}
+{"metric":"SUPPORT_ROLE","model":"qwen2.5:7b","scenario":"critical-medic","packed":false,"Action":"repair","Target":8,"accepted":true,"role":false,"outcome":true,"healed":-16,"creditChange":0,"earned":0,"escortDistance":5.562241,"Seconds":0.7825045,"PromptTokens":701,"OutputTokens":19}
+SUPPORT_COMPLETE modelRoles=False hybridOutcomes=True

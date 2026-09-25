@@ -1,0 +1,63 @@
+using System.Collections.Generic;
+namespace SignalFront;
+[System.Flags]
+public enum CombatLayer { None=0, Ground=1, Air=2, Missile=4 }
+public sealed record Definition(string Name, int Cost, float Seconds, float Health, int Power = 0, Kind? Producer = null,
+    CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None,Kind? Prereq=null,Faction? Owner=null);
+public static class Content
+{
+    // 40-credit batches: close-refinery income is bounded near $1,000/min per miner.
+    public const float MiningBatchSeconds=2.4f;
+    public static readonly Dictionary<Kind, Definition> Definitions = new()
+    {
+        [Kind.PrismTank]=new("Prism tank",650,28,160,Producer:Kind.Factory,Targets:CombatLayer.Ground,Prereq:Kind.PhotonArray,Owner:Faction.Bastion),
+        [Kind.SignalSpire]=new("Signal spire",1300,42,650,-150,Prereq:Kind.Factory,Owner:Faction.Resonance),
+        [Kind.Shipyard]=new("Coastal shipyard",400,20,650,-25,Prereq:Kind.Factory),
+        [Kind.Tidebreaker]=new("Tidebreaker frigate",380,20,360,Producer:Kind.Shipyard,Targets:CombatLayer.Ground),
+        [Kind.Aegis]=new("Aegis point defense",320,16,300,-30,Targets:CombatLayer.Missile,Prereq:Kind.Factory),
+        [Kind.Atlas]=new("Atlas missile carrier",550,24,180,Producer:Kind.Factory,Targets:CombatLayer.Ground),
+        [Kind.Kestrel]=new("Kestrel interceptor",280,16,140,Producer:Kind.DroneBay,Layer:CombatLayer.Air,Targets:CombatLayer.Air),
+        [Kind.PhotonArray]=new("Photon array",420,18,420,-50,Targets:CombatLayer.Ground,Prereq:Kind.Factory),
+        [Kind.DroneBay]=new("Drone bay",300,14,420,-25,Prereq:Kind.Barracks),
+        [Kind.Sentinel]=new("Sentinel array",220,12,300,-20,Targets:CombatLayer.Air,Prereq:Kind.Barracks),
+        [Kind.Wisp]=new("Wisp scout",100,8,70,Producer:Kind.DroneBay,Layer:CombatLayer.Air),
+        [Kind.Hornet]=new("Hornet drone",150,10,85,Producer:Kind.DroneBay,Layer:CombatLayer.Air,Targets:CombatLayer.Ground),
+        // A command core has to survive the first army that reaches it. At 1500 health a developed
+        // mid-game force removed it in seconds, so every match ended the moment one strike group
+        // survived the midfield and the designed late phase never happened: measured over 21 automated
+        // matches, none reached the 420-second superweapon plan and the median match lasted 381 seconds
+        // against a 720-1080 second design target.
+        [Kind.Base] = new("Command core", 0, 0, 2600, 20, Targets:CombatLayer.Ground),
+        [Kind.PowerPlant] = new("Power plant", 150, 8, 350, 80),
+        [Kind.Refinery] = new("Refinery", 300, 12, 550, -25),
+        [Kind.Barracks] = new("Barracks", 220, 10, 400, -15),
+        [Kind.Factory] = new("Vehicle factory", 450, 16, 600, -40, Prereq:Kind.Barracks),
+        [Kind.Turret] = new("Defense turret", 200, 10, 350, -20, Targets:CombatLayer.Ground, Prereq:Kind.Barracks),
+        [Kind.Infantry] = new("Rifle squad", 70, 6, 75, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
+        [Kind.Rocket] = new("Rocket team", 120, 9, 65, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
+        [Kind.Artillery] = new("Siege crawler", 320, 18, 130, Producer: Kind.Factory, Targets:CombatLayer.Ground),
+        [Kind.Tank] = new("Battle tank", 220, 13, 220, Producer: Kind.Factory, Targets:CombatLayer.Ground),
+        [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
+        [Kind.Harvester] = new("Harvester", 250, 12, 180, Producer: Kind.Refinery),
+        // Strike aircraft: the fighter releases on a pass (minimum range, long reload), the gunship loiters.
+        // Airlift: unarmed, carries four infantry over water, cliffs and walls (see Scripts/Transport.cs).
+        [Kind.Lifter] = new("Lifter transport", 300, 20, 140, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Prereq: Kind.Barracks),
+        [Kind.Skyhammer] = new("Skyhammer strike fighter", 400, 22, 120, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Factory),
+        [Kind.Marauder] = new("Marauder gunship", 340, 18, 160, Producer: Kind.DroneBay, Layer: CombatLayer.Air, Targets: CombatLayer.Ground, Prereq: Kind.Barracks),
+        // Superweapon: the charge, targeting and telegraph live in Scripts/Superweapons.cs.
+        // Superweapons are faction technology: Bastion fields the storm and the dome, Veil the warhead and
+        // the chrono chamber, so the two sides differ in what they can do rather than only in numbers.
+        [Kind.StormConduit] = new("Storm conduit", 1200, 40, 700, -150, Prereq: Kind.Factory, Owner: Faction.Bastion),
+        // Superweapon: the warhead, its flight and its radiation live in Scripts/Warhead.cs.
+        [Kind.MissileSilo] = new("Missile silo", 1400, 45, 700, -175, Prereq: Kind.Factory, Owner: Faction.Veil),
+        // Superweapons: chrono shift and the Aegis field live in Scripts/SuperweaponPowers.cs.
+        [Kind.ChronoChamber] = new("Chrono chamber", 1000, 35, 650, -125, Prereq: Kind.Factory, Owner: Faction.Veil),
+        [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
+    };
+    public static readonly Kind[] Buildings = { Kind.PowerPlant, Kind.Refinery, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire };
+    public static readonly Kind[] Troops = { Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank };
+    public static Definition Get(Kind k) => Definitions[k];
+    // Display name only: the canonical Name stays English so logs, replays and saved files do not change
+    // with the interface language.
+    public static string DisplayName(Kind k)=>GameText.T(Definitions[k].Name);
+}

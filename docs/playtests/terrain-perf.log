@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=2 roads=6 decals=69 base=263d40
+WINDOW_FOCUS_LOST running=True enabled=False at=220.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=swarm waterTiles=0 initialAir=64 initialSea=0 initialGround=24 initialBuildings=2
+DEFENSE_WORKLOAD sentinels=0 visibleSentinels=0
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 88
+WATER_PHASE_MEANS colorMs=0.000 meshSubmitMs=0.000 shoreMs=0.000 rippleMs=0.000
+DRAW_PHASE_MEANS waterMs=0.000 unitsMs=1.555 effectsFogMs=0.457 labelsMs=0.034; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=180 medianMs=4.151 p95Ms=4.615 maxMs=6.511; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=180 medianMs=16.67 p95Ms=16.82 maxMs=17.15 over33=0 over50=0 over100=0] restoreOnly[n=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=1 medianMs=16.53 p95Ms=16.53 maxMs=16.53 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=179 medianMs=16.67 p95Ms=16.83 maxMs=17.15 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=41.4 maxOrdinaryAllocatedKB=47.1; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_ALLOC_PHASE processSimKB=0.0 processUiKB=0.0 processOtherKB=0.0 drawKB=1885.6 drawUnitsKB=1204.4 drawFogKB=357.8 processFrames=0; main-thread allocation per frame by phase, engine-internal work excluded
+RENDER_ALLOC_UI audioKB=0.0 alertKB=0.0 economyKB=0.0 supportKB=0.0 aiDiagnosticsKB=0.0 otherKB=0.0; split of the UI update phase, other is tutorial, naval training and selection bookkeeping
+RENDER_ALLOC_ECONOMY layoutAndHeaderKB=546.3 trainButtonsKB=888.4 buildButtonsKB=293.6 detailsAndFeedKB=123.8; split of UpdateEconomyUI
+RENDER_SLOW_FRAME frame=42 intervalMs=17.15 processMs=0.32 drawMs=3.35 accountedMs=3.66 restMs=13.49; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=40 intervalMs=17.05 processMs=0.28 drawMs=3.29 accountedMs=3.57 restMs=13.48; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=57 intervalMs=16.94 processMs=0.33 drawMs=3.68 accountedMs=4.02 restMs=12.92; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=90 intervalMs=16.87 processMs=0.36 drawMs=4.15 accountedMs=4.51 restMs=12.36; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=36 intervalMs=16.86 processMs=0.38 drawMs=3.24 accountedMs=3.62 restMs=13.24; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=0.53 ordinaryMeanDrawMs=3.95 ordinaryMeanIntervalMs=16.67; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=0 of 180 meanIntervalMs=0.00 meanProcessMs=0.00 meanDrawMs=0.00; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_COMPLETE_INTERVAL samples=180 medianMs=16.67 p95Ms=16.82 maxMs=17.15 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+FRAME_CPU_PHASES simulationMedianMs=0.362 simulationP95Ms=2.358 uiMedianMs=0.188 uiP95Ms=0.258; rendering callback and frame scheduling excluded from CPU phases
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=180 medianMs=16.65 p95Ms=16.79 maxMs=17.11 window=(3840, 2160) alive=90 initialAir=64 initialGround=24 initialSea=0 modelCalls=0 repeatedWorkload=False; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.500 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK
+EXIT=0

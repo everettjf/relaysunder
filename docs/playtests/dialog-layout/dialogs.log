@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+DIALOG_FRAME 1280x800-quit-English size=(540, 188)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+DIALOG_FRAME 1280x800-leave-English size=(540, 188)
+DIALOG_FRAME 1280x800-command-English size=(460, 191)
+DIALOG_FRAME 1280x800-provider-English size=(620, 433)
+DIALOG_FRAME 1280x800-lobby-English size=(1100, 665)
+DIALOG_FRAME 1280x800-budgets-English size=(1058, 488)
+DIALOG_FRAME 1280x800-placement-English size=(650, 450)
+DIALOG_FRAME 1280x800-profiles-English size=(670, 632)
+DIALOG_FRAME 1280x800-quit-SimplifiedChinese size=(540, 188)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+DIALOG_FRAME 1280x800-leave-SimplifiedChinese size=(540, 188)
+DIALOG_FRAME 1280x800-command-SimplifiedChinese size=(460, 191)
+DIALOG_FRAME 1280x800-provider-SimplifiedChinese size=(620, 433)
+DIALOG_FRAME 1280x800-lobby-SimplifiedChinese size=(1100, 665)
+DIALOG_FRAME 1280x800-budgets-SimplifiedChinese size=(1058, 488)
+DIALOG_FRAME 1280x800-placement-SimplifiedChinese size=(650, 450)
+DIALOG_FRAME 1280x800-profiles-SimplifiedChinese size=(670, 632)
+DIALOG_FRAME 1920x1080-quit-English size=(540, 188)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+DIALOG_FRAME 1920x1080-leave-English size=(540, 188)
+DIALOG_FRAME 1920x1080-command-English size=(460, 191)
+DIALOG_FRAME 1920x1080-provider-English size=(620, 433)
+DIALOG_FRAME 1920x1080-lobby-English size=(1100, 665)
+DIALOG_FRAME 1920x1080-budgets-English size=(1058, 488)
+DIALOG_FRAME 1920x1080-placement-English size=(650, 450)
+DIALOG_FRAME 1920x1080-profiles-English size=(670, 632)
+DIALOG_FRAME 1920x1080-quit-SimplifiedChinese size=(540, 188)
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+DIALOG_FRAME 1920x1080-leave-SimplifiedChinese size=(540, 188)
+DIALOG_FRAME 1920x1080-command-SimplifiedChinese size=(460, 191)
+DIALOG_FRAME 1920x1080-provider-SimplifiedChinese size=(620, 433)
+DIALOG_FRAME 1920x1080-lobby-SimplifiedChinese size=(1100, 665)
+DIALOG_FRAME 1920x1080-budgets-SimplifiedChinese size=(1058, 488)
+DIALOG_FRAME 1920x1080-placement-SimplifiedChinese size=(650, 450)
+DIALOG_FRAME 1920x1080-profiles-SimplifiedChinese size=(670, 632)
+DIALOG_LAYOUT_OK bilingual native dialog sweep and cancel flow

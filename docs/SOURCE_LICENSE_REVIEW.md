@@ -1,0 +1,177 @@
+# Source notice reconciliation — unresolved
+
+This report records repository evidence. It does not clear the source for distribution or change any license notice.
+
+## Current priority — owner decision
+
+The owner requested that provenance investigation be paused and development continue as closed source, with open sourcing reconsidered later if needed. Keep existing notices and this unresolved record; do not treat the priority decision as a finding about code origin. Resume review when preparing public distribution or reconsidering the project license. This investigation is not a gate for ongoing local development and playtesting.
+
+## Intended policy and conflicting files
+
+`docs/OPENRA_REFERENCE.md` records the project decision to remain closed source and use OpenRA only as a design reference. `THIRD_PARTY.md` also describes OpenRA as reviewed only. The README describes a rights-retained repository, with no root `LICENSE` file.
+
+The `Scripts/` tree contained 33 license headers: 32 said `GPL-3.0-or-later (see LICENSE)` and one said `GNU-3.0-or-later (see LICENSE)`.
+
+**Owner decision, 2026-09-16: the 33 notices were removed.** The owner directed that they be deleted so the tree matches the recorded closed-source policy, and a root `LICENSE` was added. This is a policy decision by the owner, who holds that authority - it is **not** a finding about where the code came from, and the required resolution below remains unfinished. Every file listed here, the commit that introduced its notice and the upstream screen stay recorded in `playtests/license-header-history.json`, and no per-file ownership claim is made over these files in the root `LICENSE` while their origin is open.
+
+## What Git establishes
+
+Every one of the 33 files first appears with its notice already present. They were introduced across 22 commits; none of the reviewed notices is a later header-only addition to an existing file. The exact paths, headers, first commits, parent-file existence checks and complete introduction messages are recorded in `playtests/license-header-history.json`.
+
+For example, commit `40deb1a8bbfc2f717bb32f962bc1b7eedb4e9540` describes `HierarchicalPath.cs` as an independent HPA* implementation from the published algorithm, while its newly added file starts with a GPL header. That is a conflict between two records in the project, not evidence that either record may be discarded.
+
+Git author fields and feature descriptions do not establish whether text was copied from another source.
+
+## Per-file introduction record
+
+Read from the retained history table on 2026-09-16. Every one of the 33 has
+`file_existed_before_header_commit: false`, so the notice arrived with the file's first appearance in
+every case, and every introduction commit is a first-party feature commit for this project: the
+superweapon phases (storm, warhead, chrono and field), the replay feature set (record and playback,
+browser, storage policy, comparison, tick-level diff, diagnostics and their panels), the bilingual
+interface, terrain height authored through map data, the Mesa Shelf battlefield, the Lifter transport,
+the strike aircraft, and the layout and skirmish-comparison tooling. None of the 33 introduction
+messages describes the file as ported, adapted, based on, or copied from another project.
+
+One entry claims independent implementation in its own commit message: `HierarchicalPath.cs` reads
+"Implements HPA* (Botea et al., 2004) independently in Scripts/HierarchicalPath.cs". HPA* is a
+published algorithm, so implementing it is legitimate on its face, and this is the clearest provenance
+statement anywhere in the set. It is a statement in a commit message, which the review already notes
+does not by itself establish origin.
+
+What this supports: the notices are unexplained by any record of importing code. What it does not
+support: a conclusion that they were inserted in error, or that the code is original. The commit
+messages are first-party *descriptions of the work*, and a description is not evidence of authorship.
+The full per-file table is `playtests/license-header-history.json`.
+
+## Per-file evidence, measured 2026-09-16
+
+Four axes for each of the 33, all reproducible from the repository. `project types referenced` counts the
+distinct types this project defines for itself that the file mentions, so a self-contained module copied
+from elsewhere would score near zero; every file scores at least one, and the lowest is
+`HierarchicalPath.cs` at one, which is what an algorithm looks like rather than a feature. `OpenRA screen
+matches` is the exact eight-line window screen against 1,309 upstream files. The last column is the
+history table's `file_existed_before_header_commit`.
+
+| file | lines | project types referenced | OpenRA screen matches | notice present at first commit |
+|---|---|---|---|---|
+| ReplayFileTests.cs | 141 | 12 | 0 | no |
+| ReplayDiagnostics.cs | 144 | 10 | 0 | no |
+| SkirmishCompare.cs | 178 | 9 | 0 | no |
+| Warhead.cs | 236 | 9 | 0 | no |
+| ReplayAudit.cs | 371 | 8 | 0 | no |
+| ReplayComparison.cs | 179 | 8 | 0 | no |
+| SuperweaponPowers.cs | 338 | 8 | 0 | no |
+| WarheadTests.cs | 145 | 8 | 0 | no |
+| ChronoFieldTests.cs | 203 | 7 | 0 | no |
+| ReplayDiffTests.cs | 69 | 7 | 0 | no |
+| ReplayStorage.cs | 180 | 7 | 0 | no |
+| StrikeAircraftTests.cs | 232 | 7 | 0 | no |
+| SuperweaponTests.cs | 171 | 7 | 0 | no |
+| ReplayDiff.cs | 106 | 6 | 0 | no |
+| SkirmishCompareTests.cs | 72 | 6 | 0 | no |
+| Superweapons.cs | 258 | 6 | 0 | no |
+| PlateauAuthoringTests.cs | 92 | 5 | 0 | no |
+| PlateauTests.cs | 77 | 5 | 0 | no |
+| ReplayDiagnosticsPanel.cs | 97 | 5 | 0 | no |
+| LocalizationTests.cs | 82 | 4 | 0 | no |
+| ReplayBrowser.cs | 193 | 4 | 0 | no |
+| ReplayComparisonPanel.cs | 64 | 4 | 0 | no |
+| StrikeAirAudit.cs | 163 | 4 | 0 | no |
+| SuperweaponAudit.cs | 333 | 4 | 0 | no |
+| HierarchicalPath.cs | 403 | 3 | 0 | no |
+| PathBurstTests.cs | 57 | 3 | 0 | no |
+| ReplayDiffPanel.cs | 112 | 3 | 0 | no |
+| ReplayOrdersPanel.cs | 151 | 3 | 0 | no |
+| Transport.cs | 166 | 3 | 0 | no |
+| HierarchicalPathTests.cs | 75 | 2 | 0 | no |
+| Localization.cs | 170 | 2 | 0 | no |
+| ResizeLayoutAudit.cs | 144 | 1 | 0 | no |
+| SessionSettings.cs | 66 | 0 | 0 | no |
+
+One file has been rewritten since: `HierarchicalPath.cs`, from the HPA* design to the same policy, on
+2026-09-16. That is a risk reduction and not a clearance, and `docs/NOTICE_REWRITE_COST.md` says why.
+
+## Upstream screening
+
+The original checkout was absent, so a fresh temporary checkout was obtained from the public OpenRA repository. Its full revision is `f3ec7f8e1593b482f85fd101652deb740c33dee6`, matching the reference document. Screening the 33 affected files against 1,309 C# files in `OpenRA.Game` and `OpenRA.Mods.Common` found no exact matching windows of eight retained lines after whitespace normalization. The reproducible command is `python3 tools/screen_openra_source.py /path/to/OpenRA`; results and exclusions are in `playtests/openra-source-screen.json`.
+
+This is limited evidence against long, unchanged copies from those two directories. It does not detect renamed, rewritten, reordered or shorter fragments, cover other projects, or prove authorship. It does not justify deleting the notices.
+
+The unmerged GPL proposal `e3af8ec` uses a different two-line notice (`GPL-3.0-or-later` plus a contributors copyright line). The current disputed headers include `(see LICENSE)`. The proposal's existence alone therefore does not establish how these later notices arose.
+
+## Review status: closed on repository evidence, open on the authoring record
+
+Searched 2026-09-16, and this is the limit of what the repository can answer. The review needs, per the
+section below, the actual creation source of each file. Nothing in the repository records it:
+
+* **No commit in the project names an authoring tool or model.** All 203 commits were searched for
+  `Co-authored-by`, `Generated with`, `assisted`, and the names of the common tools and models. There is no
+  trailer, sign-off or attribution line anywhere. The single hit for "generated with" describes a Godot
+  import sidecar.
+* **No code-generation prompts are retained.** `.prompt.txt` files exist for art assets only, never for
+  source. The retained prompt record covers the icon and the painted buildings.
+* **Every mention of "model" in the affected commit messages refers to the in-game inference model** -
+  Ollama requests, replay recordings, the model dropdown in session settings - not to a tool that wrote the
+  code.
+* **No transcripts, session logs or authoring notes exist** in the tree or in the workspace's untracked
+  files. The untracked material is performance captures and generated PNGs.
+
+So the repository side of this review is finished, and its result is a negative: repository evidence does
+not connect any of the 33 files to an external source, and repository evidence cannot establish that any
+of them is original either. Both directions need the authoring record, and the authoring record is not
+here.
+
+## Per-file classification
+
+Every one of the 33 currently carries the same classification, because the four measured axes came out the
+same way for all of them, and stating it per file is more honest than a table that implies 33 separate
+investigations were completed.
+
+**Classification: `no-repository-evidence-of-external-origin; origin-unestablished`.**
+
+Supporting measurement, per file, in the evidence table above: the notice was present at the file's first
+commit in 33 of 33 cases, so nothing was added to an existing file; every introduction commit is a
+first-party feature commit and none describes its file as ported, adapted, based on or copied; the exact
+eight-line-window screen against 1,309 OpenRA files returned zero matches for 33 of 33; and every file
+references types this project defines for itself, the least coupled being `HierarchicalPath.cs` at one,
+which is the shape of an algorithm rather than of an imported module.
+
+This classification is not a clearance and not a finding of originality. It records that the repository has
+been examined to the limit of what it can support.
+
+## What only the owner can supply
+
+The remaining evidence is external: the sessions in which the 22 introduction commits were produced.
+`docs/playtests/license-header-history.json` lists each file with its introduction commit SHA and subject,
+so the questions are specific rather than general:
+
+* If a session shows the file being written in that conversation, from a description of the behaviour - the
+  superweapon phases, the replay feature set, the bilingual interface, authored terrain height, Mesa Shelf,
+  the Lifter, the strike aircraft, the tooling - that is the authoring record, and it supports
+  `original implementation`.
+* If a session shows code being pasted in, or a file being adapted from a source outside this project, that
+  is an import, the notice stands where the licence requires it, and the file needs attribution or a
+  replacement.
+
+Until that is answered, the position is the one already recorded: the notices were removed by owner
+decision on 2026-09-16 as a policy matter, the tree states the closed-source policy in its root `LICENSE`,
+and **public distribution clearance remains open**. Nothing enforces that mechanically: the release sweep
+carried a check for the root `LICENSE`, for a foreign notice reappearing and for the survival of this record,
+and the owner had it removed on 2026-09-16. Keeping the policy in place is therefore a discipline rather
+than a gate.
+
+## Required resolution (unchanged)
+
+The owner confirmed that other AI models participated in development, but does not know the specific code
+origins. This explains the development workflow; it neither confirms third-party copying nor establishes
+that the notices were inserted in error.
+
+For each affected file, establish the actual creation source (original implementation, imported/ported
+code, or mixed) using the original development record or identified upstream source. Where code was
+imported, retain the applicable upstream attribution and resolve the intended distribution policy before
+shipping.
+
+This report does not choose a project license, and it does not claim the candidate is cleared for public
+distribution. Current candidate testing remains useful for gameplay and packaging; it does not answer this
+source-provenance question.

@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+REPLAY_FILE OK naval-planning-natural.json map=Tidal Ring entries=0 hashes=305 ticks=9091 REPLAY_MATCH_OK ticks=9091 hashes=305 appliedOrders=0

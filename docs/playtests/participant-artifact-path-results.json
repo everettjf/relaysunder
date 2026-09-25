@@ -1,0 +1,31 @@
+{
+  "scope": "Two repeated headless 2-owner ground mixed-rules full matches and file replay checks",
+  "passed": true,
+  "results": [
+    {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 224,
+      "ticks": 6682,
+      "hash": 11775842538377784005,
+      "path": "/Users/eevv/github/game/ra7/.build-cache/participant-ground-2-rotation-0-ffa-vision-False-rules-mixed-revision-1-6e5cba23720a4565ba53a48f9d52c9f7-replay.json"
+    },
+    {
+      "result": "participant-replay",
+      "count": 2,
+      "coastal": false,
+      "samples": 224,
+      "ticks": 6682,
+      "hash": 11775842538377784005,
+      "path": "/Users/eevv/github/game/ra7/.build-cache/participant-ground-2-rotation-0-ffa-vision-False-rules-mixed-revision-1-1be35dc13e4d4c1fb1355b7607351a45-replay.json"
+    }
+  ],
+  "logSha256": {
+    ".build-cache/artifact-path-verification.log": "fd9f6ad95ff98c83e8bb2a7d080a2353777170490e769e7d4541b9a05d7334ee",
+    ".build-cache/artifact-path-repeat.log": "bc4823f106c237b8ed4e65e5ccad08311ea4e3878d7fb0e5755779646d39c1e9"
+  },
+  "limitations": [
+    "Does not exercise unfinished-match diagnostic output or native focus metrics."
+  ]
+}

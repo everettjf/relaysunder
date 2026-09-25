@@ -1,0 +1,1857 @@
+RELEASE_SWEEP_START 2026-09-13T10:26:42+00:00
+GATE PASS asset inventory    0.1s  ASSET_INVENTORY_OK: 14 source assets, hashes and retained evidence; not legal clearance
+--- asset inventory output (1 lines)
+    ASSET_INVENTORY_OK: 14 source assets, hashes and retained evidence; not legal clearance
+--- end asset inventory
+GATE PASS sprite assets    0.2s  
+--- sprite assets output (8 lines)
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/barracks-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/command-hub-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/drone-bay-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/fusion-plant-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/photon-array-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/refinery-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/turret-platform-v1.png: high-resolution PNG with transparent border
+    PASS /Users/eevv/github/game/ra7/Assets/Buildings/vehicle-factory-v1.png: high-resolution PNG with transparent border
+--- end sprite assets
+GATE PASS localization    0.3s  LOCALE_OK table=695 glyphs=44810 pending=0
+--- localization output (2 lines)
+    LOCALE_TABLE_OK 695 entries, no duplicates, no stale keys, every glyph is in the face
+    LOCALE_OK table=695 glyphs=44810 pending=0
+--- end localization
+GATE PASS documentation    0.2s  DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+--- documentation output (2 lines)
+    DOC_CHECK paths=118 flags=183 documents=36
+    DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+--- end documentation
+GATE PASS flag index    0.1s  FLAG_INDEX_OK 194 flags documented in docs/DEVELOPER_FLAGS.md
+--- flag index output (1 lines)
+    FLAG_INDEX_OK 194 flags documented in docs/DEVELOPER_FLAGS.md
+--- end flag index
+GATE PASS rule suite   28.2s  TESTS_OK 1298
+--- rule suite output (1327 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    
+    PASS Photon beams select distinct audio
+    PASS Photon contributors do not multiply firing cues
+    PASS Repair does not sound like production completion
+    PASS Airborne guns select shorter firing audio
+    PASS Distinct combat cues have distinct PCM
+    PASS Weapon classes map to distinct firing cues instead of one generic shot
+    PASS Shell launches, incoming warnings and impacts carry their own samples
+    PASS expansion recovery: construction is paid entirely by actual salvage refunds
+    PASS expansion recovery: saved construction resumes without duplicate rebuilding or repeated liquidation
+    EXPANSION_RECOVERY earned=1120 credits=95 refineries=(25, 14)
+    PASS expansion recovery: zero-credit depleted home rebuilds a working forward economy using real salvage
+    EXPANSION_TECH time=573.3577 factory=True earned=4320
+    PASS expansion recovery: income recovery also restores operational vehicle production
+    PASS expansion recovery: missing rights funds a capturer instead of illegal forward construction
+    PASS expansion recovery: no liquidation for an unscouted remote field
+    PASS expansion recovery: no liquidation when refunds cannot fund a working replacement
+    PASS expansion recovery: no liquidation when worker settings cannot service the planned field
+    PASS expansion recovery: no liquidation while the existing mining area still has ore
+    PASS expansion recovery: no liquidation while a worker is carrying income home
+    PASS expansion recovery: no liquidation inside an observed hostile firing sector
+    PASS expansion recovery: no liquidation when the known field is unreachable
+    PASS exhaustion: confirmed empty mines do not trigger salvage of combat infrastructure
+    PASS exhaustion: no replacement miner ordered after confirmed depletion
+    PASS exhaustion: hidden depletion cannot suppress recovery using unexplored deposits
+    PASS exhaustion: carried ore still triggers refinery recovery
+    PASS exhaustion: no empty-economy refinery rebuild without ore or cargo
+    PASS air targeting does not implicitly grant missile interception
+    PASS model attack rejects visible incompatible air target
+    PASS incompatible direct damage is zero
+    PASS ground weapons do not inflate aircraft threat facts
+    PASS automatic fire skips incompatible manual target and hits eligible ground enemy
+    PASS ground shell splash excludes airborne target
+    PASS explicit air capability participates in threat evaluation
+    PASS explicit air capability permits actual weapon fire
+    PASS swarm production: 64 drones complete through paid timed production
+    PASS swarm production: all 64 drones paid at normal price
+    PASS swarm production: 65th order refused without charging
+    PASS swarm production: full army survives validated save round trip with cap intact
+    PASS swarm production: casualty frees one replacement slot
+    PASS swarm production: queued replacement reserves the final slot
+    PASS swarm production: cancellation releases capacity and refunds replacement
+    PASS swarm production: standard and veteran can target the same army size as the player
+    PASS drone bay has tech prerequisite
+    PASS Wisp enters drone bay production queue
+    PASS air production exits over blocked ground terrain
+    PASS newly produced Wisp receives airborne rally over rock terrain
+    PASS Wisp flies directly across rock terrain
+    PASS air group movement can select a rock-covered destination
+    PASS air formation rejects off-map destination
+    PASS drone rally permits rock terrain and rejects fractional off-map coordinates
+    PASS ground producer rally still rejects rock terrain
+    PASS mixed formation gives air exact rock destination and ground reachable terrain
+    PASS air scout reveals terrain beyond rock obstruction
+    PASS distant enemy does not gain vision from allied drone
+    PASS Wisp accepts public sector scout mission
+    PASS Wisp rejects entity-id scout targets and capture
+    PASS adaptive batches separate air reconnaissance from ground roles
+    PASS aircraft mission and producer survive version-two save restore
+    PASS version-one ground save remains loadable
+    PASS Sentinel detects and damages visible nearby Wisp
+    PASS computer does not build reactive anti-air from hidden drone knowledge
+    PASS computer builds anti-air after observing an airborne intruder
+    PASS Sentinel cannot damage ground armor
+    PASS Standard computer builds and caps recon production including queues
+    PASS Standard recon respects total army budget
+    PASS Standard computer produces bounded attack drones after opening phase
+    PASS Relaxed computer builds and caps recon production including queues
+    PASS Relaxed recon respects total army budget
+    PASS Relaxed computer produces bounded attack drones after opening phase
+    PASS Veteran computer builds and caps recon production including queues
+    PASS Veteran recon respects total army budget
+    PASS Veteran computer produces bounded attack drones after opening phase
+    PASS computer does not spend recovery reserve on reconnaissance
+    PASS computer salvages air infrastructure to replace its last miner
+    PASS click on raised drone selects only drone over its building
+    PASS building remains selectable beneath airborne drone
+    PASS empty click does not select distant unit
+    PASS equal-distance click follows air foreground independent of enumeration
+    PASS destroyed drone does not intercept building selection
+    PASS air formation: full-cap swarm gets unique valid slots at map corner
+    PASS air formation: assignment is stable under selection order and duplicate input
+    PASS air formation: one aircraft retains exact fractional destination over rocks
+    AIR_FORMATION_ARRIVAL []
+    PASS air formation: 64 aircraft complete actual flight into their assigned slots
+    PASS air formation: arriving swarm stays separated
+    PASS air formation: full swarm completes edge-to-edge movement within bounds
+    PASS air formation: full swarm completes edge-to-edge movement within bounds
+    PASS air formation: different aircraft speeds still complete a shared formation move
+    PASS Hornet can be produced by drone bay
+    PASS Hornet is independent armed air entity
+    PASS Hornet accepts visible ground attack intent
+    PASS Hornet firing fact counts visible compatible target in range
+    PASS Hornet damages ground target with airborne tracer origin
+    PASS Hornet firing fact excludes nearby air targets
+    PASS Hornet cannot attack airborne scouts
+    PASS attack drone rejects infantry capture and scout-only missions
+    PASS ground weapons cannot retaliate against aircraft
+    PASS Sentinel destroys a nearby Hornet before losing its structure
+    PASS Hornet type and per-unit AI level survive save restore
+    PASS packed air choices respect basic AI and enemy target layers
+    PASS packed air decoder preserves per-unit identity and revision
+    PASS packed air rejects missing, forbidden or duplicate unit decisions
+    PASS packed air rejects missing, forbidden or duplicate unit decisions
+    PASS packed air rejects missing, forbidden or duplicate unit decisions
+    PASS air-to-air weapon line clears ground ridge
+    PASS air combat and AI range/threat facts agree across ridge
+    PASS interceptors exchange real damage across ground obstruction
+    PASS ground and mixed-layer firing preserve terrain cover
+    PASS interceptor enters air production queue
+    PASS interceptor completes production as armed aircraft
+    PASS local interceptor acquires visible raider without model
+    PASS interceptor retains valid target without order churn
+    PASS interceptor destroys airborne raider without damaging ground armor
+    PASS interceptor holds sector after target destruction
+    PASS interceptor does not pursue unseen aircraft
+    PASS manual interceptor hold overrides autonomous pursuit
+    PASS ground raider cannot return air fire while Sentinel counters interceptor
+    PASS damaged tactical interceptor returns to air bay for repair
+    PASS computer does not buy interceptor from hidden air knowledge
+    PASS computer reserves exactly one interceptor after visible air threat
+    PASS interceptor save round-trip preserves fast air role
+    PASS coastal map separates water from ground terrain
+    PASS shipyard requires factory technology
+    PASS inland shipyard placement rejected
+    PASS shipyard can actually be built on reachable coast
+    PASS shipyard default rally points into water
+    PASS completed shipyard accepts frigate production
+    PASS frigate launches into sea after actual production
+    PASS land destination resolves to a water-only coastal route
+    PASS frigate completes transit without crossing land
+    PASS ground path cannot enter sea
+    PASS naval map and frigate survive save round trip
+    PASS naval formation assigns distinct water destinations for a land click
+    PASS frigate local guard prioritizes visible hostile ships
+    PASS naval guard retains target without order churn
+    PASS naval guard actually damages enemy vessel
+    PASS manual orders retain priority over naval guard
+    PASS naval guard does not acquire unseen targets
+    PASS tactical frigate evades incoming shell along a safe water route
+    PASS save validation rejects frigate placed inland
+    PASS Tidebreaker Bastion armor applies at spawn without granting Veil extra health
+    PASS Tidebreaker Veil retains distinct mobility advantage
+    PASS Atlas Bastion armor applies at spawn without granting Veil extra health
+    PASS Atlas Veil retains distinct mobility advantage
+    PASS Bastion surface armor does not silently buff aircraft
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS faction attributes survive modern-unit save round trip
+    PASS shipyard repairs vessel at 12 HP/sec and charges restored HP
+    PASS disabled shipyard cannot repair vessels
+    PASS shipyard repairs stop when credits run out
+    PASS critical tactical frigate returns to reachable shipyard
+    PASS model scheduling and application preserve active naval service
+    PASS naval repair assignment survives validated save round trip
+    PASS frigate completes return and repairs without leaving sea
+    PASS manual hold prevents automatic shipyard return
+    NAVAL_NATURAL Standard time=419.9857 credits=143 reserved=47 units=Base:(21, 10):0:q0,Infantry:(4.1019692, 9.699226):0:q0,Infantry:(2.7272584, 11.98548):0:q0,Harvester:(19.78927, 9.466889):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q1,Harvester:(16.034279, 7.273344):0:q0,Factory:(18, 7):0:q0,Infantry:(3.5647688, 7.7339396):0:q0,Rocket:(4.886624, 8.038349):0:q0,Tank:(4.225842, 12.927032):0:q0,Infantry:(3.5355117, 10.170185):0:q0,Rocket:(4.9361777, 7.2312):0:q0,Tank:(5.5208716, 9.39109):0:q0,Infantry:(3.4563339, 8.471587):0:q0,Rocket:(6.1679306, 9.658133):0:q0,DroneBay:(23, 12):0:q0,Infantry:(2.5302565, 11.073281):0:q0,Artillery:(7.541013, 8.454734):0:q0,Infantry:(2.848593, 10.035497):0:q0,PowerPlant:(17, 13):0:q0,Infantry:(3.3011198, 11.56161):0:q0,Tank:(5.4506183, 11.244231):0:q0,Infantry:(4.1992946, 10.392424):0:q0,Wisp:(11.962304, 9.944129):0:q0,Infantry:(4.488386, 11.029934):0:q0,Medic:(5.065584, 10.633904):0:q0,Wisp:(8.047388, 15.98564):0:q0,Rocket:(4.186288, 8.055984):0:q0,Medic:(3.1551437, 10.757822):0:q0,Rocket:(5.8203526, 8.282312):0:q0,Infantry:(3.73713, 12.174667):0:q0,Tank:(4.827061, 9.298226):0:q0,Rocket:(5.4819164, 7.6695666):0:q0,Medic:(3.293523, 9.456095):0:q0,Hornet:(4.0610743, 10.219487):0:q0,Infantry:(3.1446416, 12.547431):0:q0,Infantry:(3.787461, 11.058129):0:q0,Hornet:(4.7571373, 10.293609):0:q0,Tank:(4.676188, 12.391137):0:q0,Infantry:(4.234759, 11.682365):0:q0,Tank:(4.9756527, 11.758432):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(4.8923316, 3.9999988):0:q0,Tidebreaker:(5.5923295, 3.9999988):0:q0,Rocket:(6.079062, 10.935921):0:q0,Atlas:(11.058614, 6.9999995):0:q0,Infantry:(4.471642, 8.695175):0:q0,Rocket:(6.057051, 8.941082):0:q0,Infantry:(3.8631625, 9.041225):0:q0,Medic:(17.083147, 8.583119):0:q0,Infantry:(4.776491, 9.996393):0:q0,Infantry:(19.014896, 6.961372):0:q0
+    PASS Standard natural starting economy completes naval fleet within seven minutes
+    PASS Standard natural naval development respects army and credit limits
+    NAVAL_NATURAL Relaxed time=419.9857 credits=6253 reserved=12 units=Base:(21, 10):0:q0,Infantry:(14.371919, 11.999638):0:q0,Infantry:(19.9466, 12.076544):0:q0,Harvester:(19.987879, 11.507451):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q0,Factory:(18, 7):0:q0,Harvester:(16.031075, 7.1838374):0:q0,Infantry:(4.1423483, 11.775087):0:q0,Tank:(5.6148944, 10.437417):0:q0,Rocket:(6.1034684, 9.228831):0:q0,Infantry:(9.031019, 11.001698):0:q0,Medic:(17.217676, 11.980227):0:q0,DroneBay:(23, 12):0:q0,PowerPlant:(17, 13):0:q0,Wisp:(8, 15.952724):0:q0,Hornet:(4.71786, 10.289428):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(5.579664, 3.9999988):0:q0
+    PASS Relaxed natural starting economy completes naval fleet within seven minutes
+    PASS Relaxed natural naval development respects army and credit limits
+    NAVAL_NATURAL Veteran time=419.9857 credits=1 reserved=45 units=Base:(21, 10):0:q0,Infantry:(4.3523026, 9.78884):0:q0,Infantry:(4.5543156, 11.102159):0:q0,Harvester:(18.017092, 8.126533):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 10):0:q0,Barracks:(21, 7):0:q0,Factory:(18, 7):0:q0,Harvester:(19.728954, 9.314866):0:q0,Infantry:(4.008218, 10.637776):0:q0,Rocket:(5.5724406, 9.161402):0:q0,Rocket:(5.1163015, 7.4861455):0:q0,Infantry:(4.670791, 10.411974):0:q0,Infantry:(2.4298685, 12.761275):0:q0,Artillery:(8.278102, 8.317958):0:q0,Rocket:(5.028017, 9.606139):0:q0,Medic:(3.9861784, 9.192466):0:q0,Infantry:(2.509214, 7.709578):0:q0,Tank:(4.828069, 8.124025):0:q0,Rocket:(5.6502676, 7.97883):0:q0,Infantry:(3.1361523, 12.555889):0:q0,Medic:(5.54273, 10.080533):0:q0,Infantry:(4.277222, 8.555905):0:q0,Infantry:(3.3232765, 9.417335):0:q0,Tank:(4.624911, 12.599977):0:q0,Infantry:(3.8956058, 7.9691095):0:q0,Infantry:(3.430293, 11.920691):0:q0,Medic:(4.872893, 8.923554):0:q0,Infantry:(3.6896422, 10.014474):0:q0,Tank:(3.4619431, 8.728835):0:q0,Infantry:(2.1468487, 12.121044):0:q0,Infantry:(3.3339717, 7.5513196):0:q0,Tank:(2.9897568, 11.284924):0:q0,Infantry:(16.168312, 12.00913):0:q0,Infantry:(4.1358333, 11.800033):0:q0,Infantry:(3.027081, 8.18044):0:q0,DroneBay:(23, 12):0:q0,Artillery:(8.495883, 9.865176):0:q0,Infantry:(3.689342, 11.260924):0:q0,Tank:(5.409088, 11.424268):0:q0,PowerPlant:(17, 13):0:q0,Infantry:(3.3088863, 10.607215):0:q0,Tank:(5.292168, 10.734137):0:q0,Shipyard:(23, 5):0:q0,PhotonArray:(16, 11):0:q0,PowerPlant:(22, 15):0:q0,Tidebreaker:(4.8923316, 3.9999988):0:q0,Tidebreaker:(5.5923295, 3.9999988):0:q0,Infantry:(17.744963, 11.913175):0:q0,Atlas:(11.070155, 6.9999995):0:q0,Tank:(4.8353705, 11.825307):0:q0,Infantry:(17.208466, 12.278613):0:q0,Medic:(16.001543, 6.8510427):0:q0,Rocket:(17.054333, 11.723237):0:q0,Rocket:(22.133839, 6.669216):0:q0
+    PASS Veteran natural starting economy completes naval fleet within seven minutes
+    PASS Veteran natural naval development respects army and credit limits
+    PASS computer skips navy on land-only map
+    PASS established coastal economy plans shipyard
+    PASS naval construction preserves economic reserve
+    PASS computer actually places shipyard on legal coast
+    PASS computer does not duplicate unfinished shipyard
+    PASS computer completes two frigates and respects fleet cap
+    PASS computer-produced frigates remain on water
+    PASS naval patrol fixture begins with hidden coastal target
+    PASS computer scouts coastline without hidden target coordinates
+    PASS ongoing naval reconnaissance keeps stable orders
+    PASS computer frigate discovers and attacks coastal structure during real patrol
+    PASS naval patrol preserves explicit model maneuver
+    PASS naval patrol: fully explored coast still launches a public-sector patrol at three minutes
+    PASS naval patrol: revealed-map frigate actually reaches and engages enemy coastline
+    PASS naval patrol: explored inland core still requires current allied vision before firing
+    PASS coastal space: established spaced base retains legal outer shoreline for a port
+    PASS coastal space: outer construction still requires current allied vision
+    PASS coastal space: visible outer shoreline accepts actual paid construction
+    PASS coastal space: expanded home construction remains bounded
+    PASS coastal space: compact legacy construction radius is preserved
+    PASS technology budget: naval savings do not interrupt the opening economy
+    PASS technology budget: established coastal economy starts saving at three minutes
+    PASS technology budget: saves toward shipyard before it is affordable
+    PASS technology budget: routine ground queues cannot consume reserved shipyard funds
+    PASS technology budget: actual mining funds shipyard construction and frigate completion
+    PASS technology budget: fleet purchase respects funds and population
+    PASS technology budget: visible base raid releases savings for immediate defense
+    PASS technology budget: hidden distant troops do not suppress naval funding
+    PASS technology budget: no legal shoreline means no stranded shipyard reserve
+    PASS technology budget: dry map and no known siege target reserve nothing
+    PASS technology budget: visible building justifies missile carrier savings
+    PASS technology budget: fulfilled missile order releases ordinary recruitment
+    PASS expansion mining: two reachable known fields support four harvesters
+    PASS expansion mining: unfinished refinery cannot justify extra workers
+    PASS expansion mining: known depleted expansion does not trigger extra workers
+    PASS expansion mining: isolated ore does not justify extra workers
+    PASS expansion mining: normal paid queues complete four workers and deliver actual ore
+    PASS expansion mining: funding and population remain bounded
+    PASS ore routing: automatic preference skips an enclosed nearer field
+    PASS ore routing: model proposals cannot reassign a sealed mineral field
+    PASS ore routing: unreachable manual assignment explains failure and preserves order
+    PASS ore routing: obstructed standing cycle switches fields and delivers real income
+    PASS ore routing: cleared route restores field selection and manual assignment
+    PASS mining delivery: bypasses sealed nearest refinery and pays cargo at reachable facility
+    PASS mining delivery: alternate return route preserves manual order ownership
+    PASS mining delivery: no reachable facility preserves cargo without phantom payment
+    PASS mining delivery: opening a route automatically resumes cargo delivery
+    PASS mining production: unstaffed reachable expansion precedes staffed home refinery
+    PASS mining production: queued workers count toward field staffing
+    PASS mining production: selecting producer preserves existing manual assignments
+    PASS mining production: paid forward worker reaches expansion and extracts ore
+    PASS mining production: known depleted field does not attract new workers
+    PASS mining production: inaccessible expansion does not attract new workers
+    PASS refinery rally: valid ore assignment accepted
+    PASS refinery rally: invalid point preserves previous assignment
+    PASS refinery rally: actual paid worker mines specified field instead of nearest field
+    PASS refinery rally: assignment survives save round trip
+    PASS refinery rally: older saves default to automatic mining
+    PASS refinery rally: invalid saved field reference is rejected
+    PASS refinery rally: blocked field cannot receive new miners
+    PASS refinery rally: depleted assignment falls back to automatic selection
+    PASS refinery rally: right-clicking refinery restores automatic mining
+    PASS production rally: a walkable but isolated destination is rejected
+    PASS production rally: destination reachable through another producer exit is valid
+    PASS production rally: paid tank exits via connected side and reaches rally
+    PASS production rally: shipyard rejects disconnected water while accepting connected water
+    PASS air defense budget: routine troops preserve insufficient Sentinel construction funds
+    PASS air defense budget: actual ore delivery funds exactly one completed Sentinel
+    PASS air defense budget: completed defense uses real funds
+    PASS air defense placement: covers observed northern raid instead of southern preset
+    PASS air defense placement: responds to observed southern approach
+    PASS air defense placement: hidden aircraft movement cannot affect site order
+    PASS air defense placement: preserve front approach coverage instead of rear-only protection
+    PASS air defense placement: invalid terrain excluded
+    PASS building clearance: current maps reserve a wider three-tile boundary
+    PASS building clearance: four-tile spacing permits current-map construction
+    PASS building clearance: crowded placement rejected without spending credits
+    PASS building clearance: diagonal clearance still permits a real paid build
+    PASS building clearance: existing dense save retains its completed structures
+    PASS building clearance: restored games apply new spacing only to future construction
+    PASS player defense: idle tactical rally unit responds to visible core raid
+    PASS player defense: basic level, player hold and model task retain control
+    PASS player defense: stale model result cannot erase local response
+    PLAYER_DEFENSE_ENGAGEMENT start=(2, 15) position=(5.7456193, 13.669009) action=attack path=4 enemyHp=198
+    PASS player defense: actual movement and fire engage the raider
+    PASS player defense: losing visible base contact stops pursuit
+    PASS cruise carrier cannot fire on unseen distant structure
+    PASS scout vision enables delayed conventional missile over terrain
+    PASS in-flight cruise payload and deadline survive save restore
+    PASS missile delivers conventional building damage after launcher destroyed and restore
+    PASS cruise impact spares friendlies and air while moving ground units can dodge (friendly=180, air=70, dodger=180, position=(16.974602, 8.933746))
+    PASS cruise launcher excludes aircraft and has close-range blind zone
+    PASS missile carrier cannot launch inside minimum range
+    PASS missile carrier waits for stationary deployment
+    PASS deployed missile carrier launches after two seconds
+    PASS cruise carrier enters factory queue
+    PASS factory completes cruise carrier production
+    PASS point defense destroys cruise missile before it damages target
+    PASS simultaneous missile salvo saturates one defense cooldown
+    PASS low power prevents missile interception
+    PASS disabled point defense cannot intercept
+    PASS point defense does not intercept ordinary artillery shells
+    PASS point defense ignores allied missile traffic
+    PASS missile interception does not grant ground or aircraft weapons
+    PASS interception emits visual event and starts cooldown
+    PASS save restore preserves interception cooldown against follow-up missile
+    PASS computer missile defense ignores hidden launchers
+    PASS computer funds full interception power before point defense
+    PASS computer waits for pending interception power without duplication
+    PASS visible launcher and available power enable defensive response
+    PASS point defense procurement preserves 350-credit reserve
+    PASS computer actually constructs point defense near core
+    PASS computer does not duplicate unfinished point defense
+    PASS visible inbound missile can trigger defense without seeing launcher
+    PASS observed missile defense requirement survives loss of current threat visibility
+    PASS missile threat memory persists through save restore
+    PASS missile threat memory expires without fresh sightings
+    PASS brief visible missile is remembered between director updates
+    PASS local missile battery prefers visible infrastructure over nearby infantry
+    PASS missile battery retains valid target without revision churn
+    PASS local missile battery launches from stand-off position without advancing
+    PASS out-of-range target does not lure local missile carrier forward
+    PASS missile battery relinquishes target when spotter vision is lost
+    PASS manual carrier reposition retains priority
+    PASS explicit model carrier maneuver retains priority
+    PASS computer ground assault does not absorb stand-off missile battery
+    PASS computer missile battery refuses unscouted route
+    PASS computer missile battery advances along explored route toward visible structure
+    PASS computer missile battery rejects route through observed turret coverage
+    PASS computer battery relocates, deploys and damages core from stand-off range
+    PASS player Tactical missile refuses an unexplored route
+    PASS player Tactical missile advances toward observed building with computer disabled
+    PASS player manual battery hold overrides automatic positioning
+    PASS Basic player missile retains stationary acquisition behavior
+    PASS computer does not procure missiles from hidden structure knowledge
+    PASS computer funds exactly one carrier including queued production
+    PASS missile procurement respects computer army cap
+    PASS scout route does not reveal a hidden air defense
+    PASS scout detours around every segment of observed anti-air coverage
+    PASS scout rejects a destination inside observed anti-air coverage
+    PASS scout can cross a currently disabled air defense
+    PASS scout already inside coverage can escape outward
+    PASS rules-only scout starts public-sector reconnaissance
+    PASS local scouts divide unexplored sectors
+    PASS scout retains in-progress route without revision churn
+    PASS local scout route resumes unchanged after save restore
+    PASS local scouts actually reveal all public sectors through simulation
+    PASS completed reconnaissance settles without repeated orders
+    PASS Tactical scout revisits explored sectors that lost visibility
+    PASS Tactical patrol preserves its in-progress destination
+    PASS reconnaissance patrol destination survives save restoration
+    PASS manual scout hold overrides local exploration
+    PASS explicit model scout sector is preserved
+    PASS shared facts: exact reconstruction preserves mixed attributes and independent health
+    PASS shared facts: only identical static attributes are shared
+    PASS repair review: damaged aircraft cannot create an unserviceable patient request
+    PASS repair review: damaged ground ally still requests reassessment
+    PASS repair review: local response targets serviceable ally and rejects stale standby
+    PASS hybrid: unfinished rally is not interrupted by raid mission
+    PASS hybrid: actual rally arrival continues into raid flight
+    PASS hybrid: completed model move is not mistaken for factory rally
+    PASS hybrid: manual lock wins even with rally source
+    PASS hybrid: disabled anti-air does not trigger emergency retreat
+    PASS hybrid: disabled threat sensing matches actual cease-fire
+    PASS hybrid: defense reactivation restores threat and retreat
+    PASS hybrid: idle raider continues mission without model
+    PASS hybrid: old model reply cannot undo rule order
+    PASS hybrid: ongoing mission does not churn revisions
+    PASS hybrid: raid order produces actual flight
+    PASS hybrid: player hold overrides standing raid
+    PASS hybrid: threatened tactical drone retreats immediately
+    PASS hybrid: even fresh model attack cannot interrupt rule retreat
+    PASS hybrid: retreating unit does not waste model queue slots
+    PASS hybrid: duplicate model retreat cannot clear local protection
+    PASS hybrid: save/load preserves retreat protection
+    PASS hybrid: reaching safety returns unit to model review
+    PASS hybrid: basic AI does not gain tactical retreat
+    PASS hybrid: low health alone does not trigger emergency retreat
+    PASS hybrid: explicit player order also overrides emergency rule
+    PASS hybrid: no raid during opening phase
+    PASS hybrid: independent policies change retreat threshold
+    PASS hybrid: per-unit retreat policy survives save/load
+    PASS hybrid: stable policy does not trigger extra inference
+    PASS hybrid: policy change rejects old reply and requests immediate review
+    PASS hybrid: invalid saved retreat policy rejected
+    PASS AI cancellation: live batch is retained
+    PASS AI cancellation: one useful unit preserves entire request
+    PASS AI cancellation: manual override plus destroyed unit makes batch obsolete
+    PASS AI cancellation: empty tracking is not a cancellation signal
+    PASS model mining: fresh retreat retains its grace period
+    PASS model mining: safe expired retreat resumes local mining without a model response
+    PASS model mining: local recovery invalidates old provider reply
+    PASS model mining: resumed miner completes a paid delivery
+    PASS model mining: player retreat is not overridden by expiry
+    PASS model mining: current incoming threat prevents return to mining
+    PASS model mining: fresh standby is preserved
+    PASS model mining: expired standby resumes local mining without a provider
+    PASS Compatible API preserves base path
+    PASS Provider rejects unsafe or ambiguous URL
+    PASS Provider rejects unsafe or ambiguous URL
+    PASS Provider rejects unsafe or ambiguous URL
+    PASS Provider rejects unsafe or ambiguous URL
+    PASS Compatible request uses configured endpoint and bearer authentication
+    PASS Compatible payload uses model and chat messages without Ollama options
+    PASS Compatible reply decodes with original revision
+    PASS Compatible reply cannot overwrite newer player order
+    PASS Malformed or empty compatible response yields no orders
+    PASS Malformed or empty compatible response yields no orders
+    PASS Malformed or empty compatible response yields no orders
+    PASS Malformed or empty compatible response yields no orders
+    PASS Provider failure does not expose API key or response body
+    PASS Local simulation continues during unresolved API request and preserves player command
+    PASS Local commander launches and moves ground squad while API never responds
+    PASS Fresh model standby is preserved
+    PASS Expired model standby returns saved ground squad to local commander
+    PASS Standby expiry preserves explicit player hold
+    PASS Standby expiry preserves useful firing position
+    PASS Cancelled compatible request returns no orders
+    PASS Ollama retains native schema and never receives compatible API key
+    PASS Optional Ollama still decodes native replies
+    PASS siege auto-target: visible in-range building takes priority over closer infantry
+    PASS siege auto-target: actual impact damages the chosen structure
+    PASS siege auto-target: explicit player infantry target retains priority
+    PASS siege auto-target: obscured structure does not override a visible infantry target
+    PASS siege auto-target: minimum range still excludes nearby structures
+    PASS blocked advance: battery approaches an enclosed core instead of remaining outside range
+    PASS blocked advance: approach results in real damage to a visible defending structure
+    PASS blocked advance: recovery preserves the player's mission and authority
+    PASS blocked advance: a held battery does not acquire an unsolicited advance
+    PASS blocked advance: impossible routes retry at bounded intervals instead of every tick
+    PASS blocked advance: partial route never crosses impassable terrain
+    PASS repair rules: select damaged ground ally, not aircraft
+    PASS repair rules: retain active repair without churn
+    PASS repair rules: actual paid repair completes and returns to standby
+    PASS repair rules: manual hold overrides automatic support
+    PASS repair rules: preserve model positioning
+    PASS repair rules: accept model standby
+    PASS repair rules: model standby still provides local support
+    PASS repair rules: stale model reply cannot undo new support
+    PASS repair rules: model standby results in actual paid healing
+    PASS repair rules: preserve explicit model escort despite nearby casualty
+    PASS repair rules: player hold remains authoritative after lock expires
+    PASS repair rules: distant reachable casualty acquired
+    PASS repair rules: blocked active route switches to reachable casualty
+    PASS repair rules: wounded rover repairs in safety without free self-healing
+    PASS repair rules: completed player retreat remains authoritative
+    PASS repair rules: support does not interrupt travel to safety
+    PASS queue: shift orders wait behind the current one
+    PASS queue: every queued leg is executed in order
+    PASS queue: the unit stops and releases the player lock after the last leg
+    PASS queue: an order queued while idle starts at once
+    PASS queue: further orders accumulate
+    PASS queue: a plain order drops the queued plan
+    PASS queue: the queued plan stays bounded
+    PASS queue: an unreachable leg does not wedge the plan
+    PASS queue: the plan resumes after a blocked leg
+    PASS queue: the queued plan survives save and restore
+    PASS queue: a restored plan still executes
+    PASS replay: equal worlds hash equally
+    PASS replay: a restored world hashes like the live one
+    PASS replay: a moved unit changes the hash
+    PASS replay: undoing the move restores the hash
+    PASS replay: scripted player orders are recorded (18 entries)
+    PASS replay: a recorded match reproduces exactly (fixture: entries=18 hashes=45 REPLAY_MATCH_OK ticks=1350 hashes=45 appliedOrders=18)
+    PASS replay: a changed input is reported as a divergent tick (REPLAY_DIVERGED tick=60 expected=6ea02498ac4cdcb8 actual=4b54f4ed1e76e6c3 after 00:02 build:6 unit 0 -> (0,4))
+    PASS path burst: one tick computes at most 8 paths (computed 6)
+    PASS path burst: the rest of a large order waits for later ticks
+    PASS path burst: the queue drains completely
+    PASS path burst: every unit receives its route or reaches its goal
+    PASS path burst: an identical burst produces an identical world
+    PASS path burst: a large order leaves requests waiting
+    PASS path burst: a restored world carries no stale pending requests
+    PASS path burst: a restored waiting order still moves its unit
+    PASS replay file: the fixture reproduces before it is written (file-fixture: entries=4 hashes=20 REPLAY_MATCH_OK ticks=600 hashes=20 appliedOrders=4)
+    PASS replay file: a written recording loads back with its inputs, hashes and starting world
+    PASS replay file: a loaded recording reproduces every hash sample (REPLAY_MATCH_OK ticks=600 hashes=20 appliedOrders=4)
+    PASS replay file: a mid-match recording captures its order
+    PASS replay file: a recording that starts from a saved world reproduces it (REPLAY_MATCH_OK ticks=480 hashes=10 appliedOrders=1)
+    PASS replay file: seeking to the end reproduces the recording (REPLAY_MATCH_OK ticks=600 hashes=20 appliedOrders=4)
+    PASS replay file: seeking backwards restarts and stays verified
+    PASS replay file: seeking forward again reproduces the same world at the end
+    PASS replay file: seeking to the same tick twice gives the same world
+    PASS replay file: next and previous order ticks bracket the current position
+    PASS replay file: two recordings saved in the same second get separate files
+    PASS replay file: a saved recording carries a checksum of its inputs
+    PASS replay file: an altered recording is reported as damaged rather than replayed as a match
+    PASS replay file: a recording's file checksum can be reported for sharing
+    PASS replay file: a divergent replay reports the order that preceded the split (after 00:04 move unit 2 -> (14,12))
+    PASS replay file: a diverging replay writes a diagnostics bundle (20260913-032659-divergence-tick150.json)
+    PASS replay file: the bundle names the divergent tick and both hashes
+    PASS replay file: the bundle lists the recorded orders around the split
+    PASS replay file: the bundle snapshots both teams and the living units
+    PASS replay file: the bundle records the recording's digest status and file checksum
+    PASS replay file: the diagnostics bundle reads back for display (diverged at 00:05 / Ashen Crossing / 4 inputs / 20s / digest ok / Legacy: 1200 credits, 3 alive  Legacy: 440 credits, 3 alive / reason check fixture / after 00:04 move unit 2 -> (14,12) / units: Infantry×4, Base×2, Harvester×2, Refinery×1, PowerPlant×1, Barracks×1)
+    PASS replay file: a comparison counts every recorded order into the per-minute buckets
+    PASS replay file: a comparison reports the action mix and the first order time
+    PASS replay file: identical recordings are compared without inventing differences
+    PASS replay file: a comparison report is written and read back with the same numbers
+    PASS plateau: authored height and ramp cells are visible to the rules
+    PASS plateau: a plain cell cannot step straight up a two-level cliff
+    PASS plateau: the ramp staircase joins the plain to the high ground one level at a time
+    PASS plateau: movement refuses a cliff step from the plain
+    PASS plateau: ordinary plain movement and the first ramp step remain available
+    PASS plateau: a route to the top exists through the ramp
+    PASS plateau: every step of the route is legal terrain height
+    PASS plateau: the route actually climbs onto the high ground
+    PASS plateau: the route ends on the plateau top
+    PASS plateau: a two-level step is a cliff
+    PASS plateau: a ramp beside a cliff still joins one level
+    PASS plateau: high ground sees further than the plain (97 -> 137)
+    PASS plateau: injected elevation is fixture state, so a restored world uses the map's own heights
+    PASS plateau: a map definition's plateaus and ramps reach the rules
+    PASS plateau: authored cliffs block and authored ramps join
+    PASS hierarchical: a long cross-map order is served hierarchically (140 waypoints)
+    PASS hierarchical: the route ends at the requested destination
+    PASS hierarchical: every step of the route is walkable, adjacent and legal terrain height
+    PASS hierarchical: the route is never shorter than the optimal flat route (140 vs 140)
+    PASS hierarchical: the route stays within half again of the optimal length (140 vs 140)
+    PASS hierarchical: the same query returns the same route
+    PASS hierarchical: a route still exists around a building wall
+    PASS hierarchical: the route does not cross the building wall
+    PASS hierarchical: a route across a plateau exists through its ramp
+    PASS hierarchical: the plateau crossing only steps between heights at the ramp
+    PASS hierarchical: a short hop is served by the flat search (4 waypoints)
+    PASS hierarchical: an explicit exclusion keeps using the flat search
+    PASS skirmish compare: rows are classified as same/timeline/outcome (compared 3: same 1, timeline moved 1, outcome changed 1, order counts changed 0, recorded runs differing 0, missing 1+1, largest shift 50.0s (Split Basin Bastion))
+    PASS skirmish compare: a match present in only one log is reported as missing rather than as a change
+    PASS skirmish compare: the largest timeline shift is reported with its match
+    PASS skirmish compare: the report is written and read back with the same classification
+    PASS skirmish compare: per-match recordings add order counts and action mixes (4->7)
+    PASS skirmish compare: only matches whose order count actually changed are counted
+    PASS replay diff: identical recordings report every sample identical (identical for 4 samples (00:04))
+    PASS replay diff: the first differing sample is named with both hashes (first difference at 00:03 after 2 identical samples (A 0000000000000003 vs B 0000000000000009))
+    PASS replay diff: the divergent moment is shown with the orders around it on both sides
+    PASS replay diff: recordings of different lengths are reported as such
+    PASS replay diff: the report is written and read back with the same first difference
+    PASS replay storage: pruning keeps the newest files and reports what it freed (pruned 3 file(s), freed 0.0 MB, 0.0 MB kept)
+    PASS replay storage: a preview reports what a cleanup would remove without deleting (pruned 1 file(s), freed 0.0 MB, 0.0 MB kept)
+    PASS replay storage: pruning respects a size budget (pruned 2 file(s), freed 0.0 MB, 0.0 MB kept)
+    PASS replay storage: the retention policy round-trips through its config file (keep 7 recordings, 3 of each report kind and 9 benchmark files, at most 64 MB)
+    PASS replay storage: restoring the policy writes it back unchanged
+    PASS replay storage: usage reports the file count and size of a folder
+    PASS plateau authoring: at least one shipped map carries authored elevation
+    PASS plateau authoring Mesa Shelf: the map has high ground the rules can see (196 cells at level 2+)
+    PASS plateau authoring Mesa Shelf: elevation covers walkable land only, never rock or water
+    PASS plateau authoring Mesa Shelf: every ramp cell sits on a height boundary rather than in flat ground
+    PASS plateau authoring Mesa Shelf: every ramp cell is raised, so a flagged flat cell cannot pass as a ramp
+    PASS plateau authoring Mesa Shelf: every ramp cell sits on a height boundary rather than in flat ground
+    PASS plateau authoring Mesa Shelf/team 0: the relay is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 0: the enemy base is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 0: every deposit is reachable, including ore on the mesa
+    PASS plateau authoring Mesa Shelf/team 1: the relay is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 1: the enemy base is reachable through the ramps
+    PASS plateau authoring Mesa Shelf/team 1: every deposit is reachable, including ore on the mesa
+    PASS plateau authoring Mesa Shelf: every high cell is reachable on foot through the ramps
+    PASS plateau authoring Mesa Shelf: the map defines exactly the 4 deposits the simulation uses (found 4)
+    PASS plateau authoring Mesa Shelf: a restored world derives the same elevation from the map
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    PASS localization: the bundled table carries 695 entries
+    PASS localization: English mode returns the source text unchanged
+    PASS localization: Simplified Chinese can be selected
+    PASS localization: a known key returns Chinese text
+    PASS localization: a missing key falls back to the English source instead of a placeholder
+    PASS localization: translated values carry Chinese characters ()
+    PASS localization: en round-trips through the settings file
+    PASS localization: en has a display name
+    PASS localization: zh_Hans round-trips through the settings file
+    PASS localization: zh_Hans has a display name
+    PASS localization: common Chinese locale spellings select Chinese
+    PASS localization: an unsupported locale falls back to English
+    PASS localization: an empty setting falls back to English
+    PASS localization: binding translates buttons and rendered sentences
+    PASS localization: a label the game fills itself stays unmanaged and is never blanked
+    PASS localization: switching back to English restores every bound control exactly
+    PASS localization: switching to Chinese re-renders live sentences and leaves dynamic labels alone
+    PASS localization: verification counts bound controls only (2 bound, 0 mismatched)
+    PASS localization: the bound-control walk finds every bound label under a root
+    PASS localization: a known phrase is translated through Maybe
+    PASS localization: unknown free text is shown as written and not recorded
+    PASS localization: a fallback is recorded once so the audit can report it
+    PASS localization: English unit actions and reasons must not pick up Chinese translations
+    PASS superweapon: the storm conduit requires a completed vehicle factory
+    PASS superweapon: the gate opens once the factory stands
+    PASS superweapon: the conduit is offered in the build catalog
+    PASS superweapon: the conduit draws power, so a blackout can stop it
+    PASS superweapon: a completed conduit charges over time
+    PASS superweapon: a fresh conduit is not ready
+    PASS superweapon: the charge completes after the full timer
+    PASS superweapon: a blackout stops the storm without losing the charge
+    PASS superweapon: losing the conduit loses the charge
+    PASS superweapon: a replacement conduit starts the charge again
+    PASS superweapon: the storm refuses an off-map target
+    PASS superweapon: a charged conduit casts the storm
+    PASS superweapon: casting consumes the charge
+    PASS superweapon: an uncharged conduit cannot cast again
+    PASS superweapon: the strike telegraphs before it lands
+    PASS superweapon: nothing is damaged during the build-up
+    PASS superweapon: buildings inside the radius take damage
+    PASS superweapon: ground units inside the radius take heavy damage
+    PASS superweapon: vehicles inside the radius take damage
+    PASS superweapon: aircraft fly through the storm untouched
+    PASS superweapon: units outside the radius are unharmed
+    PASS superweapon: the caster's own units in the area are unharmed
+    PASS superweapon: power inside the radius is knocked out
+    PASS superweapon: the storm ends and clears itself
+    PASS superweapon: killing the conduit cancels the storm before it strikes
+    PASS superweapon: the computer waits after the charge completes
+    PASS superweapon: a visible cluster is worth a storm
+    PASS superweapon: the computer still finds the better cluster
+    PASS superweapon: the computer casts its charged storm
+    PASS superweapon: the charge and the strike in flight survive a save and load
+    PASS superweapon: the marked target survives the round trip
+    PASS superweapon: the player's storm call is recorded as a replay input
+    PASS superweapon: replaying the input reproduces the same strike
+    PASS warhead: the missile silo requires a completed vehicle factory
+    PASS warhead: the silo is offered in the build catalog
+    PASS warhead: the silo draws power, so a blackout can stop it
+    PASS warhead: the warhead takes longer to charge than the storm
+    PASS warhead: a completed silo charges over time
+    PASS warhead: the charge completes after the full timer
+    PASS warhead: a blackout stops the launch without losing the charge
+    PASS warhead: losing the silo loses the charge
+    PASS warhead: the launch refuses an off-map target
+    PASS warhead: a charged silo launches
+    PASS warhead: the missile is a cruise missile, so missile defense can engage it
+    PASS warhead: the missile flies for eight seconds
+    PASS warhead: launching consumes the charge
+    PASS warhead: a launched warhead is in the air, not resolved instantly
+    PASS warhead: the interception fixture launched
+    PASS warhead: missile defense engaged the warhead
+    PASS warhead: the intercepted missile is gone from the air
+    PASS warhead: an intercepted warhead leaves no radiation
+    PASS warhead: an intercepted warhead does no blast damage
+    PASS warhead: the blast fixture launched
+    PASS warhead: the missile lands and detonates
+    PASS warhead: a ground unit at the centre is destroyed
+    PASS warhead: a ground unit near the edge is damaged
+    PASS warhead: a ground unit outside the radius is unharmed
+    PASS warhead: at the centre even half the blast destroys an aircraft
+    PASS warhead: aircraft at the edge take exactly half the ground damage (77 vs 154)
+    PASS warhead: the blast leaves a radiation zone
+    PASS warhead: unlike the storm, the warhead damages the launcher's own units too
+    PASS warhead: units inside the radiation zone keep taking damage
+    PASS warhead: radiation expires
+    PASS warhead: the computer waits after the charge completes
+    PASS warhead: a visible cluster is worth a warhead
+    PASS warhead: the computer launches its charged warhead
+    PASS warhead: the save fixture launched
+    PASS warhead: a warhead in flight survives save and load
+    PASS warhead: the charge survives save and load
+    PASS warhead: the recording fixture launched
+    PASS warhead: the launch is recorded as a replay input
+    PASS warhead: replaying the input launches the same warhead
+    PASS superweapon powers: Bastion may build the storm and the dome
+    PASS superweapon powers: Bastion is refused the warhead and the chrono chamber before any other reason
+    PASS superweapon powers: Veil may build the warhead and the chrono chamber
+    PASS superweapon powers: Veil is refused the storm and the dome
+    PASS superweapon powers: each faction owns exactly two superweapon buildings
+    PASS superweapon powers: ChronoChamber requires a completed vehicle factory
+    PASS superweapon powers: ChronoChamber is offered in the build catalog
+    PASS superweapon powers: ChronoChamber draws power, so a blackout can stop it
+    PASS superweapon powers: FieldEmitter requires a completed vehicle factory
+    PASS superweapon powers: FieldEmitter is offered in the build catalog
+    PASS superweapon powers: FieldEmitter draws power, so a blackout can stop it
+    PASS superweapon powers: the charges escalate from the field to the chrono shift to the storm
+    PASS superweapon powers: both buildings charge over time
+    PASS superweapon powers: both charges complete
+    PASS superweapon powers: a blackout stops both powers without losing the charge
+    PASS superweapon powers: losing a building loses its charge
+    PASS superweapon powers: the shift picks exactly 6 units
+    PASS superweapon powers: only ground units are shifted
+    PASS superweapon powers: aircraft and buildings stay put
+    PASS superweapon powers: a charged chamber shifts
+    PASS superweapon powers: the shift telegraphs before it lands
+    PASS superweapon powers: nobody moves during the build-up
+    PASS superweapon powers: the travellers arrive at the marked point
+    PASS superweapon powers: arrivals are briefly stunned
+    PASS superweapon powers: the aircraft did not move
+    PASS superweapon powers: the shift consumes the charge
+    PASS superweapon powers: a charged emitter raises the field
+    PASS superweapon powers: the dome is up immediately
+    PASS superweapon powers: units and buildings inside the dome take no damage
+    PASS superweapon powers: units outside the dome take damage normally
+    PASS superweapon powers: the dome does not protect the enemy
+    PASS superweapon powers: the warhead fixture raised a dome
+    PASS superweapon powers: a dome absorbs a warhead blast
+    PASS superweapon powers: the dome expires
+    PASS superweapon powers: damage lands again once the dome is gone
+    PASS superweapon powers: the collapse fixture raised a dome
+    PASS superweapon powers: a dome protects the emitter standing inside it
+    PASS superweapon powers: once the dome lapses the emitter can be destroyed
+    PASS superweapon powers: the second dome was raised away from the emitter
+    PASS superweapon powers: destroying an emitter outside its dome collapses the dome
+    PASS superweapon powers: the computer does not raise a dome with nothing to defend
+    PASS superweapon powers: a threatened cluster is worth a dome
+    PASS superweapon powers: the computer raises its dome
+    PASS superweapon powers: the computer does not shift two units
+    PASS superweapon powers: a hurt group is worth a shift
+    PASS superweapon powers: the save fixture cast both powers
+    PASS superweapon powers: a dome and a shift in flight survive save and load
+    PASS superweapon powers: the recording fixture cast both powers
+    PASS superweapon powers: both casts are recorded as replay inputs
+    PASS superweapon powers: replaying the inputs reproduces both casts
+    PASS strike aircraft: both are produced by the drone bay
+    PASS strike aircraft: the fighter additionally needs a factory
+    PASS strike aircraft: the gunship additionally needs a barracks
+    PASS strike aircraft: both appear in the recruit catalog
+    PASS strike aircraft: both are air units
+    PASS strike aircraft: neither can attack aircraft
+    PASS strike aircraft: a drone bay alone cannot build the fighter
+    PASS strike aircraft: barracks plus drone bay is enough for the gunship
+    PASS strike aircraft: the fighter is much faster than the Hornet
+    PASS strike aircraft: the gunship is slower than the Hornet
+    PASS strike aircraft: only the fighter has a minimum range
+    PASS strike aircraft: the fighter reloads slowly
+    PASS strike aircraft: the gunship fires in bursts
+    PASS strike aircraft: the gunship is tougher than the Hornet
+    PASS strike aircraft: the fighter releases its bomb on the attack run
+    PASS strike aircraft: firing starts a pass that lasts over a second
+    PASS strike aircraft: the pass has a unit heading to fly out on
+    PASS strike aircraft: the fighter ends its pass on the far side of the target
+    PASS strike aircraft: the fighter keeps flying out along its pass heading
+    PASS strike aircraft: inside its minimum range the fighter holds its bomb
+    PASS strike aircraft: the run started at range
+    PASS strike aircraft: a Sentinel array engages both
+    PASS strike aircraft: an interceptor engages both
+    PASS strike aircraft: neither aircraft can shoot back at an interceptor
+    PASS strike aircraft: a tank cannot board a lifter
+    PASS strike aircraft: infantry board a lifter
+    PASS strike aircraft: the lifter holds exactly 4 passengers
+    PASS strike aircraft: the passengers left the world
+    PASS strike aircraft: boarding does not disturb vision
+    PASS strike aircraft: passengers inside a lifter take no damage
+    PASS strike aircraft: the lifter itself can be attacked
+    PASS strike aircraft: a loaded lifter unloads
+    PASS strike aircraft: unloading returns the passengers to the world
+    PASS strike aircraft: the lifter can be loaded a second time
+    PASS strike aircraft: a destroyed lifter leaves no cargo behind
+    PASS strike aircraft: the cargo is lost with the lifter (6 on the field, 6 before)
+    PASS strike aircraft: the computer recruits a strike aircraft once its tech is up
+    PASS strike aircraft: the director pass did not damage the world
+    PASS shell evasion: tactical unit reacts to visible impact
+    PASS shell evasion: basic level and manual control are respected
+    PASS shell evasion: stale reply cannot cancel dodge
+    PASS shell evasion: active dodge does not churn orders
+    PASS shell evasion: actual movement avoids damage while stationary units are hit
+    PASS siege counter: scouted artillery destroys powered photon array outside beam range
+    PASS shell evasion: miner retains cargo during dodge
+    PASS shell evasion: saved miner resumes work and delivers cargo without model
+    PASS shell evasion: standing ground mission is remembered
+    PASS shell evasion: saved strike mission resumes after dodge
+    PASS shell evasion: explicit new order cancels pending mission resume
+    PASS ground rules: dispersed reserves receive a reachable regroup route
+    PASS ground rules: ongoing regroup travel is preserved
+    PASS ground rules: saved regroup route resumes without replacement
+    PASS ground rules: visible base raid interrupts regroup travel
+    PASS ground rules: interrupted regroup resumes offensive after base threat ends
+    PASS ground rules: dispersed reserves actually converge and launch an attack
+    PASS ground rules: undersized group waits and player lock is excluded
+    PASS ground rules: model defense is preserved
+    PASS ground rules: no opening rush
+    PASS ground rules: distant rally travel is not interrupted
+    PASS ground rules: assembled squad receives attack move
+    PASS ground rules: stale model result cannot undo launch
+    PASS ground rules: active mission does not churn revisions
+    PASS ground rules: standing order moves actual ground units
+    PASS ground rules: fresh model tactics can replace standing mission
+    PASS relay mission: capturers and ground escorts receive reachable central objectives
+    PASS relay mission: old model result cannot cancel assignment
+    PASS relay mission: in-progress capture does not churn orders
+    PASS relay mission: saved team actually captures, garrisons infantry and advances armor
+    PASS relay mission: surviving garrison responds to ownership loss
+    PASS relay mission: surviving escorts regroup when all capturers are lost
+    PASS relay mission: capture completion preserves explicit model replacement
+    PASS relay recovery: an unseen resource cannot trigger an economic mission
+    PASS relay recovery: a productive home economy retains ordinary squad assembly
+    PASS relay recovery: a depleted economy does not wait for four troops it cannot afford
+    PASS relay budget: actual salvage pays for a queued capturer without free income
+    PASS relay budget: queued recovery does not trigger another sale
+    PASS relay budget: preserves structures with a healthy capturer
+    PASS relay budget: a wounded retreating capturer cannot block a paid replacement before recovery
+    PASS relay budget: preserves structures at the population cap
+    PASS relay budget: preserves structures while income is returning
+    PASS relay budget: preserves structures without known forward ore
+    PASS relay budget: preserves structures under observed attack
+    PASS placement exposure: known tank coverage is advisory and keeps legal construction available
+    PASS placement exposure: hidden attackers do not leak through warning
+    PASS placement exposure: intervening ridge blocks direct ground fire
+    PASS placement exposure: air-only interceptor cannot threaten construction
+    PASS placement exposure: missile minimum range is respected
+    PASS placement exposure: visible cruise missile coverage crosses terrain
+    PASS defense coverage: ridge blocks the core approach while clear flank remains covered
+    PASS defense coverage: explored cell classification follows actual weapon range and terrain line
+    PASS defense coverage: unseen intervening terrain is omitted and cannot reveal hidden rocks
+    PASS defense coverage: actual turret damages clear target and cannot fire across ridge
+    PASS artillery rally: factory accepts paid siege production
+    PASS artillery rally: produced crawler travels without deploying and actually arrives
+    PASS artillery rally: arrival still requires deployment time
+    ARTILLERY_RALLY deployment=4.50 action=move source=Rally targetHp=472.0
+    PASS artillery rally: saved stationary crawler deploys and damages visible target without another order
+    PASS expanded map 0: 1728 playable cells and 33-tile core separation
+    PASS expanded map 0/0: distant enemy, relay and every deposit have land routes
+    PASS expanded map 0/0: own economy known; enemy core remains concealed
+    PASS expanded map 0/1: distant enemy, relay and every deposit have land routes
+    PASS expanded map 0/1: own economy known; enemy core remains concealed
+    PASS expanded map 0: relay reveals its actual sector and enables forward ore construction
+    PASS expanded map 0: save roundtrip retains geometry, starts and relay vision
+    EXPANDED_ECONOMY map=0 earned=3200 produced=21 units=Base:(40, 18):(40, 18):cargo0:path0:Awaiting local AI orders;Harvester:(38.16604, 21.462105):(37, 21):cargo0:path1:Cargo delivered;Refinery:(37, 21):(37, 21):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 15):(37, 15):cargo0:path0:Awaiting local AI orders;Barracks:(42, 15):(42, 15):cargo0:path0:Awaiting local AI orders;Harvester:(40.005924, 22.83895):(40, 24):cargo40:path0:Extracting ore;Factory:(42, 21):(42, 21):cargo0:path0:Awaiting local AI orders
+    PASS expanded map 0: opponent delivers ore and produces a paid army by 150 seconds
+    PASS legacy map 0: v2 save restores exact compact terrain and coordinates
+    PASS expanded map 1: 1728 playable cells and 33-tile core separation
+    PASS expanded map 1/0: distant enemy, relay and every deposit have land routes
+    PASS expanded map 1/0: own economy known; enemy core remains concealed
+    PASS expanded map 1/1: distant enemy, relay and every deposit have land routes
+    PASS expanded map 1/1: own economy known; enemy core remains concealed
+    PASS expanded map 1: relay reveals its actual sector and enables forward ore construction
+    PASS expanded map 1: save roundtrip retains geometry, starts and relay vision
+    EXPANDED_ECONOMY map=1 earned=3200 produced=21 units=Base:(40, 18):(40, 18):cargo0:path0:Awaiting local AI orders;Harvester:(38.16604, 21.462105):(37, 21):cargo0:path1:Cargo delivered;Refinery:(37, 21):(37, 21):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 15):(37, 15):cargo0:path0:Awaiting local AI orders;Barracks:(42, 15):(42, 15):cargo0:path0:Awaiting local AI orders;Harvester:(40.005924, 22.83895):(40, 24):cargo40:path0:Extracting ore;Factory:(42, 21):(42, 21):cargo0:path0:Awaiting local AI orders
+    PASS expanded map 1: opponent delivers ore and produces a paid army by 150 seconds
+    PASS legacy map 1: v2 save restores exact compact terrain and coordinates
+    PASS expanded map 2: 1728 playable cells and 33-tile core separation
+    PASS expanded map 2/0: distant enemy, relay and every deposit have land routes
+    PASS expanded map 2/0: own economy known; enemy core remains concealed
+    PASS expanded map 2/1: distant enemy, relay and every deposit have land routes
+    PASS expanded map 2/1: own economy known; enemy core remains concealed
+    PASS expanded map 2: relay reveals its actual sector and enables forward ore construction
+    PASS expanded coast: connected 48-tile sea and legal land starts
+    PASS expanded map 2: save roundtrip retains geometry, starts and relay vision
+    EXPANDED_ECONOMY map=2 earned=3200 produced=21 units=Base:(40, 15):(40, 15):cargo0:path0:Awaiting local AI orders;Harvester:(38.16604, 18.462105):(37, 18):cargo0:path1:Cargo delivered;Refinery:(37, 18):(37, 18):cargo0:path0:Awaiting local AI orders;PowerPlant:(37, 12):(37, 12):cargo0:path0:Awaiting local AI orders;Barracks:(42, 12):(42, 12):cargo0:path0:Awaiting local AI orders;Harvester:(40.005924, 19.83895):(40, 21):cargo40:path0:Extracting ore;Factory:(42, 18):(42, 18):cargo0:path0:Awaiting local AI orders
+    PASS expanded map 2: opponent delivers ore and produces a paid army by 150 seconds
+    PASS legacy map 2: v2 save restores exact compact terrain and coordinates
+    PASS Large map catalog offers six choices and defaults to a large battlefield
+    PASS Large map 3: at least 4800 cells and 60-tile base separation
+    PASS Large map 3: starts and ore on usable land
+    PASS Large map 3/0: long enemy approach, relay and resource routes exist
+    PASS Large map 3/0: own ore known, enemy start concealed
+    PASS Large map 3/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 3/1: long enemy approach, relay and resource routes exist
+    PASS Large map 3/1: own ore known, enemy start concealed
+    PASS Large map 3/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 3: geometry survives save/load
+    PASS Large map 3: cover is symmetric for both sides
+    PASS Large map 3: water is symmetric for both sides
+    PASS Large map 3/0: the two home economies are equidistant from their own core
+    PASS Large map 3/1: the two home economies are equidistant from their own core
+    PASS Large map 3: at least four deposits
+    PASS Large map 3/0: the home sector has room to build
+    PASS Large map 3/1: the home sector has room to build
+    PASS Large map 3: invalid legacy geometry rejected explicitly
+    PASS Large map 3: both starting harvesters actually reach and collect ore
+    PASS Large map 4: at least 4800 cells and 60-tile base separation
+    PASS Large map 4: starts and ore on usable land
+    PASS Large map 4/0: long enemy approach, relay and resource routes exist
+    PASS Large map 4/0: own ore known, enemy start concealed
+    PASS Large map 4/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 4/1: long enemy approach, relay and resource routes exist
+    PASS Large map 4/1: own ore known, enemy start concealed
+    PASS Large map 4/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 4: geometry survives save/load
+    PASS Large map 4: cover is symmetric for both sides
+    PASS Large map 4: water is symmetric for both sides
+    PASS Large map 4/0: the two home economies are equidistant from their own core
+    PASS Large map 4/1: the two home economies are equidistant from their own core
+    PASS Large map 4: at least four deposits
+    PASS Large map 4/0: the home sector has room to build
+    PASS Large map 4/1: the home sector has room to build
+    PASS Large map 4: invalid legacy geometry rejected explicitly
+    PASS Large map 4: both starting harvesters actually reach and collect ore
+    PASS Large map 5: at least 4800 cells and 60-tile base separation
+    PASS Large map 5: starts and ore on usable land
+    PASS Large map 5/0: long enemy approach, relay and resource routes exist
+    PASS Large map 5/0: own ore known, enemy start concealed
+    PASS Large map 5/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 5/1: long enemy approach, relay and resource routes exist
+    PASS Large map 5/1: own ore known, enemy start concealed
+    PASS Large map 5/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 5: geometry survives save/load
+    PASS Large coast 5/0: a shipyard shore is available near the home core
+    PASS Large coast 5/1: a shipyard shore is available near the home core
+    PASS Large coast 5: both fleets can reach each other by sea
+    PASS Large map 5: cover is symmetric for both sides
+    PASS Large map 5: water is symmetric for both sides
+    PASS Large map 5/0: the two home economies are equidistant from their own core
+    PASS Large map 5/1: the two home economies are equidistant from their own core
+    PASS Large map 5: at least four deposits
+    PASS Large map 5/0: the home sector has room to build
+    PASS Large map 5/1: the home sector has room to build
+    PASS Large map 5: invalid legacy geometry rejected explicitly
+    PASS Large map 5: both starting harvesters actually reach and collect ore
+    PASS Large map 6: at least 4800 cells and 60-tile base separation
+    PASS Large map 6: starts and ore on usable land
+    PASS Large map 6/0: long enemy approach, relay and resource routes exist
+    PASS Large map 6/0: own ore known, enemy start concealed
+    PASS Large map 6/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 6/1: long enemy approach, relay and resource routes exist
+    PASS Large map 6/1: own ore known, enemy start concealed
+    PASS Large map 6/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 6: geometry survives save/load
+    PASS Large coast 6/0: a shipyard shore is available near the home core
+    PASS Large coast 6/1: a shipyard shore is available near the home core
+    PASS Large coast 6: both fleets can reach each other by sea
+    PASS Large map 6: cover is symmetric for both sides
+    PASS Large map 6: water is symmetric for both sides
+    PASS Large map 6/0: the two home economies are equidistant from their own core
+    PASS Large map 6/1: the two home economies are equidistant from their own core
+    PASS Large map 6: at least four deposits
+    PASS Large map 6/0: the home sector has room to build
+    PASS Large map 6/1: the home sector has room to build
+    PASS Large map 6: invalid legacy geometry rejected explicitly
+    PASS Large map 6: both starting harvesters actually reach and collect ore
+    PASS Large map 7: at least 4800 cells and 60-tile base separation
+    PASS Large map 7: starts and ore on usable land
+    PASS Large map 7/0: long enemy approach, relay and resource routes exist
+    PASS Large map 7/0: own ore known, enemy start concealed
+    PASS Large map 7/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 7/1: long enemy approach, relay and resource routes exist
+    PASS Large map 7/1: own ore known, enemy start concealed
+    PASS Large map 7/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 7: geometry survives save/load
+    PASS Large map 7: cover is symmetric for both sides
+    PASS Large map 7: water is symmetric for both sides
+    PASS Large map 7/0: the two home economies are equidistant from their own core
+    PASS Large map 7/1: the two home economies are equidistant from their own core
+    PASS Large map 7: at least four deposits
+    PASS Large map 7/0: the home sector has room to build
+    PASS Large map 7/1: the home sector has room to build
+    PASS Large map 7: invalid legacy geometry rejected explicitly
+    PASS Large map 7: both starting harvesters actually reach and collect ore
+    PASS Large map 8: at least 4800 cells and 60-tile base separation
+    PASS Large map 8: starts and ore on usable land
+    PASS Large map 8/0: long enemy approach, relay and resource routes exist
+    PASS Large map 8/0: own ore known, enemy start concealed
+    PASS Large map 8/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 8/1: long enemy approach, relay and resource routes exist
+    PASS Large map 8/1: own ore known, enemy start concealed
+    PASS Large map 8/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 8: geometry survives save/load
+    PASS Large map 8: cover is symmetric for both sides
+    PASS Large map 8: water is symmetric for both sides
+    PASS Large map 8/0: the two home economies are equidistant from their own core
+    PASS Large map 8/1: the two home economies are equidistant from their own core
+    PASS Large map 8: at least four deposits
+    PASS Large map 8/0: the home sector has room to build
+    PASS Large map 8/1: the home sector has room to build
+    PASS Large map 8: invalid legacy geometry rejected explicitly
+    PASS Large map 8: both starting harvesters actually reach and collect ore
+    PASS Large map 9: at least 4800 cells and 60-tile base separation
+    PASS Large map 9: starts and ore on usable land
+    PASS Large map 9/0: long enemy approach, relay and resource routes exist
+    PASS Large map 9/0: own ore known, enemy start concealed
+    PASS Large map 9/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 9/1: long enemy approach, relay and resource routes exist
+    PASS Large map 9/1: own ore known, enemy start concealed
+    PASS Large map 9/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 9: geometry survives save/load
+    PASS Large coast 9/0: a shipyard shore is available near the home core
+    PASS Large coast 9/1: a shipyard shore is available near the home core
+    PASS Large coast 9: both fleets can reach each other by sea
+    PASS Large map 9: cover is symmetric for both sides
+    PASS Large map 9: water is symmetric for both sides
+    PASS Large map 9/0: the two home economies are equidistant from their own core
+    PASS Large map 9/1: the two home economies are equidistant from their own core
+    PASS Large map 9: at least four deposits
+    PASS Large map 9/0: the home sector has room to build
+    PASS Large map 9/1: the home sector has room to build
+    PASS Large map 9: invalid legacy geometry rejected explicitly
+    PASS Large map 9: both starting harvesters actually reach and collect ore
+    PASS Large map 10: at least 4800 cells and 60-tile base separation
+    PASS Large map 10: starts and ore on usable land
+    PASS Large map 10/0: long enemy approach, relay and resource routes exist
+    PASS Large map 10/0: own ore known, enemy start concealed
+    PASS Large map 10/0: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 10/1: long enemy approach, relay and resource routes exist
+    PASS Large map 10/1: own ore known, enemy start concealed
+    PASS Large map 10/1: the relay unlocks at least two central deposits for forward construction
+    PASS Large map 10: geometry survives save/load
+    PASS Large map 10: cover is symmetric for both sides
+    PASS Large map 10: water is symmetric for both sides
+    PASS Large map 10/0: the two home economies are equidistant from their own core
+    PASS Large map 10/1: the two home economies are equidistant from their own core
+    PASS Large map 10: at least four deposits
+    PASS Large map 10/0: the home sector has room to build
+    PASS Large map 10/1: the home sector has room to build
+    PASS Large map 10: invalid legacy geometry rejected explicitly
+    PASS Large map 10: both starting harvesters actually reach and collect ore
+    PASS Medical recovery fixture reproduces unattainable naval saving target
+    PASS Wounded army gets an ordinarily paid repair rover before optional naval savings
+    PASS Queued repair rover prevents duplicate medical procurement
+    PASS Saved repair queue preserves duplicate protection
+    PASS Repair rover actually restores stranded troops using paid repairs
+    PASS Medical procurement preserves a minimum paid repair budget
+    PASS Healthy army does not trigger emergency medical procurement
+    PASS Medical procurement respects reserved population limit
+    SURFACE_CROSSING Tank obstruction=False a=(23.949823, 17.99619) path=0 b=(20.050177, 18.00381) path=0
+    PASS surface traffic Tank/False: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Tank/False: passing preserves both player destinations and ownership
+    SURFACE_CROSSING Tank obstruction=True a=(23.980093, 17.95152) path=0 b=(20.020916, 17.948587) path=0
+    PASS surface traffic Tank/True: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Tank/True: passing preserves both player destinations and ownership
+    SURFACE_CROSSING Harvester obstruction=False a=(23.950712, 17.996479) path=0 b=(20.049288, 18.003521) path=0
+    PASS surface traffic Harvester/False: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Harvester/False: passing preserves both player destinations and ownership
+    SURFACE_CROSSING Harvester obstruction=True a=(23.980066, 17.949955) path=0 b=(20.014942, 17.964148) path=0
+    PASS surface traffic Harvester/True: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Harvester/True: passing preserves both player destinations and ownership
+    SURFACE_CROSSING Tidebreaker obstruction=False a=(23.923029, 7.9940295) path=0 b=(20.076971, 8.005971) path=0
+    PASS surface traffic Tidebreaker/False: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Tidebreaker/False: passing preserves both player destinations and ownership
+    SURFACE_CROSSING Tidebreaker obstruction=True a=(23.977762, 7.941243) path=0 b=(20.016989, 7.9577427) path=0
+    PASS surface traffic Tidebreaker/True: opposing manual trips pass and arrive on legal terrain
+    PASS surface traffic Tidebreaker/True: passing preserves both player destinations and ownership
+    PASS surface traffic: batteries stopped to fire are not treated as opposing moving traffic
+    MINING_TRAFFIC wall=0 earned=3360 produced=22
+    PASS mining traffic 0: original head-on coastal geometry sustains income and paid production
+    PASS mining traffic 0: stays on legal terrain and preserves manual mining assignment
+    MINING_TRAFFIC wall=-1 earned=4160 produced=23
+    PASS mining traffic -1: original head-on coastal geometry sustains income and paid production
+    PASS mining traffic -1: stays on legal terrain and preserves manual mining assignment
+    MINING_TRAFFIC wall=1 earned=3360 produced=22
+    PASS mining traffic 1: original head-on coastal geometry sustains income and paid production
+    PASS mining traffic 1: stays on legal terrain and preserves manual mining assignment
+    PASS base defense: nearby guard intercepts visible raider before opening strike time
+    PASS base defense: player and model missions are preserved
+    PASS base defense: unchanged contact does not churn revisions
+    PASS base defense: stale inference cannot overwrite interception
+    PASS base defense: interception actually moves and damages the raider
+    PASS base defense: early contact loss returns to staging
+    PASS base defense: later incursion creates a new defense mission
+    PASS base defense: lost contact resumes strike without tracking hidden raider
+    PASS base defense: unarmed aircraft does not distract ground guards
+    PASS base defense: disabled computer does not redirect units
+    PASS ground recovery: damaged survivors keep recovering
+    PASS ground recovery: restored repaired survivors rejoin staging
+    PASS ground recovery: recovered squad resumes real strike mission
+    PASS ground recovery: recovered rover resumes repair work
+    PASS ground recovery: player unit awaits orders instead of attacking automatically
+    PASS ground recovery: explicit player retreat remains untouched
+    PASS ground recovery: fresh model retreat remains authoritative
+    PASS ground recovery: expired safe model retreat returns the squad to local operations
+    PASS ground recovery: model expiry does not send a critically wounded survivor back to battle
+    PASS repair cannot cross rock cover or charge for blocked work
+    PASS manual repair follows route around cover before restoring health
+    PASS nearest free building approach is isolated by rocks
+    PASS building approach chooses reachable alternative around obstruction
+    PASS repair AI assigns reachable building repair instead of discarding target
+    PASS repair rover follows detour and actually restores building health
+    PASS fully enclosed building has no fabricated approach route
+    PASS photon: requires completed factory
+    PASS photon: factory unlocks construction
+    PASS photon: visible charge precedes damage
+    PASS photon: save preserves charging progress
+    PASS photon: blackout interrupts charge without damage
+    PASS photon: charged beam damages armor and starts recovery
+    PASS photon: out-of-range target cancels charge
+    PASS photon: insufficient power cancels charge
+    PASS photon: aircraft are a counter, not valid targets
+    PASS photon: invalid saved charge rejected
+    PASS photon director: funds power before tower
+    PASS photon director: waits for pending power
+    PASS photon director: healthy economy builds defense
+    PASS photon director: protects operating reserve
+    PASS photon director: pending tower prevents duplicates
+    PASS photon: at most two partners focus a double-strength shot
+    PASS photon: nearest contributors consume their firing opportunity only
+    PASS photon: consumed contributors do not duplicate damage
+    PASS photon: blocked, disabled and cooling towers cannot contribute
+    PASS photon: unfinished arrays cannot amplify beams
+    PASS service: damaged tactical drone returns to friendly bay
+    PASS service: return mission produces actual flight toward bay
+    PASS service: repair journey owns unit while model waits
+    PASS service: assignment persists through save/load
+    PASS service: powered bay restores HP and charges exact cost
+    PASS service: disabled bay cannot repair
+    PASS service: repairs cannot overspend remaining funds
+    PASS service: no free repair when broke
+    PASS service: repaired Hornet resumes raid
+    PASS service: manual order cancels autonomous service
+    PASS service: destroyed bay releases waiting drone
+    PASS service: one bay repairs only one drone per tick
+    PASS service: low power slows repair to 35 percent
+    PASS service: overlapping bays cannot stack repairs on one drone
+    PASS service: active repair prevents simultaneous weapon fire
+    PASS service: leaving service range restores weapon fire
+    PASS service: eight returning drones finish repairs without crowding deadlock
+    PASS service: multi-drone cycle charges only restored health
+    PASS service: assigned bay can be salvaged during return
+    PASS service: save immediately after salvage resumes toward surviving bay
+    PASS service: replacement bay completes restored repair journey
+    PASS service: repaired scout resumes reconnaissance after saved bay replacement
+    PASS service: stale model reply cannot cancel resumed reconnaissance
+    PASS service: player hold supersedes repaired scout patrol without reassignment
+    PASS service: new return prefers working bay over closer disabled bay
+    PASS service: interrupted repair diverts to operational bay
+    PASS service: diversion rejects prior model reply
+    PASS service: all disabled bays wait without diversion loop
+    PASS blackout grid: funded production starts with full supply
+    PASS blackout grid: observed enemy generator accepts support target
+    PASS blackout grid: disabled generator slows remote factory without disabling it
+    PASS blackout grid: loading preserves loss of supply
+    PASS blackout grid: remote production advances at low-power rate
+    PASS blackout grid: expiry restores power and full production rate
+    PASS blackout grid: destroyed generator does not return after expiry
+    PASS support budget: visible generator and established army justify cast savings
+    PASS support budget: ground production preserves incomplete support fund
+    PASS support budget: director pays for visible generator strike at threshold
+    PASS support budget: cooldown releases savings
+    PASS support budget: visible base raid releases savings
+    PASS support budget: lost vision releases target instead of using explored memory
+    PASS support budget: damaged mining economy retains priority
+    PASS support budget: disabled caster cannot reserve money
+    PASS support budget: required missile technology keeps its funding priority
+    PASS support budget: relaxed difficulty respects later support timing
+    PASS support budget: initial air infrastructure may spend before optional support
+    PASS save backup: first save loads primary without inventing backup
+    PASS save backup: second save retains previous valid game
+    PASS save backup: recovery reports fallback and preserves damaged primary
+    PASS save backup: corrupt primary cannot replace good backup on next save
+    PASS save backup: rejected new state leaves both copies untouched
+    PASS save backup: missing primary can recover previous game
+    PASS save backup: incompatible primary can recover compatible backup
+    PASS save backup: two invalid copies fail instead of inventing a game
+    PASS save backup: failed backup replacement leaves current game intact
+    PASS save backup: no temporary files after completed writes
+    PASS core alert: opening state is silent
+    PASS core alert: enemy damage cannot reveal an alarm
+    PASS core alert: own damage triggers visible warning and sound
+    PASS core alert: repeated damage refreshes display without sound spam
+    PASS core alert: repair does not trigger and old warning expires
+    PASS core alert: later attack can sound again
+    PASS core alert: loaded damaged core starts without false warning
+    PASS core alert: match result supersedes core warning
+    PASS economy start: core, two guards, one harvester, $1200
+    PASS no free starting refinery
+    PASS AI opening guard task prevents early expedition
+    PASS harvester rejects enemy sector outside work radius
+    PASS factory prerequisite
+    PASS build radius enforced
+    PASS place power plant
+    PASS construction charges immediately and needs time
+    PASS construction blocks navigation
+    PASS overlapping building rejected
+    PASS construction completes and supplies power
+    PASS place refinery
+    PASS harvest, return and deposit credits
+    PASS ore is finite and extracted
+    PASS place barracks
+    PASS queue infantry
+    PASS unit cost reserved once
+    PASS queued unit cancellation fully refunds
+    PASS production spawns mobile unit
+    PASS factory unlocks after barracks
+    PASS power loss slows production
+    PASS low power production rate is 35 percent
+    PASS insufficient funds rejected
+    PASS destroyed footprint can be rebuilt
+    PASS construction cancellation refunds 75 percent
+    PASS friendly fire order rejected
+    PASS stale inference cannot override player
+    PASS active player objective protected
+    PASS movement completion restores autonomous eligibility
+    PASS basic AI cannot retreat
+    PASS Ollama can assign ore target
+    PASS tank cannot harvest
+    PASS path detours around walls
+    PASS army loss does not end economic match
+    PASS no old four-minute timeout
+    PASS core destruction settles match
+    PASS settled world freezes
+    PASS computer develops complete economic base
+    PASS computer earns and recruits using same rules
+    PASS rockets strongly counter armor
+    PASS rifles outperform rockets in infantry duel
+    PASS siege weapon specializes against structures
+    PASS siege cannot shoot inside minimum range
+    PASS siege must deploy before firing
+    PASS siege telegraphs impact before applying damage
+    PASS moving out of marked area dodges shell
+    PASS shell damages targets remaining in impact area
+    PASS movement resets siege deployment
+    PASS infantry accepts relay mission
+    PASS infantry captures after eight seconds
+    PASS relay retains central vision after squad leaves
+    PASS opposing presence contests relay
+    PASS recapture transfers vision away from old owner
+    PASS invalid relay target rejected
+    PASS save restores time and economy
+    PASS save restores pending production
+    PASS save preserves player authority and invalidates old revisions
+    PASS save restores shell and relay vision
+    PASS restored economy continues consistently
+    PASS unsupported save version rejected
+    PASS malformed save rejected
+    PASS completed blocked production remains loadable
+    PASS atomic save can be read without leftover temporary file
+    PASS original impact audio has deterministic nonempty PCM
+    PASS victory and defeat have distinct cues
+    PASS depleted miners do not navigate to unscouted enemy ore
+    PASS manual mining cannot target unknown deposit
+    PASS salvage refunds health-scaled structure and queued unit
+    PASS core cannot be salvaged
+    PASS computer salvages military assets to rebuild lost economy
+    PASS tutorial waits for actual selection
+    PASS tutorial waits for movement
+    PASS tutorial waits for real AI delegation after economy steps
+    PASS tutorial completes after delegation confirmation
+    PASS map starts and deposits avoid walls: Ashen Crossing
+    PASS map routes reach relay and all ore: 0 / 0
+    PASS map routes reach relay and all ore: 0 / 1
+    PASS alternative invasion route exists: 0
+    PASS map layout survives save/load: 0
+    PASS computer economy develops on map: 0
+    PASS map starts and deposits avoid walls: Split Basin
+    PASS map routes reach relay and all ore: 1 / 0
+    PASS map routes reach relay and all ore: 1 / 1
+    PASS alternative invasion route exists: 1
+    PASS map layout survives save/load: 1
+    PASS computer economy develops on map: 1
+    PASS map starts and deposits avoid walls: Tidal Reach
+    PASS map routes reach relay and all ore: 2 / 0
+    PASS map routes reach relay and all ore: 2 / 1
+    PASS alternative invasion route exists: 2
+    PASS map layout survives save/load: 2
+    PASS computer economy develops on map: 2
+    PASS maps have different navigable layouts
+    PASS factions trade armor against mobility
+    PASS support cannot target hidden terrain
+    PASS support charges once and schedules warning
+    PASS support cooldown rejects repeated casts
+    PASS pending support and cooldown survive save/load
+    PASS restored support activates once
+    PASS support warning precedes damage
+    PASS bastion pulse damages marked structures
+    PASS veil can call blackout
+    PASS blackout disables affected enemy building
+    PASS faction and blackout survive save/load
+    PASS blackout expires automatically
+    PASS destroying factory interrupts pending support
+    PASS neutral relay does not permit forward construction
+    PASS captured relay permits visible forward refinery
+    PASS unfinished refinery does not extend mining service
+    PASS completed forward refinery unlocks distant known ore
+    PASS forward mine delivers actual income
+    PASS relay loss removes construction rights but preserves existing economy
+    PASS lost-relay forward base persists across save/load
+    PASS destroyed forward refinery removes distant mining service
+    PASS computer invests in a scouted relay expansion
+    PASS wounded unit gets bounded scheduling priority
+    PASS manual authority excludes urgent unit from inference
+    PASS aging scheduler serves both full armies without mixing teams
+    PASS enemy base starts hidden
+    PASS unscouted expansion starts unknown
+    PASS scouting reveals enemy
+    PASS exploration persists while current sight closes
+    PASS hidden resource changes do not leak into intelligence
+    PASS rescouting refreshes depleted resource intelligence
+    PASS wall blocks line of fire
+    PASS AI cannot target unseen enemies
+    PASS mixed-team observation batch rejected before network
+    PASS accepted stable mission does not immediately requery model
+    PASS unchanged mission still receives periodic review
+    PASS damage during inference triggers reconsideration after reply
+    PASS new visible nearby threat triggers review
+    PASS events never override manually held units
+    PASS routine cargo changes do not cause redundant model calls
+    PASS load requires a fresh model review instead of stale session cache
+    PASS world snapshot includes only visible units within its bound
+    PASS compact table preserves every observed field and identity
+    PASS crowded observations remain bounded and unique
+    PASS buildings cannot crowd out threats beside separated batch members
+    PASS visible current target retained in crowded context
+    PASS empty observation batch safe
+    PASS surrender has an explicit defeat reason
+    PASS surrender freezes the world without destroying the command core
+    PASS settled result cannot be overwritten by surrender
+    PASS difficulty builds a funded economy: Standard
+    PASS difficulty survives save roundtrip: Standard
+    PRESSURE_SAMPLE Standard produced=23 reserved=28 credits=340
+    PASS difficulty builds a funded economy: Relaxed
+    PASS difficulty survives save roundtrip: Relaxed
+    PRESSURE_SAMPLE Relaxed produced=8 reserved=11 credits=2050
+    PASS difficulty builds a funded economy: Veteran
+    PASS difficulty survives save roundtrip: Veteran
+    PRESSURE_SAMPLE Veteran produced=25 reserved=31 credits=210
+    PASS older saves default to standard difficulty
+    PASS unsupported difficulty rejected without restoring
+    PASS relaxed army target includes reserved production across producers
+    PASS multiple refineries reserve only the missing harvester
+    PASS stale reply has distinct diagnostic reason
+    PASS manual authority distinguished from model rule failure
+    PASS hidden target rejection is distinguishable
+    PASS accepted reply clears rejection diagnostic
+    PASS new unit receives no pre-birth scheduling age
+    PASS continuous fresh replacements cannot starve an older waiting unit
+    PASS adaptive ordinary requests capped at eight
+    PASS support cohorts preserve oldest combat leader without mixing roles
+    PASS support cohort aged rover receives its own request
+    PASS support cohort does not take manual rover control
+    PASS urgent request excludes ordinary padding and opposing team
+    PASS adaptive scheduling respects manual control
+    PASS low health without visible weapon coverage does not shrink a batch
+    PASS older ordinary leader is served before urgency without burying urgent unit
+    PASS urgent batches cap at two eligible threatened units
+    PASS restored units start scheduling age in the new session
+    PASS crowded artillery observation retains a visible shootable building
+    PASS crowded medic observation retains nearby patient within shared bound
+    PASS role relevance never bypasses fog filtering
+    PASS targetless action rejects entity target without mutation: hold
+    PASS targetless action accepts sentinel: hold
+    PASS targetless action rejects entity target without mutation: advance
+    PASS targetless action accepts sentinel: advance
+    PASS targetless action rejects entity target without mutation: retreat
+    PASS targetless action accepts sentinel: retreat
+    PASS exactly overlapping held units separate
+    PASS crowd separation preserves manual orders and authority
+    PASS crowd separation keeps units on walkable cells
+    PASS group orders allocate distinct walkable destinations
+    PASS formation destinations are reachable by their assigned units
+    PASS formation completes movement into a compact separated group
+    CROWDED_BATTERY firstShell=3.00 targetHp=9610.0 deployment=18.27
+    PASS crowded held artillery settles and fires within ten seconds
+    PASS crowded battery group deals actual damage
+    PASS nonfatal damage does not create destruction feedback
+    PASS fatal damage creates one witnessed destruction event
+    PASS unseen enemy destruction stays unannounced to the player
+    PASS transient destruction events expire during play
+    PASS ground casualty leaves a scar after smoke expires
+    PASS battle scars preserve destruction visibility
+    PASS old battle scars expire instead of accumulating indefinitely
+    PASS threat facts count visible hostile weapon coverage only
+    PASS threat facts do not reveal enemies through fog
+    PASS threat facts respect blocked firing lines
+    PASS dead threats and artillery inside minimum range are excluded
+    PASS artillery coverage counts within its firing band
+    PASS keyed output preserves requested unit and revision
+    PASS keyed schema limits retreat per unit AI level without constraining tactical peers
+    PASS basic schema preserves multiple model-selected legal actions
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS keyed output rejects missing unknown duplicate or ambiguous fields
+    PASS action-only experiment preserves model identity and action without inventing a rationale
+    PASS compact reply preserves identity revision and model reason
+    PASS malformed compact contract rejected
+    PASS malformed compact contract rejected
+    PASS malformed compact contract rejected
+    TESTS_OK 1298
+--- end rule suite
+GATE PASS replay benchmark    4.8s  REPLAY_BENCHMARK_OK
+--- replay benchmark output (13 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    REPLAY_map3: entries=55 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=55
+    REPLAY_FILE_WRITTEN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260913-032713-Frontier-Expanse.json entries=55 hashes=90
+    REPLAY_3_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=b282199bb5652133 actual=423ffabfa54cc29f after 00:01 move unit 2 -> (14,36)
+    REPLAY_map7: entries=55 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=55
+    REPLAY_7_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=ad14b3456e3af703 actual=1f69ac4d49b32bf7 after 00:01 move unit 2 -> (11,30)
+    REPLAY_map9: entries=55 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=55
+    REPLAY_9_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=dfa4adab52b0f505 actual=977d82b180a79659 after 00:01 move unit 2 -> (14,36)
+    REPLAY_BENCHMARK_OK
+--- end replay benchmark
+GATE FAIL ui layout audit    8.5s  CAMERA_INPUT_OK: zoomed troop selection, scaled hit radius and actual power-plant placement
+--- ui layout audit output (63 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    DISPLAY_TRANSITION_OK: actual display control roundtrip, repeated input serialized
+    OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+    OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+    OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+    RESIZE_LAYOUT_OK window sizes (1920x1080->1706x960, 2560x1080->2275x960, 1600x1200->1536x1152, 1280x1024->1536x1228, 1024x768->1536x1152), sidebar/HUD/controls inside the window, battlefield and click mapping intact
+    SESSION_RESTORED map=3 faction=1 difficulty=0 model=Rules only (no model) manualTipSeen=False
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+    PAUSE_INTERACTION_OK: simulation freeze, drag cancellation, responsive bounds and keyboard resume
+    CONSTRUCTION_GUIDANCE_OK actual countdown, generator/refinery/barracks, destroyed work and power recovery
+    ECONOMY_GUIDANCE_OK: missing/queued harvester, fog-safe depletion and carried cargo
+    SAVE_ENTRY_OK: absent, valid summary, backup recovery and unreadable save; temporary files only
+    SAVE_RECOVERY_UI_OK: previous save restored paused, visible fallback notice, primary preserved, no inference before resume
+    CORE_ALERT_UI_OK: damage warning, world-label exclusion, camera locate at zoom and result suppression
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+    WINDOW_FOCUS_LOST running=True enabled=True at=0.07
+    FOCUS_PAUSE at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.07
+    BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss and Escape-to-menu
+    FIELD_MANUAL_OK: page switching, modal input, pause and resume state
+    QUIT_CANCEL_OK: warning, modal input and pause restoration
+    SYSTEM_QUIT_OK: OS close confirms, repeated requests preserve cancel/pause state
+    LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu
+    WINDOW_FOCUS_LOST running=True enabled=True at=0.00
+    FOCUS_PAUSE at=0.00
+    WINDOW_FOCUS_LOST running=True enabled=True at=0.00
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    MODAL_DRAG_OK manual, quit and settings clear interrupted drags
+    SETTINGS_SAVE_RECOVERY_OK: failed save stays open, retry persists preferences and resumes
+    CATALOG_CONDITIONS_OK: producer, terrain, capacity and power conditions fit; full descriptions retained
+    COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions
+    INTERCEPTOR_RECRUIT_OK: last row scroll visibility, no queue overlap, actual button production and cost
+    ATLAS_RECRUIT_OK: final troop row visible, factory production and price
+    AEGIS_BUILD_OK: last build row visible, button placement and construction cost
+    TRACKPAD_CAMERA_OK: pan, anchored pinch, HUD/minimap isolation and invalid-factor guard
+    BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels
+    BUILDING_CYCLE_OK actual Alt/Option input reaches rear, wraps and excludes destroyed buildings at three zooms
+    SHIPYARD_PICK_OK: roof, two piers and gantry selected through input; channel and empty corner rejected at four orientations and three zooms
+    CONTROL_GROUP_FOCUS_OK timed recall, centered camera and preserved zoom
+    CAMERA_INPUT_OK: zoomed troop selection, scaled hit radius and actual power-plant placement
+    Resize audit could not restore the window: (1706, 960) instead of (1600, 1000)
+    System.Exception: Left edge did not scroll left
+       at SignalFront.Main.AuditRa2Controls() in /Users/eevv/github/game/ra7/Scripts/Ra2ControlsAudit.cs:line 64
+       at SignalFront.Main.AuditUiLayout() in /Users/eevv/github/game/ra7/Scripts/UiLayoutAudit.cs:line 264
+--- end ui layout audit
+GATE PASS superweapon audit    1.8s  SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, sto
+--- superweapon audit output (12 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    SUPERWEAPON_AUDIT_DETAILS storm=300s/6t/120d warhead=420s/8s flight/7t/600d radiation=15s chrono=240s/2s build-up field=180s/12s dome/4t
+    SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter
+--- end superweapon audit
+GATE PASS strike air audit    1.5s  STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-de
+--- strike air audit output (12 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    STRIKE_AIR_AUDIT_DETAILS skyhammer=2.88 speed/14s reload/1.2t min marauder=1.44 speed/0.55s burst/160hp pass=3.1t->1.5t bursts=9
+    STRIKE_AIR_AUDIT_DETAILS lifter=4 capacity loaded=4
+    STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three
+--- end strike air audit
+GATE PASS terrain audit    3.8s  TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
+--- terrain audit output (22 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=1 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+    TERRAIN_FRAME terrain-occlusion-no-rock (1600, 1000)
+    TERRAIN_FRAME terrain-occlusion-rock (1600, 1000)
+    TERRAIN_OCCLUSION_OK behind=575/1216 front=0/30 opaque armor pixels (absence control verified) scale=1.04
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=1 highRuns=0 ramps=0 roads=3 decals=71 base=263d40
+    TERRAIN_FRAME terrain-occlusion-no-rock (1600, 1000)
+    TERRAIN_FRAME terrain-occlusion-rock (1600, 1000)
+    TERRAIN_OCCLUSION_OK behind=575/1216 front=0/30 opaque armor pixels (absence control verified) scale=1.04
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=4 highRuns=2 ramps=22 roads=3 decals=69 base=263d40
+    TERRAIN_FRAME terrain-height-levels (1600, 1000)
+    TERRAIN_HEIGHT_OK raisedRuns=2 runs=4 ramps=22
+    TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
+--- end terrain audit
+GATE PASS camera render audit    5.2s  CAMERA_RENDER_OK
+--- camera render audit output (13 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    CAMERA_FRAME camera-render-base zoom=1.000 size=(1280, 800)
+    CAMERA_FRAME camera-render-zoom zoom=2.500 size=(1280, 800)
+    CAMERA_FRAME camera-render-reset zoom=1.000 size=(1280, 800)
+    CAMERA_RENDER_OK
+--- end camera render audit
+GATE PASS menu and overlays    8.9s  CAMERA_FRAME menu-1920x810-SimplifiedChinese zoom=1.000 size=(1920, 810)
+--- menu and overlays output (35 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME menu-quick zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME overlay-settings zoom=1.000 size=(1600, 1000)
+    WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME overlay-provider zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME overlay-manual zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME menu-advanced zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME menu-quick-after-quit-cancel zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1280, 800) render=(1280, 800) expectedContent=(1280, 800)
+    CAMERA_FRAME menu-1280x800-English zoom=1.000 size=(1280, 800)
+    NATIVE_PIXELS window=(1280, 800) render=(1280, 800) expectedContent=(1280, 800)
+    CAMERA_FRAME menu-1280x800-SimplifiedChinese zoom=1.000 size=(1280, 800)
+    NATIVE_PIXELS window=(1920, 1080) render=(1920, 1080) expectedContent=(1920, 1080)
+    CAMERA_FRAME menu-1920x1080-English zoom=1.000 size=(1920, 1080)
+    NATIVE_PIXELS window=(1920, 1080) render=(1920, 1080) expectedContent=(1920, 1080)
+    CAMERA_FRAME menu-1920x1080-SimplifiedChinese zoom=1.000 size=(1920, 1080)
+    NATIVE_PIXELS window=(1920, 810) render=(1920, 810) expectedContent=(1920, 810)
+    CAMERA_FRAME menu-1920x810-English zoom=1.000 size=(1920, 810)
+    NATIVE_PIXELS window=(1920, 810) render=(1920, 810) expectedContent=(1920, 810)
+    CAMERA_FRAME menu-1920x810-SimplifiedChinese zoom=1.000 size=(1920, 810)
+    MENU_RENDER_OK quick/advanced pages captured, tab switch isolated, quit asks for confirmation and cancels back to the home screen
+--- end menu and overlays
+GATE PASS review panels    7.6s  CAMERA_FRAME review-replays-1280 zoom=1.000 size=(1600, 1000)
+--- review panels output (37 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-ai-rules zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-save-absent zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-save-valid zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-save-backup zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replays-empty zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replays-full zoom=1.000 size=(1600, 1000)
+    REPLAY_DIFF_SHOWN identical=False firstDifference=60
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replay-diff zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replay-comparison zoom=1.000 size=(1600, 1000)
+    REPLAY_DIAGNOSTICS_SHOWN path=/var/folders/dz/5mvl6d3937n0xdcx7ky841w40000gn/T/ra7-review-ui-1b52ae3d951d4d15b3804d2dff91766f/diagnostics.json divergentTick=60 units=0
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replay-diagnostics zoom=1.000 size=(1600, 1000)
+    REPLAY_DIAGNOSTICS_SHOWN path=/var/folders/dz/5mvl6d3937n0xdcx7ky841w40000gn/T/ra7-review-ui-1b52ae3d951d4d15b3804d2dff91766f/diagnostics.json divergentTick=60 units=0
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replay-orders-empty zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replay-orders zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME review-replays-1280 zoom=1.000 size=(1600, 1000)
+    REVIEW_UI_RENDER_OK: save states, full/empty replay browser, rules monitor, diff, comparison, diagnostics reopen, orders and minimum viewport; temporary files only
+--- end review panels
+GATE PASS debrief    4.1s  CAMERA_FRAME debrief-defeat zoom=1.000 size=(1600, 1000)
+--- debrief output (15 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    MATCH_END winner=0 time=82 decisions=0
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME debrief-training zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME debrief-defeat zoom=1.000 size=(1600, 1000)
+    DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility
+--- end debrief
+GATE PASS field manual    5.2s  CAMERA_FRAME field-manual-1280-en zoom=1.000 size=(1600, 1000)
+--- field manual output (38 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=263d40
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-0 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-1 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-2 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-3 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-4 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-5 zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-0-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-1-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-2-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-3-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-4-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-5-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-1280-zh zoom=1.000 size=(1600, 1000)
+    NATIVE_PIXELS window=(1600, 1000) render=(1600, 1000) expectedContent=(1600, 1000)
+    CAMERA_FRAME field-manual-1280-en zoom=1.000 size=(1600, 1000)
+    FIELD_MANUAL_RENDER_OK: six chapters in both languages, scroll reset and minimum viewport
+--- end field manual
+GATE PASS tutorial flow audit   95.8s  TUTORIAL_FLOW_OK: 22 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid co
+--- tutorial flow audit output (140 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=89.33231 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=0 faction=Bastion time=89.3 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=87.96567 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=0 faction=Veil time=88.0 earned=480 spent=1410 stages=11
+    TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=2b3a3d
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=89.33231 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=1 faction=Bastion time=89.3 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=87.96567 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=1 faction=Veil time=88.0 earned=480 spent=1410 stages=11
+    TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=3b3a32
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=86.19903 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=2 faction=Bastion time=86.2 earned=800 spent=1410 stages=11
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=84.83238 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=2 faction=Veil time=84.8 earned=800 spent=1410 stages=11
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=104.29875 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=3 faction=Bastion time=104.3 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=100.9988 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=3 faction=Veil time=101.0 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=99.33216 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=4 faction=Bastion time=99.3 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=96.665535 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=4 faction=Veil time=96.7 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=4a4238
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=101.16547 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=5 faction=Bastion time=101.2 earned=960 spent=1410 stages=11
+    TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=97.86552 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=5 faction=Veil time=97.9 earned=960 spent=1410 stages=11
+    TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=110.63199 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=6 faction=Bastion time=110.6 earned=800 spent=1410 stages=11
+    TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=106.332054 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=6 faction=Veil time=106.3 earned=800 spent=1410 stages=11
+    TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b6c4cf
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=100.098816 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=7 faction=Bastion time=100.1 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=97.23219 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=7 faction=Veil time=97.2 earned=640 spent=1410 stages=11
+    TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=cfa870
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=98.53217 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=8 faction=Bastion time=98.5 earned=960 spent=1410 stages=11
+    TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=95.76555 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=8 faction=Veil time=95.8 earned=800 spent=1410 stages=11
+    TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=3a352c
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=127.465065 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=9 faction=Bastion time=127.5 earned=1280 spent=1410 stages=11
+    TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=120.965164 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=9 faction=Veil time=121.0 earned=1120 spent=1410 stages=11
+    TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=5 decals=309 base=2b2530
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=94.432236 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=10 faction=Bastion time=94.4 earned=1280 spent=1410 stages=11
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    MATCH_END winner=0 time=91.698944 decisions=0
+    TUTORIAL_FLOW_CASE_OK map=10 faction=Veil time=91.7 earned=1280 spent=1410 stages=11
+    TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=4a4436
+    MATCH_START model=Rules only (no model) tactical=True
+    TUTORIAL_FLOW_OK: 22 map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation
+    DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+--- end tutorial flow audit
+GATE PASS naval training audit    2.0s  TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24
+--- naval training audit output (19 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=audit-model-no-network tactical=True
+    TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+    NAVAL_TRAINING_OK: real build, production, manual sailing, combat damage and paid repair; time=128.9, credits=1756
+    MATCH_END winner=0 time=128.86523 decisions=0
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    NAVAL_GRADUATION_OK: Tidal Reach rules-only skirmish, fresh economy and enabled opponent
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=263d40
+    TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=24404a
+    MATCH_START model=Rules only (no model) tactical=True
+    NAVAL_TRAINING_LIFECYCLE_OK: menu entry, victory, retry and ordinary skirmish reset
+--- end naval training audit
+GATE PASS music audit    1.0s  MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bou
+--- music audit output (8 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    MUSIC_LAYER_OK ambient frames=529200 peak=21298 rms=6299.7 stereo=true
+    MUSIC_LAYER_OK combat frames=529200 peak=21298 rms=5005.9 stereo=true
+    MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bounds
+--- end music audit
+GATE PASS quit flow audit    1.0s  
+--- quit flow audit output (6 lines)
+    Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+    
+    LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+    LOCALE_FONT_OK bundled CJK face is the default font
+    LOCALE_SETTING language=en saved=zh_Hans
+    QUIT_CONFIRM_SENT
+--- end quit flow audit
+GATE PASS packaged archive  134.5s  ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
+--- packaged archive output (16 lines)
+    ARCHIVE_RUNTIME architecture=host-default PATH=system-only external-dotnet-variables=removed
+    TESTS_OK 1298
+    ARCHIVE_UI_OK: sidebar, settings, camera input and minimap isolation
+    LOCALE_AUDIT_OK language=zh_Hans translated=695 bound=115
+    SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, storm damage and blackout, warhead flight with missile-defense interception, blast and radiation, chrono arrival, field immunity, save, computer use and every counter
+    STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three
+    ARCHIVE_MUSIC_OK: stereo score, volume, mute, warning ducking, combat/pause transitions and clean shutdown
+    ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects
+    ARCHIVE_TRAINING_OK: all 22 map/faction cases complete paid economy and command tutorial
+    ARCHIVE_NAVAL_TRAINING_OK: combat, paid service, retry and same-map rules-only graduation
+    ARCHIVE_NATIVE_DRONE_OK: cache initialized, rotor selection and orders at three zooms, max-zoom capture; bundle signature intact
+    ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact
+    ARCHIVE_ROTATION_OK: cached rendering, 18 roles, two teams, 360 headings and 240 critical views
+    ARCHIVE_ROTATION_OK: direct rendering, 18 roles, two teams, 360 headings and 240 critical views
+    ARCHIVE_MAP_PICKER_OK: 11 battlefield previews, native rendering, confirm applies and cancel closes
+    ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
+--- end packaged archive
+GATE PASS determinism 87 scripted result lines byte-identical
+RELEASE_SWEEP_FAILED 21/22 gates
+RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel execution, native Windows execution and Steam need credentials or hardware outside this repository (docs/SIGNING.md); human acceptance of feel, balance and art is not automatable.

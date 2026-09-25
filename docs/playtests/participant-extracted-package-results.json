@@ -1,0 +1,19 @@
+{
+  "scope": "Extracted ZIP from temporary directory, app file identity, codesign, natural two-owner match and full replay",
+  "passed": true,
+  "exitCode": 0,
+  "zipSha256": "60d66d08cb1fecfc9b4af70f6b396de023be5b39cf2b14c566abb02af4d62aed",
+  "replay": {
+    "result": "participant-replay",
+    "count": 2,
+    "coastal": false,
+    "samples": 224,
+    "ticks": 6682,
+    "hash": 11775842538377784005,
+    "path": ".build-cache/participant-ground-2-rotation-0-ffa-vision-False-rules-mixed-revision-1-1ec0e33db6104eadb5c720f7c2341d5f-replay.json"
+  },
+  "limitations": [
+    "Headless execution, not native mouse acceptance or performance.",
+    "Temporary extraction removed after successful verification."
+  ]
+}

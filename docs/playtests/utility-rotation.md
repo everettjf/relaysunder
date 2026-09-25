@@ -1,0 +1,11 @@
+# Continuous utility rotation repair
+
+Development resumed from the pushed 0.1.0 checkpoint. A complete native packaged Tidal Reach / Veil / Standard / fortified scripted match revealed 48 utility-vehicle triangulation errors despite the earlier eight-heading fixture passing. It ended by core destruction at 373.86 simulated seconds and the actual debrief replay succeeded. This is a failed rendering acceptance case, not a performance pass. Its reported frame median/P95 were 16.67/16.98 ms with a 1494.66 ms maximum, peak living mobiles 51, peak naval mobiles 2, sampled managed memory 10.1 MB and 4494 audio-active frames. Background diagnostic sampling and a source build occurred after detecting the error, so those frame values are not an isolated benchmark. Initial quiet redirected output was buffered; process sampling and subsequent flushed progress showed the game was running, not a proven startup hang.
+
+The repair uses explicit triangles for every convex utility cabin, glazing, hopper and ore face, reusing vertex/color buffers. Projected faces becoming edge-on no longer pass through polygon triangulation. Box faces already used this approach; the remaining separate faces were the gap. Gameplay and movement are unchanged.
+
+The native audit now renders 360 one-degree headings for both teams and both utility roles, in addition to empty/half/full cargo and normal/max zoom checkpoints. Both the corrected source and final packaged runs have UTILITY_ROTATION_SWEEP_OK, UTILITY_RENDER_OK and zero ERROR entries. The loaded capture was visually inspected. This bounded sweep does not replace a complete repaired-build native match or sustained combined model/audio/performance acceptance.
+
+The macOS native runner now treats any ERROR: in the transcript as failure even when Godot exits with code zero. The previous native-match audit demonstrated why exit status alone was insufficient. Its shell syntax is checked. The packaged 777-rule suite and independent archive/UI/tutorial/naval checks remain required; see utility-rotation-export.log and utility-rotation-archive.log.
+
+Next: repeat the complete native match using the repaired package without concurrent builds, followed by larger-army and optional-inference scenarios. Do not mark the broader performance gate complete from this repair.

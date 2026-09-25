@@ -1,0 +1,214 @@
+{
+  "completed_calls": 7,
+  "completed_requested_orders": 24,
+  "accepted_orders": 24,
+  "acceptance_fraction": 1.0,
+  "mean_call_seconds": 8.857142857142858,
+  "median_call_seconds": 8.6,
+  "p95_call_seconds": 11.8,
+  "mean_prefill_seconds": 4.312857142857143,
+  "mean_generation_seconds": 4.4871428571428575,
+  "request_counts_by_team": {
+    "0": 4,
+    "1": 24
+  },
+  "triggers": {
+    "Initial review": 24,
+    "Mining access changed": 1,
+    "Damage received": 1,
+    "Opening phase ended": 2
+  },
+  "rejection_reasons": {},
+  "network_or_format_errors": 0,
+  "unfinished_requests": 4,
+  "abandoned_or_failed_requests": 0,
+  "unmatched_responses": 0,
+  "oldest_scheduling_age": [
+    {
+      "unit": 5,
+      "team": 1,
+      "at": 177.4,
+      "scheduling_age": 55.1,
+      "priority": 55.1,
+      "trigger": "Opening phase ended"
+    },
+    {
+      "unit": 6,
+      "team": 1,
+      "at": 177.4,
+      "scheduling_age": 55.1,
+      "priority": 55.1,
+      "trigger": "Opening phase ended"
+    },
+    {
+      "unit": 4,
+      "team": 0,
+      "at": 168.4,
+      "scheduling_age": 51.8,
+      "priority": 51.8,
+      "trigger": "Mining access changed"
+    },
+    {
+      "unit": 25,
+      "team": 0,
+      "at": 168.4,
+      "scheduling_age": 51.8,
+      "priority": 51.8,
+      "trigger": "Damage received"
+    },
+    {
+      "unit": 33,
+      "team": 1,
+      "at": 177.4,
+      "scheduling_age": 50.2,
+      "priority": 50.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 34,
+      "team": 1,
+      "at": 177.4,
+      "scheduling_age": 49.2,
+      "priority": 49.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 29,
+      "team": 1,
+      "at": 155.6,
+      "scheduling_age": 39.1,
+      "priority": 39.1,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 30,
+      "team": 1,
+      "at": 155.6,
+      "scheduling_age": 39.1,
+      "priority": 39.1,
+      "trigger": "Initial review"
+    }
+  ],
+  "limitations": [
+    "scheduling_age includes idle time since birth/load or last request; it is not continuous due-queue residence. Legacy sinceRequest logs also include pre-birth time.",
+    "Unfinished, failed or abandoned batches do not enter the completed acceptance denominator.",
+    "Choose a single match/load segment: older logs lack MATCH_LOAD boundaries and IDs may be reused."
+  ],
+  "calls": [
+    {
+      "requested": 2,
+      "accepted": 2,
+      "seconds": 4.8,
+      "input_tokens": 926,
+      "output_tokens": 49,
+      "prefill_seconds": 2.45,
+      "generation_seconds": 2.25,
+      "units": [
+        4,
+        25
+      ],
+      "team": 0,
+      "at": 116.6
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 7.2,
+      "input_tokens": 1288,
+      "output_tokens": 77,
+      "prefill_seconds": 3.63,
+      "generation_seconds": 3.54,
+      "units": [
+        5,
+        6,
+        7,
+        13
+      ],
+      "team": 1,
+      "at": 122.4
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 8.6,
+      "input_tokens": 1158,
+      "output_tokens": 90,
+      "prefill_seconds": 4.4,
+      "generation_seconds": 4.18,
+      "units": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "team": 1,
+      "at": 130.6
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 11.7,
+      "input_tokens": 1180,
+      "output_tokens": 87,
+      "prefill_seconds": 5.44,
+      "generation_seconds": 6.19,
+      "units": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "team": 1,
+      "at": 132.0
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 9.9,
+      "input_tokens": 1183,
+      "output_tokens": 70,
+      "prefill_seconds": 5.24,
+      "generation_seconds": 4.59,
+      "units": [
+        24,
+        26,
+        27,
+        28
+      ],
+      "team": 1,
+      "at": 144.8
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 11.8,
+      "input_tokens": 1214,
+      "output_tokens": 86,
+      "prefill_seconds": 5.86,
+      "generation_seconds": 5.87,
+      "units": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "team": 1,
+      "at": 155.6
+    },
+    {
+      "requested": 2,
+      "accepted": 2,
+      "seconds": 8.0,
+      "input_tokens": 960,
+      "output_tokens": 71,
+      "prefill_seconds": 3.17,
+      "generation_seconds": 4.79,
+      "units": [
+        4,
+        25
+      ],
+      "team": 0,
+      "at": 168.4
+    }
+  ]
+}

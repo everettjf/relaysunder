@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 93
+DRAW_PHASE_MEANS waterMs=0.908 unitsMs=5.111 effectsFogMs=0.802 labelsMs=0.251; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=8.694 p95Ms=9.106 maxMs=10.351; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+FRAME_CPU_PHASES simulationMedianMs=2.971 simulationP95Ms=6.327 uiMedianMs=0.177 uiP95Ms=0.215; rendering callback and frame scheduling excluded from CPU phases
+RENDER_FRAME_PACING samples=1800 medianMs=17.37 p95Ms=20.60 maxMs=28.01 window=(3840, 2160) alive=132 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

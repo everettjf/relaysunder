@@ -1,0 +1,135 @@
+[
+  {
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 297,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 78.23,
+      "playerSecondRefinery": 90.77,
+      "team0Turret": 103.93,
+      "team1DroneBay": 120.1,
+      "team0DroneBay": 123.1,
+      "team0Hornet": 143.3,
+      "computerRelay": 166.51,
+      "team0CoreDamage": 277.42
+    },
+    "missileLaunches": [
+      0,
+      0
+    ]
+  },
+  {
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 276,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 77,
+      "playerSecondRefinery": 90.77,
+      "team0Turret": 103.93,
+      "team1DroneBay": 120.1,
+      "team0DroneBay": 123.1,
+      "team0Hornet": 143.3,
+      "computerRelay": 167.67,
+      "team0Atlas": 220.35,
+      "team0CoreDamage": 264.92
+    },
+    "missileLaunches": [
+      2,
+      0
+    ]
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 297,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 78.23,
+      "playerSecondRefinery": 90.77,
+      "team0Turret": 103.93,
+      "team1DroneBay": 120.1,
+      "team0DroneBay": 123.1,
+      "team0Hornet": 143.3,
+      "computerRelay": 166.51,
+      "team0CoreDamage": 277.42
+    },
+    "missileLaunches": [
+      0,
+      0
+    ]
+  },
+  {
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 276,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 77,
+      "playerSecondRefinery": 90.77,
+      "team0Turret": 103.93,
+      "team1DroneBay": 120.1,
+      "team0DroneBay": 123.1,
+      "team0Hornet": 143.3,
+      "computerRelay": 167.67,
+      "team0Atlas": 220.35,
+      "team0CoreDamage": 264.92
+    },
+    "missileLaunches": [
+      2,
+      0
+    ]
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 277,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 76.97,
+      "playerSecondRefinery": 90.77,
+      "team0Turret": 103.93,
+      "team0DroneBay": 120.07,
+      "team1DroneBay": 120.1,
+      "team0Hornet": 140.3,
+      "team0Atlas": 205.35,
+      "team0Shipyard": 207.32,
+      "team1Shipyard": 246.36,
+      "team0CoreDamage": 250.82
+    },
+    "missileLaunches": [
+      7,
+      0
+    ]
+  },
+  {
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 374,
+    "Finished": true,
+    "winner": 1,
+    "milestones": {
+      "playerRelay": 75.23,
+      "playerSecondRefinery": 87.73,
+      "team0Turret": 103.93,
+      "team0DroneBay": 120.07,
+      "team1DroneBay": 120.1,
+      "team0Hornet": 140.3,
+      "team0Shipyard": 201.31,
+      "team1Shipyard": 234.35,
+      "team1Tidebreaker": 276.35,
+      "team1Atlas": 313.74,
+      "team0CoreDamage": 331.57
+    },
+    "missileLaunches": [
+      0,
+      0
+    ]
+  }
+]

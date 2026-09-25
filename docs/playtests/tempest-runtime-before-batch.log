@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=180.01
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=0.800 size=(3840, 2160)
+RENDER_WORKLOAD scenario=tempest waterTiles=1920 initialAir=7 initialSea=0 initialGround=47 initialBuildings=19
+DEFENSE_WORKLOAD sentinels=0 visibleSentinels=0
+SCOUT_ROUTING_WORKLOAD activeFrames=1800 maxWaypoints=1
+RENDER_MIN_MOBILE 54
+WATER_PHASE_MEANS colorMs=0.095 meshSubmitMs=0.047 shoreMs=0.036 rippleMs=6.140
+DRAW_PHASE_MEANS waterMs=6.318 unitsMs=2.476 effectsFogMs=1.940 labelsMs=0.028; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=11.762 p95Ms=12.684 maxMs=20.053; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RUNTIME_CPU_PHASE processMedianMs=1.639 processP95Ms=5.178 simulationSeconds=34.51 audioActiveFrames=1164 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_FRAME_PACING samples=1800 medianMs=18.86 p95Ms=22.63 maxMs=36.42 window=(3840, 2160) alive=74 initialAir=7 initialGround=47 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=1.609 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=0.800 size=(3840, 2160)
+CAMERA_RENDER_OK

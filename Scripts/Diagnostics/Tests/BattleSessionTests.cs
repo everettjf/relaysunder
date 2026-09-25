@@ -1,0 +1,39 @@
+using Godot;
+using System;
+using System.Linq;
+
+namespace SignalFront;
+
+public static class BattleSessionTests
+{
+    public static void Run(Action<bool,string> check)
+    {
+        foreach(bool participants in new[]{false,true})
+        {
+            var world=new Simulation(participants:participants?MatchParticipants.FreeForAll(2):null) { ComputerEnabled=false };
+            var session=new BattleSession { World=world,Running=true };
+            var recorder=new ReplayRecorder();
+            recorder.Start(world,"Rules only (no model)",true,1,false);
+            var unit=world.Units.First(u=>u.Team==0&&u.Kind==Kind.Infantry);
+            world.Order(unit,"move",-1,unit.Position+new Vector2(2,0),"session replay test",true);
+            for(int frame=0;frame<90;frame++)
+            {
+                session.AddFrameTime(BattleSession.StepSeconds);
+                session.Advance(false,recorder,static ()=>false);
+            }
+            check(world.TickIndex==90&&recorder.HashCount>0,$"battle session advances and samples recording, participants={participants}");
+            var log=recorder.Finish(world,"Rules only (no model)",true,1);
+            check(!recorder.Active&&!world.Recording&&log.Entries.Count>0,$"recorder finishes independently of a view, participants={participants}");
+            var replay=new ReplaySession(log);
+            int guard=0;
+            while(!replay.Finished&&guard++<1000)replay.Step();
+            check(replay.Finished&&replay.Verified,$"session recording preserves tick/hash boundaries, participants={participants}: {replay.Status}");
+        }
+        var paused=new BattleSession();
+        var idleRecorder=new ReplayRecorder();
+        paused.AddFrameTime(1);
+        check(Math.Abs(paused.Accumulator-.1f)<.0001f,"session bounds a stalled frame to 100 ms");
+        paused.Advance(false,idleRecorder,static ()=>true);
+        check(paused.Paused&&paused.World.TickIndex==1&&paused.Accumulator==0,"session pause stops after one complete tick");
+    }
+}

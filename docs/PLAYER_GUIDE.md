@@ -1,0 +1,284 @@
+# Playing Orbiraze
+
+Controls, battle systems, factions and model-player setup. For current release status, see [TODO](../TODO.md).
+
+## Play
+
+**Custom battle** supports 2–6 seats. Each seat can use Human, Jev, Laya, or Rules (Normal, Hard, Brutal); at most one seat is human, and zero humans starts a spectator match. New setups default to Human + Rules (Normal). Click the numbered map positions to choose each seat's spawn. Jev requires an API key and Laya requires its local service. See the [custom battle guide](../docs/CUSTOM_BATTLE_CONTROLLERS.md) and [current macOS test package](../docs/PLAYTEST_CANDIDATE.md).
+
+From a terminal in the project directory, run:
+
+```sh
+./run
+```
+
+This rebuilds the current source with compiler optimization, imports assets, and starts the game. Requires the .NET SDK and Godot **4.7.2 .NET** at `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different location. Run `./run --help` for usage. You can also double-click `run-macos.command` in Finder.
+
+Press **F1 → Unit encyclopedia** to browse each faction’s units and buildings, artwork, costs, production requirements and abilities. In a running battle, abilities follow that battle’s saved rules.
+
+During a player-controlled match, press `/`, finish typing `/money`, and press Enter to add **10,000 credits**. Repeat as needed; the command is recorded in replays and the balance is saved. Use `/fast` to toggle instant construction and production for your own faction only; computers keep normal timing. Existing and future jobs finish on the next simulation tick (one unit per producer per tick), subject to power and available exits. Costs and prerequisites remain unchanged. The toggle is saved and recorded in replays.
+
+Modern faction tanks now use offline-rendered hull and turret direction atlases, with independent aiming, ownership stripes and recoil. `--legacy-tank-art` restores the previous renderer for comparison. `--faction-tank-audit` captures all three factions and headings; add `--tank-atlas-benchmark` for the frozen 384-tank ABBA draw comparison. See [the tank atlas pipeline](../Assets/Factions/TANK_ATLAS_PIPELINE.md). Full battle performance remains below the release target. `--faction-art-load-audit` checks runtime resource loading, including from an exported PCK.
+
+The source now builds and runs under the Orbiraze name. With the official Godot 4.7.2 .NET export templates, `./export-macos.command` creates the local `dist/Orbiraze.app` and `dist/Orbiraze-macOS-local.zip` (both excluded from Git). See [local build instructions](../docs/LOCAL_BUILD.md). This is version 0.1.0 for testing; release gates remain incomplete.
+
+New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.
+
+Press **F10 → Language** to switch between English and Simplified Chinese; the change is immediate and is
+saved with the other settings.
+
+Double-click `run-macos.command` and select **Rules only (no model)** to play without installing a model. For hybrid tactics, start Ollama with `qwen2.5:7b`, refresh the model list and select it. Alternatively import `project.godot` in Godot_mono.app, build and press F5. The menu detects local models at `http://127.0.0.1:11434`; this quick-start mode makes no cloud inference request. Jev in custom battle is a separate, explicitly selected cloud provider.
+
+The home screen is one narrow vertical panel (440 px wide, two thirds of the earlier box) docked to the right edge, so the menu art stays visible, with two pages. The first page holds only the battlefield (with **Preview map**), the opponent and **START SKIRMISH**, plus guided training and Continue; the summary line under the button names the map, faction, opponent and AI mode that this button will launch, and the first three buildings to place. **Advanced settings >** in the panel corner folds away faction, unit-AI level, the optional local model (refresh, API settings, request gap) and the training drills with the AI monitor, and turns into **< Quick start** to come back. **Settings [F10]**, **Field manual [F1]** and **Quit game (Cmd+Q)** stay visible on both pages; closing the window or Cmd+Q asks for the same confirmation.
+
+### Battlefields and camera
+
+Thirty-three battlefields support 2–6 players: twenty new worlds and thirteen remastered originals. **Orbital Freightlands** is the default. Each map has a fixed seat count; choosing a multiplayer map opens its corresponding custom lobby. The picker offers three actual battle-camera views, a tactical view and a relative-height view.
+
+| Players | Size | Battlefields |
+|---|---|---|
+| 2 | 240 × 180 | Orbital Freightlands, Stormbreak Harbor, Frostwatch Lakes, Amber Dunes, Verdant Coast |
+| 3 | 280 × 210 | Emerald Estuary, Caldera Crown, Thunderhead Highlands, Greenheart Confluence |
+| 4 | 280 × 210 | Sapphire Lake Cities, Ironwood Frontier, Glacier Sound, Sunken Megalopolis, Coral Bastions, Red Mesa Reservoir |
+| 5 | 320 × 240 | Five Rivers Republic, Aurora Peninsula |
+| 6 | 320 × 240 | Boreal Federation, Blackwater Refineries, Crown of Islands |
+
+All thirteen original battlefields also return as **Reforged** editions for two players at **240 × 180**. Their original themes are retained with new cities, forests, hills and navigable waters. They appear alongside the twenty new maps; the original small layouts are kept only for historical saves and replays.
+
+The smallest new map has 6.25 times the area of the former largest map. Cities, forests, hills, snowfields and navigable lakes or seas create different routes and cover. Neutral buildings and trees block ground movement; they cannot currently be garrisoned, captured or destroyed. Aircraft cross terrain while ships stay in water. Old saves and replays retain their original map definitions. See the [world atlas](development/WORLD_ATLAS.md) for individual descriptions.
+
+The default world zoom is 0.8 instead of 1.6: tiles and units occupy half the previous screen dimensions, revealing roughly four times the area. UI size is unchanged. Wheel/pinch or +/- adjusts zoom from 0.4 to 2.5; Home returns to the home sector at the new default. Click the minimap to navigate long distances.
+
+### Optional model providers
+
+Rules only is the default and needs no server. For Ollama, use **Refresh Ollama** and select an installed model. For an OpenAI-compatible Chat Completions server, open **API settings**, enter the base URL (usually ending in `/v1`), exact model name and optional API key, then apply and select `API / <model>` before deploying. The configured endpoint receives battle observations only when this provider is selected. Requests use `POST <base URL>/chat/completions`; the server must return JSON decisions in `choices[0].message.content` as instructed by the prompt.
+
+Base URL and model name are remembered locally in `user://model-provider.cfg`. API keys are session-only, never stored in that file or game saves; optionally supply `RA7_AI_API_KEY` when launching the process. Use HTTPS for remote services; HTTP is supported on localhost. API settings accept a base URL, not the full completion route. Redirects are disabled. Compatible servers need not support Ollama options or JSON-schema response formats. JSON object mode is requested by default; disable **Request JSON mode** for servers that reject `response_format`.
+
+Local rules and ongoing orders run while requests are pending, fail, return invalid content or time out (45 seconds). Failures retry with bounded backoff. Valid replies pass the same vision, target, unit-revision and player-order checks as Ollama. These checks do not establish strategic quality for every model. Idle model holds with no engagement or threat yield back to local rules after 20 simulated seconds, while player holds and useful firing positions remain intact. This addresses stale standby ownership; broader late-game model strategy still requires match testing.
+
+You begin with $1200, a core, two guards and a harvester. **Build Power → Refinery → Barracks → Factory**, recruit units and destroy the enemy core. Losing your army does not end the match; replace casualties through production. There is no four-minute cutoff. Surrender is available.
+
+### Build and recruit
+
+- BUILD: choose a structure, then left-click a free tile within the core's highlighted radius, 14 tiles of a completed friendly structure, or the captured relay's forward radius. Esc/right-click cancels placement. Construction takes time and occupies a navigation cell.
+- Completed power plants provide supply. If demand exceeds supply, production and powered defenses operate at 35% rate.
+- RECRUIT: enqueue units at their required producer. Clicking a unit button automatically selects the appropriate completed building, preferring the current selection.
+- Select a building and right-click ground to set its rally point. Up to five items per producer; 64 mobile units per team including reserved queued units.
+- Cancel last queued unit: 100% refund. Cancel unfinished construction: 75%. Destruction does not refund queues.
+- Select a building and toggle repair in BUILD: $5/sec for 10 HP/sec. Repair rovers spend $3 per repair pulse: 12 HP for Bastion, 9 HP otherwise.
+- Salvage a completed non-core building from BUILD: recover 50% of its cost multiplied by remaining health fraction, plus full paid queue costs. The structure disappears and its power/production stop.
+- Select a harvester and right-click a known ore deposit to assign mining under player control; Q releases it. New and redirected miners only choose explored deposits within their work radius. When known deposits are depleted, scout an expansion.
+- Ore is finite. Harvesters carry up to 160 credits, then return to a completed friendly refinery. The starting harvester has an explicit initial mining assignment; Ollama can change its ore target within its work radius.
+
+| Structure | Cost | Build time | Power |
+|---|---:|---:|---:|
+| Power plant | 150 | 8s | +80 |
+| Refinery | 300 | 12s | −25 |
+| Barracks | 220 | 10s | −15 |
+| Vehicle factory | 450 | 16s | −40 |
+| Defense turret | 200 | 10s | −20 |
+
+Core supplies 20 power. Factory and turret require completed barracks.
+
+| Unit | Cost | Time | Producer |
+|---|---:|---:|---|
+| Rifle squad | 70 | 6s | Barracks |
+| Battle tank | 220 | 13s | Factory |
+| Repair rover | 150 | 10s | Factory |
+| Harvester | 250 | 12s | Refinery |
+| Rocket team | 120 | 9s | Barracks |
+| Siege crawler | 320 | 18s | Factory |
+
+Rifles counter rocket teams; rockets specialize against vehicles. Siege crawlers deal heavy structure damage at range 2.5–6.5, cannot fire inside their minimum range, and need allied scouting beyond their own sight. They deploy for 1.25 seconds before firing and mark a fixed impact area for 1.2 seconds. Moving resets deployment; leaving the marked area dodges damage. Shells damage enemies within 0.85 map units of impact and do not track their target after launch. Hover recruit buttons for role tips.
+
+The menu also includes an **Artillery drill**: a clearly identified scripted training battery teaches moving out of warning circles and exploiting minimum range. It has success/failure settlement and retry; it is separate from real-model skirmish AI.
+
+### Opponent pressure
+
+The menu offers three computer economy profiles, independently of the per-unit Basic/Tactical AI level. The selected profile is shown in the match HUD and saved with the skirmish; older saves use Standard.
+
+| Profile | Director interval | Military recruitment | Army target (including queued units) | Producer queue depth | Earliest computer support |
+|---|---:|---|---:|---:|---:|
+| Relaxed | 6s | After 60s | 12 | 1 | 240s |
+| Standard | 3s | Infantry after 35s; vehicles when factory ready | 64 | 1 | 180s |
+| Veteran | 1.5s | After 20s | 64 | 2 | 150s |
+
+These are spending and production policies, not free resources or faster build times. All profiles use the same prices, income, vision, unit attributes, support validation and individual Ollama pipeline. The 150-second autonomous staging rule remains shared. Harvester recovery remains available even at the strategic army target; the global 64-unit cap includes queued production. Profile balance needs complete-match testing, especially after this capacity increase.
+
+For a currently visible support target, an established computer army can reserve $650 ($400 cast plus $250 operating funds) against routine recruitment and expansion. Mining recovery, visible base raids and unfulfilled naval/missile technology take priority over this saving policy. Cooldown or lost vision releases the reserve. Initial infrastructure and urgent air defense can still spend first. Veil prefers visible power plants for Blackout; Bastion prefers visible command cores for Siege Pulse.
+
+The sidebar Menu temporarily suspends combat, production and model-order application. Closing it resumes only if the battle was running before it opened; explicit pause and application focus-loss pause remain in effect. Settings opened from Menu keep the battle paused until closed. Opening Menu cancels any active selection-box or camera drag.
+
+### Maps
+
+Use **Preview map** to compare the new atlas before deployment. Starting resources have equal allocations per player; terrain connectivity, opening mining, save restoration and short combined-arms replay scenarios are checked on every map. Asymmetric geography still needs full-match balance testing.
+
+### Factions and support
+
+Choose **Bastion Union** or **Veil Directorate**; the computer takes the other faction. These are initial asymmetric variants of the shared ground, air and naval roster, not yet separate technology trees.
+
+- Bastion: tanks, repair rovers and siege crawlers have 15% more maximum health. Repair rovers restore 12 HP per paid pulse. **Siege Pulse** sends three delayed shells to a fixed target area.
+- Veil: combat and repair units move 15% faster; harvesters retain their standard speed. **Blackout Field** disables enemy building weapons, production, and power generation within 2.8 tiles for ten seconds. Losing generation can reduce production elsewhere to 35% speed and interrupt full-power defenses. Existing power demand remains reserved; paid building repairs continue.
+- Press **R** or the support button, then click currently visible terrain. Each cast costs $400 and requires an operational factory and full power. Initial readiness is 90 seconds into the match; subsequent cooldown is 90 seconds from casting. Both abilities give a 2.5-second activation warning. Destroying or disabling the casting factory, or causing a power deficit during that warning, cancels the cast without a refund.
+- The computer's rule-based director can buy support after 180 seconds when it has visible enemy buildings and sufficient funds. It uses the same cost, vision, power and cooldown validation. Mobile-unit intent uses local rules with optional Ollama decisions.
+- Saves preserve faction traits, cooldowns, pending casts and active blackouts. Older saves retain neutral unit stats under the Independent faction.
+
+### Central relay
+
+Right-clicking the relay with rifle squads or rocket teams creates a persistent player capture order; Q releases it. Move rifle squads or rocket teams within 1.5 tiles of the public central relay. Eight uncontested seconds secure it; opposing armed mobile units contest capture. Extra squads do not speed capture. Progress decays when no capturing infantry remain. Ownership grants six-tile central vision, blocked by rocks, until recaptured. It also permits new construction within six tiles of the relay on currently visible terrain. Leave two tiles around the relay clear. Losing ownership removes this forward construction permission; existing buildings keep operating. Completed refineries service known ore within five tiles (limited by the miner's configured work radius), including deposits beyond the core's normal mining area. Build a forward refinery, recruit a harvester there and protect its delivery route. Relay position, ownership and capture status are public broadcast information; surrounding units still obey fog. Ollama can issue a validated capture mission to infantry.
+
+### Save and resume
+
+**F6 records a replay** of the current match — the starting world, every order you or the model issue, and a
+world-state hash every thirty ticks — and writes it to the player data directory when you press F6 again.
+**F7 opens the replay list**, which shows each recording's map, time, input count and hash-sample count;
+choosing one plays it through the normal renderer, Delete removes it, Space pauses, 1–4 select 1×/2×/4×/8×,
+the arrow keys seek (Shift for thirty seconds), comma and period step between the recorded orders, Home and
+End jump to either end, a thin timeline above the bottom panel shows progress with a mark per order, and
+Escape leaves playback or closes the list. The timeline is also mouse-driven: hovering it names the nearest
+recorded order (labelled on the canvas and in the event feed) and clicking or dragging it seeks there, with
+the drag previewing while held and replaying to the point on release. Long matches can be zoomed with `+`
+and `-` or the wheel into a window around the playhead — the zoom steps are derived from the recording, so a
+six-second fixture still has usable levels and an hour-long match gains half-minute windows — and a thin
+strip under the track shows the whole recording with a bracket around the visible window. `L` opens the list of
+recorded orders — time, action, unit and destination per row — where clicking a row seeks to that order and
+the row nearest the playhead stays highlighted, so finding a moment in a long match does not depend on
+reading marks on the timeline. Inside that list `F` cycles the kind of order (move, attack, build and
+recruit, other orders), `U` cycles by unit, the up and down keys select a row and Enter jumps to it, with the
+selection and the playhead highlight kept visually distinct. The replay list can **export** a
+recording to `Desktop/Orbiraze replays` (opening the folder) or **copy its details**, including the file
+checksum, to the clipboard, and `D` during playback writes a **diagnostics bundle** — the divergent tick with
+both hashes, the orders around it and a snapshot of both teams and every living unit — which is also written
+automatically if a replay ever stops reproducing its recording. Every recording carries a checksum of its own
+starting snapshot and inputs, so an altered copy is shown as `DAMAGED` in the list and reported by
+`--replay-verify` instead of silently replaying as a different match. Press `K` during playback (or **Diagnostics** in the
+replay list) to read the newest bundle inside the game — the split with both hashes, the orders around it,
+both teams' economy and the unit mix at that moment — and copy its one-line summary for a report. Press `J`
+(or **Compare newest two** in the replay list) to compare the two newest recordings — same map and factions, so
+orders per minute, the action mix, the first order, the longest gap between orders and each run's outcome are
+directly comparable — with the differences listed as notes and the report written to
+`replays/comparisons/`. The same comparison is available from the shell with `--replay-compare`, which makes
+"did that model or rules change alter how a match was played?" a one-line answer after two runs. Press `Y` (or **Diff newest two** in the
+replay list) to compare two recordings of the same match sample by sample: it reports the first tick whose
+world hash differs, how many samples agreed before it, both hashes, the orders around that moment on each
+side, and can jump straight to the divergence in playback. Seeking replays the recording to that point rather than
+approximating it, and every hash sample passed on the way is still compared, so a jump cannot hide a
+divergence. Playback re-simulates the match from the recording and compares every hash
+sample, so a recording that no longer reproduces is reported on screen instead of silently looking wrong;
+`--replay-verify=<file>` performs the same check headlessly. Because the simulation is deterministic, a
+replay is orders plus a seed rather than a video, and the file stays a few kilobytes.
+
+F5 or **Save** writes one quicksave slot during an active skirmish, including while paused. F9, **Load**, or **Load saved skirmish** on the menu restores it paused; Space resumes. Training and completed matches cannot overwrite the skirmish save.
+
+The versioned JSON save lives at Godot `user://saves/quicksave.json`. Writes validate data, flush temporary files and replace the slot. The previous valid quicksave is kept as `quicksave.json.bak`; damaged primary files never replace a valid backup. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery while keeping the primary file unchanged. Saves preserve economy, production, units and manual tasks, ore intelligence, exploration, relay ownership, and in-flight siege shells. Pending model requests, selection groups and visual shot flashes are not retained. Loading discards old requests and refreshes unit revisions; the saved AI mode is restored; a selected local model is requested again on resume, while rules-only saves skip inference. If neither copy is usable, loading reports an error without replacing the current session. Multiple slots and migration from future schema versions are not yet implemented.
+
+### Air reconnaissance
+
+After a completed barracks, build a **Drone bay** ($300, 14 seconds, 25 power) and recruit **Wisp scouts** ($100, 8 seconds, 70 HP). Wisps are unarmed individual AI units that fly over terrain, reveal a six-tile area and can be moved manually with right-click. Their airframe is drawn above a ground shadow; the minimap uses hollow circles. Ground and air units are requested separately so Wisp-specific reconnaissance instructions do not inherit infantry defense rules. Scout missions choose from public map sectors; they never reveal hidden enemy state to the model.
+
+**Sentinel arrays** ($220, 12 seconds, 20 power) counter aircraft, with 5.8-tile weapon range subject to visibility and clear firing lines. They cannot damage ground units or intercept missiles. Ordinary ground weapons and ground shell splash cannot damage Wisps. The computer can build a Sentinel after observing an airborne intruder. Wisps do not capture relays, harvest, attack or receive ground-rover repairs; replace lost scouts through the bay. Ground, air and sea units share the 64-unit mobile cap, including queued production. Hornet attack drones, Kestrel interceptors, Atlas cruise missiles and Aegis interception are implemented; swarm balance and final art remain in progress.
+
+New saves use schema version 3, including expanded map geometry, airborne positions and scout missions; version 1/2 compact saves remain loadable. `--ai-air-benchmark` checks actual local-model scout and threatened-retreat choices in controlled fixtures; it is not a full-match balance benchmark.
+
+### Settings and audio
+
+F10 or the menu Settings button opens effects volume, music volume, mute and pause-on-focus-loss settings. Opening the panel pauses an active match; closing restores the previous pause state. Settings persist in `user://settings.cfg`. Pause on focus loss defaults to on: switching apps pauses a local match, and Space resumes it manually. Closing settings after a focus loss also keeps the match paused. Disable the option to let battles continue in the background. Synthesized cues cover UI buttons, completion notices, each weapon class (cannon, rifle, rocket, drone gun, anti-air, point defence, naval, siege and missile), shell launches, incoming whistles, shell impacts, destruction and results, with a ten-voice playback limit, per-class rate limiting and quietest-voice eviction. The background bed is a hum-only industrial drone rather than a melody: a detuned root stack whose frequencies are snapped to exact loop multiples, with a quieter, tenser layer while fighting is visible. Visible fighting fades that layer in, pause fades music out, and warnings/results duck music below important cues. Music has its own persistent volume slider (default 0.18, migrated once from the old 0.3 default); master mute covers both music and effects. Final subjective mix review remains open.
+
+Combat destruction now produces a short flash, shock ring, drifting smoke and debris, scaled for infantry, vehicles and buildings. Existing wreck markers remain after the 2.4-second effect. Only witnessed, currently visible destruction is shown or sounded. Cancellation and salvage do not trigger combat explosions; transient effects are not restored from saves.
+
+### Controls
+
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click forces fire. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+
+Player movement orders persist until arrival, and explicit attacks until the target dies; Hold persists until replaced or Q. Attack-move remains player-controlled until Q/another order. Units continue their jobs while model inference is pending.
+
+Group ground moves and attack-moves assign distinct reachable destinations near the clicked point. Mobile units gently separate even while holding, repairing or firing. This is a loose formation: arriving units can displace earlier arrivals, rather than retain exact slots. Narrow passages and dense battles still need further validation.
+
+## Languages
+
+English is the source language and the translation key: `Loc.T("START SKIRMISH  →")` looks the string up in
+`localization/zh_Hans.json` and falls back to English, recording the miss so an audit can report it.
+`Loc.Bind` makes the switch live for every label and button created by the shared interface helpers, and the
+bundled Noto Sans CJK SC face (SIL OFL 1.1, recorded in `Assets/Fonts/PROVENANCE.md`) is applied as the
+default theme font because Godot's fallback font cannot draw Chinese.
+
+Verification is measured rather than asserted: `tools/verify_locale.py` fails on a duplicate, empty, stale or
+non-Chinese entry and on any character the shipped face cannot draw, and prints the remaining work
+(`pending=143` English strings in the in-match readouts at this checkpoint); `--locale-audit` runs the whole
+interface in Chinese, presses the language control and starts a live match (`LOCALE_AUDIT_OK`). The known gaps
+(in-match readouts, field-manual bodies, the model-list sentinel label) are listed in `docs/LOCALIZATION.md`.
+
+### Superweapons
+
+The **Storm Conduit** is the first superweapon: a 1200-credit building that needs a vehicle factory and charges
+for five minutes. When it is ready, press **V** (or the sidebar badge) and click visible terrain to mark a
+storm: after a three-second telegraph, four pulses over six seconds damage ground units and buildings in a
+six-tile radius and knock out power there, while aircraft fly through untouched and your own troops are
+spared. It is countered by destroying the conduit - the charge goes with it - or by cutting its power, which
+pauses the charge until full power returns.
+The **Missile Silo** is the second: 1400 credits, gated behind a vehicle factory like the conduit, charging
+for seven minutes. `N` marks a target and the missile flies for eight seconds, visible to both sides and
+**shootable**, so Aegis or Sentinel fire is the counter. A landing warhead does 600 damage at the centre
+falling to 120 at seven tiles, halves it for aircraft, damages everyone inside - your own units included -
+and leaves radiation for fifteen seconds. `--superweapon-audit` plays both superweapons through the real
+interface and fails on the first disagreement;
+
+### The other three superweapons
+
+The **Chrono Chamber** (1000 credits, four-minute charge) shifts the six nearest ground units to marked
+terrain: the arrival point and every traveller are ringed for two seconds first, and arrivals are briefly
+stunned. The **Field Emitter** (900 credits, three-minute charge) raises a four-tile dome for twelve seconds
+in which friendly units and buildings take no damage at all - from shells, a storm or a warhead. The
+**Missile Silo**'s warhead is described above. Charges are owned by their buildings: a blackout pauses them and
+losing the building loses the charge, which is the counter every time.
+
+### Airlift
+
+The **Lifter** (300 credits, needs a barracks) carries four infantry over water, cliffs and walls. Select
+troops and right-click a friendly lifter to board them, then press `U` (or use the sidebar button) to unload
+them onto the nearest clear ground. Passengers are genuinely inside: nothing on the battlefield can see,
+target or damage them until they are dropped, and if the lifter is shot down they are lost with it.
+
+### Faction superweapons
+
+The four superweapons are faction technology rather than shared content: **Bastion Union** builds the storm
+conduit (lightning storm) and the field emitter (a damage-proof dome), **Veil Directorate** builds the missile
+silo (an interceptable tactical warhead) and the chrono chamber (a marked teleport). The catalog shows the
+other side's building as a disabled card that says why, and the computer opponent only builds and only fires
+what its own faction owns - so which superweapon you face tells you which faction you are facing.
+
+### Strike aircraft
+
+The drone bay also builds two aircraft the Hornet cannot replace. The **Skyhammer** (400 credits, needs a
+vehicle factory) carries one heavy bomb: it releases from 3.2 tiles with a 1.2-tile minimum range and a 14 s
+reload, so firing commits it to flying through its target rather than hovering, and it cannot fight air. The
+**Marauder** (340 credits, needs a barracks) is a slow, tough gunship that loiters and keeps firing in short
+bursts. A Sentinel array or an interceptor engages either one and neither can answer, which is what keeps the
+air layer a trade rather than a win button.
+
+## Model player
+
+**AI opponent / API** lets TypeSafe Jev or experimental local Laya MLX control any of the three factions on five battlefields, with a human-paced decision interval, a collapsible decision panel and a loopback API for external controllers. See [setup, API contract and verification](../docs/JEV_PLAYER_API.md), [Laya local setup](../docs/LAYA_LOCAL.md), and the [action coverage table](../docs/JEV_ACTION_COVERAGE.md).
+
+### Compact battle controls
+
+Recruiting from the sidebar keeps the current battlefield selection. The queue readout follows the last
+successful recruitment when no building is selected; explicitly selecting a producer still chooses where
+to recruit. The battle menu contains Field manual (F1) and AI monitor (F8), leaving the contextual command
+buttons unobstructed. Catalog cards use larger art and names, a short queue count, and full requirement
+and production details in tooltips.
+
+On the minimap, left-click or drag to move the camera; right-click to order selected troops or set a selected
+producer's rally point. Shift-right-click queues troop orders. Visible enemy dots can be attacked; unseen
+enemies are never acquired through the minimap. Construction and support targeting reserve their own
+input modes, and paused games and spectators cannot issue minimap orders. Press A then left-click to
+attack-move (A + right-click remains supported); Escape cancels targeting. Shift-click toggles a unit in
+the current selection, without triggering same-type double-click selection.
+
+
+### Unified battle sidebar
+
+The right column groups resources, radar, powers, four catalog tabs (Buildings / Defenses / Infantry / Vehicles), and contextual commands. Recruiting and placing buildings preserve troop selection. Queue badges aggregate all factories of a unit type, and progress stays on a producing factory rather than an empty one. Locate production selects the last producer used.
+
+Selected troops expose Move [M], Attack [A], Stop [S], Guard [G], Deploy [D] and Scatter [X]. Move targeting orders movement even over an enemy. Manual / Guard / Auto shows control ownership; AI strategy opens the secondary policy controls. A cancelled placement consumes the complete right click, and dragging with a producer selected pans without resetting its rally point.

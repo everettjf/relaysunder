@@ -1,0 +1,124 @@
+{
+  "method": "All fully focused 4K 384-unit baseline observations across attempts, versus fully focused final-source observations. Exclusions depend only on environment/population, never timing. This is not a complete valid ABBA block. Both builds optimized; baseline final attempt includes identical pre-measurement fullscreen settling instrumentation. Short controlled-load comparison, not natural play or a stable-60fps claim. Texture memory uses samples after the five-second warmup, excluding fullscreen transition render-target allocations.",
+  "rounds": [
+    {
+      "file": "performance/ground-1-before.json",
+      "version": "before",
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "focusedPercent": 100,
+      "p95Ms": 21.1503,
+      "p99Ms": 22.5147,
+      "textureBytes": 248050688,
+      "meanDrawCallsAfterWarmup": 1923
+    },
+    {
+      "file": "performance/ground-4-before.json",
+      "version": "before",
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "focusedPercent": 100,
+      "p95Ms": 21.1303,
+      "p99Ms": 22.495,
+      "textureBytes": 248050688,
+      "meanDrawCallsAfterWarmup": 1901.6
+    },
+    {
+      "file": "performance-final/ground-2-after.json",
+      "version": "after",
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "focusedPercent": 100,
+      "p95Ms": 20.8895,
+      "p99Ms": 22.2294,
+      "textureBytes": 262288384,
+      "meanDrawCallsAfterWarmup": 1901.4
+    },
+    {
+      "file": "performance-final/ground-3-after.json",
+      "version": "after",
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "focusedPercent": 100,
+      "p95Ms": 21.0334,
+      "p99Ms": 22.4676,
+      "textureBytes": 262288384,
+      "meanDrawCallsAfterWarmup": 1901
+    },
+    {
+      "file": "performance-final/ground-4-before.json",
+      "version": "before",
+      "environment": {
+        "window": "(3840, 2160)",
+        "vsync": "Enabled",
+        "maxFps": 0,
+        "refreshHz": 60
+      },
+      "focusedPercent": 100,
+      "p95Ms": 21.1143,
+      "p99Ms": 22.5174,
+      "textureBytes": 255407104,
+      "meanDrawCallsAfterWarmup": 1900.4
+    }
+  ],
+  "excluded": [
+    {
+      "file": "performance-fixed/ground-1-before.json",
+      "reason": [
+        "not 100% focused"
+      ]
+    },
+    {
+      "file": "performance-fixed/ground-4-before.json",
+      "reason": [
+        "not 100% focused"
+      ]
+    },
+    {
+      "file": "performance-final/ground-1-before.json",
+      "reason": [
+        "not 100% focused"
+      ]
+    }
+  ],
+  "metrics": {
+    "p95Ms": {
+      "before": 21.131633333333333,
+      "after": 20.96145,
+      "percentChange": -0.8053486952420474
+    },
+    "p99Ms": {
+      "before": 22.509033333333335,
+      "after": 22.3485,
+      "percentChange": -0.7131951468373421
+    },
+    "textureBytes": {
+      "before": 250502826.66666666,
+      "after": 262288384,
+      "percentChange": 4.704760217742332
+    },
+    "sampledDrawCalls": {
+      "before": 1908.3333333333333,
+      "after": 1901.2,
+      "percentChange": -0.3737991266375529
+    }
+  },
+  "relativeBudgetPassed": true,
+  "absolute60fpsPassed": false
+}

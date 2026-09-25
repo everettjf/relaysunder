@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+SCOUT_ROUTE_RENDER waypoints=2 destination=(15, 16)
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+NATIVE_PIXELS window=(3840, 2160) render=(3456, 2160) expectedContent=(3456, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3456, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3456, 2160) expectedContent=(3456, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3456, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3456, 2160) expectedContent=(3456, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3456, 2160)
+CAMERA_RENDER_OK

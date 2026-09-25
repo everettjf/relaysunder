@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+OLLAMA_REQUEST unit=4 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=0 at=116.6 schedulingAge=0.0 priority=0.0 trigger=Initial review
+OLLAMA_APPLIED 2 latency=4.0 inputTokens=954 outputTokens=85 prefill=0.06s generation=3.93s total=36
+OLLAMA_REQUEST unit=5 team=1 at=121.7 schedulingAge=5.1 priority=5.1 trigger=Initial review
+OLLAMA_REQUEST unit=6 team=1 at=121.7 schedulingAge=5.1 priority=5.1 trigger=Initial review
+OLLAMA_REQUEST unit=7 team=1 at=121.7 schedulingAge=5.1 priority=5.1 trigger=Initial review
+OLLAMA_REQUEST unit=13 team=1 at=121.7 schedulingAge=5.1 priority=5.1 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.7 inputTokens=1280 outputTokens=151 prefill=2.77s generation=6.87s total=40
+OLLAMA_REQUEST unit=16 team=1 at=132.4 schedulingAge=15.8 priority=15.8 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=132.4 schedulingAge=15.8 priority=15.8 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=1 at=132.4 schedulingAge=15.8 priority=15.8 trigger=Initial review
+OLLAMA_REQUEST unit=19 team=1 at=132.4 schedulingAge=15.8 priority=15.8 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.1 inputTokens=1324 outputTokens=118 prefill=3.73s generation=5.31s total=44
+OLLAMA_REQUEST unit=20 team=1 at=142.4 schedulingAge=25.9 priority=25.9 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=142.4 schedulingAge=25.9 priority=25.9 trigger=Initial review
+OLLAMA_REQUEST unit=22 team=1 at=142.4 schedulingAge=25.9 priority=25.9 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=142.4 schedulingAge=25.9 priority=25.9 trigger=Initial review
+OLLAMA_REJECT unit=21 action=attack target=25 reason=Opening attack constraint
+OLLAMA_APPLIED 3 latency=6.6 inputTokens=1352 outputTokens=90 prefill=2.18s generation=4.13s total=47
+OLLAMA_REQUEST unit=24 team=1 at=150.1 schedulingAge=33.5 priority=33.5 trigger=Initial review
+OLLAMA_REQUEST unit=26 team=1 at=150.1 schedulingAge=33.5 priority=33.5 trigger=Initial review
+OLLAMA_REQUEST unit=27 team=1 at=150.1 schedulingAge=33.5 priority=33.5 trigger=Initial review
+OLLAMA_REQUEST unit=28 team=1 at=150.1 schedulingAge=33.5 priority=33.5 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.5 inputTokens=1351 outputTokens=90 prefill=3.92s generation=4.20s total=51
+OLLAMA_REQUEST unit=25 team=0 at=159.5 schedulingAge=43.0 priority=43.0 trigger=Nearby threats changed
+OLLAMA_APPLIED 1 latency=3.2 inputTokens=949 outputTokens=27 prefill=2.00s generation=1.16s total=52
+OLLAMA_REQUEST unit=29 team=1 at=163.7 schedulingAge=47.2 priority=47.2 trigger=Initial review
+OLLAMA_REQUEST unit=30 team=1 at=163.7 schedulingAge=47.2 priority=47.2 trigger=Initial review
+OLLAMA_REQUEST unit=31 team=1 at=163.7 schedulingAge=47.2 priority=47.2 trigger=Initial review
+OLLAMA_REQUEST unit=32 team=1 at=163.7 schedulingAge=45.5 priority=45.5 trigger=Initial review
+OLLAMA_APPLIED 4 latency=8.0 inputTokens=1355 outputTokens=90 prefill=3.87s generation=4.05s total=56
+OLLAMA_REQUEST unit=5 team=1 at=172.7 schedulingAge=51.0 priority=51.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 team=1 at=172.7 schedulingAge=51.0 priority=51.0 trigger=Opening phase ended
+OLLAMA_REQUEST unit=13 team=1 at=172.7 schedulingAge=51.0 priority=51.0 trigger=Periodic review
+OLLAMA_REQUEST unit=33 team=1 at=172.7 schedulingAge=45.5 priority=45.5 trigger=Initial review

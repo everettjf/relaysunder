@@ -1,0 +1,16 @@
+{
+  "testsPassed": 1684,
+  "logSha256": "35795b04c8fa6da542472dd20e33ddd765a402cf914ae5b6f80dc7d16b1161c5",
+  "scope": [
+    "Computer Resonance construction plan includes its SignalSpire.",
+    "Visible hostile armed surface clusters of at least three trigger charged signal storm; isolated target preserves charge.",
+    "Player V action and charging button dispatch to signal storm for Resonance.",
+    "New faction snapshots use save version 6; versions 1-5 remain readable; legacy-version Resonance records and foreign signal-field faction rejected.",
+    "Full simulation regression passed including new AI and version checks."
+  ],
+  "limitations": [
+    "Player V interaction compiled but not yet tested through native input.",
+    "Natural computer construction and full three-faction match balance remain unverified.",
+    "Lobby selection and remaining faction visuals are unfinished."
+  ]
+}

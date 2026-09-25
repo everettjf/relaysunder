@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+Movie Maker mode enabled, recording movie in 1920×1080 @ 30 FPS...
+LOCALE_LOADED keys=928 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=334 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_FRAME native-stress-tank-atlas (1920, 1080)
+PARTICIPANT_NATIVE_STRESS_SAMPLE {"wall":0.0502887,"game":0.10000001,"mobile":384,"managedBytes":9510720,"residentBytes":517292032,"textureBytes":265342720,"focused":false,"processMs":0.9069,"drawMs":9.5235,"engineRenderCpuMs":0,"engineRenderGpuMs":0,"engineSetupCpuMs":0.011,"drawCalls":2053,"primitives":48898,"phases":{"waterMs":0.0018,"unitsMs":7.0159,"effectsFogMs":0.3703,"labelsMs":0.5568},"pendingPaths":[{"owner":0,"count":48},{"owner":1,"count":64},{"owner":2,"count":64},{"owner":3,"count":64},{"owner":4,"count":64},{"owner":5,"count":64}],"PathSearches":43,"PathExpansions":2657}
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+PARTICIPANT_NATIVE_STRESS_SAMPLE {"wall":30.0280514,"game":26.133278,"mobile":384,"managedBytes":14568792,"residentBytes":536526848,"textureBytes":221892096,"focused":true,"processMs":6.3616,"drawMs":10.9256,"engineRenderCpuMs":1.3849999904632568,"engineRenderGpuMs":0,"engineSetupCpuMs":0.01,"drawCalls":2572,"primitives":69550,"phases":{"waterMs":0.001,"unitsMs":6.1905,"effectsFogMs":2.2812,"labelsMs":1.113},"pendingPaths":[{"owner":0,"count":0},{"owner":1,"count":0},{"owner":2,"count":0},{"owner":3,"count":0},{"owner":4,"count":0},{"owner":5,"count":0}],"PathSearches":714,"PathExpansions":65106}
+WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+--------------------------------------------------------------------------------
+Done recording movie at path: /Users/eevv/github/game/ra7/.build-cache/colorful-combat.avi
+900 frames at 30 FPS (movie length: 00:00:30:00), recorded in 00:00:37 (81% of real-time speed).
+CPU render time: 1.21 seconds (average: 1.35 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 9.29 seconds (average: 10.32 ms/frame)
+--------------------------------------------------------------------------------

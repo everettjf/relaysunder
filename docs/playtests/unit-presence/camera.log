@@ -1,0 +1,12 @@
+
+LOCALE_LOADED keys=936 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+CAMERA_FRAME camera-render-base zoom=1.000 size=(1280, 800)
+CAMERA_FRAME camera-render-zoom zoom=2.500 size=(1280, 800)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(1280, 800)
+CAMERA_RENDER_OK

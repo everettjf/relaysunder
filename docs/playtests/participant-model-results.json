@@ -1,0 +1,40 @@
+{
+  "selfTests": 1425,
+  "buildErrors": 0,
+  "releaseExported": false,
+  "openaiOfficial": "HTTP fixture coverage only; live account not tested",
+  "localLive": [
+    {
+      "owner": 0,
+      "service": "Ollama",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "strategy": {
+        "Owner": 0,
+        "Enemy": 1,
+        "Production": "balanced",
+        "Expand": false,
+        "Until": 45
+      },
+      "tacticalAction": "hold",
+      "seconds": 2.5009644,
+      "input": 1105,
+      "output": 24
+    },
+    {
+      "owner": 1,
+      "service": "Compatible",
+      "model": "qwen2.5:3b",
+      "strategy": {
+        "Owner": 1,
+        "Enemy": 0,
+        "Production": "balanced",
+        "Expand": false,
+        "Until": 45
+      },
+      "tacticalAction": "hold",
+      "seconds": 1.7976065,
+      "input": 1143,
+      "output": 22
+    }
+  ]
+}

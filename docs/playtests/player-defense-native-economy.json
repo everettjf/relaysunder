@@ -1,0 +1,1389 @@
+[
+  {
+    "seconds": 30.033218,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 320,
+        "Credits": 80,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.3164804,
+            "y": 6.8439445,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 399.9974,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.2,
+            "y": 6,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 320,
+        "Credits": 150,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.69082,
+            "y": 15.329276,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 399.9974,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.161964,
+            "y": 14.811574,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 60.03276,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 1280,
+        "Credits": 84,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.3164804,
+            "y": 6.8439445,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.2,
+            "y": 6,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 1280,
+        "Credits": 290,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.420076,
+            "y": 14.969836,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 399.9974,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.107574,
+            "y": 14.838168,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 599.9974,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 90.0323,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 2240,
+        "Credits": 154,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.3164804,
+            "y": 6.8439445,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.2,
+            "y": 6,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 34,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 9,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 2240,
+        "Credits": 600,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.700214,
+            "y": 14.940472,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 399.9974,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.047226,
+            "y": 14.473671,
+            "Action": "harvest",
+            "Cargo": 0,
+            "path": 2
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 599.9974,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 120.031845,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 3680,
+        "Credits": 254,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.5776896,
+            "y": 5.9982257,
+            "Action": "harvest",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 1.9707413,
+            "y": 5.8038645,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 34,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 9,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 39,
+            "kind": "DroneBay",
+            "Hp": 420,
+            "x": 5,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 41,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.2888584,
+            "y": 6.601571,
+            "Action": "harvest",
+            "Cargo": 40,
+            "path": 0
+          },
+          {
+            "Id": 47,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.712417,
+            "y": 7.15039,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 3040,
+        "Credits": 260,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.738556,
+            "y": 14.860583,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 1
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 399.9974,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.277822,
+            "y": 14.985877,
+            "Action": "harvest",
+            "Cargo": 160,
+            "path": 2
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 599.9974,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 150.00308,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 5600,
+        "Credits": 1604,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.588301,
+            "y": 5.909822,
+            "Action": "harvest",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 1.890805,
+            "y": 5.5919275,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 34,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 9,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 39,
+            "kind": "DroneBay",
+            "Hp": 420,
+            "x": 5,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 41,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 1.971275,
+            "y": 6.287285,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 47,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.3500786,
+            "y": 6.8759327,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 4000,
+        "Credits": 184,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.834133,
+            "y": 14.839248,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.527063,
+            "y": 14.938428,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 45,
+            "kind": "DroneBay",
+            "Hp": 420,
+            "x": 23,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 51,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 17,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 53,
+            "kind": "Sentinel",
+            "Hp": 299.999,
+            "x": 16,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 180.00949,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 7520,
+        "Credits": 2623.0073,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 4,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.588301,
+            "y": 5.909822,
+            "Action": "harvest",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 12,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 5,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 17,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 1.8888017,
+            "y": 5.5699353,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 34,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 9,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 39,
+            "kind": "DroneBay",
+            "Hp": 323,
+            "x": 5,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 41,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 1.9447696,
+            "y": 6.2676926,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          },
+          {
+            "Id": 47,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 2.347624,
+            "y": 6.8401494,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 4960,
+        "Credits": 222,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.835564,
+            "y": 14.841474,
+            "Action": "harvest",
+            "Cargo": 40,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.529243,
+            "y": 14.935174,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 45,
+            "kind": "DroneBay",
+            "Hp": 420,
+            "x": 23,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 51,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 17,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 53,
+            "kind": "Sentinel",
+            "Hp": 300,
+            "x": 16,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seconds": 210.0159,
+    "teams": [
+      {
+        "team": 0,
+        "Earned": 8160,
+        "Credits": 62.007324,
+        "power": 1,
+        "units": [
+          {
+            "Id": 0,
+            "kind": "Base",
+            "Hp": 1452,
+            "x": 2,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 8,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 2,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 10,
+            "kind": "Refinery",
+            "Hp": 506,
+            "x": 1,
+            "y": 6,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 15,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 0,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 21,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 4,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 34,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 9,
+            "y": 15,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 41,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 7.780555,
+            "y": 14.539528,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 83,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 7.4562306,
+            "y": 13.911278,
+            "Action": "harvest",
+            "Cargo": 80,
+            "path": 0
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "Earned": 5920,
+        "Credits": 487,
+        "power": 1,
+        "units": [
+          {
+            "Id": 1,
+            "kind": "Base",
+            "Hp": 1500,
+            "x": 21,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 7,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 19.803564,
+            "y": 14.820584,
+            "Action": "harvest",
+            "Cargo": 40,
+            "path": 0
+          },
+          {
+            "Id": 9,
+            "kind": "Refinery",
+            "Hp": 550,
+            "x": 20,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 11,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 18,
+            "y": 10,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 13,
+            "kind": "Barracks",
+            "Hp": 400,
+            "x": 21,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 14,
+            "kind": "Harvester",
+            "Hp": 180,
+            "x": 20.497013,
+            "y": 14.916073,
+            "Action": "harvest",
+            "Cargo": 120,
+            "path": 0
+          },
+          {
+            "Id": 16,
+            "kind": "Factory",
+            "Hp": 600,
+            "x": 18,
+            "y": 7,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 45,
+            "kind": "DroneBay",
+            "Hp": 420,
+            "x": 23,
+            "y": 12,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 51,
+            "kind": "PowerPlant",
+            "Hp": 350,
+            "x": 17,
+            "y": 13,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          },
+          {
+            "Id": 53,
+            "kind": "Sentinel",
+            "Hp": 300,
+            "x": 16,
+            "y": 9,
+            "Action": "hold",
+            "Cargo": 0,
+            "path": 0
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=442 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=zh_Hans saved=en
+LOCALE_FONT_OK: bundled face is the default font and carries CJK glyphs
+LOCALE_ROUNDTRIP_OK: 110 bound controls returned to their English source
+LOCALE_CHROME_OK: 110 bound controls, every menu, briefing and manual string translated
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+LOCALE_MATCH_OK: sidebar, HUD, feed, AI report, save entry, narration and debrief run in Chinese
+LOCALE_MANUAL_PENDING pages=6 (field-manual bodies are still English)
+LOCALE_AUDIT language=zh_Hans translated=442 missing=0
+LOCALE_AUDIT_OK language=zh_Hans translated=442 bound=110

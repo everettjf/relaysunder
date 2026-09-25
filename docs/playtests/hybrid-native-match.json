@@ -1,0 +1,24 @@
+{
+  "build": "2026-09-09T20:38:03.640513+00:00",
+  "model": "qwen2.5:7b",
+  "completed_responses": 32,
+  "applied": 148,
+  "failed_requests": 0,
+  "rejected": {
+    "Order revision changed": 10,
+    "Unit unavailable": 4,
+    "Action violates unit or target rules": 2
+  },
+  "latency_median_seconds": 10.850000000000001,
+  "latency_p95_seconds": 15.9,
+  "latency_max_seconds": 16.2,
+  "maximum_logged_request_age_seconds": 103.5,
+  "game_seconds": 365.57,
+  "wall_seconds": 365.8,
+  "frame_intervals": 21772,
+  "frame_median_ms": 16.67,
+  "frame_p95_ms": 24.99,
+  "frame_max_ms": 82.2,
+  "peak_mobile_units": 52,
+  "sampled_peak_managed_mib": 12.1
+}

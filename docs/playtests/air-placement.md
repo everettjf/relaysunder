@@ -1,0 +1,9 @@
+# Candidate air-defense placement
+
+Source now ranks legal Sentinel sites by core coverage, then count of currently visible aircraft covered, then friendly completed buildings covered, then core distance and stable coordinates. Coverage uses the Sentinel's actual range and the same rock-line test used by its weapon. This replaces the ordinary building offset list only for Sentinel construction. Hidden aircraft are excluded; no threat tracking or free defensive units were introduced.
+
+Source build passed with zero warnings/errors and all 659 checks passed. New geometry cases cover opposite raid directions, hidden-aircraft movement invariance and illegal terrain exclusion. Existing paid Sentinel procurement checks remain green. These are selection and purchase tests, not a native battle effectiveness measurement.
+
+Six Standard combined-arms scripted matches completed through core destruction, process exit 0, preserving credit and population invariants. Times in map/faction order are 444, 415, 340, 335, 358 and 421 seconds; all are player wins. The preceding fixed-offset version was 348, 363, 333, 332, 389 and 317 seconds, with the computer winning only the final Tidal/Veil case. Losing that case means the candidate cannot be advertised as a stronger computer despite longer resistance in several other cases. Placement changes also affect paths, economy and firing interactions.
+
+The candidate remains source-only pending ordinary-rush comparison and native combat review, especially Tidal/Veil: inspect actual Sentinel location, intercepted targets, miner routes and power before deciding to retain or revise the scoring. The macOS package is unchanged at the previously verified 655-check air-defense funding version. Evidence: air-placement-build.log, air-placement-tests.log, air-placement-combined.log. No balance or release gate is closed.

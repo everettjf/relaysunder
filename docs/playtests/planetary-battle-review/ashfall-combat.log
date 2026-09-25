@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M6
+
+Movie Maker mode enabled, recording movie in 1600×1000 @ 60 FPS...
+LOCALE_LOADED keys=1020 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 wetlandRuns=0 mesaRuns=7 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 wetlandRuns=0 mesaRuns=10 highRuns=6 ramps=8 roads=6 decals=309 base=3c414c
+CAMERA_FRAME ashfall-combat-opening zoom=1.150 size=(1280, 800)
+CAMERA_FRAME ashfall-combat-5s zoom=1.150 size=(1280, 800)
+CAMERA_FRAME ashfall-combat-15s zoom=1.150 size=(1280, 800)
+CAMERA_FRAME ashfall-combat-25s zoom=1.150 size=(1280, 800)
+CAMERA_FRAME ashfall-combat-30s zoom=1.150 size=(1280, 800)
+PLANETARY_COMBAT_REVIEW_OK map=Ashfall Atoll frames=1800 shotTicks=757 maxSimultaneousShots=8 alive=10 zoom=1.15
+--------------------------------------------------------------------------------
+Done recording movie at path: /Users/xnu/game/ra7/.build-cache/planetary-combat/ashfall-review.avi
+1941 frames at 60 FPS (movie length: 00:00:32:21), recorded in 00:00:35 (91% of real-time speed).
+CPU render time: 3.85 seconds (average: 1.99 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 10.80 seconds (average: 5.57 ms/frame)
+--------------------------------------------------------------------------------

@@ -1,0 +1,275 @@
+{
+  "scope": "Guided training: actual economy and input handlers; rules only, no faction balance claim",
+  "maps": 11,
+  "factions": [
+    "Bastion",
+    "Veil",
+    "Resonance"
+  ],
+  "cases": [
+    {
+      "map": 0,
+      "faction": "Bastion",
+      "seconds": 89.3,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 0,
+      "faction": "Veil",
+      "seconds": 88.0,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 0,
+      "faction": "Resonance",
+      "seconds": 89.3,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 1,
+      "faction": "Bastion",
+      "seconds": 89.3,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 1,
+      "faction": "Veil",
+      "seconds": 88.0,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 1,
+      "faction": "Resonance",
+      "seconds": 89.3,
+      "earned": 480,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 2,
+      "faction": "Bastion",
+      "seconds": 86.2,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 2,
+      "faction": "Veil",
+      "seconds": 84.8,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 2,
+      "faction": "Resonance",
+      "seconds": 86.2,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 3,
+      "faction": "Bastion",
+      "seconds": 104.3,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 3,
+      "faction": "Veil",
+      "seconds": 101.0,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 3,
+      "faction": "Resonance",
+      "seconds": 104.3,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 4,
+      "faction": "Bastion",
+      "seconds": 99.3,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 4,
+      "faction": "Veil",
+      "seconds": 96.7,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 4,
+      "faction": "Resonance",
+      "seconds": 99.3,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 5,
+      "faction": "Bastion",
+      "seconds": 101.2,
+      "earned": 960,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 5,
+      "faction": "Veil",
+      "seconds": 97.9,
+      "earned": 960,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 5,
+      "faction": "Resonance",
+      "seconds": 101.2,
+      "earned": 960,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 6,
+      "faction": "Bastion",
+      "seconds": 110.6,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 6,
+      "faction": "Veil",
+      "seconds": 106.3,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 6,
+      "faction": "Resonance",
+      "seconds": 110.6,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 7,
+      "faction": "Bastion",
+      "seconds": 100.1,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 7,
+      "faction": "Veil",
+      "seconds": 97.2,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 7,
+      "faction": "Resonance",
+      "seconds": 100.1,
+      "earned": 640,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 8,
+      "faction": "Bastion",
+      "seconds": 98.5,
+      "earned": 960,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 8,
+      "faction": "Veil",
+      "seconds": 95.8,
+      "earned": 800,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 8,
+      "faction": "Resonance",
+      "seconds": 98.5,
+      "earned": 960,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 9,
+      "faction": "Bastion",
+      "seconds": 127.5,
+      "earned": 1280,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 9,
+      "faction": "Veil",
+      "seconds": 121.0,
+      "earned": 1120,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 9,
+      "faction": "Resonance",
+      "seconds": 127.5,
+      "earned": 1280,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 10,
+      "faction": "Bastion",
+      "seconds": 94.4,
+      "earned": 1280,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 10,
+      "faction": "Veil",
+      "seconds": 91.7,
+      "earned": 1280,
+      "spent": 1410,
+      "stage": 11
+    },
+    {
+      "map": 10,
+      "faction": "Resonance",
+      "seconds": 94.4,
+      "earned": 1280,
+      "spent": 1410,
+      "stage": 11
+    }
+  ]
+}

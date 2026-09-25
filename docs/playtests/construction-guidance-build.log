@@ -1,0 +1,15 @@
+  Determining projects to restore...
+CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/Users/eevv/github/game/ra7/RA7.sln]
+  All projects are up-to-date for restore.
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  RA7 -> /Users/eevv/github/game/ra7/.godot/mono/temp/bin/Debug/RA7.dll
+
+Build succeeded.
+
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/Users/eevv/github/game/ra7/RA7.sln]
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:23.28

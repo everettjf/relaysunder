@@ -1,0 +1,72 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    private enum CatalogSection { Structures,Defenses,Infantry,Vehicles }
+    private CatalogSection catalogSection;
+    private Button defenseModeButton=null!,infantryModeButton=null!;
+    private Button moveControlButton=null!,attackControlButton=null!,stopControlButton=null!,guardControlButton=null!,deployControlButton=null!,scatterControlButton=null!,strategyButton=null!;
+    private Control strategyPanel=null!,radarLayer=null!;
+    private Label controlState=null!;
+    private enum GroundTarget { None,Move,Attack }
+    private GroundTarget groundTarget;
+    private bool attackMove {get=>groundTarget==GroundTarget.Attack;set=>groundTarget=value?GroundTarget.Attack:GroundTarget.None;}
+    private bool moveTarget=>groundTarget==GroundTarget.Move;
+    private static CatalogSection SectionFor(Kind kind)
+    {
+        if(Content.Buildings.Contains(kind))return kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis?CatalogSection.Defenses:CatalogSection.Structures;
+        return kind is Kind.Infantry or Kind.Rocket?CatalogSection.Infantry:CatalogSection.Vehicles;
+    }
+    private void SelectCatalog(CatalogSection section)
+    {
+        catalogSection=section;placing=null;
+        buildTab.Visible=section is CatalogSection.Structures or CatalogSection.Defenses;
+        trainTab.Visible=!buildTab.Visible;
+        RefreshBuildCatalog();
+        foreach(var tab in new[]{buildTab,trainTab})tab.GetChildren().OfType<ScrollContainer>().First().ScrollVertical=0;
+    }
+    private void BeginGroundTarget(bool attack)
+    {
+        if(!running||sim.Finished||BattleSuspended||IsParticipantSpectator||!SelectedTroops().Any())return;
+        placing=null;targetingSupport=targetingStorm=targetingWarhead=targetingChrono=targetingField=false;
+        groundTarget=attack?GroundTarget.Attack:GroundTarget.Move;dragging=false;
+    }
+    private void SetupBattleSidebar()
+    {
+        Loc.Bind(buildModeButton,"Buildings");Loc.Bind(trainModeButton,"Vehicles");
+        defenseModeButton=ButtonAt(sidebar,"Defenses",Vector2.Zero,new(64,28),()=>SelectCatalog(CatalogSection.Defenses));
+        infantryModeButton=ButtonAt(sidebar,"Infantry",Vector2.Zero,new(64,28),()=>SelectCatalog(CatalogSection.Infantry));
+        moveControlButton=ButtonAt(sidebar,"Move [M]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(false));
+        attackControlButton=ButtonAt(sidebar,"Attack [A]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(true));
+        stopControlButton=ButtonAt(sidebar,"Stop [S]",Vector2.Zero,new(85,26),StopOrder);
+        guardControlButton=ButtonAt(sidebar,"Guard [G]",Vector2.Zero,new(85,26),GuardOrder);
+        deployControlButton=ButtonAt(sidebar,"Deploy [D]",Vector2.Zero,new(85,26),DeployOrder);
+        scatterControlButton=ButtonAt(sidebar,"Scatter [X]",Vector2.Zero,new(85,26),ScatterOrder);
+        strategyButton=ButtonAt(sidebar,"AI strategy",Vector2.Zero,new(131,26),()=>strategyPanel.Visible=!strategyPanel.Visible);
+        controlState=LabelAt(sidebar,"",Vector2.Zero,new(268,20),10,muted);
+        strategyPanel=Panel(ui,Vector2.Zero,new(268,122),new Color(UiPalette.Surface));strategyPanel.Visible=false;
+        LabelAt(strategyPanel,"AI strategy",new(8,6),new(252,22),12);
+        foreach(var button in new[]{unitAiLevelButton,retreatPolicyButton,holdControlButton})button.Reparent(strategyPanel);
+        unitAiLevelButton.Position=new(8,34);unitAiLevelButton.Size=new(252,24);
+        retreatPolicyButton.Position=new(8,62);retreatPolicyButton.Size=new(252,24);
+        holdControlButton.Position=new(8,90);holdControlButton.Size=new(252,24);
+        // Draw through the overlay's own canvas so the radar stays above the sidebar background.
+        radarLayer=new Control{MouseFilter=Control.MouseFilterEnum.Ignore};ui.AddChild(radarLayer);
+        radarLayer.Draw+=()=>{long start=System.Diagnostics.Stopwatch.GetTimestamp();DrawMinimap(radarLayer);RecordDrawPhase("minimap",start);};
+        SelectCatalog(CatalogSection.Structures);
+    }
+    private void UpdateManualControls(bool hasTroops,bool unavailable)
+    {
+        foreach(var button in new[]{moveControlButton,attackControlButton,stopControlButton,guardControlButton,deployControlButton,scatterControlButton,strategyButton})
+        {button.Visible=hasTroops;button.Disabled=unavailable||!hasTroops;}
+        deployControlButton.Disabled=unavailable||!SelectedTroops().Any(u=>u.Kind is Kind.Artillery or Kind.Atlas);
+        if(!hasTroops||unavailable)strategyPanel.Visible=false;
+        controlState.Visible=hasTroops;
+        var troops=SelectedTroops();
+        int manual=troops.Count(u=>u.LockUntil>sim.Time),guard=troops.Count(u=>u.LockUntil<=sim.Time&&u.Action=="hold"&&u.Reason=="Guarding position");
+        controlState.Text=Loc.F("Manual {0} / Guard {1} / Auto {2}",manual,guard,troops.Length-manual-guard);
+        foreach(var (button,section) in new[]{(buildModeButton,CatalogSection.Structures),(defenseModeButton,CatalogSection.Defenses),(infantryModeButton,CatalogSection.Infantry),(trainModeButton,CatalogSection.Vehicles)})
+        {button.ToggleMode=true;button.SetPressedNoSignal(catalogSection==section);}
+    }
+}

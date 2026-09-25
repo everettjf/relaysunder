@@ -1,0 +1,151 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS air targeting does not implicitly grant missile interception
+PASS model attack rejects visible incompatible air target
+PASS incompatible direct damage is zero
+PASS ground weapons do not inflate aircraft threat facts
+PASS automatic fire skips incompatible manual target and hits eligible ground enemy
+PASS ground shell splash excludes airborne target
+PASS explicit air capability participates in threat evaluation
+PASS explicit air capability permits actual weapon fire
+PASS drone bay has tech prerequisite
+PASS Wisp enters drone bay production queue
+PASS air production exits over blocked ground terrain
+PASS newly produced Wisp receives airborne rally over rock terrain
+PASS Wisp flies directly across rock terrain
+PASS air group movement can select a rock-covered destination
+PASS air formation rejects off-map destination
+PASS drone rally permits rock terrain and rejects fractional off-map coordinates
+PASS ground producer rally still rejects rock terrain
+PASS mixed formation gives air exact rock destination and ground reachable terrain
+PASS air scout reveals terrain beyond rock obstruction
+PASS distant enemy does not gain vision from allied drone
+PASS Wisp accepts public sector scout mission
+PASS Wisp rejects entity-id scout targets and capture
+PASS adaptive batches separate air reconnaissance from ground roles
+PASS aircraft mission and producer survive version-two save restore
+PASS version-one ground save remains loadable
+PASS Sentinel detects and damages visible nearby Wisp
+PASS computer does not build reactive anti-air from hidden drone knowledge
+PASS computer builds anti-air after observing an airborne intruder
+PASS Sentinel cannot damage ground armor
+PASS Standard computer builds and caps recon production including queues
+PASS Standard recon respects total army budget
+PASS Standard computer produces bounded attack drones after opening phase
+PASS Relaxed computer builds and caps recon production including queues
+PASS Relaxed recon respects total army budget
+PASS Relaxed computer produces bounded attack drones after opening phase
+PASS Veteran computer builds and caps recon production including queues
+PASS Veteran recon respects total army budget
+PASS Veteran computer produces bounded attack drones after opening phase
+PASS computer does not spend recovery reserve on reconnaissance
+PASS computer salvages air infrastructure to replace its last miner
+PASS click on raised drone selects only drone over its building
+PASS building remains selectable beneath airborne drone
+PASS empty click does not select distant unit
+PASS equal-distance click follows air foreground independent of enumeration
+PASS destroyed drone does not intercept building selection
+PASS Hornet can be produced by drone bay
+PASS Hornet is independent armed air entity
+PASS Hornet accepts visible ground attack intent
+PASS Hornet firing fact counts visible compatible target in range
+PASS Hornet damages ground target with airborne tracer origin
+PASS Hornet firing fact excludes nearby air targets
+PASS Hornet cannot attack airborne scouts
+PASS attack drone rejects infantry capture and scout-only missions
+PASS ground weapons cannot retaliate against aircraft
+PASS Sentinel destroys a nearby Hornet before losing its structure
+PASS Hornet type and per-unit AI level survive save restore
+PASS packed air choices respect basic AI and enemy target layers
+PASS packed air decoder preserves per-unit identity and revision
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS packed air rejects missing, forbidden or duplicate unit decisions
+PASS air-to-air weapon line clears ground ridge
+PASS air combat and AI range/threat facts agree across ridge
+PASS interceptors exchange real damage across ground obstruction
+PASS ground and mixed-layer firing preserve terrain cover
+PASS interceptor enters air production queue
+PASS interceptor completes production as armed aircraft
+PASS local interceptor acquires visible raider without model
+PASS interceptor retains valid target without order churn
+PASS interceptor destroys airborne raider without damaging ground armor
+PASS interceptor holds sector after target destruction
+PASS interceptor does not pursue unseen aircraft
+PASS manual interceptor hold overrides autonomous pursuit
+PASS ground raider cannot return air fire while Sentinel counters interceptor
+PASS damaged tactical interceptor returns to air bay for repair
+PASS computer does not buy interceptor from hidden air knowledge
+PASS computer reserves exactly one interceptor after visible air threat
+PASS interceptor save round-trip preserves fast air role
+PASS coastal map separates water from ground terrain
+PASS shipyard requires factory technology
+PASS inland shipyard placement rejected
+PASS shipyard can actually be built on reachable coast
+PASS shipyard default rally points into water
+PASS completed shipyard accepts frigate production
+PASS frigate launches into sea after actual production
+PASS land destination resolves to a water-only coastal route
+PASS frigate completes transit without crossing land
+PASS ground path cannot enter sea
+PASS naval map and frigate survive save round trip
+PASS naval formation assigns distinct water destinations for a land click
+PASS frigate local guard prioritizes visible hostile ships
+PASS naval guard retains target without order churn
+PASS naval guard actually damages enemy vessel
+PASS manual orders retain priority over naval guard
+PASS naval guard does not acquire unseen targets
+PASS tactical frigate evades incoming shell along a safe water route
+PASS save validation rejects frigate placed inland
+PASS Tidebreaker Bastion armor applies at spawn without granting Veil extra health
+PASS Tidebreaker Veil retains distinct mobility advantage
+PASS Atlas Bastion armor applies at spawn without granting Veil extra health
+PASS Atlas Veil retains distinct mobility advantage
+PASS Bastion surface armor does not silently buff aircraft
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS faction attributes survive modern-unit save round trip
+PASS shipyard repairs vessel at 12 HP/sec and charges restored HP
+PASS disabled shipyard cannot repair vessels
+PASS shipyard repairs stop when credits run out
+PASS critical tactical frigate returns to reachable shipyard
+PASS model scheduling and application preserve active naval service
+PASS naval repair assignment survives validated save round trip
+PASS frigate completes return and repairs without leaving sea
+PASS manual hold prevents automatic shipyard return
+NAVAL_NATURAL Standard time=419.9857 credits=4200 reserved=24 units=Base:(21, 10):0:q0,Infantry:(20.707783, 11.134386):0:q0,Infantry:(18.749804, 12.605901):0:q0,Harvester:(19.503183, 11.788059):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 13):0:q0,Barracks:(18, 10):0:q0,Harvester:(18.3886, 11.173932):0:q0,Factory:(21, 7):0:q0,Infantry:(17.69886, 10.500437):0:q0,Rocket:(6.176934, 10.370628):0:q0,Tank:(5.364129, 9.830503):0:q0,Infantry:(18.696918, 10.552019):0:q0,Rocket:(21.333725, 12.09461):0:q0,Tank:(5.5032554, 10.560772):0:q0,Infantry:(19.303242, 10.192536):0:q0,Rocket:(5.022426, 8.452758):0:q0,Infantry:(21.375921, 11.343142):0:q0,Artillery:(8.369704, 8.799699):0:q0,Infantry:(20.6347, 12.057815):0:q0,Infantry:(19.918453, 12.5):0:q0,Tank:(5.53272, 8.93192):0:q0,Infantry:(19.33963, 10.89084):0:q0,DroneBay:(18, 7):0:q0,PowerPlant:(16, 8):0:q0,Wisp:(8.000332, 15.937414):0:q0,Wisp:(15.228561, 6.660794):0:q0,Hornet:(4.150085, 9.741022):0:q0,Hornet:(4.7041044, 9.313169):0:q0,Shipyard:(20, 5):0:q0,PhotonArray:(16, 10):0:q0,PowerPlant:(23, 10):0:q0,Tidebreaker:(0.038952965, 3.2947178):0:q0,Tidebreaker:(2.0759008, 3.0420346):0:q0
+PASS Standard natural starting economy completes naval fleet within seven minutes
+PASS Standard natural naval development respects army and credit limits
+NAVAL_NATURAL Relaxed time=419.9857 credits=4717 reserved=12 units=Base:(21, 10):0:q0,Infantry:(4.5800424, 11):0:q0,Harvester:(17.129591, 7.693763):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 13):0:q0,Barracks:(18, 10):0:q0,Factory:(21, 7):0:q0,Harvester:(19.209032, 11.991096):0:q0,Tank:(5.468738, 9.35682):0:q0,Rocket:(6.1503634, 9.516144):0:q0,Infantry:(4.756818, 10.006633):0:q0,Medic:(5.1229916, 12.005658):0:q0,DroneBay:(18, 7):0:q0,PowerPlant:(16, 11):0:q0,Wisp:(8.000332, 15.937414):0:q0,Hornet:(4.6904287, 9.424565):0:q0,Shipyard:(20, 5):0:q0,PhotonArray:(16, 9):0:q0,PowerPlant:(23, 10):0:q0,Tidebreaker:(1.0615733, 3.084143):0:q0,Atlas:(11.078598, 7.999999):0:q0,Infantry:(16.03759, 9.998617):0:q0
+PASS Relaxed natural starting economy completes naval fleet within seven minutes
+PASS Relaxed natural naval development respects army and credit limits
+NAVAL_NATURAL Veteran time=419.9857 credits=3355 reserved=24 units=Base:(21, 10):0:q0,Infantry:(19.38772, 12.212202):0:q0,Infantry:(12.787092, 11.99998):0:q0,Harvester:(19.78316, 9.529686):0:q0,Refinery:(20, 13):0:q0,PowerPlant:(18, 13):0:q0,Barracks:(18, 10):0:q0,Factory:(21, 7):0:q0,Harvester:(19.22871, 11.687334):0:q0,Infantry:(4.150406, 11.766946):0:q0,Rocket:(6.07683, 10.558374):0:q0,Rocket:(5.9197927, 8.582147):0:q0,Infantry:(17.494854, 12.830017):0:q0,Infantry:(17.842049, 12.088732):0:q0,Artillery:(8.369744, 10.559239):0:q0,Rocket:(6.097547, 9.259198):0:q0,Medic:(17.534887, 11.517669):0:q0,Infantry:(19.88913, 12.5):0:q0,Rocket:(5.542581, 7.9924793):0:q0,Tank:(18.723684, 7.678906):0:q0,Infantry:(20.560057, 12.223626):0:q0,Infantry:(9.436303, 10.9572735):0:q0,Tank:(20.308363, 6.4952693):0:q0,DroneBay:(16, 8):0:q0,PowerPlant:(20, 5):0:q0,Wisp:(8.000089, 15.923099):0:q0,Wisp:(13.192654, 7.6362314):0:q0,Hornet:(4.2088413, 9.891038):0:q0,Hornet:(4.7122903, 9.40469):0:q0,Shipyard:(22, 5):0:q0,PhotonArray:(18, 8):0:q0,PowerPlant:(16, 11):0:q0,Tidebreaker:(0.05180613, 3.294374):0:q0,Tidebreaker:(2.0529268, 3.042102):0:q0
+PASS Veteran natural starting economy completes naval fleet within seven minutes
+PASS Veteran natural naval development respects army and credit limits
+PASS computer skips navy on land-only map
+PASS established coastal economy plans shipyard
+PASS naval construction preserves economic reserve
+PASS computer actually places shipyard on legal coast
+PASS computer does not duplicate unfinished shipyard
+PASS computer completes two frigates and respects fleet cap
+PASS computer-produced frigates remain on water
+PASS naval patrol fixture begins with hidden coastal target
+PASS computer scouts coastline without hidden target coordinates
+PASS ongoing naval reconnaissance keeps stable orders
+PASS computer frigate discovers and attacks coastal structure during real patrol
+PASS naval patrol preserves explicit model maneuver
+PASS naval patrol: fully explored coast still launches a public-sector patrol at three minutes
+TESTS_FAILED System.Exception: naval patrol: revealed-map frigate actually reaches and engages enemy coastline
+   at SignalFront.Tests.<>c__DisplayClass0_0.<Run>g__Check|0(Boolean ok, String name) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 12
+   at SignalFront.ComputerNavyTests.Run(Action`2 check) in /Users/eevv/github/game/ra7/Scripts/ComputerNavyTests.cs:line 66
+   at SignalFront.Tests.Run(SceneTree tree, Boolean live) in /Users/eevv/github/game/ra7/Scripts/Tests.cs:line 23

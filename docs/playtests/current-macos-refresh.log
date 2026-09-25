@@ -1,0 +1,123 @@
+  Determining projects to restore...
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/Users/eevv/github/game/ra7/RA7.sln]
+  All projects are up-to-date for restore.
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  RA7 -> /Users/eevv/github/game/ra7/.godot/mono/temp/bin/Debug/RA7.dll
+
+Build succeeded.
+
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/Users/eevv/github/game/ra7/RA7.sln]
+/Users/eevv/github/game/ra7/RA7.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.46
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (34 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (18 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | shipyard-v1-rejected.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | building-label-placement.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | construction-complete.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | construction-half.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | default-metal-buildings.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | field-manual-air-sea.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | label-routing-native.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | mac-camera-keyboard-zoom.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | mac-fullscreen-settings.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | mac-fullscreen-training.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | mac-window-sized.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | packaged-native-home.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | packaged-native-minimap.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | packaged-native-zoom.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | production-blackout.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | production-low-power.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | recruitment-status-native.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | shipyard-detail-native.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (11 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | shipyard-v1-rejected.png[39m[0m
+[   8% ] [90m[1mreimport[22m | building-label-placement.png[39m[0m
+[   8% ] [90m[1mreimport[22m | building-label-placement.png[39m[0m
+[  16% ] [90m[1mreimport[22m | construction-complete.png[39m[0m
+[  25% ] [90m[1mreimport[22m | construction-half.png[39m[0m
+[  33% ] [90m[1mreimport[22m | default-metal-buildings.png[39m[0m
+[  41% ] [90m[1mreimport[22m | field-manual-air-sea.png[39m[0m
+[  50% ] [90m[1mreimport[22m | label-routing-native.png[39m[0m
+[  58% ] [90m[1mreimport[22m | production-blackout.png[39m[0m
+[  66% ] [90m[1mreimport[22m | production-low-power.png[39m[0m
+[  75% ] [90m[1mreimport[22m | recruitment-status-native.png[39m[0m
+[  83% ] [90m[1mreimport[22m | shipyard-detail-native.png[39m[0m
+[  91% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (11 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+TESTS_OK 544
+Packaged Signal Front-macOS-local.zip with runtime notices and BUILD.json
+Local build ready in dist. This is not a notarized public release.

@@ -1,0 +1,1498 @@
+{
+  "optimization-fortified-before": [
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 900,
+      "Finished": false,
+      "winner": -1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 578,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 579,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 450,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 900,
+      "Finished": false,
+      "winner": -1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        3
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 642,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        5
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 500,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 459,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 444,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 474,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 492,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 453,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 463,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 432,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 568,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 528,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 632,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 545,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        0
+      ]
+    }
+  ],
+  "optimization-fortified-after": [
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 791,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        5
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 714,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        4
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 491,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 410,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        2
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 755,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        5
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 793,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        5
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 500,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 459,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        3,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 444,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 474,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 492,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 453,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 463,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 432,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 568,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 528,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 632,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 545,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "fortified-combined-arms",
+      "supportCasts": [
+        2,
+        0
+      ]
+    }
+  ],
+  "optimization-ground-before": [
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 284,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 248,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 247,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 241,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 263,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Relaxed",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 231,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 263,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 440,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 269,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 900,
+      "Finished": false,
+      "winner": -1,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 282,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Standard",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 336,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Bastion",
+      "seconds": 268,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Frontier Expanse",
+      "faction": "Veil",
+      "seconds": 455,
+      "Finished": true,
+      "winner": 1,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Bastion",
+      "seconds": 266,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Tempest Coast",
+      "faction": "Veil",
+      "seconds": 252,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Bastion",
+      "seconds": 256,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    },
+    {
+      "type": "result",
+      "difficulty": "Veteran",
+      "map": "Mesa Shelf",
+      "faction": "Veil",
+      "seconds": 247,
+      "Finished": true,
+      "winner": 0,
+      "playerPolicy": "siege",
+      "supportCasts": [
+        1,
+        0
+      ]
+    }
+  ],
+  "optimization-counters": [
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "seconds": 9.466666,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 17,
+          "hp": 1067
+        },
+        {
+          "team": 1,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": false,
+      "seconds": 9.866667,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 17,
+          "hp": 1083
+        },
+        {
+          "team": 1,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "seconds": 9.8,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 16,
+          "hp": 1072
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": true,
+      "seconds": 9.733334,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 16,
+          "hp": 1096
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "seconds": 13.633333,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 3,
+          "hp": 117
+        },
+        {
+          "team": 1,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": false,
+      "seconds": 10.3,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 5,
+          "hp": 247
+        },
+        {
+          "team": 1,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "seconds": 11.7,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 5,
+          "hp": 195
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": true,
+      "seconds": 9.733334,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Rocket",
+          "count": 11,
+          "spent": 1320,
+          "survivors": 4,
+          "hp": 208
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "seconds": 10.933333,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 5,
+          "hp": 1185
+        },
+        {
+          "team": 1,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": false,
+      "seconds": 10.933333,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 5,
+          "hp": 972
+        },
+        {
+          "team": 1,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "seconds": 10.9,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 6,
+          "hp": 1170
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": true,
+      "seconds": 10.9,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Infantry",
+          "count": 18,
+          "spent": 1260,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Tank",
+          "count": 6,
+          "spent": 1320,
+          "survivors": 5,
+          "hp": 972
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "seconds": 6.633333,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Kestrel",
+          "count": 4,
+          "spent": 1120,
+          "survivors": 4,
+          "hp": 560
+        },
+        {
+          "team": 1,
+          "kind": "Hornet",
+          "count": 8,
+          "spent": 1200,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": false,
+      "seconds": 6.6,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Kestrel",
+          "count": 4,
+          "spent": 1120,
+          "survivors": 4,
+          "hp": 560
+        },
+        {
+          "team": 1,
+          "kind": "Hornet",
+          "count": 8,
+          "spent": 1200,
+          "survivors": 0,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "seconds": 6.633333,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Hornet",
+          "count": 8,
+          "spent": 1200,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Kestrel",
+          "count": 4,
+          "spent": 1120,
+          "survivors": 4,
+          "hp": 560
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "faction": "Veil",
+      "reverse": true,
+      "seconds": 6.6,
+      "sides": [
+        {
+          "team": 0,
+          "kind": "Hornet",
+          "count": 8,
+          "spent": 1200,
+          "survivors": 0,
+          "hp": 0
+        },
+        {
+          "team": 1,
+          "kind": "Kestrel",
+          "count": 4,
+          "spent": 1120,
+          "survivors": 4,
+          "hp": 560
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "escort": false,
+      "budget": 1500,
+      "seconds": 26.6,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Hornet",
+              "count": 10,
+              "hp": 850
+            }
+          ]
+        },
+        {
+          "team": 1,
+          "spent": 1320,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 6
+            }
+          ],
+          "survivors": []
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Veil",
+      "reverse": false,
+      "escort": false,
+      "budget": 1500,
+      "seconds": 23.1,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Hornet",
+              "count": 10,
+              "hp": 850
+            }
+          ]
+        },
+        {
+          "team": 1,
+          "spent": 1320,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 6
+            }
+          ],
+          "survivors": []
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "escort": false,
+      "budget": 1500,
+      "seconds": 27.233334,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1320,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 6
+            }
+          ],
+          "survivors": []
+        },
+        {
+          "team": 1,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Hornet",
+              "count": 10,
+              "hp": 850
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Veil",
+      "reverse": true,
+      "escort": false,
+      "budget": 1500,
+      "seconds": 23.066668,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1320,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 6
+            }
+          ],
+          "survivors": []
+        },
+        {
+          "team": 1,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Hornet",
+              "count": 10,
+              "hp": 850
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Bastion",
+      "reverse": false,
+      "escort": true,
+      "budget": 1500,
+      "seconds": 17.6,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": []
+        },
+        {
+          "team": 1,
+          "spent": 1440,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 4
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Tank",
+              "count": 3,
+              "hp": 447
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2,
+              "hp": 280
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Veil",
+      "reverse": false,
+      "escort": true,
+      "budget": 1500,
+      "seconds": 17.533333,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": []
+        },
+        {
+          "team": 1,
+          "spent": 1440,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 4
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Tank",
+              "count": 3,
+              "hp": 324
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2,
+              "hp": 280
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Bastion",
+      "reverse": true,
+      "escort": true,
+      "budget": 1500,
+      "seconds": 18.5,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1440,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 4
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Tank",
+              "count": 4,
+              "hp": 436
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2,
+              "hp": 280
+            }
+          ]
+        },
+        {
+          "team": 1,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": []
+        }
+      ]
+    },
+    {
+      "type": "mixed-counter",
+      "faction": "Veil",
+      "reverse": true,
+      "escort": true,
+      "budget": 1500,
+      "seconds": 18.433332,
+      "timedOut": false,
+      "sides": [
+        {
+          "team": 0,
+          "spent": 1440,
+          "roster": [
+            {
+              "kind": "Tank",
+              "count": 4
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2
+            }
+          ],
+          "survivors": [
+            {
+              "kind": "Tank",
+              "count": 3,
+              "hp": 312
+            },
+            {
+              "kind": "Kestrel",
+              "count": 2,
+              "hp": 280
+            }
+          ]
+        },
+        {
+          "team": 1,
+          "spent": 1500,
+          "roster": [
+            {
+              "kind": "Hornet",
+              "count": 10
+            }
+          ],
+          "survivors": []
+        }
+      ]
+    }
+  ]
+}

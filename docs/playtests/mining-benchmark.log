@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"map":"Ashen Crossing","team":0,"miners":1,"seconds":60,"earned":2880,"intervalIncome":2880,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(2, 5)","activeMiners":1}
+{"map":"Ashen Crossing","team":0,"miners":1,"seconds":120,"earned":6240,"intervalIncome":3360,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(2, 5)","activeMiners":1}
+{"map":"Ashen Crossing","team":0,"miners":1,"seconds":180,"earned":8160,"intervalIncome":1920,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(2, 5)","activeMiners":1}
+{"map":"Ashen Crossing","team":0,"miners":1,"seconds":240,"earned":8480,"intervalIncome":320,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(2, 5)","activeMiners":1}
+{"map":"Ashen Crossing","team":0,"miners":1,"seconds":300,"earned":8800,"intervalIncome":320,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(2, 5)","activeMiners":1}
+{"map":"Ashen Crossing","team":0,"miners":2,"seconds":60,"earned":4800,"intervalIncome":4800,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(2, 5)","activeMiners":2}
+{"map":"Ashen Crossing","team":0,"miners":2,"seconds":120,"earned":8320,"intervalIncome":3520,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(2, 5)","activeMiners":2}
+{"map":"Ashen Crossing","team":0,"miners":2,"seconds":180,"earned":8960,"intervalIncome":640,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(2, 5)","activeMiners":2}
+{"map":"Ashen Crossing","team":0,"miners":2,"seconds":240,"earned":9600,"intervalIncome":640,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(2, 5)","activeMiners":2}
+{"map":"Ashen Crossing","team":0,"miners":2,"seconds":300,"earned":10240,"intervalIncome":640,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(2, 5)","activeMiners":2}
+{"map":"Ashen Crossing","team":1,"miners":1,"seconds":60,"earned":2880,"intervalIncome":2880,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(21, 15)","activeMiners":1}
+{"map":"Ashen Crossing","team":1,"miners":1,"seconds":120,"earned":6240,"intervalIncome":3360,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(21, 15)","activeMiners":1}
+{"map":"Ashen Crossing","team":1,"miners":1,"seconds":180,"earned":8000,"intervalIncome":1760,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(21, 15)","activeMiners":1}
+{"map":"Ashen Crossing","team":1,"miners":1,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(21, 15)","activeMiners":1}
+{"map":"Ashen Crossing","team":1,"miners":1,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(21, 15)","activeMiners":1}
+{"map":"Ashen Crossing","team":1,"miners":2,"seconds":60,"earned":4800,"intervalIncome":4800,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(21, 15)","activeMiners":2}
+{"map":"Ashen Crossing","team":1,"miners":2,"seconds":120,"earned":8000,"intervalIncome":3200,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(21, 15)","activeMiners":2}
+{"map":"Ashen Crossing","team":1,"miners":2,"seconds":180,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(21, 15)","activeMiners":2}
+{"map":"Ashen Crossing","team":1,"miners":2,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(21, 15)","activeMiners":2}
+{"map":"Ashen Crossing","team":1,"miners":2,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(21, 15)","activeMiners":2}
+{"map":"Split Basin","team":0,"miners":1,"seconds":60,"earned":2880,"intervalIncome":2880,"firstIncome":12.67,"infrastructurePaidBack":17.93,"spent":450,"refineryPosition":"(1, 4)","activeMiners":1}
+{"map":"Split Basin","team":0,"miners":1,"seconds":120,"earned":6240,"intervalIncome":3360,"firstIncome":12.67,"infrastructurePaidBack":17.93,"spent":450,"refineryPosition":"(1, 4)","activeMiners":1}
+{"map":"Split Basin","team":0,"miners":1,"seconds":180,"earned":8000,"intervalIncome":1760,"firstIncome":12.67,"infrastructurePaidBack":17.93,"spent":450,"refineryPosition":"(1, 4)","activeMiners":1}
+{"map":"Split Basin","team":0,"miners":1,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12.67,"infrastructurePaidBack":17.93,"spent":450,"refineryPosition":"(1, 4)","activeMiners":1}
+{"map":"Split Basin","team":0,"miners":1,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12.67,"infrastructurePaidBack":17.93,"spent":450,"refineryPosition":"(1, 4)","activeMiners":1}
+{"map":"Split Basin","team":0,"miners":2,"seconds":60,"earned":4960,"intervalIncome":4960,"firstIncome":12.67,"infrastructurePaidBack":23.53,"spent":700,"refineryPosition":"(1, 4)","activeMiners":2}
+{"map":"Split Basin","team":0,"miners":2,"seconds":120,"earned":8000,"intervalIncome":3040,"firstIncome":12.67,"infrastructurePaidBack":23.53,"spent":700,"refineryPosition":"(1, 4)","activeMiners":2}
+{"map":"Split Basin","team":0,"miners":2,"seconds":180,"earned":8000,"intervalIncome":0,"firstIncome":12.67,"infrastructurePaidBack":23.53,"spent":700,"refineryPosition":"(1, 4)","activeMiners":2}
+{"map":"Split Basin","team":0,"miners":2,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12.67,"infrastructurePaidBack":23.53,"spent":700,"refineryPosition":"(1, 4)","activeMiners":2}
+{"map":"Split Basin","team":0,"miners":2,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12.67,"infrastructurePaidBack":23.53,"spent":700,"refineryPosition":"(1, 4)","activeMiners":2}
+{"map":"Split Basin","team":1,"miners":1,"seconds":60,"earned":2880,"intervalIncome":2880,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(20, 14)","activeMiners":1}
+{"map":"Split Basin","team":1,"miners":1,"seconds":120,"earned":6240,"intervalIncome":3360,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(20, 14)","activeMiners":1}
+{"map":"Split Basin","team":1,"miners":1,"seconds":180,"earned":8000,"intervalIncome":1760,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(20, 14)","activeMiners":1}
+{"map":"Split Basin","team":1,"miners":1,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(20, 14)","activeMiners":1}
+{"map":"Split Basin","team":1,"miners":1,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":16.97,"spent":450,"refineryPosition":"(20, 14)","activeMiners":1}
+{"map":"Split Basin","team":1,"miners":2,"seconds":60,"earned":4800,"intervalIncome":4800,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(20, 14)","activeMiners":2}
+{"map":"Split Basin","team":1,"miners":2,"seconds":120,"earned":8000,"intervalIncome":3200,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(20, 14)","activeMiners":2}
+{"map":"Split Basin","team":1,"miners":2,"seconds":180,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(20, 14)","activeMiners":2}
+{"map":"Split Basin","team":1,"miners":2,"seconds":240,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(20, 14)","activeMiners":2}
+{"map":"Split Basin","team":1,"miners":2,"seconds":300,"earned":8000,"intervalIncome":0,"firstIncome":12,"infrastructurePaidBack":22.57,"spent":700,"refineryPosition":"(20, 14)","activeMiners":2}
+MINING_BENCHMARK_OK: legal builds, no enemy attacks, 300 seconds per scenario

@@ -1,0 +1,33 @@
+{
+  "package": {
+    "version": "0.1.0",
+    "bundle_identifier": "local.ra7.signalfront",
+    "built_utc": "2026-09-09T23:04:28.630413+00:00",
+    "engine": "Godot 4.7.2 .NET",
+    "runtime_versions": {
+      "arm64": "8.0.25",
+      "x86_64": "8.0.25"
+    },
+    "signing": "local ad-hoc; not notarized",
+    "status": "development test build; release gates incomplete",
+    "godot_notices_source": "https://github.com/godotengine/godot/tree/4.7.2-stable"
+  },
+  "map": "Split Basin",
+  "faction": "Bastion",
+  "difficulty": "Standard",
+  "model": "Rules only",
+  "game_seconds": 251.49,
+  "wall_seconds": 251.67,
+  "frames": 15088,
+  "median_frame_ms": 16.67,
+  "p95_frame_ms": 18.28,
+  "maximum_frame_ms": 26.93,
+  "peak_mobile": 57,
+  "peak_naval": 0,
+  "sampled_peak_managed_mib": 13.0,
+  "repair_pulses": 145,
+  "winner": 1,
+  "reason": "Command core destroyed",
+  "replay_verified": true,
+  "exit_code": 0
+}

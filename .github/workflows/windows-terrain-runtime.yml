@@ -1,0 +1,98 @@
+name: Offline correctness and Windows runtime
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terrain-runtime:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install verified Godot 4.7.2 .NET editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'godot-mono-win64.zip'
+          $url = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_win64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = 'a2a48473a7414c5f19fab690518caebb738c09ef9601f6bd2388676a7f53b3c0'
+          if ($actual -ne $expected) { throw "Godot archive SHA256 mismatch: $actual" }
+          $editorRoot = Join-Path $env:RUNNER_TEMP 'godot-mono-win64'
+          Expand-Archive -Path $archive -DestinationPath $editorRoot
+          $editor = Get-ChildItem $editorRoot -Recurse -Filter 'Godot_v4.7.2-stable_mono_win64_console.exe' | Select-Object -First 1
+          if ($null -eq $editor) { throw 'Godot .NET Windows console editor is absent from the verified archive' }
+          "GODOT_EXE=$($editor.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $editor.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor failed to start on Windows (exit $LASTEXITCODE)" }
+      - name: Run engine-independent rules
+        shell: pwsh
+        run: |
+          dotnet run --project tests/PureRules/PureRules.csproj
+          if ($LASTEXITCODE -ne 0) { throw 'Pure rules tests failed' }
+      - name: Check source and documentation boundaries
+        shell: pwsh
+        run: |
+          python tools/verify_architecture.py
+          if ($LASTEXITCODE -ne 0) { throw 'Architecture boundary check failed' }
+          python tools/verify_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'Documentation check failed' }
+          python tools/verify_docs.py --require-flag-index
+          if ($LASTEXITCODE -ne 0) { throw 'Developer flag index is stale' }
+      - name: Build and import project on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet build --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'Windows C# build failed' }
+          dotnet run --project tests/ArchitectureChecks/ArchitectureChecks.csproj -- .
+          if ($LASTEXITCODE -ne 0) { throw 'Semantic architecture check failed' }
+          & $env:GODOT_EXE --headless --path . --editor --import --quit *> "$env:RUNNER_TEMP\godot-import.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows Godot import failed' }
+          $import = Get-Content "$env:RUNNER_TEMP\godot-import.log" -Raw
+          if ($import -match 'ERROR:|SCRIPT ERROR:') { throw 'Windows Godot import reported an error' }
+      - name: Run terrain, replay and UI audits on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Run-Audit([string]$name, [string[]]$flags, [string]$marker) {
+            $log = Join-Path $env:RUNNER_TEMP "$name.log"
+            $arguments = @('--headless', '--path', $env:GITHUB_WORKSPACE)
+            if ($name -eq 'self-test') { $arguments += 'res://Scripts/Diagnostics/DiagnosticHost.tscn' }
+            $arguments += @('--') + $flags
+            & $env:GODOT_EXE @arguments *> $log
+            $exitCode = $LASTEXITCODE
+            $output = Get-Content $log -Raw
+            if ($exitCode -ne 0 -or $output -match 'ERROR:|SCRIPT ERROR:|TESTS_FAILED' -or
+                !$output.Contains($marker)) {
+              Get-Content $log -Tail 80
+              throw "$name failed or did not emit $marker (exit $exitCode)"
+            }
+            Write-Host "$name $marker"
+          }
+          Run-Audit 'self-test' @('--self-test') 'TESTS_OK'
+          Run-Audit 'terrain-route' @('--terrain-route-audit') 'TERRAIN_ROUTE_AUDIT_OK'
+          Run-Audit 'replay' @('--replay-benchmark') 'REPLAY_BENCHMARK_OK'
+          Run-Audit 'ui-layout' @('--ui-layout-audit', '--settle-audio') 'UI_LAYOUT_OK'
+      - name: Compile production without diagnostic code
+        shell: pwsh
+        run: |
+          dotnet build --nologo -c ExportRelease -p:EnableDiagnostics=false
+          if ($LASTEXITCODE -ne 0) { throw 'Production build failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-terrain-runtime-logs
+          path: |
+            ${{ runner.temp }}/*.log
+          if-no-files-found: ignore

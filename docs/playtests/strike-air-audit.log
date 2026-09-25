@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=527 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+STRIKE_AIR_AUDIT_DETAILS skyhammer=2.88 speed/14s reload/1.2t min marauder=1.44 speed/0.55s burst/160hp pass=3.1t->1.5t bursts=9
+STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay and the drawn art path

@@ -1,0 +1,17 @@
+{
+  "scope": "Current optimized source build headless self-test after test-report changes",
+  "exitCode": 0,
+  "testsPassed": 1511,
+  "log": ".build-cache/participant-current-self-test.log",
+  "sha256": "dea8d64a31cabecd52620dfa2177d7b3ebc0fe6a19c695b0ce3e2ea6b4fb69fc",
+  "locale": {
+    "entries": 857,
+    "pending": 0,
+    "strictPassed": true
+  },
+  "documentedFlags": 207,
+  "limitations": [
+    "Not an exported package or native manual playtest.",
+    "New focus timing output still needs native execution."
+  ]
+}

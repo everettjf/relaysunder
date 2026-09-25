@@ -1,0 +1,10 @@
+{
+  "testsPassed": 1613,
+  "sourceLogSha256": "92b7655e5a633c46004460af321f5f3915dc434904b793af6d70c635f3205caa",
+  "scope": "Existing faction combat properties now read cached unit variants; full simulation self-test including save/replay and mutable combat-layer fixtures passed.",
+  "limitations": [
+    "Resonance is not implemented.",
+    "Variant art IDs are logical keys, not new assets.",
+    "Full-frame performance and exported package not revalidated."
+  ]
+}

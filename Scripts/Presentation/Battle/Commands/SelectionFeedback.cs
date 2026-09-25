@@ -1,0 +1,35 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public partial class Main
+{
+    private string selectionFeedback="";
+    private Vector2 selectionFeedbackWorldPosition;
+    private Simulation? selectionFeedbackWorld;
+    private ulong selectionFeedbackUntil;
+
+    private void ShowSelectionFeedback(string message)
+    {
+        var members=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&selected.Contains(u.Id)).ToArray();
+        if(members.Length==0)return;
+        selectionFeedback=message;
+        selectionFeedbackWorldPosition=members.Aggregate(Vector2.Zero,(sum,u)=>sum+u.Position)/members.Length;
+        selectionFeedbackWorld=sim;
+        selectionFeedbackUntil=Time.GetTicksMsec()+1200;
+    }
+
+    private void DrawSelectionFeedback()
+    {
+        if(!running||selectionFeedbackWorld!=sim||selectionFeedback.Length==0)return;
+        ulong now=Time.GetTicksMsec();
+        if(now>=selectionFeedbackUntil)return;
+        float alpha=Mathf.Min(1,(selectionFeedbackUntil-now)/250f);
+        float width=Mathf.Clamp(font.GetStringSize(selectionFeedback,HorizontalAlignment.Left,-1,12).X+22,82,235);
+        var at=Project(selectionFeedbackWorldPosition)+new Vector2(0,-52);
+        at.X=Mathf.Clamp(at.X,width/2+8,BattleRight-width/2-8);
+        at.Y=Mathf.Clamp(at.Y,28,BattleBottom-25);
+        DrawRect(new Rect2(at-new Vector2(width/2,16),new Vector2(width,25)),new Color(.055f,.085f,.12f,.88f*alpha));
+        DrawRect(new Rect2(at-new Vector2(width/2,16),new Vector2(3,25)),new Color(cyan,alpha));
+        DrawString(font,at+new Vector2(-width/2+11,2),selectionFeedback,HorizontalAlignment.Left,width-18,12,new Color(Colors.White,alpha));
+    }
+}

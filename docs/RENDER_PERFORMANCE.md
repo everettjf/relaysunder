@@ -1,0 +1,362 @@
+# Render performance sample
+
+Current Mac / Apple M3 Pro, OpenGL compatibility through Metal; 3840×2160 window, 3456×2160 rendered content. Command: `Godot --path . -- --camera-render-audit --native-resolution --render-performance`.
+
+The fixture starts 64 drones, 24 ground units and two cores (90 survive the sample), above the normal per-team unit cap. Thirty warm-up frames precede 180 measured frames. Each iteration executes local rules, 1/60 second of simulation, economy UI refresh, redraw and awaits FramePostDraw. No model calls. Median wall-frame latency 18.07ms, P95 20.75ms, maximum 31.98ms. This includes frame scheduling/vsync and is not isolated GPU time or a stable-60-FPS guarantee. It is a short stress sample, not sustained combat/model performance or Windows evidence.
+
+Evidence: `playtests/native-performance.log`. Native resolution assertions passed for normal/zoom/reset captures.
+
+A window comparison was attempted, but macOS changed the window from 1280×800 to fullscreen during the sample, even on a windowed-start retry. The output records the mismatch (`playtests/window-performance-inconclusive.log`); do not use these samples to claim low-versus-high-resolution cost. A future comparison must enforce a settled mode and validate dimensions throughout measurement.
+
+## Settled-mode comparison
+
+Waiting for the startup fullscreen transition before setting the requested mode resolves the mixed-size sample in this environment. The benchmark now checks window size and mode on every sampled frame and rejects changes. Same-build, sequential 180-frame samples:
+
+| Content resolution | Median wall-frame ms | P95 ms | Maximum ms |
+|---|---:|---:|---:|
+| 1280×800 window | 17.26 | 20.66 | 24.26 |
+| 3456×2160 in 3840×2160 fullscreen | 21.70 | 25.12 | 25.41 |
+
+Both retained 90 live objects and made zero model calls. The observed median difference is 4.44ms; single short runs are sensitive to system load/vsync and do not isolate GPU cost. Native rendering remains the default per user preference. These results leave a 60fps stress target unmet and justify profiling rather than silently reducing resolution. Evidence: `playtests/window-performance-stable.log`, `playtests/native-performance-stable.log`. The earlier inconclusive window samples remain excluded.
+
+## CPU phase instrumentation
+
+A same-fixture native run separately measured local rules + simulation and economy UI update + redraw request. Median / P95: simulation 0.685 / 2.015ms, UI 0.062 / 0.076ms. Whole wall-frame median 18.30ms, P95 21.37ms, max 33.35ms. The 90-object fixture and resolution remained stable. Evidence: `playtests/render-cpu-phases.log`.
+
+This narrows the next profiling target to drawing/render submission/frame scheduling; it does not prove a GPU bottleneck. The measured CPU phases exclude the subsequent _Draw callback and cannot be subtracted as independently sorted percentiles to obtain exact GPU costs. No gameplay logic or rendering quality was reduced on the strength of this short sample. Build passed.
+
+
+## Main drawing callback measurement
+
+The audit now enables a benchmark-only timer around `Main._Draw` and requires exactly one callback between each redraw request and measured post-draw event. Normal gameplay does not read the clock. The same 90-object native fixture produced 180 samples: drawing submission median 3.259 ms, P95 4.027 ms, maximum 5.105 ms; simulation median 0.674 ms / P95 2.119 ms; UI preparation median 0.066 ms / P95 0.095 ms. Whole frame median 19.16 ms, P95 24.92 ms, maximum 32.65 ms.
+
+This measures C# drawing command submission, not GPU execution or child Control drawing. Independently sorted percentiles cannot be subtracted to estimate the remaining phases. Native content stayed 3456×2160 throughout normal, zoom, and reset captures. Evidence: `playtests/draw-submission.log`; build succeeded with zero warnings or errors. The measurement narrows further profiling without changing default resolution or visual quality. Stable 60 fps is still unproven.
+
+
+## Minimap terrain command consolidation
+
+Minimap terrain now merges horizontally adjacent cells of the same visibility state into rectangles, recomputing each frame so scouting updates remain immediate. Unit, resource, and camera markers retain their existing rendering. This reduces terrain draw commands from 480 to the number of contiguous row runs (20–480 depending on visibility), without changing resolution. Native normal/zoom/reset audits and build passed; the base capture was visually inspected for map terrain and markers.
+
+The subsequent native sample recorded submission median 3.450 ms / P95 5.033 ms and whole-frame median 20.63 ms / P95 28.93 ms. These are slower than the prior run, so **no measured frame-rate improvement is established** by this change. System load and frame scheduling remain uncontrolled. Evidence: `playtests/minimap-runs.log`. Retain this simple command reduction, but do not treat it as resolving the frame-rate target.
+
+### Current-content fog batching comparison
+
+With current naval/service/pathfinding code, the original 90-object (64 drones + 24 ground + 2 cores) native fixture produced median/P95 wall frames of 18.48/20.93 ms, main drawing callback 3.135/3.378 ms, and simulation 0.697/2.140 ms. Adjacent horizontal fog cells of identical visibility/exploration are now submitted as one parallelogram rather than individual diamonds. Visible cells remain uncovered and explored/unexplored runs retain distinct opacity. This removes per-cell internal overlap seams; it is not a pixel-identical rendering change.
+
+Same-fixture follow-up: wall frames 14.98/17.64 ms median/P95 (max 30.07), draw callback 2.293/2.469 ms, simulation 0.666/1.858 ms. Both used 3456×2160 content in a 3840×2160 window, 180 measured frames and zero model calls, with normal/zoom/reset resolution assertions passing. The post-change base screenshot was inspected. Evidence: `playtests/current-native-performance.log`, `fog-runs-native-performance.log`, `fog-runs-native-base.png`. Build passed. These short samples show a useful reduction in CPU drawing work; wall-frame changes include system scheduling and are not an isolated GPU measurement. P95 still exceeds the 16.67 ms budget, so stable 60 fps remains unproven. Distribution archives predate this change.
+
+### Reused small geometry buffers
+
+Diamond drawing now reuses its four-vertex array; Wisp/Hornet rotor centers use a shared immutable offset array instead of allocating each draw. The native pre/post base captures are pixel-identical at 3456×2160 (Pillow read-only pixel comparison against `fog-runs-native-base.png`). Build and native normal/zoom/reset checks passed. Same-fixture sample: draw callback median/P95 2.271/2.458 ms, wall frames 14.67/18.04 ms, max 31.06 (`playtests/reused-geometry-native-performance.log`). Compared with the immediately preceding fog-batched run, these timings are essentially unchanged/noisy, including a worse wall-frame P95. Keep this as removal of avoidable allocations, not evidence of another FPS gain. Stable 60 fps remains unproven; archives predate these rendering changes.
+
+### Complete frame-interval accounting
+
+The dense native audit now times successive `FramePostDraw` callbacks instead of only the
+measured update, so fixture restore, reporting, collection and scheduling are inside the
+interval; fixture restore/report frames are reported separately from ordinary gameplay frames,
+and every ordinary interval above 33.3 ms is listed with its frame index. A focused five-minute
+native 4K run of 18,000 frames recorded no ordinary interval above 33.3 ms (median 16.66 / P95
+18.53 / max 33.31 ms); an earlier identical run that lost window focus recorded a 1196.51 ms
+stall and a shift to a ~12 ms pacing regime, which the new environment line attributes to the
+window/OS state rather than game load. See `playtests/dense-endurance.md`. Large-theater
+pathfinding is measured separately in `playtests/large-map-routing.md`; this interval work does
+not close the stable-60-fps or model-concurrency gates.
+
+### Per-frame allocation by drawing phase
+
+The dense workload's main thread allocates about 136 KB per frame, which produces roughly one
+generation-0 collection per second. `--profile-allocations` splits that by phase and
+`--profile-unit-draw` splits the unit loop by unit kind, and a `--alloc-probe` micro-measurement
+settles which temporaries actually allocate. Measured on the native dense fixture, focused at
+60 Hz, 3840 × 2160, 1800 frames:
+
+| Phase | KB per frame before | after |
+|---|---:|---:|
+| `_Process`: simulation and AI | 37.7 | 37.7 |
+| `_Process`: UI updates | 35.6 | 35.9 |
+| `_Draw`: total | 73.5 | **32.4** |
+| `_Draw`: unit loop | 60.4 | **28.7** |
+| `_Draw`: fog and minimap | 1.6 | 1.6 |
+| **ordinary frame, total** | **136.3** | **106.0** |
+| generation-0 collections per 1800 frames | 28 | 22 |
+
+The probe found that `new Color("172b33")` and `new Color(r,g,b)` allocate **0 bytes**, while a
+six-element `Vector2` array costs **72 bytes** — so hex-parsed colours, of which the drawing code
+uses 167, were never the problem, and the inline vertex arrays were. Per-kind profiling then put
+almost all of the unit-loop allocation on one kind:
+
+| Kind | Bytes per instance before | after | KB per frame before | after |
+|---|---:|---:|---:|---:|
+| Tank | 2267 | **360** | 33.7 | **5.4** |
+| Tidebreaker | 672 | 384 | 7.9 | 4.5 |
+| Kestrel | 256 | 256 | 7.5 | 7.5 |
+| Sentinel | 328 | 328 | 4.0 | 4.0 |
+| Hornet | 112 | 112 | 2.3 | 2.3 |
+| Shipyard | 1536 | 1536 | 1.5 | 1.5 |
+
+Two changes were kept, both allocation-only: `DrawProjectedQuad` reuses its vertex and colour
+arrays instead of allocating two per call (a tank draws about fourteen projected faces per frame),
+and the tank's rail, deck and barrel polygons reuse instance vertex arrays instead of inline
+array literals.
+
+**Pixel identity is the bar for a drawing change, and it was checked.** Two runs of the same build
+produced byte-identical captures. Against the pre-change build, the three native captures
+(`camera-render-base`, `-zoom`, `-reset`, 3840 × 2160) are pixel-identical with these two changes.
+A third change — caching each hull face's `Geometry2D.TriangulatePolygon` result, worth another
+360 bytes per tank — was implemented and measured, then reverted: it left 289 pixels different in
+the zoom capture and 69 in the reset capture, because an oblique face can triangulate differently
+per projection. The project's precedent is pixel-identical drawing changes, so only 1.2 KB per tank
+of the 1.9 KB available was taken.
+
+The same focused run also closed the collection-attribution gap in
+`playtests/dense-endurance.md`: at 60 Hz, 22 of 1791 ordinary intervals contained a generation-0
+collection, their worst interval was 21.75 ms, and no ordinary interval reached 33.3 ms. Garbage
+collection remains a bounded ~1 ms-scale cost, not the frame tail.
+
+Evidence: `playtests/draw-alloc-final.log`, `playtests/draw-alloc-pixel.log` and
+`playtests/dense-endurance.md`.
+
+### Per-frame allocation in the UI phase
+
+The same profiling splits the UI update phase, which held the next largest share. `UpdateEconomyUI`
+was 34.9 KB of the 35.6 KB:
+
+| Part of `UpdateEconomyUI` | KB per frame before | after |
+|---|---:|---:|
+| layout, sidebar selection and header text | 3.3 | 3.3 |
+| train catalog buttons (11) | 18.8 | 12.0 |
+| build catalog buttons (10) | 12.1 | **1.8** |
+| details, queue, network and feed text | 0.7 | 0.7 |
+| **whole UI phase** | **35.6** | **18.5** |
+
+Every frame rebuilt all 21 catalog buttons — button text, accessibility name, compact status label,
+modulate colours and a tooltip string, plus six constant paragraphs appended to some tooltips —
+although their text only changes when the underlying status changes. The catalog now caches the
+last applied status per button kind and skips the rebuild while it is unchanged. The build loop's
+per-button `Where(...).OrderBy(...).FirstOrDefault()` query over every unit became one pass that
+picks the least-constructed unit per kind, the train loop's `Queue.FirstOrDefault()` became an
+index read, and a pause toggle forces one full refresh because the unavailable styling depends on
+suspension as well as on the text — a gap the first version of this change had.
+
+Verification: two runs of the same build are pixel-identical, and all three native captures with
+this change are pixel-identical to the previous build, so no label, colour or tooltip moved.
+
+Across this work an ordinary frame's main-thread allocation fell from **136.3 KB to 81.4 KB**
+(drawing 73.5 → 32.4, UI 35.6 → 18.5, simulation and AI 37.7 unchanged) and generation-0
+collections fell from 28 to 20 per 1800 frames. In the focused runs no ordinary interval reached
+33.3 ms; the 20 collection intervals had a worst interval of 16.79 ms, so collection remains a
+sub-millisecond-scale cost rather than the frame tail. The remaining shares are simulation and AI
+37.7 KB, drawing 32.4 KB (28.7 of it the unit loop) and UI 18.5 KB.
+
+Evidence: `playtests/alloc-ui-before.log`, `playtests/alloc-ui-after.log` and
+`playtests/draw-alloc-final.log`.
+
+## Terrain relief and ground-detail cost
+
+Command: `Godot --path . -- --camera-render-audit --native-resolution --render-performance
+--profile-allocations` (dense swarm fixture: 64 drones, 24 ground units, two cores, quiet audio,
+focused window, 3456×2160 content, 180 measured frames). The terrain pass now draws, per frame:
+roads as a bed plus two ruts per segment, viewport-culled patch decals (cap 280) and, only at
+1.2× or closer, fine speckle (cap 900), a cast shadow for every merged plateau run, and plateau
+bodies interleaved with the units.
+
+Measured with the change in place: ordinary frame interval **median 16.67 ms / P95 16.82 ms /
+maximum 17.15 ms** with **zero** ordinary intervals above 33.3 ms; `Main._Draw` callback
+**median 4.151 ms / P95 4.615 ms / maximum 6.511 ms**; mean per-frame allocation on the main
+thread 41.4 KB; one generation-0 collection in 180 ordinary frames. Draw phase means inside the
+unit pass were water 0.000, units 1.555, effects/fog 0.457, labels 0.034 ms.
+
+The previous measurement of the same fixture in this document recorded a draw callback of
+2.271/2.458 ms median/P95 before the terrain layer existed, so the layer costs roughly 1.9 ms of
+CPU submission at 4K. The frame interval is unchanged because this sample is vsync-bound at 60 Hz
+(P95 16.82 ms), and the callback remains far below the 16.67 ms budget. This is one short native
+sample on one map and one machine: it is not a promise of headroom on larger maps, in hybrid
+matches, or on other hardware. All ten maps were captured at the opening, developed-base and
+overview zooms in the same native session (`EXPANDED_MAP_RENDER_OK 10 maps`), with 44 merged
+plateau runs and 6–76 shoreline runs per map.
+
+Evidence: `playtests/terrain-perf.log` for the timing sample and `playtests/terrain-occlusion.log`
+for the ordering fixture. Running the audits with `--capture-dir` writes the ten-map captures and the
+two occlusion frames under `.build-cache/`; those images are regenerated rather than committed.
+
+## Cell-height terrain cost
+
+Same dense native fixture as above (`--camera-render-audit --native-resolution --render-performance`,
+focused 4K, 180 samples), re-measured after terrain gained a per-cell height field and scree ramps. The
+fixture map now submits 6 merged plateau runs (2 of them raised to level 2) and 4 scree cells instead of
+the previous flat runs: `Main._Draw` callback median **4.193 ms** / P95 **4.900 ms** / maximum 8.998 ms,
+against 4.151 / 4.615 / 6.511 ms before the change. Ordinary frame interval median **16.68 ms**, P95
+**16.86 ms**, maximum **17.10 ms**, with **zero** intervals above 33.3 ms — the sample remains vsync-bound,
+so the extra ~0.04 ms of median submission is not visible in frame pacing. Evidence:
+`playtests/height-perf.log`.
+
+## Pathfinding at the unit cap
+
+`--routing-benchmark --routing-units=64` (the game's per-team mobile cap) measures whole-army long-range
+re-orders on every large theater. A single path costs 0.15–0.53 ms median and expands about **1621 cells
+for a 103-cell route** on the largest map — the Manhattan heuristic ties across open ground — so issuing
+sixty-four of them inside one tick used to cost **33.7 ms, 101% of a 30 Hz step**.
+
+Two changes came out of that measurement. The flat search reuses one priority queue instead of allocating
+one per path, which cut allocation from 14 KB to 2.3 KB per order with the heap implementation and
+insertion order unchanged, so routes are identical. And whole-army orders are now served from a per-tick
+budget of eight path computations: the order itself costs 1.0–2.7 ms, drains over eight ticks, and the
+**worst single tick is 5.9–11.6 ms** cold and 4.3–7.5 ms sustained (one 17.6 ms outlier), so the worst step
+seen anywhere is **17.6 ms — 53% of the budget** instead of 101%. A faithful hierarchical search was also
+implemented and measured; it is **worse** on these open maps (22.8–48.4 ms per burst) and stays off by
+default. See `docs/NEXT_STEP_PLAN.md` workstream D, with evidence in
+`playtests/routing-flat-at-cap.log`, `playtests/routing-hierarchical-at-cap.log` and
+`playtests/routing-burst-smoothed-at-cap.log`.
+
+## Eight-way movement with straightened routes (opt-in)
+
+Movement was four-way: the search could only step along the axes, so a plan came back as a staircase of right
+angles even across open ground and the route a player saw drawn was a grid. Diagonal steps now cost sqrt(2), the
+heuristic is the octile distance rather than Manhattan, and a diagonal is only offered when both orthogonal
+neighbours can be entered, so nothing slips between two blocked tiles or cuts a cliff corner. Every route is then
+straightened - each waypoint the furthest reachable one can see is dropped - which leaves a handful of long
+segments crossing exactly the same safe cells. The hierarchical planner's local search changed from a
+breadth-first search to a Dijkstra for the same reason, and its validation and the routing benchmark now accept
+a diagonal step under the same corner rule.
+
+Following the shorter line would hand every unit free distance: a staircase is longer than the straight line
+between its ends, so the same speed arrives early. The movement step therefore scales by the segment's
+Euclidean-over-Manhattan ratio, which makes the travel time of each segment equal to the grid route it replaced -
+an axis leg is unchanged, a 45-degree leg is walked at 1/sqrt(2). Airborne movement is straight-line already and
+is not scaled.
+
+**That equalises time, not ground, and the match still changes.** A straight line crosses different cells than the
+staircase did, so vision, blocking and interception all differ along the way. Measured with the switch on, the
+39-match suite fails two of its own thresholds: the scripted-player Standard median is 1242s against a 420-780
+band and the spawn-slot 0 win share is 75% against 35-65%. So the switch ships off, the settings dialog carries it
+("Eight-way movement"), `--eight-way-movement` forces it for an audit run and `--grid-movement` forces the
+classic behaviour.
+
+An earlier measurement in this file claimed the suite was identical match for match with eight-way on. **It was
+wrong, and how it was wrong is worth keeping.** `--playtest-suite` returns from `_Ready` before the movement flags
+were parsed, so `--eight-way-movement --playtest-suite` ran four-way and was compared against a four-way baseline:
+39 identical matches from two runs of the same mode. The flags are now read before any audit's early return. The
+lesson is the one this file keeps repeating - a measurement has to be shown to be *of the thing it claims*; a
+green result from the wrong configuration is worse than no result.
+
+Straightening is a description change rather than a route change, so the checks that used a waypoint count as a
+stand-in for distance were rewritten to measure travelled distance (`Simulation.PathLength`) or to verify the
+contract a straightened route actually makes (`Simulation.PathStepClear`, which samples every cell a segment
+crosses for terrain, height and the corner rule). Five were measuring the description: the hierarchical route
+comparison, the expanded-map and large-map approach distances, the sea crossing and the fleet reachability. One
+was a real four-way assumption: the queue test's wall was only a barrier while movement was four-way, so its
+target is now enclosed outright.
+
+In eight-way mode the routing benchmark improves, because the Manhattan heuristic it blamed for tying across open
+ground is gone. At the 64-unit cap (`--routing-benchmark --routing-units=64 --eight-way-movement`):
+
+| Measure | Four-way | Eight-way |
+|---|---:|---:|
+| Cells expanded for one long route | ~1621 for a 103-cell route | 161-1256, most maps 800-1000 |
+| Order cost, worst single path | 0.15-0.53 ms median | 0.31-0.83 ms for the whole order |
+| Worst drain tick | 5.9-11.6 ms cold, one 17.6 ms outlier | 2.4-12.3 ms |
+| Route description | one waypoint per tile (103) | 2-6 segments per route |
+
+`PathShapeTests` checks both contracts: with grid movement selected a route steps one tile along the axes, and with
+the switch on an open ten-tile diagonal comes back as two waypoints, a blocked corner is not cut, a wall gap is
+kept, and the straightened route measures close to the straight line. `--self-test` is TESTS_OK 2455 in both modes.
+
+## The drawn order route no longer turns square corners
+
+A plan is drawn through the centres of the tiles the unit will walk, so every turn between two legs was a right
+angle and a route read as a rectangle even though its long runs were already straight. Each interior corner is now
+replaced by a short quadratic fillet (at most fourteen pixels, and never more than 45% of the shorter adjacent
+leg), so the unit still walks through the corner and the line only cuts across the last fraction of a tile. The
+line is also two pixels wide at a slightly higher alpha, because at 1 px and 45% it was hard to read against dark
+terrain at normal zoom. This is a drawing change only: the route, the simulation and the balance are untouched,
+and it is what a player sees by default.
+
+The harness gained a second queued leg so the capture shows a corner at all - the first version ordered a single
+leg whose route left the frame, which is why the rounding could not be seen in the picture that was supposed to
+show it.
+
+## Current isolated coastal match (30f19e2)
+
+A full native 4K Tempest Coast match on Apple M3 Pro completed with 53 peak mobile units and four naval units. Median frame interval was 16.66 ms and P95 17.08 ms; raw maximum 1659.64 ms includes synchronous audit screenshots. All four intervals above 33 ms are recorded and discussed in [the run report](playtests/m4/native-coast-performance.md). This is local-rules battle evidence, not full-cap or model-concurrent certification, and it predates the final exported candidate.
+
+## Per-unit draw submission: measured, and batching the soldier rejected
+
+The twenty-minute six-way run fails its frame target, and the retained data attributes it to one phase: the unit
+pass. `Main._Draw` submission runs 24.5-31.6 ms across that run and the unit pass is 15.8-22.4 ms of it, five to
+ten times any other phase, while the engine's own render CPU stays at 3.5-4.2 ms. The cost is therefore C#
+command construction, not the GPU.
+
+`--unit-draw-benchmark` freezes 384 mixed mobile units on screen (96 each of rifle, rocket, tank and artillery,
+a third of them moving) with the simulation paused and the camera fixed, and reports the draw callback, the
+engine's draw-call count and the per-unit cost of each kind. Three rounds on the current Mac, 3840x2160:
+
+| Kind | us per unit drawn | share of the unit pass |
+|---|---:|---:|
+| Rocket team | 20.8 | 28% |
+| Rifle squad | 20.7 | 27% |
+| Tank | 10.4 | 14% |
+| Artillery | 9.4 | 12% |
+| Command core | 28.8 | (two of them) |
+
+The cost is almost exactly 0.9 us per renderer command: a rifle squad submits twenty-one antialiased line
+strokes, a tank two textures and six strokes. This contradicts the earlier note in the long-run review that
+pointed at tank drawing first - a tank costs half what a soldier costs, and rifle and rocket together are over
+half the pass. The counts are also flat across the 10, 60, 180 and 1200-second runs, so per-unit submission does
+not grow with match length; the growth that run reported has another cause and needs a fresh measurement.
+
+**The obvious fix was tried and measured slower.** Folding the armour plates and every stroke into one
+`CanvasItemAddTriangleArray` per soldier cuts the renderer commands per unit from about twenty-three to three
+and the engine's draw calls from 2043 to 1656, and it is still slower:
+
+| Variant | draw callback mean | Rifle squad | Rocket team | draw calls |
+|---|---:|---:|---:|---:|
+| Baseline, one `DrawLine` per stroke | **7.15-7.40 ms** | **20.7 us** | **20.8 us** | 2043 |
+| One triangle array, feathered edges | 8.00-8.76 ms | 22.8 us | 23.6 us | 1656 |
+| One triangle array, no feather | 7.31-9.23 ms | 22.0 us | 22.4 us | 1656 |
+
+The renderer marshals the arrays at their full length, so a hand-built submission pays per vertex what the
+built-in antialiased line does not; removing the per-unit slice allocation and trimming the buffers to their
+exact length did not close the gap. The change is reverted and only the benchmark is kept, on the same principle
+as the hierarchical pathfinder and the minimap command consolidation: a measured negative result is worth
+retaining, and a tool that makes the next attempt comparable is worth more than an unverified "fewer commands".
+
+What the measurement leaves as the next lever is fewer strokes rather than cheaper ones: a zoom gate on the
+sub-pixel detail strokes, the same way terrain speckle is gated at 1.2x, which removes commands without adding
+vertices. The harvester renderer is the other outlier at 36-67 us per unit, two to four times a soldier.
+
+## Zoom-gated soldier detail, and what it is worth
+
+Fewer strokes rather than cheaper ones is the lever the batching result left, so the rifle squad and the rocket
+team now drop their fine strokes below `battleZoom` 1.0: the recessed faceplate, the chest seam, the two knee
+lights and the faction weapon furniture. The gate is the same idea as terrain speckle at 1.2x, set lower
+because these strokes carry silhouette information rather than texture noise, and it is opt-out at every zoom at
+or above the gate - the drawing is the original code path, command for command, not a redrawn approximation.
+
+Measured on `--unit-draw-benchmark --unit-draw-zoom=0.6`, two runs per side, back to back so system load cannot
+drift between them:
+
+| Zoom 0.6 | Draw callback (median) | Rifle squad | Rocket team |
+|---|---:|---:|---:|
+| Before | 7.97 ms | 22.7 us | 23.0 us |
+| After | **7.31 ms** | **20.5 us** | **20.8 us** |
+
+That is 8.3% of the draw callback and about 10% per soldier. The picture is provably untouched where it should
+be: at zoom 1.0 the before and after captures are **identical to the pixel** - zero differing pixels over
+8.29 million, against a run-to-run noise floor also measured at zero - and the catalog glyph keeps full detail
+because it draws through the same entry point with the default zoom.
+
+The honest limit is where this pays. The twenty-minute six-way run opens at roughly `battleZoom` 1.24 on a large
+map at 4K, which is above the gate, so this change does not move that run's numbers; it pays when the player
+zooms out to watch a large battle, which is the view where the unit pass is largest. Raising the gate to cover
+the opening zoom would trade the default view's detail for the same 8% and is not done here. Zoomed out, the
+removed strokes are not perceptible: the 0.20% of pixels that differ at zoom 0.6 are interior specks on
+soldiers that are twenty pixels tall on screen.
+
+## Canvas label coverage
+
+The canvas-text check measures whatever world labels the drawn frame submits, and it says how many and which
+ones, because a frame can legitimately submit very few. It now measures three - a building caption, an ore amount
+and the relay caption - after the audit was given a capture order: the relay line is a different canvas colour
+and is only submitted while a selected unit is capturing or the relay is contested, so waiting for one would have
+left that colour unmeasured. What is still outside the check is named in `docs/ART_DIRECTION.md`: labels that
+need a storm, a blackout or a Resonance focus to appear.

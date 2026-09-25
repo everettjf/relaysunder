@@ -1,0 +1,83 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Text.Json;
+namespace SignalFront;
+public static class ReplayIO
+{
+    public static string MapName(ReplayLog log)
+    {
+        if(log.Version!=2)return Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
+        if(string.IsNullOrEmpty(log.InitialSnapshot))return "Convergence";
+        using var snapshot=JsonDocument.Parse(log.InitialSnapshot);
+        return snapshot.RootElement.TryGetProperty("Battlefield",out var map)&&Enum.IsDefined(typeof(ParticipantMap),map.GetInt32())?
+            ParticipantBattlefield.Name((ParticipantMap)map.GetInt32()):"Convergence";
+    }
+    public static string Directory=>ProjectSettings.GlobalizePath("user://replays");
+    public static string NewPath(ReplayLog log)
+    {
+        System.IO.Directory.CreateDirectory(Directory);
+        string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string map=MapName(log).Replace(' ','-');
+        // Two saves inside the same second (a manual stop plus the automatic one, say) must not overwrite
+        // each other, so an existing name gets a numeric suffix instead.
+        string path=System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
+        for(int suffix=2;File.Exists(path);suffix++)path=System.IO.Path.Combine(Directory,$"{stamp}-{map}-{suffix}.json");
+        return path;
+    }
+    public static string Save(ReplayLog log,string? path=null)
+    {
+        path??=NewPath(log);
+        log.InputDigest=ComputeDigest(log);
+        log.DigestOk=true;
+        System.IO.File.WriteAllText(path,JsonSerializer.Serialize(log,SaveGame.Options));
+        return path;
+    }
+    // The digest covers everything needed to reproduce the match: the starting world, the inputs and the
+    // hash samples whose comparison defines a successful replay.
+    public static string ComputeDigest(ReplayLog log)
+    {
+        var payload=new System.Text.StringBuilder();
+        if(log.Version==2)
+        {
+            payload.Append(log.Version).Append('|').Append(log.RulesVersion).Append('|');
+            payload.Append(JsonSerializer.Serialize(log.Entries,SaveGame.Options)).Append('|');
+            payload.Append(log.FinalTicks).Append('|').Append(log.Winner).Append('|').Append(log.MatchFinished).Append('|');
+        }
+        payload.Append(log.InitialSnapshot).Append('|').Append(log.MapIndex).Append('|').Append(log.HybridRuleLayer).Append('|');
+        foreach(var entry in log.Entries)
+            payload.Append(entry.Tick).Append(',').Append(entry.UnitId).Append(',').Append(entry.Action).Append(',')
+                   .Append(entry.Target).Append(',').Append(entry.GoalX.ToString("R")).Append(',').Append(entry.GoalY.ToString("R")).Append(';');
+        payload.Append('|');
+        foreach(var sample in log.Hashes)payload.Append(sample.Tick).Append(':').Append(sample.Hash.ToString("x16")).Append(';');
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return Convert.ToHexString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload.ToString()))).ToLowerInvariant();
+    }
+    public static string FileSha256(string path)
+    {
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        using var stream=System.IO.File.OpenRead(path);
+        return Convert.ToHexString(sha.ComputeHash(stream)).ToLowerInvariant();
+    }
+    public static ReplayLog Load(string path)
+    {
+        var log=JsonSerializer.Deserialize<ReplayLog>(System.IO.File.ReadAllText(path),SaveGame.Options)
+            ??throw new InvalidDataException("Replay file is empty or unreadable.");
+        if(log.Version is not (1 or 2)||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
+            throw new InvalidDataException("Replay file is not a Orbiraze replay.");
+        ReplayRunner.ValidateVersion(log);
+        log.DigestOk=log.InputDigest.Length==0||log.InputDigest==ComputeDigest(log);
+        return log;
+    }
+    public static string? Newest()
+    {
+        if(!System.IO.Directory.Exists(Directory))return null;
+        return new System.IO.DirectoryInfo(Directory).GetFiles("*.json")
+            .OrderByDescending(file=>file.LastWriteTimeUtc).FirstOrDefault()?.FullName;
+    }
+}
+
+// Headless verification of a replay file: rebuild the recorded world, play it through the shared session
+// and report whether every hash sample matched. Used by `--replay-verify=<file>`.

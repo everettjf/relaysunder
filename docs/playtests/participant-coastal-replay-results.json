@@ -1,0 +1,33 @@
+{
+  "scope": "Full natural coastal match recording, disk reload and ReplaySession verification",
+  "records": [
+    {
+      "result": "participant-replay",
+      "count": 3,
+      "coastal": true,
+      "samples": 604,
+      "ticks": 18081,
+      "hash": 12467283679094014067,
+      "path": "/Users/eevv/github/game/ra7/.build-cache/participant-coastal-3-replay.json",
+      "replaySha256": "345124e8b0d0a0ac4370a086d88f96f580a6efe5ca97d88d6c5541cbf694a9ef",
+      "logSha256": "c5990225fe559db324e956000f71fc8a40c6a9252686c71b197b19769e4d0cff"
+    },
+    {
+      "result": "participant-replay",
+      "count": 6,
+      "coastal": true,
+      "samples": 674,
+      "ticks": 20178,
+      "hash": 16993628435263270293,
+      "path": "/Users/eevv/github/game/ra7/.build-cache/participant-coastal-6-replay.json",
+      "replaySha256": "b2ece06fd84eff1a164fd692dbbe46b4a23f404fb98d33a260cd3e49645a904e",
+      "logSha256": "b91ebbba1451d765a47dd48c3330101267cd487862f709e571b2fbbe48b64ad9"
+    }
+  ],
+  "independentSixOwnerVerifier": "REPLAY_MATCH_OK ticks=20178 hashes=674 appliedOrders=3",
+  "limitations": [
+    "Independent six-owner verifier still reports 4 ObjectDB exit leaks",
+    "Does not cover native replay controls, seek, all start rotations, or model-driven coastal matches"
+  ],
+  "independentLogSha256": "98acb21e6ae667ae5cd514c1f64674af3b66bf2eddc47f04e9fb35db76db89f2"
+}

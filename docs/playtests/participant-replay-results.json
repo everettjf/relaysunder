@@ -1,0 +1,33 @@
+{
+  "scope": "Version 2 participant replay: accepted model events, manual release, surrender, full rules match, native recording/playback/seek; real full model battles and release remain incomplete",
+  "self_tests": 1446,
+  "locale_entries": 822,
+  "rules_full_match": {
+    "participants": 6,
+    "mixed_rule_sets": true,
+    "natural_finish": true,
+    "final_tick": 17328,
+    "matching_hash_samples": 579
+  },
+  "model_decision_short_matches": {
+    "participants": [
+      3,
+      6
+    ],
+    "ticks": 1800,
+    "matching_samples_each": 61,
+    "includes": [
+      "strategy",
+      "tactics",
+      "manual hold and release",
+      "model disable"
+    ]
+  },
+  "native": "passed recording, file round trip, final boundary, playback, seek, visible status and timeline; temporary replay removed",
+  "logs": {
+    "participant-replay-build.log": "0b461cf8779371203e790d95b4e47a669a028e6fddc110323ebb87c5887dc2cf",
+    "participant-replay-self-test.log": "e1400483493c4ee6104c1fe98d6e2c1451dfa295f8dbff1e8630c2a66833c0e2",
+    "participant-replay-native.log": "81884cb8810f24a698d495c33df18271c75c065cadbb8e23c19367a25815ccd5",
+    "participant-replay-import.log": "6acf3f4be06376000be4fdedc055c7072e4ec22e37e535354a0148d70ebe8a07"
+  }
+}

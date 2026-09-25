@@ -1,0 +1,9 @@
+# Tank armor refinement — 2026-09-10
+
+The procedural battle tank now uses neutral metal hull/pod colors, segmented drive-pod armor, cooling vents, sensor glass and lamps. Visible turret walls use directional shading and explicit projected triangles. Hull details are drawn before the turret so they do not paint over it. Small roof/pod details are enabled at zoom 0.7 and above; the current 0.2 default preserves the broad silhouette and team marks.
+
+This changes drawing only. Muzzle projection, combat statistics, movement, selection and save format are unchanged. The tank remains procedural; this is a bounded consistency improvement, not final art acceptance. Dense-army performance and subjective whole-game visual acceptance remain open.
+
+Source build passed with zero warnings/errors. Native 3840×2160 eight-heading/two-team firing fixture passed without engine errors, and the screenshot was inspected for armor, turret occlusion and tracer origins. This fixture is not a naturally played battle. Baseline capture: `/private/tmp/ra7-tank-before/tank-fire-headings.png`; final source capture: `/private/tmp/ra7-tank-after/tank-fire-headings.png` (local-only images). Durable source renderer log: `tank-armor-native.log`.
+
+Final local macOS package built at 2026-09-10T11:04:54.637368+00:00. Independent archive extraction passed all 846 rule checks, UI/camera/system quit, music controls and three clean immediate exits, all twelve map/faction tutorials, naval training, native cached/direct drone input, both complete 15-role/two-team/360-heading rotation sweeps (240 critical views each), six native map briefing previews, checksum/CRC and signature checks. See `tank-armor-archive.log`. Current package is ad-hoc signed and not notarized; this run used the host architecture, not fresh physical Intel hardware.

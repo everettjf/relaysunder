@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=694 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+MUSIC_LAYER_OK ambient frames=529200 peak=21298 rms=6299.7 stereo=true
+MUSIC_LAYER_OK combat frames=529200 peak=21298 rms=5005.9 stereo=true
+MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bounds

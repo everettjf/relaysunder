@@ -1,0 +1,25 @@
+Release asset gates after clearing the drone bay corner alpha residual and fixing the archive verifier.
+
+=== tools/verify_sprite_assets.py
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/barracks-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/command-hub-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/drone-bay-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/fusion-plant-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/photon-array-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/refinery-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/turret-platform-v1.png: high-resolution PNG with transparent border
+PASS /Users/eevv/github/game/ra7/Assets/Buildings/vehicle-factory-v1.png: high-resolution PNG with transparent border
+exit=0
+
+=== tools/verify_asset_inventory.py --release
+ASSET_INVENTORY_OK: 11 source assets, hashes and retained evidence; not legal clearance
+exit=0
+
+=== tools/check_macos_release.py
+PASS bundle_signature_valid
+FAIL developer_id_signature
+FAIL hardened_runtime
+FAIL notarization_ticket_stapled
+FAIL gatekeeper_accepts
+Report: .build-cache/macos-release-preflight.json
+exit=1 (the four signing/notarization gates below are the documented open ones)

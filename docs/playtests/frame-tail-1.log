@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=120 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 90
+WATER_PHASE_MEANS colorMs=0.008 meshSubmitMs=0.015 shoreMs=0.013 rippleMs=0.037
+DRAW_PHASE_MEANS waterMs=0.073 unitsMs=5.107 effectsFogMs=0.851 labelsMs=0.249; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=7.818 p95Ms=8.255 maxMs=10.188; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=16.67 p95Ms=16.92 maxMs=21.83 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=25.57 p95Ms=28.30 maxMs=28.30 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=20 medianMs=16.65 p95Ms=16.75 maxMs=16.84 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1771 medianMs=16.67 p95Ms=16.92 maxMs=21.83 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=81.4 maxOrdinaryAllocatedKB=1045.9; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_SLOW_FRAME frame=44 intervalMs=21.83 processMs=9.51 drawMs=6.68 accountedMs=16.19 restMs=5.64; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1512 intervalMs=21.51 processMs=8.89 drawMs=8.11 accountedMs=17.00 restMs=4.51; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1692 intervalMs=21.45 processMs=9.04 drawMs=8.24 accountedMs=17.27 restMs=4.18; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=792 intervalMs=21.40 processMs=8.95 drawMs=7.76 accountedMs=16.71 restMs=4.69; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=612 intervalMs=21.38 processMs=9.02 drawMs=7.66 accountedMs=16.68 restMs=4.70; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=1.03 ordinaryMeanDrawMs=7.72 ordinaryMeanIntervalMs=16.62; means over ordinary frames only
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=16.67 p95Ms=17.01 maxMs=28.30 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=0.248 processP95Ms=4.830 simulationSeconds=30.01 audioActiveFrames=1673 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=16.65 p95Ms=16.99 maxMs=21.81 window=(3840, 2160) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.011 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.000 size=(3840, 2160)
+CAMERA_RENDER_OK

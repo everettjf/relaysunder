@@ -1,0 +1,124 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+BATCH_ORDER size=4 id=10 role=Tank action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=11 role=Medic action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=12 role=Rocket action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=13 role=Artillery action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":4,"accepted":4,"seconds":10.803073,"cumulativeSeconds":10.803073,"input":1320,"output":71,"error":""}
+BATCH_ORDER size=4 id=2 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=3 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=4 role=Harvester action=harvest target=10000 accepted=True
+BATCH_ORDER size=4 id=8 role=Rocket action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":8,"accepted":8,"seconds":11.2930907,"cumulativeSeconds":22.096163699999998,"input":1318,"output":72,"error":""}
+BATCH_ORDER size=4 id=9 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=14 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=15 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=16 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":12,"accepted":12,"seconds":10.4990174,"cumulativeSeconds":32.5951811,"input":1283,"output":70,"error":""}
+BATCH_ORDER size=4 id=17 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=18 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=19 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=20 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":16,"accepted":16,"seconds":10.8699873,"cumulativeSeconds":43.465168399999996,"input":1253,"output":71,"error":""}
+BATCH_ORDER size=4 id=21 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=22 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=23 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=24 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":20,"accepted":20,"seconds":9.590309,"cumulativeSeconds":53.055477399999994,"input":1253,"output":71,"error":""}
+BATCH_ORDER size=4 id=25 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=26 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=27 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=28 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":24,"accepted":24,"seconds":9.2291657,"cumulativeSeconds":62.2846431,"input":1253,"output":71,"error":""}
+{"metric":"ARMY_BATCH_RESULT","model":"qwen2.5:7b","keyed":true,"size":4,"requested":24,"accepted":24,"seconds":62.2846431,"input":7680,"output":426}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"army / batch-4","simulationSeconds":15.003204,"playerNetHpLost":840,"enemyNetHpLost":752,"batchSurvivors":13,"batchHp":1205,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":15.28721,"playerCreditsSpent":0,"finished":false,"winner":-1}
+BATCH_ORDER size=8 id=10 role=Tank action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=11 role=Medic action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=12 role=Rocket action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=13 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=2 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=3 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=4 role=Harvester action=harvest target=10000 accepted=True
+BATCH_ORDER size=8 id=8 role=Rocket action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":8,"accepted":8,"seconds":18.1506656,"cumulativeSeconds":18.1506656,"input":1772,"output":140,"error":""}
+BATCH_ORDER size=8 id=9 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=14 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=15 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=16 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=17 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=18 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=19 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=20 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":16,"accepted":16,"seconds":14.3802584,"cumulativeSeconds":32.530924,"input":1681,"output":138,"error":""}
+BATCH_ORDER size=8 id=21 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=22 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=23 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=24 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=25 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=26 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=27 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=28 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":24,"accepted":24,"seconds":14.5309503,"cumulativeSeconds":47.0618743,"input":1647,"output":139,"error":""}
+{"metric":"ARMY_BATCH_RESULT","model":"qwen2.5:7b","keyed":true,"size":8,"requested":24,"accepted":24,"seconds":47.0618743,"input":5100,"output":417}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"army / batch-8","simulationSeconds":15.003204,"playerNetHpLost":840,"enemyNetHpLost":752,"batchSurvivors":13,"batchHp":1205,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":15.28721,"playerCreditsSpent":0,"finished":false,"winner":-1}
+BATCH_ORDER size=8 id=10 role=Tank action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=11 role=Medic action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=12 role=Rocket action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=13 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=2 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=3 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=4 role=Harvester action=harvest target=10000 accepted=True
+BATCH_ORDER size=8 id=8 role=Rocket action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":8,"accepted":8,"seconds":9.9385444,"cumulativeSeconds":9.9385444,"input":1772,"output":140,"error":""}
+BATCH_ORDER size=8 id=9 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=14 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=15 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=16 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=17 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=18 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=19 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=20 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":16,"accepted":16,"seconds":10.050926,"cumulativeSeconds":19.989470400000002,"input":1681,"output":138,"error":""}
+BATCH_ORDER size=8 id=21 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=22 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=23 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=24 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=25 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=26 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=27 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=8 id=28 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":8,"requested":24,"accepted":24,"seconds":9.8816227,"cumulativeSeconds":29.871093100000003,"input":1647,"output":139,"error":""}
+{"metric":"ARMY_BATCH_RESULT","model":"qwen2.5:7b","keyed":true,"size":8,"requested":24,"accepted":24,"seconds":29.871093100000003,"input":5100,"output":417}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"army / batch-8","simulationSeconds":15.003204,"playerNetHpLost":840,"enemyNetHpLost":752,"batchSurvivors":13,"batchHp":1205,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":15.28721,"playerCreditsSpent":0,"finished":false,"winner":-1}
+BATCH_ORDER size=4 id=10 role=Tank action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=11 role=Medic action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=12 role=Rocket action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=13 role=Artillery action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":4,"accepted":4,"seconds":5.0470725,"cumulativeSeconds":5.0470725,"input":1320,"output":71,"error":""}
+BATCH_ORDER size=4 id=2 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=3 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=4 role=Harvester action=harvest target=10000 accepted=True
+BATCH_ORDER size=4 id=8 role=Rocket action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":8,"accepted":8,"seconds":5.0760265,"cumulativeSeconds":10.123099,"input":1318,"output":72,"error":""}
+BATCH_ORDER size=4 id=9 role=Artillery action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=14 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=15 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=16 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":12,"accepted":12,"seconds":7.5628489,"cumulativeSeconds":17.6859479,"input":1283,"output":70,"error":""}
+BATCH_ORDER size=4 id=17 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=18 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=19 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=20 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":16,"accepted":16,"seconds":4.850082,"cumulativeSeconds":22.5360299,"input":1253,"output":71,"error":""}
+BATCH_ORDER size=4 id=21 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=22 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=23 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=24 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":20,"accepted":20,"seconds":7.8017954,"cumulativeSeconds":30.3378253,"input":1253,"output":71,"error":""}
+BATCH_ORDER size=4 id=25 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=26 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=27 role=Infantry action=hold target=-1 accepted=True
+BATCH_ORDER size=4 id=28 role=Infantry action=hold target=-1 accepted=True
+{"metric":"BATCH_CALL","model":"qwen2.5:7b","keyed":true,"size":4,"requested":24,"accepted":24,"seconds":4.9741127,"cumulativeSeconds":35.311938,"input":1253,"output":71,"error":""}
+{"metric":"ARMY_BATCH_RESULT","model":"qwen2.5:7b","keyed":true,"size":4,"requested":24,"accepted":24,"seconds":35.311938,"input":7680,"output":426}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"army / batch-4","simulationSeconds":15.003204,"playerNetHpLost":840,"enemyNetHpLost":752,"batchSurvivors":13,"batchHp":1205,"enemyCoreHp":1500,"playerShellsFired":4,"batchTravel":15.28721,"playerCreditsSpent":0,"finished":false,"winner":-1}

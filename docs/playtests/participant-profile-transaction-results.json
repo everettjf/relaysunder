@@ -1,0 +1,24 @@
+{
+  "scope": "Caught-error rollback for participant connection metadata and credentials",
+  "selfTests": 1470,
+  "newChecks": 10,
+  "nativeLobbyPassed": true,
+  "buildErrors": 0,
+  "existingBuildWarnings": 6,
+  "faults": [
+    "metadata persistence failure during replace/forget/delete/create",
+    "new credential write fails after mutation",
+    "old credential deletion fails after mutation"
+  ],
+  "limitations": [
+    "Fault tests use an in-memory credential store, not injected failures in macOS Keychain.",
+    "Does not establish crash atomicity across Keychain and the metadata file.",
+    "Rollback itself can fail; dedicated recovery messaging and durable recovery remain pending."
+  ],
+  "logs": {
+    "profile-transaction-build.log": "0b461cf8779371203e790d95b4e47a669a028e6fddc110323ebb87c5887dc2cf",
+    "profile-transaction-self-test.log": "768f7dfff34c16772d2f61144a1febb833dd61a5cd537fe2e7cb8e509e3202c1",
+    "profile-transaction-native.log": "82e8ef202726505e99685b4958a8e220e37027cec62e79cfecb937be8321d198",
+    "profile-transaction-import.log": "2ce0ae7a77480aeffaaa8948d2d6b448b2384d29d070bef42a3dacde94b7f146"
+  }
+}

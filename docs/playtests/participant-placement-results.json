@@ -1,0 +1,24 @@
+{
+  "scope": "Participant colors and starting slots",
+  "buildErrors": 0,
+  "existingWarnings": 6,
+  "nativeAuditPassed": true,
+  "localeEntries": 856,
+  "checks": [
+    "cancel leaves saved selection unchanged",
+    "occupied color swaps seats",
+    "occupied spawn swaps seats",
+    "actual base position follows slot",
+    "snapshot roundtrip preserves color and base",
+    "copy AI retains placement identity"
+  ],
+  "limitations": [
+    "Native audit is not a complete mode and spawn rotation playthrough.",
+    "Cross-launch profile/setup UI remains a separate acceptance item."
+  ],
+  "logs": {
+    "placement-build.log": "a971d9e0cda97bee897340dac51dfc3acad1a37873413e04b3e1cebf68f484ed",
+    "placement-native.log": "382127ee7d77e791d44897233ce8c81c108eb59d8f53f71c0940d896d45e93d3",
+    "placement-import.log": "4a58fd34652a799fb63e1174069e7a378d189583a957c9fd18abf38a29214264"
+  }
+}

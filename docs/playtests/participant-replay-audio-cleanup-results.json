@@ -1,0 +1,58 @@
+{
+  "cause": "Six post-audio CLI exits bypassed QuitWithAudio, leaving two WAV streams and two playback objects retained by mixer.",
+  "change": "Route those exits through existing audio drain/disposal helper.",
+  "build": {
+    "errors": 0,
+    "existingWarnings": 6
+  },
+  "runs": [
+    {
+      "log": "replay-leaks-verbose.log",
+      "sha256": "0986292124bd47b2bba71934bec258e26978ddc4155768669510afe689b8f905",
+      "replayResult": [
+        "REPLAY_FILE OK participant-coastal-6-replay.json map=Tidal Ring entries=3 hashes=674 ticks=20178 REPLAY_MATCH_OK ticks=20178 hashes=674 appliedOrders=3"
+      ],
+      "leaks": [
+        "WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+        "Leaked instance: AudioStreamWAV:9223372068463052306 - Reference count: 1",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372068513383957 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372068530161174 - Reference count: 1",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372068580492825 - Reference count: 1"
+      ],
+      "audioDrainFailure": false
+    },
+    {
+      "log": "replay-audio-fixed.log",
+      "sha256": "16edcece4f61001ac2dec318ceef161e8c83b9bbf5c9c8813dac1605aaa2c872",
+      "replayResult": [
+        "REPLAY_FILE OK participant-coastal-6-replay.json map=Tidal Ring entries=3 hashes=674 ticks=20178 REPLAY_MATCH_OK ticks=20178 hashes=674 appliedOrders=3"
+      ],
+      "leaks": [],
+      "audioDrainFailure": false
+    },
+    {
+      "log": "replay-audio-error.log",
+      "sha256": "ff0a8c15466fb249a445733f766d8c1caa295851f019d665cd9c856880d9f762",
+      "replayResult": [
+        "REPLAY_FILE_FAILED Could not find file '/private/tmp/ra7-nonexistent-replay-audio-check.json'."
+      ],
+      "leaks": [],
+      "audioDrainFailure": false
+    },
+    {
+      "log": "replay-audio-live-model.log",
+      "sha256": "42950e002b7088f5c378fded10764fb38180631122536bf5c65417792fa24a9d",
+      "replayResult": [
+        "REPLAY_FILE OK participant-live-match-replay.json map=Convergence entries=598 hashes=869 ticks=26014 REPLAY_MATCH_OK ticks=26014 hashes=869 appliedOrders=598"
+      ],
+      "leaks": [],
+      "audioDrainFailure": false
+    }
+  ],
+  "exitCodes": {
+    "coastalSuccess": 0,
+    "missingFile": 1,
+    "realModelReplaySuccess": 0
+  },
+  "scope": "Verified headless replay success/failure paths; not a claim of global memory leak freedom."
+}

@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"AIR_IDLE_RAID","model":"qwen2.5:7b","count":1,"reasons":false,"named":true,"id":8,"action":"hold","target":-1,"reason":"No threats","accepted":true,"useful":false,"seconds":4.4892376}
+System.Exception: Per-unit air cohort quality gate failed
+   at SignalFront.AirCohortBenchmark.Run(SceneTree tree) in /Users/eevv/github/game/ra7/Scripts/AirCohortBenchmark.cs:line 56

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"SWARM_SIM","drones":16,"groundUnits":24,"simulationSeconds":30,"medianMs":0.2668,"p95Ms":1.9117,"maxMs":3.4218,"allocatedBytes":14797384,"survivingDrones":16,"survivingEnemyGround":20,"renderingMeasured":false}
+{"metric":"SWARM_BATCH","drones":16,"role":"Wisp","requested":8,"seconds":13.5613357,"completedAt":13.5966642,"inputTokens":1479,"appliedSoFar":8,"error":""}
+{"metric":"SWARM_BATCH","drones":16,"role":"Hornet","requested":8,"seconds":11.1274913,"completedAt":24.726575,"inputTokens":1468,"appliedSoFar":16,"error":""}
+{"metric":"SWARM_MODEL_SWEEP","drones":16,"model":"qwen2.5:7b","applied":16,"errors":0,"rejected":0,"firstBatchSeconds":13.5966365,"allUnitsSeconds":24.7266937,"inputTokens":2947,"simulationFrozenDuringInference":true}
+{"metric":"SWARM_SIM","drones":32,"groundUnits":24,"simulationSeconds":30,"medianMs":0.4327,"p95Ms":1.8571,"maxMs":4.6625,"allocatedBytes":18168048,"survivingDrones":32,"survivingEnemyGround":15,"renderingMeasured":false}
+{"metric":"SWARM_BATCH","drones":32,"role":"Wisp","requested":8,"seconds":9.8350471,"completedAt":9.8358986,"inputTokens":1705,"appliedSoFar":8,"error":""}
+{"metric":"SWARM_BATCH","drones":32,"role":"Wisp","requested":8,"seconds":13.4600499,"completedAt":23.2964335,"inputTokens":1717,"appliedSoFar":16,"error":""}
+{"metric":"SWARM_BATCH","drones":32,"role":"Hornet","requested":8,"seconds":7.605783,"completedAt":30.9026921,"inputTokens":1696,"appliedSoFar":24,"error":""}
+{"metric":"SWARM_BATCH","drones":32,"role":"Hornet","requested":8,"seconds":12.0454663,"completedAt":42.9485922,"inputTokens":1708,"appliedSoFar":32,"error":""}
+{"metric":"SWARM_MODEL_SWEEP","drones":32,"model":"qwen2.5:7b","applied":32,"errors":0,"rejected":0,"firstBatchSeconds":9.8358973,"allUnitsSeconds":42.948717,"inputTokens":6826,"simulationFrozenDuringInference":true}
+{"metric":"SWARM_SIM","drones":64,"groundUnits":24,"simulationSeconds":30,"medianMs":0.9652,"p95Ms":2.4802,"maxMs":3.3412,"allocatedBytes":26578576,"survivingDrones":64,"survivingEnemyGround":15,"renderingMeasured":false}
+{"metric":"SWARM_BATCH","drones":64,"role":"Wisp","requested":8,"seconds":8.2494672,"completedAt":8.2499523,"inputTokens":1705,"appliedSoFar":8,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Wisp","requested":8,"seconds":9.5475723,"completedAt":17.7982709,"inputTokens":1729,"appliedSoFar":16,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Wisp","requested":8,"seconds":14.2146416,"completedAt":32.0133465,"inputTokens":1729,"appliedSoFar":24,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Wisp","requested":8,"seconds":14.2059957,"completedAt":46.2197412,"inputTokens":1725,"appliedSoFar":32,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Hornet","requested":8,"seconds":6.403322,"completedAt":52.6235678,"inputTokens":1696,"appliedSoFar":40,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Hornet","requested":8,"seconds":7.3462803,"completedAt":59.970724,"inputTokens":1720,"appliedSoFar":48,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Hornet","requested":8,"seconds":12.4905617,"completedAt":72.4618138,"inputTokens":1720,"appliedSoFar":56,"error":""}
+{"metric":"SWARM_BATCH","drones":64,"role":"Hornet","requested":8,"seconds":12.2881618,"completedAt":84.7503789,"inputTokens":1720,"appliedSoFar":64,"error":""}
+{"metric":"SWARM_MODEL_SWEEP","drones":64,"model":"qwen2.5:7b","applied":64,"errors":0,"rejected":0,"firstBatchSeconds":8.249949,"allUnitsSeconds":84.7504648,"inputTokens":13744,"simulationFrozenDuringInference":true}

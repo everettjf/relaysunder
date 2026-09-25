@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"critical-escape / explicit hold","simulationSeconds":15.003204,"playerNetHpLost":44,"enemyNetHpLost":52,"batchSurvivors":0,"batchHp":0,"enemyCoreHp":1500,"playerShellsFired":0,"batchTravel":0,"playerCreditsSpent":0,"finished":false,"winner":-1}
+{"metric":"AI_COMBAT_ROLLOUT","strategy":"critical-escape / explicit retreat","simulationSeconds":15.003204,"playerNetHpLost":42,"enemyNetHpLost":26,"batchSurvivors":1,"batchHp":2,"enemyCoreHp":1500,"playerShellsFired":0,"batchTravel":14.734936,"playerCreditsSpent":0,"finished":false,"winner":-1}

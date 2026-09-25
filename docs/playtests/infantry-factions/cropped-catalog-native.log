@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=880 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=299 base=594b43
+TERRAIN_FRAME three-faction-signal-ui (1600, 1000)
+TERRAIN_STYLE map=Convergence style=Ashen shoreRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=291 base=594b43
+TERRAIN_FRAME three-faction-core-comparison (1600, 1000)
+THREE_FACTION_CORE_CAPTURE_OK same camera and neutral building tint, player markers independent
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+TERRAIN_FRAME three-faction-lineup-normal (1600, 1000)
+TERRAIN_FRAME three-faction-lineup-near (1600, 1000)
+TERRAIN_FRAME three-faction-lineup-charged (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Bastion (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Veil (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Resonance (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Resonance (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Veil (1600, 1000)
+TERRAIN_FRAME three-faction-recruit-Bastion (1600, 1000)
+THREE_FACTION_CATALOG_OK factory and both infantry recruitment glyphs refresh across forward/reverse faction changes
+THREE_FACTION_ART_OK nine distinct textures, 1458 native alpha hit checks at two zoom levels
+THREE_FACTION_UI_OK lobby selection, persisted Resonance preference, local ownership, charged V input and mouse-targeted signal storm

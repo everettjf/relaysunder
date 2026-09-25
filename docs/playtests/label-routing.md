@@ -1,0 +1,9 @@
+# Building label placement — 2026-09-09
+
+Building labels now consider diagonal as well as cardinal slots and score candidate placements by displacement, leader length, overlapping/crossing leaders, other building rectangles and existing labels. Leader endpoints terminate at the nearest edge of their own text box. Only the exact owner rectangle is excluded from obstruction scoring; overlapping neighboring sprite bounds are still considered. Candidate search stays bounded, rejects map/sidebar boundaries and the minimap/upper action buttons, and prunes candidates whose displacement already exceeds the best score.
+
+A failed building-label placement no longer falls through to an unconstrained upward shift over another sprite or the HUD. If no valid slot fits, that floating label is omitted for that frame; selected-building information remains in the detail panel. Resource/relay labels keep their existing separate collision behavior. This heuristic reduces clutter, but does not guarantee crossing-free labels in every dense camera view; it is not a complete line-routing solver.
+
+Native Godot rendering passed at base, 2.011 zoom and reset, with 3456x2160 content in a 3840x2160 window. In the inspected dense-base zoom image, POWER moves left of the cluster, its leader avoids the foreground refinery, REFINERY remains below its own structure, and both friendly and enemy FACTORY labels remain readable. Evidence: label-routing-native.png and label-routing-render.log. Earlier iterations still drew POWER's leader through the refinery; final scoring was revised after visual inspection.
+
+Build succeeded without compiler errors; NU1900 continues to report unavailable NuGet vulnerability metadata. No gameplay statistics or commands changed. No fresh large-army frame-time benchmark or Windows visual check was performed for this pass. Existing distribution archives predate these changes; remaining art, pacing, performance and platform release gates remain open.

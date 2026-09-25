@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "unit": "PhotonArray",
+  "width": 128,
+  "height": 173,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "projectionYRatio": 0.57,
+  "cameraOrthoSize": 6.8
+}

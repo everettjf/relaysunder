@@ -1,0 +1,26 @@
+{
+  "scope": "Three independent faction cores and vehicle factories, presentation-only fixture",
+  "nativeExitCode": 0,
+  "alphaHitChecks": 972,
+  "zoomLevels": [
+    0.85,
+    1.4
+  ],
+  "captureResolution": [
+    3840,
+    2160
+  ],
+  "textureCount": 6,
+  "importMaxDimension": 512,
+  "mipmaps": true,
+  "captures": {
+    "buildings-normal.png": "d480f0f3d5f4fb88efcf3a90ae225c49648e219668a7feada66dfd9714dec168",
+    "buildings-near.png": "790aa084b89e3cd241486a3d2714052f9c02d902d991d1462f1d5afd733afd7e"
+  },
+  "limitations": [
+    "Fixture manually positions buildings; it does not validate real build spacing or natural gameplay.",
+    "Alpha tests invoke native BattleHit against imported alpha; full mouse-selection and overlap cycling are separate tests.",
+    "No frame-time, GPU memory or loading performance acceptance yet.",
+    "No tank, aircraft or superweapon final artwork acceptance."
+  ]
+}

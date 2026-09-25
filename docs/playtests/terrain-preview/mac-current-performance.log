@@ -1,0 +1,47 @@
+Native macOS terrain performance audit, source de9255aaaeb620cefc2f6e1e0e6d073d0ec31945
+Godot 4.7.2 .NET, Apple M6, 1280x800 window, 1800 frames per case.
+
+Split Basin (map 1)
+RENDER_WORKLOAD scenario=terrain-map-1 waterTiles=0 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=1 shotFrames=1035 minMobile=80 initialMobile=94 simulatedSeconds=30.5
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=5.74 p95Ms=6.50 maxMs=14.71 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=5.73 p95Ms=6.49 maxMs=14.69 window=(1280, 800) alive=82 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+CAMERA_RENDER_OK
+
+Glacier Strait (map 6)
+RENDER_WORKLOAD scenario=terrain-map-6 waterTiles=1160 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=6 shotFrames=0 minMobile=94 initialMobile=94 simulatedSeconds=30.5
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=5.09 p95Ms=6.49 maxMs=13.89 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=5.09 p95Ms=6.48 maxMs=13.87 window=(1280, 800) alive=96 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+CAMERA_RENDER_OK
+
+Mesa Shelf (map 10)
+RENDER_WORKLOAD scenario=terrain-map-10 waterTiles=0 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=10 shotFrames=388 minMobile=92 initialMobile=94 simulatedSeconds=30.5
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=4.95 p95Ms=5.51 maxMs=13.56 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=4.95 p95Ms=5.50 maxMs=13.55 window=(1280, 800) alive=94 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+CAMERA_RENDER_OK
+
+Mire Delta (map 11)
+RENDER_WORKLOAD scenario=terrain-map-11 waterTiles=0 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=11 shotFrames=480 minMobile=91 initialMobile=94 simulatedSeconds=30.5
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=4.89 p95Ms=5.52 maxMs=13.62 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=4.88 p95Ms=5.51 maxMs=13.61 window=(1280, 800) alive=93 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+CAMERA_RENDER_OK
+
+Frost Summit (map 12)
+RENDER_WORKLOAD scenario=terrain-map-12 waterTiles=0 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=12 shotFrames=291 minMobile=93 initialMobile=94 simulatedSeconds=30.5
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=4.97 p95Ms=5.97 maxMs=13.78 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=4.97 p95Ms=5.96 maxMs=13.77 window=(1280, 800) alive=95 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+CAMERA_RENDER_OK

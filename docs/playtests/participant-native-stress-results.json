@@ -1,0 +1,253 @@
+{
+  "scope": "Native protected 384-unit ground fixture, rules only, real-time simulation and rendering",
+  "requestedSeconds": 20,
+  "wallSeconds": 25.0993512,
+  "gameSeconds": 24.26664,
+  "frames": 198,
+  "minimum": 384,
+  "maximum": 384,
+  "p95Ms": 106.6488,
+  "p99Ms": 125.8872,
+  "maxMs": 127.3097,
+  "over33msPercent": 100,
+  "focusedPercent": 100,
+  "samples": [
+    {
+      "wall": 0.2865911,
+      "game": 0.06666667,
+      "mobile": 384,
+      "managedBytes": 22168336,
+      "residentBytes": 589217792,
+      "focused": false,
+      "processMs": 83.8667,
+      "drawMs": 34.0789,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 56
+        },
+        {
+          "owner": 1,
+          "count": 64
+        },
+        {
+          "owner": 2,
+          "count": 64
+        },
+        {
+          "owner": 3,
+          "count": 64
+        },
+        {
+          "owner": 4,
+          "count": 64
+        },
+        {
+          "owner": 5,
+          "count": 64
+        }
+      ],
+      "PathSearches": 35,
+      "PathExpansions": 1623
+    },
+    {
+      "wall": 5.0857986,
+      "game": 4.7333302,
+      "mobile": 384,
+      "managedBytes": 6872200,
+      "residentBytes": 604028928,
+      "focused": true,
+      "processMs": 49.4776,
+      "drawMs": 29.8846,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 454,
+      "PathExpansions": 44473
+    },
+    {
+      "wall": 10.0599717,
+      "game": 9.666682,
+      "mobile": 384,
+      "managedBytes": 11720280,
+      "residentBytes": 606076928,
+      "focused": true,
+      "processMs": 52.4567,
+      "drawMs": 31.3781,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 506,
+      "PathExpansions": 45330
+    },
+    {
+      "wall": 15.0166197,
+      "game": 14.566748,
+      "mobile": 384,
+      "managedBytes": 15053936,
+      "residentBytes": 606748672,
+      "focused": true,
+      "processMs": 51.1684,
+      "drawMs": 31.9127,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 570,
+      "PathExpansions": 45693
+    },
+    {
+      "wall": 20.0665229,
+      "game": 19.466713,
+      "mobile": 384,
+      "managedBytes": 10252440,
+      "residentBytes": 608206848,
+      "focused": true,
+      "processMs": 55.2685,
+      "drawMs": 33.6316,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 12
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 3
+        },
+        {
+          "owner": 3,
+          "count": 2
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 56
+        }
+      ],
+      "PathSearches": 756,
+      "PathExpansions": 46678
+    },
+    {
+      "wall": 25.0971648,
+      "game": 24.26664,
+      "mobile": 384,
+      "managedBytes": 13701304,
+      "residentBytes": 608878592,
+      "focused": true,
+      "processMs": 56.5177,
+      "drawMs": 32.5102,
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 929,
+      "PathExpansions": 47584
+    }
+  ],
+  "hash": 10272677717065311680,
+  "performancePassed": false,
+  "notes": [
+    "Five-second warmup followed by 20 seconds of wall-clock frame sampling.",
+    "Rules-only protected ground units; no external inference.",
+    "Completion marker validates fixture completion, not acceptable frame pacing.",
+    "20-minute acceptance has not been run; short run already demonstrates a severe frame pacing failure."
+  ],
+  "logSha256": "461131e463c9512115b4e5b8b627200e8745a1f83044d841823f77703f647035"
+}

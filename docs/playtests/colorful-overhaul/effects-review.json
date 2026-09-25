@@ -1,0 +1,327 @@
+{
+  "effects": {
+    "scenes": [
+      {
+        "scene": "storm-telegraph",
+        "drawSubmissionMs": 2.26
+      },
+      {
+        "scene": "storm-strike-1",
+        "drawSubmissionMs": 3.632
+      },
+      {
+        "scene": "storm-strike-2",
+        "drawSubmissionMs": 4.753
+      },
+      {
+        "scene": "storm-strike-late",
+        "drawSubmissionMs": 2.595
+      },
+      {
+        "scene": "warhead-inbound",
+        "drawSubmissionMs": 1.82
+      },
+      {
+        "scene": "warhead-blast",
+        "drawSubmissionMs": 3.025
+      },
+      {
+        "scene": "warhead-radiation",
+        "drawSubmissionMs": 1.855
+      },
+      {
+        "scene": "field-rise",
+        "drawSubmissionMs": 1.864
+      },
+      {
+        "scene": "field-dome",
+        "drawSubmissionMs": 1.784
+      },
+      {
+        "scene": "chrono-mark",
+        "drawSubmissionMs": 2.065
+      },
+      {
+        "scene": "chrono-arrival",
+        "drawSubmissionMs": 2.342
+      },
+      {
+        "scene": "signal-warning",
+        "drawSubmissionMs": 1.919
+      },
+      {
+        "scene": "signal-suppression",
+        "drawSubmissionMs": 2.165
+      },
+      {
+        "scene": "support-warning",
+        "drawSubmissionMs": 1.885
+      },
+      {
+        "scene": "support-impact",
+        "drawSubmissionMs": 2.033
+      },
+      {
+        "scene": "destruction",
+        "drawSubmissionMs": 2.668
+      },
+      {
+        "scene": "scorch",
+        "drawSubmissionMs": 2.105
+      },
+      {
+        "scene": "blackout",
+        "drawSubmissionMs": 1.767
+      },
+      {
+        "scene": "shot-rifle",
+        "drawSubmissionMs": 1.836
+      },
+      {
+        "scene": "shot-rifle-hit",
+        "drawSubmissionMs": 1.78
+      },
+      {
+        "scene": "shot-tank",
+        "drawSubmissionMs": 1.656
+      },
+      {
+        "scene": "shot-tank-hit",
+        "drawSubmissionMs": 1.805
+      },
+      {
+        "scene": "shot-rocket",
+        "drawSubmissionMs": 1.586
+      },
+      {
+        "scene": "shot-rocket-hit",
+        "drawSubmissionMs": 1.674
+      },
+      {
+        "scene": "shot-turret",
+        "drawSubmissionMs": 1.921
+      },
+      {
+        "scene": "shot-turret-hit",
+        "drawSubmissionMs": 1.775
+      },
+      {
+        "scene": "shot-strafe",
+        "drawSubmissionMs": 1.661
+      },
+      {
+        "scene": "shot-strafe-hit",
+        "drawSubmissionMs": 1.622
+      },
+      {
+        "scene": "shot-gunship",
+        "drawSubmissionMs": 1.564
+      },
+      {
+        "scene": "shot-gunship-hit",
+        "drawSubmissionMs": 1.479
+      },
+      {
+        "scene": "shot-interceptor",
+        "drawSubmissionMs": 1.597
+      },
+      {
+        "scene": "shot-interceptor-hit",
+        "drawSubmissionMs": 1.76
+      },
+      {
+        "scene": "shot-flak",
+        "drawSubmissionMs": 1.452
+      },
+      {
+        "scene": "shot-flak-hit",
+        "drawSubmissionMs": 1.654
+      },
+      {
+        "scene": "shot-photon",
+        "drawSubmissionMs": 1.474
+      },
+      {
+        "scene": "shot-photon-hit",
+        "drawSubmissionMs": 1.457
+      },
+      {
+        "scene": "shot-artillery",
+        "drawSubmissionMs": 1.633
+      },
+      {
+        "scene": "shot-cruise",
+        "drawSubmissionMs": 1.653
+      },
+      {
+        "scene": "firefight-play-zoom",
+        "drawSubmissionMs": 2.04
+      }
+    ],
+    "medianDrawSubmissionMs": 1.805,
+    "maxDrawSubmissionMs": 4.753
+  },
+  "effects-refined": {
+    "scenes": [
+      {
+        "scene": "storm-telegraph",
+        "drawSubmissionMs": 2.62
+      },
+      {
+        "scene": "storm-strike-1",
+        "drawSubmissionMs": 3.993
+      },
+      {
+        "scene": "storm-strike-2",
+        "drawSubmissionMs": 4.363
+      },
+      {
+        "scene": "storm-strike-late",
+        "drawSubmissionMs": 2.845
+      },
+      {
+        "scene": "warhead-inbound",
+        "drawSubmissionMs": 2.262
+      },
+      {
+        "scene": "warhead-blast",
+        "drawSubmissionMs": 2.781
+      },
+      {
+        "scene": "warhead-radiation",
+        "drawSubmissionMs": 1.986
+      },
+      {
+        "scene": "field-rise",
+        "drawSubmissionMs": 1.918
+      },
+      {
+        "scene": "field-dome",
+        "drawSubmissionMs": 2.237
+      },
+      {
+        "scene": "chrono-mark",
+        "drawSubmissionMs": 2.158
+      },
+      {
+        "scene": "chrono-arrival",
+        "drawSubmissionMs": 2.074
+      },
+      {
+        "scene": "signal-warning",
+        "drawSubmissionMs": 2.287
+      },
+      {
+        "scene": "signal-suppression",
+        "drawSubmissionMs": 2.054
+      },
+      {
+        "scene": "support-warning",
+        "drawSubmissionMs": 2.07
+      },
+      {
+        "scene": "support-impact",
+        "drawSubmissionMs": 1.937
+      },
+      {
+        "scene": "destruction",
+        "drawSubmissionMs": 2.397
+      },
+      {
+        "scene": "scorch",
+        "drawSubmissionMs": 1.666
+      },
+      {
+        "scene": "blackout",
+        "drawSubmissionMs": 1.917
+      },
+      {
+        "scene": "shot-rifle",
+        "drawSubmissionMs": 1.643
+      },
+      {
+        "scene": "shot-rifle-hit",
+        "drawSubmissionMs": 1.698
+      },
+      {
+        "scene": "shot-tank",
+        "drawSubmissionMs": 1.921
+      },
+      {
+        "scene": "shot-tank-hit",
+        "drawSubmissionMs": 1.483
+      },
+      {
+        "scene": "shot-rocket",
+        "drawSubmissionMs": 1.603
+      },
+      {
+        "scene": "shot-rocket-hit",
+        "drawSubmissionMs": 1.615
+      },
+      {
+        "scene": "shot-turret",
+        "drawSubmissionMs": 1.579
+      },
+      {
+        "scene": "shot-turret-hit",
+        "drawSubmissionMs": 2.033
+      },
+      {
+        "scene": "shot-strafe",
+        "drawSubmissionMs": 1.684
+      },
+      {
+        "scene": "shot-strafe-hit",
+        "drawSubmissionMs": 1.713
+      },
+      {
+        "scene": "shot-gunship",
+        "drawSubmissionMs": 1.469
+      },
+      {
+        "scene": "shot-gunship-hit",
+        "drawSubmissionMs": 1.643
+      },
+      {
+        "scene": "shot-interceptor",
+        "drawSubmissionMs": 1.572
+      },
+      {
+        "scene": "shot-interceptor-hit",
+        "drawSubmissionMs": 1.581
+      },
+      {
+        "scene": "shot-flak",
+        "drawSubmissionMs": 1.574
+      },
+      {
+        "scene": "shot-flak-hit",
+        "drawSubmissionMs": 2.027
+      },
+      {
+        "scene": "shot-photon",
+        "drawSubmissionMs": 1.594
+      },
+      {
+        "scene": "shot-photon-hit",
+        "drawSubmissionMs": 1.565
+      },
+      {
+        "scene": "shot-artillery",
+        "drawSubmissionMs": 1.635
+      },
+      {
+        "scene": "shot-cruise",
+        "drawSubmissionMs": 1.885
+      },
+      {
+        "scene": "firefight-play-zoom",
+        "drawSubmissionMs": 1.988
+      }
+    ],
+    "medianDrawSubmissionMs": 1.918,
+    "maxDrawSubmissionMs": 4.363
+  },
+  "limitations": "Single-frame main-thread draw submissions from deterministic effect captures, not total frame time or a dense-battle P95 benchmark. Refined run includes cool fog and feathered clouds/curved shield; initial run does not."
+}

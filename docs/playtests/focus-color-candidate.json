@@ -1,0 +1,13 @@
+{
+  "source": {
+    "revision": "b4b360da15103db553765cc78efc3b5762d83f67",
+    "dirty": false,
+    "files_sha256": "131c906b3c1992efaf85ccde99bd4a865ff2805a2fa9e49f3e5b1a091e291b57",
+    "file_count": 1881
+  },
+  "zip_sha256": "e2e054d1ddfabf2b99ca665bd31131ba98c15981c9c5ec0aa4049e95099cfed7",
+  "zip_crc": "passed",
+  "export_self_tests": 1260,
+  "asset_count": 14,
+  "scope": "Focus-color-only successor; export self-tests and signature checks passed. Prior native interactive check used the same source; full release sweep and standalone archive suite not repeated for this ZIP."
+}

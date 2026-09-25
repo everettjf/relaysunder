@@ -1,0 +1,27 @@
+Copyright (c) 2026 Everett <everettjf@live.com>. All rights reserved.
+
+Orbiraze / RA7 is proprietary software. This repository and its contents are
+made available for review only. No permission is granted to copy, modify, merge,
+publish, distribute, sublicense, sell, or create derivative works from any part
+of it without prior written permission from the copyright holder.
+
+## This notice does not settle file provenance
+
+A per-file ownership claim is deliberately NOT made over the source files whose
+origin is still under review. The project's own review records that 33 files
+carried a conflicting GPL notice until 2026-09-16, that every one of them first
+appeared with that notice already present, and that no evidence has been produced
+showing the notices were inserted in error. Removing them was an owner decision
+about project policy, not a finding about where the code came from.
+
+Those files, the commits that introduced their notices, and the upstream screen
+are recorded in `docs/SOURCE_LICENSE_REVIEW.md` and the retained history table
+`docs/playtests/license-header-history.json`. That review must be completed, and
+distribution clearance obtained, before any public release. Do not read this file
+as resolving it.
+
+## Third-party components
+
+Components this project uses or references remain under their own licenses and
+nothing here relicenses them. See `THIRD_PARTY.md`, `docs/licenses/` and the
+notices bundled with the packaged application.

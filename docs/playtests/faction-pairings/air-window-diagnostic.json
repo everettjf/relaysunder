@@ -1,0 +1,708 @@
+[
+  {
+    "time": 181.34311,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.756783,
+        "y": 26.424555,
+        "eligible": [],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 0.8184594,
+            "focused": false
+          },
+          {
+            "Id": 20,
+            "kind": "Rocket",
+            "distance": 1.7090415,
+            "focused": false
+          },
+          {
+            "Id": 34,
+            "kind": "Rocket",
+            "distance": 2.1391864,
+            "focused": false
+          },
+          {
+            "Id": 28,
+            "kind": "Tank",
+            "distance": 2.2956107,
+            "focused": false
+          },
+          {
+            "Id": 48,
+            "kind": "Tank",
+            "distance": 2.4014392,
+            "focused": false
+          },
+          {
+            "Id": 26,
+            "kind": "Rocket",
+            "distance": 2.66717,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 182.34332,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.756783,
+        "y": 26.424555,
+        "eligible": [],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 1.002433,
+            "focused": false
+          },
+          {
+            "Id": 20,
+            "kind": "Rocket",
+            "distance": 1.9677781,
+            "focused": false
+          },
+          {
+            "Id": 48,
+            "kind": "Tank",
+            "distance": 2.360603,
+            "focused": false
+          },
+          {
+            "Id": 34,
+            "kind": "Rocket",
+            "distance": 2.3670075,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 183.34354,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.756783,
+        "y": 26.424555,
+        "eligible": [],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 0.5843394,
+            "focused": false
+          },
+          {
+            "Id": 20,
+            "kind": "Rocket",
+            "distance": 2.3986475,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 184.34375,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.756783,
+        "y": 26.424555,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 3.0156739,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 3.1596498,
+            "line": true
+          },
+          {
+            "Id": 28,
+            "distance": 4.00581,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 3.1390111,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 3.8566437,
+            "line": true
+          },
+          {
+            "Id": 44,
+            "distance": 4.4464726,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 3.6228085,
+            "line": true
+          },
+          {
+            "Id": 52,
+            "distance": 3.8550632,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 3.7684171,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 1.3548695,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 185.34396,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.756783,
+        "y": 26.424555,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 3.2624788,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 3.1596498,
+            "line": true
+          },
+          {
+            "Id": 28,
+            "distance": 4.225093,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 3.099739,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 3.8648787,
+            "line": true
+          },
+          {
+            "Id": 44,
+            "distance": 4.4464726,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 3.9391837,
+            "line": true
+          },
+          {
+            "Id": 52,
+            "distance": 3.8550632,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 3.780911,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.3501544,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 186.34418,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.6666664,
+        "Action": "advance",
+        "Target": -1,
+        "x": 32.158676,
+        "y": 26.472258,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 3.8404493,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 3.6562793,
+            "line": true
+          },
+          {
+            "Id": 28,
+            "distance": 5.022658,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 4.079465,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 4.263465,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 4.533856,
+            "line": true
+          },
+          {
+            "Id": 52,
+            "distance": 4.833596,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 4.6535335,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.78129,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 187.34439,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.69999975,
+        "Action": "advance",
+        "Target": -1,
+        "x": 31.321327,
+        "y": 26.539036,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 4.803702,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 4.2021594,
+            "line": true
+          },
+          {
+            "Id": 28,
+            "distance": 6.0255837,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 5.2595444,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 4.1596794,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 5.419298,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 6.137097,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.7721028,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 188.3446,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.7333331,
+        "Action": "advance",
+        "Target": -1,
+        "x": 30.244736,
+        "y": 26.624884,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 6.0254674,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 5.4499497,
+            "line": true
+          },
+          {
+            "Id": 28,
+            "distance": 7.208661,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 6.3988004,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 4.152869,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 6.608133,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 7.2205086,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.7757678,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 189.34482,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.7666665,
+        "Action": "advance",
+        "Target": -1,
+        "x": 29.227955,
+        "y": 26.705963,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 7.156723,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 6.660798,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 7.4347615,
+            "line": true
+          },
+          {
+            "Id": 40,
+            "distance": 4.094544,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 7.7068787,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 8.238603,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.7906406,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 190.34503,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.7666665,
+        "Action": "advance",
+        "Target": -1,
+        "x": 28.211174,
+        "y": 26.787043,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 8.513946,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 8.200108,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 8.745441,
+            "line": true
+          },
+          {
+            "Id": 48,
+            "distance": 8.986021,
+            "line": true
+          },
+          {
+            "Id": 66,
+            "distance": 9.3802395,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 22,
+            "kind": "Tank",
+            "distance": 2.7907593,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "time": 191.34525,
+    "fields": [
+      {
+        "owner": 1,
+        "x": 34.882107,
+        "y": 26.181746,
+        "Activates": 183.84311,
+        "operational": true
+      }
+    ],
+    "aircraft": [
+      {
+        "kind": "Hornet",
+        "Id": 71,
+        "Team": 1,
+        "Hp": 85,
+        "Cooldown": 0.7666665,
+        "Action": "advance",
+        "Target": -1,
+        "x": 27.971931,
+        "y": 26.80612,
+        "eligible": [
+          {
+            "Id": 20,
+            "distance": 8.854825,
+            "line": true
+          },
+          {
+            "Id": 26,
+            "distance": 9.025865,
+            "line": true
+          },
+          {
+            "Id": 34,
+            "distance": 9.27989,
+            "line": true
+          }
+        ],
+        "inRange": [
+          {
+            "Id": 60,
+            "kind": "Artillery",
+            "distance": 2.2334957,
+            "focused": false
+          }
+        ]
+      }
+    ]
+  }
+]

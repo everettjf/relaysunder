@@ -1,0 +1,13 @@
+{
+  "scope": "Participant G guard input records local-reaction unlock after hold; replay immediately matches world hash",
+  "testsPassed": 1512,
+  "exitCode": 0,
+  "logSha256": "2466bb39f82ffc31160168781ea6da8945ffd0b1dc781b994c5911b01b6a73f5",
+  "packaged": true,
+  "limitations": [
+    "Previously recorded missing guard events cannot be recovered from those files.",
+    "Classic replay behavior unchanged; fix targets participant recordings."
+  ],
+  "zipSha256": "fb21bdd683d52101e9e2e5876835082d05c51f63716afaeda35233ba8e3a408a",
+  "packageSelfTestsPassed": 1512
+}

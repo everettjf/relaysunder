@@ -1,0 +1,54 @@
+{
+  "GeneratedUtc": "2026-09-12T09:57:40.3371780Z",
+  "PathA": "/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 \u00B7 Signal Front/replays/20260912-023333-Ashen-Crossing.json",
+  "PathB": "/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 \u00B7 Signal Front/replays/20260912-025725-Frontier-Expanse.json",
+  "MapA": "Ashen Crossing",
+  "MapB": "Frontier Expanse",
+  "FactionsA": "Bastion vs Veil",
+  "FactionsB": "Bastion vs Veil",
+  "ModelA": "Rules only (no model)",
+  "ModelB": "(unknown)",
+  "TicksA": 300,
+  "TicksB": 2700,
+  "InputsA": 3,
+  "InputsB": 47,
+  "HashesA": 10,
+  "HashesB": 90,
+  "DigestA": true,
+  "DigestB": true,
+  "FinishedA": false,
+  "FinishedB": false,
+  "OutcomeA": "unfinished after 00:10",
+  "OutcomeB": "unfinished after 01:30",
+  "FirstOrderSecondsA": 0,
+  "FirstOrderSecondsB": 1.5,
+  "LongestGapSecondsA": 2,
+  "LongestGapSecondsB": 3,
+  "OrdersPerMinuteA": [
+    3
+  ],
+  "OrdersPerMinuteB": [
+    32,
+    15
+  ],
+  "ActionMixA": {
+    "move": 3
+  },
+  "ActionMixB": {
+    "move": 30,
+    "build": 5,
+    "recruit": 11,
+    "capture": 1
+  },
+  "Notes": [
+    "different maps: Ashen Crossing vs Frontier Expanse",
+    "different model: Rules only (no model) vs (unknown)",
+    "recorded orders 3 -\u003E 47 (\u002B44, \u002B1466.7%)",
+    "outcome changed: unfinished after 00:10 -\u003E unfinished after 01:30",
+    "first order 0s vs 2s",
+    "build: 0 -\u003E 5",
+    "capture: 0 -\u003E 1",
+    "move: 3 -\u003E 30",
+    "recruit: 0 -\u003E 11"
+  ]
+}

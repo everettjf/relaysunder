@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "frame": 192,
+  "columns": 8,
+  "projectionYRatio": 0.57,
+  "anchor": [
+    0.5,
+    0.6329130828380585
+  ],
+  "modules": [
+    {
+      "name": "Rock ridge 0",
+      "index": 0,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 0",
+      "index": 1,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 1",
+      "index": 2,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 1",
+      "index": 3,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 2",
+      "index": 4,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 2",
+      "index": 5,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 3",
+      "index": 6,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 3",
+      "index": 7,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 4",
+      "index": 8,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 4",
+      "index": 9,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 5",
+      "index": 10,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 5",
+      "index": 11,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 6",
+      "index": 12,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 6",
+      "index": 13,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Rock ridge 7",
+      "index": 14,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Snow ridge 7",
+      "index": 15,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 0",
+      "index": 16,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 1",
+      "index": 17,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 2",
+      "index": 18,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 3",
+      "index": 19,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 4",
+      "index": 20,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Meadow tuft 5",
+      "index": 21,
+      "footprint": [
+        1,
+        1
+      ]
+    }
+  ]
+}

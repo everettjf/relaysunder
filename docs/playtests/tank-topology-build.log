@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/Users/eevv/github/game/ra7/Scripts/ResponsiveLayout.cs(22,76): warning CS8602: Dereference of a possibly null reference. [/Users/eevv/github/game/ra7/RA7.csproj]
+  RA7 -> /Users/eevv/github/game/ra7/.godot/mono/temp/bin/Debug/RA7.dll
+
+Build succeeded.
+
+/Users/eevv/github/game/ra7/Scripts/ResponsiveLayout.cs(22,76): warning CS8602: Dereference of a possibly null reference. [/Users/eevv/github/game/ra7/RA7.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.44

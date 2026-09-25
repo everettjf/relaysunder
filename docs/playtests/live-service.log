@@ -1,0 +1,158 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+{"metric":"LIVE_AIR_REQUEST","id":32,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":34,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":36,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":38,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":40,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":42,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":44,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_REQUEST","id":46,"simulationTime":220,"hp":70,"action":"hold","trigger":"Control delegated","urgent":false,"batchSize":8,"dueWaitSeconds":0}
+{"metric":"LIVE_AIR_RULE","id":33,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":35,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":37,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":39,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":41,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":43,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":45,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":47,"simulationTime":220,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_DAMAGE","id":47,"simulationTime":221.53366,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":47,"simulationTime":222.23381,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":47,"simulationTime":222.93396,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":47,"simulationTime":223.63411,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":47,"simulationTime":223.63411,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":45,"simulationTime":224.33426,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":45,"simulationTime":225.03441,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":45,"simulationTime":225.73456,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":37,"simulationTime":226.43471,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":37,"simulationTime":227.13486,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":37,"simulationTime":227.835,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":37,"simulationTime":228.53516,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":37,"simulationTime":228.53516,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":45,"simulationTime":229.2353,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":45,"simulationTime":229.2353,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":41,"simulationTime":229.93546,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":41,"simulationTime":230.6356,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":41,"simulationTime":231.33575,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":41,"simulationTime":232.0359,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":41,"simulationTime":232.0359,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":35,"simulationTime":232.73605,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":35,"simulationTime":233.4362,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":35,"simulationTime":234.13635,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":35,"simulationTime":234.8365,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":35,"simulationTime":234.8365,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DECISION","id":32,"simulationTime":235.43663,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":34,"simulationTime":235.43663,"action":"scout","target":30002,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":36,"simulationTime":235.43663,"action":"scout","target":30003,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":38,"simulationTime":235.43663,"action":"scout","target":30004,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":40,"simulationTime":235.43663,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":42,"simulationTime":235.43663,"action":"scout","target":30002,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":44,"simulationTime":235.43663,"action":"scout","target":30003,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":46,"simulationTime":235.43663,"action":"scout","target":30004,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":15.4393437,"simulationTime":235.43663,"seconds":15.398479,"applied":8,"rejected":0,"errors":0,"survivingDrones":16,"maxSchedulingAge":15.436630249023438}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":235.53665,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":236.2368,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":false,"waiting":true,"action":"advance"}
+{"metric":"LIVE_AIR_REQUEST","id":33,"simulationTime":236.43684,"hp":49,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":3,"dueWaitSeconds":16.436844}
+{"metric":"LIVE_AIR_REQUEST","id":39,"simulationTime":236.43684,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":3,"dueWaitSeconds":16.436844}
+{"metric":"LIVE_AIR_REQUEST","id":43,"simulationTime":236.43684,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":3,"dueWaitSeconds":16.436844}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":236.93695,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":237.6371,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":33,"simulationTime":237.6371,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":238.33725,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":239.0374,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":239.73755,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":240.4377,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":43,"simulationTime":240.4377,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":39,"simulationTime":241.13785,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":39,"simulationTime":241.838,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":39,"simulationTime":242.53815,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DECISION","id":33,"simulationTime":242.73819,"action":"retreat","target":-1,"accepted":false,"rejection":"Order revision changed","secondsSinceFirstDamage":7.201538}
+{"metric":"LIVE_AIR_DECISION","id":39,"simulationTime":242.73819,"action":"attack","target":48,"accepted":true,"rejection":"","secondsSinceFirstDamage":1.6003418}
+{"metric":"LIVE_AIR_DECISION","id":43,"simulationTime":242.73819,"action":"attack","target":48,"accepted":false,"rejection":"Order revision changed","secondsSinceFirstDamage":4.40094}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":22.748619,"simulationTime":242.73819,"seconds":6.2921742,"applied":9,"rejected":2,"errors":0,"survivingDrones":16,"maxSchedulingAge":22.738189697265625}
+{"metric":"LIVE_AIR_DAMAGE","id":39,"simulationTime":243.2383,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":false,"waiting":true,"action":"attack"}
+{"metric":"LIVE_AIR_RULE","id":39,"simulationTime":243.2383,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_REQUEST","id":38,"simulationTime":243.7384,"hp":70,"action":"scout","trigger":"Nearby threats changed","urgent":false,"batchSize":2,"dueWaitSeconds":6.468048}
+{"metric":"LIVE_AIR_REQUEST","id":46,"simulationTime":243.7384,"hp":70,"action":"scout","trigger":"Nearby threats changed","urgent":false,"batchSize":2,"dueWaitSeconds":6.7347717}
+{"metric":"LIVE_AIR_DAMAGE","id":39,"simulationTime":243.93845,"hpBefore":13,"hpAfter":-5,"dead":true,"inFlight":false,"waiting":false,"action":"retreat"}
+{"metric":"LIVE_AIR_DECISION","id":38,"simulationTime":249.53964,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":46,"simulationTime":249.53964,"action":"scout","target":30003,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":29.5503126,"simulationTime":249.53964,"seconds":5.7906836,"applied":11,"rejected":2,"errors":0,"survivingDrones":15,"maxSchedulingAge":23.7384033203125}
+{"metric":"LIVE_AIR_DAMAGE","id":46,"simulationTime":249.57298,"hpBefore":70,"hpAfter":52,"dead":false,"inFlight":false,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_DAMAGE","id":46,"simulationTime":250.27313,"hpBefore":52,"hpAfter":34,"dead":false,"inFlight":false,"waiting":true,"action":"scout"}
+{"metric":"LIVE_AIR_REQUEST","id":38,"simulationTime":250.53986,"hp":70,"action":"scout","trigger":"Nearby threats changed","urgent":false,"batchSize":2,"dueWaitSeconds":0.9335327}
+{"metric":"LIVE_AIR_REQUEST","id":46,"simulationTime":250.53986,"hp":34,"action":"scout","trigger":"Damage received","urgent":false,"batchSize":2,"dueWaitSeconds":0.96687317}
+{"metric":"LIVE_AIR_DAMAGE","id":46,"simulationTime":250.97328,"hpBefore":34,"hpAfter":16,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_RULE","id":46,"simulationTime":250.97328,"action":"retreat","serviceBay":50,"hp":16}
+{"metric":"LIVE_AIR_DAMAGE","id":46,"simulationTime":251.67343,"hpBefore":16,"hpAfter":-2,"dead":true,"inFlight":true,"waiting":false,"action":"retreat"}
+{"metric":"LIVE_AIR_DECISION","id":38,"simulationTime":255.6076,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":46,"simulationTime":255.6076,"action":"retreat","target":-1,"accepted":false,"rejection":"Unit unavailable","secondsSinceFirstDamage":6.034622}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":35.6291421,"simulationTime":255.6076,"seconds":5.0692985,"applied":12,"rejected":3,"errors":0,"survivingDrones":14,"maxSchedulingAge":23.7384033203125}
+{"metric":"LIVE_AIR_REQUEST","id":38,"simulationTime":256.64087,"hp":70,"action":"scout","trigger":"Nearby threats changed","urgent":false,"batchSize":1,"dueWaitSeconds":0.9999237}
+{"metric":"LIVE_AIR_DECISION","id":38,"simulationTime":260.40662,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":40.4109175,"simulationTime":260.40662,"seconds":3.7645097,"applied":13,"rejected":3,"errors":0,"survivingDrones":14,"maxSchedulingAge":23.7384033203125}
+{"metric":"LIVE_AIR_REQUEST","id":32,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_REQUEST","id":34,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_REQUEST","id":36,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_REQUEST","id":40,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_REQUEST","id":42,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_REQUEST","id":44,"simulationTime":266.40515,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":6,"dueWaitSeconds":0.96643066}
+{"metric":"LIVE_AIR_DECISION","id":32,"simulationTime":279.1687,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":34,"simulationTime":279.1687,"action":"scout","target":30004,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":36,"simulationTime":279.1687,"action":"scout","target":30002,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":40,"simulationTime":279.1687,"action":"scout","target":30003,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":42,"simulationTime":279.1687,"action":"scout","target":30000,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_DECISION","id":44,"simulationTime":279.1687,"action":"scout","target":30002,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":59.1997616,"simulationTime":279.1687,"seconds":12.7697333,"applied":19,"rejected":3,"errors":0,"survivingDrones":14,"maxSchedulingAge":46.4051513671875}
+{"metric":"LIVE_AIR_DAMAGE","id":34,"simulationTime":279.80188,"hpBefore":70,"hpAfter":52,"dead":false,"inFlight":false,"waiting":true,"action":"scout"}
+{"metric":"LIVE_AIR_REQUEST","id":34,"simulationTime":280.20178,"hp":52,"action":"scout","trigger":"Damage received","urgent":false,"batchSize":2,"dueWaitSeconds":0.5332031}
+{"metric":"LIVE_AIR_REQUEST","id":42,"simulationTime":280.20178,"hp":70,"action":"scout","trigger":"Nearby threats changed","urgent":false,"batchSize":2,"dueWaitSeconds":0.16662598}
+{"metric":"LIVE_AIR_DAMAGE","id":34,"simulationTime":280.5017,"hpBefore":52,"hpAfter":34,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_DAMAGE","id":34,"simulationTime":281.20154,"hpBefore":34,"hpAfter":16,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_RULE","id":34,"simulationTime":281.20154,"action":"retreat","serviceBay":50,"hp":16}
+{"metric":"LIVE_AIR_DAMAGE","id":34,"simulationTime":281.90137,"hpBefore":16,"hpAfter":-2,"dead":true,"inFlight":true,"waiting":false,"action":"retreat"}
+{"metric":"LIVE_AIR_DAMAGE","id":42,"simulationTime":282.6012,"hpBefore":70,"hpAfter":52,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_DAMAGE","id":42,"simulationTime":283.30103,"hpBefore":52,"hpAfter":34,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_DAMAGE","id":42,"simulationTime":284.00085,"hpBefore":34,"hpAfter":16,"dead":false,"inFlight":true,"waiting":false,"action":"scout"}
+{"metric":"LIVE_AIR_RULE","id":42,"simulationTime":284.00085,"action":"retreat","serviceBay":50,"hp":16}
+{"metric":"LIVE_AIR_DAMAGE","id":42,"simulationTime":284.70068,"hpBefore":16,"hpAfter":-2,"dead":true,"inFlight":true,"waiting":false,"action":"retreat"}
+{"metric":"LIVE_AIR_DECISION","id":34,"simulationTime":284.83398,"action":"scout","target":30001,"accepted":false,"rejection":"Unit unavailable","secondsSinceFirstDamage":5.0321045}
+{"metric":"LIVE_AIR_DECISION","id":42,"simulationTime":284.83398,"action":"retreat","target":-1,"accepted":false,"rejection":"Unit unavailable","secondsSinceFirstDamage":2.232788}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":64.8438603,"simulationTime":284.83398,"seconds":4.6343682,"applied":19,"rejected":5,"errors":0,"survivingDrones":12,"maxSchedulingAge":46.4051513671875}
+{"metric":"LIVE_AIR_RULE","id":33,"simulationTime":290.09937,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":35,"simulationTime":290.1327,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":37,"simulationTime":290.16602,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":41,"simulationTime":290.19934,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":43,"simulationTime":290.23267,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":45,"simulationTime":290.266,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_RULE","id":47,"simulationTime":290.29932,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_REQUEST","id":35,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.6665039}
+{"metric":"LIVE_AIR_REQUEST","id":37,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.6331787}
+{"metric":"LIVE_AIR_REQUEST","id":41,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.5998535}
+{"metric":"LIVE_AIR_REQUEST","id":45,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.5332031}
+{"metric":"LIVE_AIR_REQUEST","id":47,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.49987793}
+{"metric":"LIVE_AIR_REQUEST","id":33,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.6998291}
+{"metric":"LIVE_AIR_REQUEST","id":43,"simulationTime":290.83252,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":7,"dueWaitSeconds":0.5665283}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":292.5321,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":293.23193,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":293.93176,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":33,"simulationTime":294.6316,"hpBefore":31,"hpAfter":13,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_RULE","id":33,"simulationTime":294.6316,"action":"retreat","serviceBay":50,"hp":13}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":295.33142,"hpBefore":85,"hpAfter":67,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":296.03125,"hpBefore":67,"hpAfter":49,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DAMAGE","id":43,"simulationTime":296.73108,"hpBefore":49,"hpAfter":31,"dead":false,"inFlight":true,"waiting":false,"action":"advance"}
+{"metric":"LIVE_AIR_DECISION","id":35,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":68.293976}
+{"metric":"LIVE_AIR_DECISION","id":37,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":74.59532}
+{"metric":"LIVE_AIR_DECISION","id":41,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":71.094574}
+{"metric":"LIVE_AIR_DECISION","id":45,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":76.69577}
+{"metric":"LIVE_AIR_DECISION","id":47,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":79.49637}
+{"metric":"LIVE_AIR_DECISION","id":33,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":false,"rejection":"Order revision changed","secondsSinceFirstDamage":65.49338}
+{"metric":"LIVE_AIR_DECISION","id":43,"simulationTime":301.03003,"action":"retreat","target":-1,"accepted":true,"rejection":"","secondsSinceFirstDamage":62.69278}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":81.0587815,"simulationTime":301.03003,"seconds":10.1890362,"applied":25,"rejected":6,"errors":0,"survivingDrones":12,"maxSchedulingAge":70.83251953125}
+{"metric":"LIVE_AIR_REQUEST","id":38,"simulationTime":302.0298,"hp":70,"action":"scout","trigger":"Periodic review","urgent":false,"batchSize":1,"dueWaitSeconds":11.597168}
+{"metric":"LIVE_AIR_DECISION","id":38,"simulationTime":306.562,"action":"scout","target":30001,"accepted":true,"rejection":"","secondsSinceFirstDamage":null}
+{"metric":"LIVE_AIR_BATCH","packed":false,"wallSeconds":86.5671217,"simulationTime":306.562,"seconds":4.496561,"applied":26,"rejected":6,"errors":0,"survivingDrones":12,"maxSchedulingAge":70.83251953125}
+{"metric":"LIVE_AIR_RULE","id":33,"simulationTime":306.7953,"action":"advance","serviceBay":-1,"hp":85}
+{"metric":"LIVE_AIR_REQUEST","id":33,"simulationTime":307.56177,"hp":85,"action":"advance","trigger":"Initial review","urgent":false,"batchSize":2,"dueWaitSeconds":0.7331543}
+{"metric":"LIVE_AIR_REQUEST","id":43,"simulationTime":307.56177,"hp":31,"action":"retreat","trigger":"Damage received","urgent":false,"batchSize":2,"dueWaitSeconds":6.5317383}
+{"metric":"LIVE_AIR_RESULT","packed":false,"hybrid":true,"service":true,"ruleOrders":28,"servicing":0,"credits":1423.8789,"wallSeconds":90.016907,"simulationSeconds":89.96118,"calls":9,"applied":26,"rejected":6,"errors":0,"maxSchedulingAge":70.83251953125,"survivingDrones":12,"dronesNeverDecided":1,"survivingEnemyGround":22,"cancelledAtEnd":true,"finished":false,"simulationFrozenDuringInference":false,"renderingMeasured":false}

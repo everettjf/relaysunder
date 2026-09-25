@@ -1,0 +1,56 @@
+[
+  {
+    "case": "review-final",
+    "exit": 0,
+    "passed": true,
+    "seconds": 7.611903375000111
+  },
+  {
+    "case": "review-paper",
+    "exit": 0,
+    "passed": true,
+    "seconds": 7.657847750000656
+  },
+  {
+    "case": "review-legacy",
+    "exit": 0,
+    "passed": true,
+    "seconds": 7.783082124995417
+  },
+  {
+    "case": "terrain-final",
+    "exit": 0,
+    "passed": true,
+    "seconds": 13.233139709001989
+  },
+  {
+    "case": "fog",
+    "exit": 0,
+    "passed": true,
+    "seconds": 14.60265070800233
+  },
+  {
+    "case": "full-bleed-final",
+    "exit": 0,
+    "passed": true,
+    "seconds": 5.631557624998095
+  },
+  {
+    "case": "ui",
+    "exit": 0,
+    "passed": true,
+    "seconds": 14.342355875000067
+  },
+  {
+    "case": "locale",
+    "exit": 0,
+    "passed": true,
+    "seconds": 2.5629834169958485
+  },
+  {
+    "case": "glyphs",
+    "exit": 0,
+    "passed": true,
+    "seconds": 2.1915169159983634
+  }
+]

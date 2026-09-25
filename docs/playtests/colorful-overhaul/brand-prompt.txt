@@ -1,0 +1,6 @@
+Tool: built-in image_gen
+Source: Assets/Brand/drone-sunset-v3.png
+Candidate: exec-793d3ab0-eb4f-4369-bc51-3aa70371e531.png
+Status: integrated as Assets/Brand/drone-twilight-v1.png after alpha-only cleanup; RGB unchanged. See brand-alpha.json for source/output hashes and grid checks.
+
+Use case: style-transfer. Asset type: Signal Front desktop application icon. Edit this existing app icon to match the colorful new game art. Preserve the exact square canvas, rounded-square icon boundary, external transparent background, twin ducted-fan drone shape, camera and composition. Repaint broad drone armor iron red #B94F3D, rotor rims sand gold #D9B86C, dark charcoal mechanisms and cyan optics. Change the all-orange cloud backdrop inside the rounded square to cobalt-blue and violet twilight clouds, a small warm gold horizon and cool teal shadows. Clean bold forms readable at 32px, moderate highlights, no text or extra objects. Outside rounded icon must be actual PNG alpha transparency, not black or checkerboard. Keep all framing and boundaries unchanged.

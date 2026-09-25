@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M6 (Apple9)
+
+LOCALE_LOADED keys=1014 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 wetlandRuns=0 mesaRuns=10 highRuns=6 ramps=8 roads=6 decals=309 base=3c414c
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+CAMERA_FRAME camera-render-base zoom=0.650 size=(1280, 800)
+RENDER_WORKLOAD scenario=terrain-map-9-combat waterTiles=1164 initialAir=64 initialSea=0 initialGround=30 initialBuildings=2
+DEFENSE_WORKLOAD sentinels=0 visibleSentinels=0
+RENDER_ENVIRONMENT frame=begin focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+TERRAIN_PERFORMANCE_BATTLE map=9 shotFrames=30 minMobile=94 initialMobile=94 simulatedSeconds=30.5
+SCOUT_ROUTING_WORKLOAD activeFrames=0 maxWaypoints=0
+RENDER_MIN_MOBILE 94
+WATER_PHASE_MEANS colorMs=0.030 meshSubmitMs=0.018 shoreMs=0.047 rippleMs=0.236
+DRAW_PHASE_MEANS waterMs=0.333 unitsMs=0.719 effectsFogMs=0.205 labelsMs=0.010; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=1.799 p95Ms=2.171 maxMs=3.134; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=6.17 p95Ms=7.00 maxMs=9.08 over33=0 over50=0 over100=0] restoreOnly[n=9 medianMs=6.42 p95Ms=7.16 maxMs=7.16 over33=0 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=11 medianMs=7.23 p95Ms=8.96 maxMs=8.96 over33=0 over50=0 over100=0] ordinaryWithoutGen0[n=1780 medianMs=6.17 p95Ms=6.98 maxMs=9.08 over33=0 over50=0 over100=0] meanOrdinaryAllocatedKB=62.3 maxOrdinaryAllocatedKB=75.1; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_SLOW_FRAME frame=1658 intervalMs=9.08 processMs=2.11 drawMs=2.14 accountedMs=4.25 restMs=4.83; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1455 intervalMs=8.96 processMs=2.41 drawMs=2.03 accountedMs=4.44 restMs=4.52; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1615 intervalMs=8.62 processMs=2.41 drawMs=2.13 accountedMs=4.54 restMs=4.08; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1295 intervalMs=8.55 processMs=1.31 drawMs=1.93 accountedMs=3.24 restMs=5.31; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=157 intervalMs=8.12 processMs=3.03 drawMs=1.63 accountedMs=4.66 restMs=3.46; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=0.77 ordinaryMeanDrawMs=1.83 ordinaryMeanIntervalMs=6.16; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=0 of 1791 meanIntervalMs=0.00 meanProcessMs=0.00 meanDrawMs=0.00; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_FOCUS focusedSamples=0 samples=1800
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=6.17 p95Ms=7.00 maxMs=9.08 over33ms=0 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+FRAME_CPU_PHASES simulationMedianMs=0.721 simulationP95Ms=1.154 uiMedianMs=0.245 uiP95Ms=0.276; rendering callback and frame scheduling excluded from CPU phases
+RENDER_ENVIRONMENT frame=end focus=False vsync=Enabled refreshHz=60.00 maxFps=0 mode=Windowed size=(1280, 800)
+RENDER_FRAME_PACING samples=1800 medianMs=6.17 p95Ms=6.99 maxMs=9.07 window=(1280, 800) alive=96 initialAir=64 initialGround=30 initialSea=0 modelCalls=0 repeatedWorkload=False; wall-frame latency, not isolated GPU time
+CAMERA_FRAME camera-render-zoom zoom=2.413 size=(1280, 800)
+CAMERA_FRAME camera-render-reset zoom=1.177 size=(1280, 800)
+CAMERA_RENDER_OK

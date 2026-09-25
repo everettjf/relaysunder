@@ -1,0 +1,26 @@
+The eleventh map (Mesa Shelf) and what it does to the scripted baseline.
+
+=== suite:
+TESTS_OK 1077
+
+=== terrain geometry across all maps:
+
+=== benchmark determinism and baseline diff:
+pair_diff_lines=       0
+matches=22
+vs_baseline_diff_lines=       9
+added_result_lines=8
+removed_result_lines=0
+
+=== the two new matches:
+  Mesa Shelf Bastion: winner=1 at 339s policy=baseline
+  Mesa Shelf Veil: winner=1 at 264s policy=baseline
+
+=== nothing removed from the old baseline (the ten existing maps are untouched):
+0
+
+=== map picker:
+MAP_PICKER_OK 11 actual maps, list-driven preview, confirm applies and cancel closes
+
+=== tutorial flow:
+22 map/faction cases (see the audit log)

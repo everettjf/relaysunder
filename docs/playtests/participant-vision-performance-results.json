@@ -1,0 +1,180 @@
+{
+  "scope": "Headless six-owner CPU baseline; protected mixed ground armies, no models or rendering",
+  "results": [
+    {
+      "capacity": 32,
+      "owners": 6,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 192,
+      "maximumMobile": 220,
+      "meanMs": 5.841106222222232,
+      "meanAiMs": 0.7769940555555573,
+      "meanSimulationMs": 5.064112166666674,
+      "p95Ms": 7.5588,
+      "p99Ms": 8.6932,
+      "maxMs": 22.2928,
+      "over33msPercent": 0,
+      "allocatedBytes": 358900552,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 3942184,
+          "residentBytes": 196149248,
+          "pendingPaths": 192,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 5313296,
+          "residentBytes": 204881920,
+          "pendingPaths": 0,
+          "PathSearches": 317,
+          "PathExpansions": 23914
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 4630808,
+          "residentBytes": 205291520,
+          "pendingPaths": 0,
+          "PathSearches": 615,
+          "PathExpansions": 25759
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 6903456,
+          "residentBytes": 205324288,
+          "pendingPaths": 0,
+          "PathSearches": 935,
+          "PathExpansions": 27256
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 10595320,
+          "residentBytes": 205373440,
+          "pendingPaths": 0,
+          "PathSearches": 1261,
+          "PathExpansions": 28670
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 6802464,
+          "residentBytes": 205422592,
+          "pendingPaths": 0,
+          "PathSearches": 1643,
+          "PathExpansions": 30494
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 6080472,
+          "residentBytes": 205438976,
+          "pendingPaths": 0,
+          "PathSearches": 1986,
+          "PathExpansions": 31779
+        }
+      ],
+      "damage": 77087,
+      "hash": 6237237257526090236
+    },
+    {
+      "capacity": 64,
+      "owners": 6,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 384,
+      "maximumMobile": 384,
+      "meanMs": 20.11656227777776,
+      "meanAiMs": 2.313510166666666,
+      "meanSimulationMs": 17.803052111111093,
+      "p95Ms": 23.4621,
+      "p99Ms": 24.6347,
+      "maxMs": 44.4371,
+      "over33msPercent": 0.2222222222222222,
+      "allocatedBytes": 685048544,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 3743048,
+          "residentBytes": 205701120,
+          "pendingPaths": 384,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 5896664,
+          "residentBytes": 206471168,
+          "pendingPaths": 0,
+          "PathSearches": 516,
+          "PathExpansions": 45378
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 8660720,
+          "residentBytes": 206487552,
+          "pendingPaths": 0,
+          "PathSearches": 813,
+          "PathExpansions": 46796
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 4811384,
+          "residentBytes": 206454784,
+          "pendingPaths": 0,
+          "PathSearches": 1196,
+          "PathExpansions": 48593
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 11140944,
+          "residentBytes": 206503936,
+          "pendingPaths": 0,
+          "PathSearches": 1684,
+          "PathExpansions": 50294
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 10547112,
+          "residentBytes": 206487552,
+          "pendingPaths": 13,
+          "PathSearches": 2432,
+          "PathExpansions": 52525
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 10150856,
+          "residentBytes": 206471168,
+          "pendingPaths": 0,
+          "PathSearches": 2937,
+          "PathExpansions": 54023
+        }
+      ],
+      "damage": 169004,
+      "hash": 4844240258908961023
+    }
+  ],
+  "comparisonBase": "participant-stress-results.json",
+  "scopeNote": "Short headless CPU benchmark; not native 20-minute frame acceptance.",
+  "unchangedWorldHashes": true,
+  "verification": "Full self-test result in vision-reuse-self-test.log",
+  "logs": {
+    "vision-reuse-build.log": "5558866f5f01661685b24ffeae9b180223f335ce967ce25547afc10b048369df",
+    "vision-reuse-stress.log": "a93d16f118c25a1b3511aeb2e3806a716c31a99a7ecdb7544e0854f7af66ac18",
+    "vision-reuse-self-test.log": "14c0eb2a13bb3e66ee3cc50791578582793cb2018245a7e91f3ecda989a068f8"
+  }
+}

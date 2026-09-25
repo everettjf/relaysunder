@@ -1,0 +1,25 @@
+Developer flag index: generation, stability and coverage.
+
+=== generate:
+FLAG_INDEX_WRITTEN docs/DEVELOPER_FLAGS.md flags=176
+exit=0
+
+=== the check that fails when it is out of date:
+FLAG_INDEX_OK 176 flags documented in docs/DEVELOPER_FLAGS.md
+exit=0
+
+=== stability: writing twice then requiring the index:
+FLAG_INDEX_WRITTEN docs/DEVELOPER_FLAGS.md flags=176
+FLAG_INDEX_OK 176 flags documented in docs/DEVELOPER_FLAGS.md
+exit=0
+
+=== self-test: change the source set of flags and the index must be reported stale:
+FLAG_INDEX_STALE docs/DEVELOPER_FLAGS.md does not match the source; run tools/verify_docs.py --write-flag-index
+exit 1
+
+=== and it is current again after regenerating:
+FLAG_INDEX_OK 176 flags documented in docs/DEVELOPER_FLAGS.md
+=== coverage: flags with no prose description (mostly internal diagnostics):
+114
+=== documentation check:
+DOCS_OK: every documented tool path exists and every documented flag is handled in the source

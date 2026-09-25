@@ -1,0 +1,137 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+LOCALE_LOADED keys=931 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+DISPLAY_DEFAULTS_OK: HiDPI, native canvas rendering, window override at least 1600x1000
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+OLLAMA_REQUEST unit=2 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=3 kind=Infantry team=0 at=0.0 schedulingAge=0.0 priority=12.0 trigger=Control delegated
+OLLAMA_REQUEST unit=4 kind=Harvester team=0 at=0.0 schedulingAge=0.0 priority=0.0 trigger=Initial review
+RESIZE_LAYOUT_OK headless single size (64x64->1536x1536), sidebar/HUD/controls inside the window, battlefield and click mapping intact
+SESSION_RESTORED map=3 faction=1 difficulty=0 model=Rules only (no model) manualTipSeen=False
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+PAUSE_INTERACTION_OK: simulation freeze, drag cancellation, responsive bounds and keyboard resume
+CONSTRUCTION_GUIDANCE_OK actual countdown, generator/refinery/barracks, destroyed work and power recovery
+ECONOMY_GUIDANCE_OK: missing/queued harvester, fog-safe depletion and carried cargo
+SAVE_ENTRY_OK: absent, valid summary, backup recovery and unreadable save; temporary files only
+SAVE_RECOVERY_UI_OK: previous save restored paused, visible fallback notice, primary preserved, no inference before resume
+CORE_ALERT_UI_OK: damage warning, world-label exclusion, camera locate at zoom and result suppression
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+WINDOW_FOCUS_LOST running=True enabled=True at=0.07
+FOCUS_PAUSE at=0.07
+BATTLE_MENU_OK: actual popup suspension, no catch-up, input/drag isolation, explicit pause, settings close, focus loss and Escape-to-menu
+FIELD_MANUAL_OK: page switching, modal input, pause and resume state
+QUIT_CANCEL_OK: warning, modal input and pause restoration
+DIALOG_CONTRAST main menu: 18 texts measured
+DIALOG_ROWS map picker: 22 rows checked
+DIALOG_CONTRAST map picker: 22 texts measured
+DIALOG_CONTRAST participant lobby: 29 texts measured
+SYSTEM_QUIT_OK: OS close confirms, repeated requests preserve cancel/pause state
+LEAVE_MATCH_OK: actual sidebar button, cancel preserves match, confirm returns to menu
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=69 base=637478
+MODAL_DRAG_OK manual, quit and settings clear interrupted drags
+SETTINGS_SAVE_RECOVERY_OK: failed save stays open, retry persists preferences and resumes
+DIALOG_CONTRAST sidebar: 54 texts measured
+DIALOG_ROWS settings: 16 rows checked
+DIALOG_CONTRAST settings: 13 texts measured
+DIALOG_ROWS field manual: 9 rows checked
+DIALOG_CONTRAST field manual: 9 texts measured
+DIALOG_ROWS AI monitor: 3 rows checked
+DIALOG_CONTRAST AI monitor: 3 texts measured
+DIALOG_ROWS replay browser: 23 rows checked
+DIALOG_CONTRAST replay browser: 23 texts measured
+DIALOG_ROWS debrief: 13 rows checked
+DIALOG_CONTRAST debrief: 12 texts measured
+CANVAS_TEXT 3 world labels measured against the label outline: "BARRACKS"@12, "?"@12, "RELAY / INFANTRY CAPTURE"@12
+CATALOG_CONDITIONS_OK: producer, terrain, capacity and power conditions fit; full descriptions retained
+COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions
+INTERCEPTOR_RECRUIT_OK: last row scroll visibility, no queue overlap, actual button production and cost
+ATLAS_RECRUIT_OK: final troop row visible, factory production and price
+AEGIS_BUILD_OK: last build row visible, button placement and construction cost
+TRACKPAD_CAMERA_OK: pan, anchored pinch, HUD/minimap isolation and invalid-factor guard
+BUILDING_PICK_OK: roof selection, transparent corner rejection and enemy roof attack at three zoom levels
+BUILDING_CYCLE_OK actual Alt/Option input reaches rear, wraps and excludes destroyed buildings at three zooms
+SHIPYARD_PICK_OK: roof, two piers and gantry selected through input; channel and empty corner rejected at four orientations and three zooms
+CONTROL_GROUP_FOCUS_OK timed recall, centered camera and preserved zoom
+CAMERA_INPUT_OK: zoomed troop selection, scaled hit radius and actual power-plant placement
+RA2_CONTROLS_OK: right-click release ordering, right-drag scrolling, edge scrolling, last-event jump, stop/guard/deploy/scatter, tenth control group, double-click kind select, shift-queued orders and Pause key
+RECRUITMENT_STATES_OK: missing producer, exact credit gap, full queue, cancellation, reserved population and pause
+ATTACK_MOVE_TARGETING_OK: visible hint, Escape cancellation, Hold/AI override, troop selection required
+MIXED_PRODUCER_ORDERS_OK: producer-only rally, mixed troop move and attack-move through input
+REFINERY_RALLY_UI_OK: actual ore-target and refinery-reset mouse input
+MINING_PRODUCER_UI_OK: actual automatic and explicitly selected paid recruit buttons
+PRODUCTION_RALLY_UI_OK: unreachable point preserves rally and explains rejection; connected point accepted
+PRODUCTION_FEEDBACK_OK: actual low-power ETA, frozen blackout work, state priority, launch wait and pause
+AUDIO_VISIBILITY_OK: hidden shell waits, discovery records one warning, resolved shell clears
+ROLE_AUDIO_OK photon, repair and airborne streams play
+AUDIO_BURST_LIMIT_OK incoming, missile, naval and explosion bursts each use one voice
+AUDIO_SETTLEMENT_OK result isolation, once-only playback, new-world reset
+AUDIO_PRIORITY_OK combat pressure, notices, warnings, results and mute
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=657f58
+TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=657f58
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=718e76
+TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=221 base=718e76
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=637478
+TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=657f58
+TERRAIN_STYLE map=Iron Corridor style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=330 base=657f58
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=718e76
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=308 base=718e76
+TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b8ccd6
+TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b8ccd6
+TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=bca26c
+TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=bca26c
+TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=4b5961
+TERRAIN_STYLE map=Bitumen Flats style=Oil shoreRuns=0 mesaRuns=8 highRuns=8 ramps=0 roads=6 decals=298 base=4b5961
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=6 decals=309 base=3c414c
+TERRAIN_STYLE map=Ashfall Atoll style=Volcanic shoreRuns=76 mesaRuns=10 highRuns=6 ramps=8 roads=6 decals=309 base=3c414c
+TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=7c8766
+TERRAIN_STYLE map=Mesa Shelf style=Highland shoreRuns=0 mesaRuns=20 highRuns=16 ramps=62 roads=6 decals=296 base=7c8766
+TERRAIN_GEOMETRY_OK 11 maps, 116 merged plateau runs (60 rim cells, 310 interior cells), 118 scree ramps and 176 road segments on land
+MAIN_MENU_OK quickPageControls=5 advancedPageControls=8 panel=(1060, 468) size=(440, 600) quit=visible
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260921-225702-Ashen-Crossing.json entries=3 hashes=10
+REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260921-225702-Ashen-Crossing.json.fixture.json entries=3 hashes=10
+REPLAY_DIAGNOSTICS_SHOWN path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/diagnostics/20260921-225703-divergence-tick-1.json divergentTick=-1 units=9
+REPLAY_COMPARISON path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/comparisons/20260921-225703-comparison.json Ashen Crossing: 3 orders, unfinished after 00:10 -> 3 orders, unfinished after 00:10 / identical for 10 samples (00:10)
+REPLAY_DIFF_SHOWN identical=False firstDifference=120
+REPLAY_DIFF_SHOWN identical=True firstDifference=-1
+REPLAY_PLAYING path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260921-225703-Ashen-Crossing.json entries=3 hashes=10
+REPLAY_EXPORTED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replay-export/Ashen-Crossing-20260921-225702-Ashen-Crossing.json.fixture.json sha256=380cb62331be051646a200771c0f8832a4d44fa5b7dd744d1ac1d064fe689fe6 entries=3 digestOk=True
+REPLAY_DELETED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260921-225702-Ashen-Crossing.json.fixture.json
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+REPLAY_SAVED path=/Users/eevv/Library/Application Support/Godot/app_userdata/RA7 · Signal Front/replays/20260921-225703-Ashen-Crossing.json entries=1 hashes=4
+REPLAY_PLAYBACK_OK inputs=3 hashes=10 ticks=300 recorded-map=Ashen Crossing browser=list/select/play/export/delete/autosave/seek/scrub/zoom/orders/filter/diagnostics+viewer/comparison/diff/storage
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_ERROR Simulated connection failure
+OLLAMA_APPLIED 0 latency=0.1 inputTokens=0 outputTokens=0 prefill=0.00s generation=0.00s total=0
+AI_DELAY_FEEDBACK_OK pending threshold, completed reply, queue delay, offline priority and reset
+AI_PENDING_SIMULATION_OK sixty live frames progress while the model task remains unresolved; manual order preserved
+AI_MONITOR_CADENCE_OK closed monitor capped at 4 Hz; eligibility/death refreshed; opening bypasses cooldown
+AI_RECOVERY_OK 5/10/20/30s capped backoff, live rules/manual orders, pause, recovery and session reset; injected responses, no HTTP
+TERRAIN_STYLE map=Tidal Reach style=Ashen shoreRuns=1 mesaRuns=2 highRuns=0 ramps=0 roads=6 decals=56 base=637478
+NAVAL_CONTROLS_OK: shipyard button placement, service panel, water rally, invalid land feedback, frigate recruit and real launch
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared
+MATCH_END winner=1 time=0.06666667 decisions=0
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=0.033333335 decisions=0
+MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=Rules only (no model) tactical=True
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=272 base=637478
+MATCH_START model=audit-model-no-network tactical=True
+TUTORIAL_MODES_OK: rules release, selection/manual safeguards, hybrid decision gate; fixture-based
+MODEL_SELECTION_OK: preserve choice, deduplicate, reject stale list, empty-list fallback
+UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states
+Resize audit could not restore the window: (1536, 1536) instead of (64, 64)

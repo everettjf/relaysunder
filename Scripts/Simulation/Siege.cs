@@ -1,0 +1,24 @@
+using Godot;
+using System.Linq;
+namespace SignalFront;
+public sealed record Shell(int Team,Vector2 From,Vector2 To,float Fired,float Impact,bool CruiseMissile=false,bool Warhead=false,Faction? SourceFaction=null,int SourceUnitId=-1);
+public sealed partial class Simulation
+{
+    public readonly System.Collections.Generic.List<Shell> Shells=new();
+    private void ResolveShells()
+    {
+        foreach(var shell in Shells.Where(s=>s.Impact<=Time).ToArray())
+        {
+            // A superweapon warhead is an area blast with radiation; an ordinary shell hits one target.
+            if(shell.Warhead){DetonateWarhead(shell);Shells.Remove(shell);continue;}
+            foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&AreHostile(u.Team,shell.Team)&&u.Position.DistanceTo(shell.To)<=.85f))
+            {
+                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Faction=shell.SourceFaction??Faction.Legacy},unit),shell.Team);
+                if(ParticipantRulesRevision>=13&&!shell.CruiseMissile&&shell.SourceFaction==Faction.Resonance&&unit.Alive&&unit.Armed&&!unit.Building&&
+                    Get(shell.SourceUnitId) is {Ready:true,Kind:Kind.Artillery,Faction:Faction.Resonance} source&&source.Team==shell.Team&&source.DisabledUntil<=Time)
+                {unit.PulseUntil=Time+2;unit.PulseSource=source.Id;unit.PulseCenter=shell.To;}
+            }
+            Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
+        }
+    }
+}

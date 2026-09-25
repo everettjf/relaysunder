@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=82.06576 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Bastion time=82.1 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=81.16577 decisions=0
+TUTORIAL_FLOW_CASE_OK map=0 faction=Veil time=81.2 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=82.53242 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Bastion time=82.5 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=81.565765 decisions=0
+TUTORIAL_FLOW_CASE_OK map=1 faction=Veil time=81.6 earned=800 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=80.76578 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Bastion time=80.8 earned=1120 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_START model=Rules only (no model) tactical=True
+MATCH_END winner=0 time=79.799126 decisions=0
+TUTORIAL_FLOW_CASE_OK map=2 faction=Veil time=79.8 earned=1120 spent=1410 stages=11
+MATCH_START model=Rules only (no model) tactical=True
+TUTORIAL_FLOW_OK: six map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation

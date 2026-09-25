@@ -1,0 +1,14 @@
+Per-match benchmark recordings and the change table they enable.
+
+=== benchmark with --record-replays: 20 recordings, printed output identical to the committed baseline
+vs committed baseline diff lines (excluding the recording flag):        0
+
+=== two recorded runs of the same build (pristine recordings):
+SKIRMISH_COMPARE_OK compared 20: same 20, timeline moved 0, outcome changed 0, order counts changed 0, missing 0+0
+SKIRMISH_COMPARE_REPORT path=/Users/eevv/github/game/ra7/.build-cache/skirmish-compare.json
+
+synthetic edit: dropping one of the 66 recorded orders from Ashen Crossing Bastion (run B)
+=== the same comparison with that one recording edited:
+SKIRMISH_COMPARE_ROW same Ashen Crossing Bastion winner 1->1 seconds 215->215 (+0.0) orders 66->65 / old [advance:24 build:8 recruit:34] / new [advance:24 build:7 recruit:34]
+SKIRMISH_COMPARE_OK compared 20: same 20, timeline moved 0, outcome changed 0, order counts changed 1, missing 0+0
+SKIRMISH_COMPARE_REPORT path=/Users/eevv/github/game/ra7/.build-cache/skirmish-compare.json

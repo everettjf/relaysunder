@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
+    <RollForward>Major</RollForward>
+    <LangVersion>12</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Scripts/Core/TranslationCatalog.cs" Link="TranslationCatalog.cs" />
+    <Compile Include="../../Scripts/Core/ParticipantProfileTransaction.cs" Link="ParticipantProfileTransaction.cs" />
+    <Compile Include="../../Scripts/Diagnostics/Tests/ParticipantProfileTransactionTests.cs" Link="ParticipantProfileTransactionTests.cs" />
+  </ItemGroup>
+</Project>

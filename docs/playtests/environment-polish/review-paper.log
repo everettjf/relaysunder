@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=931 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=en
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+WINDOW_FOCUS_LOST running=False enabled=False at=0.00
+TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=283 base=657f58
+TERRAIN_FRAME review-Basin-natural (1600, 1000)
+TERRAIN_FRAME review-Basin-en (1600, 1000)
+TERRAIN_FRAME review-Basin-zh_Hans (1600, 1000)
+TERRAIN_STYLE map=Glacier Strait style=Snow shoreRuns=8 mesaRuns=12 highRuns=4 ramps=8 roads=6 decals=313 base=b8ccd6
+TERRAIN_FRAME review-Snow-natural (1600, 1000)
+TERRAIN_FRAME review-Snow-en (1600, 1000)
+TERRAIN_FRAME review-Snow-zh_Hans (1600, 1000)
+TERRAIN_STYLE map=Canyon Pass style=Desert shoreRuns=0 mesaRuns=26 highRuns=10 ramps=16 roads=6 decals=306 base=bca26c
+TERRAIN_FRAME review-Desert-natural (1600, 1000)
+TERRAIN_FRAME review-Desert-en (1600, 1000)
+TERRAIN_FRAME review-Desert-zh_Hans (1600, 1000)
+TERRAIN_FRAME review-settings (1600, 1000)
+ENVIRONMENT_REVIEW_OK three authored maps, paid base construction, natural fog, bilingual HUD, unchanged render hashes

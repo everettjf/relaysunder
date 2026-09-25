@@ -1,0 +1,74 @@
+{
+  "scope": "Exported macOS app, temporary working directory, headless six-owner coast mixed rules",
+  "passed": true,
+  "exitCode": 0,
+  "results": [
+    {
+      "result": "multi-participant",
+      "count": 6,
+      "mixed": true,
+      "coastal": true,
+      "rotation": 0,
+      "radial": true,
+      "alliance": "ffa",
+      "sharedVision": false,
+      "noFriendlyDamage": true,
+      "allianceWinner": true,
+      "fixedRule": null,
+      "navalShots": 40,
+      "navy": [
+        {
+          "id": 0,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 1,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 2,
+          "yards": 1,
+          "ships": 0
+        },
+        {
+          "id": 3,
+          "yards": 1,
+          "ships": 2
+        },
+        {
+          "id": 4,
+          "yards": 0,
+          "ships": 0
+        },
+        {
+          "id": 5,
+          "yards": 0,
+          "ships": 0
+        }
+      ],
+      "time": 334.87314,
+      "Finished": true,
+      "Winner": 3,
+      "economies": true,
+      "fighters": true,
+      "hash": 17352129733973093199
+    },
+    {
+      "result": "participant-replay",
+      "count": 6,
+      "coastal": true,
+      "samples": 336,
+      "ticks": 10046,
+      "hash": 17352129733973093199,
+      "path": ".build-cache/participant-coastal-6-rotation-0-ffa-vision-False-rules-mixed-revision-1-9c63b6130622415fb633eed4effdc697-replay.json"
+    }
+  ],
+  "logSha256": "ee7ca9768587a17bd2f17eaf74705471aa349b677f0cfa4e569e3c9c2a084f73",
+  "zipSha256": "60d66d08cb1fecfc9b4af70f6b396de023be5b39cf2b14c566abb02af4d62aed",
+  "limitations": [
+    "No native input or render performance verified.",
+    "Temporary replay was removed with the test directory."
+  ]
+}

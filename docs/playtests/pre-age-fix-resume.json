@@ -1,0 +1,248 @@
+{
+  "completed_calls": 9,
+  "completed_requested_orders": 31,
+  "accepted_orders": 31,
+  "acceptance_fraction": 1.0,
+  "mean_call_seconds": 8.277777777777779,
+  "median_call_seconds": 8.4,
+  "p95_call_seconds": 11.7,
+  "mean_prefill_seconds": 3.548888888888889,
+  "mean_generation_seconds": 4.567777777777778,
+  "request_counts_by_team": {
+    "0": 3,
+    "1": 32
+  },
+  "triggers": {
+    "Initial review": 27,
+    "Opening phase ended": 3,
+    "Nearby threats changed": 3,
+    "Mining access changed": 1,
+    "Periodic review": 1
+  },
+  "rejection_reasons": {},
+  "network_or_format_errors": 0,
+  "unfinished_requests": 4,
+  "abandoned_or_failed_requests": 0,
+  "unmatched_responses": 0,
+  "oldest_scheduling_age": [
+    {
+      "unit": 37,
+      "team": 1,
+      "at": 182.2,
+      "scheduling_age": 182.2,
+      "priority": 182.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 33,
+      "team": 1,
+      "at": 172.2,
+      "scheduling_age": 172.2,
+      "priority": 172.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 34,
+      "team": 1,
+      "at": 172.2,
+      "scheduling_age": 172.2,
+      "priority": 172.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 35,
+      "team": 1,
+      "at": 172.2,
+      "scheduling_age": 172.2,
+      "priority": 172.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 36,
+      "team": 1,
+      "at": 172.2,
+      "scheduling_age": 172.2,
+      "priority": 172.2,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 29,
+      "team": 1,
+      "at": 162.8,
+      "scheduling_age": 162.8,
+      "priority": 162.8,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 30,
+      "team": 1,
+      "at": 162.8,
+      "scheduling_age": 162.8,
+      "priority": 162.8,
+      "trigger": "Initial review"
+    },
+    {
+      "unit": 31,
+      "team": 1,
+      "at": 162.8,
+      "scheduling_age": 162.8,
+      "priority": 162.8,
+      "trigger": "Initial review"
+    }
+  ],
+  "limitations": [
+    "scheduling_age includes idle time since birth/load or last request; it is not continuous due-queue residence. Legacy sinceRequest logs also include pre-birth time.",
+    "Unfinished, failed or abandoned batches do not enter the completed acceptance denominator.",
+    "Choose a single match/load segment: older logs lack MATCH_LOAD boundaries and IDs may be reused."
+  ],
+  "calls": [
+    {
+      "requested": 2,
+      "accepted": 2,
+      "seconds": 6.4,
+      "input_tokens": 954,
+      "output_tokens": 85,
+      "prefill_seconds": 2.46,
+      "generation_seconds": 3.87,
+      "units": [
+        4,
+        25
+      ],
+      "team": 0,
+      "at": 116.6
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 9.7,
+      "input_tokens": 1287,
+      "output_tokens": 151,
+      "prefill_seconds": 2.49,
+      "generation_seconds": 6.96,
+      "units": [
+        5,
+        6,
+        7,
+        13
+      ],
+      "team": 1,
+      "at": 124.0
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 8.4,
+      "input_tokens": 1340,
+      "output_tokens": 90,
+      "prefill_seconds": 3.97,
+      "generation_seconds": 4.14,
+      "units": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "team": 1,
+      "at": 134.7
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 8.4,
+      "input_tokens": 1354,
+      "output_tokens": 90,
+      "prefill_seconds": 3.99,
+      "generation_seconds": 4.16,
+      "units": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "team": 1,
+      "at": 144.0
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 8.3,
+      "input_tokens": 1352,
+      "output_tokens": 89,
+      "prefill_seconds": 4.07,
+      "generation_seconds": 4.18,
+      "units": [
+        24,
+        26,
+        27,
+        28
+      ],
+      "team": 1,
+      "at": 153.5
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 8.4,
+      "input_tokens": 1350,
+      "output_tokens": 90,
+      "prefill_seconds": 3.93,
+      "generation_seconds": 4.41,
+      "units": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "team": 1,
+      "at": 162.8
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 9.1,
+      "input_tokens": 1347,
+      "output_tokens": 90,
+      "prefill_seconds": 4.26,
+      "generation_seconds": 4.59,
+      "units": [
+        33,
+        34,
+        35,
+        36
+      ],
+      "team": 1,
+      "at": 172.2
+    },
+    {
+      "requested": 4,
+      "accepted": 4,
+      "seconds": 11.7,
+      "input_tokens": 1330,
+      "output_tokens": 148,
+      "prefill_seconds": 4.2,
+      "generation_seconds": 7.48,
+      "units": [
+        37,
+        5,
+        6,
+        13
+      ],
+      "team": 1,
+      "at": 182.2
+    },
+    {
+      "requested": 1,
+      "accepted": 1,
+      "seconds": 4.1,
+      "input_tokens": 949,
+      "output_tokens": 26,
+      "prefill_seconds": 2.57,
+      "generation_seconds": 1.32,
+      "units": [
+        4
+      ],
+      "team": 0,
+      "at": 195.0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro
+
+WINDOW_FOCUS_LOST running=False enabled=True at=0.00
+OLLAMA_REQUEST unit=4 team=0 at=116.6 schedulingAge=0.1 priority=0.1 trigger=Initial review
+OLLAMA_REQUEST unit=25 team=0 at=116.6 schedulingAge=0.1 priority=0.1 trigger=Initial review
+OLLAMA_APPLIED 2 latency=4.8 inputTokens=926 outputTokens=49 prefill=2.45s generation=2.25s total=36
+OLLAMA_REQUEST unit=5 team=1 at=122.4 schedulingAge=5.8 priority=5.8 trigger=Initial review
+OLLAMA_REQUEST unit=6 team=1 at=122.4 schedulingAge=5.8 priority=5.8 trigger=Initial review
+OLLAMA_REQUEST unit=7 team=1 at=122.4 schedulingAge=5.8 priority=5.8 trigger=Initial review
+OLLAMA_REQUEST unit=13 team=1 at=122.4 schedulingAge=5.8 priority=5.8 trigger=Initial review
+OLLAMA_APPLIED 4 latency=7.2 inputTokens=1288 outputTokens=77 prefill=3.63s generation=3.54s total=40
+OLLAMA_REQUEST unit=16 team=1 at=130.6 schedulingAge=14.0 priority=14.0 trigger=Initial review
+OLLAMA_REQUEST unit=17 team=1 at=130.6 schedulingAge=14.0 priority=14.0 trigger=Initial review
+OLLAMA_REQUEST unit=18 team=1 at=130.6 schedulingAge=14.0 priority=14.0 trigger=Initial review
+OLLAMA_REQUEST unit=19 team=1 at=130.6 schedulingAge=14.0 priority=14.0 trigger=Initial review
+WINDOW_FOCUS_LOST running=True enabled=True at=131.00
+FOCUS_PAUSE at=131.00
+WINDOW_FOCUS_LOST running=True enabled=True at=131.00
+WINDOW_FOCUS_LOST running=True enabled=True at=131.00
+OLLAMA_APPLIED 4 latency=8.6 inputTokens=1158 outputTokens=90 prefill=4.40s generation=4.18s total=44
+OLLAMA_REQUEST unit=20 team=1 at=132.0 schedulingAge=15.5 priority=15.5 trigger=Initial review
+OLLAMA_REQUEST unit=21 team=1 at=132.0 schedulingAge=15.5 priority=15.5 trigger=Initial review
+OLLAMA_REQUEST unit=22 team=1 at=132.0 schedulingAge=15.5 priority=15.5 trigger=Initial review
+OLLAMA_REQUEST unit=23 team=1 at=132.0 schedulingAge=15.5 priority=15.5 trigger=Initial review
+OLLAMA_APPLIED 4 latency=11.7 inputTokens=1180 outputTokens=87 prefill=5.44s generation=6.19s total=48
+OLLAMA_REQUEST unit=24 team=1 at=144.8 schedulingAge=28.2 priority=28.2 trigger=Initial review
+OLLAMA_REQUEST unit=26 team=1 at=144.8 schedulingAge=28.2 priority=28.2 trigger=Initial review
+OLLAMA_REQUEST unit=27 team=1 at=144.8 schedulingAge=28.2 priority=28.2 trigger=Initial review
+OLLAMA_REQUEST unit=28 team=1 at=144.8 schedulingAge=28.2 priority=28.2 trigger=Initial review
+OLLAMA_APPLIED 4 latency=9.9 inputTokens=1183 outputTokens=70 prefill=5.24s generation=4.59s total=52
+OLLAMA_REQUEST unit=29 team=1 at=155.6 schedulingAge=39.1 priority=39.1 trigger=Initial review
+OLLAMA_REQUEST unit=30 team=1 at=155.6 schedulingAge=39.1 priority=39.1 trigger=Initial review
+OLLAMA_REQUEST unit=31 team=1 at=155.6 schedulingAge=39.1 priority=39.1 trigger=Initial review
+OLLAMA_REQUEST unit=32 team=1 at=155.6 schedulingAge=37.4 priority=37.4 trigger=Initial review
+OLLAMA_APPLIED 4 latency=11.8 inputTokens=1214 outputTokens=86 prefill=5.86s generation=5.87s total=56
+OLLAMA_REQUEST unit=4 team=0 at=168.4 schedulingAge=51.8 priority=51.8 trigger=Mining access changed
+OLLAMA_REQUEST unit=25 team=0 at=168.4 schedulingAge=51.8 priority=51.8 trigger=Damage received
+OLLAMA_APPLIED 2 latency=8.0 inputTokens=960 outputTokens=71 prefill=3.17s generation=4.79s total=58
+OLLAMA_REQUEST unit=5 team=1 at=177.4 schedulingAge=55.1 priority=55.1 trigger=Opening phase ended
+OLLAMA_REQUEST unit=6 team=1 at=177.4 schedulingAge=55.1 priority=55.1 trigger=Opening phase ended
+OLLAMA_REQUEST unit=33 team=1 at=177.4 schedulingAge=50.2 priority=50.2 trigger=Initial review
+OLLAMA_REQUEST unit=34 team=1 at=177.4 schedulingAge=49.2 priority=49.2 trigger=Initial review

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "directions": 16,
+  "columns": 4,
+  "rows": 4,
+  "framePixels": 192,
+  "logicalFrameSize": 104,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "angleZero": "world +X",
+  "rotation": "positive world XY",
+  "projectionYRatio": 0.57,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "unit": "Harvester",
+  "layers": [
+    "body-atlas-v1.png"
+  ]
+}

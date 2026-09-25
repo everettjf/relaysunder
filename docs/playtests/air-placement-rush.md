@@ -1,0 +1,5 @@
+# Revised air placement: ordinary attack policy
+
+Six source Standard baseline-player matches completed through core destruction with valid funds/population, exit 0. Times in map/faction order: 320, 361, 251, 279, 293, 330 seconds. Winners match the legacy baseline: only Tidal/Bastion is a player win. Legacy times were 320, 426, 251, 279, 293, 338 seconds.
+
+Combined with the six revised combined-arms cases and the native Tidal/Veil lifecycle review, this supports retaining the core/front-coverage placement logic as a functional rule. It does not establish universally stronger AI or close balance acceptance. One combined-arms legacy computer victory remains a candidate defeat; no damage/economy values were adjusted to fit that single case. Evidence: air-placement-rush.log, air-placement-front.md, air-native.md. The macOS package built at 2026-09-10T00:04:14.926180+00:00 passed 660 standalone checks and independent extraction, UI/lifecycle, all six tutorials, naval training and integrity/signature validation. See air-placement-final-export.log and air-placement-final-archive.log. This remains a non-notarized development build.

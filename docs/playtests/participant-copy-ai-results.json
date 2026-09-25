@@ -1,0 +1,20 @@
+{
+  "scope": "Lobby AI configuration copy",
+  "buildErrors": 0,
+  "existingBuildWarnings": 6,
+  "nativeAuditPassed": true,
+  "checks": [
+    "single destination and unaffected other seat",
+    "copy rules/model/role/budgets to all active seats",
+    "preserve faction/alliance/controller/color/spawn",
+    "disable inactive source and target after count decrease",
+    "existing connection delete resets copied seats",
+    "bilingual UI screenshot inspected"
+  ],
+  "localeEntries": 845,
+  "fullSelfTestRerun": false,
+  "logs": {
+    "lobby-copy-build.log": "d24ddc44e7ed1b20cae66d3b6ef0a697f70b29a39207b92079ac884936d4f14b",
+    "lobby-copy-native.log": "dbc2ae35d78a17ce229b44e477a629269bb5ebb47382348baef8e2145f1ffaab"
+  }
+}

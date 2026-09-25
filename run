@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+  -h|--help)
+    echo 'Usage: ./run [Godot arguments]'
+    echo 'Build and launch Orbiraze from source on macOS.'
+    echo 'Requires the .NET SDK and Godot 4.7.2 .NET.'
+    echo 'Set RA7_GODOT to override the Godot executable path.'
+    exit 0
+    ;;
+esac
+cd "$(dirname "$0")"
+exec ./run-macos.command "$@"

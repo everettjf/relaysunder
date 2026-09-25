@@ -1,0 +1,7 @@
+REPLAY_map10: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
+REPLAY_10_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=5bb6282cb412d52d actual=5b6aa2c309637a09 after 00:01 move unit 2 -> (12,30)
+REPLAY_map11: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
+REPLAY_11_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=2b2224b3e355aabe actual=45c80aa7636de78a after 00:01 move unit 2 -> (12,30)
+REPLAY_map12: entries=47 hashes=90 REPLAY_MATCH_OK ticks=2700 hashes=90 appliedOrders=47
+REPLAY_12_DROPPED_FIRST_INPUT REPLAY_DIVERGED tick=60 expected=6a598ccee410d20a actual=5cac8a6ac6c93986 after 00:01 move unit 2 -> (12,30)
+REPLAY_BENCHMARK_OK

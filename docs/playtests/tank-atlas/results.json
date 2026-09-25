@@ -1,0 +1,41 @@
+{
+  "scope": "Tank atlas milestone, not full release acceptance",
+  "directionsPerFaction": 16,
+  "layersPerFaction": 2,
+  "factions": 3,
+  "verifiedFrames": 96,
+  "testsPassed": 1706,
+  "nativeDirectionAndStateAudit": "passed",
+  "frozenBenchmark": "frozen-abba.json",
+  "mixedBenchmark": {
+    "secondsEach": 60,
+    "units": 384,
+    "resolution": "3840x2160",
+    "oldP95Ms": 52.5872,
+    "atlasP95Ms": 40.9997,
+    "oldP99Ms": 53.6395,
+    "atlasP99Ms": 42.6782,
+    "oldOver33MsPercent": 100,
+    "atlasOver33MsPercent": 86.72199170124482,
+    "textureBytesAdded": 19267584,
+    "releaseFrameTimeGatePassed": false
+  },
+  "limitations": [
+    "One old/new 60-second real-time pair, not repeated ABBA or a long-run acceptance.",
+    "Natural gameplay balance and complete migration are not established by these visual tests.",
+    "Bastion/Veil silhouette and material refinement, continuous turning and full animation still pending.",
+    "Aircraft and remaining roster art, full performance and export remain incomplete."
+  ],
+  "captureSha256": {
+    "moving-fire.png": "a42885077d1457769c73a1c9149286cee9c1dd7029c76b774b9b563997b0ed86",
+    "atlas.png": "dda47efabcdbc962264ce182d0cb5fb62984da457c3f86a1668bc43a880ccfc6",
+    "near.png": "bd4c4154a42156b706fd7fc212617ffad42b5766c7b46cd6af25b346614e505f",
+    "procedural.png": "4a0c40f18f8af279ac52d34fad65ded43e3d427232fd97f1d5e542ae6d95d612"
+  },
+  "packagedVerification": {
+    "resourceLoad": "passed without errors from an independent working directory",
+    "testsPassed": 1706,
+    "zipSha256": "578680f304e2fa9a94888e4b93e9936118eeb2bd9f9203c0c00aa59787da188b",
+    "scope": "temporary smoke package, not final release acceptance or replacement of dist"
+  }
+}

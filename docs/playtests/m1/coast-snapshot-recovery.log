@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS coastal recovery snapshot begins at the recorded depleted economy
+COAST_RECOVERY elapsed=0.0 relay=0 income=0 credits=1
+COAST_RECOVERY elapsed=30.0 relay=0 income=0 credits=1
+COAST_RECOVERY elapsed=60.0 relay=1 income=0 credits=1
+PASS coastal recovery: a surviving capturer restores construction rights
+PASS coastal recovery: the recorded stalled economy funds a refinery and delivers new ore
+ECONOMY_RECOVERY_SNAPSHOT_OK 3

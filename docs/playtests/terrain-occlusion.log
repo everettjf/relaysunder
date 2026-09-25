@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=0 roads=3 decals=71 base=263d40
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+WINDOW_FOCUS_LOST running=True enabled=False at=0.00
+TERRAIN_STYLE map=Ashen Crossing style=Ashen shoreRuns=0 mesaRuns=1 roads=3 decals=71 base=263d40
+TERRAIN_FRAME terrain-occlusion-no-rock (3840, 2160)
+TERRAIN_FRAME terrain-occlusion-rock (3840, 2160)
+TERRAIN_OCCLUSION_OK behind=2775/5740 front=0 pixels scale=2.25
+TERRAIN_RENDER_OK plateau occlusion and front-unit ordering verified with real pixels

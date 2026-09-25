@@ -1,0 +1,8 @@
+Mode: built-in image_gen, style transfer then background extraction
+Pixel processing: none; generated PNG copied unchanged
+SHA256: f3317bcf15c0269439555ef90063ed798af7118c503a12ea86dade961768855b
+Generation records: docs/playtests/colorful-overhaul/generated-candidates.json
+
+Use case: style-transfer. Edit target: the existing isolated isometric Barracks game sprite shown in input image 1. Polish and repaint it for a colorful semi-realistic science-fiction RTS. Shared industrial palette: engineering yellow #DDA94D, ivory #E3D7B8, graphite #343D40, cyan practical lights. Preserve the low bunker, open infantry entrance, rooftop vents and antenna. Use engineering yellow roof bands and front armored buttresses, ivory roof centers, graphite recesses. Use clean broad enamel panels, subtle edge wear, clear recessed mechanical cavities and soft upper-left lighting. Reduce grunge. Preserve the exact architecture, silhouette, camera angle, all functional openings, object position and canvas size. The result must match the input when overlaid except for material/color changes. Output a PNG with genuine transparent alpha outside the object, fully zero alpha in all corners; transparent holes. Do not draw a checkerboard, a solid background, scenery, a floor, text or watermark. Leave empty margins unchanged.
+
+Extract the exact industrial building from image 1. Remove the checkerboard background completely and return genuine transparent PNG alpha. All outer empty margins and four corners must have alpha zero. Preserve the building colors, shape, camera and position exactly. No backdrop, no checkerboard preview, no new architecture, no shadows outside the silhouette. This output will be composited over moving terrain in a game.

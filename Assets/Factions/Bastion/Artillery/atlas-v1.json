@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "directions": 16,
+  "columns": 4,
+  "rows": 4,
+  "framePixels": 192,
+  "logicalFrameSize": 120,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "angleZero": "world +X",
+  "rotation": "positive world XY",
+  "projectionYRatio": 0.57,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "unit": "Artillery",
+  "layers": [
+    "hull-atlas-v1.png",
+    "turret-atlas-v1.png"
+  ],
+  "muzzleModel": [
+    3.174,
+    0,
+    1.4
+  ],
+  "cameraOrthoSize": 6.8
+}

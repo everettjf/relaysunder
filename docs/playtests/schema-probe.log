@@ -1,0 +1,4 @@
+{"variant": "original", "model": "qwen2.5:7b", "seconds": 1.6918556669843383, "message": {"role": "assistant", "content": "{\n  \"8\": {\n    \"a\": \"hold\",\n    \"t\": -1\n  }\n}"}, "outputTokens": 24}
+{"variant": "reversed-enums", "model": "qwen2.5:7b", "seconds": 1.6388946250081062, "message": {"role": "assistant", "content": "{\n  \"8\": {\n    \"a\": \"hold\",\n    \"t\": -1\n  }\n}"}, "outputTokens": 24}
+{"variant": "json-only", "model": "qwen2.5:7b", "seconds": 1.609166209003888, "message": {"role": "assistant", "content": "{\n  \"8\": {\n    \"action\": \"hold\",\n    \"t\": -1\n  }\n}"}, "outputTokens": 24}
+{"variant": "unconstrained", "model": "qwen2.5:7b", "seconds": 1.8846600000106264, "message": {"role": "assistant", "content": "```json\n{\n  \"8\": {\n    \"action\": \"hold\",\n    \"t\": -1\n  }\n}\n```"}, "outputTokens": 28}

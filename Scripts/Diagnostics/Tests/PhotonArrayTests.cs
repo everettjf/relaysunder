@@ -1,0 +1,57 @@
+using Godot;
+using System;
+using System.Linq;
+namespace SignalFront;
+public static class PhotonArrayTests
+{
+    public static void Run(Action<bool,string> check)
+    {
+        var sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.Rocks.Clear();sim.Units.RemoveAll(u=>!u.Building);
+        sim.Teams[0].Credits=2000;
+        check(sim.BuildRequirement(0,Kind.PhotonArray)!="","photon: requires completed factory");
+        sim.Spawn(0,Kind.Factory,new(2,12));sim.Spawn(0,Kind.PowerPlant,new(2,15));
+        check(sim.BuildRequirement(0,Kind.PhotonArray)=="","photon: factory unlocks construction");
+        var tower=sim.Spawn(0,Kind.PhotonArray,new(8,8));
+        sim.Spawn(0,Kind.PowerPlant,new(4,15));
+        var target=sim.Spawn(1,Kind.Tank,new(12,8));sim.RefreshVision();
+        float hp=target.Hp;
+        for(int i=0;i<15;i++)sim.Tick(1f/30);
+        check(target.Hp==hp&&tower.PhotonCharge>.4f,"photon: visible charge precedes damage");
+        var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
+        check(Math.Abs(restored.Get(tower.Id)!.PhotonCharge-tower.PhotonCharge)<.001f,"photon: save preserves charging progress");
+        tower.DisabledUntil=sim.Time+1;sim.Tick(1f/30);
+        check(tower.PhotonCharge==0&&target.Hp==hp,"photon: blackout interrupts charge without damage");
+        tower.DisabledUntil=0;
+        for(int i=0;i<31;i++)sim.Tick(1f/30);
+        check(target.Hp==hp-80&&tower.Cooldown>2.7f&&sim.Shots.Any(s=>s.Photon),"photon: charged beam damages armor and starts recovery");
+        tower.Cooldown=0;sim.Tick(.4f);target.Position=new(16,8);sim.RefreshVision();sim.Tick(1f/30);
+        check(tower.PhotonCharge==0,"photon: out-of-range target cancels charge");
+        target.Position=new(12,8);sim.RefreshVision();sim.Tick(.4f);
+        foreach(var power in sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.PowerPlant))power.Hp=0;
+        sim.Tick(1f/30);
+        check(tower.PhotonCharge==0,"photon: insufficient power cancels charge");
+        var drone=sim.Spawn(1,Kind.Hornet,new(10,8));
+        check(!Combat.CanTarget(tower,drone),"photon: aircraft are a counter, not valid targets");
+        var bad=sim.Snapshot();bad.Units.First(u=>u.Id==tower.Id).PhotonCharge=float.NaN;
+        bool rejected=false;try{SaveGame.Decode(SaveGame.Encode(bad));}catch{rejected=true;}
+        check(rejected,"photon: invalid saved charge rejected");
+        var computer=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};
+        computer.Units.RemoveAll(u=>u.Team==1&&u.Kind!=Kind.Base);
+        computer.Teams[1].Credits=1000;
+        computer.Spawn(1,Kind.Factory,new(18,12));
+        computer.Spawn(1,Kind.Refinery,new(18,15));
+        computer.Spawn(1,Kind.Harvester,new(17,15));
+        computer.Spawn(1,Kind.Harvester,new(16,15));
+        check(computer.PlannedPhotonDefense(1)==Kind.PowerPlant,"photon director: funds power before tower");
+        var generator=computer.Spawn(1,Kind.PowerPlant,new(16,12));generator.Construction=5;
+        check(computer.PlannedPhotonDefense(1)==null,"photon director: waits for pending power");
+        generator.Construction=0;
+        computer.Spawn(1,Kind.PowerPlant,new(14,12));
+        check(computer.PlannedPhotonDefense(1)==Kind.PhotonArray,"photon director: healthy economy builds defense");
+        computer.Teams[1].Credits=769;
+        check(computer.PlannedPhotonDefense(1)==null,"photon director: protects operating reserve");
+        computer.Teams[1].Credits=1000;
+        computer.Spawn(1,Kind.PhotonArray,new(14,15)).Construction=18;
+        check(computer.PlannedPhotonDefense(1)==null,"photon director: pending tower prevents duplicates");
+    }
+}

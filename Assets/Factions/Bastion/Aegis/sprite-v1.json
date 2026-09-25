@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "unit": "Aegis",
+  "width": 128,
+  "height": 155,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "projectionYRatio": 0.57,
+  "cameraOrthoSize": 6.8
+}

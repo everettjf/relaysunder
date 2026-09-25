@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=695 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+TERRAIN_STYLE map=Frontier Expanse style=Ashen shoreRuns=0 mesaRuns=6 highRuns=2 ramps=4 roads=6 decals=343 base=33403c
+MATCH_START model=Rules only (no model) tactical=True
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+STRIKE_AIR_AUDIT_DETAILS skyhammer=2.88 speed/14s reload/1.2t min marauder=1.44 speed/0.55s burst/160hp pass=3.1t->1.5t bursts=9
+STRIKE_AIR_AUDIT_DETAILS lifter=4 capacity loaded=4
+STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-defense counterplay, a lifter loading by right-click and unloading by key, and the drawn art path for all three

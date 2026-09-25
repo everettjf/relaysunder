@@ -1,0 +1,23 @@
+{
+  "scope": "Native six-seat lobby, optional profile selection, observer UI and regression; not a full model battle or release certification",
+  "self_tests": 1426,
+  "locale_entries": 809,
+  "native_audit": "PARTICIPANT_LOBBY_OK",
+  "visual_fixes": [
+    "translated internal dialog confirmation buttons",
+    "observer selector positioned below minimap"
+  ],
+  "logs": {
+    "participant-lobby-build.log": "bd4ceb46da93343eca1fc8fbef9f9a41351c8c94383a1f8a5f81ae4bb66bd676",
+    "participant-lobby-self-test.log": "9e54e33cf8124356af9115e3867b6516c3f3bb303c3c987be1a294c56f50c03d",
+    "participant-lobby-native.log": "78f7ef603d0d47e987f1f3c6646a9963cbe4dc6d210a8270924c57a673e80ba6",
+    "participant-lobby-import.log": "3191dec63a7948b555c248c7d6c007096b21233103c9ac24e9f280c486f8058d"
+  },
+  "remaining": [
+    "per-seat budget editor",
+    "persistent model disable and multi-party replay",
+    "Keychain native round trip",
+    "complete model battles and six-party performance",
+    "full release gates and export"
+  ]
+}

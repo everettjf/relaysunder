@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+LOCALE_LOADED keys=694 source=res://localization/zh_Hans.json
+LOCALE_FONT_OK bundled CJK face is the default font
+LOCALE_SETTING language=en saved=zh_Hans
+AIR_CONTROLS_FIXTURE bay=10 scout=11 guard=12 rock=10,8
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+WINDOW_FOCUS_LOST running=True enabled=False at=250.00
+DRONE_BODY_CACHE_READY scale=8 pixels=512 mipmaps=true
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-base zoom=1.000 size=(3840, 2160)
+RENDER_WORKLOAD scenario=full-armies waterTiles=1920 initialAir=80 initialSea=16 initialGround=32 initialBuildings=36
+DEFENSE_WORKLOAD sentinels=16 visibleSentinels=12
+RENDER_ENVIRONMENT frame=begin focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+TERRAIN_STYLE map=Tempest Coast style=Coast shoreRuns=1 mesaRuns=0 highRuns=0 ramps=0 roads=6 decals=308 base=1f3b45
+SCOUT_ROUTING_WORKLOAD activeFrames=1800 maxWaypoints=2
+RENDER_MIN_MOBILE 89
+WATER_PHASE_MEANS colorMs=0.089 meshSubmitMs=0.043 shoreMs=0.040 rippleMs=0.373
+DRAW_PHASE_MEANS waterMs=0.553 unitsMs=5.943 effectsFogMs=1.741 labelsMs=0.252; background, economy and fixed HUD are outside these phases
+DRAW_SUBMISSION samples=1800 medianMs=10.943 p95Ms=11.342 maxMs=17.628; Main._Draw CPU callback only, excludes child Control drawing and GPU execution
+RENDER_INTERVAL_ATTRIBUTION ordinary[n=1791 medianMs=18.25 p95Ms=22.37 maxMs=36.23 over33=2 over50=0 over100=0] restoreOnly[n=9 medianMs=37.67 p95Ms=42.85 maxMs=42.85 over33=9 over50=0 over100=0] restoreReport[n=0]; fixture restore/report frames separated from gameplay intervals
+RENDER_GC_ATTRIBUTION ordinaryWithGen0[n=30 medianMs=19.53 p95Ms=30.00 maxMs=36.23 over33=1 over50=0 over100=0] ordinaryWithoutGen0[n=1761 medianMs=18.24 p95Ms=22.32 maxMs=33.58 over33=1 over50=0 over100=0] meanOrdinaryAllocatedKB=139.3 maxOrdinaryAllocatedKB=1357.2; a collection is the generation-0 count changing inside the interval, allocations are this thread only
+RENDER_HITCH frame=39 ms=36.23; ordinary frame with no fixture restore or report in this interval
+RENDER_HITCH frame=102 ms=33.58; ordinary frame with no fixture restore or report in this interval
+RENDER_SLOW_FRAME frame=39 intervalMs=36.23 processMs=18.59 drawMs=9.60 accountedMs=28.19 restMs=8.04; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=102 intervalMs=33.58 processMs=14.30 drawMs=9.75 accountedMs=24.05 restMs=9.53; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=968 intervalMs=30.00 processMs=12.54 drawMs=10.97 accountedMs=23.51 restMs=6.49; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=247 intervalMs=29.69 processMs=12.12 drawMs=9.93 accountedMs=22.05 restMs=7.64; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_SLOW_FRAME frame=1031 intervalMs=29.62 processMs=12.07 drawMs=10.99 accountedMs=23.06 restMs=6.56; rest is scheduling, present/GPU wait and engine work outside the measured callbacks
+RENDER_FRAME_COMPOSITION ordinaryMeanProcessMs=1.29 ordinaryMeanDrawMs=10.79 ordinaryMeanIntervalMs=18.44; means over ordinary frames only
+RENDER_DOUBLE_TICK frames=114 of 1791 meanIntervalMs=23.70 meanProcessMs=6.52 meanDrawMs=10.73; frames whose _Process exceeded 5 ms, which is the 30 Hz accumulator running two simulation steps in one frame
+RENDER_COMPLETE_INTERVAL samples=1800 medianMs=18.25 p95Ms=22.45 maxMs=42.85 over33ms=11 over50ms=0 over100ms=0; successive FramePostDraw callbacks, includes restore/report/GC/scheduling, not display presentation timestamps
+RUNTIME_CPU_PHASE processMedianMs=1.236 processP95Ms=5.228 simulationSeconds=33.41 audioActiveFrames=1800 samples=1800; normal _Process, wall delta, 30 Hz accumulator, full UI and quiet native audio, no model
+RENDER_ENVIRONMENT frame=end focus=True vsync=Enabled refreshHz=60.00 maxFps=0 mode=Fullscreen size=(3840, 2160)
+RENDER_FRAME_PACING samples=1800 medianMs=18.24 p95Ms=22.43 maxMs=36.21 window=(3840, 2160) alive=131 initialAir=80 initialGround=32 initialSea=16 modelCalls=0 repeatedWorkload=True; wall-frame latency, not isolated GPU time
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-zoom zoom=2.500 size=(3840, 2160)
+NATIVE_PIXELS window=(3840, 2160) render=(3840, 2160) expectedContent=(3840, 2160)
+CAMERA_FRAME camera-render-reset zoom=1.339 size=(3840, 2160)
+CAMERA_RENDER_OK

@@ -1,0 +1,22 @@
+{
+  "scope": "Two separate native Godot processes with isolated temporary session/profile/setup paths",
+  "passed": [
+    "Write via existing profile form save and lobby setup persistence",
+    "Second process normal startup loads profile metadata and lobby controls",
+    "Reserialized lobby is byte-for-byte equal to saved configuration",
+    "Six seats, shared vision, teams, per-owner rules, model role, custom colors/spawns and coastal map survive",
+    "Restored provider client prepared and correct coastal spawn used on start"
+  ],
+  "limits": [
+    "No model network call or credential persistence in this fixture",
+    "No Keychain password requested or stored",
+    "Does not prove provider authentication after restart"
+  ],
+  "sha256": {
+    ".build-cache/persistence-build.log": "86b85d12ad8c82664fb6d7b3085225c5487b3cb0c1c56c79c28fa7f6106d1979",
+    ".build-cache/persistence-write.log": "b059c08861e1a871c6e2d1ba14532778ca1a1762123a6197261c343b49303098",
+    ".build-cache/persistence-read.log": "a5cb4cd493e69794d52681d999662f3e4240b2044149a9e2acd9b7e9d238519b",
+    "/private/tmp/ra7-participant-persistence/participant-setup.json": "d8afe2ebae65675138b3dc87f6167b5f0d97646e1325940ea97dae6829ba0a6e",
+    "/private/tmp/ra7-participant-persistence/participant-profiles.json": "6edc8361a965ffcbed2bdcad51508b17ba305cfdf60f404e96da3b3a1f415035"
+  }
+}

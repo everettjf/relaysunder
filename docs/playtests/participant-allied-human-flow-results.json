@@ -1,0 +1,17 @@
+{
+  "scope": "Native allied-human lifecycle UI fixture, scripted surrender, no natural combat",
+  "passed": [
+    "Human seat eliminated while two allies remain: match ongoing and spectating",
+    "Opposing alliance eliminated: human sees victory despite own elimination",
+    "Play again preserves six seats, alliance config, shared vision, local control"
+  ],
+  "sha256": {
+    ".build-cache/allied-human-build.log": "7e0b0c6016dadbfc543241c449404a7c92d15bcdadf8e7a8249531d979061065",
+    ".build-cache/allied-human-native.log": "921e8e9253fe211cca5a76921158a0743f69aa873163b57c91f6ed728367ca11",
+    "/private/tmp/ra7-participant-allied-human-victory.png": "56647067404ace09e43227420d778c679f41562bfa754fe8b74639ec7f9b6e5e"
+  },
+  "limits": [
+    "Models disabled",
+    "Not natural allied-human combat or input skill validation"
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "playerPolicy": "baseline",
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 320,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "baseline",
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 426,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "baseline",
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 251,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "baseline",
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 279,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "baseline",
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 293,
+    "Finished": true,
+    "winner": 0,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "baseline",
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 338,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Ashen Crossing",
+    "faction": "Bastion",
+    "seconds": 381,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Ashen Crossing",
+    "faction": "Veil",
+    "seconds": 340,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Split Basin",
+    "faction": "Bastion",
+    "seconds": 305,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Split Basin",
+    "faction": "Veil",
+    "seconds": 224,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Tidal Reach",
+    "faction": "Bastion",
+    "seconds": 423,
+    "Finished": true,
+    "winner": 0,
+    "EndReason": "Command core destroyed"
+  },
+  {
+    "playerPolicy": "siege",
+    "map": "Tidal Reach",
+    "faction": "Veil",
+    "seconds": 514,
+    "Finished": true,
+    "winner": 1,
+    "EndReason": "Command core destroyed"
+  }
+]

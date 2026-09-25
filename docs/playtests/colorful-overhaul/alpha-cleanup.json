@@ -1,0 +1,229 @@
+{
+  "authorization": "User: 授权，同意 (2026-09-20)",
+  "tool": "tools/clean_sprite_alpha.py",
+  "assets": [
+    {
+      "source": ".build-cache/colorful-imagegen/Bastion-Base-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Bastion-Base.png",
+      "mode": "residue",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "b36b39162ec4dc47709a108f266adca6468dd9ee3056e44c0740bd1341e9cfb8",
+      "outputSha256": "869299e0dc03674abed959fdd362f41aa07da48a2b2add91ef144763c7d13a82",
+      "target": "Assets/Factions/Bastion/command-core-v1.png",
+      "faction": "Bastion",
+      "kind": "Base",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Bastion-Factory-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Bastion-Factory.png",
+      "mode": "residue",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "e6f72fa5f5e3dc61f7844cd557786c7a04d511f722006e80f1888f2ff489ea9a",
+      "outputSha256": "b94e104e5f1191add7097bc3fc80da0ecd20aef8218c866b0deabe3d568b4fa7",
+      "target": "Assets/Factions/Bastion/vehicle-factory-v1.png",
+      "faction": "Bastion",
+      "kind": "Factory",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Veil-Base-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Veil-Base.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "9ef5c557d6f14cef07c068621cf4828806bdd6281c5d2c82ca710187c3855de8",
+      "outputSha256": "7b3a19f3e53cae77e07f78a734ab5f5f5234dbf65dbb201901e4962311ef8f14",
+      "target": "Assets/Factions/Veil/command-core-v1.png",
+      "faction": "Veil",
+      "kind": "Base",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Veil-Factory-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Veil-Factory.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "d65b16067ca470dd41110f5ddb746c009b91f10a0cabb8e183e5d95ded762345",
+      "outputSha256": "130984e8d84cf3c8a467dcdbb9f373b0657b2f167aa7b830cf8e36fed1fcd7ee",
+      "target": "Assets/Factions/Veil/vehicle-factory-v1.png",
+      "faction": "Veil",
+      "kind": "Factory",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Resonance-Base-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Resonance-Base.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "seeds": [
+        [
+          713,
+          179
+        ],
+        [
+          856,
+          223
+        ],
+        [
+          823,
+          408
+        ],
+        [
+          710,
+          247
+        ],
+        [
+          801,
+          270
+        ]
+      ],
+      "rgbUnchanged": true,
+      "sourceSha256": "ec5d22fc6564b0f914df08d9d6763cb0b939196dcfab24454090648de8f435c2",
+      "outputSha256": "d1848797dbc6dcdae9656533de486923513151fd17ffadb31b13df7ec39f1059",
+      "target": "Assets/Factions/Resonance/command-core-v1.png",
+      "faction": "Resonance",
+      "kind": "Base",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Resonance-Factory-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Resonance-Factory.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "seeds": [
+        [
+          540,
+          300
+        ],
+        [
+          820,
+          300
+        ]
+      ],
+      "rgbUnchanged": true,
+      "sourceSha256": "9330776c74e72864e39eee7ac58865757d26f1ad6a2c06163d5b286e1727250a",
+      "outputSha256": "747fd89eefdb6764d7512e3c89b3d6c067c55a8085f85cceb4967ec3fffb8538",
+      "target": "Assets/Factions/Resonance/vehicle-factory-v1.png",
+      "faction": "Resonance",
+      "kind": "Factory",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Bastion-StormConduit-extracted.png",
+      "output": ".build-cache/colorful-cleaned/Bastion-StormConduit.png",
+      "mode": "residue",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "0bc571635855fe10446c79c1c8f7d2b4ff946d65c19171fcf4aebef06756a142",
+      "outputSha256": "1a5a936efb05650d856df4d62a11e9f7546869e50a2d60040fc98be7696c3633",
+      "target": "Assets/Factions/Bastion/storm-conduit-v1.png",
+      "faction": "Bastion",
+      "kind": "StormConduit",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Resonance-SignalSpire-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Resonance-SignalSpire.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "seeds": [
+        [
+          555,
+          166
+        ],
+        [
+          696,
+          174
+        ],
+        [
+          480,
+          300
+        ],
+        [
+          798,
+          310
+        ],
+        [
+          550,
+          480
+        ],
+        [
+          718,
+          485
+        ],
+        [
+          590,
+          278
+        ],
+        [
+          670,
+          277
+        ],
+        [
+          597,
+          400
+        ],
+        [
+          679,
+          401
+        ],
+        [
+          548,
+          677
+        ],
+        [
+          713,
+          680
+        ]
+      ],
+      "rgbUnchanged": true,
+      "sourceSha256": "d3efa2cb1e8b2f699bca704da7420fb5352d6b671f64c2c2cd0e1e65f3236c49",
+      "outputSha256": "a5a5932cf81084302646fe905952aa09cab6984b0883bab0942a75cafd8c8c96",
+      "target": "Assets/Factions/Resonance/signal-spire-v1.png",
+      "faction": "Resonance",
+      "kind": "SignalSpire",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Shared-PowerPlant-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Shared-PowerPlant.png",
+      "mode": "neutral-border",
+      "floor": 165,
+      "tolerance": 18,
+      "rgbUnchanged": true,
+      "sourceSha256": "ad911f5441c6f345b2bd3960bd2e13ce9a5891be575c3c004a49e6976d19d1b6",
+      "outputSha256": "1ab88982c416f5f8c07cd2606e43059a73e4935bee384e967a029e4b8b34aa38",
+      "target": "Assets/Buildings/fusion-plant-v1.png",
+      "faction": "Shared",
+      "kind": "PowerPlant",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    },
+    {
+      "source": ".build-cache/colorful-imagegen/Shared-DroneBay-candidate.png",
+      "output": ".build-cache/colorful-cleaned/Shared-DroneBay.png",
+      "mode": "neutral-border",
+      "floor": 110,
+      "tolerance": 18,
+      "seeds": [],
+      "rgbUnchanged": true,
+      "sourceSha256": "60eac3bf047dbfd5916168be3e9616af0978428998ddd5b22bda16f1a62c6bb9",
+      "outputSha256": "50fdb78a87a18c31de2ad1433b12d0e1d843a8ad9ea2f338c6c32b5bd85b3c65",
+      "target": "Assets/Buildings/drone-bay-v1.png",
+      "faction": "Shared",
+      "kind": "DroneBay",
+      "review": "dark-background silhouette and interior-hole review; native recheck pending"
+    }
+  ]
+}
