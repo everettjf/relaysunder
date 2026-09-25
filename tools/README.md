@@ -34,6 +34,7 @@
 | [render_visual_library.py](render_visual_library.py) | 按保留元数据重建选定的阵营素材 | 先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验 |
 | [screen_openra_source.py](screen_openra_source.py) | 对源码做启发式相似性筛查 | 先读 lines 和比较阈值；无匹配只表示未命中筛查，不能作为来源许可结论 |
 | [sign_and_notarize_macos.py](sign_and_notarize_macos.py) | 执行 macOS 签名、公证及后续验证 | 先读 main 与 signable_files；需要真实凭据并会修改应用和调用外部公证服务 |
+| [test_ci_text_encoding.py](test_ci_text_encoding.py) | 回归检查 Windows 默认编码下的仓库文本读取 | 模拟 Windows-1252，运行架构扫描和中文文档索引生成、校验往返 |
 | [test_build_identity.py](test_build_identity.py) | 回归检查导出身份与文件字节一致性 | 先读 BuildIdentityTests；通过 unittest 运行，不需要实际发布应用 |
 | [test_laya_server.py](test_laya_server.py) | 验证 Laya 桥接的协议压缩与候选选择 | 先读 LayaBridgeTests；不加载模型权重的契约测试 |
 | [test_verify_release.py](test_verify_release.py) | 验证发布门禁拒绝失败或不完整的基准输出 | 先读 BenchmarkCompletionTests；通过 unittest 检查门禁，而非执行发布 |

@@ -15,6 +15,8 @@ import pathlib
 import re
 import sys
 
+# Repository text is UTF-8 on every platform; never use the Windows locale codec.
+
 # Flags that belong to Godot, the shell or common Unix tools rather than to this project.
 ENGINE_FLAGS = {
     "--headless", "--path", "--editor", "--import", "--export-release", "--export-debug", "--verbose",
@@ -78,7 +80,7 @@ def source_flags(root):
                 continue
             if path.name == "verify_docs.py":
                 continue  # this file lists retired flags as data, not as things it handles
-            text = path.read_text(errors="ignore")
+            text = path.read_text(encoding="utf-8")
             for flag in re.findall(r'"(--[a-z][a-z0-9-]{2,})"', text):
                 found.setdefault(flag, set()).add(path.relative_to(root).as_posix())
     return found
@@ -93,7 +95,7 @@ def flag_descriptions(root):
     documents += [path for path in sorted((root / "docs").glob("*.md")) if path.name != "DEVELOPER_FLAGS.md"]
     documents += sorted((root / "docs/development").glob("*.md"))
     for document in documents:
-        for line in document.read_text(errors="ignore").splitlines():
+        for line in document.read_text(encoding="utf-8").splitlines():
             for flag in re.findall(r"`(--[a-z][a-z0-9-]{2,})", line):
                 text = re.sub(r"^[\s>*\-]+", "", line).replace("`", "")
                 text = re.sub(r"\s+", " ", text)
@@ -138,10 +140,10 @@ def main():
         index_path = root / "docs/DEVELOPER_FLAGS.md"
         generated = flag_index(root, flags, flag_descriptions(root))
         if args.write_flag_index:
-            index_path.write_text(generated)
+            index_path.write_text(generated, encoding="utf-8")
             print(f"FLAG_INDEX_WRITTEN {index_path.relative_to(root)} flags={len(flags)}")
             return 0
-        if not index_path.is_file() or index_path.read_text() != generated:
+        if not index_path.is_file() or index_path.read_text(encoding="utf-8") != generated:
             print("FLAG_INDEX_STALE docs/DEVELOPER_FLAGS.md does not match the source; run "
                   "tools/verify_docs.py --write-flag-index")
             return 1
@@ -157,11 +159,11 @@ def main():
     # hand-off in the system temp directory and removes it afterwards, so the path is never a repository file.
     runtime_paths = ("saves/", "replays/", "settings.cfg", "session.cfg", "replay-storage.cfg", "/private/tmp/", "/tmp/")
     source_text = "\n".join(
-        path.read_text(errors="ignore") for path in (root / "Scripts").rglob("*.cs")
-    ) + "\n" + "\n".join(path.read_text(errors="ignore") for path in (root / "tools").glob("*") if path.is_file())
+        path.read_text(encoding="utf-8") for path in (root / "Scripts").rglob("*.cs")
+    ) + "\n" + "\n".join(path.read_text(encoding="utf-8") for path in (root / "tools").glob("*") if path.is_file())
     missing_paths, unknown_flags, checked_paths, checked_flags = [], {}, set(), set()
     for document in sources:
-        text = document.read_text(errors="ignore")
+        text = document.read_text(encoding="utf-8")
         for reference in documented_paths(text):
             if reference.endswith(".md") and not reference.startswith(("docs/", "playtests/")):
                 continue

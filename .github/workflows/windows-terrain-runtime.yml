@@ -10,6 +10,15 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+# Only the latest run for a branch/PR is useful; manual dispatch remains available.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Keep Python diagnostics printable even when the Windows console uses a legacy code page.
+env:
+  PYTHONIOENCODING: utf-8
+
 permissions:
   contents: read
 
@@ -47,6 +56,8 @@ jobs:
       - name: Check source and documentation boundaries
         shell: pwsh
         run: |
+          python -m unittest discover -s tools -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { throw 'Python tool regression tests failed' }
           python tools/verify_architecture.py
           if ($LASTEXITCODE -ne 0) { throw 'Architecture boundary check failed' }
           python tools/verify_docs.py

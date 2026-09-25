@@ -27,3 +27,7 @@ Keep a regression focused on observable behavior and its boundary cases. Use exi
 `fixtures/` contains reproducible inputs. JSON fixtures cannot contain comments: describe their purpose in the consuming test and preserve schema, enum IDs, ordering and rule versions. Files with `.uid` are Godot script identities, not test documentation. Build outputs under `bin/` and `obj/` are disposable and untracked.
 
 See the [contribution guide](../CONTRIBUTING.md) for the verification matrix and [source guide](../docs/development/CODE_GUIDE.md) for runtime ownership. A headless pass does not establish native display, focus, audio or target-platform acceptance.
+
+## Windows CI text encoding
+
+The GitHub workflow retains the Windows build, import, simulation, replay and UI checks because a macOS pass cannot establish Windows runtime behavior. Superseded runs on the same ref are cancelled. Its Python checks read and write repository text explicitly as UTF-8; console output is also configured as UTF-8. The tool regression suite includes a simulated Windows-1252 default to catch decoding failures and corrupted Chinese flag descriptions without requiring a Windows machine.
