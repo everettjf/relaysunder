@@ -1,3 +1,9 @@
+// BrandDataMigration.cs — 把旧品牌用户目录中缺失的数据复制到新目录，保留旧数据。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：CopyLegacyUserData、CopyMissing。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.IO;

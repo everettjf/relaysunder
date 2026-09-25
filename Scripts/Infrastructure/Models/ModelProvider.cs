@@ -1,3 +1,9 @@
+// ModelProvider.cs — 组装聊天补全请求并提取供应商响应内容。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：OllamaBrain、CreateDecisionRequest、ReplyContent。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -6,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace SignalFront;
 
+/// <summary>模型客户端的供应商协议分区，复用同一实例的请求配置。</summary>
 public sealed partial class OllamaBrain
 {
     public const string CompatiblePrefix="API / ";

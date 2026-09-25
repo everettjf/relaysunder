@@ -1,3 +1,9 @@
+// OllamaBrain.cs — 提供本地模型枚举和战术决策传输的兼容入口。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：Models、Decide。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using static SignalFront.BattleObservation;
 using System;
 using System.Collections.Generic;
@@ -10,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+/// <summary>提供本地模型枚举和战术决策传输的兼容入口。</summary>
 public sealed partial class OllamaBrain : IDisposable
 {
     private readonly HttpClient http;

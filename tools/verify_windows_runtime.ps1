@@ -1,3 +1,7 @@
+# verify_windows_runtime.ps1 — 在解压后的 Windows 测试包执行无头验证。
+# 学习与使用：先读 gameRoot 与 audit 循环；此脚本需随带诊断功能的测试包运行。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 # Run from an extracted Windows test package. This performs headless checks only.
 $ErrorActionPreference = 'Stop'
 $gameRoot = Split-Path -Parent $MyInvocation.MyCommand.Path

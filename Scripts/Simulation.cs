@@ -1,9 +1,16 @@
+// Simulation.cs — 战斗世界的状态容器与固定步长主循环，协调经济、单位行为和延迟伤害结算。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：Simulation 构造函数、Tick、TickWorldSystems、TickUnit。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
+// 本分文件负责：战斗世界的状态容器与固定步长主循环，协调经济、单位行为和延迟伤害结算；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     public int Width => Map.Width;
@@ -190,6 +197,7 @@ public sealed partial class Simulation
     // matches by spawn slot instead of by play.
     private void QueueDirectDamage(Unit target, float amount, int owner, bool directFire = true) => pendingDirectDamage.Add((target, amount, owner, directFire, false));
     private void QueueFragmentationDamage(Unit victim, float amount, int owner) => pendingDirectDamage.Add((victim, amount, owner, false, true));
+    /// <summary>所有单位完成本步行动后再结算已排队伤害，保证同一轮齐射语义。</summary>
     private void ResolvePendingDirectDamage()
     {
         foreach (var shot in pendingDirectDamage)
@@ -556,6 +564,7 @@ public sealed partial class Simulation
     }
 
     public bool Apply(int id, int revision, string action, int target, string reason, bool tactical) => Apply(id, revision, action, target, reason, tactical, out _);
+    /// <summary>应用模型动作前重查版本、玩家锁定和紧急撤退；失败通过 rejection 返回原因，不覆盖更新的控制意图。</summary>
     public bool Apply(int id, int revision, string action, int target, string reason, bool tactical, out string rejection)
     {
         rejection = "Unit unavailable";
@@ -651,6 +660,7 @@ public sealed partial class Simulation
         return true;
     }
 
+    /// <summary>推进一个模拟步；先更新世界系统，再遍历单位，最后统一结算直射伤害。阶段顺序影响回放哈希，不可随意交换。</summary>
     public void Tick(float dt)
     {
         trafficMovers.Clear();
@@ -680,6 +690,7 @@ public sealed partial class Simulation
         }
     }
 
+    /// <summary>按既定顺序推进经济、技能、视野和导演状态；使用模拟步长而非墙钟时间。</summary>
     private void TickWorldSystems(float dt)
     {
         Time += dt;
@@ -718,6 +729,7 @@ public sealed partial class Simulation
         ComputerTick();
     }
 
+    /// <summary>处理单个单位的生命周期与行为；直射伤害先入队，避免单位遍历顺序产生先手优势。</summary>
     private void TickUnit(Unit u, float dt)
     {
         if (!u.Ready)
@@ -851,6 +863,7 @@ public sealed partial class Simulation
         TickUnitMovement(u, target, dt);
     }
 
+    /// <summary>按现有候选顺序和武器约束选敌；相同评分时的选择也是确定性协议的一部分。</summary>
     private Unit? FindWeaponTarget(Unit u)
     {
         // Single pass with the cheapest tests first. This replaces a per-unit
@@ -890,6 +903,7 @@ public sealed partial class Simulation
         return best;
     }
 
+    /// <summary>在当前命令与目标约束下推进移动；与寻路预算和局部避让共同工作。</summary>
     private void TickUnitMovement(Unit u, Unit? target, float dt)
     {
         if (u.Kind == Kind.Skyhammer && u.PassUntil > Time)

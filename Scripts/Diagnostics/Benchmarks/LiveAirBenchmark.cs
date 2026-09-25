@@ -1,3 +1,9 @@
+// LiveAirBenchmark.cs — 通过真实模型服务运行空中单位控制实验。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Diagnostics;
@@ -8,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
 
+/// <summary>通过真实模型服务运行空中单位控制实验。</summary>
 public static class LiveAirBenchmark
 {
     public static async Task Run(SceneTree tree)

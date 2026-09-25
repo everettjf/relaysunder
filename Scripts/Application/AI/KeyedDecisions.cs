@@ -1,3 +1,9 @@
+// KeyedDecisions.cs — 定义 keyed 决策协议并把紧凑响应解码为领域动作。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：KeyedSchema、DecodeKeyed。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace SignalFront;
+/// <summary>战术请求构建器的协议辅助分区；格式选择必须与响应解码配套。</summary>
 public static partial class TacticsRequestBuilder
 {
     public static JsonNode KeyedSchema(object constrainedSchema,IEnumerable<int> ids,IReadOnlySet<int>? basicUnits=null)

@@ -1,3 +1,9 @@
+// ParticipantSimulation.cs — 构造多参与者战场、出生布局与席位生命周期。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：StartForMap、Name、Create、EnemyBase。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -55,6 +61,7 @@ public static class ParticipantBattlefield
     }
 }
 
+// 本分文件负责：构造多参与者战场、出生布局与席位生命周期；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     // Revisions 0/1 preserve archived behavior; revision 2 resolves near-equal core distances by spawn order.

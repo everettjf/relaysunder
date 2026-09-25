@@ -1,3 +1,9 @@
+// ReplayFileVerifier.cs — 从文件驱动回放验证并输出命令行结果。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.Linq;
 using System.IO;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>从文件驱动回放验证并输出命令行结果。</summary>
 public static class ReplayFileVerifier
 {
     public static int Run(string path,Action<string> report,Action<string> fail)

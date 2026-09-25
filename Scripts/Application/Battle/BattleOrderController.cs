@@ -1,14 +1,23 @@
+// BattleOrderController.cs — 把世界坐标中的选择与战术意图转成统一战斗命令。
+// 学习顺序：Scripts/Application/Battle/BattleSession.cs → Commands/BattleCommand.cs → 当前文件。
+// 使用方式：通过会话连接命令、查询或训练流程；保持编排与 Godot 控件、具体传输实现分离。
+// 阅读入口：ControlSelection、Issue。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
 
+/// <summary>选择集快捷操作的封闭集合，由命令控制器转换为领域命令。</summary>
 public enum SelectionCommand { Stop, Guard, Deploy, Scatter }
+/// <summary>一次选择集操作的汇总结果；选中数量与成功数量可能不同。</summary>
 public readonly record struct BattleOrderResult(int Selected,int Accepted,bool Mining,bool QueueFull,string MiningMessage);
 
 // Owns tactical command orchestration. Views resolve screen hits; this component operates in world coordinates.
 internal sealed class BattleOrderController(Simulation world,IBattleCommands commands,IBattleQueries queries)
 {
+    /// <summary>只对本方可用移动单位执行快捷操作，并统计实际成功的命令数。</summary>
     public int ControlSelection(int owner,IReadOnlySet<int> selected,SelectionCommand action)
     {
         int accepted=0;
@@ -27,6 +36,7 @@ internal sealed class BattleOrderController(Simulation world,IBattleCommands com
         return accepted;
     }
 
+    /// <summary>根据选中单位、矿点和目标生成编队或专用命令；输入点已是世界坐标，返回实际接受数量。</summary>
     public BattleOrderResult Issue(int owner,IReadOnlySet<int> selected,Vector2 point,int targetId,int oreId,bool relay,bool queued,bool attackMove)
     {
         var target=world.Get(targetId);

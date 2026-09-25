@@ -1,3 +1,7 @@
+# verify_docs.py — 检查文档中的工具路径与参数，并维护参数索引。
+# 学习与使用：先读 source_flags、flag_descriptions 与 main；普通模式只读，写索引模式更新生成文档。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Check that the commands and flags this repository's documentation mentions still exist.
 
 Documentation drifts quietly: a verifier asked for an audit flag that had been removed, the manual named
@@ -33,6 +37,7 @@ RETIRED_FLAGS = {
 DOC_FILES = ("README.md", "TODO.md", "THIRD_PARTY.md")
 
 
+# 提取文档中明确以代码格式书写的工具和数据路径；Markdown 链接需另行核对。
 def documented_paths(text):
     return sorted(set(re.findall(r"`([A-Za-z0-9_./-]+\.(?:py|command|ps1|json|md|cfg|plist))`", text)))
 
@@ -97,6 +102,7 @@ def flag_descriptions(root):
     return descriptions
 
 
+# 根据已发现参数及来源生成稳定表格；生成文档不能反过来作为自身描述来源。
 def flag_index(root, flags, descriptions):
     lines = [
         "# Developer flags",

@@ -1,3 +1,6 @@
+; 生产场景壳；将根 Node2D 绑定到 Scripts/Main.cs，控件和运行状态在代码中组合。
+; 学习与维护：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 [gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://Scripts/Main.cs" id="1"]
 [node name="SignalFront" type="Node2D"]

@@ -1,3 +1,9 @@
+// PlaytestSuite.cs — 构造对战矩阵、运行比赛并汇总结果与报告。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Run、Matrix、PlayClassic、PlayParticipant。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -39,6 +45,7 @@ public static class PlaytestSuite
     private sealed record Scenario(string Group,string Name,Faction[] Factions,int Rotation,OpponentDifficulty Difficulty,
         int MapIndex=-1,ParticipantMap Battlefield=ParticipantMap.Convergence,string Alliance="ffa");
 
+    /// <summary>自动对战矩阵中一场比赛的结果记录。</summary>
     private sealed record MatchResult(string Group,string Name,Faction[] Factions,int Rotation,OpponentDifficulty Difficulty,
         float Duration,bool Finished,int Winner,int WinnerSlot,int WinnerCount,
         float FirstCombat,int ExtraRefineries,int TechBuildings,int SuperweaponsBuilt,int SuperweaponOwners,

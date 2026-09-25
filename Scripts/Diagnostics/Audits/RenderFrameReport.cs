@@ -1,9 +1,16 @@
+// RenderFrameReport.cs — 输出渲染采样报告，保持耗时与帧索引的关联。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Write。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
 
+/// <summary>逐帧渲染采样容器；统计排序应使用副本以保留帧关联。</summary>
 internal sealed class RenderFrameSamples(int count)
 {
     public int Count { get; }=count;
@@ -16,6 +23,7 @@ internal sealed class RenderFrameSamples(int count)
     public long[] Allocated { get; }=new long[count];
 }
 
+/// <summary>输出渲染采样报告，保持耗时与帧索引的关联。</summary>
 internal static class RenderFrameReport
 {
     public static void Write(RenderFrameSamples timing,FrameMetrics metrics,bool endurance,bool runtimeCadence,

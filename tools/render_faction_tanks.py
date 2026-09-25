@@ -1,3 +1,7 @@
+# render_faction_tanks.py — 使用 Blender 生成阵营载具的分层方向图集。
+# 学习与使用：先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Deterministic Blender source for offline tank hull/turret direction atlases.
 
 Run: Blender --background --factory-startup --python tools/render_faction_tanks.py --

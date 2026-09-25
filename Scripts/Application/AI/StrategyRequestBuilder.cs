@@ -1,8 +1,15 @@
+// StrategyRequestBuilder.cs — 从参与者的观察构造战略请求，供模型选择生产和扩张方向。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Create。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace SignalFront;
 
+/// <summary>从参与者的观察构造战略请求，供模型选择生产和扩张方向。</summary>
 internal static class StrategyRequestBuilder
 {
     public static ModelRequest Create(Simulation world,int owner)

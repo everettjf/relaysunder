@@ -1,3 +1,9 @@
+// Maps.cs — 定义地图目录、地形风格和基础几何，保留历史地图索引。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：WetPool、Without、Ring。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -10,8 +16,10 @@ public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic, Hig
 // level to the next. Terrain height is walkable terrain, not an obstacle: rocks stay impassable and a
 // level step anywhere else is refused unless a ramp cell joins the two heights.
 public sealed record Plateau(int X,int Y,int Width,int Height,int Level);
+/// <summary>战场尺寸、起点、矿点和地形等设计数据。</summary>
 public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null,TerrainStyle Style=TerrainStyle.Ashen,
     Plateau[]? Plateaus=null,Vector2I[]? Ramps=null,Vector2I[]? Wetlands=null,Vector2[]? Spawns=null,LandscapeObject[]? Landscape=null,Vector2[][]? Roads=null,int LayoutRevision=0,int Players=2);
+/// <summary>定义地图目录、地形风格和基础几何，保留历史地图索引。</summary>
 public static class Maps
 {
     public const int LegacyCount=3;

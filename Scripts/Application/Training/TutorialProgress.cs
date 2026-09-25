@@ -1,6 +1,13 @@
+// TutorialProgress.cs — 维护入门教学的初始化、目标判定和阶段转换。
+// 学习顺序：Scripts/Application/Battle/BattleSession.cs → Commands/BattleCommand.cs → 当前文件。
+// 使用方式：通过会话连接命令、查询或训练流程；保持编排与 Godot 控件、具体传输实现分离。
+// 阅读入口：Initialize、Update、Advance。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Linq;
 namespace SignalFront;
+/// <summary>维护入门教学的初始化、目标判定和阶段转换。</summary>
 public sealed class TutorialProgress
 {
     private System.Collections.Generic.Dictionary<int,Vector2> starts=new();

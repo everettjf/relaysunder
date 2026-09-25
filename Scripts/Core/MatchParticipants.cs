@@ -1,11 +1,19 @@
+// MatchParticipants.cs — 定义席位、联盟、出生点与控制器身份及其关系。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：MatchParticipants、OneAgainstComputers、Create、ParticipantLifecycle。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
 
+/// <summary>大厅可选战场的稳定标识，持久化后不能随意重排。</summary>
 public enum ParticipantMap { Convergence, TidalRing, FrontierExpanse, TempestCoast, MesaShelf, OrbitalFreightlands, StormbreakHarbor, FrostwatchLakes, EmeraldEstuary, CalderaCrown, SapphireLakeCities, IronwoodFrontier, GlacierSound, SunkenMegalopolis, AmberDunes, FiveRiversRepublic, BorealFederation, CoralBastions, ThunderheadHighlands, BlackwaterRefineries, VerdantCoast, AuroraPeninsula, RedMesaReservoir, CrownOfIslands, GreenheartConfluence, AshenCrossingReforged, SplitBasinReforged, TidalReachReforged, FrontierExpanseReforged, IronCorridorReforged, TempestCoastReforged, GlacierStraitReforged, CanyonPassReforged, BitumenFlatsReforged, AshfallAtollReforged, MesaShelfReforged, MireDeltaReforged, FrostSummitReforged }
 
+/// <summary>席位控制器种类，与联盟和阵营独立。</summary>
 public enum ParticipantController { LocalHuman, Computer, ExternalAgent }
 
 // Owner IDs are dense simulation indices. Alliance, faction, colour and spawn slot are
@@ -22,6 +30,7 @@ public sealed record ParticipantConfig(int Id, int AllianceId, ParticipantContro
     public AgentProvider? ExternalProvider { get; init; }
 }
 
+/// <summary>定义席位、联盟、出生点与控制器身份及其关系。</summary>
 public sealed class MatchParticipants
 {
     public const int Maximum=6;
@@ -78,6 +87,7 @@ public sealed class MatchParticipants
     }
 }
 
+/// <summary>多参与者比赛结果的值表示。</summary>
 public enum MatchOutcome { Ongoing, AllianceVictory, Draw }
 
 // Rules state only: the simulation adapter must remove eliminated owners' assets and

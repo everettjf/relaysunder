@@ -1,3 +1,9 @@
+// PackedAirDecisions.cs — 压缩空中和地面动作候选，并按请求上下文还原模型输出。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：PackedAirChoices、PackedGroundChoices、PackedAirSchema、DecodePackedAir。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using static SignalFront.BattleObservation;
 using System;
 using System.Collections.Generic;
@@ -6,6 +12,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace SignalFront;
+/// <summary>战术请求构建器的协议辅助分区；格式选择必须与响应解码配套。</summary>
 public static partial class TacticsRequestBuilder
 {
     public static Dictionary<int,string[]> PackedAirChoices(Simulation sim,Unit[] batch,Observation[] observed,bool tactical)

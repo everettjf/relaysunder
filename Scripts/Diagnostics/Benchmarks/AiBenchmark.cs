@@ -1,3 +1,9 @@
+// AiBenchmark.cs — 运行 AI 协议、兵种与策略请求的控制实验。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Fixture、SharedFacts、Batches、AirRoles。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -5,6 +11,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
+/// <summary>运行 AI 协议、兵种与策略请求的控制实验。</summary>
 public static class AiBenchmark
 {
     private static string Model=>OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--benchmark-model="))?.Substring("--benchmark-model=".Length)??"qwen2.5:7b";

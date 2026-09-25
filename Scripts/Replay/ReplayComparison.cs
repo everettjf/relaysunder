@@ -1,3 +1,9 @@
+// ReplayComparison.cs — 汇总两份回放的结果、动作构成和时间线差异。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：Outcome、Build、LongestGap、PerMinute。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;

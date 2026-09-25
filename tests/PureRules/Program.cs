@@ -1,3 +1,9 @@
+// Program.cs — 运行翻译与凭据事务的引擎无关回归测试。
+// 学习顺序：tests/README.md → tests/PureRules/PureRules.csproj → 当前入口。
+// 使用方式：以 dotnet run 启动纯规则测试；只链接项目文件明确列出的引擎无关源文件。
+// 阅读入口：文件中的顶层执行流程。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using SignalFront;

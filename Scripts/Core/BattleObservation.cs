@@ -1,8 +1,15 @@
+// BattleObservation.cs — 按可见性和数量预算构造世界观察，避免暴露隐藏目标。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：IncomingThreats、WorldPayload、Observe。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Linq;
 using System.Collections.Generic;
 namespace SignalFront;
 
+/// <summary>按可见性和数量预算构造世界观察，避免暴露隐藏目标。</summary>
 public static class BattleObservation
 {
     public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>enemy.Alive&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy));
@@ -11,6 +18,7 @@ public static class BattleObservation
         (enemy.Kind!=Kind.PhotonArray||sim.Supply(enemy.Team)>=sim.Demand(enemy.Team))&&
         enemy.Position.DistanceTo(unit.Position)>=enemy.MinRange&&enemy.Position.DistanceTo(unit.Position)<=enemy.Range&&
         sim.ClearWeaponLine(enemy,unit));
+    /// <summary>单个已观察单位的值记录，包含身份、角色、生命值、位置与战斗层。</summary>
     public sealed record Observation(int id,int team,string role,int hp,float x,float y,string layer="Ground");
     public static object WorldPayload(Observation[] observed,bool compact,int team=0,MatchParticipants? participants=null)
     {

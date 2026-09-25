@@ -1,3 +1,9 @@
+// ReplayDiffTests.cs — 回归验证：按哈希采样和输入窗口定位两份录制的首个差异。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Log、Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -11,6 +17,7 @@ public static class ReplayDiffTests
         =>new ReplayLog{MapIndex=0,PlayerFaction=(int)Faction.Bastion,EnemyFaction=(int)Faction.Veil,
             Entries=new List<ReplayEntry>{new(30,1,"move",-1,2,2,"fixture",false),new(90,1,"hold",-1,2,2,"fixture",false),new(150,1,"move",-1,3,3,"fixture",false)},
             Hashes=samples.ToList()};
+    /// <summary>回归验证：按哈希采样和输入窗口定位两份录制的首个差异；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
         var first=Log((30,1),(60,2),(90,3),(120,4));

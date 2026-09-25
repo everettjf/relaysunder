@@ -1,3 +1,9 @@
+// Main.cs — Godot 场景入口，组合战斗会话、界面、模型客户端和绘制生命周期。
+// 学习顺序：README.md → Application/Battle/BattleSession.cs → Presentation/Runtime/MainRuntime.cs。
+// 使用方式：由 Main.tscn 实例化；跟随 _Ready、_Process、_Draw、_ExitTree 阅读完整生命周期。
+// 阅读入口：_Ready、_Process（MainRuntime.cs）、_Draw、_ExitTree。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -6,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+// 本分文件负责：Godot 场景入口，组合战斗会话、界面、模型客户端和绘制生命周期；与同名 partial 类型共享状态。
 public partial class Main : Node2D, IBattleUnitArt
 {
     private readonly FrameMetrics metrics = new();
@@ -68,6 +75,7 @@ public partial class Main : Node2D, IBattleUnitArt
     }
 
     private Vector2 Unproject(Vector2 p) => camera.Unproject(p, origin);
+    /// <summary>场景加载后组合服务、资源和控件；诊断与生产启动由互斥编译入口分派。</summary>
     public override void _Ready()
     {
         pauseAfterTick = PauseAfterDestruction;
@@ -454,6 +462,7 @@ public partial class Main : Node2D, IBattleUnitArt
             GD.Print($"DRAW_PHASE {phase.Name} totalMs={phase.Ms:F2} overFirst3Frames");
     }
 
+    /// <summary>按地形、单位、效果、标签与屏幕覆盖层顺序提交绘制；改变顺序会影响遮挡和点击预期。</summary>
     public override void _Draw()
     {
         long drawCallbackStarted = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -575,6 +584,7 @@ public partial class Main : Node2D, IBattleUnitArt
         }
     }
 
+    /// <summary>退出场景时取消会话和模型工作，并释放音频、图像与姿态缓存等资源。</summary>
     public override void _ExitTree()
     {
         StopJev();

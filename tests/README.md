@@ -17,3 +17,13 @@ dotnet run --project tests/ArchitectureChecks/ArchitectureChecks.csproj -- .
 ```
 
 ArchitectureChecks uses the Roslyn assemblies bundled with the active SDK and targets that SDK's major .NET version. It does not download an analyzer package. The regular build supplies GodotSharp through the project's existing package restore. Native UI audits are described in the [architecture verification record](../docs/development/ARCHITECTURE_REFACTOR.md).
+
+## How to read and extend a test
+
+Start with the source file header, then read fixture construction, the action under test and its assertions. Godot rule suites are registered by `Scripts/Diagnostics/Tests/Tests.cs`; add a new suite to that dispatcher so it actually runs. PureRules links a deliberately small set of source files in its project file. ArchitectureChecks first exercises violation fixtures, then resolves the project under Debug and Production symbols.
+
+Keep a regression focused on observable behavior and its boundary cases. Use existing seeded worlds or explicit fixtures where possible. For replay changes, include the relevant protocol version and check that deliberate divergence is detected. Network-independent tests use mock services; real providers, system credentials and native UI audits have separate environment requirements.
+
+`fixtures/` contains reproducible inputs. JSON fixtures cannot contain comments: describe their purpose in the consuming test and preserve schema, enum IDs, ordering and rule versions. Files with `.uid` are Godot script identities, not test documentation. Build outputs under `bin/` and `obj/` are disposable and untracked.
+
+See the [contribution guide](../CONTRIBUTING.md) for the verification matrix and [source guide](../docs/development/CODE_GUIDE.md) for runtime ownership. A headless pass does not establish native display, focus, audio or target-platform acceptance.

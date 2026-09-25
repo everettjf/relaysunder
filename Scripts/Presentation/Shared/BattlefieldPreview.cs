@@ -1,3 +1,9 @@
+// BattlefieldPreview.cs — 直接从真实地图数据绘制大厅战术预览。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：Noise、CellAt、TerrainAt、_Draw。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -14,6 +20,7 @@ namespace SignalFront;
 // relief below exists to show what the map actually contains before the match starts.
 public partial class BattlefieldPreview : Control
 {
+    /// <summary>战术预览中单个地形格的值表示。</summary>
     public readonly record struct TerrainCell(int Height,bool Rock,bool DeepWater,bool Wetland,bool Ramp)
     {
         public bool GroundPassable=>!Rock&&!DeepWater;

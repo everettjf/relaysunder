@@ -1,3 +1,9 @@
+// ReplayOrdersPanel.cs — 列出外部输入时间线并关联当前回放位置。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：SetupReplayOrdersPanel、ToggleReplayOrders、BuildReplayOrderRows、NearestVisibleOrderIndex。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;

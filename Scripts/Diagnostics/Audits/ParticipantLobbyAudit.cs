@@ -1,9 +1,16 @@
+// ParticipantLobbyAudit.cs — 验证大厅、重开对局与参与者配置持久化。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：AuditParticipantLobby、AuditModelRematch、AuditParticipantPersistence。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+// 本分文件负责：验证大厅、重开对局与参与者配置持久化；与同名 partial 类型共享状态。
 public partial class Main
 {
     private async Task AuditParticipantLobby()
@@ -214,6 +221,7 @@ public partial class Main
         }
         catch(Exception e){GD.PrintErr(e);QuitWithAudio(1);}
     }
+    /// <summary>记录模型调用的测试替身，用于检查重开后是否仍有旧请求。</summary>
     private sealed class RematchModelProbe : IParticipantModel
     {
         public ModelProfile Profile {get;}=new("rematch-probe",ModelService.Compatible,"http://127.0.0.1:1234/v1","probe");

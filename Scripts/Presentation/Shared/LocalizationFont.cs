@@ -1,8 +1,15 @@
+// LocalizationFont.cs — 为界面配置 CJK 字体与绘制字号。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：ApplyFont。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>本地化适配器的分区，与文本表、字体和控件绑定共享语言状态。</summary>
 public static partial class Loc
 {
     private static Theme? theme;

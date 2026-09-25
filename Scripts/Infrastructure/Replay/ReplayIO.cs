@@ -1,3 +1,9 @@
+// ReplayIO.cs — 为回放命名、保存、校验摘要和加载文件。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：MapName、NewPath、Save、ComputeDigest。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.Linq;
 using System.IO;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>为回放命名、保存、校验摘要和加载文件。</summary>
 public static class ReplayIO
 {
     public static string MapName(ReplayLog log)

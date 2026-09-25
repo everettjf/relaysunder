@@ -1,7 +1,14 @@
+// SavedGame.cs — 定义版本化存档及寻路、矿石记忆等配套数据。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：SavedGame、SavedPathRequest、OreMemory。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 namespace SignalFront;
+/// <summary>定义版本化存档及寻路、矿石记忆等配套数据。</summary>
 public sealed class SavedGame
 {
     public int Version=4;
@@ -43,5 +50,7 @@ public sealed class SavedGame
     public bool[] Explored=Array.Empty<bool>();
     public List<OreMemory> Memory=new();
 }
+/// <summary>存档中的待处理路径请求，恢复时重建寻路队列。</summary>
 public sealed record SavedPathRequest(int Id,int? X,int? Y);
+/// <summary>存档中的已知矿藏信息，用于恢复参与者观察。</summary>
 public sealed record OreMemory(int Team,int Id,int Amount);

@@ -1,3 +1,9 @@
+// MainRuntime.cs — 在 Godot 帧回调中协调输入状态、固定步模拟和界面刷新。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：_Process、PauseAfterDestruction。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -6,8 +12,10 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+// 本分文件负责：在 Godot 帧回调中协调输入状态、固定步模拟和界面刷新；与同名 partial 类型共享状态。
 public partial class Main
 {
+    /// <summary>Godot 每帧入口：协调运行状态、模型结果和界面；模拟时间由 BattleSession 固定步推进。</summary>
     public override void _Process(double delta)
     {
         TickJev();
@@ -70,6 +78,7 @@ public partial class Main
         if(metrics.profileAllocations){metrics.allocProcessOther+=GC.GetAllocatedBytesForCurrentThread()-allocMark;metrics.allocFrames++;}
         LastProcessMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(processCallbackStarted).TotalMilliseconds;
     }
+    /// <summary>把当前帧时间交给固定步时钟，围绕世界推进维护录制与暂停条件。</summary>
     private void AdvanceSimulation()=>battle.Advance(
         !airControlsFixture&&!drillMode&&(tutorial==null||tutorial.Stage==10),recording,pauseAfterTick);
 

@@ -1,10 +1,19 @@
+// UnitModels.cs — 定义单位、生产队列和排队指令的可变运行态。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：Kind、RetreatPolicy、Unit、Production。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Collections.Generic;
 
 namespace SignalFront;
 
+/// <summary>单位和建筑的稳定种类标识，目录与存档共同使用。</summary>
 public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank }
+/// <summary>单位自动撤退策略，属于可持久化的控制设置。</summary>
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
+/// <summary>模拟拥有的可变单位状态；界面读数经查询投影，存档通过 UnitSnapshot 深复制。</summary>
 public sealed class Unit
 {
     [System.Text.Json.Serialization.JsonInclude] public int Id { get; internal set; }
@@ -78,5 +87,7 @@ public sealed class Unit
     public bool Alive => Hp > 0;
     public string Name => Factions.UnitName(Kind,Faction);
 }
+/// <summary>运行中的生产队列条目，由经济更新推进。</summary>
 public sealed class Production(Kind kind) { public Kind Kind = kind; public float Remaining = Content.Get(kind).Seconds; }
+/// <summary>尚未执行的单位命令，按保存顺序消费。</summary>
 public sealed class QueuedOrder(string action,int target,Vector2 goal) { public string Action = action; public int Target = target; public Vector2 Goal = goal; }

@@ -1,9 +1,17 @@
+// HybridAiTests.cs — 回归验证：在外部指挥之间运行本地反应，并释放过期模型待命。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using Godot;
 using System.Linq;
 namespace SignalFront;
+/// <summary>回归验证：在外部指挥之间运行本地反应，并释放过期模型待命。</summary>
 public static class HybridAiTests
 {
+    /// <summary>回归验证：在外部指挥之间运行本地反应，并释放过期模型待命；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
         var original=System.Text.Json.Nodes.JsonNode.Parse("[{\"id\":1,\"role\":\"Tank\",\"team\":0,\"speed\":2.5,\"hp\":20,\"maxHp\":100},{\"id\":2,\"role\":\"Tank\",\"team\":0,\"speed\":2.6,\"hp\":80,\"maxHp\":100}]")!;

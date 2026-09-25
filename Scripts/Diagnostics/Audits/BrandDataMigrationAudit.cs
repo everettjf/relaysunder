@@ -1,7 +1,14 @@
+// BrandDataMigrationAudit.cs — 验证旧品牌用户数据迁移的保留与幂等行为。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Audit。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.IO;
 namespace SignalFront;
+/// <summary>品牌迁移的诊断分区，验证迁移不会删除旧用户数据。</summary>
 public static partial class BrandDataMigration
 {
     public static void Audit()

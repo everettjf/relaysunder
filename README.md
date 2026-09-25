@@ -14,6 +14,17 @@ Install the .NET SDK and Godot 4.7.2 .NET, then run:
 
 The launcher rebuilds the game and imports assets. It defaults to `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different editor location. Choose **Rules only** to play without a model service. See [local build instructions](docs/LOCAL_BUILD.md) for packaging.
 
+## Learn the code · 学习源码
+
+第一次参与时，建议按以下顺序阅读：
+
+1. [源码学习指南](docs/development/CODE_GUIDE.md)：入口、一帧到模拟步、命令、模型、存档与回放的完整路径。
+2. [逐文件索引](docs/development/SOURCE_INDEX.md)：全部 471 个 C# 文件的职责与阅读入口；每个文件头也提供学习和使用说明。
+3. [How to contribute · 贡献指南](CONTRIBUTING.md)：环境准备、代码与注释约定、验证矩阵和提交流程。
+4. [AGENTS.md](AGENTS.md)：自动化协作者的仓库边界与工作约定。
+
+工程仍保留 `RA7` 程序集名和 `SignalFront` 命名空间；它们是内部标识，公开名称为 Orbiraze。`Main` 和 `Simulation` 的 partial 分文件各自组成同一个类型，不能把一个分文件当成独立组件来实例化。
+
 ## Develop
 
 ```sh
@@ -31,6 +42,19 @@ Offline self-tests include local mock HTTP services. Live model tests are separa
 `Scripts/Main.cs` is the Godot entry point. `Scripts/Simulation.cs` and `Scripts/Simulation/` implement the battle rules; `Scripts/Core/` holds definitions and shared value logic. `Scripts/Application/` contains orchestration, `Scripts/Presentation/` contains views and rendering, and `Scripts/Infrastructure/` handles persistence, model transports and credentials. `Scripts/Diagnostics/` contains test and audit entry points.
 
 The [architecture refactor tracker](docs/development/ARCHITECTURE_REFACTOR.md) records the six requested improvements and their verification status. [Implementation notes](docs/development/IMPLEMENTATION_NOTES.md) retain detailed feature and experiment context.
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| `Scripts/Core/`, `Scripts/Simulation/` | Domain contracts, mutable world and deterministic rules |
+| `Scripts/Application/` | Sessions, commands, value queries, AI scheduling and training |
+| `Scripts/Presentation/`, `Scripts/Main.cs` | Godot composition, input, UI, audio and rendering |
+| `Scripts/Infrastructure/`, `Scripts/Replay/` | Storage and transport adapters; replay execution and comparison |
+| `Scripts/Diagnostics/`, `tests/` | Development audits, regression suites and architecture checks |
+| [tools/](tools/README.md) | Asset, analysis, verification and packaging utilities |
+| [Assets/](Assets/README.md), [localization/](localization/README.md) | Runtime resources, provenance and translations |
+| [docs/](docs/README.md) | Current guides, design context and historical evidence |
 
 ## Documentation
 

@@ -1,3 +1,9 @@
+// EconomyModels.cs — 定义矿藏、经济与射击事件的运行态数据。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：OreGrade、Ore、Economy、Shot。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 
 namespace SignalFront;
@@ -5,6 +11,7 @@ namespace SignalFront;
 // Three ore grades. Every deposit used to be worth exactly 8,000, so a map held 32,000-64,000 in total while a
 // ten-minute two-sided match mines about that much, and nothing on screen told a rich field from a poor one.
 public enum OreGrade { Poor, Standard, Rich }
+/// <summary>可开采矿藏的运行状态，矿量与位置随存档保存。</summary>
 public sealed class Ore(int id, Vector2 position)
 {
     // Poor is 6,000 rather than 4,000 and rich 15,000 rather than 14,000, because the ore check requires every
@@ -18,6 +25,7 @@ public sealed class Ore(int id, Vector2 position)
     public OreGrade Grade=OreGrade.Standard;
     public int Amount=StandardAmount;
 }
+/// <summary>一个所属方的可变经济状态，由模拟规则统一更新。</summary>
 public sealed class Economy { public Faction Faction; public float SupportReadyAt=90; public float MissileThreatUntil;
     // Superweapon charge, owned by the conduit: StormCharge counts up while it stands powered, StormConduit
     // names the building the charge belongs to, and StormChargedAt is when it last completed (the computer
@@ -26,4 +34,5 @@ public sealed class Economy { public Faction Faction; public float SupportReadyA
     public float NukeCharge; public int NukeSilo=-1; public float NukeChargedAt=-1;
     public float ChronoCharge; public int ChronoChamber=-1; public float ChronoChargedAt=-1;
     public float FieldCharge; public int FieldEmitter=-1; public float FieldChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
+/// <summary>一次射击的观察事件，供表现层生成反馈。</summary>
 public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null,Faction SourceFaction=Faction.Legacy);

@@ -1,5 +1,12 @@
+// AegisDrawing.cs — 绘制 Aegis 装置并计算命中轮廓。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：DrawAegisArt。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 namespace SignalFront;
+// 本分文件负责：绘制 Aegis 装置并计算命中轮廓；与同名 partial 类型共享状态。
 public partial class Main
 {
     private static readonly Vector2[] AegisBase={new(-24,0),new(-12,-8),new(12,-8),new(24,0),new(12,9),new(-12,9)};

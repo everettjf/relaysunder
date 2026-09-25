@@ -1,3 +1,7 @@
+# analyze_ai_log.py — 汇总原生 AI 日志中的请求响应指标；只使用能配对的记录。
+# 学习与使用：先读 summarize 的配对规则，再看文件末尾参数解析；输入游戏日志，输出统计或指定报告。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Summarize a native game's diagnostic log without inferring unlogged queue time.
 
 Usage: python3 tools/analyze_ai_log.py LOG [--start-line N] [--output FILE]
@@ -15,6 +19,7 @@ REQUEST = re.compile(r'OLLAMA_REQUEST unit=(\d+) team=(\d+) at=([\d.]+) (?:since
 RESPONSE = re.compile(r'OLLAMA_APPLIED (\d+) latency=([\d.]+) inputTokens=(\d+) outputTokens=(\d+) prefill=([\d.]+)s generation=([\d.]+)s total=(\d+)')
 REJECT = re.compile(r'OLLAMA_REJECT unit=(\d+) action=(\S+) target=(-?\d+) reason=(.*)')
 
+# 按日志中的请求与响应关联计算指标；未配对记录不进入接受率分母，也不推测没有记录的排队耗时。
 def summarize(lines):
     pending = []
     calls = []

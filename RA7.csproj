@@ -1,3 +1,4 @@
+<!-- RA7.csproj：游戏程序集配置。先读 TargetFramework，再看 EnableDiagnostics 和 Compile Remove；生产与诊断启动器互斥，测试项目单独编译。 学习与运行见 CONTRIBUTING.md 和 tests/README.md。 -->
 <Project Sdk="Godot.NET.Sdk/4.7.2">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>

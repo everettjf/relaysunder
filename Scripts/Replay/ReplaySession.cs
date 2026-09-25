@@ -1,3 +1,9 @@
+// ReplaySession.cs — 维护回放游标、跳转、逐步推进和首次哈希分歧。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：ReplaySession 构造函数、Step、SeekTo、CheckHashes。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.Linq;
 using System.IO;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>维护回放游标、跳转、逐步推进和首次哈希分歧。</summary>
 public sealed class ReplaySession
 {
     public readonly ReplayLog Log;
@@ -72,6 +79,7 @@ public sealed class ReplaySession
         }
         return previous;
     }
+    /// <summary>推进回放一个 tick；版本 2 在输入边界校验哈希，旧协议在模拟推进后校验。</summary>
     public void Step()
     {
         if(Finished)return;
@@ -105,6 +113,7 @@ public sealed class ReplaySession
         CheckHashes();
         if(entryCursor>=Log.Entries.Count&&Sim.TickIndex>=DurationTicks)Finish();
     }
+    /// <summary>比较到期哈希，保留首次分歧及其前置命令；后续分歧不覆盖最有用的定位信息。</summary>
     private void CheckHashes()
     {
         if(hashCursor<Log.Hashes.Count&&Sim.TickIndex>=Log.Hashes[hashCursor].Tick)
@@ -132,6 +141,7 @@ public sealed class ReplaySession
         Finished=true;
         if(Status.Length==0)Status=$"REPLAY_MATCH_OK ticks={Sim.TickIndex} hashes={hashCursor} appliedOrders={Log.Entries.Count}";
     }
+    /// <summary>推进回放一个 tick；版本 2 在输入边界校验哈希，旧协议在模拟推进后校验。</summary>
     public void Step(int ticks){for(int i=0;i<ticks&&!Finished;i++)Step();}
     // " after 00:41 move unit 37 -> (24,18)" for the last recorded order at or before a tick.
     public string DescribePrecedingOrder(int tick)

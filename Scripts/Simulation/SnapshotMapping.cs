@@ -1,11 +1,19 @@
+// SnapshotMapping.cs — 在整个世界与存档之间映射地形、单位、经济和规划状态。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：Snapshot、Restore。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
+// 本分文件负责：在整个世界与存档之间映射地形、单位、经济和规划状态；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
+    /// <summary>捕获独立的世界快照；新增可变状态时同时更新 Restore、哈希和隔离测试。</summary>
     public SavedGame Snapshot(string model = "qwen2.5:7b", bool tactical = true, float gap = 1)
     {
         var explored = new bool[Teams.Length * Width * Height];
@@ -63,6 +71,7 @@ public sealed partial class Simulation
         };
     }
 
+    /// <summary>从已校验存档重建世界并使旧请求版本失效；回放会单独恢复录制所需的版本语义。</summary>
     public static Simulation Restore(SavedGame s)
     {
         var sim = new Simulation(s.MapIndex, expandedMap: s.Version >= 3 && s.ExpandedMap, participants: s.Participants == null ? null : new MatchParticipants(s.Participants, s.SharedAllianceVision, s.Battlefield), adaptiveParticipantLayout: s.AdaptiveParticipantLayout)

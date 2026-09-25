@@ -1,3 +1,7 @@
+# verify_macos_archive.py — 在构建目录之外验证 macOS 归档。
+# 学习与使用：先读参数和 run_game；会解压并实际启动应用，需要适用的 macOS 环境。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Verify our local distribution archive outside the repository working directory."""
 import argparse
 import os

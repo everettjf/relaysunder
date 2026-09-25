@@ -1,3 +1,9 @@
+// SavedGameValidator.cs — 校验存档集合形状、数值范围及单位和所属方交叉引用。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：Validate、ValidateMetadata、ValidateUnits、ValidateParticipants。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.IO;
@@ -13,6 +19,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     private static bool Fin(float n) => float.IsFinite(n);
     private bool Point(Vector2 p) => Fin(p.X) && Fin(p.Y) && Math.Abs(p.X) < Math.Max(100, map.Width + 16) && Math.Abs(p.Y) < Math.Max(100, map.Height + 16);
     private bool AirPoint(Vector2 p) => Fin(p.X) && Fin(p.Y) && p.X >= 0 && p.Y >= 0 && p.X < map.Width && p.Y < map.Height;
+    /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
         if (s.ParticipantRulesRevision is < 0 or > 20)

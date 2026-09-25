@@ -1,3 +1,9 @@
+// UiGlyphAudit.cs — 检查界面图标和字形的显示。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：AuditUiGlyphs。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -17,6 +23,7 @@ namespace SignalFront;
 // a silhouette or flattens the contrast fails here instead of being noticed by eye weeks later.
 public partial class Main
 {
+    /// <summary>图标审计记录的单位类型、矩形区域与矢量标记。</summary>
     private sealed record GlyphBox(Kind Kind,Rect2 Box,bool Vector);
     private async Task AuditUiGlyphs()
     {

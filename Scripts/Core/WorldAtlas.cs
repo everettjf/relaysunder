@@ -1,11 +1,20 @@
+// WorldAtlas.cs — 按固定地理设计生成世界图集，保持旧地图编号与装饰确定性。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：Build。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
 
+/// <summary>地图景观对象种类。</summary>
 public enum LandscapeObjectKind { Pine, Broadleaf, Apartment, Warehouse, Tower, TankFarm, Observatory }
+/// <summary>固定地图景观的位置与外观数据。</summary>
 public sealed record LandscapeObject(LandscapeObjectKind Kind,Vector2 Position,Vector2I Footprint,int Height,int Variant);
+/// <summary>世界图集向大厅展示的地图简介。</summary>
 public sealed record AtlasBrief(string Name,string Description,int Players,TerrainStyle Style,int Geography,int Seed,int CityDensity,int ForestDensity);
 
 // Version-one authored atlas. Seeds decorate authored geographical fields, never simulation RNG.

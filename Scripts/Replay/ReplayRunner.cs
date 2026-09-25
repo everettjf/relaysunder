@@ -1,3 +1,9 @@
+// ReplayRunner.cs — 重建录制世界并按历史协议应用输入，验证确定性。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：ValidateVersion、CreateWorld、ApplyEntry、RecordAndVerify。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,9 +11,11 @@ using System.Linq;
 using System.IO;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>重建录制世界并按历史协议应用输入，验证确定性。</summary>
 public static class ReplayRunner
 {
     public const int TickStep=30;
+    /// <summary>验证受支持协议及参与者时间线；不把旧录制自动升级到当前规则。</summary>
     public static void ValidateVersion(ReplayLog log)
     {
         if(log.Version is not (1 or 2))throw new InvalidDataException("Unsupported replay version.");
@@ -21,6 +29,7 @@ public static class ReplayRunner
                 throw new InvalidDataException("Invalid participant replay timeline.");
         }
     }
+    /// <summary>优先恢复录制起始快照，并撤销正常读档的请求版本递增，以重现原始输入版本。</summary>
     public static Simulation CreateWorld(ReplayLog log)
     {
         if(!string.IsNullOrEmpty(log.InitialSnapshot))
@@ -34,6 +43,7 @@ public static class ReplayRunner
         }
         return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty,ExpandingBuildArea=false,WideConstructionArea=false,VehicleFootprints=false,PrismTechnology=false};
     }
+    /// <summary>按记录协议解释一条外部输入；非法所属方、参数或无法应用的历史操作应使验证失败。</summary>
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {
         IBattleCommands commands=new BattleCommands(sim);

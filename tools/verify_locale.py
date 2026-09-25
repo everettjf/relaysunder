@@ -1,3 +1,7 @@
+# verify_locale.py — 检查翻译表、文本调用与字体覆盖。
+# 学习与使用：先读 collect 和字形检测；修改文案后运行，字形检查需要额外字体依赖。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Validate the bilingual interface: the table, the face that draws it, and its use.
 
 What fails (a real defect, never a style preference):

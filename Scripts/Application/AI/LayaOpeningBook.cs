@@ -1,7 +1,14 @@
+// LayaOpeningBook.cs — 按阵营选择经过版本固定的 Laya 开局生产计划。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：For。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System.Linq;
 
 namespace SignalFront;
 
+/// <summary>Laya 开局的生产偏好值，按阵营从固定开局表取得。</summary>
 public sealed record LayaOpeningPlan(string Production,string Evidence);
 
 // Conservative, versioned self-play prior. These two counters changed a loss

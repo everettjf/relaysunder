@@ -1,8 +1,15 @@
+// BuildingPicking.cs — 结合建筑图像和实际轮廓处理命中、选择与目录缩略图。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：RawBuildingSprite、BuildingSprite、CatalogThumbnail、DrawBuildingSprite。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
 
+// 本分文件负责：结合建筑图像和实际轮廓处理命中、选择与目录缩略图；与同名 partial 类型共享状态。
 public partial class Main
 {
     private readonly Dictionary<Texture2D,Image> buildingHitImages=new();

@@ -1,3 +1,7 @@
+# build_identity.py — 把导出绑定到构建前源码快照与实际应用字节。
+# 学习与使用：先读 source_snapshot 和 app_snapshot，再读 verified_identity；导出与打包流程用它验证身份。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Bind a macOS export to its pre-build source snapshot and exact app contents."""
 import argparse
 import datetime
@@ -18,6 +22,7 @@ def digest(path):
     return sha.hexdigest()
 
 
+# 记录受版本控制及未忽略文件的内容身份；同时保留 revision 和 dirty，不能只用提交号识别构建输入。
 def source_snapshot(root):
     def git(*args):
         return subprocess.check_output(['git', *args], cwd=root)
@@ -36,6 +41,7 @@ def source_snapshot(root):
     }
 
 
+# 逐文件记录应用包内容和符号链接目标；空包拒绝作为有效导出。
 def app_snapshot(app):
     files = {}
     for path in sorted(app.rglob('*')):
@@ -48,6 +54,7 @@ def app_snapshot(app):
     return files
 
 
+# 把实际应用字节与已封存身份比较；不一致时要求重新导出，不能靠更新说明绕过。
 def verified_identity(app):
     identity = json.loads(IDENTITY.read_text())
     if identity.get('app_files') != app_snapshot(app):

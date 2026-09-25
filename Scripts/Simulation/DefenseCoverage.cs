@@ -1,8 +1,15 @@
+// DefenseCoverage.cs — 从已探索地形估计防御覆盖，避免读取隐藏敌情。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：DefenseCoverage。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
+// 本分文件负责：从已探索地形估计防御覆盖，避免读取隐藏敌情；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     // Cell-center estimates from explored terrain only, never enemy-unit knowledge.

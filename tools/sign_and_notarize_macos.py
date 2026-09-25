@@ -1,3 +1,7 @@
+# sign_and_notarize_macos.py — 执行 macOS 签名、公证及后续验证。
+# 学习与使用：先读 main 与 signable_files；需要真实凭据并会修改应用和调用外部公证服务。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Sign and notarize the local macOS build with a Developer ID, then re-verify it.
 
 This is the step that turns an ad-hoc signed development build into one Gatekeeper accepts on

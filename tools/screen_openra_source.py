@@ -1,3 +1,7 @@
+# screen_openra_source.py — 对源码做启发式相似性筛查。
+# 学习与使用：先读 lines 和比较阈值；无匹配只表示未命中筛查，不能作为来源许可结论。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Heuristic source comparison; absence of matches is not provenance clearance."""
 import argparse,json,re,subprocess
 from pathlib import Path

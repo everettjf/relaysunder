@@ -1,3 +1,7 @@
+# prepare_app_icon.py — 在 macOS 图标网格中合成应用图标并检查尺寸。
+# 学习与使用：先读 grid_problems、verify 和 compose；输入输出及依赖以命令参数为准。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Compose the macOS app icon onto Apple's icon grid.
 
 macOS does not mask app icons. Unlike iOS, the artwork has to *be* the rounded icon shape,

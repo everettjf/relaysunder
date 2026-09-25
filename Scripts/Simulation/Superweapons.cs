@@ -1,3 +1,9 @@
+// Superweapons.cs — 推进风暴装置的充能、施放预告和区域打击。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：TickStormCharge、CastStorm、TickStorms、StrikeStorm。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -9,6 +15,7 @@ namespace SignalFront;
 // cutting its power, and the charge only advances while the conduit is powered, so a blackout is a real
 // counter rather than a pause. Everything here is deterministic: no random numbers, so replays agree.
 public sealed record StormStrike(int Team,int Caster,Vector2 Target,float Activates,float Ends,float NextPulse,int Pulses);
+// 本分文件负责：推进风暴装置的充能、施放预告和区域打击；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     public const float StormChargeSeconds=300f,StormBuildUp=3f,StormDuration=6f,StormPulseInterval=1.5f;

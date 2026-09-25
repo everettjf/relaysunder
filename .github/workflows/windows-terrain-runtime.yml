@@ -1,3 +1,7 @@
+# Windows CI：纯规则 → 边界与文档 → 构建导入 → 运行审计 → 生产编译。
+# 学习与维护：先读 CONTRIBUTING.md 和 tests/README.md，再看各步骤的失败条件。
+# 引擎下载摘要与版本必须成对更新；日志由最后的 artifact 步骤保留。
+
 name: Offline correctness and Windows runtime
 
 on:

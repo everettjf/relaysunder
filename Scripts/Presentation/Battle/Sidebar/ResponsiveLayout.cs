@@ -1,6 +1,13 @@
+// ResponsiveLayout.cs — 在窗口尺寸变化时重新安排战斗界面。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：ApplyResponsiveLayout。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Linq;
 namespace SignalFront;
+// 本分文件负责：在窗口尺寸变化时重新安排战斗界面；与同名 partial 类型共享状态。
 public partial class Main
 {
     private Vector2 ScreenSize=>GetViewportRect().Size;

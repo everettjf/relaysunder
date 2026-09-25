@@ -1,3 +1,9 @@
+// SkirmishCompare.cs — 汇总两轮脚本对战的胜负、时间和录制差异。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：Parse、RecordingLog、Recording、Build。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -19,6 +25,7 @@ public sealed class SkirmishComparison
     public string Summary()=>$"compared {Compared}: same {Same}, timeline moved {TimelineMoved}, outcome changed {OutcomeChanged}, order counts changed {OrderCountsChanged}, recorded runs differing {MatchesDiffering}, missing {MissingOld}+{MissingNew}"+
         (TimelineMoved>0?$", largest shift {LargestShiftSeconds:F1}s ({LargestShiftMatch})":"");
 }
+/// <summary>同一对战场景在两轮基准中的比较记录。</summary>
 public sealed class SkirmishComparisonRow
 {
     public string Difficulty="",Map="",Faction="",Status="";
@@ -30,10 +37,12 @@ public sealed class SkirmishComparisonRow
     // recordings were identical for their whole length.
     public int FirstDifferentTick=-1;
 }
+/// <summary>汇总两轮脚本对战的胜负、时间和录制差异。</summary>
 public static class SkirmishCompare
 {
     private static readonly JsonSerializerOptions Options=new(){WriteIndented=true,IncludeFields=true,PropertyNameCaseInsensitive=true};
 
+    /// <summary>遭遇战比较读取和汇总的结果数据。</summary>
     private sealed class Result
     {
         public string? type{get;set;}

@@ -1,3 +1,7 @@
+# test_build_identity.py — 回归检查导出身份与文件字节一致性。
+# 学习与使用：先读 BuildIdentityTests；通过 unittest 运行，不需要实际发布应用。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 import json
 import pathlib
 import subprocess

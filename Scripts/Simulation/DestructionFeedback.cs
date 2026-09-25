@@ -1,8 +1,16 @@
+// DestructionFeedback.cs — 执行伤害并记录摧毁反馈，区分领域结果与观测计数。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：ApplyDamage。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 namespace SignalFront;
+/// <summary>单位摧毁事件的时间、位置与表现数据。</summary>
 public sealed record Destruction(int Id,Vector2 Position,Kind Kind,bool Building,float At,int SeenBy);
+// 本分文件负责：执行伤害并记录摧毁反馈，区分领域结果与观测计数；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     public const float DestructionDuration=2.4f;

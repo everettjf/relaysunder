@@ -1,3 +1,9 @@
+// JevDriver.cs — 轮询外部选择服务并在游戏线程消费结果，管理代理请求生命周期。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Tick。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,6 +12,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
+/// <summary>轮询外部选择服务并在游戏线程消费结果，管理代理请求生命周期。</summary>
 public sealed class JevDriver : IDisposable
 {
     public AgentSession Session { get; }

@@ -1,3 +1,4 @@
+<!-- 矢量图标源。使用前检查 project.godot 中实际配置的图标路径；素材来源与修改约定见 Assets/README.md。 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
 <rect x="8" y="8" width="240" height="240" rx="54" fill="#0b141c"/>
 <path d="M128 54 214 106 128 159 42 106Z" fill="#203b45" stroke="#61e5cc" stroke-width="8"/>

@@ -1,6 +1,13 @@
+// DefenseGuidance.cs — 只依据本方和可见敌情生成建议，不自动下令。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：Observe、Heading、Counter、Debrief。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System.Linq;
 namespace SignalFront;
 
+/// <summary>用于生成基地防御建议的可见威胁摘要。</summary>
 public enum HomeThreat { None, Aircraft, Siege, Armor, Infantry }
 
 // Player advice uses only their own forces and currently visible contacts. It never gives orders.

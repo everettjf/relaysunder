@@ -1,3 +1,7 @@
+# verify_map_previews.py — 核对地图预览与生成时源码摘要。
+# 学习与使用：先读 digest 和记录分支；通常只读，记录模式仅在重新生成预览后使用。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Verify that cached map screenshots match the authored renderer and map data.
 
 Run with --record immediately after ./run -- --generate-map-previews when visual sources change.

@@ -1,4 +1,8 @@
 #!/bin/sh
+# run — 统一的 macOS 源码启动入口。
+# 学习与使用：从帮助分支读起，再进入 run-macos.command；原样传递 Godot 参数。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -eu
 case "${1-}" in
   -h|--help)

@@ -1,11 +1,19 @@
+// DirectionalAtlas.cs — 加载并校验方向图集，提供帧区域与 alpha 命中查询。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：Load、Hit。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
 namespace SignalFront;
+/// <summary>加载并校验方向图集，提供帧区域与 alpha 命中查询。</summary>
 internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Columns, int Frame, float LogicalSize)
 {
+    /// <summary>加载元数据与纹理并校验方向帧布局；资源契约不一致时应在加载处暴露。</summary>
     public static DirectionalAtlas Load(string directory, string label)
     {
         using var document = JsonDocument.Parse(FileAccess.GetFileAsString(directory + "atlas-v1.json"));
@@ -21,6 +29,7 @@ internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Colu
     }
 
     public Rect2 Region(int frame) => new(new Vector2(frame % Columns, frame / Columns) * Frame, Vector2.One * Frame);
+    /// <summary>将局部命中位置换算到对应方向帧，并以 alpha 检查可见轮廓。</summary>
     public bool Hit(Vector2 centeredPoint, int frame, Dictionary<Texture2D, Image> masks)
     {
         var local = centeredPoint + Vector2.One * LogicalSize * .5f;

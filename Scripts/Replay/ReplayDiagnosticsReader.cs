@@ -1,3 +1,9 @@
+// ReplayDiagnosticsReader.cs — 加载诊断包并生成报告所需的简短说明。
+// 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
+// 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。
+// 阅读入口：Load、Newest、Summary。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>加载诊断包并生成报告所需的简短说明。</summary>
 public static class ReplayDiagnosticsReader
 {
     private static readonly JsonSerializerOptions Options=new(){PropertyNameCaseInsensitive=true};

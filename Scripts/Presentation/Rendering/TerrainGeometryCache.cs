@@ -1,3 +1,9 @@
+// TerrainGeometryCache.cs — 拥有地形几何与复用缓冲，按世界和地图状态失效重建。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：Ensure、Invalidate、BuildTerrainVariation。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -10,6 +16,7 @@ internal sealed class TerrainGeometryCache
     private Simulation sim=null!;
     private int rockCount=-1;
     private bool legacyBiomes;
+    /// <summary>标记几何缓存失效；世界或地形变化后由下一次 Ensure 重建。</summary>
     public void Invalidate()=>rockCount=-1;
     private const float MesaStep=18f;
     private const int MaxRamps=64,MaxDecals=280,MaxSpeckle=900;
@@ -33,6 +40,7 @@ internal sealed class TerrainGeometryCache
     public Vector2[] terrainVariationWorld=Array.Empty<Vector2>(),terrainVariationScreen=Array.Empty<Vector2>();
     public Color[] terrainVariationColors=Array.Empty<Color>();
     public int[] terrainVariationIndices=Array.Empty<int>();
+    /// <summary>地形装饰的缓存几何条目。</summary>
     public readonly struct Decal
     {
         public readonly Vector2 Position;
@@ -64,6 +72,7 @@ internal sealed class TerrainGeometryCache
             terrainVariationIndices[offset++]=a;terrainVariationIndices[offset++]=d;terrainVariationIndices[offset++]=c;
         }
     }
+    /// <summary>在缓存身份不匹配时重建地形几何，匹配时复用已有数组。</summary>
     public bool Ensure(Simulation world,bool legacyPlanetaryBiomes)
     {
         // Rocks are editable in diagnostic fixtures, so a changed rock count rebuilds the mesas.

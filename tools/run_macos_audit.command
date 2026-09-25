@@ -1,4 +1,8 @@
 #!/bin/bash
+# run_macos_audit.command — 在 macOS 中启动指定原生诊断。
+# 学习与使用：先读参数及日志路径；需要桌面窗口的审计应在原生会话中运行。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -euo pipefail
 ra7_root="$(cd "$(dirname "$0")/.." && pwd)"
 ra7_binary="$ra7_root/dist/Orbiraze.app/Contents/MacOS/Orbiraze"

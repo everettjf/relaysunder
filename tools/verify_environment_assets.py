@@ -1,3 +1,7 @@
+# verify_environment_assets.py — 检查环境图集安全性与材质连续性。
+# 学习与使用：先读资源路径与断言；输入是保留的源素材，不修改图像。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Check atlas safety and material continuity for the original environment kit."""
 import json
 from pathlib import Path

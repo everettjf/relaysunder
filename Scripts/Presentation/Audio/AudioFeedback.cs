@@ -1,8 +1,15 @@
+// AudioFeedback.cs — 把可见战斗事件转成音效，并处理离局与退出前的录制保存。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：ShotCue、Voice、Pcm、HandleSystemQuit。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
+/// <summary>生成战斗反馈所需的 PCM 音频采样。</summary>
 public static class SoundSynthesis
 {
     // Weapon fire is separated by the shooter's kind so a rifle crack, a tank cannon, a rocket
@@ -78,6 +85,7 @@ public static class SoundSynthesis
         return bytes;
     }
 }
+// 本分文件负责：把可见战斗事件转成音效，并处理离局与退出前的录制保存；与同名 partial 类型共享状态。
 public partial class Main
 {
     private readonly Dictionary<string,AudioStreamWav> cues=new();

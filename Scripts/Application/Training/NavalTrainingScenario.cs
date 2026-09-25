@@ -1,7 +1,14 @@
+// NavalTrainingScenario.cs — 构造海军训练世界并推进训练阶段。
+// 学习顺序：Scripts/Application/Battle/BattleSession.cs → Commands/BattleCommand.cs → 当前文件。
+// 使用方式：通过会话连接命令、查询或训练流程；保持编排与 Godot 控件、具体传输实现分离。
+// 阅读入口：NavalTrainingScenario、Advance。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Linq;
 namespace SignalFront;
 
+/// <summary>构造海军训练世界并推进训练阶段。</summary>
 internal sealed class NavalTrainingScenario
 {
     public Simulation World { get; }

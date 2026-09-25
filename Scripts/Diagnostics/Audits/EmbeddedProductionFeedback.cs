@@ -1,7 +1,14 @@
+// EmbeddedProductionFeedback.cs — 验证生产进度反馈与混合生产建筑命令。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：AuditProductionFeedback、AuditMixedProducerOrders。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 
 namespace SignalFront;
+// 本分文件负责：验证生产进度反馈与混合生产建筑命令；与同名 partial 类型共享状态。
 public partial class Main
 {
     private void AuditProductionFeedback()

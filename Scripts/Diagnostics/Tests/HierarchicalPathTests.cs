@@ -1,3 +1,9 @@
+// HierarchicalPathTests.cs — 回归验证：构建分层寻路图、簇入口与阻挡版本缓存。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Linq;
 using Godot;
@@ -8,6 +14,7 @@ namespace SignalFront;
 // deterministic rather than rot silently until someone measures it again.
 public static class HierarchicalPathTests
 {
+    /// <summary>回归验证：构建分层寻路图、簇入口与阻挡版本缓存；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
         var sim=new Simulation(3,expandedMap:true){ComputerEnabled=false};

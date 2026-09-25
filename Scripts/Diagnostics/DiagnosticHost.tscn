@@ -1,3 +1,6 @@
+; 开发自检场景壳；绑定 DiagnosticHost.cs，由 tests/README.md 中的命令启动。
+; 学习与维护：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 [gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://Scripts/Diagnostics/DiagnosticHost.cs" id="1"]
 [node name="DiagnosticHost" type="Node"]

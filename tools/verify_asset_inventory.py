@@ -1,3 +1,7 @@
+# verify_asset_inventory.py — 检查保留素材清单与来源记录是否完整。
+# 学习与使用：先读参数与清单字段规则；文件存在不等于已经获得权利或完成视觉验收。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Validate the retained source-asset inventory, not legal rights or imported PCK bytes.
 
 A record may carry "origin": "third-party-placeholder" for artwork that is only being used while a

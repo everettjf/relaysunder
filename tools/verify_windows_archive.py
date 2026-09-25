@@ -1,3 +1,7 @@
+# verify_windows_archive.py — 在导出目录外核对 Windows 归档字节。
+# 学习与使用：先读参数和解压验证；不会运行 Windows 二进制。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Verify Windows package bytes outside the build folder; does not run Windows code."""
 import hashlib, json, pathlib, stat, struct, tempfile, zipfile
 root=pathlib.Path(__file__).resolve().parents[1]

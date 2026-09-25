@@ -1,8 +1,15 @@
+// AiScheduling.cs — 按等待时间与紧急程度选择 AI 请求批次，限制饥饿与重复抢占。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Next。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 namespace SignalFront;
+/// <summary>按等待时间与紧急程度选择 AI 请求批次，限制饥饿与重复抢占。</summary>
 public static class AiScheduling
 {
     // Bounded urgency bonus lets old requests overtake repeatedly urgent units.

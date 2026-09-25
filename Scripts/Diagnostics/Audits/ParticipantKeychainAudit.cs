@@ -1,3 +1,9 @@
+// ParticipantKeychainAudit.cs — 验证参与者凭据在系统存储中的读写。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.IO;
@@ -7,9 +13,11 @@ using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+/// <summary>验证参与者凭据在系统存储中的读写。</summary>
 public static class ParticipantKeychainAudit
 {
     private const string Fixture="/private/tmp/ra7-participant-keychain-audit.json";
+    /// <summary>跨进程凭据审计保存的引用与摘要，不包含密钥原文。</summary>
     private sealed record Saved(string Reference,string Digest);
     private static string Digest(string value)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
     public static async Task Run(SceneTree tree,string phase)

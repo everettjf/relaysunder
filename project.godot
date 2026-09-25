@@ -1,3 +1,6 @@
+; Godot 项目入口与窗口、渲染配置；先看 application/main_scene，再读 Scripts/Main.cs。
+; 学习与维护：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 config_version=5
 [application]
 config/name="Orbiraze"

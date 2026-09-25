@@ -1,3 +1,7 @@
+# prepare_icon_alpha.py — 提取选定图标的外部透明边界。
+# 学习与使用：先读固定输入输出路径与边缘连通遍历；脚本会生成图像，不是只读校验器。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """User-authorized, exterior-only alpha extraction for the selected sunset icon.
 
 Preserves every RGB sample and every interior pixel. Only near-black neutral

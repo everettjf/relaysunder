@@ -1,8 +1,15 @@
+// TranslationCatalog.cs — 提供不依赖引擎资源的文本查找、格式化与英文回退。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：Add、Translate。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 
 namespace SignalFront;
 
+/// <summary>支持的界面语言标识。</summary>
 public enum GameLanguage { English, SimplifiedChinese }
 
 // Text lookup has no dependency on Godot resources, fonts, controls or filesystem IO.

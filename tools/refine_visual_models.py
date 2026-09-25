@@ -1,3 +1,7 @@
+# refine_visual_models.py — 为既有 Blender 模型添加次级结构。
+# 学习与使用：先读 refine_models；由离线渲染流程调用，需保留方向帧和武器锚点契约。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Authored secondary structures for the colorful RTS asset library.
 
 All components bake into existing layers. Nothing changes the runtime pivots,

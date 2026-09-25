@@ -1,11 +1,19 @@
+// ParticipantSimulationTests.cs — 回归验证：构造多参与者战场、出生布局与席位生命周期。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Run、Benchmark。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 using System.Text.Json;
 
 namespace SignalFront;
+/// <summary>回归验证：构造多参与者战场、出生布局与席位生命周期。</summary>
 public static class ParticipantSimulationTests
 {
+    /// <summary>回归验证：构造多参与者战场、出生布局与席位生命周期；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
         for(int count=2;count<=6;count++)

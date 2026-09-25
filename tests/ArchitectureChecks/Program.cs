@@ -1,3 +1,9 @@
+// Program.cs — 运行 Roslyn 架构边界与违规夹具检查。
+// 学习顺序：tests/README.md → tests/ArchitectureChecks/ArchitectureChecks.csproj → 当前入口。
+// 使用方式：运行项目并传入仓库根目录；先检查规则夹具，再检查 Debug 和 Production 的语义边界。
+// 阅读入口：文件中的顶层执行流程。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

@@ -1,3 +1,7 @@
+# visual_coverage.py — 按现代兵种目录盘点实际美术覆盖。
+# 学习与使用：先读目录解析与输出清单；来源存在和人工审阅通过是独立状态。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Inventory every available modern roster variant and its actual source artwork.
 
 This is a coverage manifest, not a claim of visual acceptance. Review status is kept

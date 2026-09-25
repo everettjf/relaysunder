@@ -1,7 +1,14 @@
+// AirControlsFixture.cs — 构造可重复的空军控制操作场景。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：StartAirControlsFixture。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Linq;
 namespace SignalFront;
 
+// 本分文件负责：构造可重复的空军控制操作场景；与同名 partial 类型共享状态。
 public partial class Main
 {
     private void StartAirControlsFixture()

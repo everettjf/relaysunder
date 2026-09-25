@@ -1,3 +1,9 @@
+// ReplayBenchmark.cs — 录制并验证多地图对局，同时故意丢弃输入检查分歧检测。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.Linq;
 using System.IO;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>录制并验证多地图对局，同时故意丢弃输入检查分歧检测。</summary>
 public static class ReplayBenchmark
 {
     public static int Run()

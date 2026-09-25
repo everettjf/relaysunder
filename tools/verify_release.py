@@ -1,3 +1,7 @@
+# verify_release.py — 按顺序执行本地发布门禁并汇总状态。
+# 学习与使用：先读 gate 和 main；会构建并运行审计，不能代替无法在本机执行的平台验收。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Run every release gate in order and print one line per gate.
 
 The gates live in several tools and audits; this runs them as a single reproducible sweep so "is this commit
@@ -34,6 +38,7 @@ def benchmark_lines(path, returncode):
     return lines
 
 
+# 运行一个门禁并记录退出状态与耗时；后续汇总必须区分失败和未执行。
 def gate(name, command, timeout, headless, root, cwd=None, required_markers=()):
     printable = " ".join(str(part) for part in command)
     started = time.monotonic()

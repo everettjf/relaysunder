@@ -1,3 +1,7 @@
+# visual_contact_sheet.py — 从实际运行时素材生成审阅联系表。
+# 学习与使用：先读输入列表和输出路径；需要图像依赖，只生成审阅文件。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Assemble actual runtime sprites for visual review; never modifies source assets."""
 import argparse
 import json

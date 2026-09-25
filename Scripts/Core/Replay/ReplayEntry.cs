@@ -1,3 +1,9 @@
+// ReplayEntry.cs — 定义带 tick、单位、动作与目标的外部输入记录。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：ReplayEntry。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 
 namespace SignalFront;

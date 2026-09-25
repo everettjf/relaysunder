@@ -1,4 +1,11 @@
+// Combat.cs — 定义武器对目标层的适用性、装填与伤害计算。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：Role。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 namespace SignalFront;
+/// <summary>定义武器对目标层的适用性、装填与伤害计算。</summary>
 public static class Combat
 {
     public const string FragmentationDescription="Fragmentation rounds: Bastion raiders deal half damage to other hostile infantry within 0.65 tiles of their surface target. Vehicles, buildings, aircraft and allies take no splash damage. Spread infantry or use anti-air to counter them.";

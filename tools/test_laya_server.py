@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# test_laya_server.py — 验证 Laya 桥接的协议压缩与候选选择。
+# 学习与使用：先读 LayaBridgeTests；不加载模型权重的契约测试。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """No-weight contract checks for the optional Laya MLX bridge."""
 import sys
 from pathlib import Path

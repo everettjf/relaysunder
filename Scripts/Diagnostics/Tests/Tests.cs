@@ -1,11 +1,19 @@
+// Tests.cs — 汇集规则回归测试并输出成功数量与失败状态。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
+/// <summary>开发自检总入口；依次运行套件并把断言失败转成进程退出结果。</summary>
 public static class Tests
 {
+    /// <summary>依次运行登记的回归套件，统计断言结果并设置场景树退出状态；live 控制额外的真实服务检查。</summary>
     public static async Task Run(SceneTree tree,bool live)
     {
         int count=0;

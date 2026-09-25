@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# clean_sprite_alpha.py — 按指定模式清理图像透明度，保留 RGB。
+# 学习与使用：先读 clean 的连通边界规则；选择输入输出路径并逐张审阅结果。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Approved alpha-only cleanup of generated sprites. Never changes RGB channels.
 
 Use --mode residue for real RGBA images; --mode neutral-border for an RGB
@@ -14,6 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter
 
 
+# 仅修改透明度；连通背景模式可能误认贴边浅色物体，因此输出必须人工审阅。
 def clean(source, mode, floor=165, tolerance=18, seeds=()):
     image = source.convert('RGBA')
     if mode == 'residue':

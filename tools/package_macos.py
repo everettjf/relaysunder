@@ -1,3 +1,7 @@
+# package_macos.py — 打包已经验证的本地 macOS 导出和声明文件。
+# 学习与使用：先读参数和构建身份检查；会生成归档，导出、签名和发布各有独立入口。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Package a verified local export with notices; does not sign or publish it."""
 import datetime
 import hashlib

@@ -1,3 +1,9 @@
+// ReplayStorage.cs — 预览并执行回放及诊断文件的显式保留策略。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：ApplyRetention、LoadPolicy、SavePolicy、Describe。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.IO;
@@ -8,6 +14,7 @@ namespace SignalFront;
 // output directory): nothing deletes a player's recordings behind their back.
 public static class ReplayStorage
 {
+    /// <summary>一次显式清理操作的结果统计。</summary>
     public readonly record struct PruneResult(int Deleted,long FreedBytes,long RemainingBytes);
     private static PruneResult ApplyRetention(string directory,int keepNewest,long maxBytes,bool delete)
     {
@@ -36,6 +43,7 @@ public static class ReplayStorage
     // The retention policy lives in a small config file so it can be changed without a rebuild; the defaults
     // keep 50 recordings and 20 of each kind of side-car report.
     private const string PolicyPath="user://replay-storage.cfg";
+    /// <summary>回放与诊断文件的保留策略配置。</summary>
     public readonly record struct Policy(int KeepReplays,int KeepSidecars,long MaxBytes,int KeepBenchmark=200);
     public static Policy LoadPolicy()
     {

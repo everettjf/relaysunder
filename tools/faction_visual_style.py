@@ -1,3 +1,7 @@
+# faction_visual_style.py — 为离线美术管线提供统一阵营配色。
+# 学习与使用：先读 load_style 和 linear_rgb；Blender 的线性颜色与运行时 sRGB 不可直接混用。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Shared sRGB art-direction configuration for the offline asset pipeline.
 
 Godot consumes the same JSON in FactionVisualStyle.cs. Blender shader inputs are

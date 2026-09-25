@@ -1,14 +1,23 @@
+// BattleSidebar.cs — 构建战斗侧栏、目录分类与手动命令区。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：SectionFor、SelectCatalog、BeginGroundTarget、SetupBattleSidebar。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Linq;
 namespace SignalFront;
+// 本分文件负责：构建战斗侧栏、目录分类与手动命令区；与同名 partial 类型共享状态。
 public partial class Main
 {
+    /// <summary>侧栏目录的分类标识。</summary>
     private enum CatalogSection { Structures,Defenses,Infantry,Vehicles }
     private CatalogSection catalogSection;
     private Button defenseModeButton=null!,infantryModeButton=null!;
     private Button moveControlButton=null!,attackControlButton=null!,stopControlButton=null!,guardControlButton=null!,deployControlButton=null!,scatterControlButton=null!,strategyButton=null!;
     private Control strategyPanel=null!,radarLayer=null!;
     private Label controlState=null!;
+    /// <summary>当前需要世界坐标选点的操作种类。</summary>
     private enum GroundTarget { None,Move,Attack }
     private GroundTarget groundTarget;
     private bool attackMove {get=>groundTarget==GroundTarget.Attack;set=>groundTarget=value?GroundTarget.Attack:GroundTarget.None;}

@@ -1,3 +1,9 @@
+// BattleRenderer.cs — 按稳定顺序提交单位绘制并处理遮挡与覆盖层。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：OrderUnits、DrawUnits。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -32,6 +38,7 @@ internal interface IBattleUnitArt
     void DrawWreck(Vector2 point);
 }
 
+/// <summary>按稳定顺序提交单位绘制并处理遮挡与覆盖层。</summary>
 internal sealed class BattleRenderer
 {
     private readonly List<Unit> ordered=new();
@@ -50,6 +57,7 @@ internal sealed class BattleRenderer
         return ordered;
     }
 
+    /// <summary>集中处理单位排序与绘制提交，覆盖层在其既定阶段绘制以维持遮挡关系。</summary>
     public void DrawUnits(IEnumerable<Unit> units,CanvasItem canvas,BattleCameraTransform camera,
         Vector2 screenSize,IReadOnlySet<int> selected,int localOwner,IBattleUnitArt art,FrameMetrics metrics,
         ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays)

@@ -1,11 +1,20 @@
+// Content.cs — 维护单位与建筑的只读基础目录和属性定义。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：CombatLayer、Definition、Content。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 namespace SignalFront;
+/// <summary>武器与目标的战斗层分类，用于判断是否能够交战。</summary>
 [System.Flags]
 public enum CombatLayer { None=0, Ground=1, Air=2, Missile=4 }
+/// <summary>单位或建筑的基础属性值，供内容目录与规则共同读取。</summary>
 public sealed record Definition(string Name, int Cost, float Seconds, float Health, int Power = 0, Kind? Producer = null,
     CombatLayer Layer=CombatLayer.Ground,CombatLayer Targets=CombatLayer.None,Kind? Prereq=null,Faction? Owner=null);
+/// <summary>维护单位与建筑的只读基础目录和属性定义。</summary>
 public static class Content
 {
     // 40-credit batches: close-refinery income is bounded near $1,000/min per miner.

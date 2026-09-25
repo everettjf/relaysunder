@@ -1,7 +1,14 @@
+// MissileDefenseTests.cs — 回归验证：推进来袭导弹探测与拦截规则。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Fixture、Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 namespace SignalFront;
+/// <summary>回归验证：推进来袭导弹探测与拦截规则。</summary>
 public static class MissileDefenseTests
 {
     private static (Simulation Sim,Unit Defense,Unit Target,Unit Power) Fixture()
@@ -10,7 +17,9 @@ public static class MissileDefenseTests
         var power=sim.Spawn(0,Kind.PowerPlant,new(5,12));var target=sim.Spawn(0,Kind.Refinery,new(8,8));var defense=sim.Spawn(0,Kind.Aegis,new(8,10));sim.RefreshVision();
         return(sim,defense,target,power);
     }
+    /// <summary>按固定 30 Hz 推进夹具世界，供后续断言观察拦截结果。</summary>
     private static void Run(Simulation sim,int frames=100){for(int i=0;i<frames;i++)sim.Tick(1f/30);}
+    /// <summary>回归验证：推进来袭导弹探测与拦截规则；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
         var single=Fixture();single.Sim.Shells.Add(new(1,new(14,8),single.Target.Position,0,3,true));Run(single.Sim);

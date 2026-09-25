@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# laya_server.py — 提供本地 Laya MLX 到 Jev 协议的桥接。
+# 学习与使用：先读 compact_state、select_options 和 make_handler；依赖及启动步骤见 docs/LAYA_LOCAL.md。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Local, loopback-only Jev-compatible bridge for the Laya MLX decision model.
 
 Install laya-mlx in a Python 3.11+ virtual environment, cache a checkpoint once,
@@ -288,6 +292,7 @@ def compact_questions(raw, state):
     return questions
 
 
+# 把模型与配置绑定到 HTTP 处理器；候选压缩只能筛选游戏提供的合法选项。
 def make_handler(agent):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -336,6 +341,7 @@ def make_handler(agent):
     return Handler
 
 
+# 检查启动参数后加载模型并运行本地服务；权重和依赖准备见模块说明。
 def main():
     global MODEL
     parser = argparse.ArgumentParser(description=__doc__)

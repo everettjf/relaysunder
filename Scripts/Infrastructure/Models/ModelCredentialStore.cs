@@ -1,3 +1,9 @@
+// ModelCredentialStore.cs — 通过系统凭据存储读写模型密钥，避免写入配置或命令参数。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：Query、Read、Write、Delete。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;

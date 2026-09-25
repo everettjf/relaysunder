@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# verify_sprite_assets.py — 只读检查建筑源图像的尺寸与透明度。
+# 学习与使用：先读 inspect 再读 main；需要 Pillow，失败应修复源素材后重新导入。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Check source building sprites before import. Requires Pillow; never edits images."""
 import argparse
 from pathlib import Path

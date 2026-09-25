@@ -1,3 +1,7 @@
+# probe_ai_schema.py — 把已记录模型请求重新发送到本地服务以比较格式。
+# 学习与使用：先读参数和请求变体；输入含 AI_REQUEST_PAYLOAD 的开发日志，会实际调用模型服务。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Replay a developer AI_REQUEST_PAYLOAD against local Ollama, changing format only.
 
 Diagnostic evidence, not a gameplay validator or autonomous fallback.

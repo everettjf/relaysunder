@@ -1,3 +1,4 @@
+<!-- ArchitectureChecks.csproj：Roslyn 架构检查可执行项目。使用当前 SDK 自带编译器程序集，目标框架随 SDK 主版本选择。 学习与运行见 CONTRIBUTING.md 和 tests/README.md。 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

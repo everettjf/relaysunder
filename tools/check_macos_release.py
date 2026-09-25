@@ -1,3 +1,7 @@
+# check_macos_release.py — 只读检查 macOS 分发的技术前提。
+# 学习与使用：先读 inspect 再读 main；签名、公证与游戏体验验收是不同证据。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Read-only public macOS distribution preflight; does not sign, upload or alter app.
 
 Exit 0 means only the technical distribution checks passed, never gameplay acceptance.

@@ -1,3 +1,9 @@
+// ParticipantModelRuntime.cs — 为多个参与者安排模型请求、预算、取消与主线程结果应用。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：ParticipantModelRuntime、Disable、Cancel、Tick。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+/// <summary>单席位模型调度的运行状态，包括请求生命周期与预算记录。</summary>
 public sealed class ParticipantModelState
 {
     public int Owner { get; init; }
@@ -88,6 +95,7 @@ public sealed class ParticipantModelRuntime : IDisposable
         state.Pending = null;
     }
 
+    /// <summary>由游戏线程推进调度和结果应用；服务端只接收已捕获的请求，不能访问实时世界。</summary>
     public void Tick()
     {
         if (disposed)
@@ -285,6 +293,7 @@ public sealed class ParticipantModelRuntime : IDisposable
         }
     }
 
+    /// <summary>结束运行器持有的请求与资源；会话切换时应停止旧运行器。</summary>
     public void Dispose()
     {
         if (disposed)

@@ -1,3 +1,9 @@
+// TacticsRequestBuilder.cs — 在游戏线程捕获战术观察、合法选项与解码上下文。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Create、ConstrainTargets、Decode。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using static SignalFront.BattleObservation;
 using System;
 using System.Collections.Generic;
@@ -5,8 +11,10 @@ using System.Linq;
 using System.Text.Json;
 
 namespace SignalFront;
+/// <summary>在游戏线程捕获战术观察、合法选项与解码上下文。</summary>
 public static partial class TacticsRequestBuilder
 {
+    /// <summary>在游戏线程捕获观察与合法动作，并把解码需要的版本信息一起冻结；不要从网络回调读取世界。</summary>
     public static PreparedTacticsRequest Create(Simulation sim, Unit[] batch, bool tactical, TacticsRequestOptions options)
     {
         options.Validate(batch);

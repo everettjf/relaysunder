@@ -1,3 +1,9 @@
+// TankPoseCache.cs — 烘焙并复用坦克姿态，退出时释放缓存纹理。
+// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
+// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
+// 阅读入口：DrawCachedTank、BakeTankPose、DisposeTankPoses。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,10 +11,13 @@ using System.Linq;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+// 本分文件负责：烘焙并复用坦克姿态，退出时释放缓存纹理；与同名 partial 类型共享状态。
 public partial class Main
 {
     private readonly bool tankPoseCacheEnabled=OS.GetCmdlineUserArgs().Contains("--tank-pose-cache");
+    /// <summary>坦克缓存姿态的索引信息。</summary>
     private readonly record struct TankPose(Vector2 Facing,Color Color,bool Detail);
+    /// <summary>缓存坦克姿态所需的纹理与绘制数据。</summary>
     private sealed class TankTexture(Texture2D texture,long usedAt)
     {public readonly Texture2D Texture=texture;public long UsedAt=usedAt;}
     private readonly Dictionary<TankPose,TankTexture> tankTextures=new();
@@ -75,6 +84,7 @@ public partial class Main
         tankCacheClosed=true;foreach(var item in tankTextures.Values)item.Texture.Dispose();tankTextures.Clear();tankPoseVisits.Clear();failedTankPoses.Clear();
     }
 }
+/// <summary>把坦克姿态渲染到缓存纹理的绘制节点。</summary>
 public partial class TankPoseDrawing : Node2D
 {
     public Vector2 Facing;

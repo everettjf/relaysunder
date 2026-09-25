@@ -1,3 +1,9 @@
+// AgentSessionCandidates.cs — 为代理枚举建造、生产、采矿和战术候选，限制可选目标与资源操作。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Decide、AddBuildingCandidates、AddProductionCandidates、AddMinerCandidates。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>外部代理会话的候选生成分区；与观察和提交逻辑共享同一会话状态。</summary>
 public sealed partial class AgentSession
 {
     public AgentDecision Decide()

@@ -1,3 +1,7 @@
+# package_windows.py — 打包 Windows 交叉导出的文件。
+# 学习与使用：先读参数和文件清单；结构检查不能代替 Windows 机器上的运行验证。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Package cross-exported Windows files. Structural checks are not runtime validation."""
 import datetime, hashlib, json, os, pathlib, shutil, struct, zipfile
 root=pathlib.Path(__file__).resolve().parents[1]

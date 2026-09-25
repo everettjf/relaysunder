@@ -1,3 +1,6 @@
+# 仓库忽略策略：缓存和本地导出不提交，源素材与可复现证据按下方规则保留。
+# 学习与维护：CONTRIBUTING.md；修改前用 git status 检查实际影响。
+
 .godot/
 bin/
 obj/

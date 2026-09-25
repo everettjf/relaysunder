@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# verify_tank_atlases.py — 只读检查载具分层图集的布局与元数据。
+# 学习与使用：先读目录扫描和图集断言；素材或帧契约变化后运行。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Read-only structural validation for rendered tank layer atlases."""
 import argparse
 import hashlib

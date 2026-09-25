@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# jev_client.py — 通过外部代理接口控制运行中的席位。
+# 学习与使用：先读 request 再读 main；需要游戏中的代理服务，候选由服务端提供。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Control a running external-agent seat with TypeSafe Jev (standard library only)."""
 import argparse
 import json

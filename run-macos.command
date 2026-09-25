@@ -1,4 +1,8 @@
 #!/bin/zsh
+# run-macos.command — 构建、导入并启动本地 Godot .NET 项目。
+# 学习与使用：先读 RA7_GODOT 与构建步骤；预览生成会在运行后再次导入资源。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -e
 cd "$(dirname "$0")"
 RA7_GODOT="${RA7_GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"

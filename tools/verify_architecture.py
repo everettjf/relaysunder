@@ -1,3 +1,7 @@
+# verify_architecture.py — 通过静态文本规则快速检查层边界。
+# 学习与使用：先读目录规则，再运行 Roslyn ArchitectureChecks；该脚本不能替代符号级检查。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Check structural boundaries that the compiler cannot enforce inside the Godot assembly."""
 from pathlib import Path
 import re

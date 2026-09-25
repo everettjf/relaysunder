@@ -1,4 +1,8 @@
 #!/bin/bash
+# export-windows.command — 交叉导出 Windows 应用。
+# 学习与使用：先读模板与构建配置检查；本机导出不能代替 Windows 运行验证。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -euo pipefail
 # These are local test packages; production ExportRelease excludes diagnostics by default.
 export EnableDiagnostics=true

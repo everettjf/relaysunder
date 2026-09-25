@@ -1,3 +1,9 @@
+// AgentSession.cs — 把单个参与者的可见世界转成有限候选动作，并校验外部代理提交。
+// 学习顺序：Scripts/Application/AI/TacticsRequestOptions.cs → TacticsRequestBuilder.cs → ParticipantModelRuntime.cs。
+// 使用方式：在游戏线程捕获和应用状态；只把请求数据交给异步传输，结果须再次校验版本与所属方。
+// 阅读入口：Observe、DecisionStateKey、HasVisibleThreat、Submit。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -33,6 +39,7 @@ public sealed partial class AgentSession
             throw new ArgumentException("An external-agent seat is required");
         World=world;commands=new BattleCommands(world);Owner=owner;openingPlan=LayaOpeningBook.For(world,owner,useOpeningBook);
     }
+    /// <summary>从当前参与者可见的信息生成观察与候选；候选 ID 是受限能力，不允许客户端自行构造任意操作。</summary>
     public object Observe()
     {
         var s=World;
@@ -114,6 +121,7 @@ public sealed partial class AgentSession
     private bool CanOfferSale(Unit building)=>!CoreBuilding(building)||World.Units.Count(u=>u.Ready&&u.Team==Owner&&u.Kind==building.Kind)>1||EmergencySalvage(building);
     private Unit[] Unassigned(string mission,IEnumerable<Unit> units)=>units.Where(u=>
         !unitMissions.TryGetValue(u.Id,out var previous)||previous.Id!=mission||previous.Revision!=u.Revision).ToArray();
+    /// <summary>按请求 ID 幂等处理提交；仅接受未过期快照中的候选，同一通道最多一个动作，并保留逐动作回执。</summary>
     public AgentReceipt Submit(AgentSubmission input)
     {
         if(string.IsNullOrWhiteSpace(input.RequestId)||input.RequestId.Length>100||string.IsNullOrWhiteSpace(input.Snapshot)||input.Snapshot.Length>100||input.Choices==null||input.Choices.Length>4||input.Choices.Any(id=>string.IsNullOrWhiteSpace(id)||id.Length>100))throw new ArgumentException("Invalid action request");

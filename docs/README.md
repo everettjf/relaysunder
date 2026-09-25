@@ -1,5 +1,7 @@
 # Documentation
 
+新开发者从 [源码学习指南](development/CODE_GUIDE.md)、[逐文件索引](development/SOURCE_INDEX.md) 和 [贡献指南](../CONTRIBUTING.md) 开始；自动化协作者另读 [AGENTS.md](../AGENTS.md)。这些文档说明当前使用方式，下面的设计计划、历史审计和测试报告保留各自时间背景。
+
 Start with the guide for the task at hand. Historical playtest evidence remains in `playtests/`; use the evidence index to find the current results.
 
 ## Play and design

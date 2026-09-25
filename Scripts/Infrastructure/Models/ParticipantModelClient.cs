@@ -1,3 +1,9 @@
+// ParticipantModelClient.cs — 把不可变参与者模型请求发送到服务并解析回复。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：ParticipantModelClient、CreateRequest、Complete、Parse。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace SignalFront;
+/// <summary>把不可变参与者模型请求发送到服务并解析回复。</summary>
 public sealed class ParticipantModelClient : IParticipantModel
 {
     public ModelProfile Profile { get; }

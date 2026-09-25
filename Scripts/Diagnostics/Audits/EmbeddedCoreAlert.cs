@@ -1,6 +1,13 @@
+// EmbeddedCoreAlert.cs — 验证核心警报控件的可见状态。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
+// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 阅读入口：AuditCoreAlertUi。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 
 namespace SignalFront;
+// 本分文件负责：验证核心警报控件的可见状态；与同名 partial 类型共享状态。
 public partial class Main
 {
     private void AuditCoreAlertUi()

@@ -1,3 +1,9 @@
+// ModelProviderTests.cs — 回归验证：组装聊天补全请求并提取供应商响应内容。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：RunLive、Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Linq;
 using System.Net;
@@ -6,8 +12,10 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
+/// <summary>回归验证：组装聊天补全请求并提取供应商响应内容。</summary>
 public static class ModelProviderTests
 {
+    /// <summary>模型传输测试的 HTTP 替身，隔离真实服务依赖。</summary>
     private sealed class Handler : HttpMessageHandler
     {
         public Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> Reply=null!;
@@ -25,6 +33,7 @@ public static class ModelProviderTests
             check(sim.Apply(d.Id,d.Revision,d.Action,d.Target,d.Reason,true,out _),"Live provider decision passes world validation: "+model);
         }
     }
+    /// <summary>回归验证：组装聊天补全请求并提取供应商响应内容；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static async Task Run(Action<bool,string> check)
     {
         check(OllamaBrain.CompletionUri("https://example.com/v1/").AbsoluteUri=="https://example.com/v1/chat/completions","Compatible API preserves base path");

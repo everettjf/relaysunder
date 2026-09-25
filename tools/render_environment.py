@@ -1,3 +1,7 @@
+# render_environment.py — 使用 Blender 生成确定性的环境模型与图集。
+# 学习与使用：先读材质和场景构造；在 Blender 后台执行，会写入素材和可编辑源场景。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Original deterministic environment kit. Run with Blender --background --python tools/render_environment.py.
 Produces editable scene, dimetric rocks/snow/vegetation atlas and seamless surface materials.
 """

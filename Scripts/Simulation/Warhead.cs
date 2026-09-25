@@ -1,3 +1,9 @@
+// Warhead.cs — 推进战术弹头飞行、爆炸与辐射区域。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：TickNukeCharge、CastWarhead、TickRadiation、DetonateWarhead。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -9,7 +15,9 @@ namespace SignalFront;
 // and leaves a radiation zone for fifteen seconds. Like the storm, the charge belongs to the building, is
 // paused by a blackout, and is lost with the silo; nothing here uses a random number.
 public sealed record RadiationZone(Vector2 Center,float Until,float NextTick);
+/// <summary>弹头爆炸的区域事件及持续表现数据。</summary>
 public sealed record Blast(Vector2 Center,float At,float Radius,bool Nuclear);
+// 本分文件负责：推进战术弹头飞行、爆炸与辐射区域；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     public const float NukeChargeSeconds=420f,NukeFlightSeconds=8f,NukeRadius=7f;

@@ -1,4 +1,8 @@
 #!/bin/bash
+# export-macos.command — 导出 macOS 应用并记录构建身份。
+# 学习与使用：先读参数和构建配置；会更新 dist，发布步骤见 docs/RELEASE.md。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -euo pipefail
 # These are local test packages; production ExportRelease excludes diagnostics by default.
 export EnableDiagnostics=true

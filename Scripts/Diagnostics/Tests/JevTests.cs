@@ -1,3 +1,9 @@
+// JevTests.cs — 回归验证外部代理契约的正常路径与边界条件。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Run、SendAsync。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
@@ -9,9 +15,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 namespace SignalFront;
+/// <summary>回归验证外部代理契约的正常路径与边界条件。</summary>
 public static class JevTests
 {
     internal static Simulation World(){var world=new Simulation(participants:new MatchParticipants(new[]{new ParticipantConfig(0,0,ParticipantController.ExternalAgent,Faction.Bastion,0,0),new ParticipantConfig(1,1,ParticipantController.Computer,Faction.Veil,1,1)})){ComputerEnabled=false};world.ResetPathPlanning();return world;}
+    /// <summary>回归验证外部代理契约的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static async Task Run(Action<bool,string> check)
     {
         var world=World();var session=new AgentSession(world,0);var packet=session.Decide();
@@ -313,6 +321,7 @@ public static class JevTests
         using(var response=await Request(new(HttpMethod.Post,"/v1/actions"){Content=new StringContent(JsonSerializer.Serialize(new AgentSubmission("http",packet.Snapshot,new[]{"build_PowerPlant"})),Encoding.UTF8,"application/json")}))
             check(response.IsSuccessStatusCode&&world.Units.Any(u=>u.Team==0&&u.Kind==Kind.PowerPlant),"Jev API: HTTP action mutates the simulation on its owner thread");
     }
+    /// <summary>外部代理测试的 HTTP 替身，提供可重复响应。</summary>
     private sealed class FakeHandler(bool invalid=false,bool chooseWait=false,bool lowConfidence=false):HttpMessageHandler
     {
         public Uri? LastUri;

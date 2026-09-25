@@ -1,9 +1,17 @@
+// Difficulty.cs — 定义难度压力参数并保持旧存档中的枚举数值。
+// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
+// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
+// 阅读入口：Get。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 using System.Linq;
 namespace SignalFront;
 // Keep the archived numeric values stable for saved matches and replays.
 public enum OpponentDifficulty { Standard, Relaxed, Veteran, Brutal }
+/// <summary>难度对应的电脑压力参数。</summary>
 public sealed record PressureProfile(string Name,float DirectorInterval,float RecruitAt,int ArmyTarget,int QueueDepth,float SupportAt,string Description);
+/// <summary>按难度标识提供参数、名称和说明。</summary>
 public static class Difficulties
 {
     // Names and descriptions are translated at the accessor, so every screen (menu, debrief, save list,
@@ -28,6 +36,7 @@ public static class Difficulties
         return profile with{Name=GameText.T(profile.Name),Description=GameText.T(profile.Description)};
     }
 }
+// 本分文件负责：定义难度压力参数并保持旧存档中的枚举数值；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
     public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;

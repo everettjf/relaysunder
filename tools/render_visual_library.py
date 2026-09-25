@@ -1,3 +1,7 @@
+# render_visual_library.py — 按保留元数据重建选定的阵营素材。
+# 学习与使用：先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Rebuild selected existing faction assets without silently changing their frame contracts.
 
 Example: python3 tools/render_visual_library.py --units Tank Hornet --samples 48

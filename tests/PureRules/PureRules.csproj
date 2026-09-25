@@ -1,3 +1,4 @@
+<!-- PureRules.csproj：纯规则可执行测试。仅链接明确列出的引擎无关源码；新增测试时先确认不引入 Godot 运行依赖。 学习与运行见 CONTRIBUTING.md 和 tests/README.md。 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

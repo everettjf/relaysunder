@@ -1,3 +1,7 @@
+# compare_visual_performance.py — 顺序运行两份项目的原生绘制对照。
+# 学习与使用：先读参数与 ABBA 执行顺序；两份项目需已还原和导入，运行时保持机器负载一致。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """Run old/new native 384-unit ground fixtures sequentially in ABBA order.
 
 Both projects must already be restored and imported. Both are built with the

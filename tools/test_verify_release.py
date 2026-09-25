@@ -1,3 +1,7 @@
+# test_verify_release.py — 验证发布门禁拒绝失败或不完整的基准输出。
+# 学习与使用：先读 BenchmarkCompletionTests；通过 unittest 检查门禁，而非执行发布。
+# 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
+
 """The determinism gate must reject equally failed or incomplete benchmark output."""
 import pathlib
 import tempfile

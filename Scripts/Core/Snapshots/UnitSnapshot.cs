@@ -1,3 +1,9 @@
+// UnitSnapshot.cs — 逐字段复制单位及乘员、队列等可变状态，隔离快照与实时世界。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：Capture、Restore。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,6 +65,7 @@ public sealed class UnitSnapshot
     [JsonIgnore] public bool Airborne => FactionRoster.Get(Faction,Kind).Movement == MovementClass.Air;
     [JsonIgnore] public bool Seaborne => FactionRoster.Get(Faction,Kind).Movement == MovementClass.Sea;
 
+    /// <summary>递归复制单位、乘员和命令队列，避免继续运行的世界修改已经捕获的存档。</summary>
     public static UnitSnapshot Capture(Unit unit) => new()
     {
         Id=unit.Id,
@@ -109,6 +116,7 @@ public sealed class UnitSnapshot
         Orders=unit.Orders.Select(o => new QueuedOrderSnapshot { Action=o.Action, Target=o.Target, Goal=o.Goal }).ToList(),
     };
 
+    /// <summary>创建新的运行态单位和可变集合；不得把快照中的集合直接交给世界继续修改。</summary>
     public Unit Restore() => new()
     {
         Id=Id,
@@ -160,12 +168,14 @@ public sealed class UnitSnapshot
     };
 }
 
+/// <summary>生产条目的独立存档值。</summary>
 public sealed class ProductionSnapshot(Kind kind)
 {
     public Kind Kind=kind;
     public float Remaining=Content.Get(kind).Seconds;
 }
 
+/// <summary>排队命令的独立存档值，恢复时创建新的运行态对象。</summary>
 public sealed class QueuedOrderSnapshot
 {
     public string Action="hold";

@@ -1,13 +1,22 @@
+// FactionRoster.cs — 把阵营与单位种类映射到不可变的变体、武器和美术标识。
+// 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
+// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 阅读入口：Get、Build、Create、Roles。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using System;
 namespace SignalFront;
 
+/// <summary>单位在阵营目录中的战斗或支援角色。</summary>
 [Flags]
 public enum UnitRole
 {
     None=0, Economy=1, Production=2, Scout=4, AntiInfantry=8, AntiArmor=16,
     AntiAir=32, Siege=64, Repair=128, Transport=256, MissileDefense=512, Superweapon=1024
 }
+/// <summary>单位的移动介质分类，与所属方和控制器身份无关。</summary>
 public enum MovementClass { Static, Ground, Air, Sea }
+/// <summary>武器对步兵、车辆和建筑的伤害及装填时间。</summary>
 public sealed record WeaponProfile(float InfantryDamage,float VehicleDamage,float StructureDamage,float Reload)
 {
     public float Against(Unit target)=>target.Kind is Kind.Infantry or Kind.Rocket?InfantryDamage:target.Building?StructureDamage:VehicleDamage;
@@ -17,6 +26,7 @@ public sealed record WeaponProfile(float InfantryDamage,float VehicleDamage,floa
 public sealed record UnitVariant(Faction Faction,Kind Kind,string VariantId,string ArtId,Definition Economy,
     UnitRole Roles,MovementClass Movement,float Health,float Speed,float Range,float MinRange,
     float RepairAmount,WeaponProfile Weapon,bool Available);
+/// <summary>把阵营与单位种类映射到不可变的变体、武器和美术标识。</summary>
 public static class FactionRoster
 {
     private static readonly UnitVariant[,] variants=Build();

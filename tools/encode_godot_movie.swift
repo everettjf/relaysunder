@@ -1,3 +1,7 @@
+// encode_godot_movie.swift — 从 Godot MJPEG AVI 帧生成 H.264 MP4。
+// 学习顺序：参数校验 → AVI 帧索引 → 帧选择 → AVAssetWriter 写入。
+// 使用：在 macOS 通过下方命令调用；输出路径存在时会被替换，详情见 tools/README.md。
+
 // Convert Godot's MJPEG AVI movie to a compact H.264 MP4 using macOS system frameworks.
 // Usage: swift tools/encode_godot_movie.swift input.avi output.mp4 first-frame frame-count stride fps
 import Foundation

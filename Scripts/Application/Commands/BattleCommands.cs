@@ -1,3 +1,9 @@
+// BattleCommands.cs — 在执行时解析单位 ID 并校验所属方，将外部意图送入模拟规则。
+// 学习顺序：Scripts/Application/Battle/BattleSession.cs → Commands/BattleCommand.cs → 当前文件。
+// 使用方式：通过会话连接命令、查询或训练流程；保持编排与 Godot 控件、具体传输实现分离。
+// 阅读入口：Execute、ExecuteCore。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -8,6 +14,7 @@ namespace SignalFront;
 // Rule validation and replay recording remain in the simulation's existing operations.
 internal sealed class BattleCommands(Simulation world) : IBattleCommands
 {
+    /// <summary>校验命令所属方并返回统一结果；成功时清空旧错误文本，避免界面显示上一次拒绝原因。</summary>
     public CommandResult Execute(BattleCommand command)
     {
         if (command.Owner < 0 || command.Owner >= world.Teams.Length)
@@ -16,6 +23,7 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
         return accepted ? CommandResult.Success : new(false, CommandFailure.Rejected, message);
     }
 
+    /// <summary>校验命令所属方并返回统一结果；成功时清空旧错误文本，避免界面显示上一次拒绝原因。</summary>
     public bool Execute(BattleCommand command, out string message)
     {
         var result = Execute(command);
@@ -23,6 +31,7 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
         return result.Accepted;
     }
 
+    /// <summary>先处理无需单位的命令，再按当前世界解析并校验单位归属；历史回放命令保留原始语义。</summary>
     private bool ExecuteCore(BattleCommand command, out string message)
     {
         message = "Unit unavailable";

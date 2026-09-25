@@ -1,3 +1,9 @@
+// ReplayComparisonIO.cs — 读写回放比较报告并查找最新报告。
+// 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
+// 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
+// 阅读入口：Write、Load、Newest。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -5,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 namespace SignalFront;
+/// <summary>读写回放比较报告并查找最新报告。</summary>
 public static class ReplayComparisonIO
 {
     public static string Directory=>System.IO.Path.Combine(ReplayIO.Directory,"comparisons");

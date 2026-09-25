@@ -1,7 +1,14 @@
+// ExpansionRecoveryTests.cs — 回归验证：通过正常建造与实际回收款恢复失去收入的扩张经济。
+// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
+// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
+// 阅读入口：Fixture、Run。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
 using Godot;
 using System;
 using System.Linq;
 namespace SignalFront;
+/// <summary>回归验证：通过正常建造与实际回收款恢复失去收入的扩张经济。</summary>
 internal static class ExpansionRecoveryTests
 {
     internal static Simulation Fixture()
@@ -14,6 +21,7 @@ internal static class ExpansionRecoveryTests
         sim.Order(miner,"harvest",sim.Ores[1].Id,sim.Ores[1].Position,"Existing mining cycle");miner.Source="Economy";
         sim.Teams[1].Credits=0;sim.RefreshVision();return sim;
     }
+    /// <summary>回归验证：通过正常建造与实际回收款恢复失去收入的扩张经济；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     internal static void Run(Action<bool,string> check)
     {
         var sim=Fixture();

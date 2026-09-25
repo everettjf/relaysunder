@@ -1,4 +1,8 @@
 #!/bin/zsh
+# run-laya-macos.command — 准备并运行可选的本地 Laya 服务。
+# 学习与使用：先读环境与依赖检查；模型准备步骤见 docs/LAYA_LOCAL.md。
+# 相关指南：CONTRIBUTING.md、tools/README.md。
+
 set -euo pipefail
 cd "${0:A:h}"
 
