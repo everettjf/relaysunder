@@ -157,7 +157,7 @@ def main():
     # Paths the game writes at run time, not files that live in the repository.
     # Artifacts the game or its audits write at run time. The keychain audit stages its cross-process
     # hand-off in the system temp directory and removes it afterwards, so the path is never a repository file.
-    runtime_paths = ("saves/", "replays/", "settings.cfg", "session.cfg", "replay-storage.cfg", "/private/tmp/", "/tmp/")
+    runtime_paths = (".build-cache/", "saves/", "replays/", "settings.cfg", "session.cfg", "replay-storage.cfg", "/private/tmp/", "/tmp/")
     source_text = "\n".join(
         path.read_text(encoding="utf-8") for path in (root / "Scripts").rglob("*.cs")
     ) + "\n" + "\n".join(path.read_text(encoding="utf-8") for path in (root / "tools").glob("*") if path.is_file())

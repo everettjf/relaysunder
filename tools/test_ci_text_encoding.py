@@ -47,7 +47,8 @@ class CiTextEncodingTests(unittest.TestCase):
             (root / 'Scripts/Example.cs').write_text(
                 '// 学习入口：中文源码\nvar flag = "' + flag + '";\n', encoding='utf-8')
             (root / 'README.md').write_text(
-                '# 指南\n`' + flag + '`：保留中文说明与标点。\n', encoding='utf-8')
+                '# 指南\n`' + flag + '`：保留中文说明与标点。\n'
+                '`.build-cache/jev-live-result.json` is generated at runtime.\n', encoding='utf-8')
             output = io.StringIO()
             # Run validation, generation and comparison with the same legacy default.
             for mode in (None, 'write', 'require'):
@@ -59,6 +60,12 @@ class CiTextEncodingTests(unittest.TestCase):
             generated = (root / 'docs/DEVELOPER_FLAGS.md').read_text(encoding='utf-8')
             self.assertIn('保留中文说明与标点。', generated)
             self.assertIn('FLAG_INDEX_OK 1', output.getvalue())
+            # Ignoring generated output must not hide a missing maintained source file.
+            with (root / 'README.md').open('a', encoding='utf-8') as document:
+                document.write('`tools/missing_checker.py` should fail validation.\n')
+            with legacy_locale(), patch('sys.argv', ['verify_docs.py', '--root', directory]), contextlib.redirect_stdout(output):
+                self.assertEqual(verify_docs.main(), 1)
+            self.assertIn('DOC_MISSING_PATH', output.getvalue())
 
 
 if __name__ == '__main__':
