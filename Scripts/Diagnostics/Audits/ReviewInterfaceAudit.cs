@@ -97,7 +97,7 @@ public partial class Main
             if(buttons[a].GetGlobalRect().Intersects(buttons[b].GetGlobalRect()))
                 throw new Exception($"Review buttons overlap: {buttons[a].Name} and {buttons[b].Name}");
         foreach(var label in controls.OfType<Label>())
-            if(label.GetThemeColor("font_color")==new Color(UiPalette.PaperMuted)||label.GetThemeColor("font_color")==new Color(UiPalette.Ink))
+            if(label.GetThemeColor("font_color")==new Color(UiPalette.Muted)||label.GetThemeColor("font_color")==new Color(UiPalette.Ink))
                 throw new Exception("Dark review panel inherited paper-theme text");
     }
 }

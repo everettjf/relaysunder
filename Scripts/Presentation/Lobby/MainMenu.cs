@@ -31,8 +31,8 @@ public partial class Main
     private const string AdvancedLabel="Advanced settings  >",QuickLabel="<  Quick start";
     private void SetupMainMenu()
     {
-        menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),new Color(UiPalette.Paper));
-        menu.Theme=CreateInterfaceTheme(true);
+        menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),new Color(UiPalette.Surface));
+        menu.Theme=CreateInterfaceTheme();
         MenuLabel(menu,"ORBIRAZE",new(MenuPad,14),new(MenuContentWidth,44),28);
         MenuLabel(menu,"INTERPLANETARY REAL-TIME STRATEGY",new(MenuPad,58),new(MenuContentWidth,15),10,cyan);
         MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,78),new(MenuContentWidth,16),10,muted);
@@ -47,7 +47,7 @@ public partial class Main
         menuStartHint.MaxLinesVisible=2;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         menuStartHint.TooltipText=Loc.T("First steps: build a power plant, then a refinery, then a barracks.\nDrag with the left button to select, right-click to move or attack.");
         pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,530),new(MenuHalfButton,24),()=>SelectMenuTab(!menuAdvancedTab));
-        pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, the optional local model and the training drills.");
+        pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, AI controllers and the training drills.");
         quitMenuButton=ButtonAt(menu,"Quit game",new(MenuPad+MenuHalfButton+MenuHalfGap,530),new(MenuHalfButton,24),RequestQuit);
         quitMenuButton.TooltipText=Loc.T("Close Orbiraze (Cmd+Q). You will be asked to confirm; cancelling returns here.");
         ButtonAt(menu,"Settings [F10]",new(MenuPad,558),new(MenuHalfButton,24),ToggleAudioSettings).TooltipText=Loc.T("Sound, music, mute and pause-on-focus-loss.");
@@ -71,8 +71,7 @@ public partial class Main
     // re-flowed text really fits it.
     private Label MenuLabel(Control parent,string text,Vector2 position,Vector2 size,int fontSize,Color? color=null)
     {
-        // LabelAt resolves the owning surface once; pre-converting here would erase
-        // secondary/accent roles when the paper ancestor resolves the label again.
+        // LabelAt resolves shared text roles for every page.
         var label=LabelAt(parent,text,position,size,fontSize,color);
         label.Size=size;
         return label;
@@ -107,7 +106,7 @@ public partial class Main
             .TooltipText=Loc.T("Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.");
         loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+180),new(MenuContentWidth,30),QuickLoad);
         ButtonAt(menuQuickPage,"Custom battle",new(MenuPad,MenuPageTop+232),new(MenuHalfButton,30),ShowParticipantLobby);
-        ButtonAt(menuQuickPage,"AI opponent / API",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+232),new(MenuHalfButton,30),ShowJev);
+        ButtonAt(menuQuickPage,"AI opponent",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+232),new(MenuHalfButton,30),ShowJev);
         MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+214),new(MenuContentWidth,14),10,muted);
     }
     // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.
@@ -123,16 +122,16 @@ public partial class Main
         level.AddItem(Loc.T("Tactical unit AI / retreat enabled"));level.AddItem(Loc.T("Basic unit AI / attack and repair"));
         level.TooltipText=Loc.T("How your own units and the opponent behave between your orders. Available with or without a model.");
         menuAdvancedPage.AddChild(level);
-        MenuLabel(menuAdvancedPage,"OPTIONAL LOCAL MODEL",new(MenuPad,MenuPageTop+90),new(MenuContentWidth,14),10,muted);
-        models=new OptionButton{Position=new(MenuPad,MenuPageTop+108),Size=new(MenuContentWidth,30)};
-        menuAdvancedPage.AddChild(models);models.ItemSelected+=_=>UpdateMenuAiControls();
-        ButtonAt(menuAdvancedPage,"Refresh local models",new(MenuPad,MenuPageTop+142),new(MenuHalfButton,26),()=>_ = RefreshModels())
-            .TooltipText=Loc.T("Ask a local Ollama server which models it has. Play is available either way.");
-        ButtonAt(menuAdvancedPage,"Model API settings",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+142),new(MenuHalfButton,26),ShowModelProvider)
-            .TooltipText=Loc.T("OpenAI-compatible endpoint, key and model name for an optional remote model.");
-        connection=MenuLabel(menuAdvancedPage,"Detecting local models...",new(MenuPad,MenuPageTop+172),new(MenuContentWidth,22),10,muted);
-        requestGapLabel=MenuLabel(menuAdvancedPage,"Request gap (0.5 - 5s)",new(MenuPad,MenuPageTop+198),new(MenuContentWidth,14),10,muted);
-        interval=new HSlider{Position=new(MenuPad,MenuPageTop+216),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1};
+        // The hidden selector keeps old simulation/audit bindings; it never discovers or
+        // schedules a generic model during ordinary play.
+        models=new OptionButton{Visible=false};menuAdvancedPage.AddChild(models);
+        AddModelChoice(RulesOnlyModel);models.Select(0);
+        models.ItemSelected+=_=>UpdateMenuAiControls();
+        MenuLabel(menuAdvancedPage,"AI CONTROLLERS",new(MenuPad,MenuPageTop+90),new(MenuContentWidth,18),12,muted);
+        ButtonAt(menuAdvancedPage,"Configure AI opponent",new(MenuPad,MenuPageTop+116),new(MenuContentWidth,32),ShowJev);
+        connection=MenuLabel(menuAdvancedPage,LayaAvailable?"AI controllers: Jev or Laya (macOS).":"AI controller: Jev.",new(MenuPad,MenuPageTop+156),new(MenuContentWidth,28),11,muted);
+        requestGapLabel=MenuLabel(menuAdvancedPage,"Local rules / No model requests",new(MenuPad,MenuPageTop+198),new(MenuContentWidth,18),10,muted);
+        interval=new HSlider{Position=new(MenuPad,MenuPageTop+216),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1,Visible=false};
         menuAdvancedPage.AddChild(interval);
         MenuLabel(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(MenuPad,MenuPageTop+244),new(MenuContentWidth,14),10,muted);
         ButtonAt(menuAdvancedPage,"Artillery drill",new(MenuPad,MenuPageTop+262),new(MenuHalfButton,26),StartSiegeDrill)
@@ -165,7 +164,7 @@ public partial class Main
         Loc.Bind(pageSwitchButton,advanced?QuickLabel:AdvancedLabel);
         pageSwitchButton.TooltipText=advanced
             ?"Back to the battlefield, opponent and start button."
-            :"Faction, unit AI level, the optional local model and the training drills.";
+            :"Faction, unit AI level, AI controllers and the training drills.";
         UpdateMenuStartHint();
     }
     // The line under the primary button says what will happen, so nobody has to guess what "start"

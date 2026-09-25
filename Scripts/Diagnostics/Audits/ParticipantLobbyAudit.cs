@@ -19,13 +19,13 @@ public partial class Main
         {
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             GetWindow().Size=new(1280,800);
-            participantCount.Select(0);participantRows[0].Controller.Select(1);participantRows[1].Controller.Select(2);RefreshControllerFields();
+            participantCount.Select(0);SelectParticipantController(participantRows[0].Controller,1);SelectParticipantController(participantRows[1].Controller,2);RefreshControllerFields();
             var modelDuel=ReadParticipantLobby();
             if(modelDuel.LocalHumanOwner!=null||modelDuel.Players[0].ExternalProvider!=AgentProvider.Jev||
-                modelDuel.Players[1].ExternalProvider!=AgentProvider.Laya||!participantJevKey.Visible||
-                !participantRows[0].Difficulty.Disabled||!participantRows[1].Difficulty.Disabled)
+                (LayaAvailable?modelDuel.Players[1].ExternalProvider!=AgentProvider.Laya:modelDuel.Players[1].Controller!=ParticipantController.Computer)||!participantJevKey.Visible||
+                !participantRows[0].Difficulty.Disabled||participantRows[1].Difficulty.Disabled!=LayaAvailable)
                 throw new Exception("Jev versus Laya lobby did not configure independent observer seats");
-            participantCount.Select(0);participantRows[0].Controller.Select(3);participantRows[1].Controller.Select(0);
+            participantCount.Select(0);SelectParticipantController(participantRows[0].Controller,3);SelectParticipantController(participantRows[1].Controller,0);
             var secondSeatHuman=ReadParticipantLobby();
             if(secondSeatHuman.Players[0].Controller!=ParticipantController.Computer||secondSeatHuman.Players[1].Controller!=ParticipantController.LocalHuman)
                 throw new Exception("Human controller was forced into the first seat");
@@ -36,7 +36,7 @@ public partial class Main
             selected.Clear();selected.Add(secondSeatUnit.Id);UpdateEconomyUI();
             if(!SelectedTroops().Any(u=>u.Id==secondSeatUnit.Id))throw new Exception("Second-seat human could not select owned units");
             ShowMenu();
-            participantCount.Select(4);participantRows[0].Controller.Select(3);participantRows[1].Controller.Select(3);
+            participantCount.Select(4);SelectParticipantController(participantRows[0].Controller,3);SelectParticipantController(participantRows[1].Controller,3);
             participantPreset.Select(0);ApplyParticipantPreset();RefreshParticipantRows();
             async Task Capture(string name)
             {
@@ -173,7 +173,7 @@ public partial class Main
             GD.Print("PARTICIPANT_COASTAL_LOBBY_OK selection, settings serialization, six ships, save restore");
             for(int opponents=1;opponents<=5;opponents++)
             {
-                participantCount.Select(opponents-1);participantRows[0].Controller.Select(0);participantPreset.Select(1);
+                participantCount.Select(opponents-1);SelectParticipantController(participantRows[0].Controller,0);participantPreset.Select(1);
                 ApplyParticipantPreset();RefreshParticipantRows();
                 foreach(var seat in participantRows){seat.Profile.Select(0);seat.Roles.Select(0);}
                 participantBattlefield.Select(5+Array.FindIndex(WorldAtlas.Briefs,b=>b.Players==opponents+1));
@@ -271,7 +271,7 @@ public partial class Main
                 profileAddress.Text="http://127.0.0.1:11434";profileModel.Text="audit-model";profileRemember.ButtonPressed=false;
                 await SaveParticipantProfile();
                 if(!participantProfiles.ContainsKey("persistence-local"))throw new Exception("Persistence profile save failed");
-                participantCount.Select(4);participantRows[0].Controller.Select(0);participantPreset.Select(2);participantShared.ButtonPressed=true;
+                participantCount.Select(4);SelectParticipantController(participantRows[0].Controller,0);participantPreset.Select(2);participantShared.ButtonPressed=true;
                 participantBattlefield.Select((int)ParticipantMap.CrownOfIslands);RefreshParticipantRows();
                 for(int owner=0;owner<6;owner++)
                 {

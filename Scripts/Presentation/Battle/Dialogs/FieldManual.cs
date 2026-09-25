@@ -21,7 +21,7 @@ public partial class Main
         fieldManualButton=ButtonAt(ui,"Field manual [F1]",new(810,98),new(165,32),ToggleFieldManual);
         StyleSidebarAction(fieldManualButton);
         fieldManual=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.9f),Visible=false};ui.AddChild(fieldManual);
-        var box=Panel(fieldManual,new(95,100),new(1180,600),new Color(UiPalette.Paper));
+        var box=Panel(fieldManual,new(95,100),new(1180,600),new Color(UiPalette.Surface));
         // 880 wide, not 900: the Unit encyclopedia button starts at x=920 in the same row and the two boxes used to
         // overlap by ten pixels, which the dialog row check found.
         LabelAt(box,"FIELD MANUAL",new(30,20),new(880,40),28);
@@ -32,7 +32,7 @@ public partial class Main
             tab.ToggleMode=true;manualTabs[i]=tab;
         }
         manualText=new RichTextLabel{Position=new(24,132),Size=new(1130,390),BbcodeEnabled=true,ScrollActive=true};
-        manualText.AddThemeFontSizeOverride("normal_font_size",16);manualText.AddThemeFontSizeOverride("bold_font_size",16);manualText.AddThemeColorOverride("default_color",new Color(UiPalette.Ink));manualText.AddThemeConstantOverride("line_separation",3);box.AddChild(manualText);
+        manualText.AddThemeFontSizeOverride("normal_font_size",16);manualText.AddThemeFontSizeOverride("bold_font_size",16);manualText.AddThemeColorOverride("default_color",UiPalette.Foreground);manualText.AddThemeConstantOverride("line_separation",3);box.AddChild(manualText);
         SetupEncyclopedia(box);
         ButtonAt(box,"Close [F1 / Esc]",new(24,540),new(1130,38),ToggleFieldManual);ShowManualPage(0);
     }

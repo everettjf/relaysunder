@@ -14,7 +14,7 @@ public partial class Main
     private bool tutorialReleased;
     private void StartTutorial()
     {
-        if(models.ItemCount==0){connection.Text=Loc.T("Start Ollama and select a model before training.");return;}
+        if(models.ItemCount==0){AddModelChoice(RulesOnlyModel);models.Select(0);}
         StartMatch();tutorial=new();tutorialReleased=false;tutorial.Initialize(sim);
         lastEvent=Loc.T("Guided training / no enemy attacks. Main menu exits training. Hover BUILD and RECRUIT buttons for roles, counters and service details.");
     }

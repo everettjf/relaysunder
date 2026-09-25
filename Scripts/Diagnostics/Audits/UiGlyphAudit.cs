@@ -47,7 +47,7 @@ public partial class Main
             for(int index=0;index<kinds.Length;index++)
             {
                 var kind=kinds[index];
-                var card=new ColorRect{Position=new Vector2(index%columns*stepX,index/columns*stepY),Size=new Vector2(cardWidth,cardHeight),Color=new Color(UiPalette.PaperRaised)};
+                var card=new ColorRect{Position=new Vector2(index%columns*stepX,index/columns*stepY),Size=new Vector2(cardWidth,cardHeight),Color=new Color(UiPalette.Raised)};
                 stage.AddChild(card);
                 // The catalog shows a rendered building sprite or a unit glyph; the audit measures whichever the
                 // sidebar itself would put on the card.

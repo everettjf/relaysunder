@@ -31,24 +31,17 @@ public partial class Main
             for(int i=0;i<2;i++)UpdateTutorial();
             if(tutorial.Stage!=10||sim.Finished)throw new Exception("Tutorial skipped delegation stage");
             UpdateTutorialUI();
-            if(rulesOnly&&!feed.Text.Contains("rules-only"))throw new Exception("Rules tutorial requests model inference");
+            if(!feed.Text.Contains("rules-only"))throw new Exception("Rules tutorial requests model inference");
             selected.Clear();Autonomy();UpdateTutorial();
             if(sim.Finished)throw new Exception("Tutorial completed without an armed selection");
             selected.Add(guard.Id);Hold();UpdateTutorial();
             if(sim.Finished)throw new Exception("Manual hold counted as delegated control");
             Autonomy();UpdateTutorial();
-            if(rulesOnly)
-            {
-                if(!sim.Finished||sim.Winner!=0||pending!=null)throw new Exception("Rules tutorial did not finish without inference");
-            }
-            else
-            {
-                if(sim.Finished)throw new Exception("Hybrid tutorial accepts release without a model decision");
-                guard.Source="Ollama";guard.Decisions=1;UpdateTutorial();
-                if(!sim.Finished)throw new Exception("Hybrid tutorial rejected model completion state");
-            }
+            // Both the ordinary choice and a stale arbitrary model name must remain offline.
+            if(model!=RulesOnlyModel||!sim.Finished||sim.Winner!=0||pending!=null)
+                throw new Exception("Tutorial reactivated a legacy model or failed offline completion");
             ShowMenu();
         }
-        GD.Print("TUTORIAL_MODES_OK: rules release, selection/manual safeguards, hybrid decision gate; fixture-based");
+        GD.Print("TUTORIAL_MODES_OK: rules release, selection/manual safeguards, stale-model fallback; fixture-based");
     }
 }

@@ -347,7 +347,7 @@
 | [Scripts/Presentation/Lobby/MapScenicPreviews.cs](../../Scripts/Presentation/Lobby/MapScenicPreviews.cs) | 定位地图实景预览资源 | Main |
 | [Scripts/Presentation/Lobby/MatchSetupOptions.cs](../../Scripts/Presentation/Lobby/MatchSetupOptions.cs) | 维护开局资金等对局配置选项 | StartingFundsChoice、SetStartingFunds |
 | [Scripts/Presentation/Lobby/MenuBackdrop.cs](../../Scripts/Presentation/Lobby/MenuBackdrop.cs) | 绘制主菜单背景 | DrawMenuBackdrop |
-| [Scripts/Presentation/Lobby/ModelProviderUI.cs](../../Scripts/Presentation/Lobby/ModelProviderUI.cs) | 配置模型供应商与模型选择界面 | SetupModelProviderUI、EnsureCompatibleModel、ShowModelProvider |
+| [Scripts/Presentation/Lobby/ModelProviderUI.cs](../../Scripts/Presentation/Lobby/ModelProviderUI.cs) | 定义 Jev/Laya 平台入口并隔离历史模型诊断界面 | SetupModelProviderUI、EnsureCompatibleModel、ShowModelProvider |
 | [Scripts/Presentation/Lobby/ParticipantBudgetsUI.cs](../../Scripts/Presentation/Lobby/ParticipantBudgetsUI.cs) | 编辑各席位的模型请求与用量预算 | SetupParticipantBudgets、ShowParticipantBudgets、ApplyParticipantBudgets |
 | [Scripts/Presentation/Lobby/ParticipantLanguage.cs](../../Scripts/Presentation/Lobby/ParticipantLanguage.cs) | 刷新参与者表单的双语文案并保持固定标识 | BindParticipantForm、RefreshParticipantLanguage |
 | [Scripts/Presentation/Lobby/ParticipantLobby.cs](../../Scripts/Presentation/Lobby/ParticipantLobby.cs) | 构建多参与者席位、控制器与高级设置表单 | LobbyChoice、SetupParticipantLobby、RefreshAdvancedSettings、RefreshControllerFields |

@@ -569,21 +569,35 @@ public partial class Main
             GD.Print("MATCH_FLOW_OK: surrender, rematch, core victory, main menu; no model requests");
             AuditTutorialModes();
             AuditSessionTransitions();
-            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
-            int refresh=++modelRefreshRevision;ApplyModelList(refresh,new[]{"qwen2.5:7b","qwen2.5:7b"});
-            if(models.Selected!=0||models.ItemCount!=2)throw new Exception("Model discovery changed rules choice or duplicated entries");
-            models.Select(1);ApplyModelList(refresh,new[]{"another-model","qwen2.5:7b"});
-            if(ModelChoiceName(models.Selected)!="qwen2.5:7b")throw new Exception("Refresh lost selected model");
-            ApplyModelList(refresh-1,Array.Empty<string>());
-            if(models.ItemCount!=3)throw new Exception("Stale model refresh replaced current results");
-            models.Select(1);models.EmitSignal(OptionButton.SignalName.ItemSelected,1L);
-            if(!interval.Editable||!interval.Visible)throw new Exception("Hybrid mode hides request timing");
-            double previousGap=interval.Value;models.Select(0);models.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
-            if(interval.Editable||interval.Visible||interval.Value!=previousGap||!requestGapLabel.Text.Contains("No model requests"))
-                throw new Exception("Rules mode exposes irrelevant request timing or loses saved setting");
-            ApplyModelList(refresh,Array.Empty<string>());
-            if(models.Selected!=0||start.Disabled)throw new Exception("Empty model list disabled rules play");
-            GD.Print("MODEL_SELECTION_OK: preserve choice, deduplicate, reject stale list, empty-list fallback");
+            // Exercise the real dropdown builder for both OS policies, even on a Mac runner.
+            foreach(bool macOS in new[]{false,true})
+            {
+                using var choices=new OptionButton();PopulateParticipantControllers(choices,macOS);
+                var ids=Enumerable.Range(0,choices.ItemCount).Select(choices.GetItemId).ToArray();
+                if(!ids.SequenceEqual(macOS?new[]{0,1,2,3}:new[]{0,1,3}))throw new Exception("Unsupported controller choices");
+                SelectParticipantController(choices,3);
+                if(choices.GetSelectedId()!=3)throw new Exception("Rules ID changed when Laya was hidden");
+                SelectParticipantController(choices,2);
+                if(choices.GetSelectedId()!=(macOS?2:3))throw new Exception("Saved Laya choice bypassed platform policy");
+            }
+            SavedModelName="API / obsolete-provider";
+            ApplyModelList(++modelRefreshRevision,new[]{"qwen2.5:7b","API / obsolete-provider"});
+            if(models.ItemCount!=1||ModelChoiceName(models.Selected)!=RulesOnlyModel||models.Visible||interval.Visible)
+                throw new Exception("Legacy model discovery or saved selection escaped the product policy");
+            if(providerDialog!=null||participantProfileDialog!=null)throw new Exception("Legacy model dialog constructed in normal UI");
+            participantAdvanced.ButtonPressed=true;RefreshAdvancedSettings();
+            if(participantProfilesButton.Visible||participantBudgetsButton.Visible||ReadParticipantLobby().Players.Any(p=>p.Model.Roles!=ModelRole.None))
+                throw new Exception("Advanced lobby exposes unsupported model connections");
+            if(jevProviderChoice.ItemCount!=(LayaAvailable?2:1)||jevProviderChoice.GetItemText(0)!="Jev")
+                throw new Exception("AI setup exposes an unsupported provider");
+            if(!LayaAvailable&&jevProviderChoice.ItemCount!=1)throw new Exception("Windows exposes Laya");
+            var legacySeat=new ParticipantConfig(0,0,ParticipantController.ExternalAgent,Faction.Bastion,0,0)
+                {ExternalProvider=AgentProvider.Laya,Model=new(){ProfileId="old-api",Roles=ModelRole.Tactics}};
+            var windowsSeat=SupportedLiveParticipant(legacySeat,false);
+            var macSeat=SupportedLiveParticipant(legacySeat,true);
+            if(windowsSeat.Controller!=ParticipantController.Computer||windowsSeat.ExternalProvider!=null||windowsSeat.Model.Roles!=ModelRole.None||macSeat.ExternalProvider!=AgentProvider.Laya)
+                throw new Exception("Unsupported saved controller was reactivated");
+            GD.Print("MODEL_SELECTION_OK: Jev/macOS Laya only; stable IDs; old model choices rejected");
             GD.Print("UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual priority; disabled states");
             if(OS.GetCmdlineUserArgs().Contains("--settle-audio"))
                 await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);

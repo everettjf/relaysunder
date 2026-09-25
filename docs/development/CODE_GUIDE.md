@@ -59,11 +59,17 @@ Simulation 先推进世界系统，再执行单位行为，最后统一结算已
 
 ## 界面配色与页面职责
 
-界面颜色集中在 `Presentation/Shared/UiPalette.cs`，控件状态在 `Presentation/Battle/Dialogs/InterfaceTheme.cs`。战斗侧栏、AI 监控与回放使用石墨灰；主菜单、地图选择、设置、手册和配置弹窗使用暖灰浅色。琥珀色用于主操作、选中状态与进度，普通价格使用正文色，禁用说明仍须可读。
+界面颜色集中在 `Presentation/Shared/UiPalette.cs`，控件状态在 `Presentation/Battle/Dialogs/InterfaceTheme.cs`。所有页面、弹窗、列表和输入控件统一使用石墨灰，不再保留浅色面板分支。琥珀色用于主操作、选中状态与进度，普通价格使用正文色，禁用说明仍须可读。
 
-通过 `Main.Panel` 创建的 Paper 面板会登记 `paper_surface` 并应用浅色主题。`LabelAt` 按祖先面板转换文本角色，`MenuLabel` 不重复转换；直接创建的 RichTextLabel、ItemList 和独立 Window 需使用对应主题。不要把界面色板用于战争迷雾、地形、阵营颜色或战斗标记。
+`Main.Panel` 与 `CreateInterfaceTheme` 共享同一组深色表面；`LabelAt` 统一处理文字角色。`Ink` 仅用于琥珀色按钮上的深色文字，普通正文使用 `Text`；独立 Window 使用 `CreateDialogTheme`。不要把界面色板用于战争迷雾、地形、阵营颜色或战斗标记。
 
 修改颜色后先构建，再运行 `--ui-layout-audit` 检查布局与文字对比度；原生窗口运行 `--ui-capture` 和 `--dialog-layout-audit` 检查实际截图、双语与弹窗状态。截图可用 `--capture-dir` 保存到 `.build-cache/`，无头检查不能替代视觉复核。
+
+## 支持的 AI 控制器
+
+普通游戏入口只支持 Jev 和 macOS 上的 Laya。`ModelProviderUI.cs` 的平台选择器使用稳定 item ID，不能把过滤 Laya 后的列表索引当作持久化控制器值。旧大厅设置中的不可用控制器回退到规则席位；实时读档移除通用模型连接并将不可用外部控制器回退到规则。回放仍保留原始快照语义。
+
+OpenAI/Ollama 通用适配器与旧凭据流程仅保留给明确的历史回归审计，`LegacyModelDiagnostics` 在生产配置恒为 false；正常启动不创建其配置弹窗、不发现模型、不读取旧密钥、不发送通用推理请求。
 
 ## 哪些文件适合直接写注释
 

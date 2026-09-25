@@ -5,6 +5,7 @@
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
+using System.Linq;
 using System;
 using System.IO;
 
@@ -24,7 +25,7 @@ public partial class Main
             loadMenuButton.Disabled = false;
             loadMenuButton.Text = Loc.F("{0} / {1}", Loc.T(recovered ? "Recover backup" : "Continue"), $"{(int)save.Time / 60:00}:{(int)save.Time % 60:00}");
             string savedMap = save.Participants == null ? Maps.DisplayName(save.MapIndex) : Loc.T(ParticipantBattlefield.Name(save.Battlefield));
-            loadMenuButton.TooltipText = $"{savedMap} / {Difficulties.Get(save.Difficulty).Name}\n" + Loc.F("Credits ${0} / {1}\n", (int)save.Teams[0].Credits, Loc.T(save.Model == RulesOnlyModel ? "Local rules" : "Hybrid AI")) + Loc.T(recovered ? "The main save is unavailable. Load the previous backup; the primary file is kept." : "Load your saved skirmish. The battle starts paused.");
+            loadMenuButton.TooltipText = $"{savedMap} / {Difficulties.Get(save.Difficulty).Name}\n" + Loc.F("Credits ${0} / {1}\n", (int)save.Teams[0].Credits, Loc.T(!LegacyModelDiagnostics || save.Model == RulesOnlyModel ? "Local rules" : "Hybrid AI")) + Loc.T(recovered ? "The main save is unavailable. Load the previous backup; the primary file is kept." : "Load your saved skirmish. The battle starts paused.");
         }
         catch (Exception e)
         {
@@ -90,6 +91,10 @@ public partial class Main
 
     private void ApplyLoadedGame(SavedGame data)
     {
+        // Unsupported legacy connections cannot resume inference through an old save.
+        // Replay restoration does not use this live-game migration path.
+        if(!LegacyModelDiagnostics&&data.Participants!=null)
+            data.Participants=data.Participants.Select(seat=>SupportedLiveParticipant(seat,LayaAvailable)).ToArray();
         var restored = Simulation.Restore(data);
         restored.ExpandingBuildArea = true;
         restored.WideConstructionArea = true;
@@ -99,7 +104,7 @@ public partial class Main
         // and before replacing sim; snapshots, events and hashes must share a world.
         TransitionBattle(restored, BattleMode.Loaded, "Save loaded");
         difficultyChoice.Select((int)sim.Difficulty);
-        model = data.Model;
+        model = LegacyModelDiagnostics ? data.Model : RulesOnlyModel;
         tactical = data.Tactical;
         decisionInterval = data.Gap;
         mapChoice.Select(sim.MapIndex);

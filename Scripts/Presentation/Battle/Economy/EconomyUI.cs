@@ -17,7 +17,7 @@ public partial class Main
     private const float CatalogColumnStep=134f;
     private const float CatalogRowStep=82f;
     private const float CatalogCardHeight=78f;
-    private readonly bool paperBattleHud=OS.GetCmdlineUserArgs().Contains("--paper-battle-hud");
+    // --paper-battle-hud is retired: every battle surface now shares the graphite theme.
     private Kind? placing;
     private Control buildList=null!,buildTab=null!,trainTab=null!,bottomHud=null!;
     private Label economyHint=null!,queueInfo=null!;
@@ -26,11 +26,11 @@ public partial class Main
     private readonly Dictionary<Kind,Button> buildButtons=new();
     private void SetupEconomyUI()
     {
-        sidebar=Panel(ui,new(988,0),new(292,800),new Color(paperBattleHud?UiPalette.Paper:UiPalette.Surface));sidebar.Theme=CreateInterfaceTheme(paperBattleHud);if(paperBattleHud)sidebar.SetMeta("paper_surface",true);
+        sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Surface));sidebar.Theme=CreateInterfaceTheme();
         LabelAt(sidebar,"ORBIRAZE",new(12,10),new(198,24),15,UiPalette.Foreground);
         // Resources occupy the sidebar header; the battlefield has no header bar.
         hud.Reparent(sidebar);
-        hud.AddThemeColorOverride("font_color",new Color(paperBattleHud?UiPalette.Ink:UiPalette.Text));
+        hud.AddThemeColorOverride("font_color",new Color(UiPalette.Text));
         SetupBattleOptions();
         economyHint=LabelAt(sidebar,"",new(12,84),new(268,20),10,UiPalette.Technology);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(12,108),new(131,26),()=>SelectCatalog(CatalogSection.Structures));
@@ -103,7 +103,7 @@ public partial class Main
         });
         armyControlButton=ButtonAt(sidebar,"SELECT ARMY   [Tab]",new(12,898),new(268,24),SelectAll);
         network=LabelAt(sidebar,"",new(12,926),new(268,20),9,muted);
-        var bottom=Panel(ui,new(20,680),new(944,107),new Color(paperBattleHud?UiPalette.Paper:UiPalette.Surface));bottom.Theme=CreateInterfaceTheme(paperBattleHud);if(paperBattleHud)bottom.SetMeta("paper_surface",true);bottomHud=bottom;
+        var bottom=Panel(ui,new(20,680),new(944,107),new Color(UiPalette.Surface));bottom.Theme=CreateInterfaceTheme();bottomHud=bottom;
         details=LabelAt(bottom,"",new(14,10),new(916,46),12);
         feed=LabelAt(ui,"",new(14,61),new(256,35),10,UiPalette.Foreground);
         // This label floats directly over terrain, unlike the labels on the light sidebar.

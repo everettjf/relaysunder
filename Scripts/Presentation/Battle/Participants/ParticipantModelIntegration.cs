@@ -15,7 +15,7 @@ public partial class Main
     private Simulation? participantModelWorld;
     private void TickParticipantModels()
     {
-        if(sim.Participants==null)return;
+        if(!LegacyModelDiagnostics||sim.Participants==null)return;
         if(participantModelWorld!=sim)
         {
             StopParticipantModels();participantModelWorld=sim;

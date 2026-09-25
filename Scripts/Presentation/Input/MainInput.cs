@@ -38,7 +38,7 @@ public partial class Main
             GetViewport().SetInputAsHandled();
             return;
         }
-        if(quitDialog.Visible||providerDialog.Visible||participantLobby.Visible)return;
+        if(quitDialog.Visible||providerDialog?.Visible==true||participantLobby.Visible)return;
         if(mapPicker.Visible)
         {
             if(e is InputEventKey pickerKey&&pickerKey.Pressed&&pickerKey.Keycode==Key.Escape)MapPickerCancel();

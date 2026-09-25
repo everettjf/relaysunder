@@ -10,15 +10,14 @@ namespace SignalFront;
 // Interface-only colors. Team colors and combat markers are intentionally independent.
 internal static class UiPalette
 {
-    // Graphite for live battle controls; warm paper for setup and reading. Amber denotes
+    // One graphite surface family for every page and dialog. Amber denotes
     // interaction, never allegiance. Keep text tokens separate from decorative accents.
     internal const string Surface="202321", Raised="2c302d", Hover="393e39", Border="484e47";
     internal const string Text="edece6", Muted="b4b8ae", Orange="d9ad65", Signal="d9ad65";
-    internal const string Paper="e8e5dc", PaperRaised="f4f1e9", Ink="292d28", PaperMuted="60665b";
-    internal const string PaperHover="dedbd1", PaperBorder="bbbcb1", PaperFocus="80602e";
-    internal const string Selection="514632", PaperSelection="e3cda7";
-    internal const string AccentHover="e7be7a", AccentPressed="c99a51", AccentDisabled="bdb29f";
-    internal const string Warning="e3b779", PaperWarning="80521f", Danger="ef967d", PaperDanger="a43d2d";
+    internal const string Ink="292d28"; // Dark text only on filled amber actions.
+    internal const string Selection="514632";
+    internal const string AccentHover="e7be7a", AccentPressed="c99a51", AccentDisabled="555044";
+    internal const string Warning="e3b779", Danger="ef967d";
     internal const string AlertSurface="382c28", AlertHover="49382f";
     internal static Color Panel=>new(Surface);
     internal static Color Foreground=>new(Text);

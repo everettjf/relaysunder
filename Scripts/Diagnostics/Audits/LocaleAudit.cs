@@ -68,7 +68,7 @@ public partial class Main
             if(bound<100)throw new Exception($"Only {bound} controls are bound to the translation table");
             foreach(var row in participantRows)for(int index=0;index<Factions.Playable.Count;index++)
                 if(row.Faction.GetItemText(index)!=Factions.Name(Factions.Playable[index]))throw new Exception("Participant faction choice failed language round trip");
-            if(profileService.GetItemText(0)!="OpenAI"||profileService.GetItemText(2)!="Ollama")throw new Exception("Model brands changed identity during localization");
+            if(jevProviderChoice.GetItemText(0)!="Jev"||(LayaAvailable&&jevProviderChoice.GetItemText(1)!="Laya"))throw new Exception("Model brands changed identity during localization");
             int missing=Loc.MissingKeysSeen.Count;
             if(missing!=0){Loc.Report();throw new Exception($"{missing} interface strings reached by the audit have no Chinese translation");}
             GD.Print($"LOCALE_CHROME_OK: {bound} bound controls, every menu, briefing and manual string translated");
@@ -83,7 +83,7 @@ public partial class Main
                 ToggleReplayDiff();ToggleReplayDiff();
                 ToggleReplayComparison();ToggleReplayComparison();
                 ToggleReplayOrders();ToggleReplayOrders();
-                ShowModelProvider();providerDialog.Hide();
+                ShowJev();jevDialog.Hide();
                 string fixture=ProjectSettings.GlobalizePath("user://locale-save-fixture.cfg");
                 SaveGame.WriteAtomic(fixture,sim.Snapshot(RulesOnlyModel,tactical,decisionInterval));
                 RefreshSaveEntry(fixture);

@@ -47,7 +47,7 @@ public partial class Main
     }
     private void SetupJev()
     {
-        jevDialog=new AcceptDialog{Title=Loc.T("AI opponent"),Size=new(490,340),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};AddChild(jevDialog);
+        jevDialog=new AcceptDialog{Title=Loc.T("AI opponent"),Size=new(490,340),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};AddChild(jevDialog);AlignDialogActions(jevDialog);
         var form=new VBoxContainer();jevDialog.AddChild(form);
         var description=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(450,36)};Loc.Bind(description,"Choose a model to command your faction against the rules AI.");form.AddChild(description);
         var battlefield=new HBoxContainer();form.AddChild(battlefield);
@@ -61,10 +61,10 @@ public partial class Main
         var timing=new HBoxContainer();form.AddChild(timing);var timingLabel=new Label();Loc.Bind(timingLabel,"Minimum decision interval");timing.AddChild(timingLabel);
         jevCadence=new OptionButton();foreach(double seconds in JevIntervals)jevCadence.AddItem($"{seconds:0.#} s");jevCadence.Select(1);timing.AddChild(jevCadence);
         jevKey=new LineEdit{Secret=true,PlaceholderText="JEV_API_KEY",CustomMinimumSize=new(440,36)};form.AddChild(jevKey);
-        jevProviderChoice=new OptionButton();foreach(var name in new[]{"Jev cloud","Laya MLX local","External API"})jevProviderChoice.AddItem(Loc.T(name));form.AddChild(jevProviderChoice);
+        jevProviderChoice=new OptionButton();foreach(var name in LayaAvailable?new[]{"Jev","Laya"}:new[]{"Jev"})jevProviderChoice.AddItem(name);form.AddChild(jevProviderChoice);
         jevProviderChoice.ItemSelected+=_=>UpdateJevProviderSetup();
         jevSetupStatus=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(440,52)};form.AddChild(jevSetupStatus);
-        jevDialog.GetOkButton().Text=Loc.T("Start AI match");jevDialog.Confirmed+=()=>StartJevMatch(jevProviderChoice.Selected==2?null:jevProviderChoice.Selected==1?AgentProvider.Laya:AgentProvider.Jev,jevKey.Text);
+        jevDialog.GetOkButton().Text=Loc.T("Start AI match");jevDialog.Confirmed+=()=>StartJevMatch(jevProviderChoice.Selected==1?AgentProvider.Laya:AgentProvider.Jev,jevKey.Text);
         jevPanel=new PanelContainer{Visible=false,MouseFilter=Control.MouseFilterEnum.Stop};ui.AddChild(jevPanel);
         jevPanel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color(UiPalette.Surface+"ea"),BorderColor=new Color(UiPalette.Border),BorderWidthTop=1,BorderWidthLeft=1,BorderWidthBottom=1,BorderWidthRight=1,CornerRadiusTopLeft=10,CornerRadiusTopRight=10,CornerRadiusBottomLeft=10,CornerRadiusBottomRight=10,ContentMarginLeft=14,ContentMarginRight=14,ContentMarginTop=10,ContentMarginBottom=10});
         jevPanel.Resized+=PositionJevPanel;
@@ -84,14 +84,15 @@ public partial class Main
         copy.Pressed+=()=>{if(agentServer!=null)DisplayServer.ClipboardSet(System.Text.Json.JsonSerializer.Serialize(new{url=agentServer.Address,token=agentServer.Token}));};
     }
     private void ShowJev()
-    {jevDialog.Title=Loc.T("AI opponent");jevDialog.GetOkButton().Text=Loc.T("Start AI match");for(int i=0;i<Factions.Playable.Count;i++)jevFactionChoice.SetItemText(i,Factions.Name(Factions.Playable[i]));for(int i=0;i<jevMapChoice.ItemCount;i++)jevMapChoice.SetItemText(i,Loc.T(ParticipantBattlefield.Name((ParticipantMap)jevMapChoice.GetItemId(i))));jevKey.Text=LocalJevKey();UpdateJevProviderSetup();jevDialog.PopupCentered();}
+    {Loc.Refresh(jevDialog);jevDialog.Title=Loc.T("AI opponent");jevDialog.GetOkButton().Text=Loc.T("Start AI match");for(int i=0;i<Factions.Playable.Count;i++)jevFactionChoice.SetItemText(i,Factions.Name(Factions.Playable[i]));for(int i=0;i<jevMapChoice.ItemCount;i++)jevMapChoice.SetItemText(i,Loc.T(ParticipantBattlefield.Name((ParticipantMap)jevMapChoice.GetItemId(i))));jevKey.Text=LocalJevKey();UpdateJevProviderSetup();jevDialog.PopupCentered();}
     private void UpdateJevProviderSetup()
     {
         int provider=jevProviderChoice.Selected;jevKey.Visible=provider==0;
-        jevSetupStatus.Text=Loc.T(provider==1?"Start the local Laya service on port 18772 first.":provider==2?"Use Copy API connection to control this seat.":jevKey.Text.Length>0?"Local key loaded. Stored only for this session.":"Enter a TypeSafe key or use external API control.");
+        jevSetupStatus.Text=Loc.T(provider==1?"Start the local Laya service on port 18772 first.":jevKey.Text.Length>0?"Local key loaded. Stored only for this session.":"Enter a Jev API key before starting.");
     }
     private void StartJevMatch(AgentProvider? provider,string key)
     {
+        if(provider==null||provider==AgentProvider.Laya&&!LayaAvailable)return;
         if(provider==AgentProvider.Jev&&string.IsNullOrWhiteSpace(key)){jevSetupStatus.Text=Loc.T("A TypeSafe API key is required.");return;}
         if(provider==AgentProvider.Laya&&!LocalLayaReady()){jevSetupStatus.Text=Loc.T("Start the local Laya service on port 18772 first.");return;}
         StopJev();
@@ -110,6 +111,7 @@ public partial class Main
     }
     private static bool LocalLayaReady()
     {
+        if(!LayaAvailable)return false;
         try
         {
             using var http=new System.Net.Http.HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromMilliseconds(600)};

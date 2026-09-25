@@ -430,9 +430,9 @@ public partial class Main
             await Capture("overlay-settings");
             // Close without saving: rendering must not change player preferences.
             audioSettings.Visible=false;paused=settingsWasPaused;
-            ShowModelProvider();
+            ShowJev();
             await Capture("overlay-provider");
-            providerDialog.Hide();
+            jevDialog.Hide();
             ShowManualPage(0);ToggleFieldManual();
             await Capture("overlay-manual");
             ToggleFieldManual();
@@ -469,7 +469,7 @@ public partial class Main
                         ToggleAudioSettings();
                         await Capture($"settings-{language}");
                         audioSettings.Visible=false;paused=settingsWasPaused;
-                        ShowModelProvider();await Capture($"provider-{language}");providerDialog.Hide();
+                        ShowJev();await Capture($"provider-{language}");jevDialog.Hide();
                         ShowManualPage(0);ToggleFieldManual();
                         await Capture($"manual-{language}");ToggleFieldManual();
                     }

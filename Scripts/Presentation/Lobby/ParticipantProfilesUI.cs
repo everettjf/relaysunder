@@ -38,6 +38,7 @@ public partial class Main
     }
     private void SetupParticipantProfiles()
     {
+        if(!LegacyModelDiagnostics){LoadParticipantSetup();return;}
         participantProfileDialog=new AcceptDialog{Title=Loc.T("Model connections"),Size=new(670,620),Exclusive=true,DialogHideOnOk=false,Theme=CreateDialogTheme()};
         participantLobby.AddChild(participantProfileDialog);AlignDialogActions(participantProfileDialog);participantProfileDialog.GetOkButton().Text="Save connection";
         var form=new VBoxContainer();participantProfileDialog.AddChild(form);
@@ -66,6 +67,7 @@ public partial class Main
     }
     private void ShowParticipantProfiles()
     {
+        if(!LegacyModelDiagnostics){ShowJev();return;}
         profileSelect.Clear();profileSelect.AddItem(Loc.T("New connection"));
         foreach(var profile in participantProfiles.Values){profileSelect.AddItem(profile.Id);profileSelect.SetItemMetadata(profileSelect.ItemCount-1,profile.Id);}
         profileSelect.Select(0);LoadParticipantProfileForm();participantProfileDialog.PopupCentered();
@@ -175,13 +177,13 @@ public partial class Main
         {
             string current=row.Profile.Selected>=0?row.Profile.GetItemMetadata(row.Profile.Selected).AsString():"";
             row.Profile.Clear();row.Profile.AddItem(Loc.T("Rules only"));row.Profile.SetItemMetadata(0,"");
-            foreach(var p in participantProfiles.Values){row.Profile.AddItem(p.Id);int index=row.Profile.ItemCount-1;row.Profile.SetItemMetadata(index,p.Id);if(p.Id==current)row.Profile.Select(index);}
+            foreach(var p in participantProfiles.Values.Where(_=>LegacyModelDiagnostics)){row.Profile.AddItem(p.Id);int index=row.Profile.ItemCount-1;row.Profile.SetItemMetadata(index,p.Id);if(p.Id==current)row.Profile.Select(index);}
             if(row.Profile.Selected==0)row.Roles.Select(0);
         }
     }
     private void LoadParticipantProfileMetadata()
     {
-        if(!SessionRestoreEnabled)return;
+        if(!LegacyModelDiagnostics||!SessionRestoreEnabled)return;
         try
         {
             string path=ProjectSettings.GlobalizePath(ParticipantProfilesPath);if(!System.IO.File.Exists(path))return;
@@ -209,7 +211,7 @@ public partial class Main
             {
                 participantBudgetSettings[p.Id]=p.Model;participantColors[p.Id]=p.ColorSlot;participantSpawns[p.Id]=p.SpawnSlot;
                 var row=participantRows[p.Id];row.Faction.Select(Factions.ChoiceOf(p.Faction));row.Alliance.Select(p.AllianceId);row.Rules.Select((int)p.RuleSet);
-                row.Controller.Select(p.Controller switch{ParticipantController.LocalHuman=>0,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Jev=>1,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Laya=>2,_=>3});
+                SelectParticipantController(row.Controller,p.Controller switch{ParticipantController.LocalHuman=>0,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Jev=>1,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Laya=>2,_=>3});
                 row.Difficulty.Select(p.Difficulty switch{OpponentDifficulty.Veteran=>1,OpponentDifficulty.Brutal=>2,_=>0});
                 for(int i=0;i<row.Profile.ItemCount;i++)if(row.Profile.GetItemMetadata(i).AsString()==p.Model.ProfileId)row.Profile.Select(i);
                 row.Roles.Select(row.Profile.Selected==0?0:(int)p.Model.Roles);
@@ -229,7 +231,7 @@ public partial class Main
         int generation=++participantProviderGeneration;
         var world=sim;
         var prepared=new Dictionary<string,IParticipantModel>();
-        foreach(string id in config.Players.Where(p=>p.Model.Roles!=ModelRole.None).Select(p=>p.Model.ProfileId).Distinct())
+        foreach(string id in config.Players.Where(p=>LegacyModelDiagnostics&&p.Model.Roles!=ModelRole.None).Select(p=>p.Model.ProfileId).Distinct())
         {
             if(!participantProfiles.TryGetValue(id,out var profile))continue;
             try{string key=await (credential==null?ProfileCredential(profile,""):credential(profile));prepared[id]=new ParticipantModelClient(profile,key);}

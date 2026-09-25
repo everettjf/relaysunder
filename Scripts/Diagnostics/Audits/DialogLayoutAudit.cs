@@ -81,12 +81,11 @@ public partial class Main
                 quitDialog.Hide();quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);
                 if(paused)throw new Exception("Cancel must restore live match");
                 OpenSuperCommand();await Capture(superCommandDialog!,"command-"+language);superCommandDialog!.Hide();ShowMenu();
-                ShowModelProvider();providerKey.Text="";
-                await Capture(providerDialog,"provider-"+language);providerDialog.Hide();
+                ShowJev();jevKey.Text="";
+                await Capture(jevDialog,"provider-"+language);jevDialog.Hide();
                 participantCount.Select(4);RefreshParticipantRows();ShowParticipantLobby();await Capture(participantLobby,"lobby-"+language);
-                ShowParticipantBudgets();await Capture(participantBudgetDialog,"budgets-"+language);participantBudgetDialog.Hide();
                 ShowParticipantPlacement();await Capture(participantPlacementDialog,"placement-"+language);participantPlacementDialog.Hide();
-                ShowParticipantProfiles();profileSecret.Text="";await Capture(participantProfileDialog,"profiles-"+language);participantProfileDialog.Hide();participantLobby.Hide();
+                participantLobby.Hide();
             }
             }
             GD.Print("DIALOG_LAYOUT_OK bilingual native dialog sweep and cancel flow");QuitWithAudio();

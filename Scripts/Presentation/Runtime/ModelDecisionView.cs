@@ -77,7 +77,7 @@ public partial class Main
 
     private void ScheduleDecision()
     {
-        if(sim.Participants!=null||model==RulesOnlyModel||sim.Finished||airControlsFixture||
+        if(!LegacyModelDiagnostics||sim.Participants!=null||model==RulesOnlyModel||sim.Finished||airControlsFixture||
            drillMode||(tutorial!=null&&tutorial.Stage!=10)||pending!=null||
            sim.Time<nextDecision||sim.Time<modelRetryAt)return;
         bool adaptive=!OS.GetCmdlineUserArgs().Contains("--fixed-batches");

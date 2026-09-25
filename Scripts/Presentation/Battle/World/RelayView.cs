@@ -26,7 +26,7 @@ public partial class Main
             :Loc.T("Hold the relay or your core will be bombarded");
         var size=new Vector2(520,52);
         var origin=new Vector2((ScreenSize.X-size.X)*.5f,86);
-        DrawRect(new Rect2(origin,size),new Color(.12f,.09f,.08f,.74f));
+        DrawRect(new Rect2(origin,size),new Color(UiPalette.Panel,.9f));
         DrawRect(new Rect2(origin,new Vector2(size.X,2)),color);
         void CenterText(string text,float y,int point,Color ink)
         {
@@ -34,7 +34,7 @@ public partial class Main
             DrawString(font,new Vector2(origin.X+(size.X-width)*.5f,y),text,HorizontalAlignment.Left,-1,point,ink);
         }
         CenterText(headline,origin.Y+22,14,color);
-        CenterText(detail,origin.Y+40,11,new Color(UiPalette.PaperMuted));
+        CenterText(detail,origin.Y+40,11,new Color(UiPalette.Muted));
     }
     private bool RelayHit(Vector2 point)=>new Rect2(Project(sim.RelayPosition)+new Vector2(-23,-44)*camera.Zoom,new Vector2(46,63)*camera.Zoom).HasPoint(point);
     private void DrawRelay()

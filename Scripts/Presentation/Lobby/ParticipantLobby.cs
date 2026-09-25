@@ -61,7 +61,7 @@ public partial class Main
             seatLabel.AddThemeColorOverride("font_color",Colors.White);
             seatLabel.AddThemeColorOverride("font_outline_color",UiPalette.Panel);
             seatLabel.AddThemeConstantOverride("outline_size",3);
-            var controller=LobbyChoice(new[]{"Human","Jev","Laya","Rules"},widths[1]);controller.Select(id==0?0:3);row.AddChild(controller);
+            var controller=LobbyChoice(Array.Empty<string>(),widths[1]);PopulateParticipantControllers(controller,LayaAvailable);SelectParticipantController(controller,id==0?0:3);row.AddChild(controller);
             var faction=LobbyChoice(Factions.Playable.Select(Factions.SourceName).ToArray(),widths[2]);faction.Select(id%Factions.Playable.Count);row.AddChild(faction);
             var alliance=LobbyChoice(new[]{"1","2","3","4","5","6"},widths[3]);alliance.Select(id);row.AddChild(alliance);
             var rules=LobbyChoice(new[]{"Balanced","Rush","Counterattack","Expansion"},widths[4]);row.AddChild(rules);
@@ -70,8 +70,8 @@ public partial class Main
             var roles=LobbyChoice(new[]{"Off","Strategy","Tactics","Strategy + tactics"},widths[7]);row.AddChild(roles);
             profile.ItemSelected+=_=>{if(profile.Selected==0)roles.Select(0);else if(roles.Selected==0)roles.Select(3);};
             alliance.ItemSelected+=_=>participantPreset.Select(2);
-            controller.ItemSelected+=_=>{if(controller.Selected==0)
-                foreach(var other in participantRows)if(other.Controller!=controller&&other.Controller.Selected==0)other.Controller.Select(3);
+            controller.ItemSelected+=_=>{if(controller.GetSelectedId()==0)
+                foreach(var other in participantRows)if(other.Controller!=controller&&other.Controller.GetSelectedId()==0)SelectParticipantController(other.Controller,3);
                 RefreshControllerFields();if(participantPreset.Selected==1)ApplyParticipantPreset();};
             participantRows.Add(new(row,controller,faction,alliance,rules,difficulty,profile,roles));
         }
@@ -87,7 +87,7 @@ public partial class Main
         participantCopyTarget=LobbyChoice(new[]{"All other active seats"}.Concat(seats).ToArray(),220);copy.AddChild(participantCopyTarget);
         participantCopyButton=new Button{Text="Copy AI settings",CustomMinimumSize=new(180,34)};copy.AddChild(participantCopyButton);
         participantCopyButton.Pressed+=CopyParticipantAi;
-        participantCopyButton.TooltipText=Loc.T("Copy rules, difficulty, model role, connection and budgets. Seat identity and alliances stay unchanged.");
+        participantCopyButton.TooltipText=Loc.T(LegacyModelDiagnostics?"Copy rules, difficulty, model role, connection and budgets. Seat identity and alliances stay unchanged.":"Copy rules and difficulty. Seat identity and alliances stay unchanged.");
         var positions=new HBoxContainer();form.AddChild(positions);
         participantSpawnPreview=new ParticipantSpawnPreview{CustomMinimumSize=new(380,155),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};positions.AddChild(participantSpawnPreview);
         var positionActions=new VBoxContainer();positions.AddChild(positionActions);
@@ -116,11 +116,12 @@ public partial class Main
     private void RefreshAdvancedSettings()
     {
         bool advanced=participantAdvanced.ButtonPressed;
-        participantShared.Visible=participantProfilesButton.Visible=participantBudgetsButton.Visible=advanced;
+        participantShared.Visible=advanced;
+        participantProfilesButton.Visible=participantBudgetsButton.Visible=advanced&&LegacyModelDiagnostics;
         foreach(int column in new[]{3,4,6,7})
         {
-            participantColumnHeadings.GetChild<Control>(column).Visible=advanced;
-            foreach(var row in participantRows)row.Box.GetChild<Control>(column).Visible=advanced;
+            participantColumnHeadings.GetChild<Control>(column).Visible=advanced&&(column<6||LegacyModelDiagnostics);
+            foreach(var row in participantRows)row.Box.GetChild<Control>(column).Visible=advanced&&(column<6||LegacyModelDiagnostics);
         }
         participantCopyButton.GetParent<Control>().Visible=advanced;
     }
@@ -129,11 +130,11 @@ public partial class Main
         int count=participantCount.Selected+2;
         for(int id=0;id<participantRows.Count;id++)
         {
-            var row=participantRows[id];bool rules=row.Controller.Selected==3;
+            var row=participantRows[id];bool rules=row.Controller.GetSelectedId()==3;
             row.Difficulty.Disabled=!rules;
             row.Profile.Disabled=row.Roles.Disabled=!rules;
         }
-        participantJevKey.Visible=participantRows.Take(count).Any(row=>row.Controller.Selected==1);
+        participantJevKey.Visible=participantRows.Take(count).Any(row=>row.Controller.GetSelectedId()==1);
     }
     private void RefreshParticipantRows()
     {
@@ -192,16 +193,16 @@ public partial class Main
     private void ApplyParticipantPreset()
     {
         if(participantPreset.Selected==2)return;
-        int human=participantRows.FindIndex(row=>row.Controller.Selected==0);
+        int human=participantRows.FindIndex(row=>row.Controller.GetSelectedId()==0);
         for(int i=0;i<6;i++)participantRows[i].Alliance.Select(participantPreset.Selected==1&&human>=0?(i==human?0:1):i);
     }
     private MatchParticipants ReadParticipantLobby()
     {
         return new(participantRows.Take(participantCount.Selected+2).Select((r,id)=>new ParticipantConfig(id,r.Alliance.Selected,
-            r.Controller.Selected==0?ParticipantController.LocalHuman:r.Controller.Selected is 1 or 2?ParticipantController.ExternalAgent:ParticipantController.Computer,
+            r.Controller.GetSelectedId()==0?ParticipantController.LocalHuman:r.Controller.GetSelectedId() is 1 or 2?ParticipantController.ExternalAgent:ParticipantController.Computer,
             Factions.FromChoice(r.Faction.Selected),participantColors[id],participantSpawns[id],r.Difficulty.Selected switch{1=>OpponentDifficulty.Veteran,2=>OpponentDifficulty.Brutal,_=>OpponentDifficulty.Standard})
-            {RuleSet=(RuleSet)r.Rules.Selected,ExternalProvider=r.Controller.Selected switch{1=>AgentProvider.Jev,2=>AgentProvider.Laya,_=>(AgentProvider?)null},
-            Model=r.Controller.Selected==3?participantBudgetSettings[id] with{ProfileId=r.Profile.GetItemMetadata(r.Profile.Selected).AsString(),Roles=(ModelRole)r.Roles.Selected}:new()}),participantShared.ButtonPressed,(ParticipantMap)participantBattlefield.Selected);
+            {RuleSet=(RuleSet)r.Rules.Selected,ExternalProvider=r.Controller.GetSelectedId() switch{1=>AgentProvider.Jev,2=>AgentProvider.Laya,_=>(AgentProvider?)null},
+            Model=LegacyModelDiagnostics&&r.Controller.GetSelectedId()==3?participantBudgetSettings[id] with{ProfileId=r.Profile.GetItemMetadata(r.Profile.Selected).AsString(),Roles=(ModelRole)r.Roles.Selected}:new()}),participantShared.ButtonPressed,(ParticipantMap)participantBattlefield.Selected);
     }
     private void AlignParticipantColumns()
     {

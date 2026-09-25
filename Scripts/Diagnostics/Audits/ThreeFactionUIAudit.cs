@@ -17,7 +17,7 @@ public partial class Main
         try
         {
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
-            participantCount.Select(1);participantRows[0].Controller.Select(0);participantPreset.Select(0);
+            participantCount.Select(1);SelectParticipantController(participantRows[0].Controller,0);participantPreset.Select(0);
             ApplyParticipantPreset();RefreshParticipantRows();
             for(int i=0;i<3;i++)
             {

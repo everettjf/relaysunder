@@ -26,7 +26,7 @@ public partial class Main
         participantReconnectActions=new HBoxContainer{Position=new(22,343),Size=new(516,34),Visible=false};aiPanel.AddChild(participantReconnectActions);
         participantReconnectKey=new LineEdit{Secret=true,PlaceholderText=Loc.T("Jev API key / leave empty to reuse session key"),CustomMinimumSize=new(315,34)};
         participantReconnectActions.AddChild(participantReconnectKey);
-        var reconnect=new Button{Text="Reconnect Jev / Laya",CustomMinimumSize=new(190,34)};participantReconnectActions.AddChild(reconnect);
+        var reconnect=new Button{Text=LayaAvailable?"Reconnect Jev / Laya":"Reconnect Jev",CustomMinimumSize=new(190,34)};participantReconnectActions.AddChild(reconnect);
         reconnect.Pressed+=()=>
         {
             if(sim.Participants==null)return;
@@ -48,7 +48,7 @@ public partial class Main
         aiReport.Text=string.Join("\n\n",sim.Participants!.Players.Select(p=>
         {
             var state=participantModels?.States[p.Id];
-            if(p.ExternalProvider is { } external)
+            if(p.ExternalProvider is { } external&&(external==AgentProvider.Jev||LayaAvailable))
             {
                 string name=external==AgentProvider.Jev?"Jev":"Laya";
                 string externalStatus=participantExternalDrivers.TryGetValue(p.Id,out var driver)?Loc.Maybe(driver.State):
@@ -56,6 +56,8 @@ public partial class Main
                 return Loc.F("Seat {0} / {1} / {2}",p.Id+1,Loc.T(p.RuleSet.ToString()),name)+"\n"+externalStatus+
                     (driver==null?"":"\n"+Loc.F("Calls {0}   Applied {1}   Errors {2}",driver.Calls,driver.Applied,driver.Errors));
             }
+            if(!LegacyModelDiagnostics)
+                return Loc.F("Seat {0} / {1} / {2}",p.Id+1,Loc.T(p.RuleSet.ToString()),Loc.T("Rules only"));
             string role=Loc.T(p.Model.Roles switch{ModelRole.Strategy=>"Strategy",ModelRole.Tactics=>"Tactics",ModelRole.Strategy|ModelRole.Tactics=>"Strategy + tactics",_=>"Rules only"});
             string status=state==null||p.Model.Roles==ModelRole.None?Loc.T("Rules only"):state.Disabled?Loc.T("Model disabled"):
                 !sim.Lifecycle!.IsActive(p.Id)?Loc.T("Eliminated"):state.LastError!=""?Loc.T("Model unavailable / rules active"):

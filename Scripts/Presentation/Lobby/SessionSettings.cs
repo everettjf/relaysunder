@@ -39,7 +39,7 @@ public partial class Main
             if(config.GetValue("setup","atlas_revision",0).AsInt32()==0&&SavedMap<WorldAtlas.FirstIndex)SavedMap=Maps.DefaultIndex;
             SavedFaction=config.GetValue("setup","faction",0).AsInt32();
             SavedDifficulty=config.GetValue("setup","difficulty",1).AsInt32();
-            SavedModelName=config.GetValue("setup","model_name",RulesOnlyModel).AsString();
+            SavedModelName=LegacyModelDiagnostics?config.GetValue("setup","model_name",RulesOnlyModel).AsString():RulesOnlyModel;
             SavedLevel=config.GetValue("setup","level",0).AsInt32();
             SavedInterval=config.GetValue("setup","interval",1f).AsSingle();
             SavedManualTipSeen=config.GetValue("firstRun","manualTipSeen",false).AsBool();

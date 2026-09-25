@@ -69,7 +69,7 @@ public partial class Main
         }
         // The radar is drawn over the sidebar, whose GUI background would otherwise consume input.
         bool pointerAllowed=running&&!sim.Finished&&!battleOptions.GetPopup().Visible&&!audioSettings.Visible&&
-            !fieldManual.Visible&&!quitDialog.Visible&&!providerDialog.Visible&&!participantLobby.Visible&&replayUi.Session==null;
+            !fieldManual.Visible&&!quitDialog.Visible&&providerDialog?.Visible!=true&&!participantLobby.Visible&&replayUi.Session==null;
         if(pointerAllowed&&((input is InputEventMouseButton mb&&MinimapPanel.HasPoint(mb.Position))||
             (input is InputEventMouseMotion motion&&(minimapDragging||minimapRightHeld||rightButtonHeld))))
         {if(CameraInput(input)){GetViewport().SetInputAsHandled();return;}}

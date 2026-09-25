@@ -41,6 +41,15 @@ public partial class Main
             SelectMenuTab(true);
             await Shot("ui-advanced-menu");
             SelectMenuTab(false);
+            ShowJev();jevKey.Text="";UpdateJevProviderSetup();
+            await Shot("ui-jev-setup");
+            if(LayaAvailable)
+            {
+                jevProviderChoice.Select(1);UpdateJevProviderSetup();
+                await Shot("ui-laya-setup");
+                jevProviderChoice.Select(0);
+            }
+            jevDialog.Hide();
             // The map picker only opens from the home page, before a match exists.
             ShowMapPicker();
             await Shot("ui-map-picker");

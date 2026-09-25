@@ -23,7 +23,7 @@ public partial class Main
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {
-            var surface=InterfaceSurface(paperBattleHud?state switch{"hover"=>UiPalette.PaperHover,"pressed"=>UiPalette.PaperHover,"disabled"=>UiPalette.Paper,_=>UiPalette.PaperRaised}:state switch{"hover"=>UiPalette.Hover,"pressed"=>UiPalette.Hover,"disabled"=>UiPalette.Surface,_=>UiPalette.Raised},"00000000",4);
+            var surface=InterfaceSurface(state switch{"hover"=>UiPalette.Hover,"pressed"=>UiPalette.Hover,"disabled"=>UiPalette.Surface,_=>UiPalette.Raised},"00000000",4);
             if(state is "normal" or "hover")AddLift(surface,3,.14f);
             surface.BorderWidthLeft=2;surface.BorderWidthRight=surface.BorderWidthTop=surface.BorderWidthBottom=0;
             surface.BorderColor=new Color(state is "hover" or "pressed"?UiPalette.Orange:"00000000");
@@ -84,9 +84,9 @@ public partial class Main
         button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
         var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=status.Key=="{0}s / Queue {1}/5"?Loc.F("Queue {0}/5",status.Args[1]):compact;
         // The warning colour keys off the template, not the rendered words, so it survives a language switch.
-        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color(paperBattleHud?UiPalette.PaperWarning:UiPalette.Warning):new Color(paperBattleHud?UiPalette.PaperMuted:UiPalette.Muted));
-        labels.Name.AddThemeColorOverride("font_color",new Color(paperBattleHud?(unavailable?UiPalette.PaperMuted:UiPalette.Ink):(unavailable?UiPalette.Muted:UiPalette.Text)));
-        labels.Price.AddThemeColorOverride("font_color",new Color(paperBattleHud?(unavailable?UiPalette.PaperMuted:UiPalette.Ink):(unavailable?UiPalette.Muted:UiPalette.Text)));
+        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color(UiPalette.Warning):new Color(UiPalette.Muted));
+        labels.Name.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.Muted:UiPalette.Text));
+        labels.Price.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.Muted:UiPalette.Text));
     }
     // A catalog line is a template plus its values: the button needs the short form, the tooltip needs the
     // full one, and both have to be rendered in the language that is active when they are drawn.

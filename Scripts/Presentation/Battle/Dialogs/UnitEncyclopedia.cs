@@ -31,7 +31,7 @@ public partial class Main
         encyclopediaImage=new TextureRect{Position=new(280,60),Size=new(124,104),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered};encyclopedia.AddChild(encyclopediaImage);
         encyclopediaGlyph=new CatalogGlyph{Position=new(290,70),Size=new(34,28),Scale=new(3,3),MouseFilter=Control.MouseFilterEnum.Ignore};encyclopedia.AddChild(encyclopediaGlyph);
         encyclopediaDetails=new RichTextLabel{Position=new(430,0),Size=new(700,390),BbcodeEnabled=false,ScrollActive=true};
-        encyclopediaDetails.AddThemeFontSizeOverride("normal_font_size",16);encyclopediaDetails.AddThemeColorOverride("default_color",new Color(UiPalette.Ink));encyclopedia.AddChild(encyclopediaDetails);
+        encyclopediaDetails.AddThemeFontSizeOverride("normal_font_size",16);encyclopediaDetails.AddThemeColorOverride("default_color",UiPalette.Foreground);encyclopedia.AddChild(encyclopediaDetails);
     }
     private void OpenEncyclopedia()
     {

@@ -12,7 +12,7 @@ Install the .NET SDK and Godot 4.7.2 .NET, then run:
 ./run
 ```
 
-The launcher rebuilds the game and imports assets. It defaults to `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different editor location. Choose **Rules only** to play without a model service. See [local build instructions](docs/LOCAL_BUILD.md) for packaging.
+The launcher rebuilds the game and imports assets. It defaults to `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different editor location. Ordinary skirmishes use local rules without a model service. **AI opponent** supports Jev, plus Laya on macOS; Laya is hidden on Windows. See [local build instructions](docs/LOCAL_BUILD.md) for packaging.
 
 ## Learn the code · 学习源码
 

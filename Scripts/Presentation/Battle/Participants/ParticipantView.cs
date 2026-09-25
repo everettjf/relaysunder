@@ -28,7 +28,7 @@ public partial class Main
     {
         ParticipantController.LocalHuman=>Loc.T("Human"),
         ParticipantController.ExternalAgent when participant.ExternalProvider==AgentProvider.Jev=>Loc.T("Jev"),
-        ParticipantController.ExternalAgent when participant.ExternalProvider==AgentProvider.Laya=>Loc.T("Laya"),
+        ParticipantController.ExternalAgent when LayaAvailable&&participant.ExternalProvider==AgentProvider.Laya=>Loc.T("Laya"),
         _=>Loc.T("Rules")
     };
     private bool CanView(Unit unit)=>ViewOwner<0||sim.CanSee(ViewOwner,unit);

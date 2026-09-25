@@ -14,16 +14,16 @@ public partial class Main
             BorderWidthLeft=1,BorderWidthRight=1,BorderWidthTop=1,BorderWidthBottom=1,
             CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,
             ContentMarginLeft=8,ContentMarginRight=8,ContentMarginTop=3,ContentMarginBottom=3};
-    private static Theme CreateInterfaceTheme(bool light=false)
+    private static Theme CreateInterfaceTheme()
     {
         var theme=new Theme{DefaultFontSize=11};
-        string surface=light?UiPalette.Paper:UiPalette.Surface;
-        string raised=light?UiPalette.PaperRaised:UiPalette.Raised;
-        string hover=light?UiPalette.PaperHover:UiPalette.Hover;
-        string text=light?UiPalette.Ink:UiPalette.Text;
-        string secondary=light?UiPalette.PaperMuted:UiPalette.Muted;
-        string focusColor=light?UiPalette.PaperFocus:UiPalette.Orange;
-        string border=light?UiPalette.PaperBorder:UiPalette.Border;
+        string surface=UiPalette.Surface;
+        string raised=UiPalette.Raised;
+        string hover=UiPalette.Hover;
+        string text=UiPalette.Text;
+        string secondary=UiPalette.Muted;
+        string focusColor=UiPalette.Orange;
+        string border=UiPalette.Border;
         foreach(var type in new[]{"Label","RichTextLabel","CheckBox","CheckButton"})
         {
             theme.SetColor("font_color",type,new Color(text));
@@ -49,8 +49,6 @@ public partial class Main
             var normalSurface=InterfaceSurface(raised,border);
             var hoverSurface=InterfaceSurface(hover,focusColor);
             var pressedSurface=InterfaceSurface(UiPalette.Orange,UiPalette.Orange);
-            // Paper controls are lifted off the panel with a shadow; the dark shell keeps its flat look.
-            if(light){AddLift(normalSurface);AddLift(hoverSurface,4,.2f);AddLift(pressedSurface,2,.24f);}
             theme.SetStylebox("normal",type,normalSurface);
             theme.SetStylebox("hover",type,hoverSurface);
             theme.SetStylebox("pressed",type,pressedSurface);
@@ -75,11 +73,8 @@ public partial class Main
         theme.SetFontSize("font_size","TooltipLabel",12);
         theme.SetColor("font_color","TooltipLabel",new Color(text));
         var panelSurface=InterfaceSurface(surface,border,7);
-        // A modal sits over the battlefield, so it gets a shadow in both palettes rather than only on paper.
-        if(!light){panelSurface.ShadowColor=new Color(0,0,0,.45f);panelSurface.ShadowSize=14;panelSurface.ShadowOffset=new Vector2(0,4);}
-        // The sidebar keeps its flat fill but casts a soft edge onto the battlefield, so the column reads as a
-        // raised surface rather than a rectangle painted over the map.
-        if(light){panelSurface.ShadowColor=new Color(0,0,0,.22f);panelSurface.ShadowSize=10;panelSurface.ShadowOffset=new Vector2(-4,0);}
+        // A subtle shadow separates modal surfaces from the battlefield.
+        panelSurface.ShadowColor=new Color(0,0,0,.45f);panelSurface.ShadowSize=14;panelSurface.ShadowOffset=new Vector2(0,4);
         theme.SetStylebox("panel","Panel",panelSurface);
         theme.SetStylebox("panel","AcceptDialog",InterfaceSurface(surface,border,7));
         foreach(var type in new[]{"LineEdit","TextEdit"})
@@ -90,7 +85,7 @@ public partial class Main
             theme.SetColor("font_color",type,new Color(text));
             theme.SetColor("font_placeholder_color",type,new Color(secondary));
             theme.SetColor("caret_color",type,new Color(focusColor));
-            theme.SetColor("selection_color",type,new Color(light?UiPalette.PaperSelection:UiPalette.Selection));
+            theme.SetColor("selection_color",type,new Color(UiPalette.Selection));
         }
         theme.SetStylebox("scroll","VScrollBar",InterfaceSurface(surface,surface,3));
         foreach(var state in new[]{"grabber","grabber_highlight","grabber_pressed"})
@@ -108,7 +103,7 @@ public partial class Main
             theme.SetStylebox(state,"HSlider",track);
         }
         // These controls otherwise fall back to Godot's blue selection and dark list panel,
-        // which is especially unreadable inside the paper encyclopedia and settings pages.
+        // which would reintroduce a separate palette in the encyclopedia and settings.
         theme.SetStylebox("panel","ItemList",InterfaceSurface(raised,border));
         theme.SetStylebox("focus","ItemList",InterfaceSurface("00000000",focusColor));
         foreach(var state in new[]{"selected","selected_focus","hovered_selected","hovered_selected_focus"})
@@ -141,23 +136,9 @@ public partial class Main
         if(Loc.Theme?.DefaultFont is { } localeFont)theme.DefaultFont=localeFont;
         return theme;
     }
-    // The optional paper sidebar differs from the graphite shell, so a control in its column
-    // but is parented to the root would otherwise render in the shell's palette. This gives such a control the
-    // paper surface explicitly. Parentage is not changed: only the look is made consistent.
-    private void StyleSidebarAction(Button button)
-    {
-        if(!paperBattleHud){button.Theme=CreateInterfaceTheme();return;}
-        button.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.PaperRaised,UiPalette.PaperBorder,6));
-        button.AddThemeStyleboxOverride("hover",InterfaceSurface(UiPalette.PaperHover,UiPalette.PaperFocus,6));
-        button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.Orange,UiPalette.Orange,6));
-        button.AddThemeStyleboxOverride("disabled",InterfaceSurface(UiPalette.Paper,UiPalette.PaperBorder,6));
-        button.AddThemeColorOverride("font_color",new Color(UiPalette.Ink));
-        button.AddThemeColorOverride("font_hover_color",new Color(UiPalette.Ink));
-        button.AddThemeColorOverride("font_pressed_color",new Color(UiPalette.Ink));
-        button.AddThemeColorOverride("font_focus_color",new Color(UiPalette.Ink));
-        button.AddThemeColorOverride("font_disabled_color",new Color(UiPalette.PaperMuted));
-    }
-    // Depth for the paper surfaces: a hairline highlight on top reads as a lit edge, and a small shadow lifts a
+    // Root-parented actions use the same theme as their sidebar counterparts.
+    private void StyleSidebarAction(Button button)=>button.Theme=CreateInterfaceTheme();
+    // A small shadow lifts a
     // control or a card off the panel instead of leaving it as an outlined rectangle.
     private static void AddLift(StyleBoxFlat style,int shadowSize=3,float alpha=.16f)
     {
@@ -171,11 +152,11 @@ public partial class Main
         button.AddThemeStyleboxOverride("hover",InterfaceSurface(UiPalette.AccentHover,UiPalette.AccentHover,6));
         button.AddThemeStyleboxOverride("pressed",InterfaceSurface(UiPalette.AccentPressed,UiPalette.AccentPressed,6));
         // The primary action stays visibly primary when it is unavailable: the theme's default disabled surface
-        // is the same paper as everything else, which made START SKIRMISH look like every other row until a map
+        // is the same graphite as everything else, which made START SKIRMISH look like every other row until a map
         // was chosen.
         var disabled=InterfaceSurface(UiPalette.AccentDisabled,UiPalette.AccentDisabled,6);
         button.AddThemeStyleboxOverride("disabled",disabled);
-        button.AddThemeColorOverride("font_disabled_color",new Color(UiPalette.PaperMuted));
+        button.AddThemeColorOverride("font_disabled_color",new Color(UiPalette.Muted));
         foreach(var state in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color"})
             button.AddThemeColorOverride(state,new Color(UiPalette.Ink));
     }

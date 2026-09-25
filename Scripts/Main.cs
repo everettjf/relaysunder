@@ -111,7 +111,7 @@ public partial class Main : Node2D, IBattleUnitArt
             Theme = CreateInterfaceTheme()
         };
         AddChild(ui);
-        battleHud = new BattleHud(LabelAt(ui, "", new(28, 22), new(920, 48), 13, new Color(UiPalette.Ink)));
+        battleHud = new BattleHud(LabelAt(ui, "", new(28, 22), new(920, 48), 13, UiPalette.Foreground));
         SetupEconomyUI();
         // Created before the ability buttons so the panel draws behind them.
         SetupAbilityPanel();
@@ -168,7 +168,7 @@ public partial class Main : Node2D, IBattleUnitArt
         var s = new StyleBoxFlat
         {
             BgColor = color,
-            BorderColor = new Color(color == new Color(UiPalette.Paper) ? UiPalette.PaperBorder : UiPalette.Border),
+            BorderColor = new Color(UiPalette.Border),
             BorderWidthBottom = 1,
             BorderWidthTop = 1,
             BorderWidthLeft = 1,
@@ -180,23 +180,13 @@ public partial class Main : Node2D, IBattleUnitArt
         };
         c.AddThemeStyleboxOverride("panel", s);
         parent.AddChild(c);
-        // Mark paper ancestry before children are created, so explicit labels and inherited
-        // control themes agree in menus, settings and reading panels.
-        if (color == new Color(UiPalette.Paper))
-        {
-            c.Theme = CreateInterfaceTheme(true);
-            c.SetMeta("paper_surface", true);
-        }
         return c;
     }
 
     private Font font => Loc.File;
 
-    private Color PaperLabelColor(Node parent, Color? color)
+    private Color InterfaceLabelColor(Color? color)
     {
-        for (Node? node = parent; node != null; node = node.GetParent())
-            if (node.HasMeta("paper_surface"))
-                return color == muted ? new Color(UiPalette.PaperMuted) : color == cyan || color == UiPalette.Technology ? new Color(UiPalette.PaperFocus) : color == red ? new Color(UiPalette.PaperDanger) : new Color(UiPalette.Ink);
         return color == cyan ? UiPalette.Accent : color ?? UiPalette.Foreground;
     }
 
@@ -210,7 +200,7 @@ public partial class Main : Node2D, IBattleUnitArt
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
         l.AddThemeFontSizeOverride("font_size", fs);
-        l.AddThemeColorOverride("font_color", PaperLabelColor(parent, color));
+        l.AddThemeColorOverride("font_color", InterfaceLabelColor(color));
         parent.AddChild(l);
         Loc.Bind(l, text);
         return l;
@@ -262,6 +252,7 @@ public partial class Main : Node2D, IBattleUnitArt
     {
         if (revision != modelRefreshRevision)
             return;
+        if (!LegacyModelDiagnostics) list = Array.Empty<string>();
         string selectedMode = models.Selected >= 0 ? ModelChoiceName(models.Selected) : RulesOnlyModel;
         models.Clear();
         AddModelChoice(RulesOnlyModel);
@@ -280,14 +271,14 @@ public partial class Main : Node2D, IBattleUnitArt
 
         start.Disabled = false;
         UpdateMenuAiControls();
-        connection.Text = Loc.T(models.ItemCount > 1 ? "Choose rules only, Ollama, or a configured API." : "No local model found. Rules-only skirmish is ready.");
+        connection.Text = !LegacyModelDiagnostics ? Loc.T(LayaAvailable?"AI controllers: Jev or Laya (macOS).":"AI controller: Jev.") : Loc.T(models.ItemCount > 1 ? "Choose rules only, Ollama, or a configured API." : "No local model found. Rules-only skirmish is ready.");
     }
 
     private void UpdateMenuAiControls()
     {
         if (interval == null || requestGapLabel == null)
             return;
-        bool hybrid = models.Selected >= 0 && ModelChoiceName(models.Selected) != RulesOnlyModel;
+        bool hybrid = LegacyModelDiagnostics && models.Selected >= 0 && ModelChoiceName(models.Selected) != RulesOnlyModel;
         interval.Editable = hybrid;
         interval.Visible = hybrid;
         models.TooltipText = Loc.T("Optional local AI: start with a small model. Larger models can slow the game while generating. Choose Rules only for offline play without model load.");
@@ -300,6 +291,13 @@ public partial class Main : Node2D, IBattleUnitArt
     private async Task RefreshModels()
     {
         int revision = ++modelRefreshRevision;
+        if (!LegacyModelDiagnostics)
+        {
+            SavedModelName=RulesOnlyModel;
+            ApplyModelList(revision,Array.Empty<string>());
+            connection.Text=Loc.T(LayaAvailable?"AI controllers: Jev or Laya (macOS).":"AI controller: Jev.");
+            return;
+        }
         if (models.ItemCount == 0)
         {
             AddModelChoice(RulesOnlyModel);
@@ -334,7 +332,7 @@ public partial class Main : Node2D, IBattleUnitArt
         camera.Zoom = 1;
         camera.Offset = Vector2.Zero;
         SelectCatalog(CatalogSection.Structures);
-        model = ModelChoiceName(models.Selected);
+        model = LegacyModelDiagnostics ? ModelChoiceName(models.Selected) : RulesOnlyModel;
         tactical = level.Selected == 0;
         battle.ConfigureStartingAi(tactical);
         decisionInterval = (float)interval.Value;
