@@ -50,7 +50,9 @@ public partial class Main
             if(savedPath.Length==0||!File.Exists(savedPath))throw new Exception("Stopping the recording wrote no replay file");
             // Keep the fixture under an explicit name: the game names recordings by timestamp, so an
             // automatic save in the same second can overwrite the file the audit is working with.
-            string path=savedPath+".fixture.json";
+            // Godot returns forward slashes even on Windows; DirectoryInfo.FullName uses
+            // native separators. Compare the same canonical path when selecting the fixture.
+            string path=Path.GetFullPath(savedPath+".fixture.json");
             File.Copy(savedPath,path,true);
             var log=ReplayIO.Load(path);
             // The browser's delete step below removes whatever is newest, which is not necessarily this file,
