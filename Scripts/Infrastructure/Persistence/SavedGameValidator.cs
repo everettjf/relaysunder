@@ -28,14 +28,14 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             throw new InvalidDataException("Unsupported difficulty.");
         if (s.MapIndex < 0 || s.MapIndex >= Maps.All.Length)
             throw new InvalidDataException("Unsupported map.");
-        if (s.Version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9))
+        if (s.Version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10))
             throw new InvalidDataException("Unsupported save version.");
         if ((s.Version < 3 || !s.ExpandedMap) && s.MapIndex >= Maps.LegacyCount)
             throw new InvalidDataException("Large maps require expanded geometry.");
         MatchParticipants? participants = null;
         if (s.Participants != null)
         {
-            if (s.Version is not (5 or 6 or 7 or 8 or 9) || !s.ExpandedMap)
+            if (s.Version is not (5 or 6 or 7 or 8 or 9 or 10) || !s.ExpandedMap)
                 throw new InvalidDataException("Participant match requires an expanded participant save.");
             try
             {
@@ -54,7 +54,14 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
         int ownerCount = participants?.Players.Count ?? 2;
         if (participants != null && (s.ParticipantDirectorTimes?.Length != ownerCount || s.ParticipantDirectorTimes.Any(t => !float.IsFinite(t) || t < 0)))
             throw new InvalidDataException("Invalid participant director state.");
-        var map = participants == null ? Maps.Get(s.MapIndex, s.Version >= 3 && s.ExpandedMap,s.AtlasLayoutRevision) : ParticipantBattlefield.Create(ownerCount, participants!.Battlefield, s.AdaptiveParticipantLayout,s.AtlasLayoutRevision);
+        if (s.CustomMap != null)
+        {
+            s.CustomMap.ValidateStructure();
+            if (s.Version != 10 || s.AtlasLayoutRevision != 3 || !s.ExpandedMap || participants == null || s.CustomMap.Definition.Players != ownerCount || s.CustomMap.Definition.Ore.Length == 0 || s.CustomMap.Definition.Relay == null)
+                throw new InvalidDataException("Invalid embedded custom map.");
+        }
+        else if (s.Version == 10) throw new InvalidDataException("Missing embedded custom map.");
+        var map = s.CustomMap?.Definition ?? (participants == null ? Maps.Get(s.MapIndex, s.Version >= 3 && s.ExpandedMap,s.AtlasLayoutRevision) : ParticipantBattlefield.Create(ownerCount, participants!.Battlefield, s.AdaptiveParticipantLayout,s.AtlasLayoutRevision));
         var validator = new SavedGameValidator(s, map, participants);
         validator.ValidateMetadata();
         validator.ValidateOffices();

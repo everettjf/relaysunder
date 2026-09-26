@@ -29,7 +29,10 @@ public sealed partial class Simulation
     public bool ExpandedMap { get; }
     // Independent of combat-rule revision: missing save metadata must keep historical city collisions.
     public int AtlasLayoutRevision { get; }
-    public MapDefinition Map => participantMap ?? Maps.Get(MapIndex, ExpandedMap,AtlasLayoutRevision);
+    private readonly CustomMap? customMap;
+    private readonly ulong customMapHash;
+    public CustomMap? CaptureCustomMap() => customMap?.DeepCopy();
+    public MapDefinition Map => customMap?.Definition ?? participantMap ?? Maps.Get(MapIndex, ExpandedMap,AtlasLayoutRevision);
 
     public const int UnitCap = 64;
     public const float BuildingClearance = 3.5f;
@@ -95,7 +98,7 @@ public sealed partial class Simulation
     private float directorAt;
     public int MapIndex { get; private set; }
 
-    public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14)
+    public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14, CustomMap? customMap = null)
     {
         Units = new UnitCollection(units);
         if (startingCredits is < 0 or > 100000)
@@ -103,13 +106,21 @@ public sealed partial class Simulation
         if (mapIndex < 0 || mapIndex >= Maps.All.Length || !expandedMap && mapIndex >= Maps.LegacyCount)
             throw new ArgumentOutOfRangeException(nameof(mapIndex));
         if(atlasLayoutRevision is not (1 or 2 or 3))throw new ArgumentOutOfRangeException(nameof(atlasLayoutRevision));
-        AtlasLayoutRevision=(participants==null?WorldAtlas.Contains(mapIndex):(int)participants.Battlefield>=5)?atlasLayoutRevision:1;
+        if (customMap != null)
+        {
+            customMap.ValidateStructure();
+            if (!expandedMap || participants == null || participants.Players.Count != customMap.Definition.Players || customMap.Definition.Ore.Length == 0 || customMap.Definition.Relay == null)
+                throw new ArgumentException("Custom maps require matching participants, expanded geometry and resources.");
+            this.customMap = customMap.DeepCopy();
+            customMapHash = this.customMap.ContentHash();
+        }
+        AtlasLayoutRevision=customMap != null ? 3 : (participants==null?WorldAtlas.Contains(mapIndex):(int)participants.Battlefield>=5)?atlasLayoutRevision:1;
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
             ParticipantRulesRevision = 20;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
-        participantMap = participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
+        participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
         directorTimes = new float[Teams.Length];
         if (participants != null)
@@ -153,14 +164,14 @@ public sealed partial class Simulation
         }
         else
             foreach (var player in participants.Players)
-                Spawn(player.Id, Kind.Base, ParticipantBattlefield.StartForMap(participants.Players.Count, player.SpawnSlot, participants.Battlefield, AdaptiveParticipantLayout));
+                Spawn(player.Id, Kind.Base, customMap?.Definition.Spawns![player.SpawnSlot] ?? ParticipantBattlefield.StartForMap(participants.Players.Count, player.SpawnSlot, participants.Battlefield, AdaptiveParticipantLayout));
         if (wideOreFields)
             ExpandOreFields();
         AssignOreGrades();
         foreach (int team in Enumerable.Range(0, Teams.Length))
         {
             var home = Base(team).Position;
-            var initialOre = participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf ? Ores.OrderBy(ore => ore.Position.DistanceSquaredTo(home)).First() : Ores[participants?.Players[team].SpawnSlot ?? team];
+            var initialOre = customMap != null || participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf ? Ores.OrderBy(ore => ore.Position.DistanceSquaredTo(home)).First() : Ores[participants?.Players[team].SpawnSlot ?? team];
             // Two guards stand one step in front of the core, one to each side of the facing
             // direction, so their placement is the same shape on every map orientation.
             var forward = HomeForward(team);
@@ -176,7 +187,7 @@ public sealed partial class Simulation
         for (int team = 0; team < Teams.Length; team++)
         {
             var home = Base(team).Position;
-            var initialOre = participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf ? Ores.OrderBy(ore => ore.Position.DistanceSquaredTo(home)).First() : Ores[participants?.Players[team].SpawnSlot ?? team];
+            var initialOre = customMap != null || participants?.Battlefield is ParticipantMap.FrontierExpanse or ParticipantMap.TempestCoast or ParticipantMap.MesaShelf ? Ores.OrderBy(ore => ore.Position.DistanceSquaredTo(home)).First() : Ores[participants?.Players[team].SpawnSlot ?? team];
             var c = Cell(initialOre.Position);
             Explored[team, c.X, c.Y] = true;
         }
@@ -247,8 +258,8 @@ public sealed partial class Simulation
         if (Participants != null && team >= 0 && team < Participants.Players.Count)
         {
             int count = Participants.Players.Count;
-            var centre = Map.LayoutRevision > 0 ? new Vector2(Width / 2f, Height / 2f) : ParticipantBattlefield.Center(count, AdaptiveParticipantLayout);
-            var start = Map.LayoutRevision > 0 ? Map.Spawns![Participants.Players[team].SpawnSlot] : ParticipantBattlefield.Start(count, Participants.Players[team].SpawnSlot, AdaptiveParticipantLayout);
+            var centre = (customMap != null || Map.LayoutRevision > 0) ? new Vector2(Width / 2f, Height / 2f) : ParticipantBattlefield.Center(count, AdaptiveParticipantLayout);
+            var start = (customMap != null || Map.LayoutRevision > 0) ? Map.Spawns![Participants.Players[team].SpawnSlot] : ParticipantBattlefield.Start(count, Participants.Players[team].SpawnSlot, AdaptiveParticipantLayout);
             var inward = centre - start;
             return inward.LengthSquared() > 1e-6f ? inward.Normalized() : Vector2.Right;
         }
@@ -355,6 +366,7 @@ public sealed partial class Simulation
             Mix(0);
         }
 
+        if (customMap != null) { MixText("custom-map-v1"); Mix(unchecked((long)customMapHash)); }
         if (AtlasLayoutRevision>=2)
             MixText("atlas-pedestrian-layout-v2");
         if (AtlasLayoutRevision>=3)

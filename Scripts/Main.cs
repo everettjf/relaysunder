@@ -328,6 +328,12 @@ public partial class Main : Node2D, IBattleUnitArt
         {
             Difficulty = (OpponentDifficulty)difficultyChoice.Selected
         };
+        StartBattleWorld(world);
+    }
+
+    // Shared composition for catalogue and custom-map starts; no temporary world is required.
+    private void StartBattleWorld(Simulation world)
+    {
         TransitionBattle(world, BattleMode.Live, "New match started");
         camera.Zoom = 1;
         camera.Offset = Vector2.Zero;
@@ -362,6 +368,7 @@ public partial class Main : Node2D, IBattleUnitArt
         SyncMapEntry();
         RefreshSaveEntry();
         UpdateMenuAiControls();
+        if(editorPlaytest){editorPlaytest=false;ShowMapEditor();}
     }
 
     private void TogglePause()

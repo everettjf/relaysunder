@@ -36,7 +36,8 @@ public sealed partial class Simulation
             PrismTechnology = PrismTechnology,
             ModelUsage = ModelUsage.Values.ToList(),
             ModelStrategies = ModelStrategies.Values.Where(p => p.Until > Time).ToList(),
-            Version = OfficeGarrisonsEnabled ? 9 : AtlasLayoutRevision>=2 ? 8 : AdaptiveParticipantLayout ? 7 : Teams.Any(t => t.Faction == Faction.Resonance) || Units.Any(u => u.Kind == Kind.SignalSpire) ? 6 : Participants == null ? 4 : 5,
+            CustomMap = CaptureCustomMap(),
+            Version = customMap != null ? 10 : OfficeGarrisonsEnabled ? 9 : AtlasLayoutRevision>=2 ? 8 : AdaptiveParticipantLayout ? 7 : Teams.Any(t => t.Faction == Faction.Resonance) || Units.Any(u => u.Kind == Kind.SignalSpire) ? 6 : Participants == null ? 4 : 5,
             ParticipantRulesRevision = Participants == null && !Teams.Any(t => t.Faction == Faction.Resonance) ? 0 : ParticipantRulesRevision,
             Participants = Participants?.Players.ToArray(),
             SharedAllianceVision = Participants?.SharedAllianceVision ?? false,
@@ -81,7 +82,7 @@ public sealed partial class Simulation
     /// <summary>从已校验存档重建世界并使旧请求版本失效；回放会单独恢复录制所需的版本语义。</summary>
     public static Simulation Restore(SavedGame s)
     {
-        var sim = new Simulation(s.MapIndex, expandedMap: s.Version >= 3 && s.ExpandedMap, participants: s.Participants == null ? null : new MatchParticipants(s.Participants, s.SharedAllianceVision, s.Battlefield), adaptiveParticipantLayout: s.AdaptiveParticipantLayout,atlasLayoutRevision:s.AtlasLayoutRevision,officeGarrisons:s.OfficeGarrisonsEnabled,officeRulesRevision:s.OfficeRulesRevision)
+        var sim = new Simulation(s.MapIndex, expandedMap: s.Version >= 3 && s.ExpandedMap, participants: s.Participants == null ? null : new MatchParticipants(s.Participants, s.SharedAllianceVision, s.Battlefield), adaptiveParticipantLayout: s.AdaptiveParticipantLayout,atlasLayoutRevision:s.AtlasLayoutRevision,officeGarrisons:s.OfficeGarrisonsEnabled,officeRulesRevision:s.OfficeRulesRevision,customMap:s.CustomMap)
         {
             DefensiveSuppressionBudget = s.DefensiveSuppressionBudget,
             ActualStationaryArmor = s.ActualStationaryArmor,

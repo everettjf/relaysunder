@@ -8,6 +8,7 @@ Start with the guide for the task at hand. Historical playtest evidence remains 
 
 - [Player guide](PLAYER_GUIDE.md)
 - [Custom battle controllers](CUSTOM_BATTLE_CONTROLLERS.md)
+- [Map editor](MAP_EDITOR.md)
 - [Game design](GAME_DESIGN.md) and [world brief](BRAND_WORLD.md)
 - [Battlefield quality plan: cities, terrain, units and feedback](BATTLEFIELD_QUALITY_PLAN.md)
 - [Localization](LOCALIZATION.md)

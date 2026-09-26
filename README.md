@@ -19,7 +19,7 @@ The launcher rebuilds the game and imports assets. It defaults to `/Applications
 第一次参与时，建议按以下顺序阅读：
 
 1. [源码学习指南](docs/development/CODE_GUIDE.md)：入口、一帧到模拟步、命令、模型、存档与回放的完整路径。
-2. [逐文件索引](docs/development/SOURCE_INDEX.md)：全部 484 个 C# 文件的职责与阅读入口；每个文件头也提供学习和使用说明。
+2. [逐文件索引](docs/development/SOURCE_INDEX.md)：全部 498 个 C# 文件的职责与阅读入口；每个文件头也提供学习和使用说明。
 3. [How to contribute · 贡献指南](CONTRIBUTING.md)：环境准备、代码与注释约定、验证矩阵和提交流程。
 4. [AGENTS.md](AGENTS.md)：自动化协作者的仓库边界与工作约定。
 
@@ -60,6 +60,7 @@ The [architecture refactor tracker](docs/development/ARCHITECTURE_REFACTOR.md) r
 
 - [Player guide](docs/PLAYER_GUIDE.md): controls, battle systems, factions and model setup.
 - [Custom battles](docs/CUSTOM_BATTLE_CONTROLLERS.md): participant seats and controllers.
+- [Map editor](docs/MAP_EDITOR.md): create, save and test custom battlefields.
 - [Developer flags](docs/DEVELOPER_FLAGS.md): generated command-line index.
 - [Evidence index](docs/EVIDENCE_INDEX.md): current validation and historical playtests.
 - [Documentation index](docs/README.md): design, development, release and provenance guides.

@@ -19,6 +19,8 @@ public static class ReplayIO
         if(log.Version!=2)return Maps.All[Math.Clamp(log.MapIndex,0,Maps.All.Length-1)].Name;
         if(string.IsNullOrEmpty(log.InitialSnapshot))return "Convergence";
         using var snapshot=JsonDocument.Parse(log.InitialSnapshot);
+        if(snapshot.RootElement.TryGetProperty("CustomMap",out var custom)&&custom.ValueKind==JsonValueKind.Object)
+            return custom.GetProperty("Definition").GetProperty("Name").GetString()??"Custom map";
         return snapshot.RootElement.TryGetProperty("Battlefield",out var map)&&Enum.IsDefined(typeof(ParticipantMap),map.GetInt32())?
             ParticipantBattlefield.Name((ParticipantMap)map.GetInt32()):"Convergence";
     }
@@ -27,7 +29,7 @@ public static class ReplayIO
     {
         System.IO.Directory.CreateDirectory(Directory);
         string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss");
-        string map=MapName(log).Replace(' ','-');
+        string map=new string(MapName(log).Select(c=>char.IsLetterOrDigit(c)||c=='-'?c:'-').Take(80).ToArray());
         // Two saves inside the same second (a manual stop plus the automatic one, say) must not overwrite
         // each other, so an existing name gets a numeric suffix instead.
         string path=System.IO.Path.Combine(Directory,$"{stamp}-{map}.json");
