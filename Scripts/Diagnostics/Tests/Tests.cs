@@ -21,6 +21,7 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            MapEditorTests.Run(Check);
             SnapshotIsolationTests.Run(Check);
             ComponentBoundaryTests.Run(Check);
             BattleCommandTests.Run(Check);

@@ -17,6 +17,7 @@ public partial class Main
 {
     public override void _UnhandledInput(InputEvent e)
     {
+        if(mapEditor?.Visible==true){mapEditor.HandleShortcut(e);return;}
         if(superCommandDialog?.Visible==true)return;
         if(e is InputEventKey commandKey&&commandKey.Pressed&&!commandKey.Echo&&commandKey.Keycode==Key.Slash&&!commandKey.ShiftPressed)
         {OpenSuperCommand();GetViewport().SetInputAsHandled();return;}

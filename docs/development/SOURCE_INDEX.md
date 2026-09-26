@@ -1,11 +1,13 @@
 # 逐文件源码索引
 
-覆盖游戏与独立测试项目的 484 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
+覆盖游戏与独立测试项目的 493 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
 
 ## Scripts/Application
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Application/MapEditing/MapPlayability.cs](../../Scripts/Application/MapEditing/MapPlayability.cs) | 复用模拟地形与高差规则检查自定义地图 | Check、CreateWorld |
+| [Scripts/Application/MapEditing/MapEditorSession.cs](../../Scripts/Application/MapEditing/MapEditorSession.cs) | 管理地图草稿、笔画事务和撤销重做 | Paint、Commit、Undo、Export |
 | [Scripts/Application/AI/AgentSession.cs](../../Scripts/Application/AI/AgentSession.cs) | 把单个参与者的可见世界转成有限候选动作，并校验外部代理提交 | Observe、DecisionStateKey、HasVisibleThreat、Submit |
 | [Scripts/Application/AI/AgentSessionOffices.cs](../../Scripts/Application/AI/AgentSessionOffices.cs) | 模型办公楼观察、候选与成员版本验证 | OfficeFacts、ApplyOfficeCandidate |
 | [Scripts/Application/AI/AgentSessionCandidates.cs](../../Scripts/Application/AI/AgentSessionCandidates.cs) | 为代理枚举建造、生产、采矿和战术候选，限制可选目标与资源操作 | Decide、AddBuildingCandidates、AddProductionCandidates、AddMinerCandidates |
@@ -42,6 +44,7 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Core/Maps/CustomMap.cs](../../Scripts/Core/Maps/CustomMap.cs) | 定义版本化地图、深复制与结构校验 | FromTemplate、ValidateStructure、ContentHash |
 | [Scripts/Core/Snapshots/OfficeSnapshot.cs](../../Scripts/Core/Snapshots/OfficeSnapshot.cs) | 深复制办公楼乘员、侦察记忆、视野边界与待进入命令 | OfficeSnapshot、OfficeEntry、OfficeVisionSnapshot |
 | [Scripts/Core/OfficePlot.cs](../../Scripts/Core/OfficePlot.cs) | 定义办公楼地块、容量、入口与不可变观察值 | FromMap、OfficeObservation、OfficeView |
 | [Scripts/Core/BattleObservation.cs](../../Scripts/Core/BattleObservation.cs) | 按可见性和数量预算构造世界观察，避免暴露隐藏目标 | IncomingThreats、WorldPayload、Observe |
@@ -72,6 +75,8 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Diagnostics/Audits/MapEditorAudit.cs](../../Scripts/Diagnostics/Audits/MapEditorAudit.cs) | 原生编辑手势、试玩返回与双语截图审计 | AuditMapEditor |
+| [Scripts/Diagnostics/Tests/MapEditorTests.cs](../../Scripts/Diagnostics/Tests/MapEditorTests.cs) | 自定义地图保存、编辑与回放回归 | Run |
 | [Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs](../../Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs) | 验证办公楼容量、进出、战斗、迷雾、存档与回放 | Run |
 | [Scripts/Diagnostics/Audits/AiRecoveryAudit.cs](../../Scripts/Diagnostics/Audits/AiRecoveryAudit.cs) | 审计 AI 单位能否从受阻或失效任务中恢复 | AuditAiRecovery |
 | [Scripts/Diagnostics/Audits/AirControlsFixture.cs](../../Scripts/Diagnostics/Audits/AirControlsFixture.cs) | 构造可重复的空军控制操作场景 | StartAirControlsFixture |
@@ -261,6 +266,7 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Infrastructure/Maps/CustomMapStore.cs](../../Scripts/Infrastructure/Maps/CustomMapStore.cs) | 地图 JSON、内容摘要与原子备份恢复 | Encode、Decode、Write、ReadWithBackup |
 | [Scripts/Infrastructure/Agents/AgentHttpServer.cs](../../Scripts/Infrastructure/Agents/AgentHttpServer.cs) | 把外部 HTTP 请求排队交给游戏线程，并返回观察与动作回执 | AgentHttpServer、Accept、Handle、Reply |
 | [Scripts/Infrastructure/Models/JevClient.cs](../../Scripts/Infrastructure/Models/JevClient.cs) | 实现 Jev 选择服务的 HTTP 请求、响应和取消 | JevClient、Choose |
 | [Scripts/Infrastructure/Models/JevDriverFactory.cs](../../Scripts/Infrastructure/Models/JevDriverFactory.cs) | 在组合边界连接抽象 Jev 驱动与具体 HTTP 客户端 | JevDriverFactory |
@@ -287,6 +293,9 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Presentation/MapEditor/MapEditorHost.cs](../../Scripts/Presentation/MapEditor/MapEditorHost.cs) | 连接菜单、编辑器和独立试玩世界 | ShowMapEditor |
+| [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
+| [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |
 | [Scripts/Presentation/Audio/AudioFeedback.cs](../../Scripts/Presentation/Audio/AudioFeedback.cs) | 把可见战斗事件转成音效，并处理离局与退出前的录制保存 | ShotCue、Voice、Pcm、HandleSystemQuit |
 | [Scripts/Presentation/Audio/AudioShutdown.cs](../../Scripts/Presentation/Audio/AudioShutdown.cs) | 停止音频并等待混音器释放引用，协调安全退出 | StopAudioPlayback、QuitWithAudio |
 | [Scripts/Presentation/Audio/BackgroundMusic.cs](../../Scripts/Presentation/Audio/BackgroundMusic.cs) | 在主场景中初始化并更新背景音乐 | UpdateMusic |

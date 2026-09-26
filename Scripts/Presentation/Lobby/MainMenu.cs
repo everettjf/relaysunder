@@ -138,7 +138,8 @@ public partial class Main
             .TooltipText=Loc.T("Short siege and counter-battery exercise.");
         ButtonAt(menuAdvancedPage,"Naval drill",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+262),new(MenuHalfButton,26),StartNavalTraining)
             .TooltipText=Loc.T("Coastal shipyard, frigate and repair exercise.");
-        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad,MenuPageTop+292),new(MenuContentWidth,26),ToggleAiMonitor)
+        ButtonAt(menuAdvancedPage,"Map editor",new(MenuPad,MenuPageTop+292),new(MenuHalfButton,26),ShowMapEditor);
+        ButtonAt(menuAdvancedPage,"AI monitor [F8]",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+292),new(MenuHalfButton,26),ToggleAiMonitor)
             .TooltipText=Loc.T("Live local-AI report and request history.");
     }
     private void RefreshMenuLanguage()

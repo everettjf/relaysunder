@@ -18,6 +18,8 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [Map editor first version](playtests/map-editor-2026-09-26.md): 5845 self-tests, custom-map save/replay isolation, native file/edit/test workflow and bilingual screenshots.
+
 - `docs/PLAYTEST.md`: current native/manual testing status and recent validation notes.
 - `docs/BUILD_CHECKPOINT.json`: current package identity.
 - `.build-cache/*` and `dist/*` (local only): generated evidence produced during source verification.

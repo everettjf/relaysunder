@@ -50,7 +50,7 @@ public static class SavedGameCodec
         NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
         Converters =
         {
-            new VectorSaveConverter()
+            new VectorSaveConverter(), new MapCellConverter()
         }
     };
     public static string Encode(SavedGame save) => JsonSerializer.Serialize(save, Options);

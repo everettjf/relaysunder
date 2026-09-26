@@ -38,7 +38,7 @@ Detailed tasks, evidence and completion criteria: [docs/TODO.md](docs/TODO.md). 
 - [ ] Optional terrain detail additions (plateau strata/rubble and post-battle scorch/craters) after core visual acceptance; gamepad support needs a separate scope decision.
 - [ ] Resume source/asset notices review when distribution work resumes; it is paused at the owner's request, not cleared.
 - [ ] Developer ID signing/notarization, Steam integration/store/release work, Windows native packaging and testing.
-- [x] Local 2–6 participant simulation, alliance relationships, 1v1–1v5/FFA lobby and seat assignments are implemented. See [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Real-human networking is a separate phase; campaign, map editor and mods remain separate scopes.
+- [x] Local 2–6 participant simulation, alliance relationships, 1v1–1v5/FFA lobby and seat assignments are implemented. See [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Real-human networking is a separate phase; campaign and mods remain separate scopes. The first in-game [map editor](docs/MAP_EDITOR.md) supports local custom-map authoring and playtests.
 
 ## Already verified — do not reopen without new evidence
 

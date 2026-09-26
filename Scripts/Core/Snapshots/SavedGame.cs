@@ -12,6 +12,9 @@ namespace SignalFront;
 public sealed class SavedGame
 {
     public int Version=4;
+    // Version 10 embeds authored terrain so edited/deleted map files cannot alter a replay.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CustomMap? CustomMap;
     public bool OfficeGarrisonsEnabled;
     public int OfficeRulesRevision=1;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
