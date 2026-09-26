@@ -62,7 +62,8 @@ public partial class MapEditorView
         var previews=new HBoxContainer();column.AddChild(previews);
         MapEditorCanvas Preview(string title){var box=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};previews.AddChild(box);box.AddChild(Label(title));var canvas=new MapEditorCanvas{Session=new MapEditorSession(Session.Export()),MouseFilter=MouseFilterEnum.Ignore,FocusMode=FocusModeEnum.None,CustomMinimumSize=new(280,230),SizeFlagsHorizontal=SizeFlags.ExpandFill,Grid=false};box.AddChild(canvas);return canvas;}
         aiBefore=Preview("Current map");aiAfter=Preview("AI proposal");
-        aiResult=new TextEdit{Editable=false,CustomMinimumSize=new(0,140),WrapMode=TextEdit.LineWrappingMode.Boundary};column.AddChild(aiResult);
+        aiResult=new TextEdit{Editable=false,CustomMinimumSize=new(0,140),WrapMode=TextEdit.LineWrappingMode.Boundary};
+        aiResult.AddThemeColorOverride("font_readonly_color",UiPalette.Foreground);column.AddChild(aiResult);
         AiTry(()=>{var s=MapAiClient.LoadSettings(Path.Combine(Root,"ai-settings.json"));aiProvider.Select((int)s.Provider);aiUrl.Text=s.BaseUrl;aiModel.Text=s.Model;aiJson.ButtonPressed=s.JsonMode;aiTimeout.Value=s.TimeoutSeconds;});
         if(string.IsNullOrEmpty(aiUrl.Text))aiUrl.Text=MapAiSettings.Default.BaseUrl;
         aiProvider.ItemSelected+=i=>{CancelAi();aiModels.Clear();aiUrl.Text=i==0?"http://127.0.0.1:11434":"https://api.openai.com/v1";aiModel.Text="";};

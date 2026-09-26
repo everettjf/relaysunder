@@ -37,6 +37,11 @@ public partial class Main
             Press("Validate");Check(!MapPlayability.Check(editor.Session.Export()).Any(i=>i.Error),"two-crossing river map can launch");
             await Settle();Check(editor.GetGlobalRect().End.X<=ScreenSize.X+1&&editor.GetGlobalRect().End.Y<=ScreenSize.Y+1,"editor fits initial native viewport");
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-en");
+            var warnings=MapPlayability.Check(editor.Session.Export());
+            var warningList=Descendants(editor).OfType<ItemList>().Single();
+            warningList.Select(1);warningList.EmitSignal(ItemList.SignalName.ItemSelected,1);await Settle();
+            Check(Descendants(editor).OfType<Label>().Any(l=>l.Text==warnings[1].Message),"selected validation issue shows full guidance");
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-issue-detail");
             string mapFile=System.IO.Path.Combine(editor.StorageDirectory!,"river-crossings.orbmap");
             Press("Save");await Settle();
             var picker=editor.GetChildren().OfType<FileDialog>().Single();
