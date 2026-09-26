@@ -65,6 +65,8 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
                     world.ModelStrategies.Remove(usage.Owner);
                 message = "";
                 return true;
+            case EvacuateOfficeCommand office:
+                return world.EvacuateOffice(office.Owner,office.OfficeId,out message);
             case SurrenderCommand surrender:
                 return world.Surrender(surrender.Owner);
             case SuperCommand cheat:
@@ -76,6 +78,10 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
             return false;
         switch (command)
         {
+            case AttackOfficeCommand office:
+                return world.AttackOffice(unit,office.OfficeId,out message);
+            case EnterOfficeCommand office:
+                return world.EnterOffice(unit,office.OfficeId,out message);
             case RecordedUnitOrder recorded:
                 return world.Order(unit, recorded.Action, recorded.Target, recorded.Goal, recorded.Reason, true, recorded.Queued);
             case RecordedGuardReaction:

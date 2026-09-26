@@ -1,0 +1,130 @@
+{
+  "date": "2026-09-26",
+  "selfTest": 5037,
+  "selfTestExit": 0,
+  "nativeExit": 0,
+  "roles": [
+    "PhotonArray",
+    "Sentinel",
+    "Aegis"
+  ],
+  "factions": 3,
+  "headings": 16,
+  "zooms": [
+    0.8,
+    2.0
+  ],
+  "poses": 288,
+  "captures": 24,
+  "visualInspection": [
+    "PhotonArray zoom2 heading0",
+    "Sentinel zoom2 heading0",
+    "Aegis zoom2 heading0"
+  ],
+  "captureMode": "Frozen synthetic effect events and photon charge; not actual firing or valid powered state",
+  "limitations": [
+    "No natural combat or moving turret acceptance",
+    "No full roster weapon-anchor acceptance",
+    "Photon contribution endpoint rendering not visually reviewed",
+    "No focused FPS or real mouse acceptance",
+    "v3 package predates changes"
+  ],
+  "files": [
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-0.8-00.png",
+      "sha256": "82aad4399185482b6a61ac8329a1c77f43bcfff6c7b9b83a85b1b40dab202aa9"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-0.8-04.png",
+      "sha256": "3d6ab3a216d76249d524e9b22170c480c332ee67e130ba9d7a029e3aec5a65a1"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-0.8-08.png",
+      "sha256": "fe51746f1df2cf2fa69d14501f97117be1327178d86f30f6628c04b56e84fa9c"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-0.8-12.png",
+      "sha256": "99bfd48669596a68594c2df1bdd6392a7dc6975c9f513c75fa1cade2428336e1"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-2.0-00.png",
+      "sha256": "a3b4ba0403ff2ae96d8f78781352432976278334d75eb8929ca426b87ec704a1"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-2.0-04.png",
+      "sha256": "ecd55588567d439d3170e0cd22223483d1af1f3384661ac42de3bbb287a36e12"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-2.0-08.png",
+      "sha256": "9bf6e356422e3115a67f0b074bb8ddda0c93190c016aebaf01dc7827a5c6ef85"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Aegis-2.0-12.png",
+      "sha256": "8a7a33bef16c02da8d4d118094376cbd54005b6a1539c505a2118c98b5bdd976"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-0.8-00.png",
+      "sha256": "9ef2dee20276ea51f25900035da2c6c60867d33a719b94b69a04b44f885fc5ea"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-0.8-04.png",
+      "sha256": "3d692147ede980c46d35b5f8c676004eee2f460ff42f45abbe1554f57bc4f01e"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-0.8-08.png",
+      "sha256": "99c9055ce87123f794544031f7d8291c99207615878d0e4669378c5c45a14074"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-0.8-12.png",
+      "sha256": "e3bc5cb9460d955d198840658b4515770aae1d51681dc8173d7b9d0f63f464c2"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-2.0-00.png",
+      "sha256": "579cd006f2a3d13a790d7900b837cd2f1e259c41003245423889f1801d63b3b2"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-2.0-04.png",
+      "sha256": "3b2ae49ffbe52039e05ec7802b02fcd1448451c0b23ae2546fcb565f4f110716"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-2.0-08.png",
+      "sha256": "40a11af34cbde2d4fe39384a334bf0870f58ab8c2d2cd741e042188cdef9ca8b"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-PhotonArray-2.0-12.png",
+      "sha256": "c4aa410903d218998a5c63f37b5717bce3fbd99b79920634efc17835b767279f"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-0.8-00.png",
+      "sha256": "e7288d8ea55d0bbca48710289028e549d45b80c1b65bb48dc6089b2a024ff620"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-0.8-04.png",
+      "sha256": "2f8c1d388616cfba4fedc3a3036f461a89ad2d3a207fe422a22504feb6b90458"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-0.8-08.png",
+      "sha256": "508e0b7787dbccadb35d3da641a3fd48ab3edb6159e4afe90238805eda516194"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-0.8-12.png",
+      "sha256": "a70c81655a0cba101791105a057d70b1254bfd0916c5dad70848cffbadc84885"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-2.0-00.png",
+      "sha256": "e23ca47a0995f0d2aa7980c481fbb119ed6962dfdddb54d8257cd689621dea2d"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-2.0-04.png",
+      "sha256": "f4b8444aac771e4476040465513989f898ffbcd4b922a3959ea43fabbabd6802"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-2.0-08.png",
+      "sha256": "0afd500c476fa7d1199302b4e5beeb608bbb7c5f350d8da810174c953832dfcc"
+    },
+    {
+      "path": ".build-cache/static-weapon-captures/roster-Sentinel-2.0-12.png",
+      "sha256": "2280bfe45d0cf17a30f749918700485a6f495d98c4496d22bc0bfbd8ec149b59"
+    }
+  ]
+}

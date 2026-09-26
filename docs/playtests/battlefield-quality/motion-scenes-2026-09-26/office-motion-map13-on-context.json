@@ -1,0 +1,169 @@
+{
+  "candidate": {
+    "Id": 32,
+    "Owner": 1,
+    "Kind": "Rocket",
+    "Start": 301.01474,
+    "End": 480.00436,
+    "Seconds": 178.98962,
+    "X": 202.50723,
+    "Y": 90.26382,
+    "GoalX": 38.4,
+    "GoalY": 89.99999,
+    "Action": "advance",
+    "Reason": "Standing mission: advance with ground strike group",
+    "Path": 165,
+    "Hp": 65
+  },
+  "hash": 9252662668883747569,
+  "Time": 480.00436,
+  "next": [
+    {
+      "x": 202,
+      "y": 91,
+      "endpointClear": true,
+      "segmentClear": false
+    },
+    {
+      "x": 201,
+      "y": 91,
+      "endpointClear": true,
+      "segmentClear": false
+    },
+    {
+      "x": 200,
+      "y": 91,
+      "endpointClear": true,
+      "segmentClear": false
+    },
+    {
+      "x": 199,
+      "y": 91,
+      "endpointClear": true,
+      "segmentClear": false
+    }
+  ],
+  "neighbors": [
+    {
+      "Id": 1,
+      "Team": 1,
+      "kind": "Base",
+      "Building": true,
+      "Hp": 2600,
+      "x": 201.6,
+      "y": 90.00001,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 7,
+      "Team": 1,
+      "kind": "Harvester",
+      "Building": false,
+      "Hp": 180,
+      "x": 198.29657,
+      "y": 87.24985,
+      "Action": "harvest",
+      "path": 4
+    },
+    {
+      "Id": 9,
+      "Team": 1,
+      "kind": "Refinery",
+      "Building": true,
+      "Hp": 550,
+      "x": 205,
+      "y": 87,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 11,
+      "Team": 1,
+      "kind": "PowerPlant",
+      "Building": true,
+      "Hp": 350,
+      "x": 205,
+      "y": 93,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 13,
+      "Team": 1,
+      "kind": "Barracks",
+      "Building": true,
+      "Hp": 400,
+      "x": 198,
+      "y": 90,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 21,
+      "Team": 1,
+      "kind": "Factory",
+      "Building": true,
+      "Hp": 600,
+      "x": 201,
+      "y": 94,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 33,
+      "Team": 1,
+      "kind": "Medic",
+      "Building": false,
+      "Hp": 100,
+      "x": 200.2106,
+      "y": 89.774826,
+      "Action": "repair",
+      "path": 2
+    },
+    {
+      "Id": 47,
+      "Team": 1,
+      "kind": "Infantry",
+      "Building": false,
+      "Hp": 50,
+      "x": 200.8469,
+      "y": 90.99182,
+      "Action": "retreat",
+      "path": 4
+    },
+    {
+      "Id": 52,
+      "Team": 1,
+      "kind": "Rocket",
+      "Building": false,
+      "Hp": 65,
+      "x": 201.39697,
+      "y": 91.000565,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 85,
+      "Team": 1,
+      "kind": "Artillery",
+      "Building": false,
+      "Hp": 130,
+      "x": 201.94342,
+      "y": 89.03259,
+      "Action": "move",
+      "path": 0
+    },
+    {
+      "Id": 86,
+      "Team": 1,
+      "kind": "Medic",
+      "Building": false,
+      "Hp": 100,
+      "x": 200.51884,
+      "y": 90.31127,
+      "Action": "repair",
+      "path": 3
+    }
+  ]
+}

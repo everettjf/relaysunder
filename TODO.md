@@ -1,5 +1,7 @@
 # Remaining work — Orbiraze / RA7
 
+2026-09-25 reference-driven implementation: [battlefield quality plan](docs/BATTLEFIELD_QUALITY_PLAN.md) defines city/terrain/vehicle samples, combat feedback, audio, weather, 33-map rollout and acceptance gates. Initial trees/city atlases, textured highlands, roads, urban paving and quay presentation are connected; [implementation evidence](docs/playtests/battlefield-quality/README.md) records native coverage and remaining scope. Full-plan acceptance is still open.
+
 2026-09-24 custom battle controller work: the 2–6 seat lobby now offers Human, Jev, Laya and three rule difficulties, with numbered clickable spawn positions. Implementation and verification scope: [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Live provider matches remain to be verified.
 
 Next experience pass: [visual, gameplay and control plan](docs/ORBIRAZE_EXPERIENCE_PLAN.md). Start with real-input command/camera observations and one compact HUD sample, then two distinct planetary battlefields before full-map art rollout.

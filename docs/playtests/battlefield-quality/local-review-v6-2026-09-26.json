@@ -1,0 +1,40 @@
+{
+  "createdUtc": "2026-09-26T16:11:19.702856+00:00",
+  "status": "Local diagnostic review candidate v6; not a public release",
+  "engine": "Godot 4.7.2 .NET",
+  "enableDiagnostics": true,
+  "exportConfiguration": "ExportRelease",
+  "exportSigning": "Disabled; upstream template signature retained; no new app signature or notarization",
+  "runtimeVersions": {
+    "arm64": "8.0.31",
+    "x86_64": "8.0.31"
+  },
+  "inputFingerprint": "527c0055692895e9d875376c49090bbed947a52763a295ad741523a3b8e49c10",
+  "appFilesFingerprint": "223ac194871464edc676c4485dbeb6e609ee2f8b1a87209948d7027c65429910",
+  "verified": [
+    "Standalone Apple Silicon self-test: 5038",
+    "Standalone locale audit: 1139 keys, 183 bindings, six manual pages",
+    "Standalone office silhouette/window audit: 42 captures",
+    "Standalone rain and fog audit: 15 captures",
+    "Standalone shore topology: 33 maps / 6 captures",
+    "Standalone elevated projectile and warhead: 60 captures",
+    "Standalone interceptions: 24 captures",
+    "Standalone naval weapons: 24 captures",
+    "Standalone gunship/interceptor: 48 captures",
+    "Standalone Hornet/strike phases: 96 captures"
+  ],
+  "notVerified": [
+    "Intel execution",
+    "Finder/Gatekeeper and other machines",
+    "Focused frame pacing and complete physical input",
+    "Final art/audio and broad balance acceptance"
+  ],
+  "archive": "/Users/xnu/game/ra7/.build-cache/Orbiraze-local-review-20260926-v6.zip",
+  "bytes": 241690609,
+  "sha256": "e4cc4ec9b44b5c26079c6fc08c6c10bc7ceddffc57a23b48221d04e0a9bd17aa",
+  "inputCount": 1679,
+  "appFileCount": 378,
+  "extractedIdentity": "378 files/links/modes matched before and after quit-flow audit",
+  "quitAudit": "exit 0, QUIT_CONFIRM_SENT",
+  "nativeCaptures": 315
+}

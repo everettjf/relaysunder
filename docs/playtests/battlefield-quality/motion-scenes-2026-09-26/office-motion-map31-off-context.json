@@ -1,0 +1,191 @@
+{
+  "candidate": {
+    "Id": 77,
+    "Owner": 1,
+    "Kind": "Tank",
+    "Start": 348.00327,
+    "End": 720.01245,
+    "Seconds": 372.0092,
+    "X": 103.06175,
+    "Y": 53.03486,
+    "GoalX": 104,
+    "GoalY": 48,
+    "Action": "move",
+    "Reason": "Standing mission: regroup for ground strike",
+    "Path": 6,
+    "Hp": 220
+  },
+  "hash": 15668791094320515479,
+  "Time": 720.01245,
+  "next": [
+    {
+      "x": 104,
+      "y": 53,
+      "endpointClear": true,
+      "segmentClear": true
+    },
+    {
+      "x": 104,
+      "y": 52,
+      "endpointClear": true,
+      "segmentClear": false
+    },
+    {
+      "x": 104,
+      "y": 51,
+      "endpointClear": true,
+      "segmentClear": false
+    },
+    {
+      "x": 104,
+      "y": 50,
+      "endpointClear": true,
+      "segmentClear": false
+    }
+  ],
+  "neighbors": [
+    {
+      "Id": 1,
+      "Team": 1,
+      "kind": "Base",
+      "Building": true,
+      "Hp": 2600,
+      "x": 105.600006,
+      "y": 49.33233,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 25,
+      "Team": 1,
+      "kind": "Refinery",
+      "Building": true,
+      "Hp": 550,
+      "x": 101,
+      "y": 49,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 37,
+      "Team": 1,
+      "kind": "Barracks",
+      "Building": true,
+      "Hp": 400,
+      "x": 108,
+      "y": 52,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 88,
+      "Team": 1,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 104.26949,
+      "y": 51.827126,
+      "Action": "advance",
+      "path": 143
+    },
+    {
+      "Id": 137,
+      "Team": 1,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 103,
+      "y": 52,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 169,
+      "Team": 1,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 105,
+      "y": 54,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 171,
+      "Team": 1,
+      "kind": "Artillery",
+      "Building": false,
+      "Hp": 130,
+      "x": 104.70848,
+      "y": 53.499996,
+      "Action": "advance",
+      "path": 143
+    },
+    {
+      "Id": 173,
+      "Team": 1,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 101,
+      "y": 54,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 180,
+      "Team": 1,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 103,
+      "y": 56,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 200,
+      "Team": 1,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 105.50573,
+      "y": 50.639038,
+      "Action": "advance",
+      "path": 145
+    },
+    {
+      "Id": 279,
+      "Team": 1,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 105.911575,
+      "y": 52.298935,
+      "Action": "advance",
+      "path": 144
+    },
+    {
+      "Id": 288,
+      "Team": 1,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 107.47456,
+      "y": 51.622158,
+      "Action": "advance",
+      "path": 146
+    },
+    {
+      "Id": 292,
+      "Team": 1,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 106.50848,
+      "y": 49.26494,
+      "Action": "move",
+      "path": 1
+    }
+  ]
+}

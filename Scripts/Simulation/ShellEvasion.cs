@@ -12,6 +12,16 @@ public sealed partial class Simulation
 {
     private bool TryEvadeShell(Unit unit)
     {
+#if DIAGNOSTICS
+        long started=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+        try{return TryEvadeShellCore(unit);}
+        finally{MeasureStepPhase("hybridShellEvasion",ref started);}
+#else
+        return TryEvadeShellCore(unit);
+#endif
+    }
+    private bool TryEvadeShellCore(Unit unit)
+    {
         if(Shells.Count==0||unit.AiLevel==0||unit.Airborne)return false;
         var threats=Shells.Where(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)).ToArray();
         if(!threats.Any(s=>unit.Position.DistanceTo(s.To)<=.85f))return false;

@@ -1,0 +1,108 @@
+{
+  "samples": [
+    {
+      "cycle": 0,
+      "mapIndex": 13,
+      "managedBytes": 43818232,
+      "residentBytes": 657113088,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 1,
+      "mapIndex": 20,
+      "managedBytes": 81606192,
+      "residentBytes": 695861248,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 2,
+      "mapIndex": 21,
+      "managedBytes": 66341904,
+      "residentBytes": 722960384,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 3,
+      "mapIndex": 27,
+      "managedBytes": 131527760,
+      "residentBytes": 755335168,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 4,
+      "mapIndex": 13,
+      "managedBytes": 145657400,
+      "residentBytes": 772964352,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 5,
+      "mapIndex": 20,
+      "managedBytes": 173752136,
+      "residentBytes": 785383424,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 6,
+      "mapIndex": 21,
+      "managedBytes": 105506544,
+      "residentBytes": 803405824,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 7,
+      "mapIndex": 27,
+      "managedBytes": 112932232,
+      "residentBytes": 800210944,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 8,
+      "mapIndex": 13,
+      "managedBytes": 128102856,
+      "residentBytes": 810565632,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    },
+    {
+      "cycle": 9,
+      "mapIndex": 20,
+      "managedBytes": 146793288,
+      "residentBytes": 816463872,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "focused": false
+    }
+  ],
+  "retiredWorlds": 29,
+  "retainedRetiredWorlds": 0,
+  "postCollectionManagedBytes": 62532424,
+  "postCollectionResidentBytes": 779632640
+}

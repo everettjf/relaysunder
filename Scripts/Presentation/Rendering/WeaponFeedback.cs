@@ -22,15 +22,48 @@ public partial class Main
     public const float ShotLife=.24f;
     private Vector2 ShotMuzzle(Shot shot)
     {
+        if(TryOfficeMuzzle(shot,out var officeMuzzle,out _,out _))return officeMuzzle;
         var a=(shot.FromAir?Project(shot.From):SurfacePoint(shot.From))+new Vector2(0,shot.FromAir?-25:-8);
         // Launch facts belong to the shot: turning, moving or losing the
         // shooter must not move a tracer that has already been fired.
         if(shot.SourceKind==Kind.Hornet&&factionAircraftAtlasEnabled&&factionAircraftAtlases.ContainsKey(shot.SourceFaction))
             a=Project(shot.From)+new Vector2(0,-25)+AircraftMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
-        if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+TankMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind is Kind.Marauder or Kind.Kestrel or Kind.Skyhammer)
+            a=Project(shot.From)+new Vector2(0,-25)+AirWeaponMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From,shot.SourceFaction);
+        if(shot.SourceKind==Kind.Tidebreaker)
+            a=SurfacePoint(shot.From)+NavalMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
+        if(shot.SourceKind==Kind.Artillery)a=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
+        if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+FactionTankMuzzle(shot);
         if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzleOffset(shot.To-shot.From);
         if(shot.SourceKind is Kind.Infantry or Kind.Rocket)a=SurfacePoint(shot.From)+InfantryMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From);
+        if(shot.SourceKind==Kind.Sentinel)
+            a=SurfacePoint(shot.From)+BuildingWeaponOffset(Kind.Sentinel,shot.SourceFaction,new Vector2(0,-8));
         return a;
+    }
+    // Match the authored glass centers in render_landscape_buildings.py: Blender X/Y
+    // are game Y/X, the narrower body is shifted behind its forecourt. Projection is
+    // in the current drawing coordinate space; combat range and sight keep ground coordinates.
+    private bool TryOfficeMuzzle(Shot shot,out Vector2 point,out bool front,out LandscapeObject? item)
+    {
+        point=default;front=true;item=null;
+        if(shot.SourceOfficeId<=0||sim.Map.Landscape is not {} plots||shot.SourceOfficeId>plots.Length)return false;
+        item=plots[shot.SourceOfficeId-1];
+        int frame=LandscapeBuildingFrame(item),archetype=frame/16;
+        if(landscapeBodyHeights.Length<=archetype)return false;
+        float height=LandscapeBodyHeight(item);
+        int floors=Math.Max(2,(int)MathF.Round(height/.48f));
+        int slot=Math.Max(0,shot.SourceOfficeSlot),floor=Math.Min(floors-1,1+slot/4);
+        float z=.49f+floor*(height-.4f)/floors;
+        var center=item.Position+((Vector2)item.Footprint-Vector2.One)*.5f;
+        var direction=shot.From-center;
+        bool xFace=MathF.Abs(direction.X)/item.Footprint.X>=MathF.Abs(direction.Y)/item.Footprint.Y;
+        float side=(xFace?direction.X:direction.Y)>=0?1:-1;
+        front=side>0;
+        float x=item.Footprint.X*.67f*.42f,y=item.Footprint.Y*.9f*.42f;
+        float column=(slot%4-1.5f)/4;
+        var offset=xFace?new Vector2(side*(x+.033f),column*y*2):new Vector2(column*x*2,side*(y+.033f));
+        point=LandscapeBodyPoint(item,offset,z);
+        return true;
     }
     private Vector2 ShotImpact(Shot shot)=>(shot.ToAir?Project(shot.To):SurfacePoint(shot.To))+new Vector2(0,shot.ToAir?-25:-8);
     // Muzzle flash: a short convex kite along the barrel plus a hot core, gone in a few frames.
@@ -67,7 +100,7 @@ public partial class Main
         DrawCircle(at,3.2f*scale*(1-age/ShotLife*.6f),new Color(1,.96f,.84f,fade*.8f));
         DrawArc(at,6.5f*scale*(1-age/ShotLife),0,Mathf.Tau,20,new Color(color,fade*.5f),1.4f,true);
     }
-    private void DrawDirectShot(Shot shot,Vector2 a,Vector2 b,float age)
+    private void DrawDirectShot(Shot shot,Vector2 a,Vector2 b,float age,bool muzzleVisible=true)
     {
         var kind=shot.SourceKind;
         // Speed is how much of the shot's short life the projectile needs to cross the gap; the rest is the
@@ -129,7 +162,7 @@ public partial class Main
         }
         DrawCircle(head,kind is Kind.Rocket or Kind.Marauder?3f:2.2f,new Color(glow,.85f));
         DrawCircle(head,1.2f,new Color(1,1,.94f,.95f));
-        DrawMuzzleFlash(a,b-a,glow,age,kind==Kind.Rocket?1.2f:1f);
+        if(muzzleVisible)DrawMuzzleFlash(a,b-a,glow,age,kind==Kind.Rocket?1.2f:1f);
         DrawImpact(b,glow,hitAge,kind is Kind.Rocket or Kind.Marauder?1.35f:1f,b-a);
         // A drone's chin gun and the gunship hit in bursts, so a second and third small strike land with it.
         if((kind is Kind.Hornet or Kind.Marauder)&&hitAge>0)
@@ -138,6 +171,32 @@ public partial class Main
                 float offset=(extra==0?1:-1)*5.5f;
                 DrawImpact(b+new Vector2(offset,offset*.4f),glow,hitAge-.03f*extra,.7f,b-a);
             }
+    }
+    // Strike runs share instant simulation damage, but their authored payloads have
+    // distinct brief visual phases. Stored launch facts keep them behind the exiting plane.
+    private void DrawStrikeShot(Shot shot,Vector2 from,Vector2 to,float age)
+    {
+        float fade=1-age/ShotLife;
+        if(shot.SourceFaction==Faction.Resonance)
+        {
+            var beamColor=new Color("c9a7ff");
+            DrawLine(from,to,new Color(beamColor,.25f*fade),7,true);
+            DrawLine(from,to,new Color(.9f,.85f,1,fade),2,true);
+            DrawMuzzleFlash(from,to-from,beamColor,age,1.4f);
+            DrawImpact(to,beamColor,age,1.8f,to-from);
+            return;
+        }
+        float travel=Mathf.Clamp(age/.12f,0,1);
+        Vector2 At(float t)=>from.Lerp(to,t)+new Vector2(0,Mathf.Sin(t*Mathf.Pi)*8);
+        var head=At(travel);var direction=(to-from).Normalized();
+        var color=shot.SourceFaction==Faction.Veil?new Color("bfe0ff"):new Color("ffbd75");
+        if(travel<1)
+        {
+            if(shot.SourceFaction==Faction.Veil)
+                DrawLine(At(Mathf.Max(0,travel-.2f)),head,new Color(color,.6f),3,true);
+            DrawLine(head-direction*4,head+direction*4,new Color("ded9c9"),4,true);
+        }
+        DrawImpact(to,color,age-.12f,2,to-from);
     }
     private void DrawWeaponFeedback()
     {
@@ -150,6 +209,21 @@ public partial class Main
             if(age<0||age>=ShotLife)continue;
             var a=ShotMuzzle(shot);
             var b=ShotImpact(shot);
+            if(TryOfficeMuzzle(shot,out _,out bool front,out var officeItem)&&!front)
+            {
+                // A rear window is hidden by the opaque facade. Start its visible
+                // tracer only beyond the building silhouette; never flash through it.
+                var bounds=LandscapeBuildingBounds(officeItem!);int frame=LandscapeBuildingFrame(officeItem!);
+                bool clear=false;
+                for(int sample=0;sample<=128;sample++)
+                {
+                    var at=a.Lerp(b,sample/128f);
+                    if(LandscapeCoversPoint(frame,bounds,at))continue;
+                    a=at;clear=true;break;
+                }
+                if(clear)DrawDirectShot(shot,a,b,age,muzzleVisible:false);
+                continue;
+            }
             if(shot.Heal)
             {
                 var repairColor=shot.SourceKind==Kind.Medic&&shot.SourceFaction==Faction.Resonance?new Color("c9a7ff"):cyan;
@@ -177,8 +251,8 @@ public partial class Main
             }
             if(shot.Photon)
             {
-                var from=SurfacePoint(shot.From)+new Vector2(0,-66);
-                var to=SurfacePoint(shot.To)+new Vector2(0,shot.PhotonLink?-66:-8);
+                var from=SurfacePoint(shot.From)+BuildingWeaponOffset(Kind.PhotonArray,shot.SourceFaction,new Vector2(0,-66));
+                var to=SurfacePoint(shot.To)+(shot.PhotonLink?BuildingWeaponOffset(Kind.PhotonArray,shot.TargetFaction??shot.SourceFaction,new Vector2(0,-66)):new Vector2(0,-8));
                 float fade=1-age/ShotLife;
                 DrawLine(from,to,new Color(.2f,1,1,.22f*fade),12,true);
                 DrawLine(from,to,new Color(.6f,1,1,fade),4,true);
@@ -201,7 +275,8 @@ public partial class Main
                 DrawImpact(b,new Color("fff0b0"),age,1f,Vector2.Zero);
                 continue;
             }
-            DrawDirectShot(shot,a,b,age);
+            if(shot.SourceKind==Kind.Skyhammer)DrawStrikeShot(shot,a,b,age);
+            else DrawDirectShot(shot,a,b,age);
         }
     }
 }

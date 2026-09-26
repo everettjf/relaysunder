@@ -16,6 +16,7 @@ import sys
 
 import bpy
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from faction_visual_style import load_style
 from refine_visual_models import refine_models
@@ -1116,8 +1117,8 @@ bpy.ops.wm.save_as_mainfile(filepath=str(source_dir/(args.unit.lower()+'-source-
 
 if args.static:
     # A structure never turns, so its whole sprite is one unrotated dimetric frame. Cropping to the
-    # rendered alpha and padding to a square keeps the same contract the painted structure sprites
-    # use: one square texture drawn into a square game rectangle supplied by RawBuildingSprite.
+    # rendered alpha preserves the projected ground origin in metadata. Runtime placement
+    # uses that pivot instead of the unrelated procedural structure rectangle origin.
     name=render_layers[0]
     for obj in bpy.data.objects:
         if obj.type=='MESH':obj.hide_render=obj.parent!=parents[name]
@@ -1159,9 +1160,20 @@ if args.static:
     out.pixels[:]=buf
     out.filepath_raw=str(output/f'{args.unit.lower()}-v1.png');out.file_format='PNG';out.save()
     bpy.data.images.remove(out);bpy.data.images.remove(frame)
+    # Match the visible aperture/cell authored above. Static defenses do not rotate;
+    # effects attach to this projected point regardless of the target direction.
+    weapon_points={
+        'PhotonArray':{'Bastion':(1.88,.42,1.05),'Veil':(1.2,.24,1.3),'Resonance':(1.65,.3,1.0)},
+        'Aegis':{'Bastion':(.36,.36,1.405),'Veil':(.28,.3,1.375),'Resonance':(0,0,1.25)},
+        'Sentinel':{'Bastion':(.3,.3,2.2),'Veil':(.24,0,2.175),'Resonance':(.32,0,2.1)}}
+    weapon=world_to_camera_view(scene,camera,Vector(weapon_points.get(args.unit,{}).get(args.faction,(0,0,0))))
+    ground=world_to_camera_view(scene,camera,Vector((0,0,0)))
     (output/'sprite-v1.json').write_text(json.dumps({'version':1,'faction':args.faction,'unit':args.unit,
         'width':wide,'height':high,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles CPU','samples':args.samples,
-        'projectionYRatio':.57,'cameraOrthoSize':6.8},indent=2)+'\n')
+        'projectionYRatio':.57,'cameraOrthoSize':6.8,
+        # Preserve the model ground origin through alpha cropping (PNG coordinates are top-down).
+        'groundPivot':[(width*ground.x-x0)/wide,1-(height*ground.y-y0)/high],
+        'weaponPivot':[(width*weapon.x-x0)/wide,1-(height*weapon.y-y0)/high]},indent=2)+'\n')
     print('TANK_RENDER_OK '+args.faction,flush=True)
     sys.exit(0)
 
@@ -1197,5 +1209,33 @@ metadata={'version':1,'faction':args.faction,'directions':args.directions,'colum
 if args.unit=='Artillery':
     metadata['muzzleModel']={'Bastion':[3.174,0,1.4],'Veil':[3.11,0,1.35],'Resonance':[3.19,0,1.4]}[args.faction]
     metadata['cameraOrthoSize']=6.8
+if args.unit in ('Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+    # Actual forward gun faces / wing launcher tips in body-local model coordinates.
+    points={
+        'Hornet':{'Bastion':(1.9075,.17,.03),'Veil':(1.885,.105,0),'Resonance':(1.83,0,.07)},
+        'Skyhammer':{'Bastion':(.88,0,-.24),'Veil':(.6,.62,-.08),'Resonance':(2.31,0,.06)},
+        'Tidebreaker':{'Bastion':(3.15,0,1.05),'Veil':(2.85,0,.84),'Resonance':(2.85,0,.9)},
+        'Marauder':{'Bastion':(2.2,0,-.02),'Veil':(.85,.95,.06),'Resonance':(1.85,0,.06)},
+        'Kestrel':{'Bastion':(1.075,.72,-.02),'Veil':(.85,.5,-.06),'Resonance':(1.3,.5,0)},
+    }
+    muzzle=Vector(points[args.unit][args.faction])
+    metadata['muzzleModel']=list(muzzle)
+    metadata['muzzleOffsets']=[]
+    for direction in range(args.directions):
+        parents['body'].rotation_euler[2]=math.pi/2-direction*math.tau/args.directions
+        bpy.context.view_layer.update()
+        projected=world_to_camera_view(scene,camera,parents['body'].matrix_world@muzzle)
+        metadata['muzzleOffsets'].append([(projected.x-.5)*metadata['logicalFrameSize'],(.5-projected.y)*metadata['logicalFrameSize']])
+if args.unit=='Tank':
+    # The front cap of the retained bore/lens, in turret-local model coordinates.
+    muzzle=Vector((2.288,0,1.05) if args.faction=='Resonance' else (2.376,0,1.08))
+    metadata['muzzleModel']=list(muzzle)
+    metadata['cameraOrthoSize']=camera.data.ortho_scale
+    metadata['muzzleOffsets']=[]
+    for direction in range(args.directions):
+        parents['turret'].rotation_euler[2]=math.pi/2-direction*math.tau/args.directions
+        bpy.context.view_layer.update()
+        projected=world_to_camera_view(scene,camera,parents['turret'].matrix_world@muzzle)
+        metadata['muzzleOffsets'].append([(projected.x-.5)*metadata['logicalFrameSize'],(.5-projected.y)*metadata['logicalFrameSize']])
 (output/'atlas-v1.json').write_text(json.dumps(metadata,indent=2)+'\n')
 print('TANK_RENDER_OK '+args.faction,flush=True)

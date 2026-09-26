@@ -1,7 +1,7 @@
 // FactionTankAtlas.cs — 加载分层坦克图集并协调车体、炮塔方向和锚点。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：LoadFactionTankAtlases、TankDirectionIndex、TankArtPoint、DrawFactionTank。
+// 阅读入口：LoadFactionTankAtlases、TankDirectionIndex、FactionTankMuzzle、DrawFactionTank。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -18,6 +18,7 @@ public partial class Main
     /// <summary>分层坦克图集的纹理、帧布局与方向元数据。</summary>
     private sealed record TankAtlas(Texture2D Hull,Texture2D Turret,int Directions,int Columns,int Frame,float LogicalSize);
     private readonly Dictionary<Faction,TankAtlas> factionTankAtlases=new();
+    private readonly Dictionary<Faction,Vector2[]> factionTankMuzzles=new();
     private bool factionTankAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-tank-art");
     private void LoadFactionTankAtlases()
     {
@@ -35,6 +36,10 @@ public partial class Main
                 hull.GetWidth()!=columns*pixels||hull.GetHeight()!=(count+columns-1)/columns*pixels||turret.GetSize()!=hull.GetSize())
                 throw new InvalidOperationException($"Invalid tank atlas: {faction}");
             factionTankAtlases[faction]=new(hull,turret,count,columns,pixels,root.GetProperty("logicalFrameSize").GetSingle());
+            var muzzles=root.GetProperty("muzzleOffsets").EnumerateArray().Select(point=>new Vector2(point[0].GetSingle(),point[1].GetSingle())).ToArray();
+            if(muzzles.Length!=count||muzzles.Any(point=>!point.IsFinite()))
+                throw new InvalidOperationException($"Invalid tank muzzle anchors: {faction}");
+            factionTankMuzzles[faction]=muzzles;
         }
     }
     internal static int TankDirectionIndex(Vector2 facing,int count)
@@ -46,6 +51,19 @@ public partial class Main
     {
         var side=new Vector2(-facing.Y,facing.X);var p=facing*x+side*y;
         return new Vector2(p.X-p.Y,(p.X+p.Y)*.57f-height);
+    }
+    // Shared presentation-only bob phase can be reconstructed from immutable launch
+    // facts, even after the shooter moves, turns or dies. No saved rule state changes.
+    private static float TankHover(Faction faction,Vector2 position,float time)=>faction==Faction.Resonance
+        ?Mathf.Sin(time*3+position.X+position.Y)*.5f:0;
+    // Returns unscaled content-pixel offset from the ground pivot. Metadata is
+    // authoritative for the atlas; historical/procedural shots keep their fallback.
+    private Vector2 FactionTankMuzzle(Shot shot)
+    {
+        var heading=shot.To-shot.From;
+        if(!factionTankAtlasEnabled||!factionTankMuzzles.TryGetValue(shot.SourceFaction,out var offsets))
+            return TankMuzzleOffset(heading);
+        return offsets[TankDirectionIndex(heading,offsets.Length)]+new Vector2(0,-TankHover(shot.SourceFaction,shot.From,shot.At));
     }
     private bool DrawFactionTank(Unit unit,Vector2 position,Color owner)
     {
@@ -59,13 +77,16 @@ public partial class Main
         if(sim.Get(unit.Target) is {} target&&target.Alive&&sim.CanSee(unit.Team,target)&&
             target.Position.DistanceSquaredTo(unit.Position)<=unit.Range*unit.Range)
             turretFacing=(target.Position-unit.Position).Normalized();
+        // Ownership marks and recoil follow the same discrete pose as the pixels.
+        hullFacing=Vector2.FromAngle(TankDirectionIndex(hullFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
+        turretFacing=Vector2.FromAngle(TankDirectionIndex(turretFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
         void Layer(Texture2D texture,Vector2 heading,Vector2 offset)
         {
             int frame=TankDirectionIndex(heading,atlas.Directions);
             DrawTextureRectRegion(texture,new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-                new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+                new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame),NightUnitLight);
         }
-        float hover=unit.Faction==Faction.Resonance?Mathf.Sin(sim.Time*3+unit.Id)*.5f:0;
+        float hover=TankHover(unit.Faction,unit.Position,sim.Time);
         Layer(atlas.Hull,hullFacing,new Vector2(0,-hover));
         // Narrow ownership marks remain independent of the neutral rendered material.
         for(int side=-1;side<=1;side+=2)

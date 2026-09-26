@@ -173,7 +173,7 @@ for path in player_paths:
         seen.add(text)
         pending.append((f'{path.relative_to(root)}:{number}', text))
 
-print(f'LOCALE_TABLE_OK {len(table)} entries, no duplicates, no stale keys, every glyph is in the face')
+print(f'LOCALE_TABLE_OK {len(table)} entries, no duplicates, no stale keys; glyph coverage: {"verified" if "cmap" in dir() else "unchecked"}')
 for location, text in pending[:options.show]:
     print(f'LOCALE_PENDING {location} {text[:96]}')
 print(f'LOCALE_OK table={len(table)} glyphs={len(cmap) if "cmap" in dir() else "unchecked"} pending={len(pending)}')

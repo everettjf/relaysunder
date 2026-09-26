@@ -1,0 +1,13 @@
+{
+  "date": "2026-09-26",
+  "change": "Beveled service-street end caps inside existing corridor; shared dry/wet convex fan geometry",
+  "atlasMaps": 33,
+  "rainCaptures": 15,
+  "focusLost": true,
+  "performanceAccepted": false,
+  "atlasLog": ".build-cache/city-corners-atlas.log",
+  "rainLog": ".build-cache/city-corners-rain.log",
+  "buildLog": ".build-cache/city-corners-build.log",
+  "previewLog": ".build-cache/city-corners-previews.log",
+  "includedInV4": false
+}

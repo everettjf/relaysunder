@@ -1,0 +1,223 @@
+{
+  "candidate": {
+    "Id": 297,
+    "Owner": 2,
+    "Kind": "Tank",
+    "Start": 763.00195,
+    "End": 1080.991,
+    "Seconds": 317.989,
+    "X": 212.94673,
+    "Y": 48.23125,
+    "GoalX": 215.61998,
+    "GoalY": 47.747517,
+    "Action": "retreat",
+    "Reason": "Emergency: critical health under threat",
+    "Path": 2,
+    "Hp": 91
+  },
+  "hash": 5656698420147618218,
+  "Time": 1080.991,
+  "next": [
+    {
+      "x": 215,
+      "y": 48,
+      "endpointClear": true,
+      "segmentClear": true
+    },
+    {
+      "x": 216,
+      "y": 48,
+      "endpointClear": true,
+      "segmentClear": true
+    }
+  ],
+  "neighbors": [
+    {
+      "Id": 2,
+      "Team": 2,
+      "kind": "Base",
+      "Building": true,
+      "Hp": 2583.9966,
+      "x": 214.4,
+      "y": 49.33233,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 14,
+      "Team": 2,
+      "kind": "Harvester",
+      "Building": false,
+      "Hp": 180,
+      "x": 213.87015,
+      "y": 46.408073,
+      "Action": "harvest",
+      "path": 0
+    },
+    {
+      "Id": 26,
+      "Team": 2,
+      "kind": "Refinery",
+      "Building": true,
+      "Hp": 550,
+      "x": 214,
+      "y": 45,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 38,
+      "Team": 2,
+      "kind": "Barracks",
+      "Building": true,
+      "Hp": 319,
+      "x": 212,
+      "y": 52,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 44,
+      "Team": 2,
+      "kind": "Harvester",
+      "Building": false,
+      "Hp": 180,
+      "x": 213.38431,
+      "y": 45.90416,
+      "Action": "harvest",
+      "path": 0
+    },
+    {
+      "Id": 62,
+      "Team": 2,
+      "kind": "Factory",
+      "Building": true,
+      "Hp": 556.8003,
+      "x": 211,
+      "y": 48,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 103,
+      "Team": 2,
+      "kind": "Medic",
+      "Building": false,
+      "Hp": 100,
+      "x": 213.65363,
+      "y": 47.36109,
+      "Action": "repair",
+      "path": 3
+    },
+    {
+      "Id": 159,
+      "Team": 2,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 217,
+      "y": 52,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 164,
+      "Team": 2,
+      "kind": "PowerPlant",
+      "Building": true,
+      "Hp": 350,
+      "x": 218,
+      "y": 45,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 276,
+      "Team": 5,
+      "kind": "Hornet",
+      "Building": false,
+      "Hp": 85,
+      "x": 208.55734,
+      "y": 49.362595,
+      "Action": "advance",
+      "path": 1
+    },
+    {
+      "Id": 280,
+      "Team": 2,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 213.94885,
+      "y": 49.63667,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 284,
+      "Team": 2,
+      "kind": "Rocket",
+      "Building": false,
+      "Hp": 65,
+      "x": 215.92932,
+      "y": 48.005238,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 286,
+      "Team": 2,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 214.57498,
+      "y": 47.737106,
+      "Action": "hold",
+      "path": 1
+    },
+    {
+      "Id": 301,
+      "Team": 2,
+      "kind": "Turret",
+      "Building": true,
+      "Hp": 350,
+      "x": 208,
+      "y": 46,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 303,
+      "Team": 5,
+      "kind": "Hornet",
+      "Building": false,
+      "Hp": 85,
+      "x": 209.2556,
+      "y": 49.31419,
+      "Action": "advance",
+      "path": 1
+    },
+    {
+      "Id": 314,
+      "Team": 2,
+      "kind": "Infantry",
+      "Building": false,
+      "Hp": 12,
+      "x": 213.40556,
+      "y": 48.759872,
+      "Action": "hold",
+      "path": 0
+    },
+    {
+      "Id": 332,
+      "Team": 5,
+      "kind": "Skyhammer",
+      "Building": false,
+      "Hp": 120,
+      "x": 213.53748,
+      "y": 52.832146,
+      "Action": "advance",
+      "path": 1
+    }
+  ]
+}

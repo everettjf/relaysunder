@@ -37,14 +37,17 @@ public sealed partial class Simulation
     public const float SignalSuppressionRadius=2.8f;
     // Derived from the saved support records: no hidden timer, ownership change or order replacement.
     // The target may move, retreat and fire; only weapon recovery is slower inside the marked field.
-    public float WeaponRecoveryRate(Unit unit)
+    public float WeaponRecoveryRate(Unit unit)=>WeaponRecoveryRate(unit,unit.Position,true);
+    // Garrison callers supply the office centre and exclude a ground-impact pulse carried in.
+    // The live support record still supplies ownership, power and expiry; no extra timer is stored.
+    private float WeaponRecoveryRate(Unit unit,Vector2 position,bool includeGroundPulse)
     {
         if(unit.Building||unit.Airborne||!unit.Armed)return 1;
-        float rate=ArtilleryPulseActive(unit)?.75f:1;
+        float rate=includeGroundPulse&&ArtilleryPulseActive(unit)?.75f:1;
         foreach(var field in Supports)
         {
             if(field.Faction!=Faction.Resonance||Time<field.Activates||Time>=field.Activates+(field.Superweapon?SignalStormDuration:SignalSuppressionSeconds)||
-                !AreHostile(field.Team,unit.Team)||unit.Position.DistanceSquaredTo(field.Target)>Mathf.Pow(field.Superweapon?SignalStormRadius:SignalSuppressionRadius,2))continue;
+                !AreHostile(field.Team,unit.Team)||position.DistanceSquaredTo(field.Target)>Mathf.Pow(field.Superweapon?SignalStormRadius:SignalSuppressionRadius,2))continue;
             if(SignalSourceOperational(field))rate=Mathf.Min(rate,field.Superweapon?.25f:.5f);
         }
         return rate;

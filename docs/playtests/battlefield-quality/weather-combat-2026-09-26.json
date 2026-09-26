@@ -1,0 +1,215 @@
+{
+  "scope": "Current Debug native controlled combat; no foreground FPS or human input conclusion",
+  "captureCount": 90,
+  "frames": [
+    {
+      "map": 14,
+      "seconds": 0,
+      "hash": "27f08f5e4f597869",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 1,
+      "hash": "0a50a1e9c6a13508",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 3,
+      "hash": "eec10c52475c83f7",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 7,
+      "hash": "d985185c53e98921",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 11,
+      "hash": "474285bef95ade7b",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 15,
+      "hash": "bc20529f972d323a",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 21,
+      "hash": "10c991ab4694b1ae",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 25,
+      "hash": "54f62cf1eb08db14",
+      "pickingPoints": 12
+    },
+    {
+      "map": 14,
+      "seconds": 30,
+      "hash": "ee6703e6aa0734bf",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 0,
+      "hash": "aa97dbc24dce1d74",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 1,
+      "hash": "e0c1d6fafed31c18",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 3,
+      "hash": "f1e817ca44d3eac7",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 7,
+      "hash": "35c1b82563219bc3",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 11,
+      "hash": "8a01aa2d64d17e99",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 15,
+      "hash": "7922dbf5ca8cb2b5",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 21,
+      "hash": "0a0569d967048daf",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 25,
+      "hash": "fe1e0d2af8f4d7bd",
+      "pickingPoints": 12
+    },
+    {
+      "map": 21,
+      "seconds": 30,
+      "hash": "0b90f1f72372b544",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 0,
+      "hash": "0757e1c5d4ff58e1",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 1,
+      "hash": "24971bcb364ec0d0",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 3,
+      "hash": "0ea2d3038deed0ad",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 7,
+      "hash": "3ec0ded3eee77092",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 11,
+      "hash": "f4e1e5c2535e778a",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 15,
+      "hash": "84a92d9396960336",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 21,
+      "hash": "c11f7364d6d3704c",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 25,
+      "hash": "85f3d015705cdd6a",
+      "pickingPoints": 12
+    },
+    {
+      "map": 38,
+      "seconds": 30,
+      "hash": "3c1761abe4bd19a8",
+      "pickingPoints": 12
+    }
+  ],
+  "combat": [
+    {
+      "map": 14,
+      "shots": 331,
+      "losses": 41,
+      "windows": [
+        101,
+        107,
+        123
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 32
+    },
+    {
+      "map": 21,
+      "shots": 331,
+      "losses": 41,
+      "windows": [
+        101,
+        107,
+        123
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 41
+    },
+    {
+      "map": 38,
+      "shots": 322,
+      "losses": 42,
+      "windows": [
+        95,
+        107,
+        120
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 30
+    }
+  ],
+  "changedRuntimeInputsSinceV3": [
+    "Scripts/Diagnostics/Audits/EffectsAudit.cs",
+    "Scripts/Diagnostics/Audits/CameraRenderAudit.cs"
+  ],
+  "sessionReadAtStart": {
+    "api": "CGSessionCopyCurrentDictionary",
+    "screenLocked": 1,
+    "onConsole": 1
+  }
+}

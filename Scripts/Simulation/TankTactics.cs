@@ -34,12 +34,18 @@ public sealed partial class Simulation
         if(!Rules.OrbitFire||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Veil||
             aircraft.Action is not ("attack" or "advance")||aircraft.Cooldown<=.15f||!enemy.Alive||
             !AreHostile(aircraft.Team,enemy.Team)||!CanSee(aircraft.Team,enemy))return false;
-        var offset=aircraft.Position-enemy.Position;float radius=offset.Length();
+        return TryOrbitAround(aircraft,enemy.Position,dt);
+    }
+    // Game-thread movement around a visible target point, also used by office windows.
+    private bool TryOrbitAround(Unit aircraft,Vector2 center,float dt)
+    {
+        if(!Rules.OrbitFire||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Veil||aircraft.Cooldown<=.15f)return false;
+        var offset=aircraft.Position-center;float radius=offset.Length();
         if(radius<.5f||radius>aircraft.Range)return false;
         // Keep range while circling; alternate direction by stable unit ID so a wing
         // can split around its target without randomness or new persistent state.
         float angle=aircraft.Speed*dt/radius*(aircraft.Id%2==0?1:-1);
-        var next=enemy.Position+offset.Rotated(angle);
+        var next=center+offset.Rotated(angle);
         if(!InAirBounds(next))return false;
         OrbitDistance[aircraft.Team]=OrbitDistance.GetValueOrDefault(aircraft.Team)+aircraft.Position.DistanceTo(next);
         aircraft.Position=next;trafficMovers.Add(aircraft.Id);return true;

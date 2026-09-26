@@ -7,8 +7,12 @@
 using Godot;
 using System.Linq;
 namespace SignalFront;
-/// <summary>导弹拦截事件与表现所需的数据。</summary>
-public sealed record Interception(Vector2 From,Vector2 To,float Height,float At);
+/// <summary>游戏线程产生的瞬时事件；保留不可变导弹轨迹，移除导弹后仍可重建命中位置。</summary>
+public sealed record Interception(Vector2 From,Shell Missile,float At,Faction SourceFaction=Faction.Legacy)
+{
+    public float Progress=>Mathf.Clamp((At-Missile.Fired)/Mathf.Max(.001f,Missile.Impact-Missile.Fired),0,1);
+    public Vector2 To=>Missile.From.Lerp(Missile.To,Progress);
+}
 // 本分文件负责：推进来袭导弹探测与拦截规则；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
@@ -23,8 +27,7 @@ public sealed partial class Simulation
                 IsVisible(defense.Team,Position(s))&&defense.Position.DistanceTo(Position(s))<=defense.Range)
                 .OrderBy(s=>s.Impact).FirstOrDefault();
             if(missile==null)continue;
-            float progress=Mathf.Clamp((Time-missile.Fired)/Mathf.Max(.001f,missile.Impact-missile.Fired),0,1);
-            Interceptions.Add(new(defense.Position,Position(missile),18+Mathf.Sin(progress*Mathf.Pi)*28,Time));
+            Interceptions.Add(new(defense.Position,missile,Time,defense.Faction));
             Shells.Remove(missile);defense.Cooldown=2.5f;
         }
     }

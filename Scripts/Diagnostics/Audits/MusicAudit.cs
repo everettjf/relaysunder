@@ -18,6 +18,12 @@ public partial class Main
         try
         {
             if(music.Bed==null||music.Pulse==null)throw new Exception("Music streams absent");
+            await ToSignal(GetTree().CreateTimer(.2),SceneTreeTimer.SignalName.Timeout);
+            double loopSeconds=(double)MusicSynthesis.Frames/MusicSynthesis.Rate;
+            double phaseGap=Math.Abs(music.Bed.GetPlaybackPosition()-music.Pulse.GetPlaybackPosition());
+            phaseGap=Math.Min(phaseGap,Math.Abs(loopSeconds-phaseGap));
+            if(phaseGap>.03)throw new Exception("Music stems started on different beat grids: "+phaseGap);
+            GD.Print($"MUSIC_PHASE_OK sampledGapSeconds={phaseGap:F6}");
             mutedAudio=false;effectsVolume=.001f;musicVolume=.3f;running=false;paused=false;
             foreach(var voice in voices)voice.Stop();
             UpdateMusic(.1);
@@ -38,10 +44,11 @@ public partial class Main
             paused=true;for(int i=0;i<80;i++)UpdateMusic(.1);
             if(music.Intensity>.01f)throw new Exception("Paused battle did not fade combat rhythm");
             var directory=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--capture-dir="))?["--capture-dir=".Length..];
+            byte[][] rendered=new byte[2][];int layerIndex=0;
             foreach(var layer in new[]{music.Bed,music.Pulse})
             {
                 var stream=(AudioStreamWav)layer.Stream;
-                var pcm=stream.Data;int peak=0;double energy=0;
+                var pcm=stream.Data;rendered[layerIndex++]=pcm;int peak=0;double energy=0;
                 for(int i=0;i<pcm.Length;i+=2){int value=(short)(pcm[i]|pcm[i+1]<<8);peak=Math.Max(peak,Math.Abs(value));energy+=(double)value*value;}
                 for(int channel=0;channel<2;channel++)
                 {
@@ -55,6 +62,23 @@ public partial class Main
                 if(directory!=null){Directory.CreateDirectory(directory);if(stream.SaveToWav(Path.Combine(directory,name+".wav"))!=Error.Ok)throw new Exception("Cannot export review audio");}
                 GD.Print($"MUSIC_LAYER_OK {name} frames={pcm.Length/4} peak={peak} rms={Math.Sqrt(energy/(pcm.Length/2)):F1} stereo=true");
             }
+            // Review the maximum authored stem blend, not two isolated peaks.
+            // Effect voices are deliberately excluded from this music-only bound.
+            var mix=new byte[rendered[0].Length];int mixPeak=0;
+            for(int i=0;i<mix.Length;i+=2)
+            {
+                int bed=(short)(rendered[0][i]|rendered[0][i+1]<<8);
+                int pulse=(short)(rendered[1][i]|rendered[1][i+1]<<8);
+                int value=(int)(bed*.65+pulse*.6);mixPeak=Math.Max(mixPeak,Math.Abs(value));
+                if(Math.Abs(value)>=30000)throw new Exception("Layered music exhausted headroom");
+                mix[i]=(byte)value;mix[i+1]=(byte)(value>>8);
+            }
+            if(directory!=null)
+            {
+                using var combined=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,Stereo=true,MixRate=MusicSynthesis.Rate,Data=mix};
+                if(combined.SaveToWav(Path.Combine(directory,"combined.wav"))!=Error.Ok)throw new Exception("Cannot export combined review score");
+            }
+            GD.Print($"MUSIC_BLEND_OK peak={mixPeak} musicOnly=true");
             running=false;paused=false;mutedAudio=true;UpdateMusic(0);ShowMenu();UpdateEconomyUI();ToggleAudioSettings();
             if(DisplayServer.GetName()!="headless"&&directory!=null)
             {

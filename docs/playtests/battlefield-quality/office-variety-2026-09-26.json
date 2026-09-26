@@ -1,0 +1,33 @@
+{
+  "date": "2026-09-26",
+  "change": "Coordinate-stable authored silhouette selection for eligible offices",
+  "distribution": [
+    "OFFICE_VARIETY map=13 capacity=2 variant=0 count=4 height=2.00",
+    "OFFICE_VARIETY map=13 capacity=2 variant=1 count=5 height=2.30",
+    "OFFICE_VARIETY map=13 capacity=4 variant=0 count=2 height=3.80",
+    "OFFICE_VARIETY map=13 capacity=4 variant=1 count=5 height=4.37",
+    "OFFICE_VARIETY map=13 capacity=6 variant=0 count=4 height=6.00",
+    "OFFICE_VARIETY map=13 capacity=6 variant=1 count=5 height=6.90",
+    "OFFICE_VARIETY map=20 capacity=2 variant=0 count=3 height=2.00",
+    "OFFICE_VARIETY map=20 capacity=2 variant=1 count=4 height=2.30",
+    "OFFICE_VARIETY map=20 capacity=4 variant=0 count=7 height=3.80",
+    "OFFICE_VARIETY map=20 capacity=4 variant=1 count=5 height=4.37",
+    "OFFICE_VARIETY map=20 capacity=6 variant=0 count=3 height=6.00",
+    "OFFICE_VARIETY map=20 capacity=6 variant=1 count=3 height=6.90",
+    "OFFICE_VARIETY map=21 capacity=2 variant=0 count=3 height=2.00",
+    "OFFICE_VARIETY map=21 capacity=2 variant=1 count=4 height=2.30",
+    "OFFICE_VARIETY map=21 capacity=4 variant=0 count=4 height=3.80",
+    "OFFICE_VARIETY map=21 capacity=4 variant=1 count=2 height=4.37",
+    "OFFICE_VARIETY map=21 capacity=6 variant=0 count=7 height=6.00",
+    "OFFICE_VARIETY map=21 capacity=6 variant=1 count=6 height=6.90"
+  ],
+  "dayCaptures": 42,
+  "nightCaptures": 42,
+  "buildLog": ".build-cache/office-variety-build.log",
+  "nativeLog": ".build-cache/office-variety-native.log",
+  "nightLog": ".build-cache/office-variety-night.log",
+  "previewLog": ".build-cache/office-variety-previews.log",
+  "firstFailure": ".build-cache/office-variety-first-failure.log",
+  "includedInV4": false,
+  "fullPlanComplete": false
+}

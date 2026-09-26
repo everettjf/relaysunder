@@ -84,7 +84,7 @@ public partial class Main
 
     private bool PauseAfterDestruction()
     {
-        if(!pauseOnDestruction||!sim.Destructions.Any(e=>(e.SeenBy&1)!=0&&ViewerVisible(e.Position)))return false;
+        if(!pauseOnDestruction||!sim.Destructions.Any(ViewerWitnessed))return false;
         pauseOnDestruction=false;
         return true;
     }

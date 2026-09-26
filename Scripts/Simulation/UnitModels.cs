@@ -35,6 +35,7 @@ public sealed class Unit
     [System.Text.Json.Serialization.JsonIgnore] public float SchedulingStartedAt;
     public Vector2 Position, Goal, Rally, Facing = Vector2.Right;
     public float Deployed, PhotonCharge;
+    // -1 means no target; office revision 7 reserves -(office ID + 1) for scenery charge targets.
     public int PrismTarget=-1;
     public float BraceTimer;
     public Vector2 BracePosition;

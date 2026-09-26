@@ -20,7 +20,7 @@ public sealed partial class Simulation
         // A wounded rover can still support allies after reaching safety. Requiring
         // its own health to recover first deadlocks a lone rover that cannot self-repair.
         bool safeRetreat=rover.Source=="Rules"&&rover.Action=="retreat"&&rover.Path.Count==0&&
-            BattleObservation.IncomingThreats(this,rover)==0&&
+            !BattleObservation.HasIncomingThreat(this,rover)&&
             !Shells.Any(s=>AreHostile(s.Team,rover.Team)&&s.Impact>Time&&IsVisible(rover.Team,s.To)&&rover.Position.DistanceTo(s.To)<2.5f);
         if(!available&&!localRepair&&!safeRetreat)return;
         bool Valid(Unit? u)=>u!=null&&u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&!u.Airborne&&(u.Hp<u.MaxHp||NeedsEngineeringReset(rover,u))&&rover.Position.DistanceTo(u.Position)<=6;

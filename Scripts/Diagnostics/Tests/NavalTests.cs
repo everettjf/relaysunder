@@ -15,6 +15,16 @@ public static class NavalTests
     /// <summary>回归验证海军规则的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
+        var approach=new Simulation(2,expandedMap:false){ComputerEnabled=false};
+        approach.Water.Clear();approach.Rocks.Clear();
+        foreach(var cell in new[]{new Vector2I(2,2),new Vector2I(2,3),new Vector2I(3,2),new Vector2I(3,3)})approach.Water.Add(cell);
+        check(approach.SeaApproach(new(2,2),new(3,3))==new Vector2(2,2),"sea approach retains exact legal goal during fleet refresh");
+        check(approach.SeaApproach(new(2.5f,2.5f),new(3,3))==new Vector2(3,3),"fractional sea goal retains source-distance tie breaker");
+        check(approach.SeaApproach(new(2.5f,2.5f),new(2.5f,2.5f))==new Vector2(2,2),"fractional sea goal retains X/Y tie breakers");
+        approach.Rocks.Add(new(2,2));
+        check(approach.SeaApproach(new(2,2),new(3,3))==new Vector2(2,3),"blocked exact sea goal still selects a legal alternative");
+        approach.Water.Clear();
+        check(approach.SeaApproach(new(2,2),new(8,9))==new Vector2(8,9),"empty sea retains original fallback position");
         var sim=new Simulation(2,expandedMap:false){ComputerEnabled=false};sim.Teams[0].Credits=10000;
         check(sim.Water.Count==120&&!sim.Terrain(new(5,3))&&sim.SeaWalkable(new(5,3)),"coastal map separates water from ground terrain");
         check(sim.CanBuild(0,Kind.Shipyard,new(1,5)).Contains("factory"),"shipyard requires factory technology");

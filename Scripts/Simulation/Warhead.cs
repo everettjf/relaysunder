@@ -54,7 +54,7 @@ public sealed partial class Simulation
                 Math.Ceiling(NukeChargeSeconds-Teams[team].NukeCharge));
             return false;
         }
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=GameText.T("Warhead target must be visible terrain.");return false;}
+        if(!VisiblePowerGround(team,target)){message=GameText.T("Warhead target must be visible terrain.");return false;}
         Teams[team].NukeCharge=0;Teams[team].NukeChargedAt=-1;
         // A warhead is a cruise missile with a much larger payload, so the existing interception layer
         // (Aegis and Sentinel, CombatLayer.Missile) can shoot it down on the way in.
@@ -88,6 +88,7 @@ public sealed partial class Simulation
             if(unit.Airborne)damage*=NukeAirFactor;
             ApplyDamage(unit,damage,shell.Team);
         }
+        DamageOfficesByPower(shell.To,NukeRadius,shell.Team,warhead:true);
         Radiation.Add(new(shell.To,Time+RadiationSeconds,Time));
         if(Radiation.Count>8)Radiation.RemoveAt(0);
         Shots.Add(new(shell.To,shell.To,false,Time));

@@ -1,0 +1,20 @@
+{
+  "date": "2026-09-26",
+  "scope": "Local macOS diagnostic candidate; signing disabled at export; not public distribution acceptance",
+  "engine": "Godot 4.7.2 .NET",
+  "runtimeVersions": {
+    "arm64": "8.0.31",
+    "x86_64": "8.0.31"
+  },
+  "inputFiles": 1679,
+  "inputFingerprint": "88237c793f677f154068c1a388116a843f4bd731a08fce6d6bb4e5e1f11735b2",
+  "appFiles": 378,
+  "appFilesFingerprint": "8d4359e2a39dd2e2bf18772cc4f2e9f1dbea6430264ac21a771d7e32e6ad7d2d",
+  "archiveSha256": "ec305cdff62957b355f7a0bb9a99ea3e5cf80bd507a57c482bff77690b13c2ac",
+  "nativeCaptureCount": 60,
+  "selfTestCount": 4984,
+  "localeKeys": 1135,
+  "localeBoundControls": 181,
+  "result": "Export, standalone self-tests, locale, native building/office fixture, ZIP integrity, extracted app byte identity and normal confirmed quit passed",
+  "limitation": "Engine --quit-after 5 returned 0 but reported 4 ObjectDB instances at exit; focused performance, Finder, Intel and clean-machine execution remain unverified"
+}

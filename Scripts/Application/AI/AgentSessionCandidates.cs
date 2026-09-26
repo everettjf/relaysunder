@@ -63,6 +63,7 @@ public sealed partial class AgentSession
             AddProductionCandidates(s,Add);
             AddMinerCandidates(s,Add);
             AddTacticalCandidates(s,home,Add);
+            AddOfficeCandidates(Add);
         }
         // The Laya seat delegates routine execution to the same rule AI as its opponent.
         // Its model selects a bounded production plan instead of interrupting every

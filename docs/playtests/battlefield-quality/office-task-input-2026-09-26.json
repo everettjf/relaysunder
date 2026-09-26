@@ -1,0 +1,27 @@
+{
+  "source_sha256": {
+    "Scripts/Application/Queries/BattleQueries.cs": "2ceb17c9be7a18f4f4c3c578884b948c1410c605fef5b4f888577b25ceba70d4",
+    "Scripts/Simulation/OfficeSimulation.cs": "262b24b0e8df7ab6aa8bba57500123f6b2fa6dd0b883d2cecbd3e2f3a9e908c4",
+    "Scripts/Presentation/Battle/Economy/EconomyUI.cs": "155b65bb4619eb9b3b43918a918f1d95a6e34a2ef7ceb5f1f7a2d6081c2c64bb",
+    "Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs": "584efabff3589ffc0c01465dbd237e6a787e5ef566bf5f525f60b0f2c6b6990a",
+    "Scripts/Presentation/Input/BattleCamera.cs": "bd6e6000ba5788f8c0ac0bc45a4a5e5f898d190e8f51628c05dc1d631cca84e0",
+    "Scripts/Diagnostics/Audits/AirControlsFixture.cs": "47a24dd1b13c2c0a473e374712daaf86fe157c8adc7d8027877c4ec4a5888d7e"
+  },
+  "native_assembly_sha256": "33ffa9b0410e8e4c5e496524b8c3cdf6501dcd31ed051fb41ba8681df3936d9a",
+  "native_event_trace": [
+    "OFFICE_INPUT_TRACE_START",
+    "OFFICE_INPUT_MOTION position=(472.80002, 390.00003) relative=(0, 0) mask=0 dragging=False",
+    "OFFICE_INPUT_BUTTON button=Left pressed=True position=(472.80002, 390.00003) mask=0 dragging=False",
+    "OFFICE_INPUT_MOTION position=(744, 592.80005) relative=(0, 0) mask=0 dragging=True",
+    "OFFICE_INPUT_BUTTON button=Left pressed=False position=(744, 592.80005) mask=0 dragging=False",
+    "OFFICE_INPUT_MOTION position=(543.60004, 535.2) relative=(0, 0) mask=0 dragging=False",
+    "OFFICE_INPUT_BUTTON button=Left pressed=True position=(543.60004, 535.2) mask=0 dragging=False",
+    "OFFICE_INPUT_BUTTON button=Left pressed=False position=(543.60004, 535.2) mask=0 dragging=True",
+    "OFFICE_INPUT_MOTION position=(602.4, 501.6) relative=(0, 0) mask=0 dragging=False",
+    "OFFICE_INPUT_BUTTON button=Right pressed=True position=(602.4, 501.6) mask=0 dragging=False",
+    "OFFICE_INPUT_BUTTON button=Right pressed=False position=(602.4, 501.6) mask=0 dragging=False"
+  ],
+  "fixture": "map21 capacity2 1280x800 zoom1.5",
+  "self_test_checks": 5732,
+  "box_selection": "CUA motion delivered mask=0; physical mouse acceptance remains open"
+}

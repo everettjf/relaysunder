@@ -17,6 +17,52 @@ public static class PathBurstTests
     /// <summary>回归验证突发寻路请求的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
+        var reroute=new Simulation(expandedMap:false){ComputerEnabled=false};
+        reroute.Rocks.Clear();reroute.Water.Clear();reroute.MutableUnits.RemoveAll(u=>!u.Building);
+        var redirected=reroute.Spawn(0,Kind.Infantry,new(8,5));
+        reroute.Order(redirected,"move",-1,new Vector2(18,5),"Original destination",true);
+        check(redirected.Path.Count>0,"path replacement: original route is already active");
+        for(int i=1;i<Simulation.MaxRepathsPerTick;i++)
+        {
+            var filler=reroute.Spawn(0,Kind.Infantry,new(4+i,8));
+            reroute.Order(filler,"move",-1,new Vector2(18,14),"Use remaining budget",true);
+        }
+        var newGoal=new Vector2(8,15);
+        reroute.Order(redirected,"move",-1,newGoal,"Replace active movement",true);
+        check(reroute.PathPending(redirected)&&redirected.Path.Count==0,
+            "path replacement: a queued new destination discards the superseded route");
+        var redirectCopy=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(reroute.Snapshot())));
+        reroute.Tick(1f/30);redirectCopy.Tick(1f/30);
+        check(!reroute.PathPending(redirected)&&redirected.Path.Count>0&&redirected.Path[^1]==newGoal,
+            "path replacement: queue drain installs the latest destination instead of skipping it");
+        check(reroute.WorldHash()==redirectCopy.WorldHash(),"path replacement: queued redirection survives save restore");
+        var holding=new Simulation(expandedMap:false){ComputerEnabled=false};
+        holding.Rocks.Clear();holding.Water.Clear();holding.MutableUnits.RemoveAll(u=>!u.Building);
+        var sentry=holding.Spawn(0,Kind.Tank,new(7,10));
+        holding.Order(sentry,"hold",-1,sentry.Position,"Stay here",true);
+        // Separation moves a stationary unit without changing its hold goal. Construction
+        // refreshes routes globally and previously created a path that Hold never executed.
+        sentry.Position=new(8,10);holding.Teams[0].Credits=10000;holding.RefreshVision();
+        var site=Enumerable.Range(0,holding.Width).SelectMany(x=>Enumerable.Range(0,holding.Height).Select(y=>new Vector2(x,y)))
+            .First(p=>holding.CanBuild(0,Kind.PowerPlant,p)=="");
+        check(holding.Build(0,Kind.PowerPlant,site,out _),"path hold: construction fixture starts a real building");
+        check(sentry.Action=="hold"&&sentry.Path.Count==0&&!holding.PathPending(sentry),
+            "path hold: construction never gives a displaced sentry a dormant route");
+        var queuedHold=new Simulation(expandedMap:false){ComputerEnabled=false};
+        queuedHold.Rocks.Clear();queuedHold.Water.Clear();queuedHold.MutableUnits.RemoveAll(u=>!u.Building);
+        var queuedUnits=Enumerable.Range(0,Simulation.MaxRepathsPerTick+1)
+            .Select(i=>queuedHold.Spawn(0,Kind.Infantry,new(5+i,5))).ToArray();
+        foreach(var u in queuedUnits)queuedHold.Order(u,"move",-1,new Vector2(18,15),"Move before hold",true);
+        var stopped=queuedUnits[^1];check(queuedHold.PathPending(stopped),"path hold: final mover really waits in the path budget queue");
+        queuedHold.Order(stopped,"hold",-1,stopped.Position,"Cancel movement",true);
+        check(!queuedHold.PathPending(stopped)&&stopped.Path.Count==0,"path hold: stop immediately invalidates the queued movement request");
+        // Later displacement must not revive that cancelled request when the queue drains.
+        stopped.Position+=Vector2.Down;
+        var heldCopy=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(queuedHold.Snapshot())));
+        for(int tick=0;tick<30;tick++){queuedHold.Tick(1f/30);heldCopy.Tick(1f/30);}
+        check(stopped.Action=="hold"&&stopped.Path.Count==0&&!queuedHold.PathPending(stopped),
+            "path hold: draining the budget cannot resurrect a cancelled hold route");
+        check(queuedHold.WorldHash()==heldCopy.WorldHash(),"path hold: cancellation and queue drain agree after save restore");
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false};
         sim.Rocks.Clear();sim.Water.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var units=Enumerable.Range(0,40).Select(i=>sim.Spawn(0,Kind.Tank,new Vector2(4+i%8,4+i/8))).ToArray();

@@ -1,0 +1,819 @@
+{
+  "scope": "Per-frame city line submissions in fixed native views; not frame-rate evidence. Three same-viewport reference comparisons are byte-identical.",
+  "rows": [
+    {
+      "map": 13,
+      "view": "city",
+      "segments": 832,
+      "calls": 35
+    },
+    {
+      "map": 13,
+      "view": "center",
+      "segments": 756,
+      "calls": 33
+    },
+    {
+      "map": 13,
+      "view": "highland",
+      "segments": 600,
+      "calls": 18
+    },
+    {
+      "map": 13,
+      "view": "crossing",
+      "segments": 592,
+      "calls": 26
+    },
+    {
+      "map": 14,
+      "view": "city",
+      "segments": 1594,
+      "calls": 68
+    },
+    {
+      "map": 14,
+      "view": "center",
+      "segments": 920,
+      "calls": 41
+    },
+    {
+      "map": 14,
+      "view": "highland",
+      "segments": 58,
+      "calls": 5
+    },
+    {
+      "map": 14,
+      "view": "crossing",
+      "segments": 812,
+      "calls": 36
+    },
+    {
+      "map": 15,
+      "view": "city",
+      "segments": 802,
+      "calls": 8
+    },
+    {
+      "map": 15,
+      "view": "center",
+      "segments": 378,
+      "calls": 24
+    },
+    {
+      "map": 15,
+      "view": "highland",
+      "segments": 729,
+      "calls": 27
+    },
+    {
+      "map": 15,
+      "view": "crossing",
+      "segments": 408,
+      "calls": 18
+    },
+    {
+      "map": 16,
+      "view": "city",
+      "segments": 1593,
+      "calls": 49
+    },
+    {
+      "map": 16,
+      "view": "center",
+      "segments": 394,
+      "calls": 19
+    },
+    {
+      "map": 16,
+      "view": "highland",
+      "segments": 602,
+      "calls": 22
+    },
+    {
+      "map": 16,
+      "view": "crossing",
+      "segments": 740,
+      "calls": 32
+    },
+    {
+      "map": 17,
+      "view": "city",
+      "segments": 1508,
+      "calls": 40
+    },
+    {
+      "map": 17,
+      "view": "center",
+      "segments": 429,
+      "calls": 23
+    },
+    {
+      "map": 17,
+      "view": "highland",
+      "segments": 903,
+      "calls": 27
+    },
+    {
+      "map": 17,
+      "view": "crossing",
+      "segments": 364,
+      "calls": 14
+    },
+    {
+      "map": 18,
+      "view": "city",
+      "segments": 1726,
+      "calls": 71
+    },
+    {
+      "map": 18,
+      "view": "center",
+      "segments": 190,
+      "calls": 13
+    },
+    {
+      "map": 18,
+      "view": "highland",
+      "segments": 874,
+      "calls": 36
+    },
+    {
+      "map": 18,
+      "view": "crossing",
+      "segments": 487,
+      "calls": 20
+    },
+    {
+      "map": 19,
+      "view": "city",
+      "segments": 1394,
+      "calls": 48
+    },
+    {
+      "map": 19,
+      "view": "center",
+      "segments": 715,
+      "calls": 36
+    },
+    {
+      "map": 19,
+      "view": "highland",
+      "segments": 1070,
+      "calls": 43
+    },
+    {
+      "map": 19,
+      "view": "crossing",
+      "segments": 678,
+      "calls": 29
+    },
+    {
+      "map": 20,
+      "view": "city",
+      "segments": 1284,
+      "calls": 55
+    },
+    {
+      "map": 20,
+      "view": "center",
+      "segments": 191,
+      "calls": 13
+    },
+    {
+      "map": 20,
+      "view": "highland",
+      "segments": 1073,
+      "calls": 42
+    },
+    {
+      "map": 20,
+      "view": "crossing",
+      "segments": 578,
+      "calls": 28
+    },
+    {
+      "map": 21,
+      "view": "city",
+      "segments": 2313,
+      "calls": 83
+    },
+    {
+      "map": 21,
+      "view": "center",
+      "segments": 190,
+      "calls": 13
+    },
+    {
+      "map": 21,
+      "view": "highland",
+      "segments": 1110,
+      "calls": 44
+    },
+    {
+      "map": 21,
+      "view": "crossing",
+      "segments": 1003,
+      "calls": 42
+    },
+    {
+      "map": 22,
+      "view": "city",
+      "segments": 1312,
+      "calls": 52
+    },
+    {
+      "map": 22,
+      "view": "center",
+      "segments": 449,
+      "calls": 25
+    },
+    {
+      "map": 22,
+      "view": "highland",
+      "segments": 829,
+      "calls": 31
+    },
+    {
+      "map": 22,
+      "view": "crossing",
+      "segments": 517,
+      "calls": 20
+    },
+    {
+      "map": 23,
+      "view": "city",
+      "segments": 1466,
+      "calls": 63
+    },
+    {
+      "map": 23,
+      "view": "center",
+      "segments": 1006,
+      "calls": 44
+    },
+    {
+      "map": 23,
+      "view": "highland",
+      "segments": 445,
+      "calls": 14
+    },
+    {
+      "map": 23,
+      "view": "crossing",
+      "segments": 249,
+      "calls": 7
+    },
+    {
+      "map": 24,
+      "view": "city",
+      "segments": 1679,
+      "calls": 58
+    },
+    {
+      "map": 24,
+      "view": "center",
+      "segments": 521,
+      "calls": 28
+    },
+    {
+      "map": 24,
+      "view": "highland",
+      "segments": 1494,
+      "calls": 44
+    },
+    {
+      "map": 24,
+      "view": "crossing",
+      "segments": 876,
+      "calls": 27
+    },
+    {
+      "map": 25,
+      "view": "city",
+      "segments": 1195,
+      "calls": 40
+    },
+    {
+      "map": 25,
+      "view": "center",
+      "segments": 190,
+      "calls": 13
+    },
+    {
+      "map": 25,
+      "view": "highland",
+      "segments": 402,
+      "calls": 21
+    },
+    {
+      "map": 25,
+      "view": "crossing",
+      "segments": 532,
+      "calls": 27
+    },
+    {
+      "map": 26,
+      "view": "city",
+      "segments": 1520,
+      "calls": 53
+    },
+    {
+      "map": 26,
+      "view": "center",
+      "segments": 391,
+      "calls": 26
+    },
+    {
+      "map": 26,
+      "view": "highland",
+      "segments": 800,
+      "calls": 23
+    },
+    {
+      "map": 26,
+      "view": "crossing",
+      "segments": 541,
+      "calls": 6
+    },
+    {
+      "map": 27,
+      "view": "city",
+      "segments": 1715,
+      "calls": 6
+    },
+    {
+      "map": 27,
+      "view": "center",
+      "segments": 379,
+      "calls": 5
+    },
+    {
+      "map": 27,
+      "view": "highland",
+      "segments": 1537,
+      "calls": 7
+    },
+    {
+      "map": 27,
+      "view": "crossing",
+      "segments": 773,
+      "calls": 5
+    },
+    {
+      "map": 28,
+      "view": "city",
+      "segments": 1746,
+      "calls": 71
+    },
+    {
+      "map": 28,
+      "view": "center",
+      "segments": 707,
+      "calls": 37
+    },
+    {
+      "map": 28,
+      "view": "highland",
+      "segments": 1180,
+      "calls": 54
+    },
+    {
+      "map": 28,
+      "view": "crossing",
+      "segments": 486,
+      "calls": 20
+    },
+    {
+      "map": 29,
+      "view": "city",
+      "segments": 1698,
+      "calls": 60
+    },
+    {
+      "map": 29,
+      "view": "center",
+      "segments": 785,
+      "calls": 34
+    },
+    {
+      "map": 29,
+      "view": "highland",
+      "segments": 882,
+      "calls": 33
+    },
+    {
+      "map": 29,
+      "view": "crossing",
+      "segments": 322,
+      "calls": 15
+    },
+    {
+      "map": 30,
+      "view": "city",
+      "segments": 1072,
+      "calls": 46
+    },
+    {
+      "map": 30,
+      "view": "center",
+      "segments": 190,
+      "calls": 13
+    },
+    {
+      "map": 30,
+      "view": "highland",
+      "segments": 966,
+      "calls": 43
+    },
+    {
+      "map": 30,
+      "view": "crossing",
+      "segments": 547,
+      "calls": 20
+    },
+    {
+      "map": 31,
+      "view": "city",
+      "segments": 1378,
+      "calls": 40
+    },
+    {
+      "map": 31,
+      "view": "center",
+      "segments": 79,
+      "calls": 6
+    },
+    {
+      "map": 31,
+      "view": "highland",
+      "segments": 747,
+      "calls": 31
+    },
+    {
+      "map": 31,
+      "view": "crossing",
+      "segments": 807,
+      "calls": 38
+    },
+    {
+      "map": 32,
+      "view": "city",
+      "segments": 1451,
+      "calls": 44
+    },
+    {
+      "map": 32,
+      "view": "center",
+      "segments": 393,
+      "calls": 17
+    },
+    {
+      "map": 32,
+      "view": "highland",
+      "segments": 1366,
+      "calls": 37
+    },
+    {
+      "map": 32,
+      "view": "crossing",
+      "segments": 637,
+      "calls": 31
+    },
+    {
+      "map": 33,
+      "view": "city",
+      "segments": 1415,
+      "calls": 45
+    },
+    {
+      "map": 33,
+      "view": "center",
+      "segments": 886,
+      "calls": 36
+    },
+    {
+      "map": 33,
+      "view": "highland",
+      "segments": 1008,
+      "calls": 38
+    },
+    {
+      "map": 33,
+      "view": "crossing",
+      "segments": 606,
+      "calls": 19
+    },
+    {
+      "map": 34,
+      "view": "city",
+      "segments": 1439,
+      "calls": 46
+    },
+    {
+      "map": 34,
+      "view": "center",
+      "segments": 1057,
+      "calls": 34
+    },
+    {
+      "map": 34,
+      "view": "highland",
+      "segments": 1310,
+      "calls": 46
+    },
+    {
+      "map": 34,
+      "view": "crossing",
+      "segments": 513,
+      "calls": 22
+    },
+    {
+      "map": 35,
+      "view": "city",
+      "segments": 2100,
+      "calls": 57
+    },
+    {
+      "map": 35,
+      "view": "center",
+      "segments": 1379,
+      "calls": 58
+    },
+    {
+      "map": 35,
+      "view": "highland",
+      "segments": 793,
+      "calls": 39
+    },
+    {
+      "map": 35,
+      "view": "crossing",
+      "segments": 247,
+      "calls": 14
+    },
+    {
+      "map": 36,
+      "view": "city",
+      "segments": 1868,
+      "calls": 69
+    },
+    {
+      "map": 36,
+      "view": "center",
+      "segments": 999,
+      "calls": 48
+    },
+    {
+      "map": 36,
+      "view": "highland",
+      "segments": 736,
+      "calls": 19
+    },
+    {
+      "map": 36,
+      "view": "crossing",
+      "segments": 1055,
+      "calls": 40
+    },
+    {
+      "map": 37,
+      "view": "city",
+      "segments": 2076,
+      "calls": 92
+    },
+    {
+      "map": 37,
+      "view": "center",
+      "segments": 1367,
+      "calls": 60
+    },
+    {
+      "map": 37,
+      "view": "highland",
+      "segments": 1213,
+      "calls": 43
+    },
+    {
+      "map": 37,
+      "view": "crossing",
+      "segments": 1012,
+      "calls": 43
+    },
+    {
+      "map": 38,
+      "view": "city",
+      "segments": 2612,
+      "calls": 102
+    },
+    {
+      "map": 38,
+      "view": "center",
+      "segments": 531,
+      "calls": 30
+    },
+    {
+      "map": 38,
+      "view": "highland",
+      "segments": 238,
+      "calls": 13
+    },
+    {
+      "map": 38,
+      "view": "crossing",
+      "segments": 352,
+      "calls": 20
+    },
+    {
+      "map": 39,
+      "view": "city",
+      "segments": 895,
+      "calls": 49
+    },
+    {
+      "map": 39,
+      "view": "center",
+      "segments": 106,
+      "calls": 9
+    },
+    {
+      "map": 39,
+      "view": "highland",
+      "segments": 597,
+      "calls": 17
+    },
+    {
+      "map": 39,
+      "view": "crossing",
+      "segments": 501,
+      "calls": 19
+    },
+    {
+      "map": 40,
+      "view": "city",
+      "segments": 1344,
+      "calls": 57
+    },
+    {
+      "map": 40,
+      "view": "center",
+      "segments": 929,
+      "calls": 27
+    },
+    {
+      "map": 40,
+      "view": "highland",
+      "segments": 1317,
+      "calls": 53
+    },
+    {
+      "map": 40,
+      "view": "crossing",
+      "segments": 888,
+      "calls": 41
+    },
+    {
+      "map": 41,
+      "view": "city",
+      "segments": 1981,
+      "calls": 7
+    },
+    {
+      "map": 41,
+      "view": "center",
+      "segments": 305,
+      "calls": 4
+    },
+    {
+      "map": 41,
+      "view": "highland",
+      "segments": 1506,
+      "calls": 6
+    },
+    {
+      "map": 41,
+      "view": "crossing",
+      "segments": 1240,
+      "calls": 6
+    },
+    {
+      "map": 42,
+      "view": "city",
+      "segments": 1422,
+      "calls": 43
+    },
+    {
+      "map": 42,
+      "view": "center",
+      "segments": 114,
+      "calls": 9
+    },
+    {
+      "map": 42,
+      "view": "highland",
+      "segments": 476,
+      "calls": 11
+    },
+    {
+      "map": 42,
+      "view": "crossing",
+      "segments": 493,
+      "calls": 12
+    },
+    {
+      "map": 43,
+      "view": "city",
+      "segments": 1886,
+      "calls": 54
+    },
+    {
+      "map": 43,
+      "view": "center",
+      "segments": 1182,
+      "calls": 49
+    },
+    {
+      "map": 43,
+      "view": "highland",
+      "segments": 1796,
+      "calls": 60
+    },
+    {
+      "map": 43,
+      "view": "crossing",
+      "segments": 611,
+      "calls": 28
+    },
+    {
+      "map": 44,
+      "view": "city",
+      "segments": 1302,
+      "calls": 54
+    },
+    {
+      "map": 44,
+      "view": "center",
+      "segments": 657,
+      "calls": 33
+    },
+    {
+      "map": 44,
+      "view": "highland",
+      "segments": 183,
+      "calls": 10
+    },
+    {
+      "map": 44,
+      "view": "crossing",
+      "segments": 1023,
+      "calls": 49
+    },
+    {
+      "map": 45,
+      "view": "city",
+      "segments": 1881,
+      "calls": 58
+    },
+    {
+      "map": 45,
+      "view": "center",
+      "segments": 414,
+      "calls": 22
+    },
+    {
+      "map": 45,
+      "view": "highland",
+      "segments": 285,
+      "calls": 14
+    },
+    {
+      "map": 45,
+      "view": "crossing",
+      "segments": 465,
+      "calls": 19
+    }
+  ],
+  "pixelMatches": [
+    {
+      "map": 13,
+      "individualCalls": 832,
+      "batchedCalls": 35
+    },
+    {
+      "map": 20,
+      "individualCalls": 1284,
+      "batchedCalls": 55
+    },
+    {
+      "map": 21,
+      "individualCalls": 2313,
+      "batchedCalls": 83
+    }
+  ],
+  "log": ".build-cache/city-lines-verified.log",
+  "focusLossObserved": true,
+  "debugBuildErrors": 0,
+  "productionBuildErrors": 0,
+  "productionBuildWarnings": "NuGet vulnerability source unavailable; unassigned diagnostic metric fields when diagnostics are excluded."
+}

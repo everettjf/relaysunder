@@ -1,0 +1,231 @@
+{
+  "date": "2026-09-26",
+  "exitCode": 0,
+  "maps": [
+    {
+      "map": 13,
+      "connectedPlots": 105,
+      "roadRuns": 127,
+      "courtyards": 13
+    },
+    {
+      "map": 14,
+      "connectedPlots": 121,
+      "roadRuns": 141,
+      "courtyards": 14
+    },
+    {
+      "map": 15,
+      "connectedPlots": 127,
+      "roadRuns": 161,
+      "courtyards": 12
+    },
+    {
+      "map": 16,
+      "connectedPlots": 145,
+      "roadRuns": 153,
+      "courtyards": 14
+    },
+    {
+      "map": 17,
+      "connectedPlots": 168,
+      "roadRuns": 193,
+      "courtyards": 17
+    },
+    {
+      "map": 18,
+      "connectedPlots": 190,
+      "roadRuns": 234,
+      "courtyards": 12
+    },
+    {
+      "map": 19,
+      "connectedPlots": 105,
+      "roadRuns": 113,
+      "courtyards": 14
+    },
+    {
+      "map": 20,
+      "connectedPlots": 141,
+      "roadRuns": 176,
+      "courtyards": 6
+    },
+    {
+      "map": 21,
+      "connectedPlots": 92,
+      "roadRuns": 70,
+      "courtyards": 2
+    },
+    {
+      "map": 22,
+      "connectedPlots": 179,
+      "roadRuns": 201,
+      "courtyards": 22
+    },
+    {
+      "map": 23,
+      "connectedPlots": 145,
+      "roadRuns": 179,
+      "courtyards": 13
+    },
+    {
+      "map": 24,
+      "connectedPlots": 257,
+      "roadRuns": 263,
+      "courtyards": 13
+    },
+    {
+      "map": 25,
+      "connectedPlots": 74,
+      "roadRuns": 90,
+      "courtyards": 5
+    },
+    {
+      "map": 26,
+      "connectedPlots": 159,
+      "roadRuns": 212,
+      "courtyards": 15
+    },
+    {
+      "map": 27,
+      "connectedPlots": 250,
+      "roadRuns": 241,
+      "courtyards": 0
+    },
+    {
+      "map": 28,
+      "connectedPlots": 14,
+      "roadRuns": 16,
+      "courtyards": 1
+    },
+    {
+      "map": 29,
+      "connectedPlots": 229,
+      "roadRuns": 269,
+      "courtyards": 22
+    },
+    {
+      "map": 30,
+      "connectedPlots": 178,
+      "roadRuns": 207,
+      "courtyards": 19
+    },
+    {
+      "map": 31,
+      "connectedPlots": 120,
+      "roadRuns": 110,
+      "courtyards": 5
+    },
+    {
+      "map": 32,
+      "connectedPlots": 116,
+      "roadRuns": 116,
+      "courtyards": 7
+    },
+    {
+      "map": 33,
+      "connectedPlots": 182,
+      "roadRuns": 193,
+      "courtyards": 10
+    },
+    {
+      "map": 34,
+      "connectedPlots": 162,
+      "roadRuns": 180,
+      "courtyards": 7
+    },
+    {
+      "map": 35,
+      "connectedPlots": 174,
+      "roadRuns": 168,
+      "courtyards": 5
+    },
+    {
+      "map": 36,
+      "connectedPlots": 156,
+      "roadRuns": 158,
+      "courtyards": 5
+    },
+    {
+      "map": 37,
+      "connectedPlots": 175,
+      "roadRuns": 195,
+      "courtyards": 6
+    },
+    {
+      "map": 38,
+      "connectedPlots": 57,
+      "roadRuns": 62,
+      "courtyards": 6
+    },
+    {
+      "map": 39,
+      "connectedPlots": 55,
+      "roadRuns": 58,
+      "courtyards": 8
+    },
+    {
+      "map": 40,
+      "connectedPlots": 156,
+      "roadRuns": 171,
+      "courtyards": 13
+    },
+    {
+      "map": 41,
+      "connectedPlots": 247,
+      "roadRuns": 240,
+      "courtyards": 0
+    },
+    {
+      "map": 42,
+      "connectedPlots": 96,
+      "roadRuns": 107,
+      "courtyards": 7
+    },
+    {
+      "map": 43,
+      "connectedPlots": 225,
+      "roadRuns": 207,
+      "courtyards": 9
+    },
+    {
+      "map": 44,
+      "connectedPlots": 107,
+      "roadRuns": 97,
+      "courtyards": 9
+    },
+    {
+      "map": 45,
+      "connectedPlots": 37,
+      "roadRuns": 43,
+      "courtyards": 6
+    }
+  ],
+  "connectedPlots": 4744,
+  "roadRunsBefore": 5537,
+  "roadRunsAfter": 5151,
+  "courtyards": 317,
+  "nativeViews": 135,
+  "waterPixelPairs": 45,
+  "linePixelPairs": 3,
+  "focusLossObserved": true,
+  "notes": [
+    "No FPS claim.",
+    "Prefer continuing straight among equal-length descending distance-field paths; original 3x3 clear terrain remains required.",
+    "Convex containment regression covers actual map-17 endpoint (131,18.58), boundaries, exterior bevel and both windings. General engine polygon query returned false for the interior endpoint.",
+    "Grates reject actual stroke/asphalt overlap.",
+    "World hash unchanged by scenery rebuild."
+  ],
+  "build": {
+    "debugErrors": 0,
+    "productionWithoutDiagnosticsErrors": 0,
+    "productionWarnings": 10
+  },
+  "sourceSha256": {
+    "Scripts/Presentation/Rendering/CityDistrictLayout.cs": "d4bd87f13259b9bea71ed89c285eae97b5678dcc31d93d846664d743eaf6c0ce",
+    "Scripts/Presentation/Rendering/LandscapeRenderer.cs": "ab71d97f53d20c97c8dda00f2861afde73a357f15416d903f86805e72159b8bf",
+    "Scripts/Diagnostics/Audits/WorldAtlasUiAudit.cs": "1d43132427d15043b9a30915cb450a61fe17d0c663205abe62bd4eaf5f99a869"
+  },
+  "log": ".build-cache/city-routing-convex-native.log",
+  "logSha256": "b03697164aef3182ea665aa6c5b36fee321280b01aa6bd820b3ea08545b6c6d8"
+}

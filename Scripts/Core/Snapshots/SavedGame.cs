@@ -12,6 +12,13 @@ namespace SignalFront;
 public sealed class SavedGame
 {
     public int Version=4;
+    public bool OfficeGarrisonsEnabled;
+    public int OfficeRulesRevision=1;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OfficeVisionSnapshot? OfficeVision;
+    public List<OfficeEntry> OfficeAttacks=new();
+    public List<OfficeSnapshot> Offices=new();
+    public List<OfficeEntry> OfficeEntries=new();
     public List<SavedPathRequest>? PathRequests;
     public int PathBudget;
     public ParticipantConfig[]? Participants;
@@ -21,6 +28,8 @@ public sealed class SavedGame
     public ParticipantMap Battlefield;
     public int ParticipantRulesRevision; // Missing in archived records means revision 0.
     public float[]? ParticipantDirectorTimes;
+    // Absent in versions 1–7: preserve the original authored atlas, including scenery collisions.
+    public int AtlasLayoutRevision=1;
     public bool ExpandedMap;
     public bool ExpandingBuildArea;
     public bool WideConstructionArea;

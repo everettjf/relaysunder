@@ -30,12 +30,12 @@ public static class ParticipantBattlefield
         ParticipantMap.TidalRing=>"Tidal Ring",ParticipantMap.FrontierExpanse=>"Frontier Expanse",
         ParticipantMap.TempestCoast=>"Tempest Coast",ParticipantMap.MesaShelf=>"Mesa Shelf",_=>"Convergence"
     };
-    public static MapDefinition Create(int count,ParticipantMap battlefield=ParticipantMap.Convergence,bool adaptive=false)
+    public static MapDefinition Create(int count,ParticipantMap battlefield=ParticipantMap.Convergence,bool adaptive=false,int atlasLayoutRevision=3)
     {
         if(count<2||count>6||!Enum.IsDefined(battlefield))throw new ArgumentOutOfRangeException();
         if((int)battlefield>=5)
         {
-            var authored=Maps.All[WorldAtlas.FirstIndex+(int)battlefield-5];
+            var authored=Maps.Get(WorldAtlas.FirstIndex+(int)battlefield-5,true,atlasLayoutRevision);
             if(count!=authored.Players)throw new ArgumentOutOfRangeException(nameof(count));
             return authored;
         }
@@ -111,6 +111,7 @@ public sealed partial class Simulation
         {
             unit.Hp=0;unit.Revision++;unit.Queue.Clear();unit.Orders.Clear();unit.Path.Clear();unit.Passengers.Clear();
         }
+        ResolveOfficeEliminations();
         if(RadialBuildSites&&Lifecycle.Outcome==MatchOutcome.Ongoing)
         {
             // Revision 1: persistent rule missions must not remain

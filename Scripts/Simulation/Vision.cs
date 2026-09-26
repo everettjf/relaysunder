@@ -34,6 +34,8 @@ public sealed partial class Simulation
     }
     public void RefreshVision()
     {
+        // Capture changes seen during the previous interval before a scout leaves or dies.
+        RememberOfficeStates();
         Array.Clear(Visible);
         foreach(var u in Units.Where(u=>u.Ready))
         {
@@ -46,6 +48,7 @@ public sealed partial class Simulation
             for(int y=Math.Max(0,center.Y-scanRadius);y<=Math.Min(Height-1,center.Y+scanRadius);y++)
             {if(Visible[u.Team,x,y])continue;var p=new Vector2(x,y);if(p.DistanceTo(u.Position)<=radius&&(u.Airborne||ClearShot(u.Position,p))){Visible[u.Team,x,y]=true;Explored[u.Team,x,y]=true;}}
         }
+        RevealOffices();
         RevealRelay();
         if(Participants is {SharedAllianceVision:true})
             for(int viewer=0;viewer<Teams.Length;viewer++)
@@ -55,6 +58,7 @@ public sealed partial class Simulation
                 for(int x=0;x<Width;x++)for(int y=0;y<Height;y++)
                 {Visible[viewer,x,y]|=Visible[owner,x,y];Explored[viewer,x,y]|=Explored[owner,x,y];}
             }
+        RememberOfficeStates(); // Include newly revealed and alliance-shared sight.
         for(int team=0;team<Teams.Length;team++)foreach(var ore in Ores)
             if(IsVisible(team,ore.Position))knownOre[(team,ore.Id)]=ore.Amount;
         visionAt=Time+.25f;

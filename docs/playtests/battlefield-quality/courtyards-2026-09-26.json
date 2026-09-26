@@ -1,0 +1,167 @@
+{
+  "date": "2026-09-26",
+  "exitCode": 0,
+  "maps": [
+    {
+      "map": 13,
+      "courtyards": 13
+    },
+    {
+      "map": 14,
+      "courtyards": 14
+    },
+    {
+      "map": 15,
+      "courtyards": 12
+    },
+    {
+      "map": 16,
+      "courtyards": 14
+    },
+    {
+      "map": 17,
+      "courtyards": 15
+    },
+    {
+      "map": 18,
+      "courtyards": 9
+    },
+    {
+      "map": 19,
+      "courtyards": 14
+    },
+    {
+      "map": 20,
+      "courtyards": 7
+    },
+    {
+      "map": 21,
+      "courtyards": 2
+    },
+    {
+      "map": 22,
+      "courtyards": 19
+    },
+    {
+      "map": 23,
+      "courtyards": 13
+    },
+    {
+      "map": 24,
+      "courtyards": 12
+    },
+    {
+      "map": 25,
+      "courtyards": 3
+    },
+    {
+      "map": 26,
+      "courtyards": 15
+    },
+    {
+      "map": 27,
+      "courtyards": 0
+    },
+    {
+      "map": 28,
+      "courtyards": 1
+    },
+    {
+      "map": 29,
+      "courtyards": 20
+    },
+    {
+      "map": 30,
+      "courtyards": 19
+    },
+    {
+      "map": 31,
+      "courtyards": 4
+    },
+    {
+      "map": 32,
+      "courtyards": 8
+    },
+    {
+      "map": 33,
+      "courtyards": 9
+    },
+    {
+      "map": 34,
+      "courtyards": 7
+    },
+    {
+      "map": 35,
+      "courtyards": 5
+    },
+    {
+      "map": 36,
+      "courtyards": 7
+    },
+    {
+      "map": 37,
+      "courtyards": 6
+    },
+    {
+      "map": 38,
+      "courtyards": 6
+    },
+    {
+      "map": 39,
+      "courtyards": 9
+    },
+    {
+      "map": 40,
+      "courtyards": 13
+    },
+    {
+      "map": 41,
+      "courtyards": 0
+    },
+    {
+      "map": 42,
+      "courtyards": 6
+    },
+    {
+      "map": 43,
+      "courtyards": 10
+    },
+    {
+      "map": 44,
+      "courtyards": 7
+    },
+    {
+      "map": 45,
+      "courtyards": 4
+    }
+  ],
+  "totalCourtyards": 303,
+  "nativeViews": 135,
+  "waterReferencePixelPairs": 45,
+  "cityLineReferencePixelPairs": 3,
+  "scope": "Static authored, ground-only scenery; flat walkable 7x7 plots adjacent to street clearance. Original scenery aprons, resources and strategic starts reserved. Does not certify whole visual plan or FPS.",
+  "focusLossObserved": true,
+  "sources": {
+    "Scripts/Presentation/Rendering/CityDistrictLayout.cs": "b55461f44b69e3d04cbd384a71ce0cdc27b39bb84d9ac238c05418a49c025c12",
+    "Scripts/Presentation/Rendering/LandscapeRenderer.cs": "ab71d97f53d20c97c8dda00f2861afde73a357f15416d903f86805e72159b8bf",
+    "Scripts/Diagnostics/Audits/WorldAtlasUiAudit.cs": "f51b12475e8687c22b532d71229ad9b72445f069e5c0bc43d880497bed0c5e63"
+  },
+  "log": ".build-cache/courtyard-final-native.log",
+  "logSha256": "528b84d555a11c9062c97970cec31ea2aebdf6d1623ad5df45ba024ef566f25f",
+  "build": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "NuGet vulnerability service unavailable"
+  },
+  "viewedNativeImages": [
+    "courtyard-13-2026-09-26.png",
+    "courtyard-20-2026-09-26.png",
+    "courtyard-21-2026-09-26.png"
+  ],
+  "previews": {
+    "captures": 138,
+    "generated": true,
+    "importExitCode": 0,
+    "manifestRecorded": true
+  }
+}

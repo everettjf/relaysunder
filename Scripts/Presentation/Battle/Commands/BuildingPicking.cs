@@ -41,7 +41,13 @@ public partial class Main
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)
     {
         var sprite=RawBuildingSprite(kind);
-        if(FactionBuildingTexture(kind,faction) is {} texture)sprite=(texture,sprite.Bounds);
+        if(FactionBuildingTexture(kind,faction) is {} texture)
+        {
+            var bounds=sprite.Bounds;
+            if(factionBuildingGroundPivots.TryGetValue(FactionRoster.Get(faction,kind).ArtId,out var pivot))
+                bounds=new Rect2(-pivot*bounds.Size,bounds.Size);
+            sprite=(texture,bounds);
+        }
         if(kind is Kind.Base or Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay)
             return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
         return sprite;
@@ -70,15 +76,15 @@ public partial class Main
     private void DrawBuildingSprite(Kind kind,Vector2 position,Color tint,Faction faction=Faction.Legacy)
     {
         var (texture,bounds)=BuildingSprite(kind,faction);
-        if(texture!=null)DrawTextureRect(texture,new Rect2(position+bounds.Position,bounds.Size),false,tint);
+        if(texture!=null)DrawTextureRect(texture,new Rect2(position+bounds.Position,bounds.Size),false,tint*NightUnitLight);
     }
     private bool BattleHit(Unit unit,Vector2 point)
     {
         var (texture,bounds)=BuildingSprite(unit.Kind,unit.Faction);
         var local=(point-UnitScreen(unit))/camera.Zoom;
-        if(unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
-        if(unit.Kind==Kind.Sentinel)return SentinelHit(local);
-        if(unit.Kind==Kind.Aegis)return AegisHit(local);
+        if(texture==null&&unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
+        if(texture==null&&unit.Kind==Kind.Sentinel)return SentinelHit(local);
+        if(texture==null&&unit.Kind==Kind.Aegis)return AegisHit(local);
         if(unit.Kind==Kind.Turret&&TurretGunHit(unit,local))return true;
         if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
         if(!bounds.HasPoint(local))return false;

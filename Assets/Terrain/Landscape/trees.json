@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "frame": 256,
+  "columns": 6,
+  "rows": 3,
+  "projectionYRatio": 0.5714285714285714,
+  "anchor": [
+    0.500000536441803,
+    0.7133696675300598
+  ],
+  "modules": [
+    {
+      "index": 0,
+      "kind": "pine",
+      "variant": 0,
+      "snow": false
+    },
+    {
+      "index": 1,
+      "kind": "pine",
+      "variant": 0,
+      "snow": true
+    },
+    {
+      "index": 2,
+      "kind": "pine",
+      "variant": 1,
+      "snow": false
+    },
+    {
+      "index": 3,
+      "kind": "pine",
+      "variant": 1,
+      "snow": true
+    },
+    {
+      "index": 4,
+      "kind": "pine",
+      "variant": 2,
+      "snow": false
+    },
+    {
+      "index": 5,
+      "kind": "pine",
+      "variant": 2,
+      "snow": true
+    },
+    {
+      "index": 6,
+      "kind": "broadleaf",
+      "variant": 0,
+      "snow": false
+    },
+    {
+      "index": 7,
+      "kind": "broadleaf",
+      "variant": 0,
+      "snow": true
+    },
+    {
+      "index": 8,
+      "kind": "broadleaf",
+      "variant": 1,
+      "snow": false
+    },
+    {
+      "index": 9,
+      "kind": "broadleaf",
+      "variant": 1,
+      "snow": true
+    },
+    {
+      "index": 10,
+      "kind": "broadleaf",
+      "variant": 2,
+      "snow": false
+    },
+    {
+      "index": 11,
+      "kind": "broadleaf",
+      "variant": 2,
+      "snow": true
+    },
+    {
+      "index": 12,
+      "kind": "palm",
+      "variant": 0,
+      "snow": false
+    },
+    {
+      "index": 13,
+      "kind": "palm",
+      "variant": 0,
+      "snow": true
+    },
+    {
+      "index": 14,
+      "kind": "palm",
+      "variant": 1,
+      "snow": false
+    },
+    {
+      "index": 15,
+      "kind": "palm",
+      "variant": 1,
+      "snow": true
+    },
+    {
+      "index": 16,
+      "kind": "palm",
+      "variant": 2,
+      "snow": false
+    },
+    {
+      "index": 17,
+      "kind": "palm",
+      "variant": 2,
+      "snow": true
+    }
+  ]
+}

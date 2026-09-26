@@ -42,6 +42,9 @@ public partial class Main
 
     public override void _Input(InputEvent input)
     {
+#if DIAGNOSTICS
+        TraceOfficeControlsInput(input);
+#endif
         if(input is InputEventMouseButton {ButtonIndex:MouseButton.Right,Pressed:true})rightClickReady=false;
         // A drag can end over GUI or outside the window, where _UnhandledInput never sees
         // the release. Do not leave a selection rectangle attached to the next pointer move.

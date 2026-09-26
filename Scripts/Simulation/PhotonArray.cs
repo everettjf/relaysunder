@@ -14,27 +14,40 @@ public sealed partial class Simulation
     {
         bool Valid(Unit? target)=>target!=null&&target.Alive&&AreHostile(target.Team,tower.Team)&&Combat.CanTarget(tower,target)&&CanSee(tower.Team,target)&&tower.Position.DistanceTo(target.Position)<=tower.Range&&ClearShot(tower.Position,target.Position);
         if(tower.DisabledUntil>Time||Supply(tower.Team)<Demand(tower.Team))
-        {tower.PhotonCharge=0;tower.Target=-1;return;}
+        {tower.PhotonCharge=0;tower.Target=-1;ResetOfficePrism(tower);return;}
         var target=Get(tower.Target);
         if(!Valid(target))
         {
-            tower.PhotonCharge=0;
+            if(!(OfficeDefenseEnabled&&tower.PrismTarget < -1))tower.PhotonCharge=0;
             target=Units.Where(Valid).OrderBy(u=>u.Position.DistanceSquaredTo(tower.Position)).ThenBy(u=>u.Id).FirstOrDefault();
             tower.Target=target?.Id??-1;
         }
-        if(target==null||tower.Cooldown>0)return;
+        if(target==null)
+        {
+            if(OfficeDefenseEnabled)AutoAttackOffice(tower,dt);
+            return;
+        }
+        ResetOfficePrism(tower);
+        if(tower.Cooldown>0)return;
         tower.Facing=(target.Position-tower.Position).Normalized();
         tower.PhotonCharge=Mathf.Min(1,tower.PhotonCharge+dt);
         if(tower.PhotonCharge<1)return;
+        FirePhotonVolley(tower,target.Position,target,null);
+    }
+    // Both unit and office targets consume the same two-contributor budget and tower cooldowns.
+    private void FirePhotonVolley(Unit tower,Vector2 point,Unit? target,OfficeGarrison? office)
+    {
         var contributors=Units.Where(u=>u.Id!=tower.Id&&u.Team==tower.Team&&u.Kind==Kind.PhotonArray&&u.Ready&&u.DisabledUntil<=Time&&u.Cooldown<=0&&u.Position.DistanceTo(tower.Position)<=4&&ClearShot(u.Position,tower.Position))
             .OrderBy(u=>u.Position.DistanceSquaredTo(tower.Position)).ThenBy(u=>u.Id).Take(2).ToArray();
         foreach(var contributor in contributors)
         {
-            contributor.PhotonCharge=0;contributor.Cooldown=Combat.Reload(contributor.Kind);contributor.Target=-1;
-            Shots.Add(new(contributor.Position,tower.Position,false,Time,Photon:true,PhotonLink:true));
+            ResetOfficePrism(contributor);contributor.PhotonCharge=0;contributor.Cooldown=Combat.Reload(contributor.Kind);contributor.Target=-1;
+            Shots.Add(new(contributor.Position,tower.Position,false,Time,Photon:true,PhotonLink:true,SourceKind:Kind.PhotonArray,SourceFaction:contributor.Faction,TargetFaction:tower.Faction));
         }
-        QueueDirectDamage(target,Combat.Damage(tower,target)*(1+.5f*contributors.Length),tower.Team,directFire:false);
-        Shots.Add(new(tower.Position,target.Position,false,Time,Photon:true));
+        float multiplier=1+.5f*contributors.Length;
+        if(target!=null)QueueDirectDamage(target,Combat.Damage(tower,target)*multiplier,tower.Team,directFire:false);
+        else if(office!=null)pendingOfficeDamage.Add((office,tower.Variant.Weapon.StructureDamage*multiplier,tower.Team));
+        Shots.Add(new(tower.Position,point,false,Time,Photon:true,SourceKind:Kind.PhotonArray,SourceFaction:tower.Faction));
         tower.PhotonCharge=0;tower.Cooldown=Combat.Reload(tower.Kind);
     }
 }

@@ -25,6 +25,12 @@ for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonan
         assert metadata['cameraOrthoSize']>0 and 0<metadata['projectionYRatio']<1
         assert len(metadata['muzzleModel'])==3 and all(math.isfinite(v) for v in metadata['muzzleModel'])
     count=metadata['directions'];columns=metadata['columns'];size=metadata['framePixels']
+    if unit=='Tank':
+        assert metadata['cameraOrthoSize']>0
+    if unit in ('Tank','Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+        assert len(metadata['muzzleOffsets'])==count
+        for point in metadata['muzzleOffsets']:
+            assert len(point)==2 and all(math.isfinite(v) and abs(v)<metadata['logicalFrameSize']/2 for v in point)
     assert metadata['pivot']==[.5,.5] and metadata['logicalFrameSize']>0
     assert (folder/'Source'/(unit.lower()+'-source-v1.blend')).is_file()
     for layer in metadata['layers']:
@@ -38,6 +44,15 @@ for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonan
                 assert alpha.getextrema()==(0,255), (faction,layer,index,'missing solid or transparent pixels')
                 box=alpha.getbbox()
                 assert box and box[0]>=2 and box[1]>=2 and box[2]<=size-2 and box[3]<=size-2, (faction,layer,index,'clipped geometry or insufficient frame gutter')
+                if (unit=='Tank' and layer.startswith('turret')) or unit in ('Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+                    # Projected model tip must land beside actual nontransparent
+                    # barrel pixels, not just be numerically finite metadata.
+                    tip=metadata['muzzleOffsets'][index]
+                    px,py=[round((v/metadata['logicalFrameSize']+.5)*size) for v in tip]
+                    # Resonance strike aperture is a 0.02-model-unit disc; side-on
+                    # antialiasing peaks at 85/255 in the retained 192px frame.
+                    minimum=64 if unit=='Skyhammer' and faction=='Resonance' else 128
+                    assert alpha.crop((px-2,py-2,px+3,py+3)).getextrema()[1]>=minimum,(faction,index,'muzzle misses barrel pixels')
                 distinct.add(hashlib.sha256(frame.tobytes()).hexdigest());frames+=1
             assert len(distinct)==count, (faction,layer,'duplicate direction frames')
     print('PASS',faction,unit,'complete layers with transparent gutters and unique headings')

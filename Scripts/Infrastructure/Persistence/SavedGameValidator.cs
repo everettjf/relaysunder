@@ -28,14 +28,14 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             throw new InvalidDataException("Unsupported difficulty.");
         if (s.MapIndex < 0 || s.MapIndex >= Maps.All.Length)
             throw new InvalidDataException("Unsupported map.");
-        if (s.Version is not (1 or 2 or 3 or 4 or 5 or 6 or 7))
+        if (s.Version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9))
             throw new InvalidDataException("Unsupported save version.");
         if ((s.Version < 3 || !s.ExpandedMap) && s.MapIndex >= Maps.LegacyCount)
             throw new InvalidDataException("Large maps require expanded geometry.");
         MatchParticipants? participants = null;
         if (s.Participants != null)
         {
-            if (s.Version is not (5 or 6 or 7) || !s.ExpandedMap)
+            if (s.Version is not (5 or 6 or 7 or 8 or 9) || !s.ExpandedMap)
                 throw new InvalidDataException("Participant match requires an expanded participant save.");
             try
             {
@@ -47,14 +47,17 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             }
         }
 
+        if(s.AtlasLayoutRevision is not (1 or 2 or 3)||s.Version<8&&s.AtlasLayoutRevision!=1)
+            throw new InvalidDataException("Unsupported atlas layout revision for save version.");
         if (s.AdaptiveParticipantLayout && (s.Version < 7 || participants == null))
             throw new InvalidDataException("Adaptive participant layout requires version 7 and participants.");
         int ownerCount = participants?.Players.Count ?? 2;
         if (participants != null && (s.ParticipantDirectorTimes?.Length != ownerCount || s.ParticipantDirectorTimes.Any(t => !float.IsFinite(t) || t < 0)))
             throw new InvalidDataException("Invalid participant director state.");
-        var map = participants == null ? Maps.Get(s.MapIndex, s.Version >= 3 && s.ExpandedMap) : ParticipantBattlefield.Create(ownerCount, participants!.Battlefield, s.AdaptiveParticipantLayout);
+        var map = participants == null ? Maps.Get(s.MapIndex, s.Version >= 3 && s.ExpandedMap,s.AtlasLayoutRevision) : ParticipantBattlefield.Create(ownerCount, participants!.Battlefield, s.AdaptiveParticipantLayout,s.AtlasLayoutRevision);
         var validator = new SavedGameValidator(s, map, participants);
         validator.ValidateMetadata();
+        validator.ValidateOffices();
         validator.ValidateUnits();
         validator.ValidateParticipants();
         validator.ValidateWorld();
@@ -105,9 +108,98 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             throw new InvalidDataException("Duplicate unit IDs.");
     }
 
+    private void ValidateOffices()
+    {
+        if(s.Offices==null||s.OfficeEntries==null||s.OfficeAttacks==null||s.OfficeAttacks.Count>2048||s.OfficeRulesRevision is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14)||s.OfficeEntries.Count>2048||
+            !s.OfficeGarrisonsEnabled&&(s.Offices.Count!=0||s.OfficeEntries.Count!=0||s.OfficeAttacks.Count!=0)||
+            s.OfficeRulesRevision<2&&s.OfficeAttacks.Count!=0||
+            s.OfficeGarrisonsEnabled&&(s.Version<9||map.LayoutRevision<2))
+            throw new InvalidDataException("Invalid office feature state.");
+        bool memoryEnabled=s.OfficeGarrisonsEnabled&&s.OfficeRulesRevision>=3;
+        if(!memoryEnabled&&s.OfficeVision!=null)
+            throw new InvalidDataException("Unexpected office visibility state.");
+        if(!s.OfficeGarrisonsEnabled)return;
+        if(memoryEnabled)
+        {
+            int cells=ownerCount*map.Width*map.Height;
+            if(s.OfficeVision==null||s.OfficeVision.Visible==null||s.OfficeVision.Visible.Length!=(cells+7)/8||
+                !Fin(s.OfficeVision.NextRefresh)||s.OfficeVision.NextRefresh<0||s.OfficeVision.NextRefresh>s.Time+.251f)
+                throw new InvalidDataException("Invalid office visibility cache.");
+            for(int i=0;i<cells;i++)
+                if((s.OfficeVision.Visible[i>>3]&(1<<(i&7)))!=0&&!s.Explored[i])
+                    throw new InvalidDataException("Visible office-world cell was not explored.");
+            if(cells%8!=0&&(s.OfficeVision.Visible[^1]>>cells%8)!=0)
+                throw new InvalidDataException("Invalid office visibility padding.");
+        }
+        var plots=OfficePlot.FromMap(map).ToDictionary(p=>p.Id);
+        if(s.Offices.Count!=plots.Count||s.Offices.Any(o=>o==null)||s.Offices.Select(o=>o.Id).Distinct().Count()!=plots.Count)
+            throw new InvalidDataException("Invalid office roster.");
+        foreach(var office in s.Offices)
+        {
+            if(!plots.TryGetValue(office.Id,out var plot)||!Fin(office.Health)||office.Health<0||office.Health>plot.MaximumHealth||
+                office.Occupants==null||office.Occupants.Count>plot.Capacity||office.Health==0&&office.Occupants.Count>0||
+                office.Occupants.Any(u=>u==null||!u.Alive||!Owner(u.Team)||u.Kind is not (Kind.Infantry or Kind.Rocket)||
+                    u.Passengers==null||u.Passengers.Count>0)||office.Occupants.Select(u=>u.Team).Distinct().Count()>1)
+                throw new InvalidDataException("Invalid office occupants or health.");
+            bool ValidEmp(float? until)=>s.OfficeRulesRevision>=10?until is {} value&&Fin(value)&&value>=0&&value<=s.Time+10.1f:until==null;
+            if(!ValidEmp(office.DisabledUntil)||office.Observations!=null&&office.Observations.Any(o=>o!=null&&!ValidEmp(o.DisabledUntil)))
+                throw new InvalidDataException("Invalid office EMP expiry.");
+            if(office.Occupants.Any(u=>!s.Units.Any(b=>b.Kind==Kind.Base&&b.Team==u.Team&&b.Alive)))
+                throw new InvalidDataException("Eliminated owner retained office occupants.");
+            if(!memoryEnabled&&office.Observations!=null||memoryEnabled&&(office.Observations==null||
+                office.Observations.Count>ownerCount||office.Observations.Any(o=>o==null)))
+                throw new InvalidDataException("Invalid office observation collection.");
+            if(office.Observations is {} observations)
+            {
+                bool WasExplored(int viewer)
+                {
+                    bool Seen(Vector2 point)
+                    {
+                        var cell=Simulation.Cell(point);
+                        return cell.X>=0&&cell.Y>=0&&cell.X<map.Width&&cell.Y<map.Height&&
+                            s.Explored[(viewer*map.Width+cell.X)*map.Height+cell.Y];
+                    }
+                    if(Seen(plot.Entrance))return true;
+                    for(int x=0;x<plot.Footprint.X;x++)for(int y=0;y<plot.Footprint.Y;y++)
+                        if(Seen(plot.Position+new Vector2(x,y)))return true;
+                    return false;
+                }
+                if(observations.Select(o=>o.Viewer).Distinct().Count()!=observations.Count||observations.Any(o=>
+                    !Owner(o.Viewer)||!WasExplored(o.Viewer)||o.Owner < -1||o.Owner>=ownerCount||!Fin(o.Health)||o.Health<0||o.Health>plot.MaximumHealth||
+                    (o.Health==0&&o.Owner!=-1)||
+                    (o.Owner==-1?o.Occupants!=0:o.Owner==o.Viewer?o.Occupants<1||o.Occupants>plot.Capacity:o.Occupants!=-1)))
+                    throw new InvalidDataException("Invalid remembered office state.");
+            }
+        }
+        if(s.Units.Any(u=>u.Passengers==null||u.Passengers.Any(p=>p==null)))
+            throw new InvalidDataException("Invalid transport cargo collection.");
+        if(s.OfficeAttacks.Any(e=>e==null||!plots.ContainsKey(e.OfficeId)||!s.Units.Any(u=>u.Id==e.UnitId&&u.Alive&&
+            (u.Kind is Kind.Tank or Kind.Infantry or Kind.Rocket||s.OfficeRulesRevision>=4&&u.Kind is Kind.Artillery or Kind.Atlas||
+             s.OfficeRulesRevision>=5&&u.Kind is Kind.Hornet or Kind.Marauder or Kind.Skyhammer||
+             s.OfficeRulesRevision>=6&&u.Kind==Kind.Tidebreaker||
+             s.OfficeRulesRevision>=7&&u.Kind==Kind.PrismTank||
+             s.OfficeRulesRevision>=11&&u.Kind is Kind.Turret or Kind.PhotonArray)))||
+            s.OfficeAttacks.Select(e=>e.UnitId).Distinct().Count()!=s.OfficeAttacks.Count||
+            s.OfficeAttacks.Any(a=>s.OfficeEntries.Any(e=>e.UnitId==a.UnitId)))
+            throw new InvalidDataException("Invalid office attack intent.");
+        var rocks=s.Rocks.Select(Simulation.Cell).ToHashSet();
+        foreach(var office in s.Offices)
+        {
+            var plot=plots[office.Id];var origin=Simulation.Cell(plot.Position);
+            for(int y=0;y<plot.Footprint.Y;y++)for(int x=0;x<plot.Footprint.X;x++)
+                if(rocks.Contains(origin+new Vector2I(x,y))!=(office.Health>0))
+                    throw new InvalidDataException("Office health/collision state mismatch.");
+        }
+        var ids=s.Units.Select(u=>u.Id).Concat(s.Units.SelectMany(u=>u.Passengers??new()).Select(u=>u.Id))
+            .Concat(s.Offices.SelectMany(o=>o.Occupants).Select(u=>u.Id)).ToArray();
+        if(ids.Distinct().Count()!=ids.Length)throw new InvalidDataException("Duplicate ground/cargo/garrison unit ID.");
+        if(s.OfficeEntries.Any(e=>e==null||!plots.ContainsKey(e.OfficeId)||!s.Units.Any(u=>u.Id==e.UnitId&&u.Alive&&u.Kind is Kind.Infantry or Kind.Rocket))||
+            s.OfficeEntries.Select(e=>e.UnitId).Distinct().Count()!=s.OfficeEntries.Count)
+            throw new InvalidDataException("Invalid pending office entry.");
+    }
     private void ValidateUnits()
     {
-        foreach (var u in s.Units)
+        foreach (var u in s.Units.Concat(s.Offices.SelectMany(o=>o.Occupants)))
         {
             try
             {
@@ -117,7 +209,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
                     throw new InvalidDataException("Orders must contain valid entries.");
                 if (u.MiningRally != -1 && (u.Kind != Kind.Refinery || !s.Ores.Any(o => o != null && o.Id == u.MiningRally)))
                     throw new InvalidDataException("Invalid refinery ore assignment.");
-                if (u.PrismTarget is < -1 or > 1_000_000
+                if ((u.PrismTarget < -1&&!(s.OfficeGarrisonsEnabled&&s.OfficeRulesRevision>=7&&(u.Kind==Kind.PrismTank||s.OfficeRulesRevision>=11&&u.Kind==Kind.PhotonArray)&&s.Offices.Any(o=>(long)o.Id==-(long)u.PrismTarget-1)))||u.PrismTarget>1_000_000
                     || !Fin(u.PulseUntil)
                     || u.PulseUntil < 0
                     || u.PulseSource is < -1 or > 1_000_000

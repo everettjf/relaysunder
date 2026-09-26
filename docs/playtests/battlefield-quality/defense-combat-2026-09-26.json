@@ -1,0 +1,213 @@
+{
+  "date": "2026-09-26",
+  "nativeExitCode": 0,
+  "fixtures": [
+    {
+      "faction": "Bastion",
+      "kind": "PhotonArray",
+      "seconds": "1.000",
+      "charged": "True",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Bastion",
+      "kind": "Sentinel",
+      "seconds": "0.033",
+      "charged": "False",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Bastion",
+      "kind": "Aegis",
+      "seconds": "3.800",
+      "charged": "False",
+      "missileLaunched": "True"
+    },
+    {
+      "faction": "Veil",
+      "kind": "PhotonArray",
+      "seconds": "1.000",
+      "charged": "True",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Veil",
+      "kind": "Sentinel",
+      "seconds": "0.033",
+      "charged": "False",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Veil",
+      "kind": "Aegis",
+      "seconds": "3.800",
+      "charged": "False",
+      "missileLaunched": "True"
+    },
+    {
+      "faction": "Resonance",
+      "kind": "PhotonArray",
+      "seconds": "1.000",
+      "charged": "True",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Resonance",
+      "kind": "Sentinel",
+      "seconds": "0.033",
+      "charged": "False",
+      "missileLaunched": "False"
+    },
+    {
+      "faction": "Resonance",
+      "kind": "Aegis",
+      "seconds": "3.800",
+      "charged": "False",
+      "missileLaunched": "True"
+    }
+  ],
+  "captureCount": 30,
+  "map": 0,
+  "expandedMap": false,
+  "fixedStep": "1/30",
+  "zooms": [
+    0.8,
+    2.0
+  ],
+  "syntheticEffects": false,
+  "visuallyInspected": [
+    "Bastion/PhotonArray/linked-volley",
+    "Veil/PhotonArray/linked-volley",
+    "Resonance/PhotonArray/linked-volley",
+    "Bastion/Aegis/intercepted",
+    "Veil/Sentinel/fired"
+  ],
+  "limitations": [
+    "Actors and power supplied by diagnostic fixture; not a full player-built match",
+    "Only one target approach and early combat event per fixture",
+    "No video, focused FPS or large-battle acceptance",
+    "No current package rebuild"
+  ],
+  "files": [
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Aegis-intercepted-0.8.png",
+      "sha256": "5b758b7d4c2807d350eb1760475f4e79fb45d404a351934b2e532e83c2d78fdb"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Aegis-intercepted-2.0.png",
+      "sha256": "28f18219469c97b9b153b0dce98cb03179725aba6e35382f885b313ea6770b50"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Aegis-missile-launched-0.8.png",
+      "sha256": "f29a684fddc6b6fad545265435322e65d19f72f7030483823ca025b89878e799"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Aegis-missile-launched-2.0.png",
+      "sha256": "641c7ea50ffcecd792672a624bd068ed17a70338a374d63927027fef02b1e626"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-PhotonArray-charging-0.8.png",
+      "sha256": "e5783c79c2a9a380e1ed17f90e91f1c3b6c1ad690b3f593854c43c45debf6dc5"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-PhotonArray-charging-2.0.png",
+      "sha256": "88893b86da7948f761642ced5609af4dc89abdc731b4c65d3ae0554e842502e1"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-PhotonArray-linked-volley-0.8.png",
+      "sha256": "731625f8111ecfb04308e9578da6c5a29e697aa87b603c38d866d08b05d8280d"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-PhotonArray-linked-volley-2.0.png",
+      "sha256": "5a6187963d6f86639fa446886b0a8b1108614da01d6fba112aebec78779674c4"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Sentinel-fired-0.8.png",
+      "sha256": "02620282ff73d77e20f65b9f2b8fe434558d9b64870c66cbbc080a4b314046a0"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Bastion-Sentinel-fired-2.0.png",
+      "sha256": "862daded9d7cc4f0d2f81cb9c46ea06280fcf4d8420e4599ee2390b29b360c87"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Aegis-intercepted-0.8.png",
+      "sha256": "ff0d2eb47dcac69ab8707b4edab12e6e4c07a96e84ca1de7ddab7d200cfc32a2"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Aegis-intercepted-2.0.png",
+      "sha256": "2f10893dc989b7d18794683ac84e879ef83137afa0755f4153f0cc3ed60b3e92"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Aegis-missile-launched-0.8.png",
+      "sha256": "5ed67122c4ff42ae5e7e68b3d65e87af756614053d0f7dd2f71bec7f0e233f6e"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Aegis-missile-launched-2.0.png",
+      "sha256": "371e4a536bd27c2c7afe113876e5a5580311d070e5029637f1b55cbdc4d943d7"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-PhotonArray-charging-0.8.png",
+      "sha256": "568e962795fffca3154e8272d7534a75587dc3c96250a9d2e86ceb8efe0b8340"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-PhotonArray-charging-2.0.png",
+      "sha256": "7fbbf5cec47381ee1c21e6394b11fa9e92c04b11739663608d2faff4d3bd9798"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-PhotonArray-linked-volley-0.8.png",
+      "sha256": "78c39b5b824935251e82a1c93bac94359b1579e53a1417a3363c3d8ccda72be7"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-PhotonArray-linked-volley-2.0.png",
+      "sha256": "422d4e68d1a938ac288c6f83a921eac0f320eb2ef69730a951f4751d761973bf"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Sentinel-fired-0.8.png",
+      "sha256": "eade05d01c8e54de676e538c2f5f39d40ff1a9db96c2c1a1d210bc359f07533b"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Resonance-Sentinel-fired-2.0.png",
+      "sha256": "cf0153ce47bc519eb8d4e77eb43b8f9ce1f5d61fd2b82ca2a16ab261fe27e47a"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Aegis-intercepted-0.8.png",
+      "sha256": "3f52028575e180cea47ade76a270a2d773537f3680875e4dc8039fa8b513d22d"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Aegis-intercepted-2.0.png",
+      "sha256": "2aad711ff225ff475422b0941adcf3474d3be4600c60727817f944c6284232bb"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Aegis-missile-launched-0.8.png",
+      "sha256": "90f49f091d965318764ffd5eca1669e261d6ae264975ade4e90bb2bfa9356cab"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Aegis-missile-launched-2.0.png",
+      "sha256": "63f2705df86158136570bcf24d249009794541916c68219264999ee5747fe945"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-PhotonArray-charging-0.8.png",
+      "sha256": "554f727929228f9c70658d4de9d9cfceb301bc78d6f6448bd08838babebd4535"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-PhotonArray-charging-2.0.png",
+      "sha256": "c004e836733e116210d4ea3c1c2bc880ee3fed1c1932431c6273978ebdd446a4"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-PhotonArray-linked-volley-0.8.png",
+      "sha256": "561dd1723398910386854762e9b8fa0ab25614718534a64505854c02f4c4a0e4"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-PhotonArray-linked-volley-2.0.png",
+      "sha256": "bd1799eb8864b4298a0cfaa81d6513a3553de5ab097b7ff632665a3153e0db77"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Sentinel-fired-0.8.png",
+      "sha256": "e14bb858a4a67133d8c61ff73da899e925a0bb373c2e88aef29721918da3d465"
+    },
+    {
+      "path": ".build-cache/defense-combat-captures/defense-combat-Veil-Sentinel-fired-2.0.png",
+      "sha256": "bc9bed4e7459841e4b2144698533aceb8ac01d3b48bb03fc7d94f98584ae36ef"
+    }
+  ]
+}

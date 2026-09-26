@@ -119,7 +119,7 @@ public partial class Main
         bool explored=viewer<0||sim.Explored[viewer,x,y];
         if(!explored)return sim.ExpandedMap?(sim.Water.Contains(cell)?5:6):0;
         if(sim.Water.Contains(cell))return visible?4:3;
-        if(sim.Rocks.Contains(cell))return visible?8:7;
+        if(RememberedRock(cell,viewer))return visible?8:7;
         if(minimapWetlands.Contains(cell))return visible?10:9;
         if(sim.ElevationAt(cell)>0)return visible?12:11;
         return visible?2:1;
@@ -129,13 +129,51 @@ public partial class Main
     private ImageTexture? minimapTerrain;
     private Image? minimapPixels;
     private byte[] minimapStates=Array.Empty<byte>();
+    private byte[] minimapNextStates=Array.Empty<byte>();
+    // Game-thread scratch data, rebuilt for every draw: same-tick commands, observer
+    // changes and same-sized replacement worlds must never reuse stale intelligence.
+    // Bulk terrain layers avoid several hash lookups per cell; office observations
+    // are read once per plot, rather than once per occupied footprint cell.
+    private void BuildMinimapStates(int viewer)
+    {
+        var world=sim;int width=world.Width,height=world.Height;
+        if(minimapWetlandMap!=world.Map)
+        {
+            minimapWetlandMap=world.Map;
+            minimapWetlands=(world.Map.Wetlands??Array.Empty<Vector2I>()).ToHashSet();
+        }
+        if(minimapNextStates.Length!=width*height)minimapNextStates=new byte[width*height];
+        var next=minimapNextStates;var elevation=world.Elevation;
+        for(int i=0;i<next.Length;i++)next[i]=(byte)(elevation[i]>0?12:2);
+        void Paint(Vector2I cell,byte state)
+        {
+            if(cell.X>=0&&cell.Y>=0&&cell.X<width&&cell.Y<height)
+                next[cell.Y*width+cell.X]=state;
+        }
+        foreach(var cell in minimapWetlands)Paint(cell,10);
+        foreach(var cell in sim.Rocks)Paint(cell,8);
+        if(sim.OfficeGarrisonsEnabled)foreach(var office in sim.Offices)
+        {
+            var plot=office.Plot;
+            bool standing=battle.Queries.Office(viewer,plot.Id)?.Health!=0;
+            for(int y=0;y<plot.Footprint.Y;y++)for(int x=0;x<plot.Footprint.X;x++)
+            {
+                var cell=Simulation.Cell(plot.Position)+new Vector2I(x,y);
+                Paint(cell,standing?(byte)8:minimapWetlands.Contains(cell)?(byte)10:sim.ElevationAt(cell)>0?(byte)12:(byte)2);
+            }
+        }
+        foreach(var cell in sim.Water)Paint(cell,4);
+        if(viewer<0)return;
+        var explored=world.Explored;var visible=world.Visible;bool expanded=world.ExpandedMap;
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+        {
+            int index=y*width+x;
+            if(!explored[viewer,x,y])next[index]=expanded?(next[index]==4?(byte)5:(byte)6):(byte)0;
+            else if(!visible[viewer,x,y])next[index]--;
+        }
+    }
     private void DrawMinimapTerrain(Rect2 bounds,int viewer,CanvasItem canvas)
     {
-        if(minimapWetlandMap!=sim.Map)
-        {
-            minimapWetlandMap=sim.Map;
-            minimapWetlands=(sim.Map.Wetlands??Array.Empty<Vector2I>()).ToHashSet();
-        }
         bool resize=minimapTerrain==null||minimapTerrain.GetWidth()!=sim.Width||minimapTerrain.GetHeight()!=sim.Height;
         if(resize)
         {
@@ -143,13 +181,15 @@ public partial class Main
             minimapPixels?.Dispose();minimapPixels=Image.CreateEmpty(sim.Width,sim.Height,false,Image.Format.Rgba8);
         }
         bool changed=resize;
+        BuildMinimapStates(viewer);
         // Compare current logical states even after a same-size match or observer switch.
         // Moving markers remain separate; unchanged terrain never uploads a texture.
-        for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+        int width=sim.Width;
+        for(int index=0;index<minimapNextStates.Length;index++)
         {
-            int index=y*sim.Width+x;byte state=(byte)MinimapVisibility(x,y,viewer);
+            byte state=minimapNextStates[index];
             if(!resize&&minimapStates[index]==state)continue;
-            minimapStates[index]=state;minimapPixels!.SetPixel(x,y,MinimapPalette[state]);changed=true;
+            minimapStates[index]=state;minimapPixels!.SetPixel(index%width,index/width,MinimapPalette[state]);changed=true;
         }
         if(resize){minimapTerrain?.Dispose();minimapTerrain=ImageTexture.CreateFromImage(minimapPixels!);}
         else if(changed)minimapTerrain!.Update(minimapPixels!);

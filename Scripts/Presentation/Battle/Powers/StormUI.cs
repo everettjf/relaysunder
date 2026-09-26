@@ -87,7 +87,7 @@ public partial class Main
     {
         if(FactionBuildingTexture(unit.Kind,unit.Faction)!=null)
         {
-            DrawBuildingSprite(unit.Kind,p,Colors.White,unit.Faction);
+            DrawBuildingBody(unit,p,Colors.White);
             float amount=Mathf.Clamp(sim.StormCharge(unit.Team)/Simulation.StormChargeSeconds,0,1);
             var energy=new Color("9fe8ff");var electrode=p+new Vector2(0,-93);
             bool powered=unit.Ready&&unit.DisabledUntil<=sim.Time&&sim.Efficiency(unit.Team)>=1;

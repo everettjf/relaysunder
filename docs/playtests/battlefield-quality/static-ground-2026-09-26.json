@@ -1,0 +1,301 @@
+{
+  "date": "2026-09-26",
+  "staticNativeExitCode": 0,
+  "rosterNativeExitCode": 0,
+  "staticCaptures": 48,
+  "rosterCaptures": 152,
+  "staticPoses": 448,
+  "rosterPoses": 1824,
+  "alphaPickSamples": 4890,
+  "alphaPickRows": [
+    {
+      "kind": "Aegis",
+      "faction": "Bastion",
+      "zoom": "0.8",
+      "pixels": "122"
+    },
+    {
+      "kind": "Aegis",
+      "faction": "Veil",
+      "zoom": "0.8",
+      "pixels": "111"
+    },
+    {
+      "kind": "Aegis",
+      "faction": "Resonance",
+      "zoom": "0.8",
+      "pixels": "110"
+    },
+    {
+      "kind": "Aegis",
+      "faction": "Bastion",
+      "zoom": "2.0",
+      "pixels": "122"
+    },
+    {
+      "kind": "Aegis",
+      "faction": "Veil",
+      "zoom": "2.0",
+      "pixels": "111"
+    },
+    {
+      "kind": "Aegis",
+      "faction": "Resonance",
+      "zoom": "2.0",
+      "pixels": "110"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Bastion",
+      "zoom": "0.8",
+      "pixels": "105"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Veil",
+      "zoom": "0.8",
+      "pixels": "97"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Resonance",
+      "zoom": "0.8",
+      "pixels": "107"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Bastion",
+      "zoom": "2.0",
+      "pixels": "105"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Veil",
+      "zoom": "2.0",
+      "pixels": "97"
+    },
+    {
+      "kind": "Sentinel",
+      "faction": "Resonance",
+      "zoom": "2.0",
+      "pixels": "107"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Bastion",
+      "zoom": "0.8",
+      "pixels": "139"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Veil",
+      "zoom": "0.8",
+      "pixels": "124"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Resonance",
+      "zoom": "0.8",
+      "pixels": "128"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Bastion",
+      "zoom": "2.0",
+      "pixels": "139"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Veil",
+      "zoom": "2.0",
+      "pixels": "124"
+    },
+    {
+      "kind": "PhotonArray",
+      "faction": "Resonance",
+      "zoom": "2.0",
+      "pixels": "128"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Bastion",
+      "zoom": "0.8",
+      "pixels": "400"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Veil",
+      "zoom": "0.8",
+      "pixels": "374"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Resonance",
+      "zoom": "0.8",
+      "pixels": "325"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Bastion",
+      "zoom": "2.0",
+      "pixels": "400"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Veil",
+      "zoom": "2.0",
+      "pixels": "374"
+    },
+    {
+      "kind": "Shipyard",
+      "faction": "Resonance",
+      "zoom": "2.0",
+      "pixels": "325"
+    },
+    {
+      "kind": "ChronoChamber",
+      "faction": "Veil",
+      "zoom": "0.8",
+      "pixels": "171"
+    },
+    {
+      "kind": "ChronoChamber",
+      "faction": "Veil",
+      "zoom": "2.0",
+      "pixels": "171"
+    },
+    {
+      "kind": "FieldEmitter",
+      "faction": "Bastion",
+      "zoom": "0.8",
+      "pixels": "132"
+    },
+    {
+      "kind": "FieldEmitter",
+      "faction": "Bastion",
+      "zoom": "2.0",
+      "pixels": "132"
+    }
+  ],
+  "metadata": [
+    {
+      "path": "Assets/Factions/Bastion/Aegis/sprite-v1.json",
+      "groundPivot": [
+        0.5078125,
+        0.6451612903225806
+      ],
+      "sha256": "ff96e8c9c07e23fbd12a50b529b3a626db43dc780cc256fa4a436d44e17824ec"
+    },
+    {
+      "path": "Assets/Factions/Bastion/FieldEmitter/sprite-v1.json",
+      "groundPivot": [
+        0.45864661654135336,
+        0.6377551020408163
+      ],
+      "sha256": "54830d944e841d3f8144d553112a51ef5fa4b2f76831871ecd46e51c9a142308"
+    },
+    {
+      "path": "Assets/Factions/Bastion/PhotonArray/sprite-v1.json",
+      "groundPivot": [
+        0.5759493670886076,
+        0.6168224299065421
+      ],
+      "sha256": "94d1b89e1914ef710e5d9a85d7e10c3a4b05245e02f11d97bbe20090c3710bb2"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Sentinel/sprite-v1.json",
+      "groundPivot": [
+        0.4857142857142857,
+        0.7571428571428571
+      ],
+      "sha256": "3b2176ba5cbc20ce886a0c0174bab7edd41167102266a295eec63f0f50b11b9c"
+    },
+    {
+      "path": "Assets/Factions/Bastion/Shipyard/sprite-v1.json",
+      "groundPivot": [
+        0.5699300699300699,
+        0.6184738955823292
+      ],
+      "sha256": "130a6bd111e7590490eb66e4b6add4a26cb53068ccd589272149b969b1ea99e7"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Aegis/sprite-v1.json",
+      "groundPivot": [
+        0.5078125,
+        0.6193548387096774
+      ],
+      "sha256": "5774bac846f653da703701743a6b3537f397296e5a70c08d0c95f322d9bfd320"
+    },
+    {
+      "path": "Assets/Factions/Resonance/PhotonArray/sprite-v1.json",
+      "groundPivot": [
+        0.58125,
+        0.6157407407407407
+      ],
+      "sha256": "d7b7a27886f9912212d36253a0d0ddff8c220bb85123a683c182aa0da28fa496"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Sentinel/sprite-v1.json",
+      "groundPivot": [
+        0.48507462686567165,
+        0.7462686567164178
+      ],
+      "sha256": "b76e41157ccea8cbd46bce751209fb7bc40b85027245ebb7d6bd06cd8e47ca66"
+    },
+    {
+      "path": "Assets/Factions/Resonance/Shipyard/sprite-v1.json",
+      "groundPivot": [
+        0.5714285714285714,
+        0.5606694560669456
+      ],
+      "sha256": "33351a348fd0126ac89817734328cc66ec335883c4e552bd6db209b8cd365fda"
+    },
+    {
+      "path": "Assets/Factions/Veil/Aegis/sprite-v1.json",
+      "groundPivot": [
+        0.5078125,
+        0.6193548387096774
+      ],
+      "sha256": "764038698b5184efdcb2745c4592714b5858925d1b2e3906d25875dbf2ac5748"
+    },
+    {
+      "path": "Assets/Factions/Veil/ChronoChamber/sprite-v1.json",
+      "groundPivot": [
+        0.4788732394366197,
+        0.7469879518072289
+      ],
+      "sha256": "99b70364479582102214e2ef59f00c166f75b63350165ef6799a6f67562b5cde"
+    },
+    {
+      "path": "Assets/Factions/Veil/PhotonArray/sprite-v1.json",
+      "groundPivot": [
+        0.48031496062992124,
+        0.6511627906976745
+      ],
+      "sha256": "55cbfc5374a18d45e85df01bbf23258d627972f0438c257f8cc4d7d9b1aa4cc3"
+    },
+    {
+      "path": "Assets/Factions/Veil/Sentinel/sprite-v1.json",
+      "groundPivot": [
+        0.48201438848920863,
+        0.762589928057554
+      ],
+      "sha256": "4308323985492171fa056d37efd2066950a2da99a2ec14b76f26642f27dc33a9"
+    },
+    {
+      "path": "Assets/Factions/Veil/Shipyard/sprite-v1.json",
+      "groundPivot": [
+        0.5704225352112676,
+        0.6153846153846154
+      ],
+      "sha256": "def5b21ccb2dd332ebcc2bfe29d1a01e8e7e1c5584036184d966015ac086184c"
+    }
+  ],
+  "limitations": [
+    "No actual mouse or focused FPS acceptance",
+    "Shipyard displayed on diagnostic land positions, not valid shoreline placement",
+    "Static building art is unrotated regardless of unit Facing",
+    "Weapon origins and all state overlays are not accepted by this body/picking audit",
+    "v3 package predates this fix"
+  ]
+}

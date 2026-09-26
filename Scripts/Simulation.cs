@@ -13,10 +13,23 @@ namespace SignalFront;
 // 本分文件负责：战斗世界的状态容器与固定步长主循环，协调经济、单位行为和延迟伤害结算；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
+#if DIAGNOSTICS
+    // Nested timing observations only; excluded from production and world snapshots.
+    internal Action<string,double>? StepMeasured;
+    private void MeasureStepPhase(string phase,ref long started)
+    {
+        if(StepMeasured==null)return;
+        long now=System.Diagnostics.Stopwatch.GetTimestamp();
+        StepMeasured(phase,System.Diagnostics.Stopwatch.GetElapsedTime(started,now).TotalMilliseconds);
+        started=System.Diagnostics.Stopwatch.GetTimestamp();
+    }
+#endif
     public int Width => Map.Width;
     public int Height => Map.Height;
     public bool ExpandedMap { get; }
-    public MapDefinition Map => participantMap ?? Maps.Get(MapIndex, ExpandedMap);
+    // Independent of combat-rule revision: missing save metadata must keep historical city collisions.
+    public int AtlasLayoutRevision { get; }
+    public MapDefinition Map => participantMap ?? Maps.Get(MapIndex, ExpandedMap,AtlasLayoutRevision);
 
     public const int UnitCap = 64;
     public const float BuildingClearance = 3.5f;
@@ -82,19 +95,21 @@ public sealed partial class Simulation
     private float directorAt;
     public int MapIndex { get; private set; }
 
-    public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false)
+    public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14)
     {
         Units = new UnitCollection(units);
         if (startingCredits is < 0 or > 100000)
             throw new ArgumentOutOfRangeException(nameof(startingCredits));
         if (mapIndex < 0 || mapIndex >= Maps.All.Length || !expandedMap && mapIndex >= Maps.LegacyCount)
             throw new ArgumentOutOfRangeException(nameof(mapIndex));
+        if(atlasLayoutRevision is not (1 or 2 or 3))throw new ArgumentOutOfRangeException(nameof(atlasLayoutRevision));
+        AtlasLayoutRevision=(participants==null?WorldAtlas.Contains(mapIndex):(int)participants.Battlefield>=5)?atlasLayoutRevision:1;
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
             ParticipantRulesRevision = 20;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
-        participantMap = participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout);
+        participantMap = participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
         directorTimes = new float[Teams.Length];
         if (participants != null)
@@ -111,6 +126,10 @@ public sealed partial class Simulation
         MapIndex = mapIndex;
         ExpandedMap = expandedMap;
         var map = Map;
+        if(officeRulesRevision is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14))throw new ArgumentOutOfRangeException(nameof(officeRulesRevision));
+        OfficeRulesRevision=officeRulesRevision;
+        OfficeGarrisonsEnabled=officeGarrisons&&map.LayoutRevision>=2;
+        if(OfficeGarrisonsEnabled)offices.AddRange(OfficePlot.FromMap(map).Select(p=>new OfficeGarrison(p)));
         Visible = new bool[Teams.Length, Width, Height];
         Explored = new bool[Teams.Length, Width, Height];
         Elevation = new byte[Width * Height];
@@ -251,9 +270,13 @@ public sealed partial class Simulation
     public int Supply(int team) => Units.Where(u => u.Team == team && u.Ready && u.DisabledUntil <= Time).Sum(u => Math.Max(0, Content.Get(u.Kind).Power));
     public int Demand(int team) => Units.Where(u => u.Team == team && u.Ready).Sum(u => Math.Max(0, -Content.Get(u.Kind).Power));
     public float Efficiency(int team) => Demand(team) <= Supply(team) ? 1f : .35f;
-    public int MobileCount(int team) => Units.Count(u => u.Team == team && u.Alive && !u.Building);
+    public int MobileCount(int team) => Units.Count(u => u.Team == team && u.Alive && !u.Building)+GarrisonCount(team);
     public bool Terrain(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && !Rocks.Contains(p) && !Water.Contains(p);
-    public bool Walkable(Vector2I p) => Terrain(p) && !Units.Any(u => u.Alive && u.Building && Cell(u.Position) == p);
+    public bool Walkable(Vector2I p) => Walkable(p,null);
+    // A caller may supply a phase-local building snapshot only while buildings cannot
+    // move, spawn or die. Ordinary path and command queries always inspect live units.
+    private bool Walkable(Vector2I p,IReadOnlySet<Vector2I>? buildingCells) =>
+        Terrain(p) && !(buildingCells?.Contains(p) ?? Units.Any(u => u.Alive && u.Building && Cell(u.Position) == p));
     public int ElevationAt(Vector2I p) => p.X < 0 || p.Y < 0 || p.X >= Width || p.Y >= Height ? 0 : Elevation[p.Y * Width + p.X];
     public bool IsRamp(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && RampCell[p.Y * Width + p.X];
     // High ground is walkable terrain: a unit may step between equal heights freely, and between heights
@@ -332,6 +355,10 @@ public sealed partial class Simulation
             Mix(0);
         }
 
+        if (AtlasLayoutRevision>=2)
+            MixText("atlas-pedestrian-layout-v2");
+        if (AtlasLayoutRevision>=3)
+            MixText("atlas-roadside-offices-v3");
         if (DefensiveSuppressionBudget)
             MixText("defensive-suppression-budget-v1");
         if (AdaptiveParticipantLayout)
@@ -416,7 +443,7 @@ public sealed partial class Simulation
                 Mix((long)MathF.Round(unit.BracePosition.Y * 1000));
             }
 
-            if (unit.Kind == Kind.PrismTank)
+            if (unit.Kind == Kind.PrismTank||OfficeDefenseEnabled&&unit.Kind==Kind.PhotonArray)
             {
                 Mix(unit.PrismTarget);
                 Mix((long)MathF.Round(unit.PhotonCharge * 1000));
@@ -484,11 +511,13 @@ public sealed partial class Simulation
             Mix((long)MathF.Round(field.Target.Y * 1000));
         }
 
+        MixOfficeState(MixText);
         return hash;
     }
 
-    public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false)
+    public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false, bool record = true)
     {
+        if(!queue){ResetOfficePrism(u);officeEntries.Remove(u.Id);officeAttacks.Remove(u.Id);}
         // A player order always replaces the plan, so a plain right-click drops anything still queued.
         // Shift-queued orders are appended instead and start when the current player order finishes.
         if (manual && !queue)
@@ -511,7 +540,7 @@ public sealed partial class Simulation
             return true;
         }
 
-        if (manual)
+        if (manual&&record)
             RecordReplay(u, action, target, goal, reason, false);
         u.ResumeGroundAdvance = false;
         // A new order restarts the recovery clock: the wait belongs to one fall-back, not to the unit.
@@ -663,19 +692,45 @@ public sealed partial class Simulation
     /// <summary>推进一个模拟步；先更新世界系统，再遍历单位，最后统一结算直射伤害。阶段顺序影响回放哈希，不可随意交换。</summary>
     public void Tick(float dt)
     {
+#if DIAGNOSTICS
+        long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         trafficMovers.Clear();
         if (Finished)
             return;
         TickWorldSystems(dt);
+#if DIAGNOSTICS
+        MeasureStepPhase("worldSystems",ref phaseStarted);
+#endif
         // Every unit in this pass sees the same starting health: the volley it fires is resolved
         // after the loop, in ResolvePendingDirectDamage, so turn order cannot decide a fight.
-        pendingDirectDamage.Clear();
+        pendingDirectDamage.Clear();pendingOfficeDamage.Clear();
         if (VehicleFootprints)
             RebuildCrowdBuckets();
+        RebuildWeaponTargetBuckets();
         foreach (var u in Units.Where(u => u.Alive).ToArray())
+        {
+            var previousBucket=WeaponTargetBucket(u.Position);
             TickUnit(u, dt);
+            UpdateWeaponTargetBucket(u,previousBucket);
+        }
+#if DIAGNOSTICS
+        MeasureStepPhase("units",ref phaseStarted);
+#endif
+        TickGarrisonWeapons(dt);
         ResolvePendingDirectDamage();
+        ResolveOfficeDamage();
+#if DIAGNOSTICS
+        MeasureStepPhase("volleyResolution",ref phaseStarted);
+#endif
         ResolveCrowding(dt);
+#if DIAGNOSTICS
+        MeasureStepPhase("crowding",ref phaseStarted);
+#endif
+        if(OfficeGarrisonsEnabled){TickOfficeEntries();ResolveOfficeEliminations();}
+#if DIAGNOSTICS
+        MeasureStepPhase("officeEntries",ref phaseStarted);
+#endif
         if (Participants != null)
         {
             ResolveParticipantEliminations();
@@ -724,9 +779,19 @@ public sealed partial class Simulation
         TickSupport();
         TickRelay(dt);
         TickOvertime(dt);
+#if DIAGNOSTICS
+        // Separate infrequent economy/director spikes from the enclosing worldSystems total.
+        long economicPhaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         EconomyTick(dt);
         TickDroneService(dt);
+#if DIAGNOSTICS
+        MeasureStepPhase("worldEconomy",ref economicPhaseStarted);
+#endif
         ComputerTick();
+#if DIAGNOSTICS
+        MeasureStepPhase("computerDirector",ref economicPhaseStarted);
+#endif
     }
 
     /// <summary>处理单个单位的生命周期与行为；直射伤害先入队，避免单位遍历顺序产生先手优势。</summary>
@@ -735,6 +800,7 @@ public sealed partial class Simulation
         if (!u.Ready)
             return;
         u.Cooldown -= dt * WeaponRecoveryRate(u);
+        if(TickOfficeAttack(u,dt))return;
         if (u.Kind == Kind.PhotonArray)
         {
             TickPhotonArray(u, dt);
@@ -789,7 +855,8 @@ public sealed partial class Simulation
                 enemy = FindWeaponTarget(u);
             }
 
-            if (u.Kind == Kind.PrismTank && (enemy == null || u.Position.DistanceTo(enemy.Position) > u.Range))
+            if (u.Kind == Kind.PrismTank && (enemy == null || u.Position.DistanceTo(enemy.Position) > u.Range) &&
+                !(OfficePrismEnabled&&u.PrismTarget < -1&&enemy==null))
             {
                 u.PhotonCharge = 0;
                 u.PrismTarget = -1;
@@ -860,46 +927,101 @@ public sealed partial class Simulation
             }
         }
 
+        if(AutoAttackOffice(u,dt))return;
         TickUnitMovement(u, target, dt);
     }
 
-    /// <summary>按现有候选顺序和武器约束选敌；相同评分时的选择也是确定性协议的一部分。</summary>
+    // Game-thread, unit-phase-only broad phase. World systems (including transport,
+    // chrono shifts and production) finish before rebuilding. TickUnit moves only
+    // its own unit; update that member immediately so later guns see its live position.
+    // Damage resolution, crowding and office transfers happen afterward; the next
+    // phase rebuilds from Units and never reuses stale membership across ticks.
+    private const float WeaponTargetBucketSize=8;
+    private readonly Dictionary<Vector2I,List<Unit>> weaponTargetBuckets=new();
+    private readonly Stack<List<Unit>> weaponTargetBucketPool=new();
+    private static Vector2I WeaponTargetBucket(Vector2 position)=>new(
+        (int)MathF.Floor(position.X/WeaponTargetBucketSize),(int)MathF.Floor(position.Y/WeaponTargetBucketSize));
+    private List<Unit> WeaponTargetBucketMembers(Vector2I key)
+    {
+        if(weaponTargetBuckets.TryGetValue(key,out var members))return members;
+        members=weaponTargetBucketPool.Count>0?weaponTargetBucketPool.Pop():new List<Unit>();
+        weaponTargetBuckets.Add(key,members);return members;
+    }
+    private void RebuildWeaponTargetBuckets()
+    {
+        foreach(var members in weaponTargetBuckets.Values){members.Clear();weaponTargetBucketPool.Push(members);}
+        weaponTargetBuckets.Clear();
+        foreach(var unit in Units)if(unit.Alive)WeaponTargetBucketMembers(WeaponTargetBucket(unit.Position)).Add(unit);
+    }
+    private void UpdateWeaponTargetBucket(Unit unit,Vector2I previous)
+    {
+        var current=WeaponTargetBucket(unit.Position);
+        if(current==previous)return;
+        weaponTargetBuckets[previous].Remove(unit);
+        WeaponTargetBucketMembers(current).Add(unit);
+    }
+#if DIAGNOSTICS
+    // Reference scan for paired correctness/CPU audits only; absent from production.
+    internal bool LinearWeaponTargetsForAudit;
+#endif
+
+    /// <summary>按射程邻域选敌；保留火炮建筑优先、距离及 ID 的确定性排序，最终仍核对实时可见性和射线。</summary>
     private Unit? FindWeaponTarget(Unit u)
     {
+#if DIAGNOSTICS
+        long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         // Single pass with the cheapest tests first. This replaces a per-unit
         // Where/OrderBy/ThenBy query that allocated and sorted for every armed unit
         // on every tick, and it hoists the Range/MinRange switch expressions out of
         // the candidate loop. Selection is unchanged: artillery still prefers
         // buildings, then the nearest target, then the lowest id.
         bool artillery = u.Kind == Kind.Artillery;
-        float rangeSquared = u.Range * u.Range, minRangeSquared = u.MinRange * u.MinRange;
+        var weapon=u.Variant;
+        float rangeSquared = weapon.Range * weapon.Range, minRangeSquared = weapon.MinRange * weapon.MinRange;
+        var targetLayers=weapon.Economy.Targets;var position=u.Position;int team=u.Team;
         Unit? best = null;
         float bestDistanceSquared = 0;
         bool bestPreferred = false;
-        for (int i = 0; i < Units.Count; i++)
+        void Consider(Unit candidate)
         {
-            var candidate = Units[i];
-            if (!candidate.Alive || !AreHostile(candidate.Team, u.Team) || !Combat.CanTarget(u, candidate))
-                continue;
-            // The visibility grid lookup is cheap and rejects most candidates, so it
-            // stays ahead of the distance arithmetic; the weapon-line raycast is the
-            // expensive test and stays last, after the range rejection.
-            if (!CanSee(u.Team, candidate))
-                continue;
-            float distanceSquared = candidate.Position.DistanceSquaredTo(u.Position);
+            if (!candidate.Alive || !AreHostile(candidate.Team, team))
+                return;
+            // Reject range and rank before querying variants, visibility or terrain.
+            // The immutable weapon profile is constant during this game-thread scan.
+            float distanceSquared = candidate.Position.DistanceSquaredTo(position);
             if (distanceSquared > rangeSquared || distanceSquared < minRangeSquared)
-                continue;
-            if (!ClearWeaponLine(u, candidate))
-                continue;
+                return;
             bool preferred = artillery && candidate.Building;
+            // A lower-ranked candidate cannot replace a confirmed clear target.
+            // Test the same priority/distance/id ordering before the pure raycast.
             if (best == null || preferred && !bestPreferred || preferred == bestPreferred && (distanceSquared < bestDistanceSquared || distanceSquared == bestDistanceSquared && candidate.Id < best.Id))
             {
+                if (!Combat.Supports(targetLayers,candidate.Layer) || !CanSee(team,candidate) || !ClearWeaponLine(u, candidate))
+                    return;
                 best = candidate;
                 bestDistanceSquared = distanceSquared;
                 bestPreferred = preferred;
             }
         }
+#if DIAGNOSTICS
+        if(LinearWeaponTargetsForAudit)
+        {
+            foreach(var candidate in Units)Consider(candidate);
+        }
+        else
+#endif
+        {
+            var low=WeaponTargetBucket(position-Vector2.One*weapon.Range);
+            var high=WeaponTargetBucket(position+Vector2.One*weapon.Range);
+            for(int y=low.Y;y<=high.Y;y++)for(int x=low.X;x<=high.X;x++)
+                if(weaponTargetBuckets.TryGetValue(new(x,y),out var members))
+                    foreach(var candidate in members)Consider(candidate);
+        }
 
+#if DIAGNOSTICS
+        MeasureStepPhase("weaponTargetSubset",ref phaseStarted);
+#endif
         return best;
     }
 
@@ -933,7 +1055,7 @@ public sealed partial class Simulation
         // Only a unit that is genuinely away from its goal re-requests: a unit that has effectively
         // arrived must stay settled, otherwise it would oscillate between "arrived" and "moving" and
         // the rules that watch for a settled group would never see one.
-        if (u.Path.Count == 0 && !PathPending(u) && Time >= u.RepathAt && u.Position.DistanceTo(u.Goal) > .6f && u.CurrentAction is UnitAction.Move or UnitAction.Advance or UnitAction.Retreat)
+        if (u.Path.Count == 0 && !PathPending(u) && Time >= u.RepathAt && u.Position.DistanceTo(u.Goal) > .6f && u.CurrentAction is UnitAction.Move or UnitAction.Advance or UnitAction.Retreat or UnitAction.Capture)
             RequestPath(u);
         if (u.Path.Count > 0)
         {
@@ -958,7 +1080,18 @@ public sealed partial class Simulation
                     stepLength *= delta.Length() / manhattan;
             }
 
-            var p = TrafficStep(u, u.Position + delta.LimitLength(stepLength));
+            var intended = u.Position + delta.LimitLength(stepLength);
+            // Crowd separation can displace a unit beside a wall after route planning.
+            // A legal endpoint does not imply that its approach from this new position
+            // is still clear. Replan when the intended step hits static terrain, before
+            // local vehicle steering can oscillate indefinitely against the same corner.
+            // Traffic-only waits keep their route and do not consume search budget.
+            if (!u.Airborne && !CanMoveTo(u, intended) && !PathPending(u) && Time >= u.RepathAt)
+            {
+                RequestPath(u);
+                return;
+            }
+            var p = TrafficStep(u, intended);
             if (u.Kind == Kind.PrismTank && p.DistanceSquaredTo(u.Position) > .000001f)
                 u.PhotonCharge = 0;
             if (CanMoveTo(u, p))
@@ -980,19 +1113,31 @@ public sealed partial class Simulation
             float waypointTolerance = u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
             if (u.Position.DistanceTo(u.Path[0]) < waypointTolerance && (!VehicleFootprints || u.Path.Count == 1 || PathStepClear(u.Position, u.Path[1], u.Seaborne)))
                 u.Path.RemoveAt(0);
+            // A building can appear on the following segment after this route was planned.
+            // At the reached node, retaining it cannot improve clearance: delta is already zero.
+            // Replan through the normal budget instead of waiting forever on this stale route.
+            // Near a corner we still finish approaching the node before making this decision.
+            else if (VehicleFootprints && u.Path.Count > 1 && u.Position.DistanceTo(u.Path[0]) < .08f && !PathPending(u) && Time >= u.RepathAt)
+            {
+                RequestPath(u);
+                return;
+            }
         }
 
         // Shared AI rally/recovery points are areas: settle beside a parked ally
         // instead of waiting forever for its occupied final waypoint.
-        if (VehicleFootprints && !u.Airborne && u.Source is "Rules" or "Rally" && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 && other.Position.DistanceTo(u.Goal) < 1.5f))
+        // An office door is an exact transfer point, not an area rally. Settling beside a
+        // parked ally would discard the door goal but leave an entry reservation forever.
+        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && u.Source is "Rules" or "Rally" && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 && other.Position.DistanceTo(u.Goal) < 1.5f))
         {
             u.Goal = u.Position;
             u.Path.Clear();
         }
 
-        if (float.IsPositiveInfinity(u.LockUntil) && !PathPending(u) && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time) && ((u.CurrentAction == UnitAction.Move && u.Path.Count == 0) || (u.CurrentAction == UnitAction.Attack && target == null)))
+        if (float.IsPositiveInfinity(u.LockUntil) && !PathPending(u) && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time) && ((u.CurrentAction == UnitAction.Move && u.Path.Count == 0 && (ReachedMovementDestination(u) || u.Orders.Count > 0)) || (u.CurrentAction == UnitAction.Attack && target == null)))
         {
-            // A queued plan continues from here; without one the unit stops and stays player-locked.
+            // Queued plans may skip an unreachable leg; the final movement intent waits
+            // for a route instead of treating a temporarily empty path as arrival.
             if (!StartQueuedOrder(u))
             {
                 u.LockUntil = 0;

@@ -2,11 +2,19 @@
   "version": 1,
   "faction": "Veil",
   "unit": "PhotonArray",
-  "width": 128,
-  "height": 173,
+  "width": 127,
+  "height": 172,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
   "samples": 48,
   "projectionYRatio": 0.57,
-  "cameraOrthoSize": 6.8
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.48031511081485295,
+    0.6511626798053121
+  ],
+  "weaponPivot": [
+    0.22878298421544352,
+    0.5177168069883835
+  ]
 }

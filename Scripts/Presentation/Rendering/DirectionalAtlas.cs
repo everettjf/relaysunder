@@ -13,6 +13,7 @@ namespace SignalFront;
 /// <summary>加载并校验方向图集，提供帧区域与 alpha 命中查询。</summary>
 internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Columns, int Frame, float LogicalSize)
 {
+    public Vector2[]? MuzzleOffsets { get; init; }
     /// <summary>加载元数据与纹理并校验方向帧布局；资源契约不一致时应在加载处暴露。</summary>
     public static DirectionalAtlas Load(string directory, string label)
     {
@@ -25,7 +26,19 @@ internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Colu
         var texture = GD.Load<Texture2D>(directory + "body-atlas-v1.png");
         if (root.GetProperty("version").GetInt32() != 1 || count < 4 || columns <= 0 || pixels <= 0 || !float.IsFinite(size) || size <= 0 || texture == null || texture.GetSize() != new Vector2(columns * pixels, (count + columns - 1) / columns * pixels))
             throw new InvalidOperationException($"Invalid {label} atlas");
-        return new(texture, count, columns, pixels, size);
+        Vector2[]? muzzles=null;
+        if(root.TryGetProperty("muzzleOffsets",out var offsets))
+        {
+            if(offsets.GetArrayLength()!=count)throw new InvalidOperationException($"Invalid {label} muzzle count");
+            muzzles=new Vector2[count];
+            for(int i=0;i<count;i++)
+            {
+                if(offsets[i].GetArrayLength()!=2)throw new InvalidOperationException($"Invalid {label} muzzle point");
+                muzzles[i]=new(offsets[i][0].GetSingle(),offsets[i][1].GetSingle());
+                if(!muzzles[i].IsFinite())throw new InvalidOperationException($"Non-finite {label} muzzle");
+            }
+        }
+        return new(texture, count, columns, pixels, size){MuzzleOffsets=muzzles};
     }
 
     public Rect2 Region(int frame) => new(new Vector2(frame % Columns, frame / Columns) * Frame, Vector2.One * Frame);

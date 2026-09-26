@@ -1,0 +1,3258 @@
+{
+  "frameTracePath": ".build-cache/participant-native-stress-1200-frames.json",
+  "sparseTrace": true,
+  "combat": {
+    "observedShots": 263696,
+    "observedShells": 10298,
+    "longestQuietSeconds": 1.563003000000009,
+    "classification": "Observed unique live shot/shell records; frame sampling may miss events between frames; protected-HP fixture, not a natural match"
+  },
+  "scope": "Native protected participant fixture; max 64 mobile units per owner; cadence and layers recorded separately",
+  "viewOwner": -1,
+  "smoothFog": true,
+  "artilleryAtlasEnabled": true,
+  "tankAtlasEnabled": true,
+  "factions": [
+    "Bastion",
+    "Veil",
+    "Resonance",
+    "Bastion",
+    "Veil",
+    "Resonance"
+  ],
+  "tankCache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "bakes": 0,
+    "evictions": 0,
+    "entries": 0,
+    "failedPoses": 0
+  },
+  "environment": {
+    "mapIndex": 31,
+    "seats": 6,
+    "mixed": true,
+    "officeStress": false,
+    "fixedFrames": 0,
+    "cadence": "Realtime",
+    "window": "(1280, 800)",
+    "vsync": "Enabled",
+    "maxFps": 0,
+    "refreshHz": 60
+  },
+  "requestedSeconds": 1200,
+  "wallSeconds": 1205.0136119,
+  "fixtureHash": "925DC151A89D78B5",
+  "initialAir": 96,
+  "initialSea": 48,
+  "initialGround": 240,
+  "observedOfficeShots": 0,
+  "gameSeconds": 1077.5251,
+  "frames": 42814,
+  "meanMs": 28.02854110337719,
+  "minimum": 384,
+  "maximum": 384,
+  "p95Ms": 31.2934,
+  "p99Ms": 38.7637,
+  "maxMs": 1489.9752,
+  "over33msPercent": 2.4174335497734387,
+  "focusedPercent": 78.5444013640398,
+  "focusBreakdown": {
+    "classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed",
+    "focused": {
+      "frames": 33609,
+      "p95Ms": 30.9508,
+      "p99Ms": 37.0701,
+      "maxMs": 1489.9752,
+      "over33msPercent": 1.8893748698265345
+    },
+    "unfocused": {
+      "frames": 9167,
+      "p95Ms": 32.5135,
+      "p99Ms": 43.0897,
+      "maxMs": 1396.618,
+      "over33msPercent": 4.068942947529181
+    },
+    "transition": {
+      "frames": 38,
+      "p95Ms": 96.5042,
+      "p99Ms": 99.644,
+      "maxMs": 99.644,
+      "over33msPercent": 71.05263157894737
+    }
+  },
+  "pathWait": {
+    "classification": "Simulated seconds from a deferred request being queued to its path being computed; immediate requests never waited and superseded drop-outs are excluded, so samples are the queue latency that pendingPaths snapshots could only guess at",
+    "samples": 10949,
+    "computed": 123184,
+    "deferredShare": 0.08888329653201714,
+    "p50Seconds": 0.16666666666666666,
+    "p95Seconds": 1.1,
+    "p99Seconds": 1.2,
+    "maxSeconds": 1.20025634765625,
+    "drainSuperseded": 0,
+    "drainGone": 0,
+    "drainAlready": 0,
+    "drainGoalChanged": 0
+  },
+  "samples": [
+    {
+      "frame": 0,
+      "wall": 0.0564907,
+      "game": 0.33333334,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 0,
+        "observedShells": 0,
+        "shotsSinceSample": 0,
+        "shellsSinceSample": 0,
+        "lastCombatAgeSeconds": null,
+        "longestQuietSeconds": 0
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 0,
+        "heardShells": 0
+      },
+      "managedBytes": 55786816,
+      "residentBytes": 681476096,
+      "textureBytes": 106814720,
+      "focused": true,
+      "processMs": 32.7661,
+      "drawMs": 8.0235,
+      "engineRenderCpuMs": 2.8929998874664307,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 2630,
+      "primitives": 152502,
+      "phases": {
+        "waterMs": 1.1956,
+        "unitsMs": 4.2783,
+        "effectsFogMs": 0.253,
+        "labelsMs": 0.1895,
+        "waterPrepareMs": 0.4011,
+        "waterSubmitMs": 0.0841,
+        "waterCoastMs": 0.3253,
+        "waterRipplesMs": 0.142
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 10
+        },
+        {
+          "owner": 1,
+          "count": 10
+        },
+        {
+          "owner": 2,
+          "count": 46
+        },
+        {
+          "owner": 3,
+          "count": 46
+        },
+        {
+          "owner": 4,
+          "count": 46
+        },
+        {
+          "owner": 5,
+          "count": 46
+        }
+      ],
+      "PathSearches": 88,
+      "PathExpansions": 1387
+    },
+    {
+      "frame": 1466,
+      "wall": 30.0142865,
+      "game": 28.9999,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 6879,
+        "observedShells": 223,
+        "shotsSinceSample": 6879,
+        "shellsSinceSample": 223,
+        "lastCombatAgeSeconds": 0.02025289999999913,
+        "longestQuietSeconds": 0.8144983000000003
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 4,
+        "heardShells": 10
+      },
+      "managedBytes": 51169288,
+      "residentBytes": 693321728,
+      "textureBytes": 107355392,
+      "focused": true,
+      "processMs": 5.8456,
+      "drawMs": 6.3192,
+      "engineRenderCpuMs": 2.240000009536743,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 2887,
+      "primitives": 161888,
+      "phases": {
+        "waterMs": 1.086,
+        "unitsMs": 3.0796,
+        "effectsFogMs": 0.5928,
+        "labelsMs": 0.0582,
+        "waterPrepareMs": 0.3866,
+        "waterSubmitMs": 0.0979,
+        "waterCoastMs": 0.3332,
+        "waterRipplesMs": 0.1498
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 8913,
+      "PathExpansions": 36811
+    },
+    {
+      "frame": 2919,
+      "wall": 60.0092276,
+      "game": 58.766113,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 14244,
+        "observedShells": 494,
+        "shotsSinceSample": 7365,
+        "shellsSinceSample": 271,
+        "lastCombatAgeSeconds": 0.01949310000000537,
+        "longestQuietSeconds": 0.8144983000000003
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 110,
+        "heardShells": 10
+      },
+      "managedBytes": 55260944,
+      "residentBytes": 697253888,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 0.5041,
+      "drawMs": 9.9386,
+      "engineRenderCpuMs": 2.2139999866485596,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3596,
+      "primitives": 194914,
+      "phases": {
+        "waterMs": 1.0547,
+        "unitsMs": 3.7476,
+        "effectsFogMs": 3.5798,
+        "labelsMs": 0.0875,
+        "waterPrepareMs": 0.3821,
+        "waterSubmitMs": 0.1049,
+        "waterCoastMs": 0.3282,
+        "waterRipplesMs": 0.1538
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 18665,
+      "PathExpansions": 51458
+    },
+    {
+      "frame": 4357,
+      "wall": 90.0039262,
+      "game": 88.73232,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 21575,
+        "observedShells": 779,
+        "shotsSinceSample": 7331,
+        "shellsSinceSample": 285,
+        "lastCombatAgeSeconds": 0.014657799999994836,
+        "longestQuietSeconds": 0.8144983000000003
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 18,
+        "heardShells": 13
+      },
+      "managedBytes": 51781960,
+      "residentBytes": 709705728,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 0.4759,
+      "drawMs": 6.6247,
+      "engineRenderCpuMs": 2.134000062942505,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 3074,
+      "primitives": 168818,
+      "phases": {
+        "waterMs": 0.9775,
+        "unitsMs": 3.1912,
+        "effectsFogMs": 1.025,
+        "labelsMs": 0.0941,
+        "waterPrepareMs": 0.3561,
+        "waterSubmitMs": 0.0797,
+        "waterCoastMs": 0.3057,
+        "waterRipplesMs": 0.1493
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 27256,
+      "PathExpansions": 67184
+    },
+    {
+      "frame": 5298,
+      "wall": 120.014369,
+      "game": 110.19866,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 26933,
+        "observedShells": 987,
+        "shotsSinceSample": 5358,
+        "shellsSinceSample": 208,
+        "lastCombatAgeSeconds": 0.03203860000000702,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 193,
+        "heardShells": 11
+      },
+      "managedBytes": 53856168,
+      "residentBytes": 703971328,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 6.834,
+      "drawMs": 13.5807,
+      "engineRenderCpuMs": 2.7739999294281006,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 5157,
+      "primitives": 275036,
+      "phases": {
+        "waterMs": 1.0312,
+        "unitsMs": 4.7004,
+        "effectsFogMs": 6.2279,
+        "labelsMs": 0.1375,
+        "waterPrepareMs": 0.3747,
+        "waterSubmitMs": 0.0947,
+        "waterCoastMs": 0.3116,
+        "waterRipplesMs": 0.1498
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 8
+        },
+        {
+          "owner": 1,
+          "count": 5
+        },
+        {
+          "owner": 2,
+          "count": 3
+        },
+        {
+          "owner": 3,
+          "count": 2
+        },
+        {
+          "owner": 4,
+          "count": 1
+        },
+        {
+          "owner": 5,
+          "count": 21
+        }
+      ],
+      "PathSearches": 36172,
+      "PathExpansions": 91972
+    },
+    {
+      "frame": 6231,
+      "wall": 150.0156352,
+      "game": 132.59937,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 32410,
+        "observedShells": 1216,
+        "shotsSinceSample": 5477,
+        "shellsSinceSample": 229,
+        "lastCombatAgeSeconds": 0.04206830000001105,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 14,
+        "heardShells": 11
+      },
+      "managedBytes": 47019112,
+      "residentBytes": 701382656,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 6.7554,
+      "drawMs": 7.9491,
+      "engineRenderCpuMs": 2.2950000762939453,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 3423,
+      "primitives": 170708,
+      "phases": {
+        "waterMs": 1.0389,
+        "unitsMs": 4.6558,
+        "effectsFogMs": 0.8211,
+        "labelsMs": 0.0363,
+        "waterPrepareMs": 0.37,
+        "waterSubmitMs": 0.1125,
+        "waterCoastMs": 0.3172,
+        "waterRipplesMs": 0.1498
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 43327,
+      "PathExpansions": 106906
+    },
+    {
+      "frame": 7131,
+      "wall": 180.3301913,
+      "game": 154.33734,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 37777,
+        "observedShells": 1420,
+        "shotsSinceSample": 5367,
+        "shellsSinceSample": 204,
+        "lastCombatAgeSeconds": 1.7299999996112092e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 14,
+        "heardShells": 10
+      },
+      "managedBytes": 51642480,
+      "residentBytes": 701186048,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 1155.1318,
+      "drawMs": 8.0908,
+      "engineRenderCpuMs": 2.9790000915527344,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3405,
+      "primitives": 171922,
+      "phases": {
+        "waterMs": 1.0761,
+        "unitsMs": 4.7456,
+        "effectsFogMs": 0.7891,
+        "labelsMs": 0.0398,
+        "waterPrepareMs": 0.3762,
+        "waterSubmitMs": 0.115,
+        "waterCoastMs": 0.3286,
+        "waterRipplesMs": 0.1473
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 47779,
+      "PathExpansions": 112962
+    },
+    {
+      "frame": 8054,
+      "wall": 210.0124561,
+      "game": 176.70879,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 43205,
+        "observedShells": 1632,
+        "shotsSinceSample": 5428,
+        "shellsSinceSample": 212,
+        "lastCombatAgeSeconds": 1.5799999999899228e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 23,
+        "heardShells": 12
+      },
+      "managedBytes": 53465040,
+      "residentBytes": 701595648,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 6.6286,
+      "drawMs": 8.2703,
+      "engineRenderCpuMs": 2.2820000648498535,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3517,
+      "primitives": 176912,
+      "phases": {
+        "waterMs": 0.998,
+        "unitsMs": 4.6526,
+        "effectsFogMs": 1.1157,
+        "labelsMs": 0.1032,
+        "waterPrepareMs": 0.3636,
+        "waterSubmitMs": 0.0905,
+        "waterCoastMs": 0.3057,
+        "waterRipplesMs": 0.15
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 51595,
+      "PathExpansions": 117764
+    },
+    {
+      "frame": 8946,
+      "wall": 240.0000062,
+      "game": 198.78017,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 48482,
+        "observedShells": 1834,
+        "shotsSinceSample": 5277,
+        "shellsSinceSample": 202,
+        "lastCombatAgeSeconds": 0.042544599999985167,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 26,
+        "heardShells": 18
+      },
+      "managedBytes": 56418432,
+      "residentBytes": 708395008,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 0.5485,
+      "drawMs": 8.9054,
+      "engineRenderCpuMs": 2.2730000019073486,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 3634,
+      "primitives": 180790,
+      "phases": {
+        "waterMs": 0.9729,
+        "unitsMs": 4.8782,
+        "effectsFogMs": 1.271,
+        "labelsMs": 0.364,
+        "waterPrepareMs": 0.3573,
+        "waterSubmitMs": 0.0811,
+        "waterCoastMs": 0.3105,
+        "waterRipplesMs": 0.1474
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 57659,
+      "PathExpansions": 129000
+    },
+    {
+      "frame": 9728,
+      "wall": 270.0155527,
+      "game": 220.68484,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 53894,
+        "observedShells": 2049,
+        "shotsSinceSample": 5412,
+        "shellsSinceSample": 215,
+        "lastCombatAgeSeconds": 1.7399999990175274e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 53,
+        "heardShells": 16
+      },
+      "managedBytes": 42922888,
+      "residentBytes": 697057280,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 7.102,
+      "drawMs": 9.7139,
+      "engineRenderCpuMs": 2.381999969482422,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3814,
+      "primitives": 189620,
+      "phases": {
+        "waterMs": 1.042,
+        "unitsMs": 5.1008,
+        "effectsFogMs": 1.9492,
+        "labelsMs": 0.0986,
+        "waterPrepareMs": 0.3827,
+        "waterSubmitMs": 0.0883,
+        "waterCoastMs": 0.3388,
+        "waterRipplesMs": 0.1532
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 64274,
+      "PathExpansions": 141018
+    },
+    {
+      "frame": 10604,
+      "wall": 300.0237902,
+      "game": 243.22299,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 59430,
+        "observedShells": 2272,
+        "shotsSinceSample": 5536,
+        "shellsSinceSample": 223,
+        "lastCombatAgeSeconds": 0.029081099999984872,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 94,
+        "heardShells": 12
+      },
+      "managedBytes": 50054352,
+      "residentBytes": 696418304,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 6.4997,
+      "drawMs": 11.915,
+      "engineRenderCpuMs": 2.555999994277954,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 4499,
+      "primitives": 226898,
+      "phases": {
+        "waterMs": 0.9812,
+        "unitsMs": 5.1594,
+        "effectsFogMs": 4.2312,
+        "labelsMs": 0.0713,
+        "waterPrepareMs": 0.3721,
+        "waterSubmitMs": 0.0833,
+        "waterCoastMs": 0.313,
+        "waterRipplesMs": 0.149
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 70333,
+      "PathExpansions": 148291
+    },
+    {
+      "frame": 11501,
+      "wall": 330.7568935,
+      "game": 265.45676,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 64866,
+        "observedShells": 2494,
+        "shotsSinceSample": 5436,
+        "shellsSinceSample": 222,
+        "lastCombatAgeSeconds": 1.8800000020746666e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 46,
+        "heardShells": 9
+      },
+      "managedBytes": 50444736,
+      "residentBytes": 695664640,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 1113.1766,
+      "drawMs": 9.0277,
+      "engineRenderCpuMs": 2.234999895095825,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3706,
+      "primitives": 183940,
+      "phases": {
+        "waterMs": 0.9849,
+        "unitsMs": 4.9022,
+        "effectsFogMs": 1.595,
+        "labelsMs": 0.0909,
+        "waterPrepareMs": 0.3547,
+        "waterSubmitMs": 0.0863,
+        "waterCoastMs": 0.3219,
+        "waterRipplesMs": 0.1522
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 75671,
+      "PathExpansions": 154214
+    },
+    {
+      "frame": 12357,
+      "wall": 360.0049213,
+      "game": 287.3514,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 70135,
+        "observedShells": 2709,
+        "shotsSinceSample": 5269,
+        "shellsSinceSample": 215,
+        "lastCombatAgeSeconds": 1.6599999980826396e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 43,
+        "heardShells": 9
+      },
+      "managedBytes": 42395872,
+      "residentBytes": 696336384,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 6.856,
+      "drawMs": 9.4578,
+      "engineRenderCpuMs": 2.7709999084472656,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3679,
+      "primitives": 181128,
+      "phases": {
+        "waterMs": 0.9982,
+        "unitsMs": 5.2252,
+        "effectsFogMs": 1.5901,
+        "labelsMs": 0.0353,
+        "waterPrepareMs": 0.38,
+        "waterSubmitMs": 0.0856,
+        "waterCoastMs": 0.3293,
+        "waterRipplesMs": 0.1503
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 80426,
+      "PathExpansions": 159319
+    },
+    {
+      "frame": 13255,
+      "wall": 390.0190419,
+      "game": 309.9459,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 75674,
+        "observedShells": 2933,
+        "shotsSinceSample": 5539,
+        "shellsSinceSample": 224,
+        "lastCombatAgeSeconds": 0.020800199999996494,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 105,
+        "heardShells": 10
+      },
+      "managedBytes": 42791288,
+      "residentBytes": 694730752,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 0.613,
+      "drawMs": 10.4215,
+      "engineRenderCpuMs": 2.3450000286102295,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 4063,
+      "primitives": 197984,
+      "phases": {
+        "waterMs": 0.9459,
+        "unitsMs": 5.0195,
+        "effectsFogMs": 3.0034,
+        "labelsMs": 0.0347,
+        "waterPrepareMs": 0.3542,
+        "waterSubmitMs": 0.0848,
+        "waterCoastMs": 0.3225,
+        "waterRipplesMs": 0.1491
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 85320,
+      "PathExpansions": 164579
+    },
+    {
+      "frame": 14140,
+      "wall": 420.8468646,
+      "game": 332.1738,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 81136,
+        "observedShells": 3153,
+        "shotsSinceSample": 5462,
+        "shellsSinceSample": 220,
+        "lastCombatAgeSeconds": 1.720000000204891e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 63,
+        "heardShells": 13
+      },
+      "managedBytes": 43412744,
+      "residentBytes": 696451072,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 1168.7023,
+      "drawMs": 11.1985,
+      "engineRenderCpuMs": 2.4179999828338623,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 4340,
+      "primitives": 218400,
+      "phases": {
+        "waterMs": 0.9689,
+        "unitsMs": 5.2986,
+        "effectsFogMs": 3.3762,
+        "labelsMs": 0.0654,
+        "waterPrepareMs": 0.3568,
+        "waterSubmitMs": 0.0892,
+        "waterCoastMs": 0.3274,
+        "waterRipplesMs": 0.1511
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 90172,
+      "PathExpansions": 169811
+    },
+    {
+      "frame": 15003,
+      "wall": 450.0022135,
+      "game": 353.83517,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 86356,
+        "observedShells": 3369,
+        "shotsSinceSample": 5220,
+        "shellsSinceSample": 216,
+        "lastCombatAgeSeconds": 0.0176337999999987,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 18,
+        "heardShells": 13
+      },
+      "managedBytes": 41957912,
+      "residentBytes": 694321152,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 0.6097,
+      "drawMs": 8.4615,
+      "engineRenderCpuMs": 2.171999931335449,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3541,
+      "primitives": 171790,
+      "phases": {
+        "waterMs": 0.9395,
+        "unitsMs": 4.9851,
+        "effectsFogMs": 0.9374,
+        "labelsMs": 0.1345,
+        "waterPrepareMs": 0.3643,
+        "waterSubmitMs": 0.0782,
+        "waterCoastMs": 0.3093,
+        "waterRipplesMs": 0.1537
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 94740,
+      "PathExpansions": 174731
+    },
+    {
+      "frame": 15946,
+      "wall": 480.5065476,
+      "game": 377.6627,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 92117,
+        "observedShells": 3597,
+        "shotsSinceSample": 5761,
+        "shellsSinceSample": 228,
+        "lastCombatAgeSeconds": 1.590000005080583e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 24,
+        "heardShells": 10
+      },
+      "managedBytes": 47889592,
+      "residentBytes": 694861824,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 771.1615,
+      "drawMs": 8.7346,
+      "engineRenderCpuMs": 2.181999921798706,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3562,
+      "primitives": 173978,
+      "phases": {
+        "waterMs": 1.0079,
+        "unitsMs": 4.977,
+        "effectsFogMs": 1.1084,
+        "labelsMs": 0.0649,
+        "waterPrepareMs": 0.382,
+        "waterSubmitMs": 0.0891,
+        "waterCoastMs": 0.3349,
+        "waterRipplesMs": 0.1526
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 99856,
+      "PathExpansions": 180245
+    },
+    {
+      "frame": 16891,
+      "wall": 510.0507941,
+      "game": 401.92343,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 98113,
+        "observedShells": 3839,
+        "shotsSinceSample": 5996,
+        "shellsSinceSample": 242,
+        "lastCombatAgeSeconds": 1.4899999996487168e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 55,
+        "heardShells": 13
+      },
+      "managedBytes": 45538832,
+      "residentBytes": 694157312,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 761.4792,
+      "drawMs": 9.2305,
+      "engineRenderCpuMs": 2.265000104904175,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3780,
+      "primitives": 185414,
+      "phases": {
+        "waterMs": 0.9572,
+        "unitsMs": 4.9716,
+        "effectsFogMs": 1.7652,
+        "labelsMs": 0.0883,
+        "waterPrepareMs": 0.3555,
+        "waterSubmitMs": 0.0871,
+        "waterCoastMs": 0.318,
+        "waterRipplesMs": 0.1508
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 105049,
+      "PathExpansions": 185837
+    },
+    {
+      "frame": 17862,
+      "wall": 540.0142519,
+      "game": 426.71738,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 104124,
+        "observedShells": 4083,
+        "shotsSinceSample": 6011,
+        "shellsSinceSample": 244,
+        "lastCombatAgeSeconds": 0.01771480000002157,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 15,
+        "heardShells": 11
+      },
+      "managedBytes": 46074640,
+      "residentBytes": 693829632,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 0.599,
+      "drawMs": 8.4552,
+      "engineRenderCpuMs": 2.138000011444092,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3505,
+      "primitives": 169716,
+      "phases": {
+        "waterMs": 1.0613,
+        "unitsMs": 4.8794,
+        "effectsFogMs": 0.9481,
+        "labelsMs": 0.0664,
+        "waterPrepareMs": 0.386,
+        "waterSubmitMs": 0.1203,
+        "waterCoastMs": 0.365,
+        "waterRipplesMs": 0.1484
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 110453,
+      "PathExpansions": 191643
+    },
+    {
+      "frame": 18786,
+      "wall": 570.0099662,
+      "game": 451.17807,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 110215,
+        "observedShells": 4326,
+        "shotsSinceSample": 6091,
+        "shellsSinceSample": 243,
+        "lastCombatAgeSeconds": 1.7500000012660166e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 180,
+        "heardShells": 15
+      },
+      "managedBytes": 47069464,
+      "residentBytes": 695517184,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 6.99,
+      "drawMs": 14.438,
+      "engineRenderCpuMs": 3.2190001010894775,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 5183,
+      "primitives": 266202,
+      "phases": {
+        "waterMs": 1.0383,
+        "unitsMs": 5.2432,
+        "effectsFogMs": 6.404,
+        "labelsMs": 0.1834,
+        "waterPrepareMs": 0.395,
+        "waterSubmitMs": 0.0966,
+        "waterCoastMs": 0.3374,
+        "waterRipplesMs": 0.1524
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 115749,
+      "PathExpansions": 197345
+    },
+    {
+      "frame": 19696,
+      "wall": 600.0083313,
+      "game": 475.5721,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 116141,
+        "observedShells": 4566,
+        "shotsSinceSample": 5926,
+        "shellsSinceSample": 240,
+        "lastCombatAgeSeconds": 0.027509899999927256,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 21,
+        "heardShells": 12
+      },
+      "managedBytes": 45980144,
+      "residentBytes": 633159680,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 7.4793,
+      "drawMs": 9.7688,
+      "engineRenderCpuMs": 2.441999912261963,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 3552,
+      "primitives": 171982,
+      "phases": {
+        "waterMs": 1.0975,
+        "unitsMs": 5.5892,
+        "effectsFogMs": 1.2152,
+        "labelsMs": 0.1099,
+        "waterPrepareMs": 0.3819,
+        "waterSubmitMs": 0.085,
+        "waterCoastMs": 0.3572,
+        "waterRipplesMs": 0.224
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 121069,
+      "PathExpansions": 203069
+    },
+    {
+      "frame": 20794,
+      "wall": 630.0086612,
+      "game": 504.03183,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 123117,
+        "observedShells": 4842,
+        "shotsSinceSample": 6976,
+        "shellsSinceSample": 276,
+        "lastCombatAgeSeconds": 0.02077359999998407,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 127,
+        "heardShells": 10
+      },
+      "managedBytes": 48551792,
+      "residentBytes": 640172032,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 0.578,
+      "drawMs": 10.626,
+      "engineRenderCpuMs": 2.3940000534057617,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 4137,
+      "primitives": 203728,
+      "phases": {
+        "waterMs": 0.9905,
+        "unitsMs": 4.8462,
+        "effectsFogMs": 3.1006,
+        "labelsMs": 0.0666,
+        "waterPrepareMs": 0.3727,
+        "waterSubmitMs": 0.087,
+        "waterCoastMs": 0.3105,
+        "waterRipplesMs": 0.1499
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 128726,
+      "PathExpansions": 214897
+    },
+    {
+      "frame": 21974,
+      "wall": 660.0094298,
+      "game": 534.0912,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 130520,
+        "observedShells": 5120,
+        "shotsSinceSample": 7403,
+        "shellsSinceSample": 278,
+        "lastCombatAgeSeconds": 1.4899999996487168e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 103,
+        "heardShells": 13
+      },
+      "managedBytes": 47500264,
+      "residentBytes": 646758400,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 6.4995,
+      "drawMs": 11.2237,
+      "engineRenderCpuMs": 2.253000020980835,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 4343,
+      "primitives": 215798,
+      "phases": {
+        "waterMs": 1.017,
+        "unitsMs": 4.9367,
+        "effectsFogMs": 3.6385,
+        "labelsMs": 0.0712,
+        "waterPrepareMs": 0.3846,
+        "waterSubmitMs": 0.0953,
+        "waterCoastMs": 0.3203,
+        "waterRipplesMs": 0.1457
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 137951,
+      "PathExpansions": 231677
+    },
+    {
+      "frame": 23170,
+      "wall": 690.010445,
+      "game": 563.9839,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 137800,
+        "observedShells": 5392,
+        "shotsSinceSample": 7280,
+        "shellsSinceSample": 272,
+        "lastCombatAgeSeconds": 1.7699999943943112e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 69,
+        "heardShells": 10
+      },
+      "managedBytes": 48844696,
+      "residentBytes": 644186112,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 6.6038,
+      "drawMs": 9.4937,
+      "engineRenderCpuMs": 2.197000026702881,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3798,
+      "primitives": 183744,
+      "phases": {
+        "waterMs": 1.0218,
+        "unitsMs": 5.0258,
+        "effectsFogMs": 1.8542,
+        "labelsMs": 0.0837,
+        "waterPrepareMs": 0.3686,
+        "waterSubmitMs": 0.1096,
+        "waterCoastMs": 0.3231,
+        "waterRipplesMs": 0.1442
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 145268,
+      "PathExpansions": 242608
+    },
+    {
+      "frame": 24373,
+      "wall": 720.0005151,
+      "game": 594.0432,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 145203,
+        "observedShells": 5667,
+        "shotsSinceSample": 7403,
+        "shellsSinceSample": 275,
+        "lastCombatAgeSeconds": 0.022822000000019216,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 162,
+        "heardShells": 13
+      },
+      "managedBytes": 50243056,
+      "residentBytes": 642433024,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 0.6176,
+      "drawMs": 11.9105,
+      "engineRenderCpuMs": 2.3989999294281006,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 4384,
+      "primitives": 212090,
+      "phases": {
+        "waterMs": 0.9771,
+        "unitsMs": 5.153,
+        "effectsFogMs": 4.2727,
+        "labelsMs": 0.0435,
+        "waterPrepareMs": 0.3558,
+        "waterSubmitMs": 0.0992,
+        "waterCoastMs": 0.32,
+        "waterRipplesMs": 0.1475
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 151734,
+      "PathExpansions": 251812
+    },
+    {
+      "frame": 25563,
+      "wall": 750.011584,
+      "game": 624.10254,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 152531,
+        "observedShells": 5952,
+        "shotsSinceSample": 7328,
+        "shellsSinceSample": 285,
+        "lastCombatAgeSeconds": 2.7999999929306796e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 67,
+        "heardShells": 13
+      },
+      "managedBytes": 49317552,
+      "residentBytes": 641286144,
+      "textureBytes": 106634496,
+      "focused": false,
+      "processMs": 12.3467,
+      "drawMs": 20.8954,
+      "engineRenderCpuMs": 2.693000078201294,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 4381,
+      "primitives": 223150,
+      "phases": {
+        "waterMs": 2.1132,
+        "unitsMs": 10.0555,
+        "effectsFogMs": 5.2559,
+        "labelsMs": 0.1154,
+        "waterPrepareMs": 0.7382,
+        "waterSubmitMs": 0.2656,
+        "waterCoastMs": 0.7573,
+        "waterRipplesMs": 0.204
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 158150,
+      "PathExpansions": 260996
+    },
+    {
+      "frame": 26652,
+      "wall": 780.0073348,
+      "game": 652.7289,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 159562,
+        "observedShells": 6225,
+        "shotsSinceSample": 7031,
+        "shellsSinceSample": 273,
+        "lastCombatAgeSeconds": 0.01980309999999008,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 101,
+        "heardShells": 11
+      },
+      "managedBytes": 45827520,
+      "residentBytes": 622428160,
+      "textureBytes": 106634496,
+      "focused": true,
+      "processMs": 0.567,
+      "drawMs": 9.7133,
+      "engineRenderCpuMs": 2.315999984741211,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3926,
+      "primitives": 194332,
+      "phases": {
+        "waterMs": 0.9619,
+        "unitsMs": 5.0637,
+        "effectsFogMs": 2.2624,
+        "labelsMs": 0.037,
+        "waterPrepareMs": 0.3606,
+        "waterSubmitMs": 0.0961,
+        "waterCoastMs": 0.3085,
+        "waterRipplesMs": 0.1505
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 164070,
+      "PathExpansions": 270014
+    },
+    {
+      "frame": 27859,
+      "wall": 810.0068337,
+      "game": 682.9215,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 166907,
+        "observedShells": 6514,
+        "shotsSinceSample": 7345,
+        "shellsSinceSample": 289,
+        "lastCombatAgeSeconds": 1.6899999991437653e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 18,
+        "heardShells": 12
+      },
+      "managedBytes": 53441728,
+      "residentBytes": 622247936,
+      "textureBytes": 105913600,
+      "focused": true,
+      "processMs": 6.9765,
+      "drawMs": 8.9865,
+      "engineRenderCpuMs": 2.438999891281128,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3608,
+      "primitives": 173460,
+      "phases": {
+        "waterMs": 1.0126,
+        "unitsMs": 5.2452,
+        "effectsFogMs": 1.0386,
+        "labelsMs": 0.1432,
+        "waterPrepareMs": 0.3664,
+        "waterSubmitMs": 0.097,
+        "waterCoastMs": 0.3338,
+        "waterRipplesMs": 0.1543
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 170005,
+      "PathExpansions": 279422
+    },
+    {
+      "frame": 29051,
+      "wall": 840.0171064,
+      "game": 712.71423,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 174215,
+        "observedShells": 6801,
+        "shotsSinceSample": 7308,
+        "shellsSinceSample": 287,
+        "lastCombatAgeSeconds": 1.7600000091988477e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 49,
+        "heardShells": 12
+      },
+      "managedBytes": 44260288,
+      "residentBytes": 623640576,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 7.146,
+      "drawMs": 9.742,
+      "engineRenderCpuMs": 2.316999912261963,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3917,
+      "primitives": 189870,
+      "phases": {
+        "waterMs": 1.0582,
+        "unitsMs": 5.2051,
+        "effectsFogMs": 1.9527,
+        "labelsMs": 0.0752,
+        "waterPrepareMs": 0.3849,
+        "waterSubmitMs": 0.1017,
+        "waterCoastMs": 0.3327,
+        "waterRipplesMs": 0.1524
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 175933,
+      "PathExpansions": 288718
+    },
+    {
+      "frame": 30251,
+      "wall": 870.0120145,
+      "game": 742.8402,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 181655,
+        "observedShells": 7088,
+        "shotsSinceSample": 7440,
+        "shellsSinceSample": 287,
+        "lastCombatAgeSeconds": 1.70999999227206e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 56,
+        "heardShells": 12
+      },
+      "managedBytes": 44676200,
+      "residentBytes": 623738880,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.8634,
+      "drawMs": 9.4338,
+      "engineRenderCpuMs": 2.3910000324249268,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3853,
+      "primitives": 188740,
+      "phases": {
+        "waterMs": 0.98,
+        "unitsMs": 5.0934,
+        "effectsFogMs": 1.8602,
+        "labelsMs": 0.0414,
+        "waterPrepareMs": 0.3617,
+        "waterSubmitMs": 0.0954,
+        "waterCoastMs": 0.312,
+        "waterRipplesMs": 0.1537
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 182012,
+      "PathExpansions": 298274
+    },
+    {
+      "frame": 31459,
+      "wall": 900.005392,
+      "game": 773.03284,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 189048,
+        "observedShells": 7378,
+        "shotsSinceSample": 7393,
+        "shellsSinceSample": 290,
+        "lastCombatAgeSeconds": 2.6999999931831553e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 69,
+        "heardShells": 12
+      },
+      "managedBytes": 44765408,
+      "residentBytes": 624148480,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.5252,
+      "drawMs": 10.521,
+      "engineRenderCpuMs": 2.365000009536743,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 4204,
+      "primitives": 208648,
+      "phases": {
+        "waterMs": 0.9912,
+        "unitsMs": 5.0859,
+        "effectsFogMs": 2.8792,
+        "labelsMs": 0.0975,
+        "waterPrepareMs": 0.3576,
+        "waterSubmitMs": 0.1,
+        "waterCoastMs": 0.3275,
+        "waterRipplesMs": 0.1495
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 187969,
+      "PathExpansions": 307800
+    },
+    {
+      "frame": 32660,
+      "wall": 930.0134602,
+      "game": 803.05884,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 196487,
+        "observedShells": 7665,
+        "shotsSinceSample": 7439,
+        "shellsSinceSample": 287,
+        "lastCombatAgeSeconds": 1.720000000204891e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 220,
+        "heardShells": 10
+      },
+      "managedBytes": 51250208,
+      "residentBytes": 624410624,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.759,
+      "drawMs": 14.6315,
+      "engineRenderCpuMs": 2.502000093460083,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 5414,
+      "primitives": 279184,
+      "phases": {
+        "waterMs": 0.9975,
+        "unitsMs": 5.2239,
+        "effectsFogMs": 6.9278,
+        "labelsMs": 0.0474,
+        "waterPrepareMs": 0.3701,
+        "waterSubmitMs": 0.0995,
+        "waterCoastMs": 0.3223,
+        "waterRipplesMs": 0.1527
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 193909,
+      "PathExpansions": 317122
+    },
+    {
+      "frame": 33859,
+      "wall": 960.0088723,
+      "game": 833.0182,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 203801,
+        "observedShells": 7954,
+        "shotsSinceSample": 7314,
+        "shellsSinceSample": 289,
+        "lastCombatAgeSeconds": 1.6999999957079126e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 101,
+        "heardShells": 12
+      },
+      "managedBytes": 47843904,
+      "residentBytes": 623263744,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.7659,
+      "drawMs": 11.2405,
+      "engineRenderCpuMs": 2.378999948501587,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 4393,
+      "primitives": 220000,
+      "phases": {
+        "waterMs": 0.9869,
+        "unitsMs": 5.2456,
+        "effectsFogMs": 3.521,
+        "labelsMs": 0.0411,
+        "waterPrepareMs": 0.35,
+        "waterSubmitMs": 0.1026,
+        "waterCoastMs": 0.3197,
+        "waterRipplesMs": 0.161
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 199940,
+      "PathExpansions": 326568
+    },
+    {
+      "frame": 35040,
+      "wall": 990.0098898,
+      "game": 862.71094,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 211026,
+        "observedShells": 8238,
+        "shotsSinceSample": 7225,
+        "shellsSinceSample": 284,
+        "lastCombatAgeSeconds": 0.018942100000003848,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 30,
+        "heardShells": 11
+      },
+      "managedBytes": 44497592,
+      "residentBytes": 622362624,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 0.627,
+      "drawMs": 9.1708,
+      "engineRenderCpuMs": 2.2669999599456787,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3680,
+      "primitives": 178180,
+      "phases": {
+        "waterMs": 1.0428,
+        "unitsMs": 5.32,
+        "effectsFogMs": 1.278,
+        "labelsMs": 0.0602,
+        "waterPrepareMs": 0.3752,
+        "waterSubmitMs": 0.11,
+        "waterCoastMs": 0.3504,
+        "waterRipplesMs": 0.1549
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 205869,
+      "PathExpansions": 335962
+    },
+    {
+      "frame": 36186,
+      "wall": 1020.0186603,
+      "game": 892.6703,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 218347,
+        "observedShells": 8525,
+        "shotsSinceSample": 7321,
+        "shellsSinceSample": 287,
+        "lastCombatAgeSeconds": 1.4800000030845695e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 30,
+        "heardShells": 11
+      },
+      "managedBytes": 52046792,
+      "residentBytes": 623607808,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 7.126,
+      "drawMs": 9.5679,
+      "engineRenderCpuMs": 2.3499999046325684,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3760,
+      "primitives": 180944,
+      "phases": {
+        "waterMs": 1.016,
+        "unitsMs": 5.5329,
+        "effectsFogMs": 1.3915,
+        "labelsMs": 0.1004,
+        "waterPrepareMs": 0.3625,
+        "waterSubmitMs": 0.0963,
+        "waterCoastMs": 0.3187,
+        "waterRipplesMs": 0.1538
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 211777,
+      "PathExpansions": 345384
+    },
+    {
+      "frame": 37301,
+      "wall": 1050.0087704,
+      "game": 922.563,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 225741,
+        "observedShells": 8811,
+        "shotsSinceSample": 7394,
+        "shellsSinceSample": 286,
+        "lastCombatAgeSeconds": 1.7900000102599734e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 54,
+        "heardShells": 10
+      },
+      "managedBytes": 49042072,
+      "residentBytes": 616087552,
+      "textureBytes": 106093824,
+      "focused": false,
+      "processMs": 6.963,
+      "drawMs": 11.3146,
+      "engineRenderCpuMs": 2.3499999046325684,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3766,
+      "primitives": 181218,
+      "phases": {
+        "waterMs": 1.4778,
+        "unitsMs": 6.2242,
+        "effectsFogMs": 1.7021,
+        "labelsMs": 0.1012,
+        "waterPrepareMs": 0.5307,
+        "waterSubmitMs": 0.19,
+        "waterCoastMs": 0.4878,
+        "waterRipplesMs": 0.1939
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 217696,
+      "PathExpansions": 354674
+    },
+    {
+      "frame": 38421,
+      "wall": 1080.010707,
+      "game": 952.589,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 233095,
+        "observedShells": 9101,
+        "shotsSinceSample": 7354,
+        "shellsSinceSample": 290,
+        "lastCombatAgeSeconds": 1.6399999822169775e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 81,
+        "heardShells": 13
+      },
+      "managedBytes": 46459888,
+      "residentBytes": 617070592,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.9005,
+      "drawMs": 10.0737,
+      "engineRenderCpuMs": 2.25,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3971,
+      "primitives": 192768,
+      "phases": {
+        "waterMs": 0.9852,
+        "unitsMs": 5.2707,
+        "effectsFogMs": 2.2825,
+        "labelsMs": 0.0617,
+        "waterPrepareMs": 0.3628,
+        "waterSubmitMs": 0.0926,
+        "waterCoastMs": 0.3234,
+        "waterRipplesMs": 0.1507
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 223733,
+      "PathExpansions": 364122
+    },
+    {
+      "frame": 39551,
+      "wall": 1110.0220823,
+      "game": 982.54834,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 240457,
+        "observedShells": 9388,
+        "shotsSinceSample": 7362,
+        "shellsSinceSample": 287,
+        "lastCombatAgeSeconds": 1.799999995455437e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 93,
+        "heardShells": 11
+      },
+      "managedBytes": 43913352,
+      "residentBytes": 616529920,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 6.9182,
+      "drawMs": 10.941,
+      "engineRenderCpuMs": 2.2929999828338623,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 4055,
+      "primitives": 196080,
+      "phases": {
+        "waterMs": 1.046,
+        "unitsMs": 5.2735,
+        "effectsFogMs": 3.007,
+        "labelsMs": 0.0753,
+        "waterPrepareMs": 0.3684,
+        "waterSubmitMs": 0.1045,
+        "waterCoastMs": 0.3577,
+        "waterRipplesMs": 0.1581
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 229706,
+      "PathExpansions": 373644
+    },
+    {
+      "frame": 40664,
+      "wall": 1140.013792,
+      "game": 1012.541,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 247785,
+        "observedShells": 9674,
+        "shotsSinceSample": 7328,
+        "shellsSinceSample": 286,
+        "lastCombatAgeSeconds": 1.699999984339229e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 21,
+        "heardShells": 11
+      },
+      "managedBytes": 48280640,
+      "residentBytes": 616775680,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 7.0914,
+      "drawMs": 9.3221,
+      "engineRenderCpuMs": 2.5220000743865967,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3602,
+      "primitives": 173234,
+      "phases": {
+        "waterMs": 1.0057,
+        "unitsMs": 5.6474,
+        "effectsFogMs": 0.96,
+        "labelsMs": 0.0932,
+        "waterPrepareMs": 0.3594,
+        "waterSubmitMs": 0.1024,
+        "waterCoastMs": 0.3336,
+        "waterRipplesMs": 0.1532
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 235609,
+      "PathExpansions": 382994
+    },
+    {
+      "frame": 41764,
+      "wall": 1170.0107966,
+      "game": 1042.5337,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 255112,
+        "observedShells": 9964,
+        "shotsSinceSample": 7327,
+        "shellsSinceSample": 290,
+        "lastCombatAgeSeconds": 1.7399999933331856e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 14,
+        "heardShells": 13
+      },
+      "managedBytes": 51864720,
+      "residentBytes": 616775680,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 7.0892,
+      "drawMs": 9.3313,
+      "engineRenderCpuMs": 2.385999917984009,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 3596,
+      "primitives": 173124,
+      "phases": {
+        "waterMs": 1.044,
+        "unitsMs": 5.6522,
+        "effectsFogMs": 0.9335,
+        "labelsMs": 0.0967,
+        "waterPrepareMs": 0.3779,
+        "waterSubmitMs": 0.1069,
+        "waterCoastMs": 0.3383,
+        "waterRipplesMs": 0.1608
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 241585,
+      "PathExpansions": 392348
+    },
+    {
+      "frame": 42851,
+      "wall": 1200.0210367,
+      "game": 1072.5264,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 262543,
+        "observedShells": 10250,
+        "shotsSinceSample": 7431,
+        "shellsSinceSample": 286,
+        "lastCombatAgeSeconds": 1.6100000038932194e-05,
+        "longestQuietSeconds": 1.563003000000009
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 136,
+        "heardShells": 12
+      },
+      "managedBytes": 44285752,
+      "residentBytes": 618463232,
+      "textureBytes": 106093824,
+      "focused": true,
+      "processMs": 7.1265,
+      "drawMs": 11.5507,
+      "engineRenderCpuMs": 2.5290000438690186,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 4411,
+      "primitives": 220854,
+      "phases": {
+        "waterMs": 0.9859,
+        "unitsMs": 5.2928,
+        "effectsFogMs": 3.7181,
+        "labelsMs": 0.0413,
+        "waterPrepareMs": 0.3572,
+        "waterSubmitMs": 0.1037,
+        "waterCoastMs": 0.3166,
+        "waterRipplesMs": 0.1508
+      },
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 247626,
+      "PathExpansions": 401850
+    }
+  ],
+  "stepPhasesIncludingWarmup": [
+    {
+      "phase": "replayBefore",
+      "totalMs": 0.42469999999997327,
+      "maxMs": 0.0043,
+      "calls": 32324,
+      "meanMs": 1.3138844202449364e-05
+    },
+    {
+      "phase": "hybridStandby",
+      "totalMs": 170.01770000000928,
+      "maxMs": 0.0321,
+      "calls": 32324,
+      "meanMs": 0.00525979767355554
+    },
+    {
+      "phase": "hybridBaseDefense",
+      "totalMs": 2652.941599999938,
+      "maxMs": 1.0345,
+      "calls": 32324,
+      "meanMs": 0.08207343150599981
+    },
+    {
+      "phase": "hybridGroundOrders",
+      "totalMs": 1299.402999999985,
+      "maxMs": 0.9961,
+      "calls": 32324,
+      "meanMs": 0.04019932557851705
+    },
+    {
+      "phase": "hybridShellEvasion",
+      "totalMs": 12727.4238019115,
+      "maxMs": 5.3299,
+      "calls": 12412416,
+      "meanMs": 0.0010253784438026812
+    },
+    {
+      "phase": "hybridUnitReactions",
+      "totalMs": 24049.375900000185,
+      "maxMs": 6.645,
+      "calls": 32324,
+      "meanMs": 0.7440098966712098
+    },
+    {
+      "phase": "hybridRules",
+      "totalMs": 28196.32380000005,
+      "maxMs": 6.7235,
+      "calls": 32324,
+      "meanMs": 0.8723030503650554
+    },
+    {
+      "phase": "worldSystems",
+      "totalMs": 154469.6610999978,
+      "maxMs": 1462.5647,
+      "calls": 32324,
+      "meanMs": 4.778791643979637
+    },
+    {
+      "phase": "weaponTargetSubset",
+      "totalMs": 24869.265699615968,
+      "maxMs": 0.8623,
+      "calls": 11522174,
+      "meanMs": 0.002158383105446591
+    },
+    {
+      "phase": "units",
+      "totalMs": 97427.33559999967,
+      "maxMs": 12.4277,
+      "calls": 32324,
+      "meanMs": 3.014086610567989
+    },
+    {
+      "phase": "volleyResolution",
+      "totalMs": 59.79560000000093,
+      "maxMs": 0.105,
+      "calls": 32324,
+      "meanMs": 0.0018498824402920719
+    },
+    {
+      "phase": "crowding",
+      "totalMs": 67218.25180000039,
+      "maxMs": 9.1342,
+      "calls": 32324,
+      "meanMs": 2.0795152765746936
+    },
+    {
+      "phase": "officeEntries",
+      "totalMs": 33.289800000006785,
+      "maxMs": 0.3316,
+      "calls": 32324,
+      "meanMs": 0.0010298787278804227
+    },
+    {
+      "phase": "simulation",
+      "totalMs": 319286.9423000006,
+      "maxMs": 1466.2249,
+      "calls": 32324,
+      "meanMs": 9.877705181908198
+    },
+    {
+      "phase": "replayAfter",
+      "totalMs": 0.06420000000000058,
+      "maxMs": 0.0012,
+      "calls": 32324,
+      "meanMs": 1.9861403291672e-06
+    }
+  ],
+  "unitDrawingIncludingWarmup": [
+    {
+      "kind": "Base",
+      "totalMs": 2697.227500000337,
+      "draws": 258288
+    },
+    {
+      "kind": "Tidebreaker",
+      "totalMs": 10899.234299960737,
+      "draws": 2066304
+    },
+    {
+      "kind": "Artillery",
+      "totalMs": 14413.8883998927,
+      "draws": 2582880
+    },
+    {
+      "kind": "Rocket",
+      "totalMs": 13977.965599891473,
+      "draws": 2582880
+    },
+    {
+      "kind": "Tank",
+      "totalMs": 17073.55369994347,
+      "draws": 2324592
+    },
+    {
+      "kind": "Infantry",
+      "totalMs": 12706.216899923895,
+      "draws": 2324592
+    },
+    {
+      "kind": "Harvester",
+      "totalMs": 2883.3216000030293,
+      "draws": 516576
+    },
+    {
+      "kind": "Hornet",
+      "totalMs": 11384.651499954054,
+      "draws": 2066304
+    },
+    {
+      "kind": "Wisp",
+      "totalMs": 11121.359099955906,
+      "draws": 2066304
+    },
+    {
+      "kind": "Refinery",
+      "totalMs": 3453.197500001689,
+      "draws": 329399
+    },
+    {
+      "kind": "PowerPlant",
+      "totalMs": 10906.173600012697,
+      "draws": 1026954
+    },
+    {
+      "kind": "Barracks",
+      "totalMs": 2665.9642000002846,
+      "draws": 256572
+    },
+    {
+      "kind": "Factory",
+      "totalMs": 2703.828400000506,
+      "draws": 252702
+    },
+    {
+      "kind": "Sentinel",
+      "totalMs": 2604.7592000001955,
+      "draws": 251856
+    },
+    {
+      "kind": "DroneBay",
+      "totalMs": 2412.868299999865,
+      "draws": 234391
+    },
+    {
+      "kind": "Turret",
+      "totalMs": 57575.82920000806,
+      "draws": 915559
+    },
+    {
+      "kind": "PhotonArray",
+      "totalMs": 2213.4956999996193,
+      "draws": 208389
+    },
+    {
+      "kind": "ChronoChamber",
+      "totalMs": 583.2497999999877,
+      "draws": 46302
+    },
+    {
+      "kind": "FieldEmitter",
+      "totalMs": 518.8091999999914,
+      "draws": 46302
+    }
+  ],
+  "hash": 1047773444765675257
+}

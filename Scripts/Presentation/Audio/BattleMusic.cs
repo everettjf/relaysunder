@@ -28,11 +28,13 @@ internal sealed class BattleMusic
                 LoopMode=AudioStreamWav.LoopModeEnum.Forward,LoopBegin=0,LoopEnd=MusicSynthesis.Frames };
             var player=new AudioStreamPlayer { Stream=stream,VolumeDb=-80 };
             parent.AddChild(player);
-            player.Play();
             return player;
         }
         Bed=Layer(false);
         Pulse=Layer(true);
+        // Both PCM buffers must exist before playback: synthesizing the second
+        // stem after starting the first would offset their shared musical grid.
+        Bed.Play();Pulse.Play();
     }
 
     public void Update(object currentWorld,double delta,double now,bool running,bool finished,

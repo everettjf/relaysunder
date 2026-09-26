@@ -119,7 +119,7 @@ public partial class Main
                 else if(dragging)
                 {
                     int previousSelection=selected.Count==1?selected.First():-1;
-                    dragging=false;if(!b.ShiftPressed)selected.Clear();
+                    dragging=false;selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
                     var rect=new Rect2(dragStart,b.Position-dragStart).Abs();
                     var candidates=sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive);
                     if(rect.Size.Length()>8){foreach(var u in candidates.Where(u=>!u.Building&&rect.HasPoint(UnitScreen(u))))selected.Add(u.Id);}
@@ -127,6 +127,7 @@ public partial class Main
                     {
                         var hit=b.AltPressed?CycleBuildingPick(candidates,b.Position,previousSelection):PickBattleUnit(candidates,b.Position);
                         if(hit!=null&&(!b.ShiftPressed||!selected.Remove(hit.Id)))selected.Add(hit.Id);
+                        if(hit==null&&selected.Count==0&&PickOffice(b.Position) is {} office)SelectOffice(office);
                         // Red Alert 2: a double click selects every unit of that type on screen.
                         ulong now=Time.GetTicksMsec();
                         if(!b.ShiftPressed&&hit!=null&&!hit.Building&&hit.Id==lastLeftClickUnit&&now-lastLeftClickAt<=DoubleClickWindowMilliseconds&&hit.Team==LocalOwner)
@@ -134,6 +135,7 @@ public partial class Main
                         else if(now-lastLeftClickAt>DoubleClickWindowMilliseconds||hit?.Id!=lastLeftClickUnit)
                         {lastLeftClickAt=now;lastLeftClickUnit=hit?.Id??-1;}
                     }
+                    PlayUnitAcknowledgement("select");
                 }
             }
             if(b.ButtonIndex==MouseButton.Right&&!b.Pressed)

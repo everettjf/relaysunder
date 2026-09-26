@@ -54,6 +54,8 @@ public partial class Main
         scatterControlButton=ButtonAt(sidebar,"Scatter [X]",Vector2.Zero,new(85,26),ScatterOrder);
         strategyButton=ButtonAt(sidebar,"AI strategy",Vector2.Zero,new(131,26),()=>strategyPanel.Visible=!strategyPanel.Visible);
         controlState=LabelAt(sidebar,"",Vector2.Zero,new(268,20),10,muted);
+        evacuateOfficeButton=ButtonAt(sidebar,"Evacuate garrison",Vector2.Zero,new(268,26),EvacuateSelectedOffice);
+        evacuateOfficeButton.Visible=false;
         strategyPanel=Panel(ui,Vector2.Zero,new(268,122),new Color(UiPalette.Surface));strategyPanel.Visible=false;
         LabelAt(strategyPanel,"AI strategy",new(8,6),new(252,22),12);
         foreach(var button in new[]{unitAiLevelButton,retreatPolicyButton,holdControlButton})button.Reparent(strategyPanel);

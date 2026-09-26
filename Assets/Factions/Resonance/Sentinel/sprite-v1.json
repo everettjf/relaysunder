@@ -8,5 +8,13 @@
   "renderer": "Blender Cycles CPU",
   "samples": 48,
   "projectionYRatio": 0.57,
-  "cameraOrthoSize": 6.8
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.4850747692051218,
+    0.7462685143769676
+  ],
+  "weaponPivot": [
+    0.40561063965754723,
+    0.18560921967919197
+  ]
 }

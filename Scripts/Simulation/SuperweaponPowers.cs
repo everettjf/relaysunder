@@ -121,7 +121,7 @@ public sealed partial class Simulation
                 Math.Ceiling(FieldChargeSeconds-Teams[team].FieldCharge));
             return false;
         }
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=GameText.T("Field target must be visible terrain.");return false;}
+        if(!VisiblePowerGround(team,target)){message=GameText.T("Field target must be visible terrain.");return false;}
         Teams[team].FieldCharge=0;Teams[team].FieldChargedAt=-1;
         Fields.Add(new(team,emitter.Id,target,Time,Time+FieldDuration));
         if(Recording)Replay.Add(new ReplayEntry(TickIndex,team,"field:0",emitter.Id,target.X,target.Y,"Field",false));

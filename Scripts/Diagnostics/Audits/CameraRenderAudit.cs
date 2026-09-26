@@ -46,8 +46,22 @@ public partial class Main
                 await AuditPlanetaryCombatReview(combatMap,OS.GetCmdlineUserArgs().Contains("--planetary-combat-short"),Capture);
                 QuitWithAudio();return;
             }
+            if(OS.GetCmdlineUserArgs().Contains("--strike-muzzle-render"))
+            {await AuditStrikeMuzzles(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--air-muzzle-render"))
+            {await AuditAirMuzzles(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--naval-muzzle-render"))
+            {await AuditNavalMuzzles(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--interception-trajectory-render"))
+            {await AuditInterceptionTrajectories(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--defense-combat-render"))
+            {await AuditDefenseCombatRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--faction-roster-render"))
+            {await AuditFactionRosterRendering(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--rotation-render-audit"))
             {await AuditRotationRendering(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--battlefield-transition-render"))
+            {await AuditBattlefieldTransitions(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--coastal-space-render"))
             {await AuditCoastalSpace(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--review-ui-render"))
@@ -80,6 +94,28 @@ public partial class Main
             {if(await AuditCameraClearanceLayoutRender(Capture))return;}
             if(OS.GetCmdlineUserArgs().Contains("--building-cycle-render"))
             {if(await AuditCameraBuildingCycleRender(Capture))return;}
+            if(OS.GetCmdlineUserArgs().Contains("--sustained-combat-render")||OS.GetCmdlineUserArgs().Contains("--weather-combat-render")||OS.GetCmdlineUserArgs().Contains("--sustained-combat-video"))
+            {await AuditSustainedCombat(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--production-route-video"))
+            {await AuditProductionRoutes();QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--movement-feedback-render"))
+            {await AuditMovementFeedback(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--rain-weather-render"))
+            {await AuditRainWeather(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--night-weather-render"))
+            {await AuditNightWeather(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--elevated-projectile-render"))
+            {await AuditElevatedProjectiles(Capture);await AuditElevatedWarheads(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--shore-topology-render"))
+            {await AuditShoreTopology(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--office-variety-render"))
+            {await AuditOfficeVariety(Capture);await AuditOfficeWindows(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--storefront-render"))
+            {await AuditStorefronts(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--destruction-view-render"))
+            {await AuditDestructionView(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--building-state-render"))
+            {await AuditBuildingStates(Capture);await AuditOfficeWindows(Capture);await AuditOfficeCombat(Capture);await AuditOfficeMemory(Capture);await AuditOfficeUi(Capture);await AuditOfficeSiege(Capture);await AuditOfficeAir(Capture);await AuditOfficeNaval(Capture);await AuditOfficePrism(Capture);await AuditOfficePowers(Capture);await AuditOfficeEmp(Capture);await AuditOfficeDefense(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--dense-base-render"))
             {if(await AuditCameraDenseBaseRender(Capture))return;}
             if(OS.GetCmdlineUserArgs().Contains("--command-feedback-render"))
@@ -88,6 +124,8 @@ public partial class Main
             {if(await AuditCameraQueuedRouteRender(Capture))return;}
             if(OS.GetCmdlineUserArgs().Contains("--selection-feedback-render"))
             {if(await AuditCameraSelectionFeedbackRender(Capture))return;}
+            if(OS.GetCmdlineUserArgs().Contains("--landscape-occlusion-render"))
+            {await AuditLandscapeOcclusion(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--planetary-faction-render"))
             {if(await AuditCameraPlanetaryFactionRender(Capture))return;}
             if(OS.GetCmdlineUserArgs().Contains("--air-formation-render")||OS.GetCmdlineUserArgs().Contains("--large-selection-render"))
@@ -788,6 +826,474 @@ public partial class Main
         return false;
     }
 
+    // A native presentation fixture on real city ground. States are authored here;
+    // they are not presented as a natural match or a production-balance test.
+    // Presentation-only authored shots isolate window geometry; rule tests separately
+    // require actual garrison fire to carry the immutable office/slot launch facts.
+    private async Task AuditOfficeWindows(Func<string,Task> capture)
+    {
+        sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+        for(int owner=0;owner<sim.Teams.Length;owner++)for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+            sim.Visible[owner,x,y]=sim.Explored[owner,x,y]=true;
+        RefreshTerrainStyle();
+        foreach(int capacity in new[]{2,4,6})
+        {
+            var office=sim.Offices.First(o=>o.Plot.Capacity==capacity);
+            var center=office.Plot.Position+((Vector2)office.Plot.Footprint-Vector2.One)*.5f;
+            foreach(float zoom in new[]{.85f,1.5f})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;
+                camera.Offset=battleCenter-SurfacePoint(center)+new Vector2(0,70);
+                sim.Shots.Clear();int fronts=0,backs=0;
+                foreach(var direction in new[]{Vector2.Left,Vector2.Right,Vector2.Up,Vector2.Down})
+                for(int slot=0;slot<capacity;slot++)
+                {
+                    var target=center+direction*7;
+                    var shot=new Shot(Simulation.OfficeWindow(office,target),target,false,sim.Time-.025f,
+                        SourceKind:slot%2==0?Kind.Infantry:Kind.Rocket,SourceOfficeId:office.Plot.Id,SourceOfficeSlot:slot);
+                    if(!TryOfficeMuzzle(shot,out var point,out var front,out var item)||
+                        !LandscapeBuildingBounds(item!).HasPoint(point)||
+                        front&&!LandscapeCoversPoint(LandscapeBuildingFrame(item!),LandscapeBuildingBounds(item!),point))
+                        throw new Exception($"Office muzzle outside facade: capacity={capacity} zoom={zoom} slot={slot} direction={direction} point={point}");
+                    if(front)fronts++;else backs++;
+                    sim.Shots.Add(shot);
+                }
+                if(fronts!=capacity*2||backs!=capacity*2)throw new Exception("Office facade visibility classification failed");
+                ulong hash=sim.WorldHash();
+                await capture($"office-windows-{capacity}-{zoom:F2}");
+                if(hash!=sim.WorldHash())throw new Exception("Window projection changed world state");
+            }
+        }
+        GD.Print("OFFICE_WINDOW_RENDER_OK capacities=2/4/6 faces=4 zooms=2 launch-facts/hash-stable");
+    }
+    private async Task AuditOfficeCombat(Func<string,Task> capture)
+    {
+        sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+        var office=sim.Offices.Where(o=>o.Plot.Capacity>=4).OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();
+        void Reveal(){for(int owner=0;owner<sim.Teams.Length;owner++)for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)sim.Visible[owner,x,y]=sim.Explored[owner,x,y]=true;}
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;
+        camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        async Task Frame(string name)
+        {
+            Reveal();RefreshTerrainStyle();ulong hash=sim.WorldHash();
+            for(int i=0;i<3;i++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-combat-"+name);
+            if(sim.WorldHash()!=hash)throw new Exception("Office rendering changed simulation state");
+        }
+        await Frame("neutral");
+        var commands=new BattleCommands(sim);
+        for(int i=0;i<office.Plot.Capacity;i++)
+        {
+            var soldier=sim.Spawn(0,i%2==0?Kind.Infantry:Kind.Rocket,office.Plot.Entrance);Reveal();
+            if(!commands.Execute(new EnterOfficeCommand(0,soldier.Id,office.Plot.Id),out var error))throw new Exception(error);
+            sim.Tick(1f/30);
+        }
+        var tank=sim.Spawn(1,Kind.Tank,office.Plot.Entrance);tank.Hp=100000;Reveal();
+        if(!commands.Execute(new AttackOfficeCommand(1,tank.Id,office.Plot.Id),out var reason))throw new Exception(reason);
+        sim.Tick(1f/30);await Frame("volley");
+        int limit=(int)MathF.Ceiling(office.Health/tank.Variant.Weapon.StructureDamage)*(int)MathF.Ceiling(Combat.Reload(tank)*30)+300;
+        for(int tick=0;tick<limit&&office.Health>office.Plot.MaximumHealth*.5f;tick++)sim.Tick(1f/30);
+        await Frame("damaged");
+        for(int tick=0;tick<limit&&office.Health>office.Plot.MaximumHealth*.22f;tick++)sim.Tick(1f/30);
+        if(!office.Alive)throw new Exception("Office skipped the severe-damage visual fixture");
+        await Frame("critical");
+        for(int tick=0;tick<limit&&office.Alive;tick++)sim.Tick(1f/30);
+        if(office.Alive||!sim.Terrain(Simulation.Cell(office.Plot.Position)))throw new Exception("Office did not collapse into passable rubble");
+        await Frame("rubble");
+        GD.Print($"OFFICE_COMBAT_RENDER_OK capacity={office.Plot.Capacity} collapsed=true snapshots=5");
+    }
+    private async Task AuditOfficeMemory(Func<string,Task> capture)
+    {
+        sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+        var office=sim.Offices.Where(o=>sim.Units.All(u=>u.Position.DistanceTo(o.Plot.Entrance)>15))
+            .OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();
+        var item=sim.Map.Landscape![office.Plot.Id-1];var cell=Simulation.Cell(office.Plot.Position);
+        var scout=sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);sim.RefreshVision();
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;
+        camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        scout.Position=sim.Base(0).Position;sim.RefreshVision();RefreshTerrainStyle();
+        async Task<byte[]> Frame(string name)
+        {
+            RefreshTerrainStyle();ulong hash=sim.WorldHash();
+            // Compare the batched production minimap against the independent per-cell
+            // rule through hidden damage, collapse and rediscovery, for both viewers.
+            foreach(int viewer in new[]{0,-1})
+            {
+                BuildMinimapStates(viewer);
+                for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+                    if(minimapNextStates[y*sim.Width+x]!=MinimapVisibility(x,y,viewer))
+                        throw new Exception($"Batched office minimap differs at {x},{y}, viewer={viewer}, stage={name}");
+            }
+            for(int i=0;i<3;i++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-memory-"+name);
+            if(sim.WorldHash()!=hash)throw new Exception("Office memory drawing mutated the world");
+            using var image=GetViewport().GetTexture().GetImage();
+            using var region=image.GetRegion(new Rect2I(0,0,Math.Min(image.GetWidth(),(int)BattleRight),Math.Min(image.GetHeight(),(int)BattleBottom)));
+            return region.GetData();
+        }
+        var before=await Frame("remembered-intact");
+        int miniBefore=MinimapVisibility(cell.X,cell.Y,0);
+        var streets=cityDistrict.Roads.ToArray();var paving=landscapePaving.SelectMany(p=>p).ToArray();
+        var crossings=cityDistrict.Crossings.SelectMany(c=>c.Stripes).SelectMany(s=>s).ToArray();
+        var enemy=sim.Spawn(1,Kind.Infantry,office.Plot.Entrance);
+        if(!office.TryEnter(enemy,sim.MutableUnits))throw new Exception("Office memory fixture could not garrison");
+        office.ResolveDamage(office.Health*.5f);sim.RefreshVision();
+        var damaged=await Frame("hidden-occupation-damage");
+        if(!before.SequenceEqual(damaged))throw new Exception("Hidden office occupation/damage changed battlefield pixels");
+        foreach(var loss in office.ResolveDamage(office.Health))sim.MutableUnits.Add(loss);
+        for(int x=0;x<office.Plot.Footprint.X;x++)for(int y=0;y<office.Plot.Footprint.Y;y++)sim.Rocks.Remove(cell+new Vector2I(x,y));
+        sim.RefreshVision();var collapsed=await Frame("hidden-collapse");
+        if(!before.SequenceEqual(collapsed)||LandscapeOffice(item)?.Health!=office.Plot.MaximumHealth||MinimapVisibility(cell.X,cell.Y,0)!=miniBefore)
+            throw new Exception("Hidden collapse changed remembered building or minimap");
+        if(!streets.Select(r=>(r.A,r.B)).SequenceEqual(cityDistrict.Roads.Select(r=>(r.A,r.B)))||!paving.SequenceEqual(landscapePaving.SelectMany(p=>p))||
+            !crossings.SequenceEqual(cityDistrict.Crossings.SelectMany(c=>c.Stripes).SelectMany(s=>s)))
+            throw new Exception("Office collapse regenerated civilian streets, crossings or paving");
+        if(!sim.Terrain(cell)||MinimapVisibility(cell.X,cell.Y,-1)==8)
+            throw new Exception("Observer or physical terrain retained a ghost office obstacle");
+        scout.Position=office.Plot.Entrance;sim.RefreshVision();
+        var revealed=await Frame("scouted-rubble");
+        if(LandscapeOffice(item)?.Health!=0||MinimapVisibility(cell.X,cell.Y,0)==8||before.SequenceEqual(revealed))
+            throw new Exception("Returning scout failed to reveal the rubble");
+        GD.Print("OFFICE_MEMORY_RENDER_OK hidden damage/collapse identical battlefield pixels; radar, streets, paving and observer checked; snapshots=4");
+    }
+    private async Task AuditOfficeUi(Func<string,Task> capture)
+    {
+        sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selection.ClearTargets();paused=false;
+        var office=sim.Offices.Where(o=>o.Plot.Capacity==2).OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();
+        var scout=sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);sim.RefreshVision();RefreshTerrainStyle();
+        var item=sim.Map.Landscape![office.Plot.Id-1];
+        void Center(float zoom)
+        {camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);}
+        Vector2 Hit()
+        {
+            var bounds=LandscapeBuildingBounds(item);
+            for(float y=bounds.Position.Y;y<bounds.End.Y;y+=3)for(float x=bounds.Position.X;x<bounds.End.X;x+=3)
+                if(PickOffice(new(x,y))?.Plot.Id==office.Plot.Id)return new(x,y);
+            throw new Exception("Office body has no pickable visible pixels");
+        }
+        void Click(MouseButton button,Vector2 point,bool shift=false,bool control=false)
+        {
+            _UnhandledInput(new InputEventMouseButton{ButtonIndex=button,Pressed=true,Position=point,ShiftPressed=shift,CtrlPressed=control});
+            _UnhandledInput(new InputEventMouseButton{ButtonIndex=button,Pressed=false,Position=point,ShiftPressed=shift,CtrlPressed=control});
+        }
+        async Task Frame(string name)
+        {
+            UpdateEconomyUI();ulong hash=sim.WorldHash();
+            for(int i=0;i<3;i++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-ui-"+name);
+            if(sim.WorldHash()!=hash)throw new Exception("Office UI drawing mutated simulation");
+        }
+        foreach(float zoom in new[]{.8f,1.2f})
+        {
+            Center(zoom);Click(MouseButton.Left,Hit());UpdateEconomyUI();
+            if(selection.OfficeId!=office.Plot.Id||selected.Count!=0||!evacuateOfficeButton.Visible||!evacuateOfficeButton.Disabled)
+                throw new Exception("Office click did not select neutral office with disabled evacuation");
+        }
+        await Frame("neutral");
+        selection.ClearTargets();selected.Add(scout.Id);Click(MouseButton.Right,Hit());
+        if(!sim.Snapshot().OfficeEntries.Any(e=>e.UnitId==scout.Id))throw new Exception("Right-click failed to issue office entry");
+        sim.Tick(1f/30);
+        if(office.Occupants.Count!=1||sim.Get(scout.Id)!=null)throw new Exception("Right-clicked infantry did not enter office");
+        Click(MouseButton.Left,Hit());UpdateEconomyUI();
+        if(evacuateOfficeButton.Disabled||SelectedOffice()?.Occupants!=1)throw new Exception("Owned office cannot evacuate via UI");
+        await Frame("occupied-en");
+        var language=Loc.Language;Loc.SetLanguage(GameLanguage.SimplifiedChinese,ui);await Frame("occupied-zh");
+        if(!selectionHelp.Text.Contains("驻军")||evacuateOfficeButton.Text!="撤离驻军")throw new Exception("Office UI Chinese binding missing");
+        Loc.SetLanguage(language,ui);
+        var second=sim.Spawn(0,Kind.Rocket,office.Plot.Entrance);
+        selection.ClearTargets();selected.Add(second.Id);Click(MouseButton.Right,Hit());sim.Tick(1f/30);
+        var extra=sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);
+        selection.ClearTargets();selected.Add(extra.Id);Click(MouseButton.Right,Hit());
+        if(office.Occupants.Count!=2||sim.Snapshot().OfficeEntries.Any(e=>e.UnitId==extra.Id))throw new Exception("Full office accepted extra entry");
+        Click(MouseButton.Left,Hit());await Frame("full");
+        var ring=WorldAtlas.BuildingPerimeter(Simulation.Cell(office.Plot.Position),office.Plot.Footprint).Where(c=>!sim.Rocks.Contains(c)).ToArray();
+        sim.Rocks.UnionWith(ring);evacuateOfficeButton.EmitSignal(Button.SignalName.Pressed);
+        if(office.Occupants.Count!=2)throw new Exception("Blocked office evacuation lost occupants");
+        sim.Rocks.ExceptWith(ring);extra.Position=sim.Base(0).Position;
+        paused=true;UpdateEconomyUI();evacuateOfficeButton.EmitSignal(Button.SignalName.Pressed);
+        if(!evacuateOfficeButton.Disabled||office.Occupants.Count!=2)throw new Exception("Paused office accepted evacuation");
+        paused=false;UpdateEconomyUI();evacuateOfficeButton.EmitSignal(Button.SignalName.Pressed);
+        if(office.Occupants.Count!=0||sim.Get(scout.Id)==null||sim.Get(second.Id)==null)throw new Exception("Evacuation button did not restore both occupants");
+        await Frame("evacuated");
+        var tank=sim.Spawn(0,Kind.Tank,office.Plot.Entrance);selection.ClearTargets();selected.Add(tank.Id);
+        Click(MouseButton.Right,Hit(),shift:true);
+        if(sim.Snapshot().OfficeAttacks.Any(e=>e.UnitId==tank.Id))throw new Exception("Unsupported queued office order replaced current task");
+        Click(MouseButton.Right,Hit());
+        if(!sim.Snapshot().OfficeAttacks.Any(e=>e.UnitId==tank.Id))throw new Exception("Tank right-click did not attack neutral office");
+        sim.Tick(1f/30);
+        if(office.Health>=office.Plot.MaximumHealth)throw new Exception("UI office attack did not cause real damage");
+        Click(MouseButton.Left,Hit());SelectAll();UpdateEconomyUI();
+        if(selection.OfficeId!=-1||evacuateOfficeButton.Visible)throw new Exception("Army selection retained stale office controls");
+        GD.Print("OFFICE_UI_RENDER_OK left/right input, 2 zooms, bilingual controls, capacity, blocked/paused evacuation, tank attack, selection cleanup; snapshots=5");
+    }
+    private async Task AuditOfficeDefense(Func<string,Task> capture)
+    {
+        foreach(var kind in new[]{Kind.Turret,Kind.PhotonArray})
+        {
+            var fixture=OfficeGarrisonTests.DefenseFixture(kind);sim=fixture.World;
+            var office=fixture.Office;var tower=fixture.Tower;selection.ClearTargets();selected.Add(tower.Id);RefreshTerrainStyle();
+            camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+            using(var click=new InputEventMouseButton{ButtonIndex=MouseButton.Right,Position=SurfacePoint(office.Plot.Entrance)})
+                IssueOfficeOrder(battle.Queries.Office(0,office.Plot.Id)??throw new Exception("Office query missing"),click,false);
+            if(!sim.Snapshot().OfficeAttacks.Any(a=>a.UnitId==tower.Id&&a.OfficeId==office.Plot.Id))throw new Exception("Selected building office command was not submitted");
+            var start=tower.Position;
+            for(int i=0;i<60&&office.Health==office.Plot.MaximumHealth;i++)sim.Tick(1f/30);
+            if(office.Health==office.Plot.MaximumHealth||tower.Position!=start)throw new Exception("Defensive office attack moved or failed");
+            selection.ClearTargets();selection.OfficeId=office.Plot.Id;UpdateEconomyUI();ulong hash=sim.WorldHash();
+            for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-defense-"+kind);
+            if(sim.WorldHash()!=hash)throw new Exception("Office defense drawing changed simulation");
+        }
+        GD.Print("OFFICE_DEFENSE_RENDER_OK selected tower command adapter, immobility and damage; snapshots=2");
+    }
+    private async Task AuditOfficeEmp(Func<string,Task> capture)
+    {
+        var fixture=OfficeGarrisonTests.EmpFixture();sim=fixture.World;var office=fixture.Office;
+        selection.ClearTargets();RefreshTerrainStyle();selection.OfficeId=office.Plot.Id;
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        if(!new BattleCommands(sim).Execute(new PowerCommand(0,BattlePower.Support,office.Plot.Entrance),out var error))throw new Exception(error);
+        for(int i=0;i<100&&office.DisabledUntil==0;i++)sim.Tick(1f/30);
+        if(office.DisabledUntil<=sim.Time)throw new Exception("Native EMP did not activate");
+        foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+        {
+            Loc.SetLanguage(language,ui);UpdateEconomyUI();
+            if(!selectionHelp.Text.Contains(Loc.T("EMP")))throw new Exception("Office EMP status missing from selected building");
+            ulong hash=sim.WorldHash();
+            for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-emp-"+(language==GameLanguage.English?"en":"zh"));
+            if(sim.WorldHash()!=hash)throw new Exception("Office EMP UI changed simulation");
+        }
+        Loc.SetLanguage(GameLanguage.English,ui);
+        GD.Print("OFFICE_EMP_RENDER_OK actual activation, bilingual status and read-only drawing; snapshots=2");
+    }
+    private async Task AuditOfficePowers(Func<string,Task> capture)
+    {
+        var fixture=OfficeGarrisonTests.PrismFixture(8);sim=fixture.World;var office=fixture.Office;
+        sim.MutableUnits.Remove(fixture.Prism);selection.ClearTargets();RefreshTerrainStyle();
+        var resident=sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);resident.Cooldown=100;
+        if(!office.TryEnter(resident,sim.MutableUnits))throw new Exception("Power office fixture ingress failed");
+        var center=office.Plot.Position+((Vector2)office.Plot.Footprint-Vector2.One)*.5f;
+        var emitter=sim.Spawn(0,Kind.FieldEmitter,sim.Base(0).Position+new Vector2(4,0));
+        sim.Fields.Add(new(0,emitter.Id,center,0,10));sim.RefreshVision();selection.OfficeId=office.Plot.Id;
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        async Task Frame(string phase)
+        {
+            UpdateEconomyUI();ulong hash=sim.WorldHash();
+            for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-powers-"+phase);
+            if(sim.WorldHash()!=hash)throw new Exception("Power office drawing changed simulation");
+        }
+        sim.DetonateWarhead(new(1,Vector2.Zero,center,0,0,true,true));
+        if(office.Health!=office.Plot.MaximumHealth)throw new Exception("Field failed to protect office");
+        await Frame("protected");
+        sim.Fields.Clear();sim.Blasts.Clear();
+        sim.DetonateWarhead(new(1,Vector2.Zero,center,0,0,true,true));sim.RefreshVision();
+        if(office.Health>=office.Plot.MaximumHealth)throw new Exception("Office remains immune after field removal");
+        await Frame("damaged");
+        GD.Print("OFFICE_POWERS_RENDER_OK fielded and unprotected office blast; snapshots=2");
+    }
+    private async Task AuditOfficePrism(Func<string,Task> capture)
+    {
+        var fixture=OfficeGarrisonTests.PrismFixture();sim=fixture.World;
+        var office=fixture.Office;var prism=fixture.Prism;selection.ClearTargets();RefreshTerrainStyle();
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        if(!new BattleCommands(sim).Execute(new AttackOfficeCommand(0,prism.Id,office.Plot.Id),out var error))throw new Exception(error);
+        async Task Frame(string phase)
+        {
+            UpdateEconomyUI();ulong hash=sim.WorldHash();
+            for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-prism-"+phase);
+            if(sim.WorldHash()!=hash)throw new Exception("Prism office drawing changed simulation");
+        }
+        for(int i=0;i<12;i++)sim.Tick(1f/30);
+        if(prism.PhotonCharge<=0||office.Health!=office.Plot.MaximumHealth)throw new Exception("Office prism charge missing or premature damage");
+        await Frame("charge");
+        for(int i=0;i<40&&office.Health==office.Plot.MaximumHealth;i++)sim.Tick(1f/30);
+        if(office.Health==office.Plot.MaximumHealth||!sim.Shots.Any(s=>s.SourceKind==Kind.PrismTank))throw new Exception("Office prism beam missing");
+        await Frame("beam");
+        GD.Print("OFFICE_PRISM_RENDER_OK wind-up and structural beam; snapshots=2");
+    }
+    private async Task AuditOfficeNaval(Func<string,Task> capture)
+    {
+        var fixture=OfficeGarrisonTests.NavalFixture();sim=fixture.World;
+        var office=fixture.Office;var ship=fixture.Ship;selection.ClearTargets();RefreshTerrainStyle();
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+        async Task Frame(string phase)
+        {
+            UpdateEconomyUI();ulong hash=sim.WorldHash();
+            for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await capture("office-naval-"+phase);
+            if(sim.WorldHash()!=hash)throw new Exception("Naval office drawing changed simulation");
+        }
+        await Frame("approach");
+        for(int i=0;i<900&&office.Health==office.Plot.MaximumHealth;i++)
+        {
+            sim.Tick(1f/30);
+            if(!sim.SeaWalkable(Simulation.Cell(ship.Position)))throw new Exception("Office frigate crossed land");
+        }
+        if(office.Health==office.Plot.MaximumHealth)throw new Exception("Office frigate never fired");
+        await Frame("strike");
+        GD.Print("OFFICE_NAVAL_RENDER_OK natural coast, water-only voyage, structural hit; snapshots=2");
+    }
+    private async Task AuditOfficeAir(Func<string,Task> capture)
+    {
+        foreach(var kind in new[]{Kind.Hornet,Kind.Marauder,Kind.Skyhammer})
+        {
+            sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+            sim.MutableUnits.RemoveAll(u=>!u.Building);selection.ClearTargets();
+            var office=sim.Offices.Where(o=>sim.Units.All(u=>u.Position.DistanceTo(o.Plot.Entrance)>15))
+                .OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();
+            sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);
+            var aircraft=sim.Spawn(0,kind,office.Plot.Entrance);sim.RefreshVision();RefreshTerrainStyle();
+            camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+            if(!new BattleCommands(sim).Execute(new AttackOfficeCommand(0,aircraft.Id,office.Plot.Id),out var error))throw new Exception(error);
+            for(int i=0;i<300&&office.Health==office.Plot.MaximumHealth;i++)sim.Tick(1f/30);
+            if(office.Health>=office.Plot.MaximumHealth||!sim.Shots.Any(s=>s.SourceKind==kind&&s.FromAir))throw new Exception("Office air strike missing damage or air visual source");
+            async Task Frame(string phase)
+            {
+                UpdateEconomyUI();ulong hash=sim.WorldHash();
+                for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+                await capture($"office-air-{kind}-"+phase);
+                if(sim.WorldHash()!=hash)throw new Exception("Air strike drawing changed simulation");
+            }
+            await Frame("strike");
+            if(kind==Kind.Skyhammer)
+            {
+                var start=aircraft.Position;float health=office.Health;
+                for(int i=0;i<25;i++)sim.Tick(1f/30);
+                if(aircraft.Position.DistanceTo(start)<.5f||office.Health!=health)throw new Exception("Bomber failed to fly away without repeated damage");
+                await Frame("pass");
+            }
+        }
+        GD.Print("OFFICE_AIR_RENDER_OK air-to-ground strikes and actual bomber displacement; snapshots=4");
+    }
+    private async Task AuditOfficeSiege(Func<string,Task> capture)
+    {
+        foreach(var kind in new[]{Kind.Artillery,Kind.Atlas})
+        {
+            sim=new Simulation(21,officeGarrisons:true){ComputerEnabled=false};
+            sim.MutableUnits.RemoveAll(u=>!u.Building);selection.ClearTargets();
+            var office=sim.Offices.Where(o=>sim.Units.All(u=>u.Position.DistanceTo(o.Plot.Entrance)>15))
+                .OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();
+            sim.Spawn(0,Kind.Infantry,office.Plot.Entrance);
+            var weapon=sim.Spawn(0,kind,office.Plot.Entrance);sim.RefreshVision();RefreshTerrainStyle();
+            camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(office.Plot.Position)+new Vector2(0,35);
+            if(!new BattleCommands(sim).Execute(new AttackOfficeCommand(0,weapon.Id,office.Plot.Id),out var error))throw new Exception(error);
+            for(int i=0;i<1000&&sim.Shells.Count==0;i++)sim.Tick(1f/30);
+            var shell=sim.Shells.FirstOrDefault()??throw new Exception("Office siege never launched");
+            while(sim.Time<(shell.Fired+shell.Impact)*.5f)sim.Tick(1f/30);
+            if(office.Health!=office.Plot.MaximumHealth||!sim.Shells.Contains(shell))throw new Exception("Office siege damaged target before flight completed");
+            async Task Frame(string name)
+            {
+                UpdateEconomyUI();ulong hash=sim.WorldHash();
+                for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+                await capture($"office-siege-{kind}-"+name);
+                if(sim.WorldHash()!=hash)throw new Exception("Siege drawing changed office simulation");
+            }
+            await Frame("flight");
+            while(sim.Time<shell.Impact)sim.Tick(1f/30);
+            if(office.Health>=office.Plot.MaximumHealth)throw new Exception("Office siege impact caused no damage");
+            await Frame("impact");
+        }
+        GD.Print("OFFICE_SIEGE_RENDER_OK artillery/cruise flight and impact; snapshots=4");
+    }
+    private async Task AuditBuildingStates(Func<string,Task> Capture)
+    {
+        sim=new Simulation(21){ComputerEnabled=false,Time=4};
+        sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+        terrainGeometry.Invalidate();RefreshTerrainStyle();
+        var anchor=ScenicAnchor(sim.Map,2)+new Vector2(-7,-7);
+        var factories=new List<Unit>();
+        for(int i=0;i<3;i++)
+        {
+            var preferred=anchor+new Vector2((i-1)*6,-(i-1)*6);
+            var position=(from dx in Enumerable.Range(-5,11) from dy in Enumerable.Range(-5,11)
+                          let point=preferred+new Vector2(dx,dy)
+                          where sim.Terrain(Simulation.Cell(point))&&sim.ElevationAt(Simulation.Cell(point))==0
+                          where sim.Units.All(u=>!u.Alive||u.Position.DistanceTo(point)>4)
+                          orderby point.DistanceSquaredTo(preferred) select point).First();
+            var unit=sim.Spawn(LocalOwner,Kind.Factory,position);unit.Faction=Factions.Playable[i];
+            unit.Hp=unit.MaxHp;factories.Add(unit);
+        }
+        var plants=new List<Unit>();
+        for(int i=0;i<5;i++)plants.Add(sim.Spawn(LocalOwner,Kind.PowerPlant,sim.Base(LocalOwner).Position+new Vector2(i*3,4)));
+        for(int owner=0;owner<sim.Teams.Length;owner++)for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+            sim.Visible[owner,x,y]=sim.Explored[owner,x,y]=true;
+        camera.Zoom=1.2f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(anchor);
+        async Task Frame(string name)
+        {
+            ulong hash=sim.WorldHash();
+            for(int i=0;i<3;i++)
+            {await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            await Capture($"building-state-{camera.Zoom:F1}-"+name);
+            if(sim.WorldHash()!=hash)throw new Exception("Building state drawing changed simulation state");
+            foreach(var unit in factories.Where(u=>u.Alive&&CanView(u)))
+                if(!buildingVisualStates.ContainsKey(unit.Id))throw new Exception("Visible building has no state");
+            // The growing construction body must preserve the established full-outline
+            // picking contract, including blueprinted portions of a faction silhouette.
+            foreach(var unit in factories.Where(u=>u.Alive&&u.Team==LocalOwner))
+            {
+                var bounds=BuildingSprite(unit.Kind,unit.Faction).Bounds;
+                var hit=(from x in Enumerable.Range(0,(int)bounds.Size.X/4)
+                         from y in Enumerable.Range(0,(int)bounds.Size.Y/4)
+                         let point=UnitScreen(unit)+(bounds.Position+new Vector2(x*4,y*4))*camera.Zoom
+                         where BattleHit(unit,point) select (Vector2?)point).FirstOrDefault();
+                if(hit is not {} hitPoint)throw new Exception("Building lost its pickable silhouette");
+                using var press=new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=hitPoint};
+                using var release=new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=false,Position=hitPoint};
+                _UnhandledInput(press);_UnhandledInput(release);
+                if(!selected.Contains(unit.Id))throw new Exception("Building state prevented selection");
+            }
+            selected.Clear();
+        }
+        void Require(System.Func<BuildingVisualState,bool> predicate,string message)
+        {if(factories.Any(u=>!predicate(buildingVisualStates[u.Id])))throw new Exception(message);}
+        foreach(float zoom in new[]{.8f,1.2f})
+        {
+            camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(anchor);
+            foreach(var plant in plants)plant.Hp=plant.MaxHp;
+            foreach(var unit in factories)
+            {
+                unit.Team=LocalOwner;unit.Hp=unit.MaxHp;unit.Construction=0;unit.DisabledUntil=0;
+                unit.RepairEnabled=false;unit.Queue.Clear();
+                var cell=Simulation.Cell(unit.Position);sim.Visible[LocalOwner,cell.X,cell.Y]=true;
+            }
+            foreach(float progress in new[]{.15f,.6f})
+            {
+                foreach(var unit in factories)unit.Construction=Content.Get(unit.Kind).Seconds*(1-progress);
+                await Frame($"construction-{progress:F2}");
+                Require(s=>Mathf.Abs(s.Completion-progress)<.001f&&s.Damage==0,"Construction state mismatch");
+            }
+            foreach(var unit in factories)unit.Construction=0;
+            await Frame("idle");Require(s=>s.Completion==1&&!s.Working&&!s.LowPower,"Idle state mismatch");
+            foreach(var unit in factories)unit.Queue.Add(new Production(Kind.Tank){Remaining=Content.Get(Kind.Tank).Seconds*.6f});
+            await Frame("working");Require(s=>s.Working&&!s.LowPower&&Mathf.Abs(s.Progress-.4f)<.001f,"Working state mismatch");
+            foreach(var plant in plants)plant.Hp=0;
+            await Frame("low-power");Require(s=>s.LowPower&&s.Working,"Low power should slow production, not show it stopped");
+            foreach(var unit in factories)unit.DisabledUntil=sim.Time+10;
+            await Frame("blackout");Require(s=>s.Offline&&!s.Working,"Blackout work lamps remained active");
+            foreach(var unit in factories){unit.DisabledUntil=0;unit.Queue.Clear();unit.Hp=unit.MaxHp*.28f;unit.RepairEnabled=true;}
+            sim.Teams[LocalOwner].Credits=1000;
+            await Frame("repair");Require(s=>s.Damage>.7f&&s.Repairing,"Damage/repair state mismatch");
+            sim.Teams[LocalOwner].Credits=0;
+            await Frame("repair-unfunded");Require(s=>!s.Repairing,"Unfunded repair showed active work");
+            foreach(var unit in factories){unit.Team=1;unit.Queue.Add(new Production(Kind.Tank));}
+            await Frame("enemy-visible");Require(s=>!s.Working&&!s.Repairing&&!s.LowPower&&s.Progress==0,"Enemy private production leaked");
+            foreach(var unit in factories)
+            {var cell=Simulation.Cell(unit.Position);sim.Visible[LocalOwner,cell.X,cell.Y]=false;}
+            await Frame("enemy-hidden");
+            if(factories.Any(u=>buildingVisualStates.ContainsKey(u.Id)))throw new Exception("Hidden building retained visible effects");
+            foreach(var unit in factories){unit.Team=LocalOwner;unit.Hp=0;}
+            await Frame("destroyed");
+            if(factories.Any(u=>buildingVisualStates.ContainsKey(u.Id)))throw new Exception("Destroyed building retained active effects");
+        }
+        GD.Print("BUILDING_STATES_OK three faction factories, 11 states at two zooms, selection/visibility/private data/repair funds/hash checks");
+    }
+
     private async Task<bool> AuditCameraBuildingCycleRender(Func<string,Task> Capture)
     {
         sim=new Simulation(expandedMap:false){ComputerEnabled=false};sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();selected.Clear();
@@ -873,6 +1379,90 @@ public partial class Main
         sim.Order(tank,"move",-1,new Vector2(10,10),"Route reset",true);
         if(tank.Orders.Count!=0)throw new Exception("Plain order did not clear numbered plan");
         GD.Print("QUEUED_ROUTE_RENDER_OK four numbered goals for one unit, clean formation and plain-order reset");QuitWithAudio();return true;
+    }
+
+    // Uses actual authored tower footprints, opaque atlas pixels and legal terrain cells.
+    // Mouse events enter the normal input handler; this is a scripted native audit,
+    // not an OS-level manual usability test. Rendering remains on the game thread.
+    private async Task AuditLandscapeOcclusion(Func<string,Task> Capture)
+    {
+        GetWindow().GrabFocus();
+        async Task Frame(string name)
+        {
+            for(int i=0;i<3;i++)
+            {
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);QueueRedraw();
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
+            await Capture(name);
+        }
+        void Click(Vector2 point,MouseButton button)
+        {
+            using var press=new InputEventMouseButton{ButtonIndex=button,Pressed=true,Position=point};
+            using var release=new InputEventMouseButton{ButtonIndex=button,Pressed=false,Position=point};
+            _UnhandledInput(press);_UnhandledInput(release);
+        }
+        foreach(int mapIndex in new[]{13,20,21})
+        {
+            sim=new Simulation(mapIndex){ComputerEnabled=false};
+            sim.MutableUnits.RemoveAll(u=>!u.Building);selected.Clear();
+            running=true;paused=false;menu.Hide();mapPicker.Hide();participantLobby.Hide();
+            terrainGeometry.Invalidate();RefreshTerrainStyle();
+            camera.Zoom=1;camera.Offset=Vector2.Zero;
+            var candidates=from item in landscape
+                           where item.Kind==LandscapeObjectKind.Tower
+                           from dx in Enumerable.Range(-5,9)
+                           from dy in Enumerable.Range(-5,9)
+                           let position=item.Position+new Vector2(dx,dy)
+                           let cell=Simulation.Cell(position)
+                           where sim.Terrain(cell)&&sim.ElevationAt(cell)==0
+                           where cell.X+cell.Y<item.Position.X+item.Position.Y+item.Footprint.X+item.Footprint.Y
+                           where LandscapeCoversPoint(LandscapeBuildingFrame(item),LandscapeBuildingBounds(item),SurfacePoint(position)-new Vector2(0,12))
+                           orderby position.DistanceSquaredTo(sim.RelayPosition)
+                           select position;
+            var positions=candidates.Take(1).ToArray();
+            if(positions.Length==0)throw new Exception($"No legal occlusion fixture on map {mapIndex}");
+            var tank=sim.Spawn(LocalOwner,Kind.Tank,positions[0]);sim.RefreshVision();
+            for(int owner=0;owner<sim.Teams.Length;owner++)
+            for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
+                sim.Visible[owner,x,y]=sim.Explored[owner,x,y]=true;
+            foreach(float zoom in new[]{.4f,.8f,1.2f,2.5f})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;
+                camera.Offset=battleCenter-UnitScreen(tank);
+                selected.Clear();GetViewport().WarpMouse(new Vector2(BattleRight+40,100));
+                string prefix=$"occlusion-{mapIndex}-{zoom:F1}";
+                await Frame(prefix+"-solid");
+                if(landscapeOccludedUnits.Count!=0)throw new Exception("Unfocused scenery stayed transparent");
+                Click(UnitScreen(tank),MouseButton.Left);
+                if(!selected.Contains(tank.Id))throw new Exception("Click failed to select the occluded tank");
+                await Frame(prefix+"-selected");
+                if(!landscapeOccludedUnits.Contains(tank.Id))throw new Exception("Selected tank did not fade its occluder");
+                selected.Clear();GetViewport().WarpMouse(UnitScreen(tank));
+                await Frame(prefix+"-hover");
+                if(!landscapeOccludedUnits.Contains(tank.Id))throw new Exception($"Hover did not expose the friendly tank: pointer={GetViewport().GetMousePosition()} unit={UnitScreen(tank)} focus={landscapeFocusUnits.Count} window={GetWindow().Size} view={ScreenSize}");
+                GetViewport().WarpMouse(new Vector2(BattleRight+40,100));
+                selected.Add(tank.Id);
+                using var move=new InputEventKey{Keycode=Key.M,Pressed=true};_UnhandledInput(move);
+                var destination=(from dx in Enumerable.Range(-3,7)
+                                 from dy in Enumerable.Range(-3,7)
+                                 let point=tank.Position+new Vector2(dx,dy)
+                                 where point.DistanceSquaredTo(tank.Position)>=4&&sim.CanMoveTo(tank,point)
+                                 where sim.ElevationAt(Simulation.Cell(point))==0&&sim.FindPath(tank.Position,point).Count>0
+                                 orderby point.DistanceSquaredTo(tank.Position)
+                                 select point).First();
+                Click(SurfacePoint(destination),MouseButton.Left);
+                if(tank.CurrentAction!=UnitAction.Move||tank.Goal.DistanceTo(destination)>.1f)
+                    throw new Exception($"Occluded tank did not receive its movement order: {tank.CurrentAction} {tank.Goal}");
+                // An enemy at the same projected location must never drive building fading.
+                tank.Team=1;sim.Visible[LocalOwner,(int)tank.Position.X,(int)tank.Position.Y]=false;
+                await Frame(prefix+"-hidden-enemy");
+                if(landscapeOccludedUnits.Count!=0||CanView(tank))throw new Exception("Hidden enemy leaked through scenery");
+                tank.Team=LocalOwner;sim.Visible[LocalOwner,(int)tank.Position.X,(int)tank.Position.Y]=true;
+            }
+            GD.Print($"LANDSCAPE_OCCLUSION_MAP_OK map={mapIndex} position={tank.Position} zooms=4 selected/hover/clear/hidden/order");
+        }
+        GD.Print("LANDSCAPE_OCCLUSION_OK 3 authored maps, 4 zooms, scripted selection and movement, hidden enemy exclusion");
     }
 
     private async Task<bool> AuditCameraSelectionFeedbackRender(Func<string,Task> Capture)
@@ -1273,6 +1863,20 @@ public partial class Main
             await Capture("early-air-warning-"+language);
             if(!coreAlertButton.Visible||sim.Base(0).Hp!=sim.Base(0).MaxHp)throw new Exception("Early warning required core damage");
         }
+        var participants=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with
+            {Controller=p.Id==3?ParticipantController.LocalHuman:ParticipantController.Computer}));
+        sim=new Simulation(participants:participants){ComputerEnabled=false};ResetCoreAlerts();ResetBattleCamera();
+        sim.Spawn(0,Kind.Hornet,sim.Base(3).Position+new Vector2(5,0));sim.RefreshVision();
+        foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+        {
+            Loc.SetLanguage(language,ui);UpdateCoreAlert();
+            if(!coreAlertButton.Visible||homeThreat!=HomeThreat.Aircraft)throw new Exception("Seat-four threat missing in native render");
+            coreAlertButton.EmitSignal(Button.SignalName.Pressed);
+            await Capture("seat-four-core-warning-"+language);
+        }
+        battle.Commands.Execute(new SurrenderCommand(3),out _);UpdateCoreAlert();
+        if(coreAlertButton.Visible)throw new Exception("Eliminated player warning persisted in native render");
+        await Capture("eliminated-core-warning-cleared");
         GD.Print("CORE_ALERT_RENDER_OK");await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return true;
     }
 

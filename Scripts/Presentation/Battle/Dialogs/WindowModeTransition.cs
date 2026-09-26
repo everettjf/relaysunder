@@ -49,8 +49,10 @@ public partial class Main
                 var usable=DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
                 if(usable.Size.X>0&&usable.Size.Y>0)
                 {
-                    int height=Math.Max(1,(int)Math.Min(usable.Size.Y*.85,usable.Size.X*.85/1.6));
-                    window.Size=new Vector2I((int)(height*1.6),height);
+                    // Use the current monitor's usable area (excluding system bars). The responsive
+                    // canvas supports its aspect ratio; a fixed 16:10 fit wastes wide-screen space.
+                    window.Size=new Vector2I(Math.Max(1,(int)(usable.Size.X*.95)),
+                        Math.Max(1,(int)(usable.Size.Y*.95)));
                     window.Position=usable.Position+(usable.Size-window.Size)/2;
                 }
             }

@@ -2,11 +2,19 @@
   "version": 1,
   "faction": "Bastion",
   "unit": "PhotonArray",
-  "width": 159,
-  "height": 215,
+  "width": 158,
+  "height": 214,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
   "samples": 48,
   "projectionYRatio": 0.57,
-  "cameraOrthoSize": 6.8
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.5759494878068755,
+    0.6168223407781013
+  ],
+  "weaponPivot": [
+    0.2684660561477082,
+    0.6309598494912976
+  ]
 }

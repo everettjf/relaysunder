@@ -24,7 +24,7 @@ public partial class Main
         }
         if(!groups.TryGetValue(group,out var ids)){lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} is empty. Ctrl/Cmd + {0} stores selection.",group+1);return;}
         var members=ids.Select(sim.Get).Where(u=>u!=null&&u.Alive&&u.Team==LocalOwner).Select(u=>u!).ToArray();
-        selected.Clear();foreach(var unit in members)selected.Add(unit.Id);
+        selection.ClearTargets();foreach(var unit in members)selected.Add(unit.Id);
         bool focus=lastRecalledGroup==group&&now>=lastGroupRecallAt&&now-lastGroupRecallAt<=400;
         if(focus&&members.Length>0)
         {
@@ -33,6 +33,7 @@ public partial class Main
         }
         lastRecalledGroup=group;lastGroupRecallAt=now;
         lastEvent=members.Length==0?Loc.F("Group {0} has no surviving units.",group+1):Loc.F("Group {0} / {1} selected. Double-tap {0} to locate.",group+1,members.Length);
+        PlayUnitAcknowledgement("select");
         ShowSelectionFeedback(Loc.F("Group {0} selected: {1}",group+1,members.Length));
     }
 }

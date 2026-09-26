@@ -21,6 +21,8 @@ internal interface IBattleUnitArt
     void DrawSelectionMarker(Unit unit,Vector2 point);
     void DrawContactShadow(Unit unit);
     void DrawBuildingSprite(Kind kind,Vector2 point,Color color,Faction faction);
+    void DrawBuildingBody(Unit unit,Vector2 point,Color tint);
+    void DrawBuildingActivity(Unit unit,Vector2 point);
     bool DrawRenderedBody(Unit unit,Vector2 point,Color color);
     bool DrawFactionTank(Unit unit,Vector2 point,Color color);
     bool DrawCachedTank(Unit unit,Vector2 point,Color color);
@@ -104,11 +106,12 @@ internal sealed class BattleRenderer
             else if(u.Kind is Kind.Harvester or Kind.Medic)art.DrawUtilityVehicle(u,p,color);
             else if(u.Kind is Kind.Wisp or Kind.Hornet or Kind.Skyhammer or Kind.Marauder or Kind.Lifter){art.DrawWisp(u,p,color);if(u.Kind==Kind.Hornet)art.DrawSignalFocus(u,p,color);}
             else if(u.Kind==Kind.Base)
-            {art.DrawBuildingSprite(Kind.Base,p,u.Faction==Faction.Legacy&&u.Team!=localOwner?new Color(1,.75f,.68f):Colors.White,u.Faction);canvas.DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
+            {art.DrawBuildingBody(u,p,u.Faction==Faction.Legacy&&u.Team!=localOwner?new Color(1,.75f,.68f):Colors.White);canvas.DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)art.DrawStructure(u,p,color);
             else if(u.Kind is Kind.Infantry or Kind.Rocket){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
             else metrics.missingBodyRenderers?.Add(u.Kind);
 
+            if(u.Building)art.DrawBuildingActivity(u,p);
             if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));
             if(metrics.profileUnitDrawing)

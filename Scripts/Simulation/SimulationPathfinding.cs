@@ -274,6 +274,14 @@ public sealed partial class Simulation
         }
         return true;
     }
+    // Ground/sea routes end at cell centers; blocked ground goals use Approach's adjacent
+    // cell. Empty failed routes elsewhere must not be mistaken for arrival. Air goals are exact.
+    private bool ReachedMovementDestination(Unit unit)
+    {
+        if(unit.Airborne)return unit.Position.DistanceTo(unit.Goal)<=.6f;
+        var here=Cell(unit.Position);var goal=Cell(unit.Goal);
+        return here==goal||!unit.Seaborne&&!Walkable(goal)&&(here-goal).LengthSquared()==1;
+    }
     public Vector2 Approach(Vector2 goal,Vector2 from)
     {
         if(Walkable(Cell(goal)))return Cell(goal);
@@ -294,6 +302,10 @@ public sealed partial class Simulation
     private void RequestPath(Unit u)
     {
         if(u.Building)return;
+        // Holding units have no movement request. Construction may refresh every unit,
+        // and a stop order can supersede a deferred move before its budget slot arrives.
+        if(u.CurrentAction==UnitAction.Hold)
+        {u.Path.Clear();pendingRepathGoals.Remove(u.Id);return;}
         if(StationaryArmorEnabled)u.BraceTimer=0;
         // Air movement is a single destination point, so there is nothing to compute or defer: keeping it
         // immediate preserves the behaviour aircraft had before burst smoothing existed.
@@ -302,6 +314,9 @@ public sealed partial class Simulation
         {
             repathBudget--;pendingRepathGoals.Remove(u.Id);ComputePath(u);return;
         }
+        // The old route belongs to the superseded goal. Keeping it would make the
+        // unit move the wrong way and DrainRepaths skip the new request as already routed.
+        u.Path.Clear();
         var cell=Cell(u.Goal);
         if(!pendingRepathGoals.ContainsKey(u.Id))pendingRepathOrder.Enqueue(u.Id);
         pendingRepathGoals[u.Id]=(cell.X,cell.Y,Time);
@@ -331,6 +346,7 @@ public sealed partial class Simulation
             if(!pendingRepathGoals.Remove(id,out var goal)){DrainSuperseded++;continue;}
             var unit=Get(id);
             if(unit==null||!unit.Alive||unit.Building){DrainGone++;continue;}
+            if(unit.CurrentAction==UnitAction.Hold){unit.Path.Clear();DrainSuperseded++;continue;}
             if(unit.Path.Count>0){DrainAlready++;continue;}
             var cell=Cell(unit.Goal);
             if(cell.X!=goal.X||cell.Y!=goal.Y){DrainGoalChanged++;continue;}

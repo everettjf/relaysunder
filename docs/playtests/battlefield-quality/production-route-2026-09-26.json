@@ -1,0 +1,27 @@
+{
+  "date": "2026-09-26",
+  "video": "production-route-2026-09-26.mp4",
+  "bytes": 18657539,
+  "sha256": "68c44622183859b84ac29c8a9725a9920775c8db79cce5857e26a1953186c0c6",
+  "frames": 2776,
+  "fps": 30,
+  "size": [
+    1600,
+    1000
+  ],
+  "durationSeconds": 92.53333333333333,
+  "audio": false,
+  "scenarios": [
+    "map=13 faction=Bastion seconds=30.00 tanks=2 deliveries=2 mined=400 earned=320 travel=5.71,3.29",
+    "map=20 faction=Veil seconds=30.00 tanks=2 deliveries=2 mined=400 earned=320 travel=5.72,3.26",
+    "map=21 faction=Resonance seconds=30.00 tanks=2 deliveries=2 mined=400 earned=320 travel=5.71,3.29"
+  ],
+  "pedestrianMapChecks": 33,
+  "roadsideMapChecks": 31,
+  "nativeLog": ".build-cache/production-route-native.log",
+  "atlasLog": ".build-cache/production-route-atlas-native.log",
+  "buildLog": ".build-cache/production-route-build.log",
+  "encodeLog": ".build-cache/production-route-encode-native.log",
+  "decodeLog": ".build-cache/production-route-inspect.log",
+  "fullPlanComplete": false
+}

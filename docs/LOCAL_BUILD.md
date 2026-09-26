@@ -1,6 +1,6 @@
 # Orbiraze — Mac development build 0.1.0
 
-This describes the local development package produced by the export script, not the finished public release. The renamed app was exported locally with the official Godot 4.7.2 .NET export templates. The package bundles Apple Silicon and Intel binaries plus its own .NET runtime. Native testing covers Apple Silicon; Intel and clean-machine compatibility remain unverified. This archive contains no Steam or Windows installer.
+This describes the local development package produced by the export script, not the finished public release. The export script uses the official Godot 4.7.2 .NET templates and bundles Apple Silicon and Intel binaries plus a .NET runtime. Check the archive's BUILD.json for its actual source identity; this guide is not evidence that an existing archive includes the latest work. Native testing has covered Apple Silicon; Intel and clean-machine operation remain unverified. This archive contains no Steam or Windows installer.
 
 The archive includes BUILD.json with the exported source revision, source fingerprint, build timestamps and application file hashes and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
@@ -52,44 +52,36 @@ current). The ones used most:
 | `--terrain-route-audit` | run two faction skirmishes on Frost Summit against a flat-height diagnostic copy, checking that real movement and high-ground fire change with the authored elevation |
 | `--generate-map-previews` | recapture each map's three real battle-camera views; then run `python3 tools/verify_map_previews.py --record` |
 | `--camera-render-audit` | camera, zoom and render captures; `--expanded-map-render`, `--map-picker-render`, `--rotation-render-audit`, `--drone-detail-render` select fixtures |
-| `--camera-render-audit --map-picker-memory-audit` | cycles all 39 scenic views at 1280×800 without screenshots and reports renderer video-memory peak, texture-counter availability, and process RSS |
+| `--camera-render-audit --map-picker-memory-audit` | cycles all current scenic views at 1280×800 without screenshots and reports renderer video-memory peak, texture-counter availability, and process RSS |
 | `--camera-render-audit --render-performance --terrain-performance-map=<index> --long-performance --frame-interval-probe` | 1800 native frames of a fixed two-army map battle; the map index is zero-based and the probe checks frame-interval measurement. `--terrain-review-wide` centers a wider 0.65× view for ecosystem screenshots; it is not the frame-time reference fixture |
 | `--hide-wetland-layer` | diagnostic render-only switch for measuring the wetland overlay's draw cost |
-| `--tutorial-flow-audit` | all 39 current map/faction guided-training cases through the real handlers |
+| `--tutorial-flow-audit` | all current map/faction guided-training cases through the real handlers |
 | `--naval-training-audit` | the naval drill's build, sail, combat, paid repair and graduation path |
 | `--music-audit` | the score's layers, ducking, transitions and clean shutdown |
 | `--quit-flow-audit` | three immediate startup/confirmed-exit runs without retained audio objects |
 | `--draw-phases` | breaks the draw callback into sections for the first three frames |
 
-The last two commands are the acceptance evidence: the archive verification prints `ARCHIVE_OK` after the
-extracted app passes its own `TESTS_OK`, the UI, music and quit audits, all 22 training cases, the naval
-training lifecycle and — with `--native` — the drone, rotation and 13-map preview captures. The preflight
-reports `bundle_signature_valid` true and the four signing/notarization gates false for this ad-hoc build; see
-`docs/SIGNING.md` to close them.
+Archive verification prints `ARCHIVE_OK` only after the extracted app passes its configured checks, including rules, UI, audio, training and optional native captures. Counts depend on the current source. These checks do not establish human playability, frame-rate targets or public distribution readiness. A source-only or PCK-only check does not validate an application archive.
 
 ## Start playing
 
 Open Orbiraze.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
-For a regular match, choose a battlefield, faction and difficulty, then **START SKIRMISH**. Destroy the enemy command core while protecting your own core and ore income. Thirteen maps are available; **Tidal Reach**, **Tempest Coast**, **Glacier Strait** and **Ashfall Atoll** reward naval play. The map picker defaults to three real battle-camera views (base, center, landmark); Tactical shows routes and Height shows relative H0–H3 elevation and ramps. English is the default; Settings (F10) also offers Simplified Chinese, including all six field manual chapters.
+For a regular match, choose a battlefield, faction and opponent, then **START SKIRMISH**. **Custom battle** supports 2–6 seats with at most one human; zero humans starts a spectator match. Each map has a fixed seat count. Destroy enemy command cores while protecting your own core and ore income.
 
-| Battlefield | Size | Layout |
-| --- | --- | --- |
-| Ashen Crossing | 48 × 36 | Open flanks and a central relay |
-| Split Basin | 48 × 36 | Parallel ridges and three approaches |
-| Tidal Reach | 48 × 36 | Coastal bases with a northern sea lane |
-| Frontier Expanse | 96 × 72 | Default large land map and distant bases |
-| Iron Corridor | 80 × 60 | Broad armored routes and ridge passages |
-| Tempest Coast | 96 × 72 | Large coastal theater and deep inland routes |
-| Glacier Strait | 96 × 72 | Frozen sea channel, two land bridges and a contested island |
-| Canyon Pass | 80 × 60 | Desert ridgelines with three crossings |
-| Bitumen Flats | 80 × 60 | Open oil plain, eight deposits and scattered pump clusters |
-| Ashfall Atoll | 96 × 72 | Volcanic crater island inside a landlocked sea |
-| Mesa Shelf | 80 × 60 | Two mirrored mesas with ramp-only access; the high ground overlooks the middle |
-| Mire Delta | 80 × 60 | Walkable shallow peat wetlands, reeds, and a dry H1 route reached by ramps |
-| Frost Summit | 80 × 60 | Snowbound mountains and a climbable H2 ridge with mirrored ramp approaches |
+There are 33 selectable battlefields: twenty new worlds and thirteen Reforged maps, from 240 × 180 to 320 × 240 tiles. **Orbital Freightlands** is the default. The map picker offers three real battle-camera views plus tactical routes and relative heights. English and Simplified Chinese are available in Settings (F10).
 
-Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver ore before you receive credits. The central relay provides vision and permits forward construction after infantry captures it. Ground, air and sea units share a 64-unit cap, including queued production.
+Starting credits are 1,200, 5,000 (default), or 10,000, applied equally to all seats. Each seat selects its faction, controller and spawn position. Rules controllers support Normal, Hard and Brutal difficulty.
+
+Build a power plant, refinery, barracks and vehicle factory. Harvesters deliver ore before you receive credits. The central relay provides vision and permits forward construction after infantry captures it. Ground, air and sea units share a 64-unit cap, including queued production and soldiers inside transports or offices.
+
+## City buildings and garrisons
+
+High-rise districts leave walkable gaps between building footprints. Only marked office buildings accept rifle squads and rocket teams; other scenery cannot be occupied. Select troops and right-click an empty or your own office. They must reach the entrance before entering. Small, medium and large offices hold 2, 4 and 6 soldiers; each occupant fires its own weapon with 25% damage bonus and one extra tile of range.
+
+Select your occupied office and use **Evacuate garrison** to leave. If exits are blocked, some or all soldiers remain inside; clear the space and issue evacuation again. Full offices reject additional troops, allied owners cannot share a building, and office entry/attack orders currently cannot be queued with Shift.
+
+Roadside offices provide defensive positions. Tanks and other weapons that can attack ground structures can destroy them. Watch the building health and damage effects: collapse kills remaining occupants and leaves walkable rubble. Evacuate before collapse. Enemy occupants and damage remain subject to scouting and fog of war.
 
 ## Controls and interface
 
@@ -120,23 +112,23 @@ Bastion favors armor and repair and uses Siege Pulse. Veil favors combat mobilit
 
 F5 saves an active skirmish. F9 or Load restores it paused; use Pause or Menu → Pause / resume to continue. Saves and settings live in Godot's application-data folder for **Orbiraze**. On a normal launch, missing files from the former **RA7 · Signal Front** folder are copied once; the old folder remains untouched.
 
-There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. The current save format is version 3. Older version 1/2 saves retain their original compact map geometry when loaded.
+There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. This unreleased build validates current-version saves and replays; compatibility with older development builds is not a release requirement.
 
 Settings include separate music and effects volume, master mute, display mode and pause on focus loss. Music adds a combat rhythm during visible fighting and lowers itself for important warnings; it uses separate channels from sound effects. Music/effects volume, mute and focus-pause preferences persist. Display mode can be changed for the current session; new launches start fullscreen. Main menu and quit actions warn before discarding an unfinished match.
 
 ## Optional model providers
 
-Rules-only play needs no model installation. For hybrid tactics, run Ollama with a local chat model, refresh the in-game model list and select it. Unit decisions use `http://127.0.0.1:11434`; Ollama and model weights are not bundled. C# rules handle movement, combat, economy and urgent reactions while the model proposes individual tactical orders. Player orders retain priority. Model latency and full-army hybrid behavior still need broader acceptance testing.
+Rules-only play needs no model installation. The supported optional model controllers are **Jev** and, on macOS, **Laya**. Select them in **AI opponent** or per seat in **Custom battle**. Jev needs an API key; keys are retained in memory for the application session. Laya requires its local service on port 18772; the model weights are not bundled. See [Laya local setup](LAYA_LOCAL.md).
 
-For an OpenAI-compatible chat service, open **API settings** in the main menu. Supply its base URL, model name and an API key if required, then apply and select the entry prefixed **API /**. The JSON mode option requests structured output when the service supports it. Remote endpoints require HTTPS; local HTTP is allowed on loopback. The base URL, model and JSON preference are stored locally. The API key is held for the session and is not written into settings or saves. Provider errors leave local rules active.
+C# rules continue movement, combat, economy and urgent reactions while model requests are pending. Player orders retain priority. Real-service reliability and full-match model behavior require their own verification; automated mock-service tests do not establish them.
 
 AI level controls the selected units' behavior independently of opponent difficulty. Basic and Tactical units both keep ordinary movement and combat rules; Tactical units can perform emergency retreats and service returns. Manual orders stay authoritative until Q releases them.
 
 ## Build status and verification
 
-The application is ad-hoc signed and not notarized. Public signing, clean-machine/Intel testing, Steam work, full-match human acceptance, final art/audio, accessibility and balance remain open. Do not disable system security settings to install it. Runtime versions and bundle metadata are in BUILD.json; license notices accompany the archive.
+The standard local export workflow applies an ad-hoc signature and does not notarize. Consult BUILD.json for a particular archive's status. Public signing, clean-machine/Intel testing, Steam work, full-match human acceptance, final art/audio, accessibility and balance remain open. Do not disable system security settings to install it. Runtime versions and bundle metadata are in BUILD.json; license notices accompany the archive.
 
-The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI/music lifecycle checks, all 39 map/faction guided-training walkthroughs and naval training outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
+The archive verifier checks checksum, ZIP integrity, required notices and signature, then runs the extracted app's simulation tests, UI/music lifecycle checks, the current map/faction guided-training walkthroughs and naval training outside the repository. These are automated checks, not a substitute for a complete human-played match. Current native rendering and performance evidence is recorded in the repository under docs/playtests.
 
 To rebuild from source, use Godot 4.7.2 .NET and a compatible .NET SDK:
 
@@ -147,10 +139,10 @@ Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed
 
 ## Optional distribution preflight
 
-`python3 tools/check_macos_release.py` inspects the app signature, Developer ID, hardened runtime, stapled ticket and Gatekeeper assessment without modifying or uploading the app. A nonzero result means those checks have not all passed; it is not gameplay acceptance. Notarization execution is currently deferred at the user’s request. The current local package remains ad-hoc signed.
+`python3 tools/check_macos_release.py` inspects the app signature, Developer ID, hardened runtime, stapled ticket and Gatekeeper assessment without modifying or uploading the app. A nonzero result means those checks have not all passed; it is not gameplay acceptance. Notarization execution is currently deferred at the user’s request. The standard local packaging workflow remains ad-hoc signed; a separate resource pack is not an application package.
 
 ## Model player
 
-Choose **AI opponent / API** to watch Jev or experimental local Laya MLX control a faction against the rules AI. Jev needs `JEV_API_KEY` in the environment, as a literal assignment in `~/.zshrc`, or in the session-only password field. For Laya, start `./run-laya-macos.command` on an Apple Silicon Mac before choosing **Laya MLX local**; see [Laya local setup](LAYA_LOCAL.md). The right-hand panel shows decisions and model metrics and collapses from its header. Choose **External API** to control the player through the authenticated local game API at `127.0.0.1:18771`. Each match has a new token, available from **Copy API connection**.
+Choose **AI opponent** to watch Jev or experimental local Laya MLX control a faction against the rules AI. Jev needs `JEV_API_KEY` in the environment, as a literal assignment in `~/.zshrc`, or in the session-only password field. For Laya, start `./run-laya-macos.command` on an Apple Silicon Mac before choosing **Laya MLX local**; see [Laya local setup](LAYA_LOCAL.md). The right-hand panel shows decisions and model metrics and collapses from its header.
 
-New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for all seats. Jev defaults to a 200 ms request interval, adjustable to 100/500/1,000 ms, with one request in flight. New resource fields occupy a broad mineral bed with rock clusters and a mine entrance. Click anywhere in the field to assign a harvester. Starting fields favor the perimeter where land access permits; contested fields remain in the interior. Archived saves retain their original resource layout.
+New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for all seats. Jev defaults to a 200 ms request interval, adjustable to 100/500/1,000 ms, with one request in flight. New resource fields occupy a broad mineral bed with rock clusters and a mine entrance. Click anywhere in the field to assign a harvester. Starting fields favor the perimeter where land access permits; contested fields remain in the interior.

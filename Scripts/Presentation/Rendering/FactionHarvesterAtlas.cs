@@ -26,7 +26,7 @@ public partial class Main
         if(!factionHarvesterAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         int frame=TankDirectionIndex(unit.Facing,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            atlas.Region(frame));
+            atlas.Region(frame),NightUnitLight);
         var heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float scale=atlas.LogicalSize/6.8f;
         // The camera compresses model height by cos(asin(.57)); match the atlas projection.
@@ -40,8 +40,8 @@ public partial class Main
             var center=P(x,y,1.48f);
             var a=center+new Vector2(-1.5f,0);var b=center+new Vector2(0,-2);
             var c=center+new Vector2(1.5f,0);var d=center+new Vector2(0,1);
-            DrawColoredPolygon(new[]{a,b,c,d},new Color("d8b766"));
-            DrawLine(b,d,new Color("8a682d"),.7f,true);
+            DrawColoredPolygon(new[]{a,b,c,d},new Color("d8b766")*NightUnitLight);
+            DrawLine(b,d,new Color("8a682d")*NightUnitLight,.7f,true);
         }
         float age=sim.Time-unit.LastVisualHarvestAt;
         if(age>=0&&age<.8f&&unit.Action=="harvest"&&unit.Path.Count==0)

@@ -1,0 +1,865 @@
+{
+  "conditions": "Map 21, 256 protected-HP ground units, 1280x800, 300 warmup + 1800 measured frames, fixed update, native foreground. Not natural match/endurance acceptance.",
+  "outcome": "Crowding prefilter and viewport cache both removed: no stable end-to-end benefit established.",
+  "samples": [
+    {
+      "sample": "city-current-baseline",
+      "frames": 1800,
+      "meanMs": 24.875783888888876,
+      "p95Ms": 33.3936,
+      "p99Ms": 35.3594,
+      "focusedPercent": 100,
+      "fixtureHash": "468764B0C31399A5",
+      "hash": 10535153203355130400
+    },
+    {
+      "sample": "crowding-b1",
+      "frames": 1800,
+      "meanMs": 24.766706111111127,
+      "p95Ms": 33.009,
+      "p99Ms": 35.0299,
+      "focusedPercent": 100,
+      "fixtureHash": "468764B0C31399A5",
+      "hash": 10535153203355130400
+    },
+    {
+      "sample": "crowding-b2",
+      "frames": 1800,
+      "meanMs": 24.97598761111107,
+      "p95Ms": 33.4885,
+      "p99Ms": 35.61,
+      "focusedPercent": 100,
+      "fixtureHash": "468764B0C31399A5",
+      "hash": 10535153203355130400
+    },
+    {
+      "sample": "crowding-a2",
+      "frames": 1800,
+      "meanMs": 24.889764999999986,
+      "p95Ms": 33.2858,
+      "p99Ms": 35.294,
+      "focusedPercent": 100,
+      "fixtureHash": "468764B0C31399A5",
+      "hash": 10535153203355130400
+    },
+    {
+      "sample": "viewport-cache-c1",
+      "frames": 1800,
+      "meanMs": 24.808716888888824,
+      "p95Ms": 33.3503,
+      "p99Ms": 35.3419,
+      "focusedPercent": 100,
+      "fixtureHash": "468764B0C31399A5",
+      "hash": 10535153203355130400
+    }
+  ],
+  "threatExistenceOptimization": {
+    "change": "Boolean AI checks use short-circuit existence queries sharing predicates with full count observations. Rules and iteration order unchanged.",
+    "scope": "Internal CPU phase observations only; all four new samples had 0% focus, therefore native audit exited 1 and these are not foreground frame-rate acceptance.",
+    "samples": [
+      {
+        "sample": "hybrid-profile",
+        "focusedPercent": 0,
+        "fixtureHash": "468764B0C31399A5",
+        "finalHash": 10535153203355130400,
+        "frames": 1800,
+        "cpuPhases": [
+          {
+            "phase": "replayBefore",
+            "totalMs": 0.25640000000000207,
+            "maxMs": 0.0465,
+            "calls": 1050,
+            "meanMs": 0.00024419047619047814
+          },
+          {
+            "phase": "hybridStandby",
+            "totalMs": 6.028899999999986,
+            "maxMs": 0.1183,
+            "calls": 1050,
+            "meanMs": 0.00574180952380951
+          },
+          {
+            "phase": "hybridBaseDefense",
+            "totalMs": 1.452300000000009,
+            "maxMs": 0.0558,
+            "calls": 1050,
+            "meanMs": 0.0013831428571428658
+          },
+          {
+            "phase": "hybridGroundOrders",
+            "totalMs": 0.1688000000000006,
+            "maxMs": 0.0309,
+            "calls": 1050,
+            "meanMs": 0.00016076190476190533
+          },
+          {
+            "phase": "hybridUnitReactions",
+            "totalMs": 4196.5708,
+            "maxMs": 7.358,
+            "calls": 1050,
+            "meanMs": 3.9967340952380956
+          },
+          {
+            "phase": "hybridRules",
+            "totalMs": 4205.4472000000005,
+            "maxMs": 7.3702,
+            "calls": 1050,
+            "meanMs": 4.00518780952381
+          },
+          {
+            "phase": "worldSystems",
+            "totalMs": 458.92349999999993,
+            "maxMs": 5.3698,
+            "calls": 1050,
+            "meanMs": 0.43706999999999996
+          },
+          {
+            "phase": "weaponTargetSubset",
+            "totalMs": 1471.5096000004003,
+            "maxMs": 0.0721,
+            "calls": 264600,
+            "meanMs": 0.005561260770976569
+          },
+          {
+            "phase": "units",
+            "totalMs": 3038.3646000000017,
+            "maxMs": 6.1844,
+            "calls": 1050,
+            "meanMs": 2.893680571428573
+          },
+          {
+            "phase": "volleyResolution",
+            "totalMs": 3.648399999999984,
+            "maxMs": 1.1476,
+            "calls": 1050,
+            "meanMs": 0.0034746666666666515
+          },
+          {
+            "phase": "crowding",
+            "totalMs": 3360.197700000002,
+            "maxMs": 8.8643,
+            "calls": 1050,
+            "meanMs": 3.2001882857142876
+          },
+          {
+            "phase": "officeEntries",
+            "totalMs": 1.989400000000025,
+            "maxMs": 0.3218,
+            "calls": 1050,
+            "meanMs": 0.0018946666666666903
+          },
+          {
+            "phase": "simulation",
+            "totalMs": 6866.619,
+            "maxMs": 20.0939,
+            "calls": 1050,
+            "meanMs": 6.539637142857143
+          },
+          {
+            "phase": "replayAfter",
+            "totalMs": 0.10180000000000133,
+            "maxMs": 0.0145,
+            "calls": 1050,
+            "meanMs": 9.695238095238222e-05
+          }
+        ]
+      },
+      {
+        "sample": "hybrid-shell-profile",
+        "focusedPercent": 0,
+        "fixtureHash": "468764B0C31399A5",
+        "finalHash": 10535153203355130400,
+        "frames": 1800,
+        "cpuPhases": [
+          {
+            "phase": "replayBefore",
+            "totalMs": 0.3385000000000018,
+            "maxMs": 0.0521,
+            "calls": 1050,
+            "meanMs": 0.0003223809523809541
+          },
+          {
+            "phase": "hybridStandby",
+            "totalMs": 6.13209999999998,
+            "maxMs": 0.1155,
+            "calls": 1050,
+            "meanMs": 0.005840095238095219
+          },
+          {
+            "phase": "hybridBaseDefense",
+            "totalMs": 1.2947,
+            "maxMs": 0.056,
+            "calls": 1050,
+            "meanMs": 0.001233047619047619
+          },
+          {
+            "phase": "hybridGroundOrders",
+            "totalMs": 0.15710000000000118,
+            "maxMs": 0.031,
+            "calls": 1050,
+            "meanMs": 0.00014961904761904874
+          },
+          {
+            "phase": "hybridShellEvasion",
+            "totalMs": 772.5018000016188,
+            "maxMs": 0.7946,
+            "calls": 268800,
+            "meanMs": 0.0028738906250060222
+          },
+          {
+            "phase": "hybridUnitReactions",
+            "totalMs": 4327.956299999999,
+            "maxMs": 6.7713,
+            "calls": 1050,
+            "meanMs": 4.1218631428571415
+          },
+          {
+            "phase": "hybridRules",
+            "totalMs": 4336.901500000002,
+            "maxMs": 6.7788,
+            "calls": 1050,
+            "meanMs": 4.1303823809523825
+          },
+          {
+            "phase": "worldSystems",
+            "totalMs": 468.8067,
+            "maxMs": 5.5296,
+            "calls": 1050,
+            "meanMs": 0.4464825714285714
+          },
+          {
+            "phase": "weaponTargetSubset",
+            "totalMs": 1521.5079000000267,
+            "maxMs": 0.0959,
+            "calls": 264600,
+            "meanMs": 0.005750218820861778
+          },
+          {
+            "phase": "units",
+            "totalMs": 3135.327000000001,
+            "maxMs": 7.0204,
+            "calls": 1050,
+            "meanMs": 2.986025714285715
+          },
+          {
+            "phase": "volleyResolution",
+            "totalMs": 3.5734999999999713,
+            "maxMs": 1.1461,
+            "calls": 1050,
+            "meanMs": 0.003403333333333306
+          },
+          {
+            "phase": "crowding",
+            "totalMs": 3362.376199999997,
+            "maxMs": 5.336,
+            "calls": 1050,
+            "meanMs": 3.2022630476190446
+          },
+          {
+            "phase": "officeEntries",
+            "totalMs": 1.8423000000000216,
+            "maxMs": 0.3319,
+            "calls": 1050,
+            "meanMs": 0.001754571428571449
+          },
+          {
+            "phase": "simulation",
+            "totalMs": 6975.42970000001,
+            "maxMs": 17.0832,
+            "calls": 1050,
+            "meanMs": 6.64326638095239
+          },
+          {
+            "phase": "replayAfter",
+            "totalMs": 0.09950000000000148,
+            "maxMs": 0.0193,
+            "calls": 1050,
+            "meanMs": 9.476190476190617e-05
+          }
+        ]
+      },
+      {
+        "sample": "threat-existence-profile",
+        "focusedPercent": 0,
+        "fixtureHash": "468764B0C31399A5",
+        "finalHash": 10535153203355130400,
+        "frames": 1800,
+        "cpuPhases": [
+          {
+            "phase": "replayBefore",
+            "totalMs": 0.2789999999999997,
+            "maxMs": 0.047,
+            "calls": 1050,
+            "meanMs": 0.0002657142857142854
+          },
+          {
+            "phase": "hybridStandby",
+            "totalMs": 6.029399999999969,
+            "maxMs": 0.1173,
+            "calls": 1050,
+            "meanMs": 0.005742285714285684
+          },
+          {
+            "phase": "hybridBaseDefense",
+            "totalMs": 1.3410000000000006,
+            "maxMs": 0.0562,
+            "calls": 1050,
+            "meanMs": 0.0012771428571428578
+          },
+          {
+            "phase": "hybridGroundOrders",
+            "totalMs": 0.16120000000000043,
+            "maxMs": 0.0315,
+            "calls": 1050,
+            "meanMs": 0.00015352380952380994
+          },
+          {
+            "phase": "hybridShellEvasion",
+            "totalMs": 759.5217000016883,
+            "maxMs": 2.0933,
+            "calls": 268800,
+            "meanMs": 0.0028256015625062808
+          },
+          {
+            "phase": "hybridUnitReactions",
+            "totalMs": 1322.6604999999995,
+            "maxMs": 3.4025,
+            "calls": 1050,
+            "meanMs": 1.2596766666666661
+          },
+          {
+            "phase": "hybridRules",
+            "totalMs": 1331.4324000000008,
+            "maxMs": 3.4107,
+            "calls": 1050,
+            "meanMs": 1.268030857142858
+          },
+          {
+            "phase": "worldSystems",
+            "totalMs": 467.7745999999997,
+            "maxMs": 5.5357,
+            "calls": 1050,
+            "meanMs": 0.44549961904761876
+          },
+          {
+            "phase": "weaponTargetSubset",
+            "totalMs": 1512.7916000002022,
+            "maxMs": 0.0717,
+            "calls": 264600,
+            "meanMs": 0.0057172773998495924
+          },
+          {
+            "phase": "units",
+            "totalMs": 3110.6353,
+            "maxMs": 7.0892,
+            "calls": 1050,
+            "meanMs": 2.9625098095238096
+          },
+          {
+            "phase": "volleyResolution",
+            "totalMs": 3.463599999999981,
+            "maxMs": 1.0627,
+            "calls": 1050,
+            "meanMs": 0.0032986666666666485
+          },
+          {
+            "phase": "crowding",
+            "totalMs": 3330.1346000000035,
+            "maxMs": 5.4574,
+            "calls": 1050,
+            "meanMs": 3.1715567619047653
+          },
+          {
+            "phase": "officeEntries",
+            "totalMs": 1.8410000000000237,
+            "maxMs": 0.327,
+            "calls": 1050,
+            "meanMs": 0.0017533333333333559
+          },
+          {
+            "phase": "simulation",
+            "totalMs": 6917.173900000003,
+            "maxMs": 17.0803,
+            "calls": 1050,
+            "meanMs": 6.5877846666666695
+          },
+          {
+            "phase": "replayAfter",
+            "totalMs": 0.07610000000000088,
+            "maxMs": 0.0161,
+            "calls": 1050,
+            "meanMs": 7.247619047619131e-05
+          }
+        ]
+      },
+      {
+        "sample": "threat-existence-profile-repeat",
+        "focusedPercent": 0,
+        "fixtureHash": "468764B0C31399A5",
+        "finalHash": 10535153203355130400,
+        "frames": 1800,
+        "cpuPhases": [
+          {
+            "phase": "replayBefore",
+            "totalMs": 0.31900000000000056,
+            "maxMs": 0.0481,
+            "calls": 1050,
+            "meanMs": 0.00030380952380952434
+          },
+          {
+            "phase": "hybridStandby",
+            "totalMs": 6.0641999999999845,
+            "maxMs": 0.1199,
+            "calls": 1050,
+            "meanMs": 0.005775428571428556
+          },
+          {
+            "phase": "hybridBaseDefense",
+            "totalMs": 1.1695999999999966,
+            "maxMs": 0.057,
+            "calls": 1050,
+            "meanMs": 0.0011139047619047587
+          },
+          {
+            "phase": "hybridGroundOrders",
+            "totalMs": 0.16910000000000075,
+            "maxMs": 0.0311,
+            "calls": 1050,
+            "meanMs": 0.00016104761904761977
+          },
+          {
+            "phase": "hybridShellEvasion",
+            "totalMs": 762.8200000016495,
+            "maxMs": 0.7018,
+            "calls": 268800,
+            "meanMs": 0.0028378720238156603
+          },
+          {
+            "phase": "hybridUnitReactions",
+            "totalMs": 1329.5414000000023,
+            "maxMs": 3.3809,
+            "calls": 1050,
+            "meanMs": 1.266229904761907
+          },
+          {
+            "phase": "hybridRules",
+            "totalMs": 1338.2072000000007,
+            "maxMs": 3.3881,
+            "calls": 1050,
+            "meanMs": 1.2744830476190483
+          },
+          {
+            "phase": "worldSystems",
+            "totalMs": 464.79830000000015,
+            "maxMs": 5.4793,
+            "calls": 1050,
+            "meanMs": 0.4426650476190478
+          },
+          {
+            "phase": "weaponTargetSubset",
+            "totalMs": 1520.5668000003184,
+            "maxMs": 0.7872,
+            "calls": 264600,
+            "meanMs": 0.005746662131520477
+          },
+          {
+            "phase": "units",
+            "totalMs": 3096.0463000000036,
+            "maxMs": 6.2637,
+            "calls": 1050,
+            "meanMs": 2.948615523809527
+          },
+          {
+            "phase": "volleyResolution",
+            "totalMs": 3.57799999999999,
+            "maxMs": 1.0913,
+            "calls": 1050,
+            "meanMs": 0.0034076190476190382
+          },
+          {
+            "phase": "crowding",
+            "totalMs": 3470.2070000000012,
+            "maxMs": 9.0318,
+            "calls": 1050,
+            "meanMs": 3.304959047619049
+          },
+          {
+            "phase": "officeEntries",
+            "totalMs": 1.7376000000000105,
+            "maxMs": 0.3277,
+            "calls": 1050,
+            "meanMs": 0.0016548571428571528
+          },
+          {
+            "phase": "simulation",
+            "totalMs": 7039.7997,
+            "maxMs": 20.3166,
+            "calls": 1050,
+            "meanMs": 6.704571142857143
+          },
+          {
+            "phase": "replayAfter",
+            "totalMs": 0.138200000000001,
+            "maxMs": 0.0153,
+            "calls": 1050,
+            "meanMs": 0.00013161904761904857
+          }
+        ]
+      }
+    ],
+    "validation": "Full self-test passed 5736 checks; Debug and diagnostics-disabled ExportRelease builds passed (0 errors; production 10 warnings). Text and Roslyn Debug/Production architecture checks passed; documentation and whitespace checks passed. No new playable package generated.",
+    "focusedFollowup": {
+      "scope": "Two native foreground samples, both exit 0. Compare to earlier same-fixture baseline, not a fresh interleaved A/B/B/A. 60 FPS and long-duration/mixed-layer acceptance remain open.",
+      "samples": [
+        {
+          "sample": "threat-existence-foreground",
+          "environment": {
+            "mapIndex": 21,
+            "seats": 4,
+            "mixed": false,
+            "officeStress": false,
+            "fixedFrames": 1800,
+            "cadence": "Fixed 1/60 update per rendered frame, normal 30 Hz simulation",
+            "window": "(1280, 800)",
+            "vsync": "Enabled",
+            "maxFps": 0,
+            "refreshHz": 60
+          },
+          "fixtureHash": "468764B0C31399A5",
+          "hash": 10535153203355130400,
+          "frames": 1800,
+          "meanMs": 22.470292777777818,
+          "p95Ms": 28.9211,
+          "p99Ms": 31.0748,
+          "maxMs": 103.8717,
+          "over33msPercent": 0.1111111111111111,
+          "focusedPercent": 100,
+          "averageFPS": 44.503202957326764,
+          "meanProcessMs": 4.439146222222222,
+          "meanDrawMs": 11.450810444444445,
+          "cpuPhases": [
+            {
+              "phase": "replayBefore",
+              "totalMs": 0.2871000000000011,
+              "maxMs": 0.0502,
+              "calls": 1050,
+              "meanMs": 0.00027342857142857247
+            },
+            {
+              "phase": "hybridStandby",
+              "totalMs": 5.661599999999991,
+              "maxMs": 0.121,
+              "calls": 1050,
+              "meanMs": 0.005391999999999991
+            },
+            {
+              "phase": "hybridBaseDefense",
+              "totalMs": 0.924500000000005,
+              "maxMs": 0.0562,
+              "calls": 1050,
+              "meanMs": 0.0008804761904761952
+            },
+            {
+              "phase": "hybridGroundOrders",
+              "totalMs": 0.14890000000000103,
+              "maxMs": 0.032,
+              "calls": 1050,
+              "meanMs": 0.0001418095238095248
+            },
+            {
+              "phase": "hybridShellEvasion",
+              "totalMs": 738.8161000016426,
+              "maxMs": 0.5969,
+              "calls": 268800,
+              "meanMs": 0.0027485718006013487
+            },
+            {
+              "phase": "hybridUnitReactions",
+              "totalMs": 1298.0684000000022,
+              "maxMs": 3.3417,
+              "calls": 1050,
+              "meanMs": 1.236255619047621
+            },
+            {
+              "phase": "hybridRules",
+              "totalMs": 1306.034300000001,
+              "maxMs": 3.349,
+              "calls": 1050,
+              "meanMs": 1.2438421904761914
+            },
+            {
+              "phase": "worldSystems",
+              "totalMs": 454.97450000000015,
+              "maxMs": 5.3941,
+              "calls": 1050,
+              "meanMs": 0.43330904761904776
+            },
+            {
+              "phase": "weaponTargetSubset",
+              "totalMs": 1493.1743000001302,
+              "maxMs": 0.2765,
+              "calls": 264600,
+              "meanMs": 0.005643137944067007
+            },
+            {
+              "phase": "units",
+              "totalMs": 3056.782900000002,
+              "maxMs": 6.964,
+              "calls": 1050,
+              "meanMs": 2.9112218095238114
+            },
+            {
+              "phase": "volleyResolution",
+              "totalMs": 3.211799999999974,
+              "maxMs": 1.1028,
+              "calls": 1050,
+              "meanMs": 0.003058857142857118
+            },
+            {
+              "phase": "crowding",
+              "totalMs": 3330.8117,
+              "maxMs": 5.3127,
+              "calls": 1050,
+              "meanMs": 3.172201619047619
+            },
+            {
+              "phase": "officeEntries",
+              "totalMs": 1.5392999999999881,
+              "maxMs": 0.315,
+              "calls": 1050,
+              "meanMs": 0.0014659999999999886
+            },
+            {
+              "phase": "simulation",
+              "totalMs": 6850.276699999998,
+              "maxMs": 16.8065,
+              "calls": 1050,
+              "meanMs": 6.524073047619045
+            },
+            {
+              "phase": "replayAfter",
+              "totalMs": 0.03950000000000009,
+              "maxMs": 0.015,
+              "calls": 1050,
+              "meanMs": 3.76190476190477e-05
+            }
+          ]
+        },
+        {
+          "sample": "threat-existence-foreground-repeat",
+          "environment": {
+            "mapIndex": 21,
+            "seats": 4,
+            "mixed": false,
+            "officeStress": false,
+            "fixedFrames": 1800,
+            "cadence": "Fixed 1/60 update per rendered frame, normal 30 Hz simulation",
+            "window": "(1280, 800)",
+            "vsync": "Enabled",
+            "maxFps": 0,
+            "refreshHz": 60
+          },
+          "fixtureHash": "468764B0C31399A5",
+          "hash": 10535153203355130400,
+          "frames": 1800,
+          "meanMs": 23.218051333333317,
+          "p95Ms": 30.0057,
+          "p99Ms": 31.7746,
+          "maxMs": 103.9844,
+          "over33msPercent": 0.3888888888888889,
+          "focusedPercent": 100,
+          "averageFPS": 43.069936647281686,
+          "meanProcessMs": 4.4655,
+          "meanDrawMs": 11.823559666666666,
+          "cpuPhases": [
+            {
+              "phase": "replayBefore",
+              "totalMs": 0.3054000000000015,
+              "maxMs": 0.0456,
+              "calls": 1050,
+              "meanMs": 0.0002908571428571443
+            },
+            {
+              "phase": "hybridStandby",
+              "totalMs": 6.442699999999993,
+              "maxMs": 0.1168,
+              "calls": 1050,
+              "meanMs": 0.006135904761904756
+            },
+            {
+              "phase": "hybridBaseDefense",
+              "totalMs": 1.6540000000000128,
+              "maxMs": 0.0558,
+              "calls": 1050,
+              "meanMs": 0.0015752380952381074
+            },
+            {
+              "phase": "hybridGroundOrders",
+              "totalMs": 0.18110000000000073,
+              "maxMs": 0.0314,
+              "calls": 1050,
+              "meanMs": 0.00017247619047619118
+            },
+            {
+              "phase": "hybridShellEvasion",
+              "totalMs": 737.9107000016332,
+              "maxMs": 2.025,
+              "calls": 268800,
+              "meanMs": 0.0027452034970298854
+            },
+            {
+              "phase": "hybridUnitReactions",
+              "totalMs": 1291.6347,
+              "maxMs": 3.2232,
+              "calls": 1050,
+              "meanMs": 1.2301282857142857
+            },
+            {
+              "phase": "hybridRules",
+              "totalMs": 1301.150799999999,
+              "maxMs": 3.231,
+              "calls": 1050,
+              "meanMs": 1.2391912380952372
+            },
+            {
+              "phase": "worldSystems",
+              "totalMs": 460.35500000000013,
+              "maxMs": 5.5068,
+              "calls": 1050,
+              "meanMs": 0.43843333333333345
+            },
+            {
+              "phase": "weaponTargetSubset",
+              "totalMs": 1469.5939000004012,
+              "maxMs": 0.0672,
+              "calls": 264600,
+              "meanMs": 0.005554020786093731
+            },
+            {
+              "phase": "units",
+              "totalMs": 3016.535300000003,
+              "maxMs": 6.0165,
+              "calls": 1050,
+              "meanMs": 2.872890761904765
+            },
+            {
+              "phase": "volleyResolution",
+              "totalMs": 4.30599999999998,
+              "maxMs": 1.0561,
+              "calls": 1050,
+              "meanMs": 0.004100952380952361
+            },
+            {
+              "phase": "crowding",
+              "totalMs": 3376.224499999998,
+              "maxMs": 8.2007,
+              "calls": 1050,
+              "meanMs": 3.215451904761903
+            },
+            {
+              "phase": "officeEntries",
+              "totalMs": 2.109500000000017,
+              "maxMs": 0.3414,
+              "calls": 1050,
+              "meanMs": 0.002009047619047635
+            },
+            {
+              "phase": "simulation",
+              "totalMs": 6863.076299999987,
+              "maxMs": 19.1088,
+              "calls": 1050,
+              "meanMs": 6.5362631428571305
+            },
+            {
+              "phase": "replayAfter",
+              "totalMs": 0.12930000000000144,
+              "maxMs": 0.0154,
+              "calls": 1050,
+              "meanMs": 0.00012314285714285853
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "coastProjectionCache": {
+    "change": "Project static coast/foam only after topology or canvas origin changes; camera pan/zoom remains in canvas transform. Diagnostic reference forces direct reprojection.",
+    "validation": {
+      "atlasMaps": 33,
+      "pixelPairs": 45,
+      "viewportSizes": [
+        [
+          1280,
+          800
+        ],
+        [
+          1360,
+          900
+        ]
+      ],
+      "exactPixels": true,
+      "referenceOrder": "Cached image captured first so reference rebuild cannot mask invalidation errors.",
+      "builds": "Debug and diagnostics-disabled ExportRelease exit 0; production has 10 existing warnings.",
+      "previews": "138 actual-battle captures regenerated/imported; manifest and asset inventory refreshed."
+    },
+    "scope": "Timing runs sampled 0% and 83.28% focus and correctly exited 1; only internal shoreline-stage timings are retained, not foreground FPS. Full 60 FPS gate remains open.",
+    "timings": [
+      {
+        "sample": "coast-cache",
+        "focus": 0,
+        "hash": 10535153203355130400,
+        "frames": 1800,
+        "shorelineSamples": [
+          {
+            "frame": 0,
+            "coastMs": 0.39
+          },
+          {
+            "frame": 600,
+            "coastMs": 0.3969
+          },
+          {
+            "frame": 1200,
+            "coastMs": 0.4036
+          },
+          {
+            "frame": 1800,
+            "coastMs": 0.4068
+          },
+          {
+            "frame": 2099,
+            "coastMs": 0.4057
+          }
+        ]
+      },
+      {
+        "sample": "coast-cache-followup",
+        "focus": 83.27777777777777,
+        "hash": 10535153203355130400,
+        "frames": 1800,
+        "shorelineSamples": [
+          {
+            "frame": 0,
+            "coastMs": 0.3967
+          },
+          {
+            "frame": 600,
+            "coastMs": 0.3985
+          },
+          {
+            "frame": 1200,
+            "coastMs": 0.41
+          },
+          {
+            "frame": 1800,
+            "coastMs": 0.4089
+          },
+          {
+            "frame": 2099,
+            "coastMs": 0.4132
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -35,9 +35,18 @@ public static class MissileDefenseTests
         var friendly=Fixture();friendly.Sim.Shells.Add(new(0,new(14,8),new(8,8),0,3,true));Run(friendly.Sim,45);
         check(friendly.Sim.Shells.Count==1&&friendly.Defense.Cooldown<=0,"point defense ignores allied missile traffic");
         check(!Combat.CanTarget(single.Defense,single.Target)&&!Combat.CanTarget(single.Defense,single.Sim.Spawn(1,Kind.Hornet,new(9,10))),"missile interception does not grant ground or aircraft weapons");
-        var persistence=Fixture();persistence.Sim.Shells.Add(new(1,new(14,8),persistence.Target.Position,0,3,true));
+        var persistence=Fixture();persistence.Defense.Faction=Faction.Resonance;persistence.Sim.Shells.Add(new(1,new(14,8),persistence.Target.Position,0,3,true));
         for(int i=0;i<60&&persistence.Sim.Interceptions.Count==0;i++)persistence.Sim.Tick(1f/30);
         check(persistence.Sim.Interceptions.Count==1&&persistence.Defense.Cooldown>2,"interception emits visual event and starts cooldown");
+        persistence.Defense.Faction=Faction.Bastion;
+        check(persistence.Sim.Interceptions.Single().SourceFaction==Faction.Resonance,
+            "interception visual retains launch faction after defender changes");
+        var intercepted=persistence.Sim.Interceptions.Single();
+        var impactPosition=intercepted.To;
+        Run(persistence.Sim,3);
+        check(intercepted.Missile.From==new Vector2(14,8)&&intercepted.Missile.To==persistence.Target.Position&&
+            intercepted.To==impactPosition&&!persistence.Sim.Shells.Contains(intercepted.Missile),
+            "interception retains removed missile trajectory and fixed impact time");
         var loaded=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(persistence.Sim.Snapshot())));
         loaded.Shells.Add(new(1,new(12,8),persistence.Target.Position,loaded.Time,loaded.Time+1,true));Run(loaded,35);
         check(loaded.Get(persistence.Target.Id)!.Hp==persistence.Target.MaxHp-180,"save restore preserves interception cooldown against follow-up missile");

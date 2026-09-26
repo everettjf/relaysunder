@@ -14,6 +14,11 @@ namespace SignalFront;
 internal sealed class TerrainGeometryCache
 {
     private Simulation sim=null!;
+    private readonly HashSet<Vector2I> visualRocks=new();
+    public IReadOnlySet<Vector2I> VisualRocks=>visualRocks;
+    /// <summary>仅用于装饰生成的地面；保留办公楼原基础，不授权寻路或建造使用。</summary>
+    public bool VisualTerrain(Vector2I cell)=>cell.X>=0&&cell.Y>=0&&cell.X<sim.Width&&cell.Y<sim.Height&&
+        !visualRocks.Contains(cell)&&!sim.Water.Contains(cell);
     private int rockCount=-1;
     private bool legacyBiomes;
     /// <summary>标记几何缓存失效；世界或地形变化后由下一次 Ensure 重建。</summary>
@@ -78,6 +83,13 @@ internal sealed class TerrainGeometryCache
         // Rocks are editable in diagnostic fixtures, so a changed rock count rebuilds the mesas.
         if(sim==world&&rockCount==world.Rocks.Count&&legacyBiomes==legacyPlanetaryBiomes)return false;
         sim=world;rockCount=sim.Rocks.Count;legacyBiomes=legacyPlanetaryBiomes;
+        visualRocks.Clear();visualRocks.UnionWith(sim.Rocks);
+        // Keep civilian foundations in decorative geometry after collapse. Physical
+        // navigation still uses Simulation.Rocks; ruins/last-seen buildings are drawn
+        // separately. Otherwise hidden demolition can regenerate streets or grass.
+        foreach(var office in sim.Offices)
+            for(int x=0;x<office.Plot.Footprint.X;x++)for(int y=0;y<office.Plot.Footprint.Y;y++)
+                visualRocks.Add(Simulation.Cell(office.Plot.Position)+new Vector2I(x,y));
         var map=sim.Map;
         terrainBase=TerrainPalette.Ground(map.Style);terrainBand=TerrainPalette.Band(map.Style);terrainShore=TerrainPalette.Shore(map.Style);
         BuildTerrainVariation();
@@ -88,7 +100,7 @@ internal sealed class TerrainGeometryCache
         coastalBands=map.Style==TerrainStyle.Coast&&!legacyPlanetaryBiomes?BuildCoastalBands():Array.Empty<Vector2[]>();
         coastalBandScreens=coastalBands.Select(band=>new Vector2[band.Length]).ToArray();
         var wetlands=(map.Wetlands??Array.Empty<Vector2I>()).ToHashSet();
-        wetlandRuns=MergeRuns((x,y)=>wetlands.Contains(new Vector2I(x,y))&&sim.Terrain(new Vector2I(x,y)));
+        wetlandRuns=MergeRuns((x,y)=>wetlands.Contains(new Vector2I(x,y))&&VisualTerrain(new Vector2I(x,y)));
         wetlandWorld=new Vector2[wetlandRuns.Length*4];wetlandScreen=new Vector2[wetlandWorld.Length];
         wetlandColors=new Color[wetlandWorld.Length];wetlandTriangles=new int[wetlandRuns.Length*6];
         for(int run=0;run<wetlandRuns.Length;run++)
@@ -112,14 +124,14 @@ internal sealed class TerrainGeometryCache
             for(int i=before;i<runs.Count;i++)heights.Add(level*MesaStep);
         }
         for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
-            if(sim.IsRamp(new Vector2I(x,y))&&sim.Terrain(new Vector2I(x,y))&&sim.ElevationAt(new Vector2I(x,y))>0)
+            if(sim.IsRamp(new Vector2I(x,y))&&VisualTerrain(new Vector2I(x,y))&&sim.ElevationAt(new Vector2I(x,y))>0)
             {runs.Add(TerrainRect(x,x+1,y,y+1));heights.Add(sim.ElevationAt(new Vector2I(x,y))*MesaStep);}
         if(map.LayoutRevision>0)
         {
             runs.Clear();heights.Clear();
             for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
             {
-                if(!sim.Terrain(new Vector2I(x,y)))continue;
+                if(!VisualTerrain(new Vector2I(x,y)))continue;
                 int peak=0;
                 for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)peak=Math.Max(peak,sim.ElevationAt(new Vector2I(x+dx,y+dy)));
                 if(peak==0)continue;
@@ -148,7 +160,7 @@ internal sealed class TerrainGeometryCache
     {
         int cells=sim.Width*sim.Height;
         if(terrainLevel.Length!=cells)terrainLevel=new byte[cells];else System.Array.Clear(terrainLevel);
-        foreach(var rock in sim.Rocks)
+        foreach(var rock in visualRocks)
         {
             if(rock.X<0||rock.Y<0||rock.X>=sim.Width||rock.Y>=sim.Height)continue;
             // The shipped maps build obstacles as one- and two-cell walls and ridges, so "surrounded on
@@ -156,7 +168,7 @@ internal sealed class TerrainGeometryCache
             // neighbours. Ends, corners of an L and lone pillars stay at the low level, which is what
             // gives a ridge a raised spine and a lone outcrop a flat cap.
             int neighbours=0;
-            foreach(var direction in ShoreDirections)if(sim.Rocks.Contains(rock+direction))neighbours++;
+            foreach(var direction in ShoreDirections)if(visualRocks.Contains(rock+direction))neighbours++;
             terrainLevel[rock.Y*sim.Width+rock.X]=(byte)(neighbours>=2?2:1);
         }
         // Map-authored elevation is walkable high ground, so it takes the higher of the two: rocks stay
@@ -168,7 +180,7 @@ internal sealed class TerrainGeometryCache
         for(int x=0;x<sim.Width&&terrainRamps.Count<MaxRamps;x++)
         {
             var cell=new Vector2I(x,y);
-            if(!sim.Terrain(cell))continue;
+            if(!VisualTerrain(cell))continue;
             foreach(var direction in ShoreDirections)
             {
                 var next=cell+direction;
@@ -185,7 +197,7 @@ internal sealed class TerrainGeometryCache
     public int RockRunLength(Vector2I cell,Vector2I direction)
     {
         int length=0;var cursor=cell;
-        while(cursor.X>=0&&cursor.Y>=0&&cursor.X<sim.Width&&cursor.Y<sim.Height&&sim.Rocks.Contains(cursor))
+        while(cursor.X>=0&&cursor.Y>=0&&cursor.X<sim.Width&&cursor.Y<sim.Height&&visualRocks.Contains(cursor))
         {length++;cursor+=direction;}
         return length;
     }
@@ -218,7 +230,7 @@ internal sealed class TerrainGeometryCache
     }
     private bool ShoreCell(int x,int y)
     {
-        if(!sim.Terrain(new Vector2I(x,y)))return false;
+        if(!VisualTerrain(new Vector2I(x,y)))return false;
         foreach(var direction in ShoreDirections)if(sim.Water.Contains(new Vector2I(x,y)+direction))return true;
         return false;
     }
@@ -269,7 +281,7 @@ internal sealed class TerrainGeometryCache
         int salt=sim.MapIndex*7+sim.Width*3+sim.Height;
         // The chance per tile falls with the map area, so the layer stays spread over the whole
         // battlefield instead of filling its cap while scanning the northern rows of a large map.
-        int land=Math.Max(1,sim.Width*sim.Height-sim.Rocks.Count-sim.Water.Count);
+        int land=Math.Max(1,sim.Width*sim.Height-visualRocks.Count-sim.Water.Count);
         float scale=Math.Min(1f,2000f/land);
         int patchCut=Math.Max(4,Mathf.RoundToInt(24*scale));
         int streakCut=patchCut+Math.Max(2,Mathf.RoundToInt(8*scale));
@@ -277,7 +289,7 @@ internal sealed class TerrainGeometryCache
         for(int y=0;y<sim.Height;y++)
         for(int x=0;x<sim.Width;x++)
         {
-            if(!sim.Terrain(new Vector2I(x,y)))continue;
+            if(!VisualTerrain(new Vector2I(x,y)))continue;
             int hash=TileHash(x,y,salt);
             int roll=(hash>>3)&255;
             if(roll<patchCut)
@@ -343,7 +355,7 @@ internal sealed class TerrainGeometryCache
     private Vector2[] TraceRoad(Vector2 from,Vector2 to)
     {
         var start=Simulation.Cell(from);var end=Simulation.Cell(to);
-        if(!sim.Terrain(start)||!sim.Terrain(end))return Array.Empty<Vector2>();
+        if(!VisualTerrain(start)||!VisualTerrain(end))return Array.Empty<Vector2>();
         int cells=sim.Width*sim.Height;
         var previous=new int[cells];var seen=new bool[cells];
         var queue=new Queue<int>();
@@ -360,7 +372,7 @@ internal sealed class TerrainGeometryCache
                 int nx=x+direction.X,ny=y+direction.Y;
                 if(nx<0||ny<0||nx>=sim.Width||ny>=sim.Height)continue;
                 int next=ny*sim.Width+nx;
-                if(seen[next]||!sim.Terrain(new Vector2I(nx,ny)))continue;
+                if(seen[next]||!VisualTerrain(new Vector2I(nx,ny)))continue;
                 seen[next]=true;previous[next]=index;
                 if(next==endIndex){found=true;break;}
                 queue.Enqueue(next);

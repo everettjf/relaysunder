@@ -13,9 +13,11 @@ internal sealed class BattleSelection
 {
     public HashSet<int> Units { get; } = new();
     public Dictionary<int,int[]> Groups { get; } = new();
+    public int OfficeId {get;set;}=-1; // Separate ID domain; never pass office IDs to unit commands.
+    public void ClearTargets(){Units.Clear();OfficeId=-1;}
     public void Clear()
     {
-        Units.Clear();
+        ClearTargets();
         Groups.Clear();
     }
 }

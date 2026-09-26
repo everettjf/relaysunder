@@ -9,6 +9,13 @@ namespace SignalFront;
 // 本分文件负责：绘制攻城弹道中的飞行炮弹；与同名 partial 类型共享状态。
 public partial class Main
 {
+    // Ballistic endpoints follow the ground at launch/impact. Interpolate their
+    // heights through flight rather than snapping the projectile to intervening hills.
+    private Vector2 SiegeProjectilePoint(Shell shell,float progress)
+    {
+        var muzzle=FactionSiegeMuzzle(shell.To-shell.From,shell.SourceFaction??sim.Teams[shell.Team].Faction);
+        return SurfacePoint(shell.From).Lerp(SurfacePoint(shell.To),progress)+muzzle*(1-progress)-new Vector2(0,Mathf.Sin(progress*Mathf.Pi)*48);
+    }
     private void DrawSiegeProjectiles()
     {
         foreach(var shell in sim.Shells)
@@ -19,8 +26,7 @@ public partial class Main
             var world=shell.From.Lerp(shell.To,progress);
             // Clip projectile and trail to current player knowledge independently.
             if(!ViewerVisible(world))continue;
-            var muzzle=FactionSiegeMuzzle(shell.To-shell.From,shell.SourceFaction??sim.Teams[shell.Team].Faction);
-            Vector2 At(float t)=>Project(shell.From.Lerp(shell.To,t))+muzzle*(1-t)-new Vector2(0,Mathf.Sin(t*Mathf.Pi)*48);
+            Vector2 At(float t)=>SiegeProjectilePoint(shell,t);
             var tip=At(progress);
             float previous=Mathf.Max(0,progress-.035f);
             if(ViewerVisible(shell.From.Lerp(shell.To,previous)))
@@ -29,7 +35,7 @@ public partial class Main
             float age=sim.Time-shell.Fired;
             if(age<.12f&&ViewerVisible(shell.From))
             {
-                var origin=Project(shell.From)+muzzle;float fade=1-age/.12f;
+                var origin=At(0);float fade=1-age/.12f;
                 DrawCircle(origin,7*fade,new Color(1,.65f,.22f,.22f*fade));
                 DrawCircle(origin,3*fade,new Color(1,.94f,.8f,fade));
             }

@@ -56,7 +56,7 @@ public partial class Main
     {
         if(FactionBuildingTexture(unit.Kind,unit.Faction)!=null)
         {
-            DrawBuildingSprite(unit.Kind,p,Colors.White,unit.Faction);
+            DrawBuildingBody(unit,p,Colors.White);
             float amount=Mathf.Clamp(sim.NukeCharge(unit.Team)/Simulation.NukeChargeSeconds,0,1);
             var well=p+new Vector2(0,-21);float height=6+26*amount;
             var body=new Color("b8c1cb");var energy=new Color("ffd27a");
@@ -85,15 +85,6 @@ public partial class Main
             DrawCircle(p+new Vector2(0,-rise-30),3+pulse*2,new Color(1,.85f,.5f,.7f*pulse));
         }
         }
-        foreach(var shell in sim.Shells.Where(v=>v.Warhead&&v.Team==unit.Team&&v.Fired<=sim.Time&&v.Impact>sim.Time))
-        {
-            // The missile itself: a bright dot climbing from the silo towards the marked target.
-            float progress=Mathf.Clamp((sim.Time-shell.Fired)/(shell.Impact-shell.Fired),0,1);
-            var from=Project(shell.From);var to=Project(shell.To);
-            var at=from.Lerp(to,progress)+new Vector2(0,-60*(1-progress));
-            DrawLine(from,at,new Color(1,.8f,.45f,.5f),2,true);
-            DrawCircle(at,4,new Color(1,.95f,.8f));
-        }
     }
     private void DrawWarheads()
     {
@@ -103,12 +94,12 @@ public partial class Main
         foreach(var shell in sim.Shells.Where(s=>s.Warhead&&s.Fired<=sim.Time&&s.Impact>sim.Time))
         {
             var color=shell.Team==LocalOwner?new Color("ffd27a"):new Color("ff8a6a");
-            var ring=Enumerable.Range(0,65).Select(i=>Project(shell.To+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius)).ToArray();
+            var ring=Enumerable.Range(0,65).Select(i=>SurfacePoint(shell.To+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius)).ToArray();
             DrawPolyline(ring,color,2,true);
             float progress=Mathf.Clamp((sim.Time-shell.Fired)/(shell.Impact-shell.Fired),0,1);
-            var inner=Enumerable.Range(0,65).Select(i=>Project(shell.To+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius*(1-progress))).ToArray();
+            var inner=Enumerable.Range(0,65).Select(i=>SurfacePoint(shell.To+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius*(1-progress))).ToArray();
             DrawPolyline(inner,color,3,true);
-            WorldLabel(Project(shell.To)+new Vector2(0,-40),Loc.T("WARHEAD INBOUND"),14,color);
+            WorldLabel(SurfacePoint(shell.To)+new Vector2(0,-40),Loc.T("WARHEAD INBOUND"),14,color);
         }
         foreach(var radiation in sim.Radiation)
         {
@@ -152,9 +143,9 @@ public partial class Main
         if(targetingWarhead&&mouse.X<BattleRight)
         {
             var at=Unproject(mouse);
-            var ring=Enumerable.Range(0,65).Select(i=>Project(at+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius)).ToArray();
+            var ring=Enumerable.Range(0,65).Select(i=>SurfacePoint(at+Vector2.FromAngle(i*Mathf.Tau/64)*Simulation.NukeRadius)).ToArray();
             DrawPolyline(ring,new Color("ecd186"),2,true);
-            WorldLabel(Project(at)+new Vector2(0,-28),Loc.T("CLICK TO TARGET / WARHEAD"),13,new Color("ecd186"));
+            WorldLabel(SurfacePoint(at)+new Vector2(0,-28),Loc.T("CLICK TO TARGET / WARHEAD"),13,new Color("ecd186"));
         }
     }
 }

@@ -19,9 +19,20 @@ public sealed partial class Simulation
     {
         bool expiredModel=unit.Source=="Ollama"&&unit.LastDecisionAt>=0&&Time-unit.LastDecisionAt>=20;
         if(unit.Building||unit.Airborne||unit.Seaborne||unit.Kind==Kind.Harvester||unit.Source!="Rules"&&!expiredModel||
-            unit.Action!="retreat"||unit.ResumeGroundAdvance||unit.Path.Count>0||PathPending(unit)&&unit.Position.DistanceTo(unit.Goal)>.6f||
-            BattleObservation.IncomingThreats(this,unit)>0||
+            unit.Action!="retreat"||unit.ResumeGroundAdvance||
+            BattleObservation.HasIncomingThreat(this,unit)||
             Shells.Any(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)&&unit.Position.DistanceTo(s.To)<2.5f))return;
+        // Repair rovers can finish healing before a crowded home waypoint is reached.
+        // A fully healed local-rule unit already safe in its living home area should
+        // release that route. Partial healing, distant retreats, fresh model intent,
+        // artillery evasion and player orders still require their normal destination.
+        if(unit.Path.Count>0||PathPending(unit)&&unit.Position.DistanceTo(unit.Goal)>.6f)
+        {
+            if(unit.Source!="Rules"||unit.Hp<unit.MaxHp)return;
+            var home=Base(unit.Team);
+            if(!home.Alive||unit.Position.DistanceSquaredTo(home.Position)>36||
+                unit.Goal.DistanceSquaredTo(home.Position)>36||!SafeOfficeExit(unit,unit.Position))return;
+        }
         // The recovery clock starts when the unit is actually resting, so travel to the fall-back point
         // does not eat the wait. Without a bounded wait a unit whose team cannot afford repairs stays at
         // 25-60% health forever, because release needed 60% and healing costs three credits a pulse.

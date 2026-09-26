@@ -41,7 +41,7 @@ public sealed partial class Simulation
         if(Efficiency(team)<1){message=GameText.T("Restore full power before calling support.");return false;}
         if(Time<Teams[team].SupportReadyAt){message=GameText.F("Support ready in {0}s.",Math.Ceiling(Teams[team].SupportReadyAt-Time));return false;}
         if(Teams[team].Credits<400){message=GameText.T("Support requires $400.");return false;}
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=GameText.T("Support target must be visible terrain.");return false;}
+        if(!((OfficeSignalEnabled&&Teams[team].Faction==Faction.Resonance||OfficeEmpEnabled&&Teams[team].Faction==Faction.Veil)?VisiblePowerGround(team,target):Terrain(Cell(target))&&IsVisible(team,target))){message=GameText.T("Support target must be visible terrain.");return false;}
         Teams[team].Credits-=400;Teams[team].Spent+=400;Teams[team].SupportReadyAt=Time+90;
         if(Recording)Replay.Add(new ReplayEntry(TickIndex,team,"support:0",caster.Id,target.X,target.Y,"Support",false));
         Supports.Add(new(team,caster.Id,target,Teams[team].Faction,Time+2.5f));message=GameText.F("{0} called. Keep the factory operational until activation.",Factions.Ability(Teams[team].Faction));return true;
@@ -59,7 +59,12 @@ public sealed partial class Simulation
                 continue;
             }
             if(strike.Faction==Faction.Veil)
-            {foreach(var b in Units.Where(u=>u.Alive&&AreHostile(u.Team,strike.Team)&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);}
+            {
+                foreach(var b in Units.Where(u=>u.Alive&&AreHostile(u.Team,strike.Team)&&u.Building&&u.Position.DistanceTo(strike.Target)<=2.8f))b.DisabledUntil=Math.Max(b.DisabledUntil,Time+10);
+                if(OfficeEmpEnabled)
+                    foreach(var office in offices.Where(o=>o.Alive&&o.Owner>=0&&AreHostile(o.Owner,strike.Team)&&OfficeDistance(o,strike.Target)<=2.8f))
+                        office.DisableWeaponsUntil(Time+10);
+            }
             else
             {for(int i=0;i<3;i++)Shells.Add(new(strike.Team,caster.Position,strike.Target+new Vector2((i-1)*.7f,(i-1)*.4f),Time,Time+.4f+i*.4f));}
             Supports.Remove(strike);

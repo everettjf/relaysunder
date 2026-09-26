@@ -1,0 +1,53 @@
+{
+  "buildingFrames": 128,
+  "archetypes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "variants": [
+    0,
+    1
+  ],
+  "footprints": [
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "treeFrames": 18,
+  "treeKinds": [
+    "broadleaf",
+    "palm",
+    "pine"
+  ],
+  "treeVariants": [
+    0,
+    1,
+    2
+  ],
+  "captureCount": 36,
+  "captureResolution": [
+    1280,
+    800
+  ],
+  "cityZoom": 1.2,
+  "nightAuditExit": 0
+}

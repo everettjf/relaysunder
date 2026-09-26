@@ -40,6 +40,18 @@ public static class ComputerNavyTests
                 $"{difficulty} natural naval development respects army and credit limits");
         }
         var dry=Ready(0);check(dry.PlannedShipyard(1)==null,"computer skips navy on land-only map");
+        var candidateProbe=Ready(2);
+        foreach(bool expansion in new[]{false,true})foreach(bool relay in new[]{false,true})
+        {
+            candidateProbe.ExpandingBuildArea=expansion;candidateProbe.RelayOwner=relay?1:-1;
+            bool fullScan=Enumerable.Range(0,candidateProbe.Width).Any(x=>Enumerable.Range(0,candidateProbe.Height)
+                .Any(y=>candidateProbe.CanBuild(1,Kind.Shipyard,new(x,y))==""));
+            bool bounded=candidateProbe.ComputerBuildCandidates(1,candidateProbe.Base(1).Position)
+                .Any(p=>candidateProbe.CanBuild(1,Kind.Shipyard,p)=="");
+            check(fullScan==bounded,$"shipyard planning preserves coastal availability: expansion={expansion}, relay={relay}");
+        }
+        candidateProbe.Rocks.UnionWith(candidateProbe.Water);
+        check(candidateProbe.PlannedShipyard(1)==null,"shipyard planner rejects a sea with no traversable shore");
         var sim=Ready(2);check(sim.PlannedShipyard(1)==Kind.Shipyard,"established coastal economy plans shipyard");
         sim.Teams[1].Credits=749;check(sim.PlannedShipyard(1)==null,"naval construction preserves economic reserve");sim.Teams[1].Credits=20000;
         sim.Tick(.1f);

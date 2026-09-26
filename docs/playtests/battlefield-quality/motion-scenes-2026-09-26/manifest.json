@@ -1,0 +1,26 @@
+[
+  {
+    "file": "office-motion-map13-on-world.json.gz",
+    "decodedBytes": 1374899,
+    "decodedSha256": "a10a1b60e8b1e6ddb14aa0854987a4a6c86b2ea81bc7b884f79f6806cd48136c",
+    "compressedBytes": 24957
+  },
+  {
+    "file": "office-motion-map13-off-world.json.gz",
+    "decodedBytes": 1660207,
+    "decodedSha256": "21ce69029f45cc476ec2a473f2633f2da6b3510cbc2615bd784a50376325740b",
+    "compressedBytes": 32492
+  },
+  {
+    "file": "office-motion-map31-off-world.json.gz",
+    "decodedBytes": 5905649,
+    "decodedSha256": "b2a6acc9ea1c1a2f6c116daa720d65fa157cd3665fe3b3ade37ada5417e38445",
+    "compressedBytes": 61557
+  },
+  {
+    "file": "office-motion-map31-on-world.json.gz",
+    "decodedBytes": 5985484,
+    "decodedSha256": "175f8bdac58d7c8ed1634fe26c5c236fb0d3de6f88c4c1d445da97d3c5bf1a14",
+    "compressedBytes": 64290
+  }
+]

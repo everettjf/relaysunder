@@ -38,6 +38,6 @@ public partial class Main
         var producer=QueueProducer;
         if(producer==null||!running||sim.Finished||IsParticipantSpectator)return;
         camera.Offset+=battleCenter-Project(producer.Position);ClampBattleCamera();
-        selected.Clear();selected.Add(producer.Id);
+        selection.ClearTargets();selected.Add(producer.Id);
     }
 }

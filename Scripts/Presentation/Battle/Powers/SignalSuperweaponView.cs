@@ -15,7 +15,7 @@ public partial class Main
     {
         if(FactionBuildingTexture(unit.Kind,unit.Faction)!=null)
         {
-            DrawBuildingSprite(unit.Kind,p,Colors.White,unit.Faction);
+            DrawBuildingBody(unit,p,Colors.White);
             float amount=unit.SignalCharge/Simulation.SignalChargeSeconds;
             bool powered=unit.Ready&&unit.DisabledUntil<=sim.Time&&sim.Efficiency(unit.Team)>=1;
             var energy=new Color("a0d9f4");var emitter=p+new Vector2(0,-68);

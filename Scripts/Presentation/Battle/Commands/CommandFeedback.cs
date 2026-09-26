@@ -17,6 +17,7 @@ public partial class Main
     private float commandRejectionUntil=-1;
     private void ShowCommandRejection(string message,Vector2 screenPosition)
     {
+        PlayUnitAcknowledgement("reject");
         commandRejection=Loc.T(message);
         commandRejectionPosition=screenPosition;
         commandRejectionUntil=sim.Time+1.5f;

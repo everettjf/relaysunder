@@ -2,11 +2,19 @@
   "version": 1,
   "faction": "Resonance",
   "unit": "PhotonArray",
-  "width": 161,
-  "height": 218,
+  "width": 160,
+  "height": 216,
   "source": "tools/render_faction_tanks.py",
   "renderer": "Blender Cycles CPU",
   "samples": 48,
   "projectionYRatio": 0.57,
-  "cameraOrthoSize": 6.8
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.5812501192092896,
+    0.6157406524375633
+  ],
+  "weaponPivot": [
+    0.30048720836639403,
+    0.6079638799031575
+  ]
 }

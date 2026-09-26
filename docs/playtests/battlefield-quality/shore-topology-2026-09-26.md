@@ -1,0 +1,11 @@
+# Obstructed land remains a shoreline — 2026-09-26
+
+`PrepareWaterGeometry` previously used the infantry walkability predicate to detect land beside water. Rocks, trees and occupied scenery footprints therefore interrupted the shore and shallow-water tint. The water cache also rebuilt after collision changes, allowing obstacle removal to alter this static environment.
+
+The renderer now identifies in-bounds non-water cells as land, independently of collision. Both shoreline edges and the shared shallow-water colors use that predicate. The water cache is keyed to its world, water cells and presentation mode, rather than the current rock set. Movement, elevation, ships, placement and simulation state are unchanged.
+
+A new `--camera-render-audit --shore-topology-render` native diagnostic reproduced the problem before the fix: map 13 expected 788 water/land edges, but rendered 771; the 17 missing edges touched blocked bank cells. After the fix, exact boundary-set comparisons passed on all 33 atlas maps. Across 31 maps, 412 previously omitted edges now participate. Each of those 31 maps also removes a bank obstacle, forces a fresh mesh rebuild, and compares water vertices, base colors, coast bands and quay edges before restoring the fixture and checking its world hash. This is a diagnostic collision toggle, not a claim that every destruction animation was played.
+
+Six native captures cover maps 13/20/21 at zooms 0.8/1.5. [Coastal overview](shore-topology-day-2026-09-26.png) and [snow bank](shore-topology-snow-2026-09-26.png) were visually inspected. The existing night audit passed 42 captures, including unknown regions, office scouting memory, read-only drawing and picking; its default map-21 night view was also inspected. Both final native runs exited zero without engine errors. Debug build passed with zero errors and one NU1900 vulnerability-feed warning.
+
+All 138 previews were freshly captured and imported; provenance and 30 changed inventory hashes were updated. Exact map counts and logs are retained in [the evidence record](shore-topology-2026-09-26.json). This source fix is newer than the v5 application. Large-scale shoreline segmentation and wet-edge blending remain visible improvement targets; this fixes missing boundary segments, not the entire shoreline art plan. No foreground FPS or human-input acceptance is claimed.

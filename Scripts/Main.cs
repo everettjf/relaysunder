@@ -324,7 +324,7 @@ public partial class Main : Node2D, IBattleUnitArt
     {
         if (models.ItemCount == 0)
             return;
-        var world = new Simulation(mapChoice.Selected, Factions.FromChoice(factionChoice.Selected), Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)), startingCredits: startingFunds, wideOreFields: true)
+        var world = new Simulation(mapChoice.Selected, Factions.FromChoice(factionChoice.Selected), Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)), startingCredits: startingFunds, wideOreFields: true, officeGarrisons: true)
         {
             Difficulty = (OpponentDifficulty)difficultyChoice.Selected
         };
@@ -380,7 +380,7 @@ public partial class Main : Node2D, IBattleUnitArt
 
     private void SelectAll()
     {
-        selected.Clear();
+        selection.ClearTargets();
         foreach (var u in sim.Units.Where(u => u.Alive && u.Team == LocalOwner && !u.Building && u.Armed))
             selected.Add(u.Id);
         ShowSelectionFeedback(Loc.F("Army selected: {0}", selected.Count));
@@ -502,8 +502,13 @@ public partial class Main : Node2D, IBattleUnitArt
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWaterSurround();
         DrawWater();
+        DrawRainGround();
+        DrawNightGround();
         RecordDrawPhase("water", phaseStart);
+        PrepareGroundDecorations();
+        DrawMovementTracks();
         DrawBattleScars();
+        SortGroundDecorations();
         // Ground half of the area effects, under the units: a radius tints the battlefield instead of covering
         // the troops standing in it. The air half stays with each effect's own draw call, after the units.
         DrawEffectGround();
@@ -517,9 +522,13 @@ public partial class Main : Node2D, IBattleUnitArt
         if (metrics.measureDrawSubmission)
             phaseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         long allocUnitsBefore = metrics.measureDrawSubmission ? GC.GetAllocatedBytesForCurrentThread() : 0;
+        PrepareSecondaryParticles();
+        PrepareBuildingVisualStates();
+        PrepareLandscapeFocus();
         battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays);
         RecordDrawPhase("units", phaseStart);
         DrawMesaBodiesBehind(int.MaxValue);
+        DrawLandscapeFocusMarkers();
         if (metrics.measureDrawSubmission)
         {
             metrics.drawPhaseMilliseconds.Y = (float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
@@ -596,6 +605,9 @@ public partial class Main : Node2D, IBattleUnitArt
         StopParticipantExternalDrivers();
         DisposeTankPoses();
         DisposeDroneBodies();
+        landscapeBuildingMask?.Dispose();
+        terrainDayMaterial?.Dispose();
+        terrainNightMaterial?.Dispose();
         StopParticipantModels();
         foreach (var provider in participantProviders.Values)
             provider.Dispose();
@@ -611,6 +623,7 @@ public partial class Main : Node2D, IBattleUnitArt
         foreach (var image in buildingHitImages.Values)
             image.Dispose();
         buildingHitImages.Clear();
+        buildingVisibleAlphaBounds.Clear();
         TeardownFocusPause();
         ResetTrackedRequest();
         session.Cancel();

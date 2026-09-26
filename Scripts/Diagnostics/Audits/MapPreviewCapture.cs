@@ -23,7 +23,12 @@ public partial class Main
         if(map.Landscape is {Length:>0})
         {
             var buildings=map.Landscape.Where(o=>o.Kind>=LandscapeObjectKind.Apartment).ToArray();
-            if(buildings.Length>0)return buildings.OrderBy(o=>o.Position.DistanceSquaredTo(new Vector2(map.Width/2f,map.Height/2f))).First().Position;
+            // A nearest-to-center building can be an isolated roadside outpost.
+            // Show a real neighbourhood; ties remain stable and favor central sites.
+            if(buildings.Length>0)return buildings
+                .OrderByDescending(o=>buildings.Count(other=>other.Position.DistanceSquaredTo(o.Position)<=324))
+                .ThenBy(o=>o.Position.DistanceSquaredTo(new Vector2(map.Width/2f,map.Height/2f)))
+                .First().Position;
         }
         if(map.Plateaus is {Length:>0})
         {
@@ -43,6 +48,13 @@ public partial class Main
     {
         try
         {
+            // Authoring images must not inherit the desktop's aspect ratio or the
+            // player's larger window preference. Keep the canonical 16:10 camera canvas.
+            SetProcess(false);pauseWhenUnfocused=false;
+            await WaitForWindowMode(Window.ModeEnum.Windowed);
+            var captureSize=new Vector2I(1600,1000);GetWindow().Size=captureSize;
+            for(int settle=0;settle<6;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(GetWindow().Size!=captureSize)throw new InvalidOperationException("Preview capture window did not reach 1600x1000");
             var output=ProjectSettings.GlobalizePath("res://Assets/Previews");
             Directory.CreateDirectory(output);
             ui.Visible=false;menu.Visible=false;sidebar.Visible=false;mapPicker.Visible=false;
@@ -52,7 +64,7 @@ public partial class Main
             {
                 var definition=Maps.All[index];
                 var participants=WorldAtlas.Contains(index)?new MatchParticipants(MatchParticipants.FreeForAll(definition.Players).Players,battlefield:(ParticipantMap)(index-WorldAtlas.FirstIndex+5)):null;
-                sim=new Simulation(index,participants:participants){ComputerEnabled=false};
+                sim=new Simulation(index,participants:participants,officeGarrisons:true){ComputerEnabled=false};
                 for(int team=0;team<sim.Teams.Length;team++)
                 for(int x=0;x<sim.Width;x++)for(int y=0;y<sim.Height;y++)
                     sim.Visible[team,x,y]=sim.Explored[team,x,y]=true;

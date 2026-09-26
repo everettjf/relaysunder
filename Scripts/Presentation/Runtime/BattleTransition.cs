@@ -24,6 +24,17 @@ public partial class Main
         ResetTrackedRequest();
         modelDecisions.Reset();
         ResetReplayPlaybackState();
+        ResetBattleAudio();
+        ResetCoreAlerts();
+        movementFeedback.Clear();
+        PrepareGroundDecorations();
+        // These frame-local caches otherwise keep old Unit references or visual
+        // state until another battlefield draw; a menu transition may never draw one.
+        landscapeFocusUnits.Clear();landscapeOccludedUnits.Clear();
+        officeIndexWorld=null;officePlotIds.Clear();officePlotCells.Clear();hoveredOfficeId=-1;
+        buildingVisualStates.Clear();damagedBuildingGroupsRemaining=0;
+        smokeDensity.Clear();
+        secondaryParticlesRemaining=reservedDestructionParticles=destructionGroupsRemaining=0;
         battle.Transition(world, mode);
         selection.Clear();
         placing = null;

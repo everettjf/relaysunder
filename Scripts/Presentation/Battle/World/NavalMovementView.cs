@@ -1,4 +1,4 @@
-// NavalMovementView.cs — 缓存并绘制水面和舰艇几何。
+// NavalMovementView.cs — 缓存分块水面、按视口更新波纹并绘制舰艇几何。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：PrepareWaterGeometry、DrawWater、FrigateHullTriangles、DrawFrigate。
@@ -17,7 +17,7 @@ public partial class Main
     private Vector4 waterPhaseCosts;
     private Vector2[] waterWorld=System.Array.Empty<Vector2>();
     private Color[] waterBaseColors=System.Array.Empty<Color>();
-    private readonly System.Collections.Generic.HashSet<Vector2I> cachedWater=new(),cachedWaterRocks=new();
+    private readonly System.Collections.Generic.HashSet<Vector2I> cachedWater=new();
     private readonly System.Collections.Generic.List<(Vector2I Tile,Vector2I Direction)> waterShore=new();
     private static readonly Vector2I[] ShoreDirections={Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right};
     private Simulation? waterWorldOwner;
@@ -25,17 +25,65 @@ public partial class Main
     private readonly Vector2[] waterRipple=new Vector2[5];
     private Vector2[] waterRippleSegments=System.Array.Empty<Vector2>();
     private Color[] waterRippleColors=System.Array.Empty<Color>();
+    // Renderer-owned chunks retain global vertex identities after shore smoothing.
+    // Duplicate boundary vertices use identical coordinates/colors, so culling
+    // cannot open seams or change collision. Rebuilt only with water topology.
+    private sealed class WaterDrawChunk
+    {
+        public int[] SourceVertices=System.Array.Empty<int>(),Indices=System.Array.Empty<int>();
+        public Vector2I[] Tiles=System.Array.Empty<Vector2I>();
+        public Vector2[] Vertices=System.Array.Empty<Vector2>();
+        public Color[] Colors=System.Array.Empty<Color>();
+        public Rect2 Bounds;
+        public bool Visible;
+    }
+    private readonly System.Collections.Generic.List<WaterDrawChunk> waterChunks=new();
+    private int waterVerticesShaded,waterTilesVisited,waterChunksDrawn;
+#if DIAGNOSTICS
+    private bool drawFullWaterReference;
+#endif
+    private void BuildWaterDrawChunks()
+    {
+        waterChunks.Clear();
+        foreach(var group in sim.Water.Select((tile,index)=>(Tile:tile,Index:index)).GroupBy(p=>new Vector2I(p.Tile.X/16,p.Tile.Y/16)))
+        {
+            var source=new System.Collections.Generic.List<int>();
+            var indices=new System.Collections.Generic.List<int>();
+            var local=new System.Collections.Generic.Dictionary<int,int>();
+            foreach(var tile in group)for(int corner=0;corner<6;corner++)
+            {
+                int global=waterIndices[tile.Index*6+corner];
+                if(!local.TryGetValue(global,out int vertex))
+                {vertex=source.Count;source.Add(global);local.Add(global,vertex);}
+                indices.Add(vertex);
+            }
+            waterChunks.Add(new WaterDrawChunk{SourceVertices=source.ToArray(),Indices=indices.ToArray(),
+                Tiles=group.Select(p=>p.Tile).ToArray(),Vertices=new Vector2[source.Count],Colors=new Color[source.Count]});
+        }
+    }
+    private Color AnimatedWaterColor(int index,float waterTime)
+    {
+        var position=waterWorld[index];
+        float swell=legacyTerrainBands
+            ?Mathf.Sin(position.X*1.7f+position.Y*.8f-waterTime*.35f)*.035f+Mathf.Sin(position.X*.6f-position.Y*2.1f+waterTime*.23f)*.025f
+            :Mathf.Sin(position.X*.32f+position.Y*.18f-waterTime*.35f)*.025f+Mathf.Sin(position.X*.16f-position.Y*.29f+waterTime*.23f)*.02f;
+        return waterBaseColors[index].Lightened(swell);
+    }
+    // Rocks and occupied building lots remain land. Navigation eligibility must
+    // not decide shoreline geometry or change it after an unseen destruction.
+    private bool IsWaterBankLand(Vector2I cell)=>cell.X>=0&&cell.Y>=0&&cell.X<sim.Width&&cell.Y<sim.Height&&!sim.Water.Contains(cell);
     private void PrepareWaterGeometry()
     {
-        // Saves, map changes and diagnostic edits can replace equal-sized topology.
-        if(waterLegacyPresentation==legacyTerrainBands&&waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water)&&cachedWaterRocks.SetEquals(sim.Rocks))return;
+        // Saves, map changes and diagnostic edits can replace equal-sized water topology.
+        // Collision-only changes do not invalidate this presentation cache.
+        if(waterLegacyPresentation==legacyTerrainBands&&waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water))return;
         waterLegacyPresentation=legacyTerrainBands;waterWorldOwner=sim;cachedWater.Clear();cachedWater.UnionWith(sim.Water);
-        cachedWaterRocks.Clear();cachedWaterRocks.UnionWith(sim.Rocks);waterShore.Clear();
+        waterShore.Clear();
         var positions=new System.Collections.Generic.List<Vector2>();
         var baseColors=new System.Collections.Generic.List<Color>();
         var shared=new System.Collections.Generic.Dictionary<Vector2,int>();
         waterIndices=new int[sim.Water.Count*6];waterProjectionOrigin=new(float.NaN,float.NaN);
-        var deep=new Color("153a50");var shelf=new Color("2b6971");
+        var (deep,shelf)=TerrainPalette.Water(sim.Map.Style);
         int tileIndex=0;var quad=new int[4];
         foreach(var tile in sim.Water)
         {
@@ -48,7 +96,7 @@ public partial class Main
                     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
                     {
                         var cell=new Vector2I(Mathf.RoundToInt(position.X)+x,Mathf.RoundToInt(position.Y)+y);
-                        if(sim.Terrain(cell))coast=Mathf.Max(coast,Mathf.Clamp(1-position.DistanceTo(cell)/2.2f,0,1));
+                        if(IsWaterBankLand(cell))coast=Mathf.Max(coast,Mathf.Clamp(1-position.DistanceTo(cell)/2.2f,0,1));
                     }
                     vertex=positions.Count;shared.Add(position,vertex);
                     positions.Add(position);baseColors.Add(deep.Lerp(shelf,coast));
@@ -58,11 +106,12 @@ public partial class Main
             int t=tileIndex++*6;
             waterIndices[t]=quad[0];waterIndices[t+1]=quad[1];waterIndices[t+2]=quad[2];
             waterIndices[t+3]=quad[0];waterIndices[t+4]=quad[2];waterIndices[t+5]=quad[3];
-            foreach(var direction in ShoreDirections)if(sim.Terrain(tile+direction))waterShore.Add((tile,direction));
+            foreach(var direction in ShoreDirections)if(IsWaterBankLand(tile+direction))waterShore.Add((tile,direction));
         }
         waterWorld=positions.ToArray();waterBaseColors=baseColors.ToArray();
         PrepareCoastPresentation();
         waterVertices=new Vector2[waterWorld.Length];waterColors=new Color[waterWorld.Length];
+        BuildWaterDrawChunks();
         waterRippleSegments=new Vector2[sim.Water.Count*8];waterRippleColors=new Color[sim.Water.Count*4];
     }
     private void DrawWater()
@@ -74,23 +123,46 @@ public partial class Main
         if(waterProjectionOrigin!=origin)
         {
             for(int i=0;i<waterWorld.Length;i++)waterVertices[i]=Project(waterWorld[i]);
+            foreach(var chunk in waterChunks)
+            {
+                for(int i=0;i<chunk.SourceVertices.Length;i++)chunk.Vertices[i]=waterVertices[chunk.SourceVertices[i]];
+                chunk.Bounds=new Rect2(chunk.Vertices[0],Vector2.Zero);
+                foreach(var point in chunk.Vertices)chunk.Bounds=chunk.Bounds.Expand(point);
+            }
             waterProjectionOrigin=origin;
         }
-        for(int i=0;i<waterWorld.Length;i++)
+        // Use current camera bounds every frame, including after a pan or zoom.
+        float margin=48*camera.Zoom;
+        var view=new Rect2(new Vector2(-margin,-margin),ScreenSize+new Vector2(margin*2,margin*2));
+        bool fullReference=false;
+#if DIAGNOSTICS
+        fullReference=drawFullWaterReference;
+#endif
+        waterVerticesShaded=0;waterTilesVisited=0;waterChunksDrawn=0;
+        foreach(var chunk in waterChunks)
         {
-            var position=waterWorld[i];
-            float swell=legacyTerrainBands
-                ?Mathf.Sin(position.X*1.7f+position.Y*.8f-waterTime*.35f)*.035f+Mathf.Sin(position.X*.6f-position.Y*2.1f+waterTime*.23f)*.025f
-                :Mathf.Sin(position.X*.32f+position.Y*.18f-waterTime*.35f)*.025f+Mathf.Sin(position.X*.16f-position.Y*.29f+waterTime*.23f)*.02f;
-            waterColors[i]=waterBaseColors[i].Lightened(swell);
+            var a=CameraPoint(chunk.Bounds.Position);var b=CameraPoint(chunk.Bounds.End);
+            chunk.Visible=view.Intersects(new Rect2(a,b-a));
+            if(!chunk.Visible||fullReference)continue;
+            for(int i=0;i<chunk.SourceVertices.Length;i++)chunk.Colors[i]=AnimatedWaterColor(chunk.SourceVertices[i],waterTime);
+            waterVerticesShaded+=chunk.SourceVertices.Length;
+        }
+        if(fullReference)
+        {
+            for(int i=0;i<waterWorld.Length;i++)waterColors[i]=AnimatedWaterColor(i,waterTime);
+            waterVerticesShaded=waterWorld.Length;
         }
         if(metrics.measureDrawSubmission){waterPhaseCosts.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
-        RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),waterIndices,waterVertices,waterColors);
+        if(fullReference)RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),waterIndices,waterVertices,waterColors);
+        else foreach(var chunk in waterChunks)
+        {
+            if(!chunk.Visible)continue;
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),chunk.Indices,chunk.Vertices,chunk.Colors);
+            waterChunksDrawn++;
+        }
         if(metrics.measureDrawSubmission){waterPhaseCosts.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
         // Keep a generous margin around the viewport: shoreline strokes and ripples
         // can extend beyond a tile center. Panning/zooming always uses current bounds.
-        float margin=48*camera.Zoom;
-        var view=new Rect2(new Vector2(-margin,-margin),ScreenSize+new Vector2(margin*2,margin*2));
         if(!legacyTerrainBands)DrawContinuousCoast();
         else foreach(var shore in waterShore)
         {
@@ -104,9 +176,10 @@ public partial class Main
         }
         if(metrics.measureDrawSubmission){waterPhaseCosts.Z=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
         int ripplePointCount=0,rippleColorCount=0;
-        foreach(var tile in sim.Water)
+        void AppendRipple(Vector2I tile)
         {
-            if(!view.HasPoint(CameraPoint(Project(tile))))continue;
+            waterTilesVisited++;
+            if(!view.HasPoint(CameraPoint(Project(tile))))return;
             float phase=tile.X*2.39f+tile.Y*5.17f;
             float shimmer=Mathf.Pow(Mathf.Max(0,Mathf.Sin(phase+waterTime*.55f)),3);
             if(shimmer>.08f)
@@ -125,6 +198,9 @@ public partial class Main
                 }
             }
         }
+        if(fullReference)foreach(var tile in sim.Water)AppendRipple(tile);
+        else foreach(var chunk in waterChunks)
+            if(chunk.Visible)foreach(var tile in chunk.Tiles)AppendRipple(tile);
         if(ripplePointCount>0)DrawMultilineColors(
             new System.ReadOnlySpan<Vector2>(waterRippleSegments,0,ripplePointCount),
             new System.ReadOnlySpan<Color>(waterRippleColors,0,rippleColorCount),.7f,true);
@@ -142,6 +218,16 @@ public partial class Main
     }
     private readonly ProjectedQuadBatch frigateBridgeBatch=new(3);
     private readonly Vector2[] frigateLaunchLines=new Vector2[8];
+    // Match the quantized atlas frame. Shot endpoints retain aim after the ship moves.
+    private Vector2 NavalMuzzleOffset(Vector2 heading,Faction faction)
+    {
+        if(factionAircraftAtlasEnabled&&factionRenderedBodies.TryGetValue((faction,Kind.Tidebreaker),out var atlas)&&atlas.MuzzleOffsets is {} muzzles)
+            return muzzles[TankDirectionIndex(heading,atlas.Directions)];
+        if(heading.LengthSquared()<.001f)heading=Vector2.Right;
+        heading=heading.Normalized();
+        var screen=new Vector2(heading.X-heading.Y,(heading.X+heading.Y)*.57f);
+        return screen*7-new Vector2(0,6)+screen.Normalized()*13;
+    }
     private void DrawFrigate(Unit ship,Vector2 p,Color color)
     {
         var heading=ship.Path.Count>0&&(ship.Action is "move" or "retreat")?ship.Path[0]-ship.Position:ship.Facing;

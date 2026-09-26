@@ -22,7 +22,7 @@ public partial class Main
         return point.DistanceSquaredTo(pivot)<225||point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,pivot,TurretMuzzleOffset(unit.Facing)))<=25;
     }
     private void DrawDefenseTurret(Unit unit,Vector2 origin,Color team,Color tint)
-        =>DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint);
+        =>DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint*NightUnitLight);
     internal static void DrawDefenseTurretArt(CanvasItem canvas,Texture2D platform,Unit unit,Vector2 origin,Color team,Color tint)
     {
         canvas.DrawTextureRect(platform,new Rect2(origin+new Vector2(-42,-62),new Vector2(84,84)),false,tint);

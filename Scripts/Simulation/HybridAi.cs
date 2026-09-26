@@ -16,11 +16,25 @@ public sealed partial class Simulation
     public void TickHybridAi()
     {
         if(Finished)return;
+#if DIAGNOSTICS
+        // Nested timings share the existing game-thread observer; they never
+        // alter the rule cadence and are absent from production builds.
+        long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         ReleaseExpiredModelStandby();
+#if DIAGNOSTICS
+        MeasureStepPhase("hybridStandby",ref phaseStarted);
+#endif
         if(Participants==null||Participants.Players[0].Controller==ParticipantController.LocalHuman||
             Participants.Players[0] is { Controller:ParticipantController.ExternalAgent, RuleBaseline:false })TickPlayerBaseDefense();
         TickComputerBaseDefense();
+#if DIAGNOSTICS
+        MeasureStepPhase("hybridBaseDefense",ref phaseStarted);
+#endif
         TickGroundStandingOrders();
+#if DIAGNOSTICS
+        MeasureStepPhase("hybridGroundOrders",ref phaseStarted);
+#endif
         foreach(var u in Units.Where(u=>u.Ready&&!u.Building&&Time>=u.LockUntil&&Time>=u.DisabledUntil))
         {
             if(Participants?.Players[u.Team] is { Controller:ParticipantController.ExternalAgent, RuleBaseline:false })
@@ -32,7 +46,7 @@ public sealed partial class Simulation
                 {
                     if(TryEvadeShell(u))continue;
                     bool emergency=u.AiLevel>0&&u.Hp<u.MaxHp*u.RetreatThreshold&&
-                        BattleObservation.IncomingThreats(this,u)>0;
+                        BattleObservation.HasIncomingThreat(this,u);
                     if(emergency)
                     {
                         if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position-HomeForward(u.Team)*2,
@@ -53,7 +67,7 @@ public sealed partial class Simulation
                 RuleOrder(u,"retreat",bay.Position,u.Seaborne?"Returning to shipyard for repairs":"Returning to drone bay for repairs");
                 continue;
             }
-            if(u.AiLevel>0&&critical&&BattleObservation.IncomingThreats(this,u)>0)
+            if(u.AiLevel>0&&critical&&BattleObservation.HasIncomingThreat(this,u))
             {
                 if(u.Action!="retreat")RuleOrder(u,"retreat",Base(u.Team).Position-HomeForward(u.Team)*2,"Emergency: critical health under threat");
                 continue;
@@ -64,7 +78,7 @@ public sealed partial class Simulation
             bool expiredModelRetreat=u.Source=="Ollama"&&u.LastDecisionAt>=0&&Time-u.LastDecisionAt>=20;
             bool idleMiner=u.Action=="hold"&&u.Source=="Pending";
             if(u.Kind==Kind.Harvester&&((u.Source=="Rules"||expiredModelRetreat)&&u.Action=="retreat"||idleMiner)&&u.Path.Count==0&&!PathPending(u)&&
-               BattleObservation.IncomingThreats(this,u)==0)
+               !BattleObservation.HasIncomingThreat(this,u))
             {
                 var ore=PreferredOre(u);
                 if(ore!=null||u.Cargo>0)
@@ -89,12 +103,15 @@ public sealed partial class Simulation
             bool strikeReady=IsComputer(u.Team)&&u.Kind is Kind.Skyhammer or Kind.Marauder&&
                 (u.Source=="Pending"&&u.Action=="hold"||u.Source=="Rally"&&u.Action=="move"&&
                  u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<=1.5f);
-            if(strikeReady&&Time>=150&&!critical&&BattleObservation.TargetsInRange(this,u)==0)
+            if(strikeReady&&Time>=150&&!critical&&!BattleObservation.HasTargetInRange(this,u))
                 RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: strike enemy sector");
             bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
-            if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&BattleObservation.TargetsInRange(this,u)==0)
+            if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&!BattleObservation.HasTargetInRange(this,u))
                 RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: raid enemy sector");
         }
+#if DIAGNOSTICS
+        MeasureStepPhase("hybridUnitReactions",ref phaseStarted);
+#endif
     }
     // Model standby is a short-lived suggestion, not a permanent commander lock.
     // Useful firing positions and explicit player orders remain authoritative.
@@ -104,7 +121,7 @@ public sealed partial class Simulation
             Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.LastDecisionAt>=0&&Time-u.LastDecisionAt>=20&&
             u.Hp>=u.MaxHp*u.RetreatThreshold))
         {
-            if(BattleObservation.TargetsInRange(this,u)>0||BattleObservation.IncomingThreats(this,u)>0)continue;
+            if(BattleObservation.HasTargetInRange(this,u)||BattleObservation.HasIncomingThreat(this,u))continue;
             u.Revision++;u.Source="Pending";u.Reason="Local rules resumed after model standby";
         }
     }

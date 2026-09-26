@@ -30,6 +30,8 @@ public partial class Main
         // transport game expects; the troops never receive a move order in that case.
         var ownLifter=!moveTarget&&!fromMinimap&&target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
         if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
+        if(!moveTarget&&!fromMinimap&&target==null&&PickOffice(b.Position) is {} office)
+        {IssueOfficeOrder(office,b,force);return;}
         if(target==null&&!sim.InAirBounds(p))return;
         var oreTarget=moveTarget?null:sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?p.DistanceTo(o.Position)<=o.FieldRadius:fromMinimap?o.Position.DistanceSquaredTo(p)<1:Project(o.Position).DistanceTo(b.Position)<25*camera.Zoom)).FirstOrDefault();
         bool relayClicked=!moveTarget&&(fromMinimap?p.DistanceSquaredTo(sim.RelayPosition)<1:RelayHit(b.Position));
@@ -40,6 +42,8 @@ public partial class Main
         if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=target!=null||attackMove;commandFeedbackUntil=sim.Time+1;if(!queueFull)commandRejectionUntil=-1;}
         if(queueFull)ShowCommandRejection("Order queue full (8)",b.Position);
         else if(i==0&&miningCommand)ShowCommandRejection(lastEvent,b.Position);
+        if(i>0&&!queueFull)PlayUnitAcknowledgement(target!=null||attackMove?"attack":"move");
+        else if(i==0&&!miningCommand&&!queueFull)PlayUnitAcknowledgement("reject");
         attackMove=false;
         if(queueFull&&i==0)lastEvent=Loc.T("Order queue full (8)");
         else if(!miningCommand&&i>0)lastEvent=queue?Loc.F("{0} orders queued. They run in order as each finishes.",i):Loc.F("Orders sent to {0} units. Q restores AI control.",i);

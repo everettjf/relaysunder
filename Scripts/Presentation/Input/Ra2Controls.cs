@@ -34,6 +34,7 @@ public partial class Main
         if(!running||sim.Finished||BattleSuspended)return;
         attackMove=false;if(tutorial!=null)tutorialReleased=true;
         int count=battle.Orders.ControlSelection(LocalOwner,selected,SelectionCommand.Stop);
+        PlayUnitAcknowledgement(count>0?"order":"reject");
         lastEvent=count==0?Loc.T("Nothing selected to stop."):Loc.F("Stopped {0} units. Q returns AI control.",count);
     }
 
@@ -43,6 +44,7 @@ public partial class Main
         if(!running||sim.Finished||BattleSuspended)return;
         attackMove=false;if(tutorial!=null)tutorialReleased=true;
         int count=battle.Orders.ControlSelection(LocalOwner,selected,SelectionCommand.Guard);
+        PlayUnitAcknowledgement(count>0?"order":"reject");
         lastEvent=count==0?Loc.T("Nothing selected to guard."):Loc.F("Guarding with {0} units. Local reactions stay active.",count);
     }
 
@@ -52,6 +54,7 @@ public partial class Main
         if(!running||sim.Finished||BattleSuspended)return;
         attackMove=false;if(tutorial!=null)tutorialReleased=true;
         int count=battle.Orders.ControlSelection(LocalOwner,selected,SelectionCommand.Deploy);
+        PlayUnitAcknowledgement(count>0?"order":"reject");
         lastEvent=count==0?Loc.T("Deploy applies to siege crawlers and Atlas carriers."):Loc.F("Deploying {0} units.",count);
     }
 
@@ -61,6 +64,7 @@ public partial class Main
         if(!running||sim.Finished||BattleSuspended)return;
         attackMove=false;if(tutorial!=null)tutorialReleased=true;
         int count=battle.Orders.ControlSelection(LocalOwner,selected,SelectionCommand.Scatter);
+        PlayUnitAcknowledgement(count>0?"order":"reject");
         lastEvent=count==0?Loc.T("Nothing selected to scatter."):Loc.F("Scattered {0} units.",count);
     }
 
@@ -108,13 +112,14 @@ public partial class Main
 
     private void SelectAllOfKind(Unit unit)
     {
-        selected.Clear();
+        selection.ClearTargets();
         foreach(var candidate in sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&u.Kind==unit.Kind&&!u.Building))
         {
             var point=UnitScreen(candidate);
             if(point.X<0||point.X>=BattleRight||point.Y<0||point.Y>=BattleBottom)continue;
             selected.Add(candidate.Id);
         }
+        PlayUnitAcknowledgement("select");
         ShowSelectionFeedback(Loc.F("Same type selected: {0}",selected.Count));
     }
 

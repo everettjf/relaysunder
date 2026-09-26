@@ -41,12 +41,18 @@ public static class ReplayRunner
             restored.ResetPathPlanning();
             return restored;
         }
-        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction){Difficulty=log.Difficulty,ExpandingBuildArea=false,WideConstructionArea=false,VehicleFootprints=false,PrismTechnology=false};
+        return new Simulation(log.MapIndex,(Faction)log.PlayerFaction,(Faction)log.EnemyFaction,atlasLayoutRevision:1){Difficulty=log.Difficulty,ExpandingBuildArea=false,WideConstructionArea=false,VehicleFootprints=false,PrismTechnology=false};
     }
     /// <summary>按记录协议解释一条外部输入；非法所属方、参数或无法应用的历史操作应使验证失败。</summary>
     public static void ApplyEntry(Simulation sim,ReplayEntry entry)
     {
         IBattleCommands commands=new BattleCommands(sim);
+        if(entry.Action is "office-enter" or "office-exit" or "office-attack")
+        {
+            BattleCommand command=entry.Action=="office-attack"?new AttackOfficeCommand(entry.Owner,entry.UnitId,entry.Target):entry.Action=="office-enter"?new EnterOfficeCommand(entry.Owner,entry.UnitId,entry.Target):new EvacuateOfficeCommand(entry.Owner,entry.Target);
+            if(!commands.Execute(command,out _))throw new InvalidDataException("Invalid office replay command.");
+            return;
+        }
         if(entry.Action=="cheat-fast")
         {
             if(entry.Owner!=entry.UnitId||entry.Target!=(sim.FastProduction?0:1)||!commands.Execute(new SuperCommand(entry.Owner,"/fast"),out _))

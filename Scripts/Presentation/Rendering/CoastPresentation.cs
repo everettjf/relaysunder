@@ -16,20 +16,42 @@ public partial class Main
     private Color[] coastColors=Array.Empty<Color>();
     private int[] coastIndices=Array.Empty<int>();
     private Vector2[] coastFoamWorld=Array.Empty<Vector2>(),coastFoamScreen=Array.Empty<Vector2>();
+    // Canvas-local projection is static between topology/origin changes. Camera
+    // pan/zoom is applied by the canvas transform, never baked into these arrays.
+    private Vector2 coastProjectionOrigin=new(float.NaN,float.NaN);
     private bool waterLegacyPresentation;
+    private readonly List<(Vector2 A,Vector2 B,Vector2 Inward)> quayEdges=new();
+    private readonly Vector2[] quayQuad=new Vector2[4];
+    // Shared by the water mesh and the later depth-sorted terrain faces. Moving
+    // only water leaves unsmoothed land corners painting back over the shoreline.
+    private Dictionary<Vector2,Vector2> coastSurfaceVertices=new();
+    private Vector2 CoastSurfaceVertex(Vector2 point)=>
+        !legacyTerrainBands&&waterWorldOwner==sim&&coastSurfaceVertices.TryGetValue(point,out var smooth)?smooth:point;
 
     // Smooth only the shared visual boundary. Tile centers and simulation topology stay untouched.
     // Clamp displacement so narrow channels and shipyard placement remain legible.
     private void PrepareCoastPresentation()
     {
+        quayEdges.Clear();
+        var urbanCells=new HashSet<Vector2I>();
+        // Harden only shore next to authored city footprints. This is surface art;
+        // neither the navigable water cells nor the inland collision boundary move.
+        foreach(var item in sim.Map.Landscape??Array.Empty<LandscapeObject>())
+        {
+            if(item.Kind<LandscapeObjectKind.Apartment)continue;
+            var cell=Simulation.Cell(item.Position);
+            for(int y=-2;y<item.Footprint.Y+2;y++)for(int x=-2;x<item.Footprint.X+2;x++)
+                urbanCells.Add(cell+new Vector2I(x,y));
+        }
         var neighbors=new Dictionary<Vector2,HashSet<Vector2>>();
         var normals=new Dictionary<Vector2,Vector2>();
-        var edges=new List<(Vector2 A,Vector2 B)>();
+        var edges=new List<(Vector2 A,Vector2 B,Vector2 Inward,bool Urban)>();
         foreach(var shore in waterShore)
         {
             var middle=(Vector2)shore.Tile+(Vector2)shore.Direction*.5f;
             var tangent=shore.Direction.X==0?new Vector2(.5f,0):new Vector2(0,.5f);
-            var a=middle-tangent;var b=middle+tangent;edges.Add((a,b));
+            var a=middle-tangent;var b=middle+tangent;
+            edges.Add((a,b,shore.Direction,urbanCells.Contains(shore.Tile+shore.Direction)));
             foreach(var (point,other) in new[]{(a,b),(b,a)})
             {
                 if(!neighbors.TryGetValue(point,out var adjacent))neighbors[point]=adjacent=new();
@@ -50,6 +72,7 @@ public partial class Main
             }
             smoothed=next;
         }
+        coastSurfaceVertices=smoothed;
         if(!legacyTerrainBands)
             for(int i=0;i<waterWorld.Length;i++)
                 if(smoothed.TryGetValue(waterWorld[i],out var point))waterWorld[i]=point;
@@ -59,23 +82,64 @@ public partial class Main
         foreach(var edge in edges)
         {
             var a=smoothed[edge.A];var b=smoothed[edge.B];
+            if(edge.Urban&&!legacyEnvironment)
+            {
+                quayEdges.Add((a,b,edge.Inward));
+                continue;
+            }
             var na=normals[edge.A].Normalized();var nb=normals[edge.B].Normalized();
             int start=points.Count;
-            // Narrow wet edge fading into dry ground; no opaque tile-wide sand rectangles.
-            points.AddRange(new[]{a,b,b+nb*.7f,a+na*.7f});
-            colors.AddRange(new[]{new Color(sand,.62f),new Color(sand,.62f),new Color(sand,0),new Color(sand,0)});
-            indices.AddRange(new[]{start,start+1,start+2,start,start+2,start+3});
+            // Continuous damp-to-dry bands share the same smoothed boundary as
+            // water and terrain. A dark narrow contact replaces the luminous rim;
+            // the outer shore fades out without covering another full land tile.
+            var wet=sand.Darkened(.48f);
+            points.AddRange(new[]{a,b,a+na*.18f,b+nb*.18f,a+na*.52f,b+nb*.52f,a+na*.9f,b+nb*.9f});
+            colors.AddRange(new[]{new Color(wet,.56f),new Color(wet,.56f),new Color(wet,.38f),new Color(wet,.38f),
+                new Color(sand,.24f),new Color(sand,.24f),new Color(sand,0),new Color(sand,0)});
+            for(int band=0;band<3;band++)
+            {
+                int at=start+band*2;
+                indices.AddRange(new[]{at,at+1,at+3,at,at+3,at+2});
+            }
             foam.Add(a);foam.Add(b);
         }
         coastWorld=points.ToArray();coastScreen=new Vector2[points.Count];coastColors=colors.ToArray();coastIndices=indices.ToArray();
         coastFoamWorld=foam.ToArray();coastFoamScreen=new Vector2[foam.Count];
+        coastProjectionOrigin=new(float.NaN,float.NaN);
     }
     private void DrawContinuousCoast()
     {
-        if(coastIndices.Length==0)return;
-        for(int i=0;i<coastWorld.Length;i++)coastScreen[i]=Project(coastWorld[i]);
-        RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),coastIndices,coastScreen,coastColors);
-        for(int i=0;i<coastFoamWorld.Length;i++)coastFoamScreen[i]=Project(coastFoamWorld[i]);
-        DrawMultiline(coastFoamScreen,new Color(.65f,.87f,.82f,.18f),.8f,true);
+        if(coastIndices.Length==0&&quayEdges.Count==0)return;
+        bool projectCoast=coastProjectionOrigin!=origin;
+#if DIAGNOSTICS
+        projectCoast|=drawFullWaterReference;
+#endif
+        if(projectCoast)
+        {
+            for(int i=0;i<coastWorld.Length;i++)coastScreen[i]=Project(coastWorld[i]);
+            for(int i=0;i<coastFoamWorld.Length;i++)coastFoamScreen[i]=Project(coastFoamWorld[i]);
+            coastProjectionOrigin=origin;
+        }
+        if(coastIndices.Length>0)RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),coastIndices,coastScreen,coastColors);
+        if(coastFoamScreen.Length>0)DrawMultiline(coastFoamScreen,new Color(.65f,.87f,.82f,.18f),.8f,true);
+        foreach(var edge in quayEdges)
+        {
+            var a=Project(edge.A);var b=Project(edge.B);
+            if(!EnvironmentOnScreen((a+b)*.5f,70))continue;
+            // Camera-facing wall drops into water; rear banks show only their cap.
+            // Keeping the wall within eight projected pixels avoids implying a new land tile.
+            if(edge.Inward.X+edge.Inward.Y<0)
+            {
+                quayQuad[0]=a;quayQuad[1]=b;quayQuad[2]=b+new Vector2(0,8);quayQuad[3]=a+new Vector2(0,8);
+                DrawColoredPolygon(quayQuad,new Color("47545b"));
+                DrawLine(a+new Vector2(0,7),b+new Vector2(0,7),new Color("1b363f"),2,true);
+                var joint=a.Lerp(b,.5f);
+                DrawLine(joint+new Vector2(0,1),joint+new Vector2(0,7),new Color("323f45"),1,true);
+            }
+            quayQuad[0]=a;quayQuad[1]=b;
+            quayQuad[2]=Project(edge.B+edge.Inward*.36f);quayQuad[3]=Project(edge.A+edge.Inward*.36f);
+            DrawColoredPolygon(quayQuad,sim.Map.Style==TerrainStyle.Snow?new Color("cbd7d8"):new Color("a7a99d"));
+            DrawLine(a,b,new Color("d2cbb3"),1.3f,true);
+        }
     }
 }

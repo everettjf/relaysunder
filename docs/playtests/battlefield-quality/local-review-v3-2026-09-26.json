@@ -1,0 +1,41 @@
+{
+  "createdUtc": "2026-09-26T13:50:15.961412+00:00",
+  "status": "Local diagnostic review candidate v3; not a public release",
+  "engine": "Godot 4.7.2 .NET",
+  "enableDiagnostics": true,
+  "exportConfiguration": "ExportRelease",
+  "exportSigning": "Disabled; upstream template signature retained; no new app signature or notarization",
+  "runtimeVersions": {
+    "arm64": "8.0.31",
+    "x86_64": "8.0.31"
+  },
+  "inputFingerprint": "41e7ea338df4c83783a1f13182d2556cf862699d83b065faabe65679a52733b1",
+  "appFilesFingerprint": "ace2beacd12dea62f9c8e23f6d187f5982fc3bbd73277e4428a6f87020f4ea8e",
+  "verified": [
+    "Standalone Apple Silicon self-test: 5035",
+    "Standalone locale audit: 1139 keys, 183 bindings, six manual pages",
+    "Standalone night audit: 42 captures",
+    "Standalone rain audit: 15 captures",
+    "Standalone storefront audit: 12 captures"
+  ],
+  "notVerified": [
+    "Intel execution",
+    "Finder/Gatekeeper and other machines",
+    "Focused frame pacing and complete physical input",
+    "Final art/audio and broad balance acceptance"
+  ],
+  "archive": "/Users/xnu/game/ra7/.build-cache/Orbiraze-local-review-20260926-v3.zip",
+  "bytes": 240409089,
+  "sha256": "d9482f8cd43a7dbe023d6c39140d63b3e0427aa8232535d50509dfbf46fb520b",
+  "inputCount": 1678,
+  "appFileCount": 378,
+  "extractedVerification": {
+    "extractedPath": "/private/tmp/ra7-review-v3-20260926/Orbiraze-local-review-20260926-v3",
+    "appFilesVerified": 378,
+    "archiveTest": "passed",
+    "fileModesAndLinks": "matched",
+    "runtimeNotices": "both architectures present",
+    "normalQuit": "exit 0; QUIT_CONFIRM_SENT; no engine errors or warnings",
+    "appAfterLaunch": "378 file/link records and permissions unchanged"
+  }
+}

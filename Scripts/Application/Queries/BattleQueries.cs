@@ -23,11 +23,21 @@ public interface IBattleQueries
     UnitStatus[] SelectedUnits(int owner, IReadOnlySet<int> ids, bool mobileOnly = false);
     /// <summary>返回建筑状态的值快照；不存在的 ID 抛出参数异常，调用者应先确认当前选择仍有效。</summary>
     BuildingCondition Building(int id);
+    /// <summary>按观察席位返回当前或最后看见的办公楼；未探索返回 null。-1 仅供已授权全图观察者。</summary>
+    OfficeView? Office(int viewer,int id);
+    /// <summary>游戏线程读取本方存活单位的当前任务文本键；无效或非本方 ID 返回 null，不返回目标情报。</summary>
+    string? UnitTask(int owner,int id);
 }
 
 // Query results contain values, never mutable simulation objects.
 internal sealed class BattleQueries(Simulation world) : IBattleQueries
 {
+    public OfficeView? Office(int viewer,int id)=>world.ObserveOffice(viewer,id);
+    public string? UnitTask(int owner,int id)
+    {
+        var unit=world.Get(id);
+        return unit is {Alive:true}&&unit.Team==owner?world.OfficeOrderTask(id)??unit.Action:null;
+    }
     /// <summary>返回建筑状态的值快照；不存在的 ID 抛出参数异常，调用者应先确认当前选择仍有效。</summary>
     public BuildingCondition Building(int id)
     {

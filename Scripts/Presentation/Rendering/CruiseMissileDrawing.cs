@@ -20,15 +20,23 @@ public partial class Main
         }
         DrawCircle(p+new Vector2(14,-14),3,new Color("e7b967"));
     }
+    // A ground launcher starts above its local surface and descends to the marked
+    // impact surface. The stored launch endpoints, not the moving actor, own flight.
+    private Vector2 CruiseProjectilePoint(Shell missile,float progress)=>
+        SurfacePoint(missile.From).Lerp(SurfacePoint(missile.To),progress)+
+        new Vector2(0,-(missile.Warhead?61:18)*(1-progress)-Mathf.Sin(progress*Mathf.Pi)*(missile.Warhead?80:28));
     private void DrawCruiseMissiles()
     {
-        foreach(var missile in sim.Shells.Where(s=>s.CruiseMissile))
+        foreach(var missile in sim.Shells.Where(s=>s.CruiseMissile&&s.Fired<=sim.Time&&s.Impact>sim.Time))
         {
             float progress=Mathf.Clamp((sim.Time-missile.Fired)/Mathf.Max(.001f,missile.Impact-missile.Fired),0,1);
             var world=missile.From.Lerp(missile.To,progress);
-            if(missile.Team!=LocalOwner&&!ViewerVisible(world))continue;
-            var p=Project(world)+new Vector2(0,-18-Mathf.Sin(progress*Mathf.Pi)*28);
-            var direction=(Project(missile.To)-Project(missile.From)).Normalized();
+            if(!missile.Warhead&&missile.Team!=LocalOwner&&!ViewerVisible(world))continue;
+            var p=CruiseProjectilePoint(missile,progress);
+            var direction=(CruiseProjectilePoint(missile,Mathf.Min(1,progress+.01f))-CruiseProjectilePoint(missile,Mathf.Max(0,progress-.01f))).Normalized();
+            // Warheads are public threats and share one flight renderer even if
+            // their silo is destroyed. Their larger nose distinguishes the payload.
+            if(missile.Warhead)DrawCircle(p,4,new Color("fff2cc"));
             DrawLine(p-direction*20,p,new Color(1,.65f,.22f,.5f),5,true);
             DrawLine(p-direction*8,p+direction*5,new Color("e7ede8"),3,true);
         }

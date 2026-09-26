@@ -1,5 +1,7 @@
 # Original adaptive score — 2026-09-10
 
+> Historical evidence only. Current score implementation and measurements are recorded in [the battlefield quality evidence](battlefield-quality/README.md); this page does not describe the current PCM or voice count.
+
 Two original C#-synthesized stereo loops (42 2/3 seconds at 90 BPM) provide an ambient harmonic bed and a separate bass/percussion rhythm. Samples are generated at audio setup, not during combat updates. The loops use independent players, leaving all six sound-effect voices available.
 
 Music volume persists separately from effects in settings.cfg. Global mute affects both. Visible fighting raises the rhythm over several seconds; pause and match completion fade it. High-priority warnings/results reduce music gain by 70 percent. The score uses no external recordings or franchise themes.

@@ -17,7 +17,8 @@ public sealed partial class Simulation
     {
         foreach(var shell in Shells.Where(s=>s.Impact<=Time).ToArray())
         {
-            // A superweapon warhead is an area blast with radiation; an ordinary shell hits one target.
+            // Warheads retain their dedicated blast/radiation path. Ordinary projectiles
+            // affect nearby hostile ground units and, in office revision 4, neutral/hostile offices.
             if(shell.Warhead){DetonateWarhead(shell);Shells.Remove(shell);continue;}
             foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&AreHostile(u.Team,shell.Team)&&u.Position.DistanceTo(shell.To)<=.85f))
             {
@@ -26,7 +27,9 @@ public sealed partial class Simulation
                     Get(shell.SourceUnitId) is {Ready:true,Kind:Kind.Artillery,Faction:Faction.Resonance} source&&source.Team==shell.Team&&source.DisabledUntil<=Time)
                 {unit.PulseUntil=Time+2;unit.PulseSource=source.Id;unit.PulseCenter=shell.To;}
             }
+            QueueOfficeShellDamage(shell);
             Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
         }
+        if(OfficeSiegeEnabled)ResolveOfficeDamage();
     }
 }

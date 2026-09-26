@@ -1,0 +1,129 @@
+{
+  "headless": {
+    "scope": "Headless fixture validation, not rendering or performance",
+    "results": [
+      {
+        "map": 21,
+        "seats": 4,
+        "population": 256,
+        "anchor": "(36.833332, 151.66667)",
+        "sites": [
+          {
+            "id": 105,
+            "capacity": 2,
+            "crew": 2,
+            "health": 600,
+            "fired": true
+          },
+          {
+            "id": 94,
+            "capacity": 4,
+            "crew": 4,
+            "health": 550,
+            "fired": true
+          },
+          {
+            "id": 95,
+            "capacity": 6,
+            "crew": 6,
+            "health": 280,
+            "fired": true
+          }
+        ]
+      },
+      {
+        "map": 31,
+        "seats": 6,
+        "population": 384,
+        "anchor": "(138.83333, 189.66667)",
+        "sites": [
+          {
+            "id": 647,
+            "capacity": 2,
+            "crew": 2,
+            "health": 600,
+            "fired": true
+          },
+          {
+            "id": 648,
+            "capacity": 4,
+            "crew": 4,
+            "health": 550,
+            "fired": true
+          },
+          {
+            "id": 677,
+            "capacity": 6,
+            "crew": 6,
+            "health": 280,
+            "fired": true
+          }
+        ]
+      }
+    ]
+  },
+  "shortSceneStates": [
+    {
+      "scope": "Locked-desktop short scene check; performance sample rejected",
+      "map": 21,
+      "minimumPopulation": 256,
+      "maximumPopulation": 256,
+      "officeShots": 84,
+      "finalOfficeStates": [
+        {
+          "id": 105,
+          "capacity": 2,
+          "crew": 2,
+          "healthFraction": 1,
+          "shots": 14
+        },
+        {
+          "id": 94,
+          "capacity": 4,
+          "crew": 4,
+          "healthFraction": 0.55,
+          "shots": 28
+        },
+        {
+          "id": 95,
+          "capacity": 6,
+          "crew": 6,
+          "healthFraction": 0.2,
+          "shots": 42
+        }
+      ],
+      "focusedPercent": 0
+    },
+    {
+      "scope": "Locked-desktop short scene check; performance sample rejected",
+      "map": 31,
+      "minimumPopulation": 384,
+      "maximumPopulation": 384,
+      "officeShots": 84,
+      "finalOfficeStates": [
+        {
+          "id": 647,
+          "capacity": 2,
+          "crew": 2,
+          "healthFraction": 1,
+          "shots": 14
+        },
+        {
+          "id": 648,
+          "capacity": 4,
+          "crew": 4,
+          "healthFraction": 0.55,
+          "shots": 28
+        },
+        {
+          "id": 677,
+          "capacity": 6,
+          "crew": 6,
+          "healthFraction": 0.2,
+          "shots": 42
+        }
+      ],
+      "focusedPercent": 0
+    }
+  ]
+}

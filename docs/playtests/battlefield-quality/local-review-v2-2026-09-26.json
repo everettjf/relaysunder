@@ -1,0 +1,34 @@
+{
+  "date": "2026-09-26",
+  "scope": "Local macOS diagnostic candidate v2; not a public release",
+  "archive": "/Users/xnu/game/ra7/.build-cache/Orbiraze-local-review-20260926-v2.zip",
+  "sha256": "a8c0b91dd36bfce852fb537a2b531585636616e0e095286fd5056e987dab48c0",
+  "bytes": 240736447,
+  "appFiles": 378,
+  "extractedPath": "/private/tmp/ra7-review-v2-20260926/Orbiraze-local-review-20260926-v2",
+  "inputFingerprint": "62f806af2a806f4b149335dde0c63bd98f40930b31d6e23b38e6b8502b2d6b2e",
+  "appFingerprint": "276d073491a69d4a92064b7bb0ed29825795bcf408a4c4c6f8a824555b0df98f",
+  "inputFiles": 1679,
+  "selfTestCount": 5008,
+  "localeKeys": 1139,
+  "localeBoundControls": 183,
+  "nightCaptures": 36,
+  "rainCaptures": 15,
+  "runtimeVersions": {
+    "arm64": "8.0.31",
+    "x86_64": "8.0.31"
+  },
+  "verified": [
+    "Standalone self-test",
+    "Standalone night/rain render audits",
+    "Standalone bilingual locale audit",
+    "ZIP integrity",
+    "Extracted file/hash/mode identity before and after normal confirmed quit"
+  ],
+  "notVerified": [
+    "Intel execution",
+    "Finder/Gatekeeper and clean-machine launch",
+    "Focused frame pacing and physical input on this package",
+    "Final art/audio and broad balance acceptance"
+  ]
+}

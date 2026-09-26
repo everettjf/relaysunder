@@ -33,7 +33,7 @@ public partial class Main
             const string root="/private/tmp/ra7-participant-persistence";System.IO.Directory.CreateDirectory(root);
             SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
         }
-        else if(OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit")||OS.GetCmdlineUserArgs().Contains("--three-faction-ui-audit")||OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")||OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")||OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")||OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")||OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--participant-native-stress=")))
+        else if(OS.GetCmdlineUserArgs().Contains("--audio-feedback-audit")||OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit")||OS.GetCmdlineUserArgs().Contains("--three-faction-ui-audit")||OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")||OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")||OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")||OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")||OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--participant-native-stress=")))
         {
             string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-load-recording-"+Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(root);
@@ -57,6 +57,9 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--playtest-suite")){SetProcess(false);PlaytestSuite.Run(GetTree());return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--office-playtest")){SetProcess(false);OfficePlaytest.Run(GetTree());return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--office-long-playtest")){SetProcess(false);OfficePlaytest.Run(GetTree(),longMatches:true);return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--office-counter-playtest")){SetProcess(false);OfficePlaytest.Run(GetTree(),counters:true);return true;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-route-audit")){SetProcess(false);TerrainRouteAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--skirmish-benchmark")){SetProcess(false);SkirmishBenchmark.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-model-audit")){SetProcess(false);_=NavalModelAudit.Run(GetTree());return true;}
@@ -88,6 +91,7 @@ public partial class Main
     // These fixtures need the initialized UI and renderer.
     private bool TryRunLoadedDiagnostics()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--office-controls-fixture")){_=StartOfficeControlsFixture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--resource-review")){SetProcess(false);_=ReviewResources();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--jev-live-audit")||OS.GetCmdlineUserArgs().Contains("--jev-ui-audit")){SetProcess(false);_=AuditJev(OS.GetCmdlineUserArgs().Contains("--jev-live-audit"));return true;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-training-audit")){SetProcess(false);_=AuditNavalTraining();return true;}
@@ -139,6 +143,17 @@ public partial class Main
             return true;
         }
         if(OS.GetCmdlineUserArgs().Contains("--provider-ui-audit")){SetProcess(false);_=AuditModelProviderUI();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--audio-feedback-audit"))
+        {
+            SetProcess(false);
+            try
+            {
+                models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);StartMatch();
+                AuditShellWarningVisibility();AuditParticipantCoreAlerts();AuditPowerAudio();AuditUnitAcknowledgements();AuditViewerAudio();AuditAudioPriority();QuitWithAudio();
+            }
+            catch(Exception error){GD.PrintErr("AUDIO_FEEDBACK_FAILED "+error);QuitWithAudio(1);}
+            return true;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--ui-layout-audit")){SetProcess(false);_=AuditUiLayout();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--locale-audit")){SetProcess(false);_=AuditLocale();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--superweapon-audit")){SetProcess(false);_=AuditSuperweapon();return true;}

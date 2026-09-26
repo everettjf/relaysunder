@@ -25,6 +25,10 @@ public partial class Main
                 throw new Exception("The bundled CJK face is not the interface default font");
             foreach(char glyph in new[]{'中','战','闪','电','核','弹','简','体'})
                 if(!face.HasChar(glyph))throw new Exception($"The bundled face has no glyph for {glyph}");
+            // Validate the actual translated pages, including new garrison help;
+            // a short fixed CJK sample cannot detect a missing newly introduced glyph.
+            foreach(char glyph in FieldManualContent.Pages.SelectMany(page=>Loc.T(page)).Where(c=>!char.IsControl(c)).Distinct())
+                if(!face.HasChar(glyph))throw new Exception($"The bundled face has no manual glyph for {glyph}");
             GD.Print("LOCALE_FONT_OK: bundled face is the default font and carries CJK glyphs");
             // The display-mode control reads one of two sentences depending on the window, so a run in one
             // mode would miss a translation gap in the other: both are required here.

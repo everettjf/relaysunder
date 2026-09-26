@@ -114,8 +114,15 @@ public sealed partial class Simulation
         return unit.Position;
     }
     private readonly HashSet<int> trafficMovers=new();
+    private readonly HashSet<Vector2I> crowdBuildingCells=new();
     private void ResolveCrowding(float dt)
     {
+        // Buildings are stationary throughout this phase. Rebuild after damage
+        // resolution every tick, including newly built and newly destroyed sites;
+        // never reuse this snapshot for ordinary movement or the next tick.
+        crowdBuildingCells.Clear();
+        foreach(var building in Units)
+            if(building.Alive&&building.Building)crowdBuildingCells.Add(Cell(building.Position));
         var mobile=Units.Where(u=>u.Ready&&!u.Building).OrderBy(u=>u.Id).ToArray();
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
@@ -123,6 +130,10 @@ public sealed partial class Simulation
         for(int i=0;i<mobile.Length;i++)
         {
         var a=mobile[i];
+        // Later passes only separate pairs of solid vehicles. A non-solid unit
+        // cannot produce a correction in these passes, so do not gather/sort its
+        // neighbors. Keep the order and all four passes for eligible pairs.
+        if(pass>0&&!SolidVehicle(a))continue;
         if(VehicleFootprints){FindTrafficNeighbors(a,2);nearbyTraffic.Sort((left,right)=>left.Id.CompareTo(right.Id));}
         else {nearbyTraffic.Clear();nearbyTraffic.AddRange(mobile.Skip(i+1));}
         for(int j=0;j<nearbyTraffic.Count;j++)
@@ -146,8 +157,8 @@ public sealed partial class Simulation
                 if(headingA.Dot(headingB)<-.5f)
                 {
                     var side=new Vector2(-direction.Y,direction.X)*Math.Min(.04f,dt*.9f);
-                    if(!CanMoveTo(a,a.Position+side)||!CanMoveTo(b,b.Position-side))side=-side;
-                    if(CanMoveTo(a,a.Position+side)&&CanMoveTo(b,b.Position-side))
+                    if(!CanMoveTo(a,a.Position+side,crowdBuildingCells)||!CanMoveTo(b,b.Position-side,crowdBuildingCells))side=-side;
+                    if(CanMoveTo(a,a.Position+side,crowdBuildingCells)&&CanMoveTo(b,b.Position-side,crowdBuildingCells))
                     {Displace(a,side);Displace(b,-side);}
                 }
             }
@@ -156,7 +167,7 @@ public sealed partial class Simulation
         }
         void Displace(Unit unit,Vector2 correction)
         {
-            var next=unit.Position+correction;if(!(CanMoveTo(unit,next)))return;
+            var next=unit.Position+correction;if(!CanMoveTo(unit,next,crowdBuildingCells))return;
             if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.Deployed=0;
             if(StationaryArmorEnabled&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.BraceTimer=0;
             unit.Position=next;

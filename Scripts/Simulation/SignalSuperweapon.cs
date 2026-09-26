@@ -42,7 +42,7 @@ public sealed partial class Simulation
     {
         var spire=ReadySignalSpire(team);
         if(Finished||spire==null){message=GameText.T("Requires a charged, powered signal spire.");return false;}
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=GameText.T("Signal storm target must be visible terrain.");return false;}
+        if(!(OfficeSignalEnabled?VisiblePowerGround(team,target):Terrain(Cell(target))&&IsVisible(team,target))){message=GameText.T("Signal storm target must be visible terrain.");return false;}
         spire.SignalCharge=0;
         Supports.Add(new(team,spire.Id,target,Faction.Resonance,Time+3,true));
         if(Recording)Replay.Add(new(TickIndex,team,"signal-storm:0",spire.Id,target.X,target.Y,"Signal storm",false));

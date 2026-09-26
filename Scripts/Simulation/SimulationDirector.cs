@@ -15,6 +15,31 @@ public sealed partial class Simulation
 {
     // Exposed for the rule suite: the director normally runs on its own cadence inside Tick.
     internal void RunComputerDirectorForTest()=>ComputerTick();
+    // Capture construction reach once on the game thread. A planning pass stops at its
+    // first successful build, so no area changes while these candidates are consumed.
+    // Preserve the former distance/X/Y traversal, including ties, for every legal site.
+    internal IEnumerable<Vector2> ComputerBuildCandidates(int team,Vector2 anchor)
+    {
+        var areas=BuildAreas(team).ToArray();
+        int minX=Math.Clamp((int)MathF.Floor(areas.Min(a=>a.Center.X-a.Radius)),0,Width-1);
+        int maxX=Math.Clamp((int)MathF.Ceiling(areas.Max(a=>a.Center.X+a.Radius)),0,Width-1);
+        int minY=Math.Clamp((int)MathF.Floor(areas.Min(a=>a.Center.Y-a.Radius)),0,Height-1);
+        int maxY=Math.Clamp((int)MathF.Ceiling(areas.Max(a=>a.Center.Y+a.Radius)),0,Height-1);
+        // Bound the traversal before creating candidate objects. Merely filtering the
+        // full atlas still visited tens of thousands of cells for each owner's turn.
+        bool InCapturedArea(Vector2 point)
+        {
+            foreach(var area in areas)
+                if(point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius)return true;
+            return false;
+        }
+        return from x in Enumerable.Range(minX,maxX-minX+1)
+               from y in Enumerable.Range(minY,maxY-minY+1)
+               let position=new Vector2(x,y)
+               where InCapturedArea(position)
+               orderby position.DistanceSquaredTo(anchor)
+               select position;
+    }
     private void ComputerTick()
     {
         if(!ComputerEnabled)return;
@@ -29,6 +54,13 @@ public sealed partial class Simulation
     }
     private void ComputerTick(int team)
     {
+#if DIAGNOSTICS
+        long directorPhaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+        TickComputerOffices(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("directorOffices",ref directorPhaseStarted);
+#endif
         var pressure=Difficulties.Get(DifficultyFor(team));
         pressure=pressure with {RecruitAt=Math.Max(10,pressure.RecruitAt+RulesFor(team).RecruitShift)};
         TryRuleExpansion(team);
@@ -36,6 +68,9 @@ public sealed partial class Simulation
         if(TryRecoverMiningExpansion(team))return;
         bool recovering=ReserveRecoveryFunds(team);
         if(!recovering&&RecruitRecoveryMedic(team,pressure.ArmyTarget,pressure.QueueDepth))return;
+#if DIAGNOSTICS
+        MeasureStepPhase("directorRecovery",ref directorPhaseStarted);
+#endif
         var plan=recovering?new[]{Kind.Refinery,Kind.PowerPlant}:new[]{Kind.PowerPlant,Kind.Refinery,Kind.Barracks,Kind.Factory};
         Kind? need=plan.Where(k=>k!=Kind.Refinery||PotentialMiningIncome(team)||NeedsOreDelivery(team)).Where(k=>!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==k)).Select(k=>(Kind?)k).FirstOrDefault();
         if(need==null&&Supply(team)<Demand(team)+20&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.PowerPlant&&!u.Ready))need=Kind.PowerPlant;
@@ -52,6 +87,9 @@ public sealed partial class Simulation
         // A faction-specific priority list avoids reserving construction for foreign technology.
         if(need==null&&!recovering)need=PlannedFactionSuperweapon(team);
         int airDefenseReserve=0;
+#if DIAGNOSTICS
+        MeasureStepPhase("directorNeeds",ref directorPhaseStarted);
+#endif
         // Site-independent failures cannot become valid by scanning another tile.
         // Sentinel still scans legal sites to retain its existing defense budget reservation.
         if(need!=null&&(need==Kind.Sentinel||BuildRequirement(team,need.Value)==""))
@@ -64,11 +102,7 @@ public sealed partial class Simulation
                 offsets=offsets.Select(off=>inward*off.X+tangent*off.Y).ToArray();
             }
             var anchor=need is Kind.PhotonArray or Kind.Turret?home+(EnemyBase(team).Position-home).Normalized()*3:home;
-            var fallback=from x in Enumerable.Range(0,Width)
-                         from y in Enumerable.Range(0,Height)
-                         let position=new Vector2(x,y)
-                         orderby position.DistanceSquaredTo(anchor)
-                         select position;
+            var fallback=ComputerBuildCandidates(team,anchor);
             var sites=need==Kind.Sentinel&&!LegacyAirDefensePlacement?AirDefenseSites(team,fallback):need is Kind.PhotonArray or Kind.Aegis or Kind.Turret?fallback:offsets.Select(off=>home+off).Concat(fallback);
             if(Participants!=null&&RadialBuildSites&&need==Kind.Refinery)
             {
@@ -78,12 +112,29 @@ public sealed partial class Simulation
                     .OrderBy(o=>o.Position.DistanceSquaredTo(home)).ThenBy(o=>o.Id).FirstOrDefault();
                 if(deposit!=null)sites=fallback.OrderBy(p=>p.DistanceSquaredTo(deposit.Position)).ThenBy(p=>p.DistanceSquaredTo(home));
             }
+#if DIAGNOSTICS
+            long sitePhaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
             foreach(var site in sites)
             {
+#if DIAGNOSTICS
+                MeasureStepPhase("directorSiteEnumeration",ref sitePhaseStarted);
+#endif
                 if(need==Kind.Sentinel&&BuildSiteRequirement(team,need.Value,site)=="")airDefenseReserve=Content.Get(Kind.Sentinel).Cost;
-                if(Build(team,need.Value,site,out _)){airDefenseReserve=0;break;}
+                bool built=Build(team,need.Value,site,out _);
+#if DIAGNOSTICS
+                MeasureStepPhase("directorBuildCall",ref sitePhaseStarted);
+#endif
+                if(built){airDefenseReserve=0;break;}
             }
+#if DIAGNOSTICS
+            // Empty enumerations still do their filtering/ranking work before returning false.
+            MeasureStepPhase("directorSiteEnumeration",ref sitePhaseStarted);
+#endif
         }
+#if DIAGNOSTICS
+        MeasureStepPhase("directorConstruction",ref directorPhaseStarted);
+#endif
         var supportTarget=recovering?null:ComputerSupportTarget(team);
         int supportReserve=ComputerSupportReserve(team,supportTarget);
         if(supportTarget!=null&&Teams[team].Credits>=SupportCastBudget(team,supportTarget)&&

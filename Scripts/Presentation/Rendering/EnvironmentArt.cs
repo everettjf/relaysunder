@@ -23,8 +23,20 @@ public partial class Main
     private readonly List<(Vector2 From,Vector2 To)> volcanicSeams=new();
     private bool legacyPlanetaryBiomes=OS.GetCmdlineUserArgs().Contains("--legacy-planetary-biomes");
     private bool reduceEnvironmentMotion;
+    private bool rainEnvironment;
+    private bool nightEnvironment;
+    private int nightLightsDrawn;
+    private bool CoastalCityAtmosphere=>sim.Map.Name is "Stormbreak Harbor" or "Sunken Megalopolis" or "Tempest Coast Reforged";
+    private bool NightEnvironmentActive=>nightEnvironment&&!rainEnvironment&&!legacyEnvironment&&CoastalCityAtmosphere;
+    private Color NightSceneryLight=>NightEnvironmentActive?new Color(.46f,.56f,.73f):Colors.White;
+    private Color NightUnitLight=>NightEnvironmentActive?new Color(.74f,.81f,.94f):Colors.White;
+    private int rainDropsDrawn,wetRoadsDrawn;
+    // Fixed coastal-city profiles, with a player preference. Weather is presentation
+    // only; it never changes the simulation's visibility, random state or terrain.
+    private bool RainWeatherActive=>rainEnvironment&&!legacyEnvironment&&CoastalCityAtmosphere;
     private void LoadEnvironmentArt()
     {
+        LoadLandscapeArt();
         environmentAtlas=GD.Load<Texture2D>("res://Assets/Terrain/Environment/modules.png");
         environmentMask=GD.Load<Texture2D>("res://Assets/Terrain/Environment/blend-mask.png");
         foreach(var name in new[]{"grass","snow","soil","gravel"})
@@ -80,7 +92,8 @@ public partial class Main
     {
         BuildWaterSurround();
         BuildLandscape();
-        environmentRocks=sim.Rocks.Where(p=>!landscapeFootprints.Contains(p)).OrderBy(p=>p.X+p.Y).ThenBy(p=>p.X).ToArray();
+        PrepareTerrainMaterials();
+        environmentRocks=terrainGeometry.VisualRocks.Where(p=>!landscapeFootprints.Contains(p)).OrderBy(p=>p.X+p.Y).ThenBy(p=>p.X).ToArray();
         environmentRockRuns=new bool[terrainGeometry.mesaRuns.Length];
         for(int i=0;i<terrainGeometry.mesaRuns.Length;i++)
         {
@@ -88,7 +101,7 @@ public partial class Main
             bool onlyRocks=true;
             for(int y=(int)p.Y;y<terrainGeometry.mesaRuns[i][2].Y+.5f;y++)
             for(int x=(int)p.X;x<terrainGeometry.mesaRuns[i][2].X+.5f;x++)
-                if(!sim.Rocks.Contains(new(x,y)))onlyRocks=false;
+                if(!terrainGeometry.VisualRocks.Contains(new(x,y)))onlyRocks=false;
             environmentRockRuns[i]=onlyRocks;
         }
         environmentTufts.Clear();environmentPatches.Clear();volcanicSeams.Clear();
@@ -99,7 +112,7 @@ public partial class Main
             int hash=TileHash(x,y,94);float field=noise.GetNoise2D(x,y);
             var point=new Vector2(x+((hash>>4)&15)/15f,y+((hash>>8)&15)/15f);
             bool inside=point.X>=0&&point.Y>=0&&point.X<sim.Width&&point.Y<sim.Height;
-            if(inside&&!sim.Terrain(Simulation.Cell(point)))continue;
+            if(inside&&!terrainGeometry.VisualTerrain(Simulation.Cell(point)))continue;
             if(field>.24f)
             {
                 Color tint=sim.Map.Style switch
@@ -121,7 +134,7 @@ public partial class Main
             for(int y=-9;y<=9;y+=3)for(int x=-9;x<=9;x+=3)
             {
                 var point=centre+new Vector2(x,y);
-                if(x*x+y*y>88||!sim.Terrain(Simulation.Cell(point)))continue;
+                if(x*x+y*y>88||!terrainGeometry.VisualTerrain(Simulation.Cell(point)))continue;
                 int hash=TileHash(x,y,611);
                 environmentPatches.Add((point+new Vector2((hash&3)-1.5f,((hash>>2)&3)-1.5f)*.35f,
                     new Vector2(110+(hash&31),57+((hash>>5)&15)),
@@ -137,7 +150,7 @@ public partial class Main
                     float bend=Mathf.Sin(step*2.1f+spoke*1.7f)*.34f;
                     var point=centre+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius+
                         new Vector2(-Mathf.Sin(angle),Mathf.Cos(angle))*bend;
-                    if(!sim.Terrain(Simulation.Cell(point))){previous=null;continue;}
+                    if(!terrainGeometry.VisualTerrain(Simulation.Cell(point))){previous=null;continue;}
                     if(previous.HasValue)volcanicSeams.Add((previous.Value,point));
                     previous=point;
                 }
@@ -147,9 +160,9 @@ public partial class Main
         if(EnvironmentSurface=="grass")
         for(int y=0;y<sim.Height;y++)for(int x=0;x<sim.Width;x++)
         {
-            var cell=new Vector2I(x,y);if(!sim.Terrain(cell))continue;
+            var cell=new Vector2I(x,y);if(!terrainGeometry.VisualTerrain(cell))continue;
             int hash=TileHash(x,y,87);
-            bool nearRock=false;foreach(var direction in ShoreDirections)if(sim.Rocks.Contains(cell+direction))nearRock=true;
+            bool nearRock=false;foreach(var direction in ShoreDirections)if(terrainGeometry.VisualRocks.Contains(cell+direction))nearRock=true;
             bool wetland=wetlandCells.Contains(cell);
             float field=noise.GetNoise2D(x,y);
             if(wetland)
@@ -203,7 +216,9 @@ public partial class Main
     }
     private void DrawEnvironmentAtmosphere()
     {
+        rainDropsDrawn=0;
         if(legacyEnvironment||reduceEnvironmentMotion||environmentMask==null)return;
+        if(RainWeatherActive)DrawRainAtmosphere();
         if(sim.Map.Style==TerrainStyle.Snow)
         {
             // World-anchored drifting flakes only above visible ground: no weather reveals enemies.
@@ -216,15 +231,82 @@ public partial class Main
                 if(EnvironmentOnScreen(p,10))DrawCircle(p,1.1f,new Color(1,1,1,.24f));
             }
         }
-        int count=0;
-        foreach(var unit in sim.Units)
+        DrawMovementDust();
+    }
+    // Draw the wet material under all units, on cached asphalt only. Unlike a
+    // full-screen filter, grass and building silhouettes retain their daylight contrast.
+    private void DrawRainGround()
+    {
+        wetRoadsDrawn=0;
+        if(!RainWeatherActive)return;
+        foreach(var road in cityDistrict.Roads)
         {
-            if(count>=40)break;
-            if(!unit.Alive||unit.Building||unit.Airborne||unit.Seaborne||unit.Path.Count==0||!CanView(unit)||unit.Kind is Kind.Infantry or Kind.Rocket)continue;
-            var p=SurfacePoint(unit.Position-unit.Facing*.45f);if(!EnvironmentOnScreen(p,32))continue;
-            float pulse=.8f+.2f*Mathf.Sin(sim.Time*3+unit.Id);
-            Color dust=sim.Map.Style==TerrainStyle.Snow?new Color("e3edf0",.14f):new Color("c5af83",.12f);
-            DrawTextureRect(environmentMask,new Rect2(p-new Vector2(15,5),new Vector2(30,13)*pulse),false,dust);count++;
+            if(!SegmentVisible(Project(road.A),Project(road.B)))continue;
+            // Expanded-map fog deliberately shows dim static terrain. Do not rely
+            // on that translucent overlay to hide new wet material in unknown cells.
+            var first=Simulation.Cell(new Vector2(MathF.Min(road.A.X,road.B.X)-.76f,MathF.Min(road.A.Y,road.B.Y)-.76f));
+            var last=Simulation.Cell(new Vector2(MathF.Max(road.A.X,road.B.X)+.76f,MathF.Max(road.A.Y,road.B.Y)+.76f));
+            bool known=true;
+            for(int y=first.Y;y<=last.Y&&known;y++)for(int x=first.X;x<=last.X;x++)
+                if(!ViewerExplored(new(x,y))){known=false;break;}
+            if(!known)continue;
+            for(int edge=1;edge<road.Surface.Length-1;edge+=2)
+            {
+                ProjectCityRoadQuad(road.Surface,edge);
+                terrainSolidBatch.Add(this,TerrainQuad,new Color(.14f,.23f,.29f,.25f));
+            }
+            wetRoadsDrawn++;
+        }
+        terrainSolidBatch.Flush(this);
+    }
+    // Only the ground already submitted is cooled here. Bodies get their own tint,
+    // while ownership stripes, health, commands and HUD remain at full contrast.
+    private void DrawNightGround()
+    {
+        nightLightsDrawn=0;
+        if(!NightEnvironmentActive)return;
+        var corner=camera.Inverse(Vector2.Zero);var end=camera.Inverse(new(BattleRight,BattleBottom));
+        DrawRect(new Rect2(corner,end-corner),NightGroundOverlay);
+        if(environmentMask==null)return;
+        foreach(var item in landscape)
+        {
+            if(item.Kind<LandscapeObjectKind.Apartment||!ViewerExplored(item.Position)||LandscapeOffice(item)?.Health==0)continue;
+            var lamp=LandscapeLotPoint(item,new Vector2(item.Footprint.X*.34f,-item.Footprint.Y*.41f+.19f),.13f);
+            if(!EnvironmentOnScreen(lamp,60))continue;
+            DrawTextureRect(environmentMask,new Rect2(lamp-new Vector2(30,14),new Vector2(60,28)),false,new Color(1,.69f,.3f,.18f));
+        }
+    }
+    // A projected-world lattice keeps drops attached to the scene while panning.
+    // Grid spacing scales with viewport area, bounding work at large resolutions.
+    // Both endpoints remain inside the battlefield; fog and tactical overlays draw later.
+    private void DrawRainAtmosphere()
+    {
+        float spacing=MathF.Max(64,MathF.Sqrt(BattleRight*BattleBottom/180f))/camera.Zoom;
+        var top=camera.Inverse(Vector2.Zero);var bottom=camera.Inverse(new(BattleRight,BattleBottom));
+        int minX=(int)MathF.Floor(top.X/spacing),maxX=(int)MathF.Ceiling(bottom.X/spacing);
+        int minY=(int)MathF.Floor(top.Y/spacing),maxY=(int)MathF.Ceiling(bottom.Y/spacing);
+        for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++)
+        {
+            if(rainDropsDrawn>=240)return;
+            int hash=TileHash(x,y,733);
+            var anchor=new Vector2((x+((hash>>3)&31)/31f)*spacing,(y+((hash>>8)&31)/31f)*spacing);
+            var screen=CameraPoint(anchor);
+            if(screen.X<12||screen.Y<35||screen.X>BattleRight-12||screen.Y>BattleBottom-12)continue;
+            var world=Unproject(screen);
+            if(!ViewerVisible(world))continue;
+            float phase=(sim.Time*1.7f+(hash&255)/255f)%1;
+            var tip=anchor-new Vector2(6,25)*(1-phase)/camera.Zoom;
+            var tail=tip-new Vector2(2.4f,10)/camera.Zoom;
+            DrawLine(tail,tip,new Color(.72f,.82f,.87f,.27f),1/camera.Zoom,true);
+            rainDropsDrawn++;
+            // Small water ripples are independent of units, so they cannot reveal
+            // a hidden impact, footprint or occupant through the weather layer.
+            if(phase>.78f&&sim.Water.Contains(Simulation.Cell(world)))
+            {
+                float radius=(phase-.78f)*22/camera.Zoom;
+                DrawLine(anchor-new Vector2(radius,0),anchor-new Vector2(0,radius*.45f),new Color(.65f,.79f,.84f,.18f),1/camera.Zoom,true);
+                DrawLine(anchor-new Vector2(0,radius*.45f),anchor+new Vector2(radius,0),new Color(.65f,.79f,.84f,.18f),1/camera.Zoom,true);
+            }
         }
     }
     private bool EnvironmentOnScreen(Vector2 point,float margin)
@@ -252,7 +334,7 @@ public partial class Main
             int hash=TileHash(cell.X,cell.Y,5);
             p+=new Vector2((hash&3)-1.5f,((hash>>3)&3)-1.5f);
             float size=sim.Map.Style==TerrainStyle.Snow?(HeightAt(cell.X,cell.Y)>1?148:116):HeightAt(cell.X,cell.Y)>1?102:84;
-            DrawEnvironmentModule(variant,p,size,tint);
+            DrawEnvironmentModule(variant,p,size,tint*NightSceneryLight);
         }
     }
 }

@@ -154,6 +154,14 @@ public partial class Main
             {
                 var motionToggle=settingsBox.GetChildren().OfType<CheckButton>().Single(button=>button.Text==Loc.T("Reduce environment motion"));
                 motionToggle.ButtonPressed=!reduceEnvironmentMotion;
+                var rainToggle=settingsBox.GetChildren().OfType<CheckButton>().Single(button=>button.Text==Loc.T("Rain ambience"));
+                rainToggle.ButtonPressed=!rainEnvironment;
+                var nightToggle=settingsBox.GetChildren().OfType<CheckButton>().Single(button=>button.Text==Loc.T("Night ambience"));
+                nightToggle.ButtonPressed=true;
+                if(rainEnvironment||rainToggle.ButtonPressed)throw new Exception("Night mode retained rain");
+                rainToggle.ButtonPressed=true;
+                if(nightEnvironment||nightToggle.ButtonPressed)throw new Exception("Rain mode retained night");
+                nightToggle.ButtonPressed=true;
                 SaveAndCloseAudioSettings(System.IO.Path.Combine(settingsTest,"preferences.cfg"));
                 if(!audioSettings.Visible||!paused||!settingsSaveStatus.Text.Contains("Could not save"))
                     throw new Exception("Settings save failure did not preserve the modal and pause");
@@ -165,6 +173,8 @@ public partial class Main
                    Math.Abs(savedPreferences.GetValue("audio","volume").AsDouble()-effectsVolume)>.001||
                    savedPreferences.GetValue("audio","mute").AsBool()!=mutedAudio||
                    savedPreferences.GetValue("display","reduce_environment_motion").AsBool()!=reduceEnvironmentMotion||
+                   savedPreferences.GetValue("display","rain_environment").AsBool()!=rainEnvironment||
+                   savedPreferences.GetValue("display","night_environment").AsBool()!=nightEnvironment||
                    Math.Abs(savedPreferences.GetValue("audio","music").AsDouble()-musicVolume)>.001||
                    savedPreferences.GetValue("gameplay","pause_unfocused").AsBool()!=pauseWhenUnfocused)
                     throw new Exception("Settings retry did not persist preferences and restore pause state");
@@ -572,13 +582,20 @@ public partial class Main
             // Exercise the real dropdown builder for both OS policies, even on a Mac runner.
             foreach(bool macOS in new[]{false,true})
             {
-                using var choices=new OptionButton();PopulateParticipantControllers(choices,macOS);
-                var ids=Enumerable.Range(0,choices.ItemCount).Select(choices.GetItemId).ToArray();
-                if(!ids.SequenceEqual(macOS?new[]{0,1,2,3}:new[]{0,1,3}))throw new Exception("Unsupported controller choices");
-                SelectParticipantController(choices,3);
-                if(choices.GetSelectedId()!=3)throw new Exception("Rules ID changed when Laya was hidden");
-                SelectParticipantController(choices,2);
-                if(choices.GetSelectedId()!=(macOS?2:3))throw new Exception("Saved Laya choice bypassed platform policy");
+                var choices=new OptionButton();
+                try
+                {
+                    PopulateParticipantControllers(choices,macOS);
+                    var ids=Enumerable.Range(0,choices.ItemCount).Select(choices.GetItemId).ToArray();
+                    if(!ids.SequenceEqual(macOS?new[]{0,1,2,3}:new[]{0,1,3}))throw new Exception("Unsupported controller choices");
+                    SelectParticipantController(choices,3);
+                    if(choices.GetSelectedId()!=3)throw new Exception("Rules ID changed when Laya was hidden");
+                    SelectParticipantController(choices,2);
+                    if(choices.GetSelectedId()!=(macOS?2:3))throw new Exception("Saved Laya choice bypassed platform policy");
+                }
+                // Detached controls have no scene owner to free their native popup children.
+                // Dispose only releases the managed binding; Free destroys the node hierarchy.
+                finally{choices.Free();}
             }
             SavedModelName="API / obsolete-provider";
             ApplyModelList(++modelRefreshRevision,new[]{"qwen2.5:7b","API / obsolete-provider"});

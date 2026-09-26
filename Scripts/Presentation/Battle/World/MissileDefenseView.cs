@@ -10,11 +10,13 @@ namespace SignalFront;
 // 本分文件负责：绘制反导拦截事件；与同名 partial 类型共享状态。
 public partial class Main
 {
+    // Reuse the flight renderer at the captured impact time, not the current frame time.
+    private Vector2 InterceptionImpact(Interception hit)=>CruiseProjectilePoint(hit.Missile,hit.Progress);
     private void DrawInterceptions()
     {
         foreach(var hit in sim.Interceptions.Where(h=>ViewerVisible(h.From)&&ViewerVisible(h.To)))
         {
-            float fade=1-(sim.Time-hit.At)/.3f;var a=Project(hit.From)+new Vector2(0,-40);var b=Project(hit.To)+new Vector2(0,-hit.Height);
+            float fade=1-(sim.Time-hit.At)/.3f;var a=SurfacePoint(hit.From)+BuildingWeaponOffset(Kind.Aegis,hit.SourceFaction,new Vector2(0,-40));var b=InterceptionImpact(hit);
             DrawLine(a,b,new Color(.4f,.9f,1,.35f*fade),7,true);DrawLine(a,b,new Color(.8f,1,1,fade),2,true);
             DrawArc(b,5+(1-fade)*16,0,Mathf.Tau,24,new Color(.7f,1,1,fade),2,true);
         }

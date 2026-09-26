@@ -83,7 +83,17 @@ public static class Maps
         return cells.ToArray();
     }
     // Coordinates and IDs of the original maps remain available for version 1/2 saves.
-    public static MapDefinition Get(int index,bool expanded)=>expanded?All[index]:Legacy[index];
+    public static MapDefinition Get(int index,bool expanded,int atlasLayoutRevision=3)
+    {
+        if(atlasLayoutRevision is not (1 or 2 or 3))throw new ArgumentOutOfRangeException(nameof(atlasLayoutRevision));
+        if(!expanded)return Legacy[index];
+        if(WorldAtlas.Contains(index)&&atlasLayoutRevision<3)
+            return (atlasLayoutRevision==1?ArchivedAtlas:PedestrianAtlas).Value[index-WorldAtlas.FirstIndex];
+        return All[index];
+    }
+    // Construct historical decoration only when restoring an old world. Never migrate its collision grid.
+    private static readonly Lazy<MapDefinition[]> ArchivedAtlas=new(()=>WorldAtlas.Build(1));
+    private static readonly Lazy<MapDefinition[]> PedestrianAtlas=new(()=>WorldAtlas.Build(2));
     // Display helpers: the recorded Name stays English because replay filenames, benchmark reports and the
     // world hash are derived from it, so translation happens only where a person reads it.
     public static string DisplayName(int index)=>GameText.T(All[index].Name);
@@ -173,5 +183,5 @@ public static class Maps
             Plateaus:MirrorPlateaus(new[]{new Plateau(18,22,12,12,2),new Plateau(16,27,1,1,1),new Plateau(17,27,1,1,2),new Plateau(30,27,1,1,2),new Plateau(31,27,1,1,1)},80),
             Ramps:MirrorXRamps(new[]{new Vector2I(16,27),new Vector2I(17,27),new Vector2I(30,27),new Vector2I(31,27)},80))
     };
-    public static readonly MapDefinition[] All=Archived.Concat(WorldAtlas.Build()).ToArray();
+    public static readonly MapDefinition[] All=Archived.Concat(WorldAtlas.Build(3)).ToArray();
 }

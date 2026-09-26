@@ -30,6 +30,12 @@
 | [probe_ai_schema.py](probe_ai_schema.py) | 把已记录模型请求重新发送到本地服务以比较格式 | 先读参数和请求变体；输入含 AI_REQUEST_PAYLOAD 的开发日志，会实际调用模型服务 |
 | [refine_visual_models.py](refine_visual_models.py) | 为既有 Blender 模型添加次级结构 | 先读 refine_models；由离线渲染流程调用，需保留方向帧和武器锚点契约 |
 | [render_environment.py](render_environment.py) | 使用 Blender 生成确定性的环境模型与图集 | 先读材质和场景构造；在 Blender 后台执行，会写入素材和可编辑源场景 |
+| [render_landscape_trees.py](render_landscape_trees.py) | 生成针叶、阔叶、棕榈及积雪变体 | Blender 后台运行；写入景观图集、脚点元数据与可编辑模型 |
+| [render_landscape_buildings.py](render_landscape_buildings.py) | 生成八类城市建筑、双轮廓变体与地块内设施 | Blender 后台运行；四种占地、干燥/积雪共 128 帧，写入图集、投影元数据与可编辑模型 |
+| [verify_landscape_assets.py](verify_landscape_assets.py) | 检查景观图集运行时契约 | Python/Pillow 只读验证帧布局、透明边距、积雪脚点、导入设置与两平台导出的元数据筛选 |
+| [verify_landscape_pack.gd](verify_landscape_pack.gd) | 验证实际导出包中的景观 | 在仅含空白 project.godot 的目录运行 Godot，使用 `--headless --path <空项目> --script <本脚本绝对路径> -- <PCK绝对路径>`；拒绝源码回退，读取 JSON、纹理和遮挡掩码。可先用现有预设的 `--export-pack` 生成本地 PCK；不签名或发布应用 |
+| [audit_landscape_compression.gd](audit_landscape_compression.gd) | 对比景观图集的 S3TC/BPTC 压缩数据量 | Godot 编辑器二进制以 `--headless --path . --script tools/audit_landscape_compression.gd` 运行；只向 `.build-cache/landscape-compression` 写报告和解码对照图，不修改导入设置；不代表 GPU 驻留或视觉验收 |
+| [bake_landscape_mask.gd](bake_landscape_mask.gd) | 从原始建筑 alpha 烘焙 CPU 遮挡掩码 | Godot 编辑器 `--headless --path . --script tools/bake_landscape_mask.gd`；写入 `buildings-mask.res/json` 并逐位验证；建筑图重建后必须重跑 |
 | [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致 |
 | [render_visual_library.py](render_visual_library.py) | 按保留元数据重建选定的阵营素材 | 先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验 |
 | [screen_openra_source.py](screen_openra_source.py) | 对源码做启发式相似性筛查 | 先读 lines 和比较阈值；无匹配只表示未命中筛查，不能作为来源许可结论 |

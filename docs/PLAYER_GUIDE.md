@@ -45,9 +45,15 @@ Thirty-three battlefields support 2–6 players: twenty new worlds and thirteen 
 
 All thirteen original battlefields also return as **Reforged** editions for two players at **240 × 180**. Their original themes are retained with new cities, forests, hills and navigable waters. They appear alongside the twenty new maps; the original small layouts are kept only for historical saves and replays.
 
-The smallest new map has 6.25 times the area of the former largest map. Cities, forests, hills, snowfields and navigable lakes or seas create different routes and cover. Neutral buildings and trees block ground movement; they cannot currently be garrisoned, captured or destroyed. Aircraft cross terrain while ships stay in water. Old saves and replays retain their original map definitions. See the [world atlas](development/WORLD_ATLAS.md) for individual descriptions.
+The smallest new map has 6.25 times the area of the former largest map. Cities, forests, hills, snowfields and navigable lakes or seas create different routes and cover. Trees and ordinary scenery block ground movement. Marked office buildings can be garrisoned and destroyed; high-rise districts leave walkable gaps between building footprints. Aircraft cross terrain while ships stay in water. Old saves and replays retain their original map definitions. See the [world atlas](development/WORLD_ATLAS.md) for individual descriptions.
 
 The default world zoom is 0.8 instead of 1.6: tiles and units occupy half the previous screen dimensions, revealing roughly four times the area. UI size is unchanged. Wheel/pinch or +/- adjusts zoom from 0.4 to 2.5; Home returns to the home sector at the new default. Click the minimap to navigate long distances.
+
+### Office garrisons
+
+Select rifle squads or rocket teams and right-click a marked empty or your own office. Troops walk to the entrance before entering. Only your own owner can share the garrison; allied seats cannot mix soldiers. Small, medium and large offices hold 2, 4 and 6 soldiers, with low, medium and tall silhouettes to match. The blue facade band identifies eligible offices; ordinary buildings remain scenery. Each fires its own weapon with 25% more damage and one extra tile of range, while remaining part of your unit cap.
+
+Select your occupied building and click **Evacuate garrison**. Blocked soldiers remain inside; clear the space and order evacuation again. Tanks and other suitable weapons can demolish the office. Collapse kills remaining occupants and leaves walkable rubble, so withdraw before it falls. Office entry and attack orders currently reject Shift queueing. F1 → **Ground & bases** explains these rules in both languages.
 
 ### Optional model providers
 
@@ -55,7 +61,7 @@ Rules-only skirmishes need no server. The supported model controllers are **Jev*
 
 OpenAI-compatible and Ollama configuration/discovery are no longer player features. Old generic model selections cannot restart inference when loading settings or a saved game. Unsupported controller seats fall back to rules on live load; historical replay data remains unchanged.
 
-You begin with $1200, a core, two guards and a harvester. **Build Power → Refinery → Barracks → Factory**, recruit units and destroy the enemy core. Losing your army does not end the match; replace casualties through production. There is no four-minute cutoff. Surrender is available.
+Choose $1,200, $5,000 (default), or $10,000 starting credits, applied equally to all seats. You begin with a core, guards and a harvester. **Build Power → Refinery → Barracks → Factory**, recruit units and destroy the enemy core. Losing your army does not end the match; replace casualties through production. There is no four-minute cutoff. Surrender is available.
 
 ### Build and recruit
 
@@ -67,7 +73,7 @@ You begin with $1200, a core, two guards and a harvester. **Build Power → Refi
 - Select a building and toggle repair in BUILD: $5/sec for 10 HP/sec. Repair rovers spend $3 per repair pulse: 12 HP for Bastion, 9 HP otherwise.
 - Salvage a completed non-core building from BUILD: recover 50% of its cost multiplied by remaining health fraction, plus full paid queue costs. The structure disappears and its power/production stop.
 - Select a harvester and right-click a known ore deposit to assign mining under player control; Q releases it. New and redirected miners only choose explored deposits within their work radius. When known deposits are depleted, scout an expansion.
-- Ore is finite. Harvesters carry up to 160 credits, then return to a completed friendly refinery. The starting harvester has an explicit initial mining assignment; Ollama can change its ore target within its work radius.
+- Ore is finite. Harvesters carry up to 160 credits, then return to a completed friendly refinery. The starting harvester has an explicit initial mining assignment; A supported AI controller can change its ore target within its work radius.
 
 | Structure | Cost | Build time | Power |
 |---|---:|---:|---:|
@@ -280,3 +286,11 @@ the current selection, without triggering same-type double-click selection.
 The right column groups resources, radar, powers, four catalog tabs (Buildings / Defenses / Infantry / Vehicles), and contextual commands. Recruiting and placing buildings preserve troop selection. Queue badges aggregate all factories of a unit type, and progress stays on a producing factory rather than an empty one. Locate production selects the last producer used.
 
 Selected troops expose Move [M], Attack [A], Stop [S], Guard [G], Deploy [D] and Scatter [X]. Move targeting orders movement even over an enemy. Manual / Guard / Auto shows control ownership; AI strategy opens the secondary policy controls. A cancelled placement consumes the complete right click, and dragging with a producer selected pans without resetting its rally point.
+
+## Rain ambience
+
+Settings (F10) → **Rain ambience** enables optional rain and wet streets in Stormbreak Harbor, Sunken Megalopolis and Tempest Coast Reforged. It starts off by default and is saved with other settings. **Reduce environment motion** hides falling rain while retaining the static wet-road material. Weather changes appearance only: movement, sight, damage and economy are unchanged.
+
+## Night ambience
+
+Settings (F10) → **Night ambience** enables cool city lighting, warm windows and frontage lamps in the same three coastal maps. It is off by default. Night and rain are separate choices: enabling one turns the other off. Static night lights remain when environment motion is reduced. Night lighting does not change sight, weapon range or movement.

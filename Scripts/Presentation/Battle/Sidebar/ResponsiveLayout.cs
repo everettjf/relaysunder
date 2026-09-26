@@ -69,6 +69,7 @@ public partial class Main
         {commands[i].Position=new(pad+(i%3)*91,size.Y-146+(i/3)*30);commands[i].AddThemeFontSizeOverride("font_size",10);}
         repairControlButton.Position=new(pad,size.Y-146);salvageControlButton.Position=new(pad+137,size.Y-146);
         cancelControlButton.Position=new(pad,size.Y-120);
+        evacuateOfficeButton.Position=new(pad,size.Y-146);
         aiControlButton.Position=new(pad,size.Y-86);strategyButton.Position=new(pad+137,size.Y-86);
         strategyPanel.Position=new(size.X-280,size.Y-334);
         armyControlButton.Position=new(pad,size.Y-50);

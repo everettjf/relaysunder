@@ -1,0 +1,239 @@
+{
+  "maps": [
+    {
+      "map": 13,
+      "plots": 37,
+      "roads": 45,
+      "markings": 821,
+      "crossings": 5
+    },
+    {
+      "map": 14,
+      "plots": 88,
+      "roads": 109,
+      "markings": 678,
+      "crossings": 16
+    },
+    {
+      "map": 15,
+      "plots": 39,
+      "roads": 41,
+      "markings": 885,
+      "crossings": 6
+    },
+    {
+      "map": 16,
+      "plots": 57,
+      "roads": 63,
+      "markings": 1074,
+      "crossings": 9
+    },
+    {
+      "map": 17,
+      "plots": 92,
+      "roads": 108,
+      "markings": 1100,
+      "crossings": 13
+    },
+    {
+      "map": 18,
+      "plots": 51,
+      "roads": 54,
+      "markings": 1252,
+      "crossings": 11
+    },
+    {
+      "map": 19,
+      "plots": 40,
+      "roads": 41,
+      "markings": 1166,
+      "crossings": 4
+    },
+    {
+      "map": 20,
+      "plots": 47,
+      "roads": 53,
+      "markings": 1161,
+      "crossings": 9
+    },
+    {
+      "map": 21,
+      "plots": 60,
+      "roads": 62,
+      "markings": 567,
+      "crossings": 9
+    },
+    {
+      "map": 22,
+      "plots": 56,
+      "roads": 80,
+      "markings": 1131,
+      "crossings": 12
+    },
+    {
+      "map": 23,
+      "plots": 128,
+      "roads": 153,
+      "markings": 957,
+      "crossings": 22
+    },
+    {
+      "map": 24,
+      "plots": 104,
+      "roads": 106,
+      "markings": 1962,
+      "crossings": 15
+    },
+    {
+      "map": 25,
+      "plots": 50,
+      "roads": 54,
+      "markings": 499,
+      "crossings": 9
+    },
+    {
+      "map": 26,
+      "plots": 60,
+      "roads": 71,
+      "markings": 1135,
+      "crossings": 8
+    },
+    {
+      "map": 27,
+      "plots": 99,
+      "roads": 110,
+      "markings": 2213,
+      "crossings": 16
+    },
+    {
+      "map": 28,
+      "plots": 13,
+      "roads": 15,
+      "markings": 685,
+      "crossings": 0
+    },
+    {
+      "map": 29,
+      "plots": 145,
+      "roads": 163,
+      "markings": 1425,
+      "crossings": 24
+    },
+    {
+      "map": 30,
+      "plots": 80,
+      "roads": 87,
+      "markings": 1112,
+      "crossings": 9
+    },
+    {
+      "map": 31,
+      "plots": 114,
+      "roads": 109,
+      "markings": 731,
+      "crossings": 17
+    },
+    {
+      "map": 32,
+      "plots": 84,
+      "roads": 109,
+      "markings": 1382,
+      "crossings": 12
+    },
+    {
+      "map": 33,
+      "plots": 67,
+      "roads": 78,
+      "markings": 1271,
+      "crossings": 9
+    },
+    {
+      "map": 34,
+      "plots": 50,
+      "roads": 59,
+      "markings": 1213,
+      "crossings": 9
+    },
+    {
+      "map": 35,
+      "plots": 81,
+      "roads": 79,
+      "markings": 1132,
+      "crossings": 15
+    },
+    {
+      "map": 36,
+      "plots": 84,
+      "roads": 82,
+      "markings": 1130,
+      "crossings": 15
+    },
+    {
+      "map": 37,
+      "plots": 88,
+      "roads": 103,
+      "markings": 1288,
+      "crossings": 13
+    },
+    {
+      "map": 38,
+      "plots": 57,
+      "roads": 61,
+      "markings": 750,
+      "crossings": 12
+    },
+    {
+      "map": 39,
+      "plots": 41,
+      "roads": 44,
+      "markings": 798,
+      "crossings": 9
+    },
+    {
+      "map": 40,
+      "plots": 54,
+      "roads": 64,
+      "markings": 1018,
+      "crossings": 10
+    },
+    {
+      "map": 41,
+      "plots": 52,
+      "roads": 68,
+      "markings": 2202,
+      "crossings": 7
+    },
+    {
+      "map": 42,
+      "plots": 34,
+      "roads": 37,
+      "markings": 596,
+      "crossings": 7
+    },
+    {
+      "map": 43,
+      "plots": 86,
+      "roads": 88,
+      "markings": 1557,
+      "crossings": 15
+    },
+    {
+      "map": 44,
+      "plots": 37,
+      "roads": 42,
+      "markings": 958,
+      "crossings": 6
+    },
+    {
+      "map": 45,
+      "plots": 37,
+      "roads": 40,
+      "markings": 991,
+      "crossings": 7
+    }
+  ],
+  "totalJunctions": 360,
+  "nativeAtlasExitCode": 0,
+  "nativeBuildingStateExitCode": 0,
+  "focusPerformanceValidated": false
+}

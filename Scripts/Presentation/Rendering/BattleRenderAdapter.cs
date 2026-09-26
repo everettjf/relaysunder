@@ -18,6 +18,8 @@ public partial class Main
     void IBattleUnitArt.DrawSelectionMarker(Unit unit,Vector2 point)=>DrawSelectionMarker(unit,point);
     void IBattleUnitArt.DrawContactShadow(Unit unit)=>DrawContactShadow(unit);
     void IBattleUnitArt.DrawBuildingSprite(Kind kind,Vector2 point,Color color,Faction faction)=>DrawBuildingSprite(kind,point,color,faction);
+    void IBattleUnitArt.DrawBuildingBody(Unit unit,Vector2 point,Color tint)=>DrawBuildingBody(unit,point,tint);
+    void IBattleUnitArt.DrawBuildingActivity(Unit unit,Vector2 point)=>DrawBuildingActivity(unit,point);
     bool IBattleUnitArt.DrawRenderedBody(Unit unit,Vector2 point,Color color)=>DrawRenderedBody(unit,point,color);
     bool IBattleUnitArt.DrawFactionTank(Unit unit,Vector2 point,Color color)=>DrawFactionTank(unit,point,color);
     bool IBattleUnitArt.DrawCachedTank(Unit unit,Vector2 point,Color color)=>DrawCachedTank(unit,point,color);

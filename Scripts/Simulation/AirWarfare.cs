@@ -31,10 +31,13 @@ public sealed partial class Simulation
     // Fragmentation is part of the same simultaneous volley as the raider's direct hit, so it is
     // queued with it rather than applied inside the firing unit's own turn.
     private void QueueFragmentation(Unit aircraft,Unit primary)
+        =>QueueFragmentation(aircraft,primary.Position,primary.Id);
+    // A window impact has no Unit ID; use the same simultaneous fragmentation rules.
+    private void QueueFragmentation(Unit aircraft,Vector2 impact,int primaryId)
     {
         if(!Rules.Fragmentation||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Bastion)return;
-        foreach(var victim in Units.Where(u=>u.Alive&&u.Id!=primary.Id&&u.Kind is Kind.Infantry or Kind.Rocket&&
-            AreHostile(aircraft.Team,u.Team)&&u.Position.DistanceSquaredTo(primary.Position)<=.65f*.65f).ToArray())
+        foreach(var victim in Units.Where(u=>u.Alive&&u.Id!=primaryId&&u.Kind is Kind.Infantry or Kind.Rocket&&
+            AreHostile(aircraft.Team,u.Team)&&u.Position.DistanceSquaredTo(impact)<=.65f*.65f).ToArray())
         {
             QueueFragmentationDamage(victim,Combat.Damage(aircraft,victim)*.5f,aircraft.Team);
             Shots.Add(new(victim.Position,victim.Position,false,Time,false,false,SourceKind:Kind.Hornet,SourceFaction:aircraft.Faction));

@@ -45,6 +45,18 @@ public static class UnitPresenceTests
         float nearest=tanks.SelectMany((a,i)=>tanks.Skip(i+1).Select(b=>a.Position.DistanceTo(b.Position))).Min();
         check(nearest>1.65f,"tank bodies separate from coincident spawns: "+nearest);
         check(tanks.All(u=>u.Action=="hold"&&float.IsPositiveInfinity(u.LockUntil)),"body separation preserves held orders");
+        var construction=Open();
+        var pushed=construction.Spawn(0,Kind.Tank,center+new Vector2(.4f,0));
+        var pusher=construction.Spawn(0,Kind.Tank,center+new Vector2(-.3f,0));
+        Hold(construction,pushed);Hold(construction,pusher);Step(construction,1);
+        check(pushed.Position.X>center.X+.5f,"crowding uses free cells before construction");
+        var blocker=construction.Spawn(0,Kind.PowerPlant,center+Vector2.Right);
+        pushed.Position=center+new Vector2(.4f,0);pusher.Position=center+new Vector2(-.3f,0);
+        Step(construction,1);
+        check(Simulation.Cell(pushed.Position)!=Simulation.Cell(blocker.Position),"crowding respects a building added since its previous phase");
+        blocker.Hp=0;pushed.Position=center+new Vector2(.4f,0);pusher.Position=center+new Vector2(-.3f,0);
+        Step(construction,1);
+        check(pushed.Position.X>center.X+.5f,"crowding releases a demolished building cell in the next phase");
         var traffic=Open();var left=traffic.Spawn(0,Kind.Tank,center+Vector2.Left*6);var right=traffic.Spawn(0,Kind.Tank,center+Vector2.Right*6);
         traffic.Order(left,"move",-1,center+Vector2.Right*6,"Crossing",true);traffic.Order(right,"move",-1,center+Vector2.Left*6,"Crossing",true);
         float gap=20;for(int i=0;i<900;i++){traffic.Tick(1f/30);gap=Math.Min(gap,left.Position.DistanceTo(right.Position));}

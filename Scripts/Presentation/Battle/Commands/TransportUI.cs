@@ -1,4 +1,4 @@
-// TransportUI.cs — 把运输机装载、卸载输入转成命令并显示运输状态。
+// TransportUI.cs — 把运输机装载、卸载输入转成命令，显示运输状态并反馈实际结果。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：TransportInput、UnloadSelectedTransport、TryLoadOnto、UpdateTransportButton。
@@ -9,7 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace SignalFront;
-// 本分文件负责：把运输机装载、卸载输入转成命令并显示运输状态；与同名 partial 类型共享状态。
+// 本分文件负责：把运输机装载、卸载输入转成命令，显示运输状态并反馈实际结果；与同名 partial 类型共享状态。
 public partial class Main
 {
     private bool transportHintShown;
@@ -28,16 +28,26 @@ public partial class Main
     {
         if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator||replayUi.Session!=null)return;
         var lifter=sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==LocalOwner&&u.Kind==Kind.Lifter&&selected.Contains(u.Id));
-        if(lifter==null)return;
-        battle.Commands.Execute(new UnloadTransportCommand(LocalOwner,lifter.Id),out string message);lastEvent=message;UpdateTransportButton();
+        if(lifter==null){PlayUnitAcknowledgement("reject");return;}
+        bool accepted=battle.Commands.Execute(new UnloadTransportCommand(LocalOwner,lifter.Id),out string message);
+        lastEvent=message;
+        // This player command owns its response; do not also emit the generic
+        // changed-Notice cue on the next audio update after successful unloading.
+        if(accepted)heardNotice=sim.Notice;
+        PlayUnitAcknowledgement(accepted?"order":"reject");
+        UpdateTransportButton();
     }
     // Called from the order path when the player right-clicks a friendly lifter.
+    // A failed attempt falls back to ordinary movement in IssueBattleOrder;
+    // that final command owns failure/success audio, so this helper stays silent.
     private bool TryLoadOnto(Unit lifter)
     {
         if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator||replayUi.Session!=null)return false;
         var troops=sim.Units.Where(u=>selected.Contains(u.Id)&&u.Id!=lifter.Id).ToArray();
         if(!battle.Commands.Execute(new LoadTransportCommand(LocalOwner,lifter.Id,troops.Select(u=>u.Id).ToArray()),out string message)){lastEvent=message;return false;}
-        selected.Clear();selected.Add(lifter.Id);
+        selection.ClearTargets();selected.Add(lifter.Id);
+        heardNotice=sim.Notice;
+        PlayUnitAcknowledgement("order");
         lastEvent=message;
         if(!transportHintShown){transportHintShown=true;lastEvent=message+" "+Loc.T("Press U to unload.");}
         return true;

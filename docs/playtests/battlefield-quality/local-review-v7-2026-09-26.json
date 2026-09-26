@@ -1,0 +1,49 @@
+{
+  "createdUtc": "2026-09-26T16:55:59.899991+00:00",
+  "status": "Local diagnostic review candidate v7; not a public release",
+  "engine": "Godot 4.7.2 .NET",
+  "enableDiagnostics": true,
+  "exportConfiguration": "ExportRelease",
+  "exportSigning": "Disabled; upstream template signature retained; no new app signature or notarization",
+  "runtimeVersions": {
+    "arm64": "8.0.31",
+    "x86_64": "8.0.31"
+  },
+  "inputFingerprint": "6cf2131be8df3460d73248231fa28beac4c64e070be3b6ed2f3b5741591ce5a8",
+  "appFilesFingerprint": "60a9dada6a2d71fa17da6a4c0106cd333390824c29d79ec57b39e34de36cdae4",
+  "verified": [
+    "Standalone Apple Silicon self-test: 5728",
+    "Standalone locale audit",
+    "Standalone office silhouette/window audit: 42 captures",
+    "Standalone building/office state and combat audit: 60 captures",
+    "Standalone night audit: 42 captures",
+    "Standalone rain and fog audit: 15 captures",
+    "Standalone shore topology: 33 maps / 6 captures"
+  ],
+  "sourceVerification": [
+    "33-map city geometry and normal entry audit",
+    "30 normal-health tank/garrison duels",
+    "24 full-garrison counter-weapon duels",
+    "Six ordinary economy AI matches with save roundtrip",
+    "138 freshly rendered map previews and asset provenance verification"
+  ],
+  "notVerified": [
+    "Intel execution",
+    "Finder/Gatekeeper and other machines",
+    "Focused frame pacing and complete physical input",
+    "Final art/audio and broad balance acceptance"
+  ],
+  "archive": "/Users/xnu/game/ra7/.build-cache/Orbiraze-local-review-20260926-v7.zip",
+  "bytes": 243818261,
+  "sha256": "ddb949545f42f9f310222ef2e7e35061cd574264a78c31547934d928a0d50b14",
+  "inputCount": 1679,
+  "appFileCount": 378,
+  "extractedVerification": {
+    "records": 378,
+    "modesChecked": true,
+    "startupExitCode": 0,
+    "marker": "QUIT_CONFIRM_SENT",
+    "identityAfterExecution": true
+  },
+  "nativeCaptureCount": 165
+}

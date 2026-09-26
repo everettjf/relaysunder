@@ -36,12 +36,19 @@ public sealed partial class Simulation
             PrismTechnology = PrismTechnology,
             ModelUsage = ModelUsage.Values.ToList(),
             ModelStrategies = ModelStrategies.Values.Where(p => p.Until > Time).ToList(),
-            Version = AdaptiveParticipantLayout ? 7 : Teams.Any(t => t.Faction == Faction.Resonance) || Units.Any(u => u.Kind == Kind.SignalSpire) ? 6 : Participants == null ? 4 : 5,
+            Version = OfficeGarrisonsEnabled ? 9 : AtlasLayoutRevision>=2 ? 8 : AdaptiveParticipantLayout ? 7 : Teams.Any(t => t.Faction == Faction.Resonance) || Units.Any(u => u.Kind == Kind.SignalSpire) ? 6 : Participants == null ? 4 : 5,
             ParticipantRulesRevision = Participants == null && !Teams.Any(t => t.Faction == Faction.Resonance) ? 0 : ParticipantRulesRevision,
             Participants = Participants?.Players.ToArray(),
             SharedAllianceVision = Participants?.SharedAllianceVision ?? false,
             Battlefield = Participants?.Battlefield ?? ParticipantMap.Convergence,
             ParticipantDirectorTimes = Participants == null ? null : directorTimes.ToArray(),
+            OfficeGarrisonsEnabled=OfficeGarrisonsEnabled,
+            OfficeRulesRevision=OfficeRulesRevision,
+            OfficeVision=CaptureOfficeVision(),
+            OfficeAttacks=officeAttacks.OrderBy(e=>e.Key).Select(e=>new OfficeEntry(e.Key,e.Value)).ToList(),
+            Offices=offices.Select(o=>o.Capture(OfficeMemoryEnabled,OfficeEmpEnabled)).ToList(),
+            OfficeEntries=officeEntries.OrderBy(e=>e.Key).Select(e=>new OfficeEntry(e.Key,e.Value)).ToList(),
+            AtlasLayoutRevision = AtlasLayoutRevision,
             ExpandedMap = ExpandedMap,
             Difficulty = Difficulty,
             MapIndex = MapIndex,
@@ -74,7 +81,7 @@ public sealed partial class Simulation
     /// <summary>从已校验存档重建世界并使旧请求版本失效；回放会单独恢复录制所需的版本语义。</summary>
     public static Simulation Restore(SavedGame s)
     {
-        var sim = new Simulation(s.MapIndex, expandedMap: s.Version >= 3 && s.ExpandedMap, participants: s.Participants == null ? null : new MatchParticipants(s.Participants, s.SharedAllianceVision, s.Battlefield), adaptiveParticipantLayout: s.AdaptiveParticipantLayout)
+        var sim = new Simulation(s.MapIndex, expandedMap: s.Version >= 3 && s.ExpandedMap, participants: s.Participants == null ? null : new MatchParticipants(s.Participants, s.SharedAllianceVision, s.Battlefield), adaptiveParticipantLayout: s.AdaptiveParticipantLayout,atlasLayoutRevision:s.AtlasLayoutRevision,officeGarrisons:s.OfficeGarrisonsEnabled,officeRulesRevision:s.OfficeRulesRevision)
         {
             DefensiveSuppressionBudget = s.DefensiveSuppressionBudget,
             ActualStationaryArmor = s.ActualStationaryArmor,
@@ -97,7 +104,14 @@ public sealed partial class Simulation
         };
         sim.MutableUnits.Clear();
         sim.MutableUnits.AddRange(s.Units.Select(u => u.Restore())); // A lifter holds its passengers outside `Units`, so their ids count when the next one is allocated.
-        var allIds = sim.Units.Select(u => u.Id).Concat(sim.Units.SelectMany(u => u.Passengers).Select(p => p.Id)).ToArray();
+        if(sim.OfficeGarrisonsEnabled)
+        {
+            var plots=OfficePlot.FromMap(sim.Map).ToDictionary(p=>p.Id);
+            sim.offices.Clear();sim.offices.AddRange(s.Offices.Select(o=>OfficeGarrison.Restore(plots[o.Id],o)));
+            foreach(var entry in s.OfficeEntries)sim.officeEntries.Add(entry.UnitId,entry.OfficeId);
+            foreach(var entry in s.OfficeAttacks)sim.officeAttacks.Add(entry.UnitId,entry.OfficeId);
+        }
+        var allIds = sim.offices.SelectMany(o=>o.Occupants).Select(u=>u.Id).Concat(sim.Units.Select(u => u.Id).Concat(sim.Units.SelectMany(u => u.Passengers).Select(p => p.Id))).ToArray();
         sim.nextId = (allIds.Length == 0 ? 0 : allIds.Max()) + 1;
         foreach (var u in sim.Units)
         {
@@ -162,7 +176,8 @@ public sealed partial class Simulation
                 sim.ModelUsage[usage.Owner] = usage;
         }
 
-        sim.RefreshVision();
+        if(sim.OfficeMemoryEnabled)sim.RestoreOfficeVision(s.OfficeVision!);
+        else sim.RefreshVision();
         sim.Notice = "Save restored. Press Pause to resume.";
         return sim;
     }

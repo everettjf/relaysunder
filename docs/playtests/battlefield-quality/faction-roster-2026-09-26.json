@@ -1,0 +1,644 @@
+{
+  "date": "2026-09-26",
+  "nativeExitCode": 0,
+  "roles": 19,
+  "factions": 3,
+  "headings": 16,
+  "zooms": [
+    0.8,
+    2.0
+  ],
+  "poses": 1824,
+  "captures": 152,
+  "visuallyInspectedKinds": [
+    "Tank",
+    "Infantry",
+    "Artillery",
+    "Tidebreaker",
+    "Marauder",
+    "Medic",
+    "Harvester",
+    "PhotonArray",
+    "Aegis"
+  ],
+  "visualAcceptance": false,
+  "findings": [
+    "PhotonArray and Aegis bodies appear elevated above ground contact shadows; investigate asset ground anchors before visual acceptance."
+  ],
+  "limitations": [
+    "Isolated diagnostic poses, not natural combat",
+    "Naval actors placed in common display positions, not legal sea movement",
+    "No full weapon-anchor, damage-state, focus performance or human readability acceptance",
+    "New diagnostic not contained in v3 package"
+  ],
+  "files": [
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-0.8-00.png",
+      "sha256": "9b206e062c884f0132ff160ea73d2c3408648bb45a511593b6a8904ed756cb83"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-0.8-04.png",
+      "sha256": "5df6608efe29bd63b57eb97a23160c5aa9d79cd8bbfff3fd89b4957063756c65"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-0.8-08.png",
+      "sha256": "33bc9c929ee94e1dc915a189c413a1d5e9f09d2c29ff2fdcd0ad0ad30328036e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-0.8-12.png",
+      "sha256": "7bb155b12d5c5aaad75cd1f6003f9bdc0cb3e7554992078c75e99e0a9d7fdf4e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-2.0-00.png",
+      "sha256": "410007105e0377c23469ed86d799e6b2c12820c628a6cdba28aba7fdf905e10e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-2.0-04.png",
+      "sha256": "32ad99066bb9370300d1d3f0cf273d8f17c44d3d804a522bcc020c12bc90ca0b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-2.0-08.png",
+      "sha256": "4400ae49fbd747b8abe13883ca2f6e391034a3586f5d51982701dacf3bd18bcb"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Aegis-2.0-12.png",
+      "sha256": "1ef420800daa666ad4a76abd89030aa54cd1f71267c5010a93fce0a9698792c3"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-0.8-00.png",
+      "sha256": "2066978cf27515d431e81b62282e11db0d62d9081a9c4ea7d46da202b850206a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-0.8-04.png",
+      "sha256": "e9cab324b8b95a3e971e37108bcc7a2189ef47d406e5df09529eebfff1a73a3b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-0.8-08.png",
+      "sha256": "554a199e7121d597c65092cf4b1405fb5137fc26b5a116afc9222efaf4734867"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-0.8-12.png",
+      "sha256": "da2f5ba3394709f954c130a14d41898d1b934eb89c51023730d93c95a8d6a9e9"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-2.0-00.png",
+      "sha256": "4855fb1fdcff7b6ba33635d71037a7e7a8e82b93eda1590b1c30b353732aaa65"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-2.0-04.png",
+      "sha256": "a25b1696bff5185686a4544a146640e2a05c82db0a572ebe9f4e53fdc7797aca"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-2.0-08.png",
+      "sha256": "e3eb0f3805fd244df84e1c07a4ac53036b7355addd42651a840c1c14a3e451d4"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Artillery-2.0-12.png",
+      "sha256": "75a21dcdc99a9afa2e8ede2ec3d1e690341ae1ad5dfc219b32b97b62353d313a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-0.8-00.png",
+      "sha256": "4a772f0f5a211aeb6a1fa20b4da1f7aff5b2329824342ab652592f688f611dac"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-0.8-04.png",
+      "sha256": "8cfe5d767f955e99823f3f4e2795d497c2b1e1d1ea8a00e026d3c3d9bbb5926a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-0.8-08.png",
+      "sha256": "7a76ab3db2b0060da4a837cff33bc01e1e0f814c09378ec354d77508af1d2e1a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-0.8-12.png",
+      "sha256": "53b880a62099fb84bb035e70d18cd3186d258255bc8da5645b86a9b6da3bc33b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-2.0-00.png",
+      "sha256": "87aafe087ba0d0d0738b64b768a1fc7c58c8325dc175582b57939cef4a83566e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-2.0-04.png",
+      "sha256": "4cf990c3c7baabfdf42cb922da7be4b3bed3d21858356f8eaabafd5d941a6e42"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-2.0-08.png",
+      "sha256": "ff429f8cd402ecc202b8ff42239d668c6519d06b508084262207d52a40df4772"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Atlas-2.0-12.png",
+      "sha256": "c04f06733e81844ab0b6e5355fe69ee4dc826c90159607bad80075266eb47473"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-0.8-00.png",
+      "sha256": "f01ca62b58f03755e1556d5b00d8dda3207e8e667efe33a57d5d40b9b376601f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-0.8-04.png",
+      "sha256": "0aaf93bc5a5c2570589497de4cab64c81cb7f36c50754e3fd50579120a0bfaff"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-0.8-08.png",
+      "sha256": "c282be8283c5adc3d14f871a0699979a8c7d53700e2ddad794d95c57d10cb28e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-0.8-12.png",
+      "sha256": "9357cdcdedd6c3ceae988d91d99d237c0158b781bb4df3fa0e92ea9b1ee3a7e1"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-2.0-00.png",
+      "sha256": "1d55aae06ecc5f1c81ddf3291d8fab518970359334179326389d7c00e0bf76eb"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-2.0-04.png",
+      "sha256": "34f5920e3dae7e7b5e5336859c1b19c0ee9d0c26450ecedb3104ad5d6a5b48c1"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-2.0-08.png",
+      "sha256": "d629987e91c9a5237277d0d53fbe58c4758301b8c502035bf3f990121d35a4d8"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Harvester-2.0-12.png",
+      "sha256": "a25d71ad23f4d01600c571986f7d0f54ccb2b7e313c9733669d9487cb2154a21"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-0.8-00.png",
+      "sha256": "9fdf4a9b9dfb1fd803b94cafe1996fc71664a01c081cacdbcdafd0128f05f5c4"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-0.8-04.png",
+      "sha256": "17521dfea27059f63a53edae27cdf3d2f5a301083239dea28c25470be8a217d5"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-0.8-08.png",
+      "sha256": "81439936803423763020d8332061ab7415ecf3401dde82597f9909ed47af2a9d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-0.8-12.png",
+      "sha256": "43d0dd5a37c3cc9f8a63b3060aee7fad64ccff0efbe974d1e1e91ecb88a61957"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-2.0-00.png",
+      "sha256": "ad988d7b909c840f1f64069f2937fed4f6942286816349a1b44361c8456e5d31"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-2.0-04.png",
+      "sha256": "d83d3556f5b235fdef7ae22d9413be3e84cb0c994b4b13543b075b2007d3c339"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-2.0-08.png",
+      "sha256": "d78a185efa7687230f824552369409775998cdb545f89acf92885dea36dafa9a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Hornet-2.0-12.png",
+      "sha256": "8aba803e2a92fcebf007b3e57430d5bae4b8de86292d4a19936b7364cc423137"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-0.8-00.png",
+      "sha256": "c8dfe92cbf7746a5ea81be6f9d2e10259865dfd3ef9ed6fed506e4767ff15745"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-0.8-04.png",
+      "sha256": "9c0accb3ba50eb1afc863a3fda23e489a0528046d94025dfd69b64969b0ffaf9"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-0.8-08.png",
+      "sha256": "da2c8ab090e28abf853d6b351111822829a326dca422ff93f8ca2851ef67ceed"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-0.8-12.png",
+      "sha256": "eae22c08714a3ddfcf880dcdb82ef7ebf55f61536dbd961e04f8abcd6075afb3"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-2.0-00.png",
+      "sha256": "4ec37597fc4cb922a62098c4273647ac00de65c8adab99667878660557eeaef7"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-2.0-04.png",
+      "sha256": "5924f3edbaa8ed64e8a88988624a68365e081aa82443ec741415991a2d72f3ed"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-2.0-08.png",
+      "sha256": "39eae87449515f561664249517b5ce3c653c9b3bbecddf9db88f832abe96d7e3"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Infantry-2.0-12.png",
+      "sha256": "f8284c678644bd6862a43bcd8aba63974a56f5870fa7ef4899aa791728f0a7d6"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-0.8-00.png",
+      "sha256": "7604e416d30622eddeced260d148f7c960fd41388bbe7717ec7d68850d656c3a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-0.8-04.png",
+      "sha256": "bc92db1ba82239a94d4eed276f17b4672ca930e3bc1b58076a68ce7ae6fa2d31"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-0.8-08.png",
+      "sha256": "f34f1194e112d20cfa741242d96409ba8a25f1b70c303fd2743d341aceaea6db"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-0.8-12.png",
+      "sha256": "19d34e64f1ec43b864cc8c6cd9a94998f2092aceaa6ba65774f1a28061854eb7"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-2.0-00.png",
+      "sha256": "6e25cd409994d7b88740f1206ec5072ce6317348197e6510de488711bb68710d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-2.0-04.png",
+      "sha256": "3fa1a24c4cfab48e335c413a0609059750142c0dd7aa2049a5d4fa0e10f4ba2e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-2.0-08.png",
+      "sha256": "a3a21a60ed718628f1afee89ddd124af03c37a4164d18282c00c8c6bd9cafafe"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Kestrel-2.0-12.png",
+      "sha256": "57457e9ce1953a44a0d200622f4514347cd90dce22693c61ce08de115acc427e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-0.8-00.png",
+      "sha256": "23a96a2c61d10f4c7fd26683f2c92e9fa3bad1fb8a7c182df1f5bc6b2a352ea6"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-0.8-04.png",
+      "sha256": "f5c0418d8c36c8674c8eae20492af6541afa46a3c3097fcbb7a2a76bb8f45df6"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-0.8-08.png",
+      "sha256": "a31cd9d8e2b5f53e78567a62c7a20f41f0c7f0159fb38b7d455e9f5c5c839069"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-0.8-12.png",
+      "sha256": "418322f222d4cf893f3c04b4728191262a4b4f5bc385bd4e860de1152cff86ec"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-2.0-00.png",
+      "sha256": "e9f60010dcffd2dde9825add0ba061a679b6c7041f4002150c9602d1156803b2"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-2.0-04.png",
+      "sha256": "bf90ae0e1bd58bf21fdd1ecfdebbbc87470f104e43df48ff9f5fc00319f650c5"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-2.0-08.png",
+      "sha256": "9538acc7873e2beb4aad62996895e91946c4dc5b66fc836a6535a7fc49ccf5a8"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Lifter-2.0-12.png",
+      "sha256": "e8842bc860799f73c5ca38d7f57d2e990b4fb1356f5ba8b8e64ca48ec272c1d4"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-0.8-00.png",
+      "sha256": "66a4521e82d019fe0e3a32922aa774e9ddb8edec6e0b72100e611db1631c2998"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-0.8-04.png",
+      "sha256": "93c644c20592d66fa5c615f13c2e15b86d690f45968b64f19ce7c178b0ad055a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-0.8-08.png",
+      "sha256": "76684010761a95d08934269c36a6755925a7ddc226766b200a558b0c609d7509"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-0.8-12.png",
+      "sha256": "214c475d4473eb2c949ee4b7635fbe3b9de4b9adb02082e3465eec2576a33009"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-2.0-00.png",
+      "sha256": "33ef1811f4ea35a34acd80ecb22f8fed3251addac9ea24ee4e6342d7b6a536b0"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-2.0-04.png",
+      "sha256": "db696805ea6c44c32c46a9208275760b3ee470bb88a525ec685ba156163336aa"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-2.0-08.png",
+      "sha256": "864c230fd99a4f780be01888adddf82f20cdf49e5928bbec9c8db7634cefb580"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Marauder-2.0-12.png",
+      "sha256": "730bb44d30cea27e5b90eb0be7fc17a700420f93a1e998b9ec570435602095a8"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-0.8-00.png",
+      "sha256": "04c0838b82545adced4cff33634b9bcfe60dd696fc5217fa8af5acc909e89e10"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-0.8-04.png",
+      "sha256": "13baa7c2a57d7e9c5ee0346fe2937667fc8f768c3365a83a09711d8e35cd8225"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-0.8-08.png",
+      "sha256": "945e8b22f27ffa64793739b3dee8dab34ffebfec801645cc12eaf7f3b51a6d79"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-0.8-12.png",
+      "sha256": "6e47d08b89f443e830f8dd6fc7a810f58bd8928e940bae7c8b75574d381a1334"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-2.0-00.png",
+      "sha256": "ada166d3c12420c525664e00266ce52314ca8a6e4920681748ee0f8b0508a1fc"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-2.0-04.png",
+      "sha256": "b10373ce05b5f96c47e9f4045e667b1829bb5c18300169371a52cc3d475a4736"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-2.0-08.png",
+      "sha256": "59a2292b0f19ec186e2287e24594de151f33b7e016adfc306d118d7206d07e06"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Medic-2.0-12.png",
+      "sha256": "dcca2ef34e2b6a145ef4086358c0776deb3cf68fb137b739ff350a536194b453"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-0.8-00.png",
+      "sha256": "bf706e0dbf8cd11a0a4f05a358045021aa5809eaa1d79d4aec2c42d76d1cd463"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-0.8-04.png",
+      "sha256": "bf706e0dbf8cd11a0a4f05a358045021aa5809eaa1d79d4aec2c42d76d1cd463"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-0.8-08.png",
+      "sha256": "bf706e0dbf8cd11a0a4f05a358045021aa5809eaa1d79d4aec2c42d76d1cd463"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-0.8-12.png",
+      "sha256": "bf706e0dbf8cd11a0a4f05a358045021aa5809eaa1d79d4aec2c42d76d1cd463"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-2.0-00.png",
+      "sha256": "a3bb8c6ae79d8f88adb0f432d38482c2d83bc6f26dc9927775c1f298ac97b0fd"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-2.0-04.png",
+      "sha256": "a3bb8c6ae79d8f88adb0f432d38482c2d83bc6f26dc9927775c1f298ac97b0fd"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-2.0-08.png",
+      "sha256": "a3bb8c6ae79d8f88adb0f432d38482c2d83bc6f26dc9927775c1f298ac97b0fd"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PhotonArray-2.0-12.png",
+      "sha256": "a3bb8c6ae79d8f88adb0f432d38482c2d83bc6f26dc9927775c1f298ac97b0fd"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-0.8-00.png",
+      "sha256": "b703988c8770d7b661762fe922b492d25fc696a24c25bfce73e2b1ca0e7a17fd"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-0.8-04.png",
+      "sha256": "e5cb17286f5767078397ec96b6af7d40fbfb34feb2bb1ee0a8a69638ea526956"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-0.8-08.png",
+      "sha256": "c9d9fc8d908bb8fbcb6b0783a453d4e9a32337ea21084e2169ac9305b2fb74b5"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-0.8-12.png",
+      "sha256": "da90654f406ea1db4e47326f01aa8ee0caee08d3f2e007e67eeee428f0a42345"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-2.0-00.png",
+      "sha256": "5efe50ee73c65c88af5ee6e91285632c12573a9e7856cc678d88195d76664be5"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-2.0-04.png",
+      "sha256": "dac9a9e195686290d9e2f00efb150d26073bd43e7853b168c333a295078bc173"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-2.0-08.png",
+      "sha256": "bfe6fc4b610f9d49d8f68a5b5fd494089792e0f242210de5694d43af41fcf965"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-PrismTank-2.0-12.png",
+      "sha256": "6833485e2506064c1e19932e86c8adc0d47516fadd7801d69e461225174cfd98"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-0.8-00.png",
+      "sha256": "acfb9c8808f4aa81d8ace0f980e41d3bdbddcc370e83e364ff0aee3c97b3fb1f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-0.8-04.png",
+      "sha256": "981cb80d8e6873e5dc2fa1944023a4de1d862a44597a631e9d1f56efa482f726"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-0.8-08.png",
+      "sha256": "29dbfb4c9f62431cdaf53c1ab167e17dafa85f0492c58c2c0f829fe9dcdc6164"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-0.8-12.png",
+      "sha256": "9dcf0d570fb265093b4788d6eb5e30e509002dbe685f875dc9b12f6fb13dd13f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-2.0-00.png",
+      "sha256": "7a542c9cd7804a844cf7121f504ac4b52e26f61542a6c398fd845a024b907ded"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-2.0-04.png",
+      "sha256": "aeb294bd23b36cf91db16812c306521265715b4a6df6e0e7afb314f8be876a8d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-2.0-08.png",
+      "sha256": "2cc0ba15b045c6fc6e6e887e726a60636e101dd976febf0c70b0f5a6646b7772"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Rocket-2.0-12.png",
+      "sha256": "26af45330539736c0f3082f963b8bfbe7bbdc43ff87024c9e95e69811dcb165f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-0.8-00.png",
+      "sha256": "21ac07899aa9478a348369971af34e77ad0d9579252046cb5f40e4a1da8495f2"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-0.8-04.png",
+      "sha256": "864c07ebccd2c330c101a3cd54fab3cccc7486a85a2885a6f1933b97a4489b1d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-0.8-08.png",
+      "sha256": "2bb0667284e50ba4840f83c91f71e85b3199b69575588e96a7b3451bc8767b98"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-0.8-12.png",
+      "sha256": "51d6ba25858588a042db403ffb2786cf0a6f6106c9e3da5b633b15029c22353c"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-2.0-00.png",
+      "sha256": "e4360ddc2853dfc853c6e37169d08adb88b0ced44812420c6d5bf9c5078cb0fc"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-2.0-04.png",
+      "sha256": "66a92bfb5b1cf1a447a214fbbdde63b11af385ae6cadfd5bb379d0a774f920d0"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-2.0-08.png",
+      "sha256": "d9e98cf676cb6fe449d50274409626e50352475087f966fefde8f99cb09e04e4"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Sentinel-2.0-12.png",
+      "sha256": "eacd1b6eb4687ad6e8953191f81e3719bb4b03bf4dbad472cafcd43978159cea"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-0.8-00.png",
+      "sha256": "3c10767d7bf0044eb7143e6c499ae8665c591c6a4b9e26f84a1cfdf608659052"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-0.8-04.png",
+      "sha256": "f1895efc672dcfd999e04256fa10c4badc993cef43da1cf84049aa04f4250638"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-0.8-08.png",
+      "sha256": "e958e0a2871ddfd8d696392acfa0c638f5b4f07ab820563b63686b0a7629799a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-0.8-12.png",
+      "sha256": "e65ab01a47d67566de164290179c567b89e36570a0ec41b534eb348e94ecf2fe"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-2.0-00.png",
+      "sha256": "1d2b96d827a01633009d71559852e32769776ecc9cc79aa44143d4a12c17c6a1"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-2.0-04.png",
+      "sha256": "4af2d8a24b07fb23905ba540fcda42ec18536be5eaa453b776c9b4c2a42a4408"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-2.0-08.png",
+      "sha256": "cff5a1d7f25df8242e1053399d244ef938fcbedae56464e5102640f72f636b9f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Skyhammer-2.0-12.png",
+      "sha256": "04e538df128737425a7d4404b431350f1e4fefe5180e12c46ac48de20a040e59"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-0.8-00.png",
+      "sha256": "c0d4b2b2438618de7b20c98c59dd56f43ffe4bcf57904335900466648668544b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-0.8-04.png",
+      "sha256": "db885b134ff07ce54958725c9d6b0d3c86305a64a0097ef93064ef2fe8ef275e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-0.8-08.png",
+      "sha256": "89b3d20aa69a7283878880efa9547a1315d5a41e33b1f6b574ee7bf37ac27168"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-0.8-12.png",
+      "sha256": "15b4e21f458b27dfa877e417c1668ad6f6d07fc59e0a45e9ec2a40bdf89e41fc"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-2.0-00.png",
+      "sha256": "04fb4e9570172ca32b7eaf7a262aa68a1775342d9f32e9d7c6d4e0a201d5a176"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-2.0-04.png",
+      "sha256": "07f7052f329ebf327c0b2fea1b638168ac5997f107095fb3feb74d81e419325b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-2.0-08.png",
+      "sha256": "fe78838b043cb74bffb12aeccf62cc10f00db31edfe91985b7d253746a3c313d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tank-2.0-12.png",
+      "sha256": "bbdf2a31ac11d80a9ea32dcc7bf1230c1d3f9ab06d381dc5becd71850e9e121a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-0.8-00.png",
+      "sha256": "b61cdaf144ce79d3372b536299d8a41c4be7fc35ba8ebdf8cfbf49b26e5c5b6f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-0.8-04.png",
+      "sha256": "ee8f7e7df71e1dd16e79203fea0ce7a44be9ec3aeaf8e546fbcb9ac4a858e05c"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-0.8-08.png",
+      "sha256": "5275144aed395fe18718bc2d9e29ebb4cdfd6fd27282aeaf66d4c609217d6eb9"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-0.8-12.png",
+      "sha256": "ee5ad62102959ad3e3443dc75e6f7a59eab472d489d602a09fd1d8762aec1be9"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-2.0-00.png",
+      "sha256": "f2b66292ba584fd841a52123207b6031399ac4a7267bac3f221d98f345c796b5"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-2.0-04.png",
+      "sha256": "31a08c3a9634997750bd2f446c91800c36375e802acd36d0c615fae7f48622c9"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-2.0-08.png",
+      "sha256": "2542ef9d796e2b7d47c40a21077779c1ad01fbb1c5820b5be160f64f80f986aa"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Tidebreaker-2.0-12.png",
+      "sha256": "727f0da9f61bc069455e1550a96345de68633cb300f32d9f2409dc7be46e898c"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-0.8-00.png",
+      "sha256": "7e0b134627734e9dce61dff72c67429356d65a5988173e7a753bfc268224463f"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-0.8-04.png",
+      "sha256": "12d9a2c3d5fca50fa48a0bf23038cfd384e6a12b0e95fe7220d17f126fdd17b4"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-0.8-08.png",
+      "sha256": "b2e286e64b49d407d36c3d4774104d1a443e3f0e80e9a88ed450b4d051b72812"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-0.8-12.png",
+      "sha256": "fd12d797e719fabfda506da4f7e70b1119f0b7913861695f432313b148b74e83"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-2.0-00.png",
+      "sha256": "acfde46bf02881d0c19964156e196779d2a6e0748d7153be24ea4252aeeadc01"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-2.0-04.png",
+      "sha256": "35a1ffe8ee35a5304fac33d750face16fd7fbd41f8ccda2b998ae6312fe229d8"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-2.0-08.png",
+      "sha256": "05f34cb8b72170dada7f37ba0500e202bd55cb1c6bf9764cb647918db9a7c5d7"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Turret-2.0-12.png",
+      "sha256": "5ab017b3b99eaf2e4055869380e0ddcc919f663f8773ad6f02e1a13b59f1312d"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-0.8-00.png",
+      "sha256": "cc093cacd915cb31f11ba53f5a3f4d4d0057f5b8c0e016620ab042353c00f7a1"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-0.8-04.png",
+      "sha256": "f90abe682df6f54a7278c8a0a5d0d26829a942734bdc7701b784e677fe488665"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-0.8-08.png",
+      "sha256": "fa7ab6dae9d82429d9e8adfee5baab98f0311cb4fa73a25ee38b4d31e587414b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-0.8-12.png",
+      "sha256": "76b2d281b3454f670f1f1dcc35d363b249d3c228b7ec41fde3fcac8419d0f98a"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-2.0-00.png",
+      "sha256": "a1167043fd3f90b2e64610180993801f74bf3168c2e6e48a716411743f38b59e"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-2.0-04.png",
+      "sha256": "47b114de08e6b398731ae30acc7c5ef686c5c3a6bcc0f9a22feee66258e8a10b"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-2.0-08.png",
+      "sha256": "0da0a77237d37a6159074a0a906b16edf83762f46c82cb2bf7607384e63251f8"
+    },
+    {
+      "path": ".build-cache/faction-roster-captures/roster-Wisp-2.0-12.png",
+      "sha256": "fa57daa36093ac1229a59059ada00e34cedfc642386a2033372f4f11bd2b254e"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "samples": [
+    {
+      "cycle": 0,
+      "mapIndex": 13,
+      "managedBytes": 36260656,
+      "residentBytes": 688390144,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 5,
+      "officeOwner": 0,
+      "officeHealth": 330,
+      "crewIds": [
+        8,
+        9
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 1,
+      "mapIndex": 20,
+      "managedBytes": 71657920,
+      "residentBytes": 702922752,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 52,
+      "officeOwner": 0,
+      "officeHealth": 550,
+      "crewIds": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 2,
+      "mapIndex": 21,
+      "managedBytes": 70472512,
+      "residentBytes": 738164736,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 59,
+      "officeOwner": 0,
+      "officeHealth": 770,
+      "crewIds": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 3,
+      "mapIndex": 27,
+      "managedBytes": 94860592,
+      "residentBytes": 751140864,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": -1,
+      "officeOwner": -1,
+      "officeHealth": 0,
+      "crewIds": [],
+      "focused": false
+    },
+    {
+      "cycle": 4,
+      "mapIndex": 31,
+      "managedBytes": 150572688,
+      "residentBytes": 781533184,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 57,
+      "officeOwner": 0,
+      "officeHealth": 550,
+      "crewIds": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 5,
+      "mapIndex": 13,
+      "managedBytes": 176793992,
+      "residentBytes": 795344896,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 15,
+      "officeOwner": 0,
+      "officeHealth": 770,
+      "crewIds": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 6,
+      "mapIndex": 20,
+      "managedBytes": 211305728,
+      "residentBytes": 819576832,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 56,
+      "officeOwner": 0,
+      "officeHealth": 330,
+      "crewIds": [
+        16,
+        17
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 7,
+      "mapIndex": 21,
+      "managedBytes": 232950648,
+      "residentBytes": 835928064,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 65,
+      "officeOwner": 0,
+      "officeHealth": 550,
+      "crewIds": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "focused": false
+    },
+    {
+      "cycle": 8,
+      "mapIndex": 27,
+      "managedBytes": 269220104,
+      "residentBytes": 870465536,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": -1,
+      "officeOwner": -1,
+      "officeHealth": 0,
+      "crewIds": [],
+      "focused": false
+    },
+    {
+      "cycle": 9,
+      "mapIndex": 31,
+      "managedBytes": 100426576,
+      "residentBytes": 896827392,
+      "treeId": 9223372071264847344,
+      "buildingId": 9223372071482951134,
+      "maskId": 9223372071667500509,
+      "officeId": 56,
+      "officeOwner": 0,
+      "officeHealth": 330,
+      "crewIds": [
+        24,
+        25
+      ],
+      "focused": false
+    }
+  ],
+  "retiredWorlds": 29,
+  "retainedRetiredWorlds": 0,
+  "postCollectionManagedBytes": 69457320,
+  "postCollectionResidentBytes": 893714432
+}

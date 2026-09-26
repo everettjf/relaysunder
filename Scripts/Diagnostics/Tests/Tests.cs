@@ -30,6 +30,7 @@ public static class Tests
             ModelDecisionControllerTests.Run(Check);
             await JevTests.Run(Check);
             if(OS.GetCmdlineUserArgs().Contains("--jev-only")){GD.Print("TESTS_OK "+count);tree.Quit();return;}
+            OfficeGarrisonTests.Run(Check);
             ResourceSetupTests.Run(Check);
             WorldAtlasAudit.Verify();Check(true,"world atlas: twenty large combined-arms maps for 2–6 players");
             UnitPresenceTests.Run(Check);
@@ -661,16 +662,16 @@ public static class Tests
             var exposedTank=threatWorld.Spawn(0,Kind.Tank,new(16,10));
             var coveringRocket=threatWorld.Spawn(1,Kind.Rocket,new(19,10));
             threatWorld.Spawn(0,Kind.Rocket,new(19,10));threatWorld.RefreshVision();
-            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==1,"threat facts count visible hostile weapon coverage only");
+            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==1&&BattleObservation.HasIncomingThreat(threatWorld,exposedTank),"threat facts count visible hostile weapon coverage only");
             Array.Clear(threatWorld.Visible);
-            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0,"threat facts do not reveal enemies through fog");
+            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0&&!BattleObservation.HasIncomingThreat(threatWorld,exposedTank),"threat facts do not reveal enemies through fog");
             threatWorld.RefreshVision();threatWorld.Rocks.Add(new(18,10));
-            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0,"threat facts respect blocked firing lines");
+            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0&&!BattleObservation.HasIncomingThreat(threatWorld,exposedTank),"threat facts respect blocked firing lines");
             threatWorld.Rocks.Remove(new(18,10));coveringRocket.Hp=0;
             var closeArtillery=threatWorld.Spawn(1,Kind.Artillery,new(17,10));threatWorld.RefreshVision();
-            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0,"dead threats and artillery inside minimum range are excluded");
+            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==0&&!BattleObservation.HasIncomingThreat(threatWorld,exposedTank),"dead threats and artillery inside minimum range are excluded");
             closeArtillery.Position=new(20,10);threatWorld.RefreshVision();
-            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==1,"artillery coverage counts within its firing band");
+            Check(BattleObservation.IncomingThreats(threatWorld,exposedTank)==1&&BattleObservation.HasIncomingThreat(threatWorld,exposedTank),"artillery coverage counts within its firing band");
             var keyedOrder=TacticsRequestBuilder.DecodeKeyed("""{"42":{"a":"hold","t":-1}}""",contractRevisions).Single();
             Check(keyedOrder.Id==42&&keyedOrder.Revision==7&&keyedOrder.Action=="hold","keyed output preserves requested unit and revision");
             var levelSchema=System.Text.Json.Nodes.JsonNode.Parse("""{"properties":{"d":{"items":{"properties":{"i":{"type":"integer"},"a":{"enum":["hold","retreat","scout"]},"t":{"type":"integer"}},"required":["i","a","t"]}}}}""")!;

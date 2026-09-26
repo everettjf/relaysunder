@@ -6,6 +6,8 @@
 
 using Godot;
 using System.Collections.Generic;
+using System;
+using System.Text.Json;
 namespace SignalFront;
 
 // 本分文件负责：加载阵营建筑素材并表现超级武器充能；与同名 partial 类型共享状态。
@@ -13,6 +15,8 @@ public partial class Main
 {
     // Presentation is addressed through roster ArtId, independent of owner colour/controller.
     private readonly Dictionary<string,Texture2D> factionBuildingArt=new();
+    private readonly Dictionary<string,Vector2> factionBuildingGroundPivots=new();
+    private readonly Dictionary<string,Vector2> factionBuildingWeaponPivots=new();
     private void LoadFactionArt()
     {
         foreach(var faction in Factions.Playable)
@@ -36,6 +40,30 @@ public partial class Main
             (Faction.Bastion,Kind.FieldEmitter,"FieldEmitter","fieldemitter-v1")})
             factionBuildingArt[FactionRoster.Get(asset.Item1,asset.Item2).ArtId]=
                 GD.Load<Texture2D>($"res://Assets/Factions/{asset.Item1}/{asset.Item3}/{asset.Item4}.png");
+        // Static Blender crops retain their projected ground origin. Read once on the
+        // game thread; drawing and alpha picking both consume BuildingSprite bounds.
+        foreach(var faction in Factions.Playable)
+        foreach(var kind in new[]{Kind.Aegis,Kind.Sentinel,Kind.PhotonArray,Kind.Shipyard,Kind.ChronoChamber,Kind.FieldEmitter})
+        {
+            string key=FactionRoster.Get(faction,kind).ArtId;
+            if(!factionBuildingArt.ContainsKey(key))continue;
+            using var metadata=JsonDocument.Parse(FileAccess.GetFileAsString($"res://Assets/Factions/{faction}/{kind}/sprite-v1.json"));
+            var pivot=metadata.RootElement.GetProperty("groundPivot");
+            var point=new Vector2(pivot[0].GetSingle(),pivot[1].GetSingle());
+            if(!point.IsFinite())throw new InvalidOperationException($"Invalid building ground pivot: {key}");
+            factionBuildingGroundPivots[key]=point;
+            var weapon=metadata.RootElement.GetProperty("weaponPivot");
+            var weaponPoint=new Vector2(weapon[0].GetSingle(),weapon[1].GetSingle());
+            if(!weaponPoint.IsFinite())throw new InvalidOperationException($"Invalid building weapon pivot: {key}");
+            factionBuildingWeaponPivots[key]=weaponPoint;
+        }
+    }
+    // Returns a local drawing-space offset; callers add SurfacePoint exactly once.
+    private Vector2 BuildingWeaponOffset(Kind kind,Faction faction,Vector2 fallback)
+    {
+        if(!factionBuildingWeaponPivots.TryGetValue(FactionRoster.Get(faction,kind).ArtId,out var pivot))return fallback;
+        var bounds=BuildingSprite(kind,faction).Bounds;
+        return bounds.Position+pivot*bounds.Size;
     }
     private Texture2D? FactionBuildingTexture(Kind kind,Faction faction)=>
         factionBuildingArt.GetValueOrDefault(FactionRoster.Get(faction,kind).ArtId);

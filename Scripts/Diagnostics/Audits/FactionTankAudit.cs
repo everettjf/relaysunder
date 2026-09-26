@@ -60,7 +60,7 @@ public partial class Main
             foreach(var tank in sim.Units.Where(u=>u.Kind==Kind.Tank))
             {
                 tank.Path.Add(tank.Position+Vector2.Right);tank.Cooldown=Combat.Reload(tank);tank.LastVisualShotAt=sim.Time;
-                sim.Shots.Add(new(tank.Position,tank.Position+tank.Facing*2,false,sim.Time,SourceKind:Kind.Tank));
+                sim.Shots.Add(new(tank.Position,tank.Position+tank.Facing*2,false,sim.Time,SourceKind:Kind.Tank,SourceFaction:tank.Faction));
             }
             using var aimed=await TerrainShot();SaveTerrainShot(aimed,"faction-tanks-moving-fire");
             if(OS.GetCmdlineUserArgs().Contains("--tank-atlas-benchmark"))
@@ -96,6 +96,57 @@ public partial class Main
                 System.IO.File.WriteAllText(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://.build-cache"),"tank-atlas-benchmark.json"),
                     System.Text.Json.JsonSerializer.Serialize(new{scope="384 frozen tanks, UI and draw, ABBA; excludes simulation and model work",resolution=GetWindow().Size.ToString(),rounds},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
             }
+            // Full rosters can leave small windows at high zoom. Isolate all three
+            // factions and retain every direction at each supported review zoom.
+            sim=new Simulation(participants:new MatchParticipants(MatchParticipants.FreeForAll(3,false).Players.Select(p=>p with{Faction=Factions.FromChoice(p.Id)})))
+                {ComputerEnabled=false,Time=10};
+            sim.MutableUnits.RemoveAll(u=>!u.Building);sim.Rocks.Clear();sim.Ores.Clear();selected.Clear();
+            var isolated=Enumerable.Range(0,3).Select(owner=>sim.Spawn(owner,Kind.Tank,new Vector2(20+owner*3,26-owner*3))).ToArray();
+            terrainGeometry.Invalidate();factionTankAtlasEnabled=true;
+            foreach(float zoom in new[]{.4f,.8f,1.2f,2.5f})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(isolated[1].Position);
+                for(int direction=0;direction<16;direction++)
+                {
+                    foreach(var tank in isolated)
+                    {
+                        tank.Facing=Vector2.FromAngle(direction*Mathf.Tau/16);
+                        tank.Path.Clear();tank.Path.Add(tank.Position+Vector2.Right);
+                        tank.LastVisualShotAt=sim.Time-1;
+                        // An off-center heading must use the same discrete atlas
+                        // pose. Launch coordinates stay fixed after later movement.
+                        var launch=new Shot(tank.Position,tank.Position+Vector2.FromAngle(direction*Mathf.Tau/16+.05f)*2,
+                            false,sim.Time,SourceKind:Kind.Tank,SourceFaction:tank.Faction);
+                        var expected=SurfacePoint(launch.From)+factionTankMuzzles[tank.Faction][direction]+
+                            new Vector2(0,-TankHover(tank.Faction,launch.From,launch.At));
+                        if(ShotMuzzle(launch).DistanceTo(expected)>.001f)throw new Exception("Tank muzzle differs from baked direction anchor");
+                        var position=tank.Position;var facing=tank.Facing;float at=sim.Time;
+                        tank.Position+=Vector2.One;tank.Facing=-facing;sim.Time+=.2f;
+                        if(ShotMuzzle(launch).DistanceTo(expected)>.001f)throw new Exception("Tank tracer followed later shooter pose/time");
+                        tank.Position=position;tank.Facing=facing;sim.Time=at;
+                    }
+                    sim.RefreshVision();ulong before=sim.WorldHash();
+                    using var view=await TerrainShot();
+                    SaveTerrainShot(view,$"tank-three-factions-{zoom:F1}-{direction:00}");
+                    if(sim.WorldHash()!=before)throw new Exception("Isolated tank rotation changed simulation");
+                    foreach(var tank in isolated)
+                        if(!new Rect2(48,48,BattleRight-96,BattleBottom-96).HasPoint(UnitScreen(tank)))
+                            throw new Exception("Isolated tank is outside the review viewport");
+                }
+            }
+            GD.Print("TANK_THREE_FACTION_ROTATION_OK 16 turret headings, fixed hull, four zooms, three on-screen factions; 64 captures");
+            foreach(int direction in new[]{0,4,8,12})
+            {
+                sim.Shots.Clear();
+                foreach(var tank in isolated)
+                {
+                    tank.Facing=Vector2.FromAngle(direction*Mathf.Tau/16+.05f);tank.LastVisualShotAt=sim.Time;
+                    sim.Shots.Add(new(tank.Position,tank.Position+tank.Facing*2,false,sim.Time,SourceKind:Kind.Tank,SourceFaction:tank.Faction));
+                }
+                ulong before=sim.WorldHash();using var firing=await TerrainShot();SaveTerrainShot(firing,$"tank-muzzle-{direction:00}");
+                if(sim.WorldHash()!=before)throw new Exception("Tank muzzle rendering changed world hash");
+            }
+            GD.Print("TANK_MUZZLE_OK three factions, sixteen off-center headings, immutable launch pose/time, four firing captures");
             sim=new Simulation(playerFaction:Faction.Resonance){ComputerEnabled=false,ParticipantRulesRevision=8,Time=3};
             sim.Rocks.Clear();sim.Ores.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
             var focusTank=sim.Spawn(0,Kind.Tank,new(12,12));

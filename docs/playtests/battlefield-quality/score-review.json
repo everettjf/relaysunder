@@ -1,0 +1,49 @@
+{
+  "scope": "Original 16-bar 96 BPM construction/combat score; numerical PCM inspection, not listening approval",
+  "sources": {
+    "Scripts/Presentation/Shared/MusicSynthesis.cs": "c082afc80e9f8413069a8f711ad021be900aea23422ac63b787b7d4ea265b29a",
+    "Scripts/Presentation/Audio/BattleMusic.cs": "8d8bb008c02646df1939dcc88c3ee581843afc3ad2772cdaa6defc25ec2fb9ed",
+    "Scripts/Diagnostics/Audits/MusicAudit.cs": "917327260a1d4a3b1e1fcaddebd146c1e71b9dd423d2997e9cea022470e7f079"
+  },
+  "wav": {
+    "ambient": {
+      "path": ".build-cache/battlefield-score-review/ambient.wav",
+      "sha256": "d63868ad11f6f8f46f0025bb98c0fcfabdb8d1da2acf906781bd43df419365bf",
+      "channels": 2,
+      "rate": 22050,
+      "frames": 882000,
+      "seconds": 40.0,
+      "pcm_bytes": 3528000,
+      "peak": 13106,
+      "rms": 2887.899,
+      "seam_step_left": 173,
+      "seam_step_right": 172
+    },
+    "combat": {
+      "path": ".build-cache/battlefield-score-review/combat.wav",
+      "sha256": "5196c23ea426d6aecc6388e96119b0ed65279a578b3c07a03666ee72536c971a",
+      "channels": 2,
+      "rate": 22050,
+      "frames": 882000,
+      "seconds": 40.0,
+      "pcm_bytes": 3528000,
+      "peak": 13106,
+      "rms": 1763.568,
+      "seam_step_left": 0,
+      "seam_step_right": 0
+    },
+    "combined": {
+      "path": ".build-cache/battlefield-score-review/combined.wav",
+      "sha256": "fcc959c0be9093795780b209b01386959757baac92d888a739a9fb4df270acba",
+      "channels": 2,
+      "rate": 22050,
+      "frames": 882000,
+      "seconds": 40.0,
+      "pcm_bytes": 3528000,
+      "peak": 10922,
+      "rms": 2198.894,
+      "seam_step_left": 112,
+      "seam_step_right": 112
+    }
+  }
+}

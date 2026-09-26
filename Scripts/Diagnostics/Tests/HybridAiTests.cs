@@ -14,6 +14,25 @@ public static class HybridAiTests
     /// <summary>回归验证：在外部指挥之间运行本地反应，并释放过期模型待命；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
+        var coverage=new Simulation(expandedMap:false){ComputerEnabled=false};
+        coverage.MutableUnits.Clear();coverage.Rocks.Clear();
+        var observer=coverage.Spawn(0,Kind.Tank,new(16,10));
+        coverage.Spawn(0,Kind.Tank,new(17,10));
+        var firstThreat=coverage.Spawn(1,Kind.Tank,new(18,10));
+        var secondThreat=coverage.Spawn(1,Kind.Tank,new(18,11));
+        coverage.RefreshVision();
+        check(BattleObservation.IncomingThreats(coverage,observer)==2&&BattleObservation.TargetsInRange(coverage,observer)==2&&
+            BattleObservation.HasIncomingThreat(coverage,observer)&&BattleObservation.HasTargetInRange(coverage,observer),
+            "existence queries detect coverage without reducing full observation counts");
+        firstThreat.Hp=0;
+        check(BattleObservation.HasIncomingThreat(coverage,observer)&&BattleObservation.HasTargetInRange(coverage,observer),
+            "existence queries skip dead first contact and continue to the next valid hostile");
+        secondThreat.Hp=0;
+        check(!BattleObservation.HasIncomingThreat(coverage,observer)&&!BattleObservation.HasTargetInRange(coverage,observer),
+            "existence queries exclude allies and removed threats without stale cached coverage");
+        secondThreat.Hp=secondThreat.MaxHp;Array.Clear(coverage.Visible);
+        check(!BattleObservation.HasIncomingThreat(coverage,observer)&&!BattleObservation.HasTargetInRange(coverage,observer),
+            "existence queries honor lost visibility even when hostile units remain alive");
         var original=System.Text.Json.Nodes.JsonNode.Parse("[{\"id\":1,\"role\":\"Tank\",\"team\":0,\"speed\":2.5,\"hp\":20,\"maxHp\":100},{\"id\":2,\"role\":\"Tank\",\"team\":0,\"speed\":2.6,\"hp\":80,\"maxHp\":100}]")!;
         var factored=TacticsRequestBuilder.ShareRequestedFacts(original);
         var restoredFacts=factored["units"]!.DeepClone().AsArray();
@@ -46,11 +65,11 @@ public static class HybridAiTests
         var scout=blackout.Spawn(0,Kind.Wisp,new(16,10));scout.Hp=14;
         var defense=blackout.Spawn(1,Kind.Sentinel,new(19,10));defense.DisabledUntil=230;
         blackout.RefreshVision();blackout.TickHybridAi();
-        check(BattleObservation.IncomingThreats(blackout,scout)==0&&scout.Action=="hold","hybrid: disabled anti-air does not trigger emergency retreat");
+        check(BattleObservation.IncomingThreats(blackout,scout)==0&&!BattleObservation.HasIncomingThreat(blackout,scout)&&scout.Action=="hold","hybrid: disabled anti-air does not trigger emergency retreat");
         blackout.Tick(1f/30);
         check(scout.Hp==14,"hybrid: disabled threat sensing matches actual cease-fire");
         blackout.Time=230;blackout.TickHybridAi();
-        check(BattleObservation.IncomingThreats(blackout,scout)==1&&scout.Action=="retreat","hybrid: defense reactivation restores threat and retreat");
+        check(BattleObservation.IncomingThreats(blackout,scout)==1&&BattleObservation.HasIncomingThreat(blackout,scout)&&scout.Action=="retreat","hybrid: defense reactivation restores threat and retreat");
         var sim=new Simulation(expandedMap:false){ComputerEnabled=false,Time=220};sim.Rocks.Clear();sim.MutableUnits.RemoveAll(u=>!u.Building);
         var drone=sim.Spawn(0,Kind.Hornet,new(4,8));sim.RefreshVision();
         int old=drone.Revision;sim.TickHybridAi();

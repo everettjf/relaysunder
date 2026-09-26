@@ -12,8 +12,10 @@ namespace SignalFront;
 public static class DestructionDrawing
 {
     public const float Duration=Simulation.DestructionDuration;
+    // Shared scratch is confined to the Godot game thread, including the encyclopedia preview.
+    private static readonly Vector2[] shockOutline=new Vector2[25];
     public static float SmokeDuration(Kind kind)=>kind is Kind.Wisp or Kind.Hornet?1.15f:kind==Kind.Kestrel?1.6f:Duration;
-    public static void Draw(CanvasItem canvas,Destruction effect,Vector2 point,float age,float zoom=1,float smokeStrength=1)
+    public static void Draw(CanvasItem canvas,Destruction effect,Vector2 point,float age,float zoom=1,float smokeStrength=1,int particles=5,Texture2D? smokeTexture=null)
     {
         if(age<0||age>=Duration)return;
         bool lightDrone=effect.Kind is Kind.Wisp or Kind.Hornet;
@@ -21,15 +23,32 @@ public static class DestructionDrawing
         float fade=1-age/Duration;
         float smokeDuration=SmokeDuration(effect.Kind);
         float smokeFade=Mathf.Max(0,1-age/smokeDuration);
-        // Expanding shock ring and short flash keep silhouettes readable.
-        if(age<.65f)canvas.DrawArc(point,size*(.3f+age*1.8f),0,Mathf.Tau,40,new Color(1,.63f,.25f,(1-age/.65f)*.75f),2*zoom,true);
-        for(int n=0;n<5;n++)
+        // Brief, low-contrast pressure front. Ground explosions follow the ground plane;
+        // long bright circles read as targeting markers when several units die together.
+        if(age<.28f)
+        {
+            float radius=size*(.3f+age*2.2f);
+            float aspect=Content.Get(effect.Kind).Layer==CombatLayer.Air?1:.48f;
+            for(int i=0;i<shockOutline.Length;i++)
+            {
+                float angle=i*Mathf.Tau/(shockOutline.Length-1);
+                shockOutline[i]=point+new Vector2(MathF.Cos(angle)*radius,MathF.Sin(angle)*radius*aspect);
+            }
+            canvas.DrawPolyline(shockOutline,new Color(1,.70f,.38f,(1-age/.28f)*.28f),zoom,true);
+        }
+        for(int n=0;n<Math.Clamp(particles,0,5);n++)
         {
             float angle=n*Mathf.Tau/5+(effect.Id%7)*.3f;
             var drift=new Vector2(MathF.Cos(angle)*size*.5f,MathF.Sin(angle)*size*.22f);
             var smoke=point+drift*(.3f+age)-new Vector2(0,age*size*.8f);
             if(smokeFade>0&&(!lightDrone||n<3))
-                canvas.DrawCircle(smoke,size*(.15f+age*.22f),new Color(.21f,.25f,.27f,smokeFade*(lightDrone?.3f:.6f)*smokeStrength));
+            {
+                float radius=size*(.15f+age*.22f);
+                var color=new Color(.21f,.25f,.27f,smokeFade*(lightDrone?.3f:.6f)*smokeStrength);
+                if(smokeTexture!=null)
+                    canvas.DrawTextureRect(smokeTexture,new Rect2(smoke-Vector2.One*radius,Vector2.One*radius*2),false,color);
+                else canvas.DrawCircle(smoke,radius,color);
+            }
             float spread=Math.Min(age*3,1);
             var debris=point+new Vector2(MathF.Cos(angle),MathF.Sin(angle)*.55f)*size*spread;
             debris.Y-=MathF.Sin(Math.Min(age/.7f,1)*MathF.PI)*size*.45f;

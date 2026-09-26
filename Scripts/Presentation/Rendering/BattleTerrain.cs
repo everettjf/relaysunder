@@ -30,6 +30,8 @@ public partial class Main
     private static readonly Vector2[] SurfacePatch=new Vector2[8];
     private static readonly Vector2[] SurfacePatchShape={new(-1,-.22f),new(-.6f,-.8f),new(.08f,-1),new(.76f,-.54f),
         new(1,.16f),new(.44f,.86f),new(-.2f,.72f),new(-.88f,.42f)};
+    private static readonly int[] SurfacePatchTriangles={0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7};
+    private static readonly Color[] SurfacePatchColor=new Color[1];
     private static readonly Vector2[] MesaTop=new Vector2[4];
     private static readonly Color[] CoastalBandColors={new("d4bea1",.60f),new("b7aa81",.39f),new("829a78",.20f)};
     private static readonly (int A,int B)[] MesaFrontEdges={(1,2),(2,3)};
@@ -45,6 +47,112 @@ public partial class Main
     private Rect2 terrainView;
     private int mesaFlush;
     private readonly OrderedQuadBatch terrainSolidBatch=new();
+    private Color[][] raisedSurfaceColors=Array.Empty<Color[]>();
+    private ImageTexture? terrainDayMaterial,terrainNightMaterial;
+    private static readonly Color NightGroundOverlay=new(.025f,.055f,.12f,.52f);
+    private readonly List<(Vector2 A,Vector2 B,Vector2[] Shoulder,Vector2[] Surface)> pavedRoadSegments=new();
+    private readonly List<(Vector2 A,Vector2 B)> pavedRoadStripes=new();
+    private readonly List<Vector2> pavedRoadJunctions=new();
+    private readonly Vector2[] roadJunctionScreen=new Vector2[16];
+    private static readonly Color[] AsphaltTint={new(.57f,.60f,.61f),new(.57f,.60f,.61f),new(.57f,.60f,.61f),new(.57f,.60f,.61f)};
+
+    // Cached on world invalidation, never derived from frame time or simulation RNG.
+    // Adjacent cells evaluate the same vertex normal, removing per-cell checkerboard lighting.
+    private void PrepareTerrainMaterials()
+    {
+        PreparePavedRoads();
+        PrepareContinuousSurface();
+        raisedSurfaceColors=new Color[terrainGeometry.mesaRuns.Length][];
+        for(int run=0;run<raisedSurfaceColors.Length;run++)
+        {
+            var colors=new Color[4];
+            for(int corner=0;corner<4;corner++)
+            {
+                var p=terrainGeometry.mesaRuns[run][corner];
+                float dx=(AtlasSurfaceHeight(p+Vector2.Right*.5f)-AtlasSurfaceHeight(p-Vector2.Right*.5f))/MesaStep;
+                float dy=(AtlasSurfaceHeight(p+Vector2.Down*.5f)-AtlasSurfaceHeight(p-Vector2.Down*.5f))/MesaStep;
+                float light=Math.Clamp(1-(dx+dy)*.085f,.83f,1.12f);
+                colors[corner]=new Color(light,light,light,1);
+            }
+            raisedSurfaceColors[run]=colors;
+        }
+    }
+    // Bake the flat-ground compositing once per terrain cache rebuild. Raised faces
+    // must use the same opaque result, not alpha-blend over an already painted ground.
+    // The night copy reproduces the ground overlay before per-slope lighting. Neither
+    // copy reads or changes simulation state; both are owned by this scene.
+    private void PrepareContinuousSurface()
+    {
+        terrainDayMaterial?.Dispose();terrainDayMaterial=null;
+        terrainNightMaterial?.Dispose();terrainNightMaterial=null;
+        if(legacyEnvironment||!environmentSurfaces.TryGetValue(EnvironmentSurface,out var source))return;
+        using var day=source.GetImage();
+        if(day.IsCompressed()&&day.Decompress()!=Error.Ok)return;
+        day.ClearMipmaps();
+        using var night=Image.CreateEmpty(day.GetWidth(),day.GetHeight(),false,Image.Format.Rgba8);
+        var tint=EnvironmentMaterialTint;
+        for(int y=0;y<day.GetHeight();y++)for(int x=0;x<day.GetWidth();x++)
+        {
+            var pixel=day.GetPixel(x,y);
+            var colored=new Color(pixel.R*tint.R,pixel.G*tint.G,pixel.B*tint.B,1);
+            var composite=terrainGeometry.terrainBase.Lerp(colored,pixel.A*tint.A);
+            composite.A=1;
+            day.SetPixel(x,y,composite);
+            var dark=composite.Lerp(new Color(NightGroundOverlay,1),NightGroundOverlay.A);
+            night.SetPixel(x,y,dark);
+        }
+        day.GenerateMipmaps();night.GenerateMipmaps();
+        terrainDayMaterial=ImageTexture.CreateFromImage(day);
+        terrainNightMaterial=ImageTexture.CreateFromImage(night);
+    }
+    // Roads retain their authored centerlines. World-space widths and junction fills
+    // remove screen-angle-dependent widths without changing movement or construction.
+    private void PreparePavedRoads()
+    {
+        pavedRoadSegments.Clear();pavedRoadStripes.Clear();pavedRoadJunctions.Clear();
+        if(sim.Map.LayoutRevision==0)return;
+        var junctions=new HashSet<Vector2>();
+        foreach(var road in terrainGeometry.roads)
+        {
+            foreach(var point in road)junctions.Add(point);
+            for(int i=1;i<road.Length;i++)
+            {
+                var a=road[i-1];var b=road[i];
+                if(a.DistanceSquaredTo(b)<.01f)continue;
+                var direction=(b-a).Normalized();var normal=new Vector2(-direction.Y,direction.X);
+                Vector2[] Ribbon(float half)=>new[]{a-normal*half,b-normal*half,b+normal*half,a+normal*half};
+                pavedRoadSegments.Add((a,b,Ribbon(1.19f),Ribbon(.98f)));
+            }
+        }
+        pavedRoadJunctions.AddRange(junctions);
+        for(int index=0;index<pavedRoadSegments.Count;index++)
+        {
+            var segment=pavedRoadSegments[index];var direction=(segment.B-segment.A).Normalized();
+            float length=segment.A.DistanceTo(segment.B);
+            for(float distance=1.8f;distance<length-1.5f;distance+=1.8f)
+            {
+                var a=segment.A+direction*distance;var b=a+direction*.7f;
+                bool junction=false;
+                for(int other=0;other<pavedRoadSegments.Count;other++)
+                {
+                    if(other==index)continue;
+                    var candidate=pavedRoadSegments[other];var delta=candidate.B-candidate.A;
+                    float t=((a+b)*.5f-candidate.A).Dot(delta)/delta.LengthSquared();
+                    float separation=((a+b)*.5f-(candidate.A+delta*Math.Clamp(t,0,1))).LengthSquared();
+                    bool parallel=MathF.Abs(direction.Dot(delta.Normalized()))>.98f;
+                    // Authored routes may share the same approach. Paint its markings
+                    // once instead of mistaking the entire common road for a junction.
+                    if(parallel)
+                    {
+                        if(other<index&&t>=0&&t<=1&&separation<.04f){junction=true;break;}
+                        continue;
+                    }
+                    if(separation<2.5f){junction=true;break;}
+                }
+                if(!junction)pavedRoadStripes.Add((a,b));
+            }
+        }
+    }
     private bool legacyTerrainBands=OS.GetCmdlineUserArgs().Contains("--legacy-terrain-bands");
     private bool hideWetlandLayer=OS.GetCmdlineUserArgs().Contains("--hide-wetland-layer");
 
@@ -129,9 +237,9 @@ public partial class Main
             TerrainStyle.Volcanic=>.28f,
             _=>.24f
         };
-        if(!legacyEnvironment&&environmentSurfaces.TryGetValue(EnvironmentSurface,out var material))
+        if(!legacyEnvironment&&terrainDayMaterial!=null)
         {
-            DrawPolygon(screen,new[]{EnvironmentMaterialTint},world.Select(p=>(p+Vector2.One*.5f)/12).ToArray(),material);
+            DrawPolygon(screen,new[]{Colors.White},world.Select(p=>(p+Vector2.One*.5f)/12).ToArray(),terrainDayMaterial);
             return;
         }
         DrawPolygon(screen,new[]{new Color(1,1,1,detail)},
@@ -150,12 +258,14 @@ public partial class Main
         // Retain the old bands only for same-camera visual comparisons.
         var band=new Color(terrainGeometry.terrainBand,.13f);
         const int bands=6;
-        if(!legacyTerrainBands)
+        // Modern textures already carry continuous multi-scale variation. A second
+        // flat-only color mesh would stop abruptly beneath raised terrain faces.
+        if(!legacyTerrainBands&&(legacyEnvironment||terrainDayMaterial==null))
         {
             for(int i=0;i<terrainGeometry.terrainVariationWorld.Length;i++)terrainGeometry.terrainVariationScreen[i]=Project(terrainGeometry.terrainVariationWorld[i]);
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),terrainGeometry.terrainVariationIndices,terrainGeometry.terrainVariationScreen,terrainGeometry.terrainVariationColors);
         }
-        else for(int i=0;i<bands;i++)
+        else if(legacyTerrainBands)for(int i=0;i<bands;i++)
         {
             float y0=sim.Height*(i*2)/(bands*2f),y1=y0+sim.Height/(bands*2f);
             TerrainQuad[0]=Project(new Vector2(-.5f,y0));TerrainQuad[1]=Project(new Vector2(sim.Width-.5f,y0));
@@ -171,6 +281,7 @@ public partial class Main
         DrawWetlands();
         DrawEnvironmentGround();
         DrawTerrainDecals();
+        DrawCityRoads();
         DrawTerrainRoads();
         DrawLandscapeGround();
         if(legacyTerrainBands&&terrainGeometry.shorelineRuns.Length>0)
@@ -231,7 +342,14 @@ public partial class Main
         if(sim.Map.LayoutRevision>0)
         {
             // Adjacent cells share corner heights: no internal cliff walls or cracks between ramps.
-            for(int i=0;i<4;i++)MesaTop[i]=Project(terrainGeometry.mesaRuns[index][i])-new Vector2(0,AtlasSurfaceHeight(terrainGeometry.mesaRuns[index][i]));
+            for(int i=0;i<4;i++)MesaTop[i]=Project(CoastSurfaceVertex(terrainGeometry.mesaRuns[index][i]))-new Vector2(0,AtlasSurfaceHeight(terrainGeometry.mesaRuns[index][i]));
+            if(!legacyEnvironment&&terrainDayMaterial!=null)
+            {
+                var colors=raisedSurfaceColors[index];
+                var raisedMaterial=NightEnvironmentActive?terrainNightMaterial!:terrainDayMaterial;
+                terrainSolidBatch.AddTextured(this,MesaTop,terrainGeometry.mesaRuns[index],colors,raisedMaterial);
+                return;
+            }
             float west=AtlasSurfaceHeight(terrainGeometry.mesaRuns[index][0]),east=AtlasSurfaceHeight(terrainGeometry.mesaRuns[index][2]);
             float shade=Math.Clamp((west-east)/MesaStep*.12f,-.12f,.15f);
             var color=terrainGeometry.terrainBase.Lightened(.04f+sim.ElevationAt(first)*.025f);
@@ -275,22 +393,17 @@ public partial class Main
                 var item=landscape[landscapeFlush];
                 float itemDepth=item.Position.X+item.Position.Y+item.Footprint.X+item.Footprint.Y;
                 if(itemDepth>=depth)break;
-                while(mesaFlush<terrainGeometry.mesaOrder.Length&&terrainGeometry.mesaKeys[terrainGeometry.mesaOrder[mesaFlush]]<itemDepth)
-                {DrawMesaBody(terrainGeometry.mesaOrder[mesaFlush]);mesaFlush++;}
-                terrainSolidBatch.Flush(this);
+                DrawTerrainBodiesUntil(itemDepth);
                 DrawLandscapeBehind(itemDepth+.01f);
             }
         }
         else DrawLandscapeBehind(depth);
-        while(mesaFlush<terrainGeometry.mesaOrder.Length&&terrainGeometry.mesaKeys[terrainGeometry.mesaOrder[mesaFlush]]<depth)
-        {
-            DrawMesaBody(terrainGeometry.mesaOrder[mesaFlush]);mesaFlush++;
-        }
-        terrainSolidBatch.Flush(this);
+        DrawTerrainBodiesUntil(depth);
     }
     private void DrawTerrainRoads()
     {
         if(terrainGeometry.roads.Length==0)return;
+        if(sim.Map.LayoutRevision>0&&!legacyEnvironment){DrawPavedRoads();return;}
         Color bed=new(terrainGeometry.terrainBase.Darkened(.36f),.34f),rut=new(terrainGeometry.terrainBase.Lightened(.12f),.26f);
         foreach(var road in terrainGeometry.roads)
         {
@@ -322,6 +435,39 @@ public partial class Main
                 DrawLine(a+lateral,b+lateral,rut,2,true);
                 DrawLine(a-lateral,b-lateral,rut,2,true);
             }
+        }
+    }
+    private void DrawPavedRoads()
+    {
+        // Submit all shoulders before all road surfaces: crossing streets must not
+        // draw a curb across a lane laid earlier in the same frame.
+        var shoulder=sim.Map.Style==TerrainStyle.Snow?new Color("a4b6bb"):new Color("969585");
+        for(int pass=0;pass<2;pass++)
+        {
+            foreach(var segment in pavedRoadSegments)
+            {
+                if(!SegmentVisible(Project(segment.A),Project(segment.B)))continue;
+                var world=pass==0?segment.Shoulder:segment.Surface;
+                for(int vertex=0;vertex<4;vertex++)TerrainQuad[vertex]=Project(world[vertex]);
+                if(pass==1&&environmentSurfaces.TryGetValue("gravel",out var asphalt))
+                    terrainSolidBatch.AddTextured(this,TerrainQuad,world,AsphaltTint,asphalt,4);
+                else terrainSolidBatch.Add(this,TerrainQuad,pass==0?shoulder:new Color("3c4144"));
+            }
+            terrainSolidBatch.Flush(this);
+            foreach(var point in pavedRoadJunctions)
+            {
+                if(!EnvironmentOnScreen(Project(point),60))continue;
+                float radius=pass==0?1.19f:.98f;
+                for(int i=0;i<roadJunctionScreen.Length;i++)
+                    roadJunctionScreen[i]=Project(point+Vector2.Right.Rotated(i*Mathf.Tau/roadJunctionScreen.Length)*radius);
+                DrawColoredPolygon(roadJunctionScreen,pass==0?shoulder:new Color("3c4144"));
+            }
+        }
+        foreach(var stripe in pavedRoadStripes)
+        {
+            var a=Project(stripe.A);var b=Project(stripe.B);
+            if(!SegmentVisible(a,b))continue;
+            DrawLine(a,b,new Color("c9c4a0",.8f),1.6f,true);
         }
     }
     private bool SegmentVisible(Vector2 a,Vector2 b)
@@ -359,7 +505,11 @@ public partial class Main
                 TerrainStyle.Volcanic=>dark,
                 _=>decal.Alpha>.5f?dark:light
             };
-            DrawColoredPolygon(SurfacePatch,new Color(color,color.A*(fine?.6f:1f)));
+            // The patch is a fixed convex outline under an affine transform. Reuse its
+            // triangle fan: triangulating tiny speckles at far-world screen coordinates
+            // loses precision and can reject an otherwise valid polygon on large maps.
+            SurfacePatchColor[0]=new Color(color,color.A*(fine?.6f:1f));
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),SurfacePatchTriangles,SurfacePatch,SurfacePatchColor);
             if(decal.Kind!=1)continue;
             // Surface character stays low and translucent: it never resembles a blocking prop.
             if(sim.Map.Style is TerrainStyle.Snow or TerrainStyle.Desert)

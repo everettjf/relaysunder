@@ -15,7 +15,7 @@ public static class AiScheduling
     // Bounded urgency bonus lets old requests overtake repeatedly urgent units.
     public static float Age(Unit u,float now)=>Math.Max(0,now-Math.Max(u.SchedulingStartedAt,Math.Max(0,u.LastRequest)));
     public static float Priority(Unit u,float now)=>Age(u,now)+(u.Source=="Pending"?12:0)+(u.Hp<u.MaxHp*.35f?20:0);
-    public static bool Urgent(Simulation sim,Unit unit)=>unit.Hp<unit.MaxHp*Math.Max(.35f,unit.RetreatThreshold)&&BattleObservation.IncomingThreats(sim,unit)>0;
+    public static bool Urgent(Simulation sim,Unit unit)=>unit.Hp<unit.MaxHp*Math.Max(.35f,unit.RetreatThreshold)&&BattleObservation.HasIncomingThreat(sim,unit);
     public static Unit[] Next(Simulation sim,bool adaptive=false,bool separateSupport=false)
     {
         var eligible=sim.Units.Where(u=>sim.AiReviewReason(u)!="").OrderByDescending(u=>Priority(u,sim.Time)).ThenBy(u=>u.Id).ToArray();

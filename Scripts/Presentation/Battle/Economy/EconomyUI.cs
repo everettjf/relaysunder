@@ -270,7 +270,7 @@ public partial class Main
         else if(policyUnits.Length>1)details.Text=string.Join("\n",policyUnits.GroupBy(v=>v.Kind)
             .OrderBy(g=>g.Key).Select(g=>$"{g.Count()} × {g.First().Name}"));
         else if(u.Building)details.Text=Loc.F("{0} #{1}   /   HP {2:F0}/{3:F0}   /   {4}\n{5}",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),BuildingOrderHint(u));
-        else details.Text=Loc.F("{0} / HP {1:F0}/{2:F0}\nTask: {3}",u.Name,u.Hp,u.MaxHp,Loc.Maybe(u.Action));
+        else details.Text=Loc.F("{0} / HP {1:F0}/{2:F0}\nTask: {3}",u.Name,u.Hp,u.MaxHp,Loc.Maybe(battle.Queries.UnitTask(LocalOwner,u.Id)??u.Action));
         if(u?.Kind==Kind.PhotonArray)details.Text=Loc.F("Photon array #{0} / HP {1:F0}/{2:F0} / Range 5 / Ground targets\n",u.Id,u.Hp,u.MaxHp)+(u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / charge interrupted"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED / charge interrupted"):u.Cooldown>0?Loc.F("Cooling: {0:F1}s",u.Cooldown):u.PhotonCharge>0?Loc.F("Charging: {0:F0}%",u.PhotonCharge*100):Loc.T("Ready to acquire target"))+Loc.T(" / Countered by aircraft and siege");
         if(u?.Kind==Kind.Aegis)details.Text=Loc.F("Aegis point defense #{0} / HP {1:F0}/{2:F0} / Range 4.5 / Cruise missiles\n",u.Id,u.Hp,u.MaxHp)+            (u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / interception offline"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED"):u.Cooldown>0?Loc.F("Recharging: {0:F1}s",u.Cooldown):Loc.T("Ready to intercept"))+Loc.T(" / One missile per shot; vulnerable to salvos");
         if(u?.Kind==Kind.Shipyard&&u.Ready)details.Text=Loc.F("{0} #{1} / HP {2:F0}/{3:F0} / {4} / Service: {5:F0}%\nRepairs one ship within 1.5 tiles: 12 HP/sec, $1 per HP. Right-click water sets rally.",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),sim.BuildingEfficiency(u)*100);
@@ -280,7 +280,7 @@ public partial class Main
         else if(policyUnits.Length==1)
         {
             var unit=policyUnits[0];
-            selectionHelp.Text=Loc.F("HP {0:F0}/{1:F0} / {2}",unit.Hp,unit.MaxHp,Loc.Maybe(unit.Action))+
+            selectionHelp.Text=Loc.F("HP {0:F0}/{1:F0} / {2}",unit.Hp,unit.MaxHp,Loc.Maybe(battle.Queries.UnitTask(LocalOwner,unit.Id)??unit.Action))+
                 (unit.Orders.Count>0?Loc.F(" / +{0} queued",unit.Orders.Count):"");
         }
         else if(u?.Building==true)
@@ -289,6 +289,8 @@ public partial class Main
             if(u.Queue.Count>0)selectionHelp.Text+="\n"+Loc.F("Queue {0}: {1}",u.Queue.Count,Factions.UnitName(u.Queue[0].Kind,u.Faction));
         }
         else selectionHelp.Text=Loc.T("Select a unit or structure\nto view available commands.");
+        selectionHelp.TooltipText="";
+        UpdateOfficeControls();
         var producer=SelectedBuilding();
         queueInfo.Text=ProductionSummary(QueueProducer);
         locateProductionButton.Disabled=QueueProducer==null||!running||sim.Finished||IsParticipantSpectator;
@@ -357,38 +359,36 @@ public partial class Main
     {
         // Modern faction paint stays independent of player ownership. Legacy art keeps its old tint.
         var spriteTint=u.Faction==Faction.Legacy&&u.Team!=LocalOwner?new Color(1,.75f,.68f):Colors.White;
-        if(u.Construction>0){spriteTint*=new Color(.5f,.6f,.68f);color=color.Darkened(.3f);}
+        if(u.Construction>0)color=color.Darkened(.3f);
         var dark=color.Darkened(.6f);if(FactionBuildingTexture(u.Kind,u.Faction)==null&&u.Kind is not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
         // Rendered structure bodies are preferred over the procedural drawing for these four kinds;
         // the charge arc and marker lines below stay, because they carry state rather than silhouette.
         bool renderedBody=FactionBuildingTexture(u.Kind,u.Faction)!=null;
         if(u.Kind==Kind.PhotonArray)
-        {if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawTextureRect(photonTexture,new Rect2(p+new Vector2(-43,-105),new Vector2(86,116)),false,spriteTint);if(u.PhotonCharge>0)DrawArc(p+new Vector2(0,-66),15+u.PhotonCharge*6,0,Mathf.Tau*u.PhotonCharge,32,new Color("b4ffff"),2,true);}
+        {if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawTextureRect(photonTexture,new Rect2(p+new Vector2(-43,-105),new Vector2(86,116)),false,spriteTint);if(u.PhotonCharge>0)DrawArc(p+BuildingWeaponOffset(u.Kind,u.Faction,new Vector2(0,-66)),15+u.PhotonCharge*6,0,Mathf.Tau*u.PhotonCharge,32,new Color("b4ffff"),2,true);}
         else if(u.Kind==Kind.PowerPlant)
-        {DrawBuildingSprite(Kind.PowerPlant,p,spriteTint);DrawLine(p+new Vector2(-13,12),p+new Vector2(13,12),color,2);}
+        {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,12),p+new Vector2(13,12),color,2);}
         else if(u.Kind==Kind.Refinery)
-        {DrawBuildingSprite(Kind.Refinery,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
+        {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Factory)
-        {DrawBuildingSprite(Kind.Factory,p,spriteTint,u.Faction);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
+        {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,22),p+new Vector2(13,22),color,2);}
         else if(u.Kind==Kind.Barracks)
-        {DrawBuildingSprite(Kind.Barracks,p,spriteTint);DrawLine(p+new Vector2(-13,14),p+new Vector2(13,14),color,2);}
+        {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,14),p+new Vector2(13,14),color,2);}
         else if(u.Kind==Kind.SignalSpire)DrawSignalSpire(u,p,color);
         else if(u.Kind==Kind.StormConduit)DrawStormConduit(u,p,color,spriteTint);
         else if(u.Kind==Kind.MissileSilo)DrawMissileSilo(u,p,color,spriteTint);
-        else if(u.Kind==Kind.ChronoChamber){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawChronoChamber(u,p,color,spriteTint);}
-        else if(u.Kind==Kind.FieldEmitter){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawFieldEmitter(u,p,color,spriteTint);}
-        else if(u.Kind==Kind.Shipyard){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawShipyard(u,p,color);}
-        else if(u.Kind==Kind.Aegis){if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawAegis(u,p,color);}
+        else if(u.Kind==Kind.ChronoChamber){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawChronoChamber(u,p,color,spriteTint);}
+        else if(u.Kind==Kind.FieldEmitter){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawFieldEmitter(u,p,color,spriteTint);}
+        else if(u.Kind==Kind.Shipyard){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawShipyard(u,p,color);}
+        else if(u.Kind==Kind.Aegis){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawAegis(u,p,color);}
         else if(u.Kind==Kind.Sentinel)
-        {if(renderedBody)DrawBuildingSprite(u.Kind,p,spriteTint,u.Faction);else DrawSentinelArray(u,p,color);}
+        {if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawSentinelArray(u,p,color);}
         else if(u.Kind==Kind.DroneBay)
-        {DrawBuildingSprite(Kind.DroneBay,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
+        {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Turret)
         {DrawDefenseTurret(u,p,color,spriteTint);}
         else
         {DrawRect(new Rect2(p+new Vector2(-23,-24),new(46,27)),dark);Diamond(p+new Vector2(0,-24),30,12,color);DrawRect(new Rect2(p+new Vector2(-12,-16),new(24,19)),new Color("13252c"));for(int i=0;i<3;i++)DrawLine(p+new Vector2(-11,-12+i*5),p+new Vector2(11,-12+i*5),color.Darkened(.25f),1);}
-        if(u.Construction>0)DrawConstructionSite(u,p);
-        if(u.Queue.Count>0){float f=1-u.Queue[0].Remaining/Content.Get(u.Queue[0].Kind).Seconds;DrawRect(new Rect2(p+new Vector2(-20,16),new(40*f,3)),cyan);}
         if(!ShowBuildingLabel(u))return;
         var labelBounds=BuildingLabelBounds(u.Kind);
         var labelOwner=labelBounds.HasArea()?p+labelBounds.Position+labelBounds.Size*new Vector2(.5f,.4f):p;

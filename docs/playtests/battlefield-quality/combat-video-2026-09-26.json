@@ -1,0 +1,59 @@
+{
+  "date": "2026-09-26",
+  "video": "sustained-combat-2026-09-26.mp4",
+  "bytes": 23523227,
+  "sha256": "3ef366d32846ac7874ed4da3bfae6284b884861c06245028b91d70bc5065da28",
+  "width": 1600,
+  "height": 1000,
+  "fps": 30,
+  "frames": 2776,
+  "durationSeconds": 92.53333333333333,
+  "audio": false,
+  "simulationSeconds": 90,
+  "renderFramesPerMap": 901,
+  "maps": [
+    {
+      "id": 13,
+      "shots": 322,
+      "losses": 42,
+      "tenSecondShotWindows": [
+        96,
+        106,
+        120
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 31
+    },
+    {
+      "id": 20,
+      "shots": 335,
+      "losses": 40,
+      "tenSecondShotWindows": [
+        101,
+        109,
+        125
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 42
+    },
+    {
+      "id": 21,
+      "shots": 335,
+      "losses": 40,
+      "tenSecondShotWindows": [
+        101,
+        109,
+        125
+      ],
+      "peakDestructions": 10,
+      "peakSecondaryParticles": 42
+    }
+  ],
+  "screenLocked": true,
+  "performanceAccepted": false,
+  "humanInputAccepted": false,
+  "audioAccepted": false,
+  "nativeLog": ".build-cache/combat-video-native.log",
+  "encodingLog": ".build-cache/combat-video-encode.log",
+  "decodingLog": ".build-cache/combat-video-inspect.log"
+}

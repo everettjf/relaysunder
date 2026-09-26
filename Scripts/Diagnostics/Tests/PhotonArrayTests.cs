@@ -29,9 +29,13 @@ public static class PhotonArrayTests
         check(Math.Abs(restored.Get(tower.Id)!.PhotonCharge-tower.PhotonCharge)<.001f,"photon: save preserves charging progress");
         tower.DisabledUntil=sim.Time+1;sim.Tick(1f/30);
         check(tower.PhotonCharge==0&&target.Hp==hp,"photon: blackout interrupts charge without damage");
-        tower.DisabledUntil=0;
+        tower.DisabledUntil=0;tower.Faction=Faction.Veil;
         for(int i=0;i<31;i++)sim.Tick(1f/30);
         check(target.Hp==hp-80&&tower.Cooldown>2.7f&&sim.Shots.Any(s=>s.Photon),"photon: charged beam damages armor and starts recovery");
+        var visualBeam=sim.Shots.First(s=>s.Photon);
+        tower.Faction=Faction.Bastion;
+        check(visualBeam.SourceKind==Kind.PhotonArray&&visualBeam.SourceFaction==Faction.Veil,
+            "photon: launch event retains source art after shooter faction changes");
         tower.Cooldown=0;sim.Tick(.4f);target.Position=new(16,8);sim.RefreshVision();sim.Tick(1f/30);
         check(tower.PhotonCharge==0,"photon: out-of-range target cancels charge");
         target.Position=new(12,8);sim.RefreshVision();sim.Tick(.4f);

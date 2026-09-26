@@ -1,0 +1,1456 @@
+{
+  "date": "2026-09-26",
+  "scope": "Native window, 33 maps, 132 fixed views; exact same-viewport water reference comparisons at three frozen animation phases on maps 13/20/21. Not FPS evidence.",
+  "exitCode": 0,
+  "focusLossObserved": true,
+  "aggregate": {
+    "vertices": 183470,
+    "allVertices": 1826024,
+    "tiles": 155512,
+    "allTiles": 1737448,
+    "chunks": 1029
+  },
+  "pixelPairs": [
+    {
+      "map": 13,
+      "view": "city",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "city",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "city",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "center",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "center",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "center",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "highland",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "highland",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "highland",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "crossing",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "crossing",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 13,
+      "view": "crossing",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "city",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "city",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "city",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "center",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "center",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "center",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "highland",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "highland",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "highland",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "crossing",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "crossing",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 20,
+      "view": "crossing",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "city",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "city",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "city",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "center",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "center",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "center",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "highland",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "highland",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "highland",
+      "phase": 83.5,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "crossing",
+      "phase": 0.0,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "crossing",
+      "phase": 17.25,
+      "exactPixels": true
+    },
+    {
+      "map": 21,
+      "view": "crossing",
+      "phase": 83.5,
+      "exactPixels": true
+    }
+  ],
+  "views": [
+    {
+      "map": 13,
+      "view": "city",
+      "vertices": 1290,
+      "allVertices": 10647,
+      "tiles": 1096,
+      "allTiles": 10251,
+      "chunks": 8
+    },
+    {
+      "map": 13,
+      "view": "center",
+      "vertices": 2293,
+      "allVertices": 10647,
+      "tiles": 2003,
+      "allTiles": 10251,
+      "chunks": 10
+    },
+    {
+      "map": 13,
+      "view": "highland",
+      "vertices": 2752,
+      "allVertices": 10647,
+      "tiles": 2397,
+      "allTiles": 10251,
+      "chunks": 12
+    },
+    {
+      "map": 13,
+      "view": "crossing",
+      "vertices": 1781,
+      "allVertices": 10647,
+      "tiles": 1543,
+      "allTiles": 10251,
+      "chunks": 8
+    },
+    {
+      "map": 14,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 15746,
+      "tiles": 0,
+      "allTiles": 15382,
+      "chunks": 0
+    },
+    {
+      "map": 14,
+      "view": "center",
+      "vertices": 1508,
+      "allVertices": 15746,
+      "tiles": 1293,
+      "allTiles": 15382,
+      "chunks": 8
+    },
+    {
+      "map": 14,
+      "view": "highland",
+      "vertices": 5574,
+      "allVertices": 15746,
+      "tiles": 4894,
+      "allTiles": 15382,
+      "chunks": 22
+    },
+    {
+      "map": 14,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 15746,
+      "tiles": 0,
+      "allTiles": 15382,
+      "chunks": 0
+    },
+    {
+      "map": 15,
+      "view": "city",
+      "vertices": 843,
+      "allVertices": 8253,
+      "tiles": 725,
+      "allTiles": 7937,
+      "chunks": 5
+    },
+    {
+      "map": 15,
+      "view": "center",
+      "vertices": 3410,
+      "allVertices": 8253,
+      "tiles": 2945,
+      "allTiles": 7937,
+      "chunks": 17
+    },
+    {
+      "map": 15,
+      "view": "highland",
+      "vertices": 2961,
+      "allVertices": 8253,
+      "tiles": 2548,
+      "allTiles": 7937,
+      "chunks": 15
+    },
+    {
+      "map": 15,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 8253,
+      "tiles": 0,
+      "allTiles": 7937,
+      "chunks": 0
+    },
+    {
+      "map": 16,
+      "view": "city",
+      "vertices": 491,
+      "allVertices": 18189,
+      "tiles": 403,
+      "allTiles": 17398,
+      "chunks": 4
+    },
+    {
+      "map": 16,
+      "view": "center",
+      "vertices": 1234,
+      "allVertices": 18189,
+      "tiles": 924,
+      "allTiles": 17398,
+      "chunks": 15
+    },
+    {
+      "map": 16,
+      "view": "highland",
+      "vertices": 5531,
+      "allVertices": 18189,
+      "tiles": 4822,
+      "allTiles": 17398,
+      "chunks": 24
+    },
+    {
+      "map": 16,
+      "view": "crossing",
+      "vertices": 2466,
+      "allVertices": 18189,
+      "tiles": 2126,
+      "allTiles": 17398,
+      "chunks": 12
+    },
+    {
+      "map": 17,
+      "view": "city",
+      "vertices": 640,
+      "allVertices": 10652,
+      "tiles": 532,
+      "allTiles": 10096,
+      "chunks": 4
+    },
+    {
+      "map": 17,
+      "view": "center",
+      "vertices": 1736,
+      "allVertices": 10652,
+      "tiles": 1457,
+      "allTiles": 10096,
+      "chunks": 12
+    },
+    {
+      "map": 17,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 10652,
+      "tiles": 0,
+      "allTiles": 10096,
+      "chunks": 0
+    },
+    {
+      "map": 17,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 10652,
+      "tiles": 0,
+      "allTiles": 10096,
+      "chunks": 0
+    },
+    {
+      "map": 18,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 7748,
+      "tiles": 0,
+      "allTiles": 6957,
+      "chunks": 0
+    },
+    {
+      "map": 18,
+      "view": "center",
+      "vertices": 3781,
+      "allVertices": 7748,
+      "tiles": 3045,
+      "allTiles": 6957,
+      "chunks": 26
+    },
+    {
+      "map": 18,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 7748,
+      "tiles": 0,
+      "allTiles": 6957,
+      "chunks": 0
+    },
+    {
+      "map": 18,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 7748,
+      "tiles": 0,
+      "allTiles": 6957,
+      "chunks": 0
+    },
+    {
+      "map": 19,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 5455,
+      "tiles": 0,
+      "allTiles": 5104,
+      "chunks": 0
+    },
+    {
+      "map": 19,
+      "view": "center",
+      "vertices": 393,
+      "allVertices": 5455,
+      "tiles": 289,
+      "allTiles": 5104,
+      "chunks": 5
+    },
+    {
+      "map": 19,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 5455,
+      "tiles": 0,
+      "allTiles": 5104,
+      "chunks": 0
+    },
+    {
+      "map": 19,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 5455,
+      "tiles": 0,
+      "allTiles": 5104,
+      "chunks": 0
+    },
+    {
+      "map": 20,
+      "view": "city",
+      "vertices": 570,
+      "allVertices": 11142,
+      "tiles": 445,
+      "allTiles": 9987,
+      "chunks": 7
+    },
+    {
+      "map": 20,
+      "view": "center",
+      "vertices": 3028,
+      "allVertices": 11142,
+      "tiles": 2409,
+      "allTiles": 9987,
+      "chunks": 24
+    },
+    {
+      "map": 20,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 11142,
+      "tiles": 0,
+      "allTiles": 9987,
+      "chunks": 0
+    },
+    {
+      "map": 20,
+      "view": "crossing",
+      "vertices": 830,
+      "allVertices": 11142,
+      "tiles": 689,
+      "allTiles": 9987,
+      "chunks": 5
+    },
+    {
+      "map": 21,
+      "view": "city",
+      "vertices": 3946,
+      "allVertices": 35593,
+      "tiles": 3304,
+      "allTiles": 33622,
+      "chunks": 24
+    },
+    {
+      "map": 21,
+      "view": "center",
+      "vertices": 3779,
+      "allVertices": 35593,
+      "tiles": 3048,
+      "allTiles": 33622,
+      "chunks": 26
+    },
+    {
+      "map": 21,
+      "view": "highland",
+      "vertices": 1972,
+      "allVertices": 35593,
+      "tiles": 1586,
+      "allTiles": 33622,
+      "chunks": 15
+    },
+    {
+      "map": 21,
+      "view": "crossing",
+      "vertices": 921,
+      "allVertices": 35593,
+      "tiles": 726,
+      "allTiles": 33622,
+      "chunks": 7
+    },
+    {
+      "map": 22,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 4104,
+      "tiles": 0,
+      "allTiles": 3949,
+      "chunks": 0
+    },
+    {
+      "map": 22,
+      "view": "center",
+      "vertices": 2860,
+      "allVertices": 4104,
+      "tiles": 2503,
+      "allTiles": 3949,
+      "chunks": 11
+    },
+    {
+      "map": 22,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 4104,
+      "tiles": 0,
+      "allTiles": 3949,
+      "chunks": 0
+    },
+    {
+      "map": 22,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 4104,
+      "tiles": 0,
+      "allTiles": 3949,
+      "chunks": 0
+    },
+    {
+      "map": 23,
+      "view": "city",
+      "vertices": 1273,
+      "allVertices": 30349,
+      "tiles": 1034,
+      "allTiles": 28710,
+      "chunks": 10
+    },
+    {
+      "map": 23,
+      "view": "center",
+      "vertices": 282,
+      "allVertices": 30349,
+      "tiles": 206,
+      "allTiles": 28710,
+      "chunks": 4
+    },
+    {
+      "map": 23,
+      "view": "highland",
+      "vertices": 1669,
+      "allVertices": 30349,
+      "tiles": 1434,
+      "allTiles": 28710,
+      "chunks": 8
+    },
+    {
+      "map": 23,
+      "view": "crossing",
+      "vertices": 1559,
+      "allVertices": 30349,
+      "tiles": 1347,
+      "allTiles": 28710,
+      "chunks": 7
+    },
+    {
+      "map": 24,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 7293,
+      "tiles": 0,
+      "allTiles": 6600,
+      "chunks": 0
+    },
+    {
+      "map": 24,
+      "view": "center",
+      "vertices": 2013,
+      "allVertices": 7293,
+      "tiles": 1632,
+      "allTiles": 6600,
+      "chunks": 16
+    },
+    {
+      "map": 24,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 7293,
+      "tiles": 0,
+      "allTiles": 6600,
+      "chunks": 0
+    },
+    {
+      "map": 24,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 7293,
+      "tiles": 0,
+      "allTiles": 6600,
+      "chunks": 0
+    },
+    {
+      "map": 25,
+      "view": "city",
+      "vertices": 1753,
+      "allVertices": 30398,
+      "tiles": 1423,
+      "allTiles": 28954,
+      "chunks": 13
+    },
+    {
+      "map": 25,
+      "view": "center",
+      "vertices": 3650,
+      "allVertices": 30398,
+      "tiles": 2951,
+      "allTiles": 28954,
+      "chunks": 26
+    },
+    {
+      "map": 25,
+      "view": "highland",
+      "vertices": 2822,
+      "allVertices": 30398,
+      "tiles": 2429,
+      "allTiles": 28954,
+      "chunks": 15
+    },
+    {
+      "map": 25,
+      "view": "crossing",
+      "vertices": 1485,
+      "allVertices": 30398,
+      "tiles": 1254,
+      "allTiles": 28954,
+      "chunks": 9
+    },
+    {
+      "map": 26,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 6182,
+      "tiles": 0,
+      "allTiles": 5738,
+      "chunks": 0
+    },
+    {
+      "map": 26,
+      "view": "center",
+      "vertices": 1477,
+      "allVertices": 6182,
+      "tiles": 1139,
+      "allTiles": 5738,
+      "chunks": 16
+    },
+    {
+      "map": 26,
+      "view": "highland",
+      "vertices": 1048,
+      "allVertices": 6182,
+      "tiles": 895,
+      "allTiles": 5738,
+      "chunks": 6
+    },
+    {
+      "map": 26,
+      "view": "crossing",
+      "vertices": 354,
+      "allVertices": 6182,
+      "tiles": 299,
+      "allTiles": 5738,
+      "chunks": 2
+    },
+    {
+      "map": 27,
+      "view": "city",
+      "vertices": 75,
+      "allVertices": 12557,
+      "tiles": 51,
+      "allTiles": 11529,
+      "chunks": 2
+    },
+    {
+      "map": 27,
+      "view": "center",
+      "vertices": 2018,
+      "allVertices": 12557,
+      "tiles": 1581,
+      "allTiles": 11529,
+      "chunks": 17
+    },
+    {
+      "map": 27,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 12557,
+      "tiles": 0,
+      "allTiles": 11529,
+      "chunks": 0
+    },
+    {
+      "map": 27,
+      "view": "crossing",
+      "vertices": 461,
+      "allVertices": 12557,
+      "tiles": 401,
+      "allTiles": 11529,
+      "chunks": 2
+    },
+    {
+      "map": 28,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 16976,
+      "tiles": 0,
+      "allTiles": 16475,
+      "chunks": 0
+    },
+    {
+      "map": 28,
+      "view": "center",
+      "vertices": 122,
+      "allVertices": 16976,
+      "tiles": 98,
+      "allTiles": 16475,
+      "chunks": 1
+    },
+    {
+      "map": 28,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 16976,
+      "tiles": 0,
+      "allTiles": 16475,
+      "chunks": 0
+    },
+    {
+      "map": 28,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 16976,
+      "tiles": 0,
+      "allTiles": 16475,
+      "chunks": 0
+    },
+    {
+      "map": 29,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 16299,
+      "tiles": 0,
+      "allTiles": 15445,
+      "chunks": 0
+    },
+    {
+      "map": 29,
+      "view": "center",
+      "vertices": 1143,
+      "allVertices": 16299,
+      "tiles": 881,
+      "allTiles": 15445,
+      "chunks": 13
+    },
+    {
+      "map": 29,
+      "view": "highland",
+      "vertices": 2917,
+      "allVertices": 16299,
+      "tiles": 2526,
+      "allTiles": 15445,
+      "chunks": 13
+    },
+    {
+      "map": 29,
+      "view": "crossing",
+      "vertices": 2961,
+      "allVertices": 16299,
+      "tiles": 2517,
+      "allTiles": 15445,
+      "chunks": 15
+    },
+    {
+      "map": 30,
+      "view": "city",
+      "vertices": 935,
+      "allVertices": 6265,
+      "tiles": 738,
+      "allTiles": 5581,
+      "chunks": 8
+    },
+    {
+      "map": 30,
+      "view": "center",
+      "vertices": 3787,
+      "allVertices": 6265,
+      "tiles": 3051,
+      "allTiles": 5581,
+      "chunks": 26
+    },
+    {
+      "map": 30,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 6265,
+      "tiles": 0,
+      "allTiles": 5581,
+      "chunks": 0
+    },
+    {
+      "map": 30,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 6265,
+      "tiles": 0,
+      "allTiles": 5581,
+      "chunks": 0
+    },
+    {
+      "map": 31,
+      "view": "city",
+      "vertices": 2939,
+      "allVertices": 37883,
+      "tiles": 2560,
+      "allTiles": 36386,
+      "chunks": 13
+    },
+    {
+      "map": 31,
+      "view": "center",
+      "vertices": 3785,
+      "allVertices": 37883,
+      "tiles": 3036,
+      "allTiles": 36386,
+      "chunks": 26
+    },
+    {
+      "map": 31,
+      "view": "highland",
+      "vertices": 2900,
+      "allVertices": 37883,
+      "tiles": 2501,
+      "allTiles": 36386,
+      "chunks": 14
+    },
+    {
+      "map": 31,
+      "view": "crossing",
+      "vertices": 1477,
+      "allVertices": 37883,
+      "tiles": 1267,
+      "allTiles": 36386,
+      "chunks": 7
+    },
+    {
+      "map": 32,
+      "view": "city",
+      "vertices": 1782,
+      "allVertices": 8992,
+      "tiles": 1519,
+      "allTiles": 8443,
+      "chunks": 9
+    },
+    {
+      "map": 32,
+      "view": "center",
+      "vertices": 1454,
+      "allVertices": 8992,
+      "tiles": 1126,
+      "allTiles": 8443,
+      "chunks": 16
+    },
+    {
+      "map": 32,
+      "view": "highland",
+      "vertices": 1111,
+      "allVertices": 8992,
+      "tiles": 951,
+      "allTiles": 8443,
+      "chunks": 6
+    },
+    {
+      "map": 32,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 8992,
+      "tiles": 0,
+      "allTiles": 8443,
+      "chunks": 0
+    },
+    {
+      "map": 33,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 8305,
+      "tiles": 0,
+      "allTiles": 7971,
+      "chunks": 0
+    },
+    {
+      "map": 33,
+      "view": "center",
+      "vertices": 2362,
+      "allVertices": 8305,
+      "tiles": 2047,
+      "allTiles": 7971,
+      "chunks": 11
+    },
+    {
+      "map": 33,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 8305,
+      "tiles": 0,
+      "allTiles": 7971,
+      "chunks": 0
+    },
+    {
+      "map": 33,
+      "view": "crossing",
+      "vertices": 440,
+      "allVertices": 8305,
+      "tiles": 369,
+      "allTiles": 7971,
+      "chunks": 3
+    },
+    {
+      "map": 34,
+      "view": "city",
+      "vertices": 1728,
+      "allVertices": 9820,
+      "tiles": 1461,
+      "allTiles": 9405,
+      "chunks": 11
+    },
+    {
+      "map": 34,
+      "view": "center",
+      "vertices": 1907,
+      "allVertices": 9820,
+      "tiles": 1645,
+      "allTiles": 9405,
+      "chunks": 9
+    },
+    {
+      "map": 34,
+      "view": "highland",
+      "vertices": 607,
+      "allVertices": 9820,
+      "tiles": 504,
+      "allTiles": 9405,
+      "chunks": 4
+    },
+    {
+      "map": 34,
+      "view": "crossing",
+      "vertices": 776,
+      "allVertices": 9820,
+      "tiles": 666,
+      "allTiles": 9405,
+      "chunks": 4
+    },
+    {
+      "map": 35,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 16251,
+      "tiles": 0,
+      "allTiles": 15891,
+      "chunks": 0
+    },
+    {
+      "map": 35,
+      "view": "center",
+      "vertices": 1555,
+      "allVertices": 16251,
+      "tiles": 1348,
+      "allTiles": 15891,
+      "chunks": 7
+    },
+    {
+      "map": 35,
+      "view": "highland",
+      "vertices": 3581,
+      "allVertices": 16251,
+      "tiles": 3117,
+      "allTiles": 15891,
+      "chunks": 15
+    },
+    {
+      "map": 35,
+      "view": "crossing",
+      "vertices": 2743,
+      "allVertices": 16251,
+      "tiles": 2374,
+      "allTiles": 15891,
+      "chunks": 13
+    },
+    {
+      "map": 36,
+      "view": "city",
+      "vertices": 426,
+      "allVertices": 8932,
+      "tiles": 354,
+      "allTiles": 8581,
+      "chunks": 3
+    },
+    {
+      "map": 36,
+      "view": "center",
+      "vertices": 1733,
+      "allVertices": 8932,
+      "tiles": 1514,
+      "allTiles": 8581,
+      "chunks": 7
+    },
+    {
+      "map": 36,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 8932,
+      "tiles": 0,
+      "allTiles": 8581,
+      "chunks": 0
+    },
+    {
+      "map": 36,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 8932,
+      "tiles": 0,
+      "allTiles": 8581,
+      "chunks": 0
+    },
+    {
+      "map": 37,
+      "view": "city",
+      "vertices": 2074,
+      "allVertices": 10723,
+      "tiles": 1786,
+      "allTiles": 10280,
+      "chunks": 10
+    },
+    {
+      "map": 37,
+      "view": "center",
+      "vertices": 0,
+      "allVertices": 10723,
+      "tiles": 0,
+      "allTiles": 10280,
+      "chunks": 0
+    },
+    {
+      "map": 37,
+      "view": "highland",
+      "vertices": 488,
+      "allVertices": 10723,
+      "tiles": 403,
+      "allTiles": 10280,
+      "chunks": 4
+    },
+    {
+      "map": 37,
+      "view": "crossing",
+      "vertices": 534,
+      "allVertices": 10723,
+      "tiles": 423,
+      "allTiles": 10280,
+      "chunks": 5
+    },
+    {
+      "map": 38,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 19533,
+      "tiles": 0,
+      "allTiles": 19034,
+      "chunks": 0
+    },
+    {
+      "map": 38,
+      "view": "center",
+      "vertices": 2050,
+      "allVertices": 19533,
+      "tiles": 1775,
+      "allTiles": 19034,
+      "chunks": 10
+    },
+    {
+      "map": 38,
+      "view": "highland",
+      "vertices": 3285,
+      "allVertices": 19533,
+      "tiles": 2865,
+      "allTiles": 19034,
+      "chunks": 14
+    },
+    {
+      "map": 38,
+      "view": "crossing",
+      "vertices": 2484,
+      "allVertices": 19533,
+      "tiles": 2146,
+      "allTiles": 19034,
+      "chunks": 12
+    },
+    {
+      "map": 39,
+      "view": "city",
+      "vertices": 3635,
+      "allVertices": 11456,
+      "tiles": 3137,
+      "allTiles": 11028,
+      "chunks": 18
+    },
+    {
+      "map": 39,
+      "view": "center",
+      "vertices": 5117,
+      "allVertices": 11456,
+      "tiles": 4450,
+      "allTiles": 11028,
+      "chunks": 24
+    },
+    {
+      "map": 39,
+      "view": "highland",
+      "vertices": 3169,
+      "allVertices": 11456,
+      "tiles": 2757,
+      "allTiles": 11028,
+      "chunks": 14
+    },
+    {
+      "map": 39,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 11456,
+      "tiles": 0,
+      "allTiles": 11028,
+      "chunks": 0
+    },
+    {
+      "map": 40,
+      "view": "city",
+      "vertices": 779,
+      "allVertices": 8667,
+      "tiles": 667,
+      "allTiles": 8332,
+      "chunks": 4
+    },
+    {
+      "map": 40,
+      "view": "center",
+      "vertices": 1816,
+      "allVertices": 8667,
+      "tiles": 1563,
+      "allTiles": 8332,
+      "chunks": 9
+    },
+    {
+      "map": 40,
+      "view": "highland",
+      "vertices": 695,
+      "allVertices": 8667,
+      "tiles": 601,
+      "allTiles": 8332,
+      "chunks": 3
+    },
+    {
+      "map": 40,
+      "view": "crossing",
+      "vertices": 1109,
+      "allVertices": 8667,
+      "tiles": 947,
+      "allTiles": 8332,
+      "chunks": 6
+    },
+    {
+      "map": 41,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 6589,
+      "tiles": 0,
+      "allTiles": 6117,
+      "chunks": 0
+    },
+    {
+      "map": 41,
+      "view": "center",
+      "vertices": 2216,
+      "allVertices": 6589,
+      "tiles": 1887,
+      "allTiles": 6117,
+      "chunks": 11
+    },
+    {
+      "map": 41,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 6589,
+      "tiles": 0,
+      "allTiles": 6117,
+      "chunks": 0
+    },
+    {
+      "map": 41,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 6589,
+      "tiles": 0,
+      "allTiles": 6117,
+      "chunks": 0
+    },
+    {
+      "map": 42,
+      "view": "city",
+      "vertices": 3463,
+      "allVertices": 25649,
+      "tiles": 2980,
+      "allTiles": 24554,
+      "chunks": 17
+    },
+    {
+      "map": 42,
+      "view": "center",
+      "vertices": 5168,
+      "allVertices": 25649,
+      "tiles": 4450,
+      "allTiles": 24554,
+      "chunks": 25
+    },
+    {
+      "map": 42,
+      "view": "highland",
+      "vertices": 3444,
+      "allVertices": 25649,
+      "tiles": 2967,
+      "allTiles": 24554,
+      "chunks": 17
+    },
+    {
+      "map": 42,
+      "view": "crossing",
+      "vertices": 1889,
+      "allVertices": 25649,
+      "tiles": 1628,
+      "allTiles": 24554,
+      "chunks": 9
+    },
+    {
+      "map": 43,
+      "view": "city",
+      "vertices": 0,
+      "allVertices": 6209,
+      "tiles": 0,
+      "allTiles": 5987,
+      "chunks": 0
+    },
+    {
+      "map": 43,
+      "view": "center",
+      "vertices": 1188,
+      "allVertices": 6209,
+      "tiles": 1036,
+      "allTiles": 5987,
+      "chunks": 5
+    },
+    {
+      "map": 43,
+      "view": "highland",
+      "vertices": 0,
+      "allVertices": 6209,
+      "tiles": 0,
+      "allTiles": 5987,
+      "chunks": 0
+    },
+    {
+      "map": 43,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 6209,
+      "tiles": 0,
+      "allTiles": 5987,
+      "chunks": 0
+    },
+    {
+      "map": 44,
+      "view": "city",
+      "vertices": 1878,
+      "allVertices": 13675,
+      "tiles": 1627,
+      "allTiles": 13068,
+      "chunks": 10
+    },
+    {
+      "map": 44,
+      "view": "center",
+      "vertices": 1885,
+      "allVertices": 13675,
+      "tiles": 1581,
+      "allTiles": 13068,
+      "chunks": 12
+    },
+    {
+      "map": 44,
+      "view": "highland",
+      "vertices": 2586,
+      "allVertices": 13675,
+      "tiles": 2229,
+      "allTiles": 13068,
+      "chunks": 13
+    },
+    {
+      "map": 44,
+      "view": "crossing",
+      "vertices": 1878,
+      "allVertices": 13675,
+      "tiles": 1627,
+      "allTiles": 13068,
+      "chunks": 10
+    },
+    {
+      "map": 45,
+      "view": "city",
+      "vertices": 2332,
+      "allVertices": 9974,
+      "tiles": 2011,
+      "allTiles": 9570,
+      "chunks": 11
+    },
+    {
+      "map": 45,
+      "view": "center",
+      "vertices": 3046,
+      "allVertices": 9974,
+      "tiles": 2639,
+      "allTiles": 9570,
+      "chunks": 14
+    },
+    {
+      "map": 45,
+      "view": "highland",
+      "vertices": 1562,
+      "allVertices": 9974,
+      "tiles": 1332,
+      "allTiles": 9570,
+      "chunks": 9
+    },
+    {
+      "map": 45,
+      "view": "crossing",
+      "vertices": 0,
+      "allVertices": 9974,
+      "tiles": 0,
+      "allTiles": 9570,
+      "chunks": 0
+    }
+  ],
+  "sources": {
+    "Scripts/Presentation/Battle/World/NavalMovementView.cs": "7ab93659c9ae8056189f070cca9568f1716db1588c93e0d0df65a57b6b5051b6",
+    "Scripts/Diagnostics/Audits/WorldAtlasUiAudit.cs": "1e6a0e975dc36b8af66e84bb22deba582468cae184a0dffd93d8a69684c5fd53",
+    "Scripts/Presentation/Shared/OrderedQuadBatch.cs": "bc504a0fb3196276a057c33dd71aef01b4847b348e0b07e2f4f0e80d86e13809"
+  },
+  "log": ".build-cache/water-chunks-phases-native.log",
+  "logSha256": "f21f4bdcb4e3a5ed3f0fec4f2eda7ca6770ea0740a4ab7c28d173085974bf25e",
+  "validation": {
+    "shoreTopology": {
+      "maps": 33,
+      "captures": 6,
+      "exitCode": 0,
+      "log": ".build-cache/water-chunks-shore.log"
+    },
+    "previews": {
+      "captures": 138,
+      "generated": true,
+      "importExitCode": 0,
+      "manifestRecorded": true,
+      "log": ".build-cache/water-chunks-previews.log"
+    },
+    "debugBuild": {
+      "errors": 0,
+      "warnings": 1
+    },
+    "productionWithoutDiagnostics": {
+      "errors": 0,
+      "warnings": 10
+    },
+    "warningScope": "NuGet vulnerability service unavailable; production diagnostic fields remain unassigned.",
+    "visualInspection": [
+      ".build-cache/world-atlas/21-city.png",
+      ".build-cache/world-atlas/21-center.png"
+    ]
+  }
+}

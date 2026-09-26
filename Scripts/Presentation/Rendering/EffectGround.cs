@@ -15,14 +15,15 @@ namespace SignalFront;
 // white range indicator rather than weather.
 public partial class Main
 {
-    // The projection is affine, so a world circle is described by a centre and two basis vectors. Deriving them
-    // once per effect keeps the ellipse identical to the old point-by-point sampling and removes 40-65
-    // projections per ring.
+    // Anchor effects to their local terrain surface; retain the flat projection basis
+    // so an adjacent cliff cannot skew a blast ellipse. Large rings remain a local
+    // plane approximation, not a mesh draped over every terrain step.
     private void EffectBasis(Vector2 world,out Vector2 center,out Vector2 ex,out Vector2 ey)
     {
-        center=Project(world);
-        ex=Project(world+Vector2.Right)-center;
-        ey=Project(world+Vector2.Down)-center;
+        var ground=Project(world);
+        center=SurfacePoint(world);
+        ex=Project(world+Vector2.Right)-ground;
+        ey=Project(world+Vector2.Down)-ground;
     }
     private void DrawEffectGround()
     {

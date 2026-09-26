@@ -13,6 +13,29 @@ public partial class Main
 {
     private readonly List<(Unit Unit,Vector2 Position,Color Color)> healthOverlays=new();
 
+    private readonly Dictionary<Texture2D,Rect2> buildingVisibleAlphaBounds=new();
+
+    // Cache the actual nontransparent body, not the padded texture rectangle. The
+    // result is in local drawing coordinates; the final six-pixel gap is screen-space.
+    private bool TryStaticBuildingHealthAnchor(Unit unit,out Vector2 anchor)
+    {
+        anchor=default;
+        if(!factionBuildingGroundPivots.ContainsKey(FactionRoster.Get(unit.Faction,unit.Kind).ArtId))return false;
+        var (texture,bounds)=BuildingSprite(unit.Kind,unit.Faction);
+        if(texture==null)return false;
+        if(!buildingVisibleAlphaBounds.TryGetValue(texture,out var visible))
+        {
+            if(!buildingHitImages.TryGetValue(texture,out var pixels))
+                buildingHitImages[texture]=pixels=texture.GetImage();
+            var used=pixels.GetUsedRect();
+            if(!used.HasArea())return false;
+            visible=new Rect2((Vector2)used.Position/pixels.GetSize(),(Vector2)used.Size/pixels.GetSize());
+            buildingVisibleAlphaBounds[texture]=visible;
+        }
+        anchor=bounds.Position+(visible.Position+new Vector2(visible.Size.X*.5f,0))*bounds.Size;
+        return true;
+    }
+
     // Collect only visible, living units during world drawing. Flush after world
     // geometry so a nearby tall building cannot obscure another unit's health.
     private void DrawHealthOverlays()
@@ -25,7 +48,9 @@ public partial class Main
             float width=unit.Building?44:isSelected?28:20;
             float height=unit.Kind==Kind.Base?-90:unit.Kind==Kind.PhotonArray?-111:unit.Kind==Kind.Turret?-68:unit.Kind==Kind.Aegis?-56:
                 unit.Kind is Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay?-80:unit.Building?-46:unit.Kind==Kind.Rocket?-36:-29;
-            var bar=CameraPoint(position+new Vector2(0,height))-new Vector2(width/2,0);
+            var bar=TryStaticBuildingHealthAnchor(unit,out var anchor)
+                ?CameraPoint(position+anchor)-new Vector2(width/2,6)
+                :CameraPoint(position+new Vector2(0,height))-new Vector2(width/2,0);
             DrawSeatBadge(bar+new Vector2(-9,1),unit.Team);
             if(isSelected)DrawRect(new Rect2(bar-new Vector2(1,1),new Vector2(width+2,5)),new Color("d8e7e4"),false,1);
             DrawRect(new Rect2(bar,new Vector2(width,3)),new Color("17252e"));

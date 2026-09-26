@@ -35,4 +35,6 @@ public sealed class Economy { public Faction Faction; public float SupportReadyA
     public float ChronoCharge; public int ChronoChamber=-1; public float ChronoChargedAt=-1;
     public float FieldCharge; public int FieldEmitter=-1; public float FieldChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1; }
 /// <summary>一次射击的观察事件，供表现层生成反馈。</summary>
-public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null,Faction SourceFaction=Faction.Legacy);
+// Office identity and slot are immutable launch facts, not a query of today's crew.
+// These short-lived visual events are not combat state or persisted snapshot data.
+public sealed record Shot(Vector2 From, Vector2 To, bool Heal, float At, bool FromAir=false, bool ToAir=false, bool Photon=false, bool PhotonLink=false, Kind? SourceKind=null,Faction SourceFaction=Faction.Legacy,int SourceOfficeId=0,int SourceOfficeSlot=0,Faction? TargetFaction=null);

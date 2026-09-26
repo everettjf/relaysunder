@@ -55,7 +55,7 @@ public sealed partial class Simulation
                 Math.Ceiling(StormChargeSeconds-Teams[team].StormCharge));
             return false;
         }
-        if(!Terrain(Cell(target))||!IsVisible(team,target)){message=GameText.T("Storm target must be visible terrain.");return false;}
+        if(!VisiblePowerGround(team,target)){message=GameText.T("Storm target must be visible terrain.");return false;}
         Teams[team].StormCharge=0;Teams[team].StormChargedAt=-1;
         Storms.Add(new(team,conduit.Id,target,Time+StormBuildUp,Time+StormBuildUp+StormDuration,Time+StormBuildUp,0));
         // The exact target is recorded so a replay reproduces the same strike, not a neighbouring tile.
@@ -99,6 +99,7 @@ public sealed partial class Simulation
             }
             else ApplyDamage(unit,StormUnitDamage,storm.Team);
         }
+        DamageOfficesByPower(storm.Target,StormRadius,storm.Team,warhead:false);
         Shots.Add(new(impact+new Vector2(0,-140),impact,false,Time,true,false,false,false,Kind.StormConduit));
         if(Shots.Count>64)Shots.RemoveAt(0);
     }

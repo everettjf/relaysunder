@@ -251,8 +251,8 @@ public partial class Main
     {
         StopParticipantModels();StopParticipantExternalDrivers();lastParticipantMatch=config;
         // Share ordinary battle reset paths; replace the world before the next frame.
-        StartMatch();sim=new Simulation(participants:config,adaptiveParticipantLayout:true,startingCredits:startingFunds,wideOreFields:true);model=RulesOnlyModel;
-        spectatorOwner=-1;selected.Clear();placing=null;ResetBattleCamera();RefreshTerrainStyle();
+        StartMatch();sim=new Simulation(participants:config,adaptiveParticipantLayout:true,startingCredits:startingFunds,wideOreFields:true,officeGarrisons:true);model=RulesOnlyModel;
+        spectatorOwner=-1;selection.ClearTargets();placing=null;ResetBattleCamera();RefreshTerrainStyle();
         if(externalKey!=null)participantSessionJevKey=externalKey;
         if(config.Players.Any(p=>p.ExternalProvider!=null))StartParticipantExternalDrivers(config,participantSessionJevKey);
         SaveParticipantSetup(config);UpdateParticipantView();

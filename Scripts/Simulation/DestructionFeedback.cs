@@ -40,6 +40,7 @@ public sealed partial class Simulation
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
         if(unit.Alive)return;
+        officeEntries.Remove(unit.Id);officeAttacks.Remove(unit.Id);
         // A transport goes down with its passengers: they were never in the world, and clearing the list is
         // what makes them unrecoverable rather than a ghost that could be unloaded later.
         if(unit.Passengers.Count>0)unit.Passengers.Clear();

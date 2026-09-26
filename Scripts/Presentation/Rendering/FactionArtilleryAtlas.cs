@@ -74,7 +74,7 @@ public partial class Main
         var hull=unit.Path.Count>0?unit.Path[0]-unit.Position:unit.Facing;
         int hullIndex=TankDirectionIndex(hull,atlas.Directions),turretIndex=TankDirectionIndex(unit.Facing,atlas.Directions);
         void Layer(Texture2D texture,int frame,Vector2 offset)=>DrawTextureRectRegion(texture,new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame));
+            new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame),NightUnitLight);
         Layer(atlas.Hull,hullIndex,Vector2.Zero);Layer(atlas.Turret,turretIndex,ArtilleryRecoil(unit,atlas.Directions));
         var facing=Vector2.FromAngle(hullIndex*Mathf.Tau/atlas.Directions);
         for(int side=-1;side<=1;side+=2)

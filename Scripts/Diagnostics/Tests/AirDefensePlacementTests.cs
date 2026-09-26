@@ -28,5 +28,22 @@ internal static class AirDefensePlacementTests
             "air defense placement: preserve front approach coverage instead of rear-only protection");
         s.Rocks.Add(Simulation.Cell(sites[0]));
         check(!s.AirDefenseSites(1,sites).Contains(sites[0]),"air defense placement: invalid terrain excluded");
+        // Compare accepted sites, not just the filter formula: relay ownership and
+        // completed outposts must retain exactly the old legal-site order for every kind.
+        var anchor=s.Base(1).Position;
+        var allSites=(from x in Enumerable.Range(0,s.Width)
+                      from y in Enumerable.Range(0,s.Height)
+                      select new Vector2(x,y)).OrderBy(p=>p.DistanceSquaredTo(anchor)).ToArray();
+        foreach(bool expansion in new[]{false,true})foreach(bool relay in new[]{false,true})
+        {
+            s.ExpandingBuildArea=expansion;s.RelayOwner=relay?1:-1;
+            var candidates=s.ComputerBuildCandidates(1,anchor).ToArray();
+            check(Content.Buildings.All(kind=>
+                allSites.Where(p=>s.BuildSiteRequirement(1,kind,p)=="").SequenceEqual(
+                    candidates.Where(p=>s.BuildSiteRequirement(1,kind,p)==""))),
+                $"computer building candidates preserve all legal sites and ties: expansion={expansion}, relay={relay}");
+            check(s.AirDefenseSites(1,allSites).SequenceEqual(s.AirDefenseSites(1,candidates)),
+                $"computer building candidates preserve air defense ranking: expansion={expansion}, relay={relay}");
+        }
     }
 }

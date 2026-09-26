@@ -1,0 +1,219 @@
+{
+  "date": "2026-09-26",
+  "beforeExit": 0,
+  "afterExit": 0,
+  "variants": 14,
+  "families": 6,
+  "capturesPerRun": 48,
+  "zooms": [
+    0.8,
+    2.0
+  ],
+  "states": [
+    "selected full health",
+    "selected half health",
+    "selected 20 percent health",
+    "unselected half health"
+  ],
+  "inspection": "Six family close-ups plus PhotonArray normal zoom, selected full health and unselected half health",
+  "limitations": [
+    "Synthetic HP and selection states",
+    "No full natural damage sequence",
+    "No focused performance or actual mouse validation",
+    "v3 package predates fix"
+  ],
+  "files": [
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-0.8-00.png",
+      "sha256": "920a3bd1b9aa691fa6c476d81b843370f72e471eb0bf609074d884d11a4f4060"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-0.8-04.png",
+      "sha256": "7e296aca79a954a592a7b71f017060a343530ffd6d5c44c5d98e80c11ef9afef"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-0.8-08.png",
+      "sha256": "b374cda2e51bd3aa0b1cde8c46f36f73c951130bd9608966cdffebde04c80dcc"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-0.8-12.png",
+      "sha256": "f7243984c5ef0fd65763a4d1fb68ef03db77479b7a86f9222b7a7dbe7a69fee7"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-2.0-00.png",
+      "sha256": "23c725e3f095c7632335ddbc2c3749f9321689b3a67c11a1e96ec90c85f0ea24"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-2.0-04.png",
+      "sha256": "df846e0009052fb48e15c098d5b92f581601e803bdbc4c3e1257a7123954ce32"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-2.0-08.png",
+      "sha256": "5b29902e4a68c63dc24cd08982ec9638876a2dc696132a8472a6709f0786a961"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Aegis-2.0-12.png",
+      "sha256": "de553e23148949190576982620f28e99e5772034e309c64f31a47667d6560f14"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-0.8-00.png",
+      "sha256": "64e26c1148cf8057fd4d530fcd9a1cb12409e7b27da751f7868a24f423a40fb4"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-0.8-04.png",
+      "sha256": "eb229a4406d4a4a16012b4820963ea25be194c94f34d4f8e79e47f68d89fe7c3"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-0.8-08.png",
+      "sha256": "8c1e4d3f339c7be94d131e53f437e74449b833e9b27c263742b6e6e88c9b48b2"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-0.8-12.png",
+      "sha256": "b2c3e4abe84f91e140296cdb38a8df6ef0c7b5701765d5c776729d6c4012be7b"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-2.0-00.png",
+      "sha256": "925bbcf5e52aa059ab73924b44ba87b3e8474ea53f26155ae963d555d7dc68b9"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-2.0-04.png",
+      "sha256": "105a94b2437449fb836a0f7e920ea83936ec96e36817b043eec421271bafc14a"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-2.0-08.png",
+      "sha256": "c8db6368e2749333bae21c16ee8e0455c44eccf2207029dbc2d2908d0b1ee8c9"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-ChronoChamber-2.0-12.png",
+      "sha256": "856ab0ea5758eef1dc024e124763be6015520c5f8974b9b1024ba38f2651e666"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-0.8-00.png",
+      "sha256": "07de080a49bfe7ed23f1c998ec09764591747901e4bb6e3205928ff71cbe86ba"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-0.8-04.png",
+      "sha256": "6991af6315c18759353cb369ffac166e0b2dd96c69fd09b75f02314e0d29fb66"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-0.8-08.png",
+      "sha256": "14a59950ee309acb147372d3bf60b46dde7f4afa161935762e544689b19a8114"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-0.8-12.png",
+      "sha256": "56ba555a9959d2083c4d816304170d2aab503ecd1e940402b0164e3bf1fbc3b1"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-2.0-00.png",
+      "sha256": "a7631a411db5ffc563498d89042111ee9336275d27d5e5225d3b84a3cbb77a93"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-2.0-04.png",
+      "sha256": "d603b1f915511e6a1a24ec31763de35a9bfdd6bd9a23e2d6fbada4f1f6d00130"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-2.0-08.png",
+      "sha256": "5c635a861c4e87c10dae9b0be2cab0792eb948ed208ed72ec2fcd13bd0a251d6"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-FieldEmitter-2.0-12.png",
+      "sha256": "4ebabf893789b5b0a85b0f41187f2f77612775397f29b1e60d2934e588d57f7d"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-0.8-00.png",
+      "sha256": "740bbe39c9643d0b9746bf29db944f70ff679518a344790972f3ec7f6c6721b6"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-0.8-04.png",
+      "sha256": "894d1d52a3aa588787e27e3e29cb5f3f8fab3b2c9f79f88fee3593b666697db3"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-0.8-08.png",
+      "sha256": "8be90098648f68f3223928b3b5d9c800910ec0f79553d6fa8436119fce68daec"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-0.8-12.png",
+      "sha256": "58f87b9829d99795001a483cd280a97e4ca37aa60258921d9a31c3ba17670e5b"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-2.0-00.png",
+      "sha256": "cbb42732b5d2fde7138b1742077bc5f5ca2ad617ec25174ca35e4da9f3b27c3b"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-2.0-04.png",
+      "sha256": "5aef76a78cad5820ccce0d68cce73b026adda3dd0eebdd463035af65e1aa2169"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-2.0-08.png",
+      "sha256": "5a1f52d98584bd12a816cdc7e6e63594c9b2cd6713e7e1fde649f7285a01ee26"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-PhotonArray-2.0-12.png",
+      "sha256": "094dbc7d10eee53e61f186765bf0ff4369212f514efe2a32d9b6f977bce9c47d"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-0.8-00.png",
+      "sha256": "375da240a0e54c92f6400daed65729aa5407aafc977fc197b82c9129a0c0ee57"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-0.8-04.png",
+      "sha256": "679843b60b5691d6827b23185bd4fa4049a88b4533e7f5a6404c3596995079ef"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-0.8-08.png",
+      "sha256": "c59baaa2ca114712d35769f649db62dcd2f90c3e56b86c237a5d0ca477537a50"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-0.8-12.png",
+      "sha256": "b0e7fe715190a929b77253b228b3aea49777b9bebc6ac089577b1b237afc51af"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-2.0-00.png",
+      "sha256": "60a2f4d49fb7554b861c66cd1b0c26bf1a57b5c29e6f255068d83e03b46f346d"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-2.0-04.png",
+      "sha256": "e89d7cd9c33991ce8993ae4c7aa828d6454c07b08eca557540874640404d3df7"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-2.0-08.png",
+      "sha256": "c1e92f8075732e552eb344e5db27aea2eaa6e8b6a213e0329eb6a74a37e81820"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Sentinel-2.0-12.png",
+      "sha256": "a7a565beffb9c1a5c26642a6cb0e1c67b24e44d058b2e339dd3ed43865d0d175"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-0.8-00.png",
+      "sha256": "ac3fd1e3af63b4c86c903f8f8ac9ff32641c8dd5b93154ab6ed4d6b1485abd78"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-0.8-04.png",
+      "sha256": "33f006af3eccb22e464b2426194bc5bbe2b10d8a71db88ff6bfa50cf44145dab"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-0.8-08.png",
+      "sha256": "235366f92bde3ca45d8521ac46a17956475e57c90ef51761c2f95c04a3040e84"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-0.8-12.png",
+      "sha256": "3d5d1c499b64eb0151cc0a25f9ee784bade2209bd2ffa06fdf2a71926c2facf0"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-2.0-00.png",
+      "sha256": "939500eb9403f63076ab4fcb9d78986ead05000fe0e8be730e7221188a898bbb"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-2.0-04.png",
+      "sha256": "54656179d7eacc9ee7c0317e374b7f20b81e5e0f50904a5b2834bfc858c4d4bd"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-2.0-08.png",
+      "sha256": "8f640f5def3f0417f76055467b729915999cca46446b663c9063dcd417f882d8"
+    },
+    {
+      "path": ".build-cache/static-health-after/roster-Shipyard-2.0-12.png",
+      "sha256": "56141ddda8d379d72b8cf40f439ba16c3a019a3d2eae172a01c58e8c9a4f82d6"
+    }
+  ]
+}

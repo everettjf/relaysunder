@@ -1,6 +1,6 @@
-// WorldAtlas.cs — 按固定地理设计生成世界图集，保持旧地图编号与装饰确定性。
+// WorldAtlas.cs — 按固定地理设计生成世界图集、用途街区与确定性装饰。
 // 学习顺序：Scripts/Core/Content.cs → 当前契约 → 使用该类型的 Application 或 Simulation 调用点。
-// 使用方式：先分清定义、运行态与快照；持久化字段和枚举值的改动需检查历史数据兼容。
+// 使用方式：先分清定义、运行态与快照；保持当前存读档、地图编号与随机状态边界；未发布地图直接迭代。
 // 阅读入口：Build。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
@@ -58,8 +58,15 @@ public static class WorldAtlas
         new("Frost Summit Reforged","Snowy summit towns and conifer belts overlook paired glacier lakes and broad mountain approaches.",2,TerrainStyle.Snow,32,3475,9,13)
     };
     public static bool Contains(int index)=>index>=FirstIndex&&index<FirstIndex+Briefs.Length;
-    public static MapDefinition[] Build()=>Briefs.Select(Build).ToArray();
-    private static MapDefinition Build(AtlasBrief brief)
+    // Revision 1 remains the default until saved worlds explicitly carry the layout version.
+    // Revision 2 reserves connected, flat pedestrian rings; revision 3 adds bounded roadside
+    // strongpoints without moving historical decoration. No branch uses simulation RNG.
+    public static MapDefinition[] Build(int layoutRevision=1)
+    {
+        if(layoutRevision is not (1 or 2 or 3))throw new ArgumentOutOfRangeException(nameof(layoutRevision));
+        return Briefs.Select(brief=>Build(brief,layoutRevision)).ToArray();
+    }
+    private static MapDefinition Build(AtlasBrief brief,int layoutRevision)
     {
         int w=brief.Players==2?240:brief.Players<=4?280:320,h=w*3/4;
         var center=new Vector2(w/2f,h/2f);
@@ -157,6 +164,7 @@ public static class WorldAtlas
             if(mound.Count<30)continue;
             foreach(var pair in mound)highlands[pair.Key]=pair.Value;
         }
+        var pedestrianCells=new HashSet<Vector2I>();
         // District blocks follow an explicit street grid. Buildings and trees share their logical footprint with rendering.
         for(int y=9;y<h-9;y+=3)for(int x=9;x<w-9;x+=3)
         {
@@ -167,12 +175,54 @@ public static class WorldAtlas
             bool forest=!city&&district<.25f&&hash%20<Math.Max(3,brief.ForestDensity);
             if(!city&&!forest)continue;
             var kind=forest?(brief.Style==TerrainStyle.Snow||brief.Style==TerrainStyle.Highland?LandscapeObjectKind.Pine:LandscapeObjectKind.Broadleaf):
-                brief.Style==TerrainStyle.Oil?LandscapeObjectKind.TankFarm:(LandscapeObjectKind)(2+hash%5);
+                DistrictBuildingKind(x,y,brief,hash);
             var footprint=forest?new Vector2I(1,1):new Vector2I(2+hash%2,2+(hash/3)%2);
             var occupied=Enumerable.Range(x,footprint.X).SelectMany(cx=>Enumerable.Range(y,footprint.Y).Select(cy=>new Vector2I(cx,cy))).ToArray();
             if(occupied.Any(c=>rocks.Contains(c)||water.Contains(c)||Reserved(c,2)||new[]{Vector2I.Zero,Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down}.Any(d=>highlands.ContainsKey(c+d))))continue;
+            if(layoutRevision>=2)
+            {
+                if(occupied.Any(pedestrianCells.Contains))continue;
+                if(!forest)
+                {
+                    var ring=BuildingPerimeter(new(x,y),footprint).ToArray();
+                    // A reserved ring can be shared by neighbours, but never occupied by
+                    // later buildings or trees. Water and steps cannot masquerade as alleys.
+                    if(ring.Any(c=>rocks.Contains(c)||water.Contains(c)||highlands.ContainsKey(c)))continue;
+                    pedestrianCells.UnionWith(ring);
+                }
+            }
             rocks.UnionWith(occupied);
             objects.Add(new(kind,p,footprint,forest?3+hash%3:4+hash%10,hash%8));
+        }
+        if(layoutRevision>=3&&brief.Style!=TerrainStyle.Oil)
+        {
+            // A few discoverable offices sit beside the open road, not across it. The old
+            // scenery exclusion is intentionally unchanged for forests and whole city blocks.
+            var strongpoints=new List<Vector2>();
+            for(int slot=0;slot<3;slot++)foreach(var spawn in starts)
+            {
+                var forward=(center-spawn).Normalized();var side=new Vector2(-forward.Y,forward.X)*(slot==1?-1:1);
+                var aim=spawn.Lerp(center,new[]{.36f,.56f,.76f}[slot])+side*4.5f;
+                var footprint=slot==0?new Vector2I(2,2):slot==1?new Vector2I(3,2):new Vector2I(3,3);
+                var candidates=from x in Enumerable.Range(Math.Max(2,(int)aim.X-12),25)
+                               from y in Enumerable.Range(Math.Max(2,(int)aim.Y-12),25)
+                               let origin=new Vector2I(x,y) let middle=(Vector2)origin+((Vector2)footprint-Vector2.One)*.5f
+                               where x+footprint.X<w-2&&y+footprint.Y<h-2&&
+                                   SegmentDistance(middle,spawn,center)>=3.5f&&SegmentDistance(middle,spawn,center)<=5.5f&&
+                                   (middle-spawn).Dot(side)>0&&strongpoints.All(p=>p.DistanceSquaredTo(middle)>=81)
+                               orderby middle.DistanceSquaredTo(aim),y,x select origin;
+                foreach(var origin in candidates)
+                {
+                    var occupied=Enumerable.Range(0,footprint.X).SelectMany(dx=>Enumerable.Range(0,footprint.Y).Select(dy=>origin+new Vector2I(dx,dy))).ToArray();
+                    var ring=BuildingPerimeter(origin,footprint).ToArray();
+                    if(occupied.Any(c=>rocks.Contains(c)||water.Contains(c)||pedestrianCells.Contains(c)||RoadDistance(c)<3||
+                        starts.Any(p=>p.DistanceSquaredTo(c)<441)||ores.Any(p=>p.DistanceSquaredTo(c)<81)||center.DistanceSquaredTo(c)<196)||
+                        occupied.Concat(ring).Any(c=>highlands.ContainsKey(c))||ring.Any(c=>rocks.Contains(c)||water.Contains(c)))continue;
+                    rocks.UnionWith(occupied);pedestrianCells.UnionWith(ring);
+                    objects.Add(new(slot==2?LandscapeObjectKind.Tower:LandscapeObjectKind.Apartment,origin,footprint,slot==2?12:6,slot==2?3:slot));
+                    strongpoints.Add((Vector2)origin+((Vector2)footprint-Vector2.One)*.5f);break;
+                }
+            }
         }
         // Only mainland-accessible elevation becomes a playable hill. Offshore islands remain low land.
         var reachable=new HashSet<Vector2I>();var frontier=new Queue<Vector2I>();
@@ -185,6 +235,20 @@ public static class WorldAtlas
                 Math.Abs(highlands.GetValueOrDefault(cell)-highlands.GetValueOrDefault(next))>1||!reachable.Add(next))continue;
             frontier.Enqueue(next);
         }
+        if(layoutRevision>=2)
+        {
+            // A clear ring on an island or inside a sealed block is not an entrance.
+            // Remove inaccessible plots after final decoration. Removal only opens terrain,
+            // so every retained ring stays connected to the public starting-road network.
+            foreach(var item in objects.Where(o=>o.Kind>=LandscapeObjectKind.Apartment&&
+                BuildingPerimeter(Simulation.Cell(o.Position),o.Footprint).Any(c=>!reachable.Contains(c))).ToArray())
+            {
+                objects.Remove(item);
+                var origin=Simulation.Cell(item.Position);
+                for(int dx=0;dx<item.Footprint.X;dx++)for(int dy=0;dy<item.Footprint.Y;dy++)
+                    rocks.Remove(origin+new Vector2I(dx,dy));
+            }
+        }
         foreach(var cell in highlands.Keys.Where(c=>!reachable.Contains(c)).ToArray())highlands.Remove(cell);
         for(int y=0;y<h;y++)for(int x=0;x<w;x++)
         {
@@ -196,7 +260,31 @@ public static class WorldAtlas
             if(new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down}.Any(d=>highlands.GetValueOrDefault(pair.Key+d)!=pair.Value))ramps.Add(pair.Key);
         string a=brief.Style switch{TerrainStyle.Snow=>"bacbd2",TerrainStyle.Desert=>"ad8c59",TerrainStyle.Volcanic=>"45424b",TerrainStyle.Oil=>"566367",TerrainStyle.Marsh=>"55785b",_=>"70846a"};
         return new(brief.Name,brief.Description,rocks.ToArray(),ores.ToArray(),a,a,water.ToArray(),w,h,starts[0],starts[1],center,brief.Style,
-            plateaus.ToArray(),ramps.ToArray(),wet.ToArray(),starts,objects.ToArray(),roads.ToArray(),1,brief.Players);
+            plateaus.ToArray(),ramps.ToArray(),wet.ToArray(),starts,objects.ToArray(),roads.ToArray(),layoutRevision,brief.Players);
+    }
+    // Adjacent plots share a district purpose instead of independently mixing
+    // storage tanks, homes and towers. This changes scenery identities only: the
+    // same footprints and reserved pedestrian rings continue to own collision.
+    // Current unreleased maps evolve directly; no additional legacy rule branch.
+    private static LandscapeObjectKind DistrictBuildingKind(int x,int y,AtlasBrief brief,int plotHash)
+    {
+        if(brief.Style==TerrainStyle.Oil)return LandscapeObjectKind.TankFarm;
+        int district=Hash(x/24,y/24,brief.Seed+71)%8;
+        int role=plotHash%10;
+        return district switch
+        {
+            0 or 1=>role<7?LandscapeObjectKind.Warehouse:LandscapeObjectKind.TankFarm,
+            2=>role<3?LandscapeObjectKind.Observatory:LandscapeObjectKind.Apartment,
+            3 or 4=>role<5?LandscapeObjectKind.Tower:LandscapeObjectKind.Apartment,
+            _=>role<2?LandscapeObjectKind.Tower:LandscapeObjectKind.Apartment
+        };
+    }
+
+    /// <summary>Integer ground cells surrounding a footprint, including corners; no world mutation.</summary>
+    internal static IEnumerable<Vector2I> BuildingPerimeter(Vector2I origin,Vector2I footprint)
+    {
+        for(int dy=-1;dy<=footprint.Y;dy++)for(int dx=-1;dx<=footprint.X;dx++)
+            if(dx==-1||dy==-1||dx==footprint.X||dy==footprint.Y)yield return origin+new Vector2I(dx,dy);
     }
     private static bool Ellipse(float x,float y,float cx,float cy,float rx,float ry,float noise)
         =>MathF.Pow((x-cx)/rx,2)+MathF.Pow((y-cy)/ry,2)<1+noise*3;

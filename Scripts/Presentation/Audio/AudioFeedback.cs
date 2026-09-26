@@ -1,4 +1,4 @@
-// AudioFeedback.cs — 把可见战斗事件转成音效，并处理离局与退出前的录制保存。
+// AudioFeedback.cs — 把可见战斗事件与玩家操作转成音效，并处理离局与退出前的录制保存。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：ShotCue、Voice、Pcm、HandleSystemQuit。
@@ -43,6 +43,7 @@ public static class SoundSynthesis
         "click"=>(.04f,1200f,-.2f,.08f,.002f,2.2f),
         "ready"=>(.12f,740f,0f,0f,.004f,2f),
         "warning"=>(.32f,420f,-.05f,.05f,.01f,1.6f),
+        "power_low"=>(.38f,280f,-.45f,.02f,.012f,1.4f),
         "cannon"=>(.28f,150f,-.35f,.5f,.002f,2.6f),
         "rifle"=>(.07f,900f,-.5f,.45f,.001f,3.2f),
         "rocket"=>(.32f,320f,.2f,.55f,.008f,2.2f),
@@ -68,6 +69,15 @@ public static class SoundSynthesis
     {
         const int rate=22050;
         var voice=Voice(cue);
+        // Original nonverbal acknowledgement motifs: two pitch variants per role/action.
+        // They are presentation-only PCM, with no random simulation state or speech assets.
+        if(cue.StartsWith("ack_",StringComparison.Ordinal))
+        {
+            var parts=cue.Split('_');
+            float frequency=parts[1] switch{"infantry"=>620,"air"=>1020,_=>340};
+            float sweep=parts[2] switch{"select"=>.08f,"move"=>.35f,"attack"=>-.15f,"order"=>0f,_=>-.55f};
+            voice=(.19f,frequency*(parts[3]=="1"?1.12f:1),sweep,.035f,.008f,1.7f);
+        }
         int count=(int)(rate*voice.Duration);var bytes=new byte[count*2];var random=new Random(41);
         for(int i=0;i<count;i++)
         {
@@ -85,12 +95,13 @@ public static class SoundSynthesis
         return bytes;
     }
 }
-// 本分文件负责：把可见战斗事件转成音效，并处理离局与退出前的录制保存；与同名 partial 类型共享状态。
+// 本分文件负责：把可见战斗事件与玩家操作转成音效，并处理离局与退出前的录制保存；与同名 partial 类型共享状态。
 public partial class Main
 {
     private readonly Dictionary<string,AudioStreamWav> cues=new();
     private readonly List<AudioStreamPlayer> voices=new();
     private readonly Dictionary<AudioStreamPlayer,int> voicePriorities=new();
+    private const int CriticalAudioPriority=3,ResultAudioPriority=4;
     private readonly HashSet<Shot> heardShots=new();
     private readonly HashSet<Shell> heardShells=new();
     private readonly HashSet<Shell> previousShells=new();
@@ -98,8 +109,14 @@ public partial class Main
     private readonly Dictionary<string,double> cueNextAt=new();
     private readonly HashSet<Destruction> heardDestructions=new();
     private Simulation? audioWorld;
+    private int audioViewOwner=int.MinValue;
     private string heardNotice="";
     private bool heardResult,mutedAudio;
+    private double acknowledgementNextAt;
+    private int acknowledgementVariant;
+    private bool? observedPowerLow;
+    private bool powerAlertPending;
+    private float nextPowerAlertAt;
     private float effectsVolume=.55f;
     private Control audioSettings=null!;
     private Button displayModeButton=null!;
@@ -157,6 +174,8 @@ public partial class Main
         else Loc.Refresh(displayModeButton);
     }
     private bool settingsWasPaused;
+    private CheckButton rainEnvironmentToggle=null!;
+    private CheckButton nightEnvironmentToggle=null!;
     private void UpdateLanguageLabel()=>Loc.BindRender(languageButton,()=>$"{Loc.T("Language")}: {Loc.Name(Loc.Language)}");
     // Keep the current language name dynamic during both live switches and UI refreshes.
     private void ToggleLanguage()
@@ -169,6 +188,8 @@ public partial class Main
     {
         languageButton.TooltipText=Loc.T("Switch between English and Simplified Chinese. The change applies immediately and is saved with the other settings.");
         displayModeButton.TooltipText=Loc.T("Toggle borderless fullscreen. On Mac, F11 may require Fn. New launches start fullscreen.");
+        rainEnvironmentToggle.TooltipText=Loc.T("Rain in Stormbreak Harbor, Sunken Megalopolis and Tempest Coast Reforged. Visual only; Reduce environment motion hides falling rain.");
+        nightEnvironmentToggle.TooltipText=Loc.T("Night lighting in Stormbreak Harbor, Sunken Megalopolis and Tempest Coast Reforged. Rain and night are separate modes.");
     }
     private void SetupAudio()
     {
@@ -189,32 +210,46 @@ public partial class Main
         var userArgs=OS.GetCmdlineUserArgs();
         bool localeAudit=userArgs.Contains("--locale-audit");
         bool commandLineRun=Array.Exists(userArgs,arg=>arg.StartsWith("--",StringComparison.Ordinal));
+        var rainPreference=config.GetValue("display","rain_environment",false);
+        rainEnvironment=!commandLineRun&&rainPreference.VariantType==Variant.Type.Bool&&(bool)rainPreference;
+        var nightPreference=config.GetValue("display","night_environment",false);
+        nightEnvironment=!commandLineRun&&!rainEnvironment&&nightPreference.VariantType==Variant.Type.Bool&&(bool)nightPreference;
         Loc.SetLanguage(localeAudit?GameLanguage.SimplifiedChinese:
             commandLineRun?GameLanguage.English:Loc.Parse(languagePreference.AsString()));
         GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
-        foreach(string cue in new[]{"click","ready","warning","shot","impact","photon","repair","airshot","victory","defeat",
+        foreach(string cue in new[]{"click","ready","warning","power_low","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
             cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+        foreach(string family in new[]{"infantry","armor","air"})
+            foreach(string action in new[]{"select","move","attack","order","reject"})
+                for(int variant=0;variant<2;variant++)
+                {
+                    string cue=$"ack_{family}_{action}_{variant}";
+                    cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+                }
         for(int i=0;i<10;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
         SetupMusic();
     }
-    private void PlayCue(string cue,int? priorityOverride=null)
+    private bool PlayCue(string cue,int? priorityOverride=null)
     {
-        if(quittingApplication||mutedAudio||effectsVolume<=0||!cues.TryGetValue(cue,out var stream))return;
+        if(quittingApplication||mutedAudio||effectsVolume<=0||!cues.TryGetValue(cue,out var stream))return false;
         // Sustained fire would otherwise stack one voice per shot into a wall of noise; rapid weapon
         // cues are spaced so the mix stays readable.
         double now=Time.GetTicksMsec()/1000.0;
         double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,
             "photon"=>.08,"repair"=>.12,"rocket"=>.09,"naval"=>.09,"arty"=>.1,
             "incoming"=>.25,"missile"=>.3,"explosion"=>.08,"explosion_big"=>.18,_=>0};
-        if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return;
-        int priority=priorityOverride??(cue switch{"victory" or "defeat"=>3,"warning" or "incoming" or "explosion_big"=>2,"click" or "ready" or "explosion"=>1,_=>0});
+        if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return false;
+        // Critical system alerts must preempt even heavy combat. Results remain
+        // above those alerts; callers can still lower ordinary event priority.
+        int priority=priorityOverride??(cue switch{"victory" or "defeat"=>ResultAudioPriority,"warning" or "power_low"=>CriticalAudioPriority,
+            "incoming" or "explosion_big"=>2,"click" or "ready" or "explosion"=>1,_=>0});
         var voice=voices.FirstOrDefault(v=>!v.Playing);
         if(voice==null)
         {
             voice=voices.Where(v=>voicePriorities.GetValueOrDefault(v)<priority)
                 .OrderBy(v=>voicePriorities.GetValueOrDefault(v)).FirstOrDefault();
-            if(voice==null)return;
+            if(voice==null)return false;
             voice.Stop();
         }
         voicePriorities[voice]=priority;
@@ -222,23 +257,89 @@ public partial class Main
         // Only accepted playback starts the interval. A saturated low-priority
         // attempt must not silence the next audible opportunity.
         if(spacing>0)cueNextAt[cue]=now+spacing;
+        return true;
+    }
+    // Game-thread lifecycle reset: old-world/old-view sounds and cooldowns cannot
+    // survive a menu transition or suppress feedback in the next session.
+    private void ResetBattleAudio()
+    {
+        foreach(var voice in voices)voice.Stop();
+        voicePriorities.Clear();cueNextAt.Clear();
+        acknowledgementNextAt=0;acknowledgementVariant=0;
+        observedPowerLow=null;powerAlertPending=false;nextPowerAlertAt=0;
+        heardShots.Clear();heardShells.Clear();previousShells.Clear();impactScratch.Clear();heardDestructions.Clear();
+        audioWorld=null;audioViewOwner=int.MinValue;heardNotice="";heardResult=false;
+    }
+    // Game-thread user-input feedback. One stable representative per selection;
+    // a shared wall-clock cooldown also coalesces double-click/group callbacks.
+    // Failed playback does not consume cooldown; alerts/results keep higher priority.
+    private void PlayUnitAcknowledgement(string action)
+    {
+        if(!running||sim.Finished||BattleSuspended||IsParticipantSpectator||replayUi.Session!=null)return;
+        double now=Time.GetTicksMsec()/1000.0;
+        if(now<acknowledgementNextAt)return;
+        var members=battle.Queries.SelectedUnits(LocalOwner,selected,mobileOnly:true);
+        if(members.Length==0&&action!="reject")return;
+        var kind=members.OrderBy(u=>u.Id).FirstOrDefault().Kind;
+        string family=members.Length==0?"armor":kind is Kind.Infantry or Kind.Rocket?"infantry":
+            Content.Get(kind).Layer==CombatLayer.Air?"air":"armor";
+        if(PlayCue($"ack_{family}_{action}_{acknowledgementVariant%2}",1))
+        {acknowledgementNextAt=now+.28;acknowledgementVariant++;}
+    }
+    // Presentation-only edge detection from the local economy query. Opening or
+    // loading an already-underpowered base seeds a silent baseline. A continuing
+    // outage sounds once; restored supply cancels pending playback. Saturated
+    // channels retry, while muted events are consumed instead of replayed later.
+    private void UpdatePowerAudio()
+    {
+        if(IsParticipantSpectator||replayUi.Session!=null||sim.LocalHumanOwner is not { } owner)
+        {observedPowerLow=null;powerAlertPending=false;return;}
+        var economy=battle.Queries.Economy(owner);
+        bool low=economy.Supply<economy.Demand;
+        if(observedPowerLow==null){observedPowerLow=low;return;}
+        if(!low)powerAlertPending=false;
+        else if(observedPowerLow==false)powerAlertPending=true;
+        observedPowerLow=low;
+        if(mutedAudio||effectsVolume<=0){powerAlertPending=false;return;}
+        if(powerAlertPending&&sim.Time>=nextPowerAlertAt&&PlayCue("power_low"))
+        {powerAlertPending=false;nextPowerAlertAt=sim.Time+12;}
+    }
+    private string ResultAudioCue()
+    {
+        if(sim.Participants==null)return sim.Winner==0?"victory":sim.Winner==1?"defeat":"ready";
+        // Winner is only a representative owner. Match the debrief's local-human
+        // alliance result; an observer or a draw receives neutral completion.
+        if(sim.LocalHumanOwner is not {} owner||sim.Lifecycle!.Outcome==MatchOutcome.Draw)return "ready";
+        return sim.Lifecycle.WinningAlliance==sim.Participants.Players[owner].AllianceId?"victory":"defeat";
     }
     private void UpdateAudio()
     {
         if(!running)return;
-        if(audioWorld!=sim){foreach(var voice in voices)voice.Stop();audioWorld=sim;heardShots.Clear();heardShells.Clear();previousShells.Clear();heardDestructions.Clear();heardNotice=sim.Notice;heardResult=false;}
+        if(audioWorld!=sim)
+        {ResetBattleAudio();audioWorld=sim;audioViewOwner=ViewOwner;heardNotice=sim.Notice;}
+        else if(audioViewOwner!=ViewOwner)
+        {
+            // Do not replay existing short events while cycling observer seats.
+            // Still-hidden persistent shells may warn when subsequently discovered.
+            bool resultAlreadyHeard=heardResult;
+            ResetBattleAudio();audioWorld=sim;audioViewOwner=ViewOwner;heardNotice=sim.Notice;heardResult=resultAlreadyHeard;
+            heardShots.UnionWith(sim.Shots);heardDestructions.UnionWith(sim.Destructions);
+            heardShells.UnionWith(sim.Shells.Where(shell=>ViewerVisible(shell.From)||ViewerVisible(shell.To)));
+            previousShells.UnionWith(sim.Shells);
+        }
         if(sim.Finished)
         {
             if(!heardResult)
             {
                 foreach(var voice in voices)voice.Stop();
-                heardResult=true;PlayCue(sim.Winner==0?"victory":"defeat");
+                heardResult=true;PlayCue(ResultAudioCue(),ResultAudioPriority);
             }
             return;
         }
         if(BattleSuspended)return;
+        UpdatePowerAudio();
         if(sim.Notice!=heardNotice){heardNotice=sim.Notice;PlayCue("ready");}
-        foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
+        foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.From)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself
         // is reported when the tracked shell leaves the world.
@@ -259,7 +360,7 @@ public partial class Main
             previousShells.Remove(shell);
             if(sim.Time>=shell.Impact-.1f&&ViewerVisible(shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
         }
-        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&(effect.SeenBy&1)!=0&&ViewerVisible(effect.Position))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
+        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&ViewerWitnessed(effect))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
         heardDestructions.IntersectWith(sim.Destructions);
         heardShots.IntersectWith(sim.Shots);heardShells.IntersectWith(sim.Shells);
     }
@@ -277,7 +378,7 @@ public partial class Main
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,200),new(570,494),new Color(UiPalette.Surface));
+        var box=Panel(audioSettings,new(355,160),new(570,570),new Color(UiPalette.Surface));
         LabelAt(box,"GAME SETTINGS",new(30,22),new(510,36),22);
         LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
         var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
@@ -308,11 +409,20 @@ public partial class Main
         UpdateLanguageLabel();
         var motion=new CheckButton{Position=new(30,356),Size=new(510,30),ButtonPressed=reduceEnvironmentMotion};
         box.AddChild(motion);Loc.Bind(motion,"Reduce environment motion");motion.Toggled+=v=>reduceEnvironmentMotion=v;
-        settingsSaveStatus=LabelAt(box,"",new(30,394),new(510,20),12);
-        StylePrimaryAction(ButtonAt(box,"Save and close",new(30,424),new(180,34),CloseAudioSettings));
-        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,424),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
+        var rain=new CheckButton{Position=new(30,394),Size=new(510,30),ButtonPressed=rainEnvironment};
+        rainEnvironmentToggle=rain;
+        box.AddChild(rain);Loc.Bind(rain,"Rain ambience");
+        rain.Toggled+=v=>{rainEnvironment=v;if(v&&nightEnvironmentToggle!=null)nightEnvironmentToggle.ButtonPressed=false;};
+        rain.TooltipText=Loc.T("Rain in Stormbreak Harbor, Sunken Megalopolis and Tempest Coast Reforged. Visual only; Reduce environment motion hides falling rain.");
+        nightEnvironmentToggle=new CheckButton{Position=new(30,432),Size=new(510,30),ButtonPressed=nightEnvironment};
+        box.AddChild(nightEnvironmentToggle);Loc.Bind(nightEnvironmentToggle,"Night ambience");
+        nightEnvironmentToggle.Toggled+=v=>{nightEnvironment=v;if(v)rainEnvironmentToggle.ButtonPressed=false;};
+        SetSettingTooltips();
+        settingsSaveStatus=LabelAt(box,"",new(30,470),new(510,20),12);
+        StylePrimaryAction(ButtonAt(box,"Save and close",new(30,500),new(180,34),CloseAudioSettings));
+        var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,500),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
         closeUnsaved.TooltipText=Loc.T("Keep changes for this session without saving them for the next launch.");
-        ButtonAt(box,"Quit game",new(375,424),new(165,34),RequestQuit);
+        ButtonAt(box,"Quit game",new(375,500),new(165,34),RequestQuit);
     }
     private void ToggleAudioSettings()
     {
@@ -325,6 +435,8 @@ public partial class Main
     private void SaveAndCloseAudioSettings(string path)
     {
         using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
+        config.SetValue("display","rain_environment",rainEnvironment);
+        config.SetValue("display","night_environment",nightEnvironment);
         if(config.Save(path)!=Error.Ok)
         {
             settingsSaveStatus.Text=Loc.T("Could not save settings. Check free disk space and try again.");

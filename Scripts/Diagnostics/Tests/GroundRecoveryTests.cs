@@ -41,5 +41,33 @@ public static class GroundRecoveryTests
         var wounded=model.Spawn(1,Kind.Tank,new(20,12));wounded.Hp=wounded.MaxHp*.3f;
         model.Order(wounded,"retreat",-1,wounded.Position,"Model recovery");wounded.LastDecisionAt=200;model.TickHybridAi();
         check(wounded.Action=="retreat","ground recovery: model expiry does not send a critically wounded survivor back to battle");
+        // Long matches exposed repaired tanks permanently reserving a crowded recovery route.
+        // Keep an outstanding path: clearing it here would miss the original failure.
+        var traffic=new Simulation(expandedMap:false){ComputerEnabled=false,Time=200};
+        traffic.Rocks.Clear();traffic.MutableUnits.RemoveAll(u=>!u.Building);
+        var home=traffic.Base(1).Position;
+        var recovered=traffic.Spawn(1,Kind.Tank,home+new Vector2(0,3));
+        traffic.Order(recovered,"retreat",-1,home+new Vector2(2,0),"Emergency recovery");
+        recovered.Source="Rules";recovered.Path.Clear();recovered.Path.Add(home+new Vector2(2,1));
+        var recoveredCopy=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(traffic.Snapshot())));
+        traffic.TickHybridAi();recoveredCopy.TickHybridAi();
+        check(recovered.Action=="hold"&&recovered.Path.Count==0,"ground recovery: fully repaired safe tank near home releases crowded retreat route");
+        check(traffic.WorldHash()==recoveredCopy.WorldHash(),"ground recovery: early safe recovery agrees after save restore");
+        void Prepare(float health,bool manual=false)
+        {
+            recovered.Hp=recovered.MaxHp*health;
+            traffic.Order(recovered,"retreat",-1,home+new Vector2(2,0),"Recovery boundary",manual);
+            if(!manual)recovered.Source="Rules";
+            recovered.Path.Clear();recovered.Path.Add(home+new Vector2(2,1));
+        }
+        Prepare(.8f);traffic.TickHybridAi();
+        check(recovered.Action=="retreat"&&recovered.Path.Count>0,"ground recovery: partially repaired tank still travels to safety");
+        Prepare(1,true);traffic.TickHybridAi();
+        check(recovered.Action=="retreat"&&recovered.Source=="Player","ground recovery: healthy manual retreat keeps its destination");
+        recovered.LockUntil=0;Prepare(1);recovered.Position=home+new Vector2(0,9);traffic.TickHybridAi();
+        check(recovered.Action=="retreat"&&recovered.Path.Count>0,"ground recovery: healthy tank far from home keeps retreating");
+        recovered.Position=home+new Vector2(0,3);Prepare(1);
+        var attacker=traffic.Spawn(0,Kind.Tank,recovered.Position+new Vector2(2,0));traffic.RefreshVision();traffic.TickHybridAi();
+        check(recovered.Action=="retreat"&&recovered.Path.Count>0,"ground recovery: enemy fire prevents early recovery near home");
     }
 }

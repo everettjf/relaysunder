@@ -1,0 +1,1047 @@
+{
+  "frameTracePath": ".build-cache/participant-native-stress-60-frames.json",
+  "sparseTrace": false,
+  "combat": {
+    "observedShots": 8602,
+    "observedShells": 296,
+    "longestQuietSeconds": 0.9265237,
+    "classification": "Observed unique live shot/shell records; frame sampling may miss events between frames; protected-HP fixture, not a natural match"
+  },
+  "scope": "Native protected participant fixture; max 64 mobile units per owner; cadence and layers recorded separately",
+  "viewOwner": -1,
+  "smoothFog": true,
+  "artilleryAtlasEnabled": true,
+  "tankAtlasEnabled": true,
+  "factions": [
+    "Bastion",
+    "Veil",
+    "Resonance",
+    "Bastion",
+    "Veil",
+    "Resonance"
+  ],
+  "tankCache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "bakes": 0,
+    "evictions": 0,
+    "entries": 0,
+    "failedPoses": 0
+  },
+  "environment": {
+    "mapIndex": 31,
+    "seats": 6,
+    "mixed": true,
+    "officeStress": false,
+    "fixedFrames": 1800,
+    "cadence": "Fixed 1/60 update per rendered frame, normal 30 Hz simulation",
+    "window": "(3840, 2160)",
+    "vsync": "Enabled",
+    "maxFps": 0,
+    "refreshHz": 60
+  },
+  "requestedSeconds": 60,
+  "wallSeconds": 39.8982444,
+  "fixtureHash": "C667EADD5BF90F64",
+  "initialAir": 96,
+  "initialSea": 48,
+  "initialGround": 240,
+  "observedOfficeShots": 0,
+  "gameSeconds": 34.99981,
+  "frames": 1800,
+  "meanMs": 19.02444111111114,
+  "minimum": 384,
+  "maximum": 384,
+  "p95Ms": 24.9033,
+  "p99Ms": 28.0254,
+  "maxMs": 32.9937,
+  "over33msPercent": 0,
+  "focusedPercent": 100,
+  "focusBreakdown": {
+    "classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed",
+    "focused": {
+      "frames": 1800,
+      "p95Ms": 24.9033,
+      "p99Ms": 28.0254,
+      "maxMs": 32.9937,
+      "over33msPercent": 0
+    },
+    "unfocused": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    },
+    "transition": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    }
+  },
+  "pathWait": {
+    "classification": "Simulated seconds from a deferred request being queued to its path being computed; immediate requests never waited and superseded drop-outs are excluded, so samples are the queue latency that pendingPaths snapshots could only guess at",
+    "samples": 655,
+    "computed": 4259,
+    "deferredShare": 0.15379196994599673,
+    "p50Seconds": 0.06666666666666667,
+    "p95Seconds": 1.0666666666666667,
+    "p99Seconds": 1.1666666666666667,
+    "maxSeconds": 1.166666865348816,
+    "drainSuperseded": 0,
+    "drainGone": 0,
+    "drainAlready": 0,
+    "drainGoalChanged": 0
+  },
+  "samples": [
+    {
+      "frame": 0,
+      "wall": 0.0214469,
+      "game": 0,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 0,
+        "observedShells": 0,
+        "shotsSinceSample": 0,
+        "shellsSinceSample": 0,
+        "lastCombatAgeSeconds": null,
+        "longestQuietSeconds": 0
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 0,
+        "heardShells": 0
+      },
+      "managedBytes": 52618592,
+      "residentBytes": 705265664,
+      "textureBytes": 297953536,
+      "focused": true,
+      "processMs": 5.3487,
+      "drawMs": 7.8181,
+      "engineRenderCpuMs": 2.303999900817871,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 2604,
+      "primitives": 155610,
+      "phases": {
+        "waterMs": 1.2948,
+        "unitsMs": 4.0492,
+        "effectsFogMs": 0.2716,
+        "labelsMs": 0.0288,
+        "waterPrepareMs": 0.4623,
+        "waterSubmitMs": 0.1036,
+        "waterCoastMs": 0.3494,
+        "waterRipplesMs": 0.3015
+      },
+      "stepPhasesIncludingWarmup": [],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 44
+        },
+        {
+          "owner": 1,
+          "count": 46
+        },
+        {
+          "owner": 2,
+          "count": 46
+        },
+        {
+          "owner": 3,
+          "count": 46
+        },
+        {
+          "owner": 4,
+          "count": 46
+        },
+        {
+          "owner": 5,
+          "count": 46
+        }
+      ],
+      "PathSearches": 8,
+      "PathExpansions": 131
+    },
+    {
+      "frame": 600,
+      "wall": 11.3260424,
+      "game": 10.00002,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 2524,
+        "observedShells": 60,
+        "shotsSinceSample": 2524,
+        "shellsSinceSample": 60,
+        "lastCombatAgeSeconds": 0.020595500000000655,
+        "longestQuietSeconds": 0.9265237
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 112,
+        "heardShells": 4
+      },
+      "managedBytes": 50491544,
+      "residentBytes": 756809728,
+      "textureBytes": 298313984,
+      "focused": true,
+      "processMs": 0.5539,
+      "drawMs": 9.4289,
+      "engineRenderCpuMs": 2.634999990463257,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.011,
+      "drawCalls": 3349,
+      "primitives": 201380,
+      "phases": {
+        "waterMs": 1.2877,
+        "unitsMs": 3.1934,
+        "effectsFogMs": 3.1031,
+        "labelsMs": 0.0379,
+        "waterPrepareMs": 0.4355,
+        "waterSubmitMs": 0.121,
+        "waterCoastMs": 0.3795,
+        "waterRipplesMs": 0.2281
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 0.0930000000000005,
+          "maxMs": 0.0487,
+          "calls": 300
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 1.5868999999999953,
+          "maxMs": 0.124,
+          "calls": 300
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 0.5520999999999996,
+          "maxMs": 0.0614,
+          "calls": 300
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 0.07780000000000034,
+          "maxMs": 0.0375,
+          "calls": 300
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 52.34109999999855,
+          "maxMs": 0.5881,
+          "calls": 115200
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 90.5752,
+          "maxMs": 1.6898,
+          "calls": 300
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 93.71949999999997,
+          "maxMs": 2.586,
+          "calls": 300
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 2.590899999999994,
+          "maxMs": 0.5291,
+          "calls": 300
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 0.0741000000000001,
+          "maxMs": 0.0704,
+          "calls": 300
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 90.29600000000002,
+          "maxMs": 3.6285,
+          "calls": 300
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 277.7139999999474,
+          "maxMs": 0.0521,
+          "calls": 99000
+        },
+        {
+          "phase": "units",
+          "totalMs": 675.9772999999994,
+          "maxMs": 9.0425,
+          "calls": 300
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 1.676999999999993,
+          "maxMs": 1.1048,
+          "calls": 300
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 650.8932000000003,
+          "maxMs": 9.5064,
+          "calls": 300
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 1.024199999999999,
+          "maxMs": 0.4468,
+          "calls": 300
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 1421.462,
+          "maxMs": 23.988,
+          "calls": 300
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.018599999999999995,
+          "maxMs": 0.0101,
+          "calls": 300
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1713,
+      "PathExpansions": 8988
+    },
+    {
+      "frame": 1200,
+      "wall": 22.6275345,
+      "game": 20.000038,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 4889,
+        "observedShells": 142,
+        "shotsSinceSample": 2365,
+        "shellsSinceSample": 82,
+        "lastCombatAgeSeconds": 0.05222130000000291,
+        "longestQuietSeconds": 0.9265237
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 51,
+        "heardShells": 4
+      },
+      "managedBytes": 47943720,
+      "residentBytes": 758349824,
+      "textureBytes": 298313984,
+      "focused": true,
+      "processMs": 0.4889,
+      "drawMs": 6.8875,
+      "engineRenderCpuMs": 2.2690000534057617,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 3031,
+      "primitives": 186210,
+      "phases": {
+        "waterMs": 1.089,
+        "unitsMs": 2.7164,
+        "effectsFogMs": 1.5385,
+        "labelsMs": 0.0288,
+        "waterPrepareMs": 0.3986,
+        "waterSubmitMs": 0.0829,
+        "waterCoastMs": 0.314,
+        "waterRipplesMs": 0.1737
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 0.11480000000000104,
+          "maxMs": 0.0487,
+          "calls": 600
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 2.9883000000000037,
+          "maxMs": 0.124,
+          "calls": 600
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 0.9618999999999969,
+          "maxMs": 0.0614,
+          "calls": 600
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 0.09720000000000069,
+          "maxMs": 0.0375,
+          "calls": 600
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 133.90070000032028,
+          "maxMs": 0.5881,
+          "calls": 230400
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 231.85859999999997,
+          "maxMs": 1.6898,
+          "calls": 600
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 237.0617,
+          "maxMs": 2.586,
+          "calls": 600
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 4.093799999999996,
+          "maxMs": 0.5291,
+          "calls": 600
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 0.07690000000000018,
+          "maxMs": 0.0704,
+          "calls": 600
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 169.1664000000001,
+          "maxMs": 3.6285,
+          "calls": 600
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 517.4173000000005,
+          "maxMs": 0.0521,
+          "calls": 198000
+        },
+        {
+          "phase": "units",
+          "totalMs": 1378.7267,
+          "maxMs": 9.0425,
+          "calls": 600
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 2.18609999999999,
+          "maxMs": 1.1048,
+          "calls": 600
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 1197.7080999999991,
+          "maxMs": 9.5064,
+          "calls": 600
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 1.3554999999999966,
+          "maxMs": 0.4468,
+          "calls": 600
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 2751.580700000003,
+          "maxMs": 23.988,
+          "calls": 600
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.025699999999999987,
+          "maxMs": 0.0101,
+          "calls": 600
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 4111,
+      "PathExpansions": 11893
+    },
+    {
+      "frame": 1800,
+      "wall": 34.1510694,
+      "game": 29.999886,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 7377,
+        "observedShells": 243,
+        "shotsSinceSample": 2488,
+        "shellsSinceSample": 101,
+        "lastCombatAgeSeconds": 0.01444150000000377,
+        "longestQuietSeconds": 0.9265237
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 9,
+        "heardShells": 10
+      },
+      "managedBytes": 49594224,
+      "residentBytes": 758153216,
+      "textureBytes": 298313984,
+      "focused": true,
+      "processMs": 0.4516,
+      "drawMs": 6.0514,
+      "engineRenderCpuMs": 2.3269999027252197,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.006,
+      "drawCalls": 2819,
+      "primitives": 171040,
+      "phases": {
+        "waterMs": 1.0657,
+        "unitsMs": 2.7687,
+        "effectsFogMs": 0.7172,
+        "labelsMs": 0.0477,
+        "waterPrepareMs": 0.3817,
+        "waterSubmitMs": 0.0846,
+        "waterCoastMs": 0.3163,
+        "waterRipplesMs": 0.1724
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 0.13810000000000067,
+          "maxMs": 0.0487,
+          "calls": 900
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 4.4049000000000165,
+          "maxMs": 0.124,
+          "calls": 900
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1.3924000000000059,
+          "maxMs": 0.0614,
+          "calls": 900
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 0.11430000000000105,
+          "maxMs": 0.0375,
+          "calls": 900
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 224.43370000083752,
+          "maxMs": 0.7415,
+          "calls": 345600
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 392.9366999999996,
+          "maxMs": 1.6898,
+          "calls": 900
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 400.23949999999985,
+          "maxMs": 2.586,
+          "calls": 900
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 5.606299999999998,
+          "maxMs": 0.5291,
+          "calls": 900
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 0.08060000000000027,
+          "maxMs": 0.0704,
+          "calls": 900
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 246.91730000000013,
+          "maxMs": 3.6285,
+          "calls": 900
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 752.4738000003655,
+          "maxMs": 0.0521,
+          "calls": 297000
+        },
+        {
+          "phase": "units",
+          "totalMs": 2095.182599999998,
+          "maxMs": 9.0425,
+          "calls": 900
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 2.7363999999999833,
+          "maxMs": 1.1048,
+          "calls": 900
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 1741.4632999999983,
+          "maxMs": 9.5064,
+          "calls": 900
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 1.6972999999999978,
+          "maxMs": 0.4468,
+          "calls": 900
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 4091.3021000000035,
+          "maxMs": 23.988,
+          "calls": 900
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.027799999999999974,
+          "maxMs": 0.0101,
+          "calls": 900
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 6718,
+      "PathExpansions": 15477
+    },
+    {
+      "frame": 2099,
+      "wall": 39.8907938,
+      "game": 34.99981,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 8602,
+        "observedShells": 296,
+        "shotsSinceSample": 1225,
+        "shellsSinceSample": 53,
+        "lastCombatAgeSeconds": 1.689999999854308E-05,
+        "longestQuietSeconds": 0.9265237
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 112,
+        "heardShells": 10
+      },
+      "managedBytes": 48247232,
+      "residentBytes": 759808000,
+      "textureBytes": 298313984,
+      "focused": true,
+      "processMs": 5.364,
+      "drawMs": 8.3927,
+      "engineRenderCpuMs": 2.299999952316284,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.005,
+      "drawCalls": 3505,
+      "primitives": 211310,
+      "phases": {
+        "waterMs": 1.0285,
+        "unitsMs": 2.8062,
+        "effectsFogMs": 3.0065,
+        "labelsMs": 0.0838,
+        "waterPrepareMs": 0.3625,
+        "waterSubmitMs": 0.0843,
+        "waterCoastMs": 0.3041,
+        "waterRipplesMs": 0.1664
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 0.14990000000000006,
+          "maxMs": 0.0487,
+          "calls": 1050
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 5.113500000000019,
+          "maxMs": 0.124,
+          "calls": 1050
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1.6014000000000106,
+          "maxMs": 0.0614,
+          "calls": 1050
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 0.12180000000000121,
+          "maxMs": 0.0375,
+          "calls": 1050
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 284.2295000010508,
+          "maxMs": 0.7415,
+          "calls": 403200
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 489.7853000000001,
+          "maxMs": 1.6898,
+          "calls": 1050
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 498.1303,
+          "maxMs": 2.586,
+          "calls": 1050
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 6.3525999999999945,
+          "maxMs": 0.5291,
+          "calls": 1050
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 0.08220000000000031,
+          "maxMs": 0.0704,
+          "calls": 1050
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 287.54250000000025,
+          "maxMs": 3.6285,
+          "calls": 1050
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 869.1015000005017,
+          "maxMs": 0.0521,
+          "calls": 346500
+        },
+        {
+          "phase": "units",
+          "totalMs": 2451.2697,
+          "maxMs": 9.0425,
+          "calls": 1050
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 3.0085999999999826,
+          "maxMs": 1.1048,
+          "calls": 1050
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 2011.3855999999987,
+          "maxMs": 9.5064,
+          "calls": 1050
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 1.8679999999999963,
+          "maxMs": 0.4468,
+          "calls": 1050
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 4758.8021000000035,
+          "maxMs": 23.988,
+          "calls": 1050
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.02919999999999997,
+          "maxMs": 0.0101,
+          "calls": 1050
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 8693,
+      "PathExpansions": 17903
+    }
+  ],
+  "stepPhasesIncludingWarmup": [
+    {
+      "phase": "replayBefore",
+      "totalMs": 0.14990000000000006,
+      "maxMs": 0.0487,
+      "calls": 1050,
+      "meanMs": 0.0001427619047619048
+    },
+    {
+      "phase": "hybridStandby",
+      "totalMs": 5.113500000000019,
+      "maxMs": 0.124,
+      "calls": 1050,
+      "meanMs": 0.0048700000000000175
+    },
+    {
+      "phase": "hybridBaseDefense",
+      "totalMs": 1.6014000000000106,
+      "maxMs": 0.0614,
+      "calls": 1050,
+      "meanMs": 0.0015251428571428673
+    },
+    {
+      "phase": "hybridGroundOrders",
+      "totalMs": 0.12180000000000121,
+      "maxMs": 0.0375,
+      "calls": 1050,
+      "meanMs": 0.00011600000000000115
+    },
+    {
+      "phase": "hybridShellEvasion",
+      "totalMs": 284.2295000010508,
+      "maxMs": 0.7415,
+      "calls": 403200,
+      "meanMs": 0.0007049342757962569
+    },
+    {
+      "phase": "hybridUnitReactions",
+      "totalMs": 489.7853000000001,
+      "maxMs": 1.6898,
+      "calls": 1050,
+      "meanMs": 0.4664621904761906
+    },
+    {
+      "phase": "hybridRules",
+      "totalMs": 498.1303,
+      "maxMs": 2.586,
+      "calls": 1050,
+      "meanMs": 0.4744098095238095
+    },
+    {
+      "phase": "worldEconomy",
+      "totalMs": 6.3525999999999945,
+      "maxMs": 0.5291,
+      "calls": 1050,
+      "meanMs": 0.006050095238095233
+    },
+    {
+      "phase": "computerDirector",
+      "totalMs": 0.08220000000000031,
+      "maxMs": 0.0704,
+      "calls": 1050,
+      "meanMs": 7.828571428571459E-05
+    },
+    {
+      "phase": "worldSystems",
+      "totalMs": 287.54250000000025,
+      "maxMs": 3.6285,
+      "calls": 1050,
+      "meanMs": 0.27385000000000026
+    },
+    {
+      "phase": "weaponTargetSubset",
+      "totalMs": 869.1015000005017,
+      "maxMs": 0.0521,
+      "calls": 346500,
+      "meanMs": 0.002508229437230885
+    },
+    {
+      "phase": "units",
+      "totalMs": 2451.2697,
+      "maxMs": 9.0425,
+      "calls": 1050,
+      "meanMs": 2.3345425714285715
+    },
+    {
+      "phase": "volleyResolution",
+      "totalMs": 3.0085999999999826,
+      "maxMs": 1.1048,
+      "calls": 1050,
+      "meanMs": 0.002865333333333317
+    },
+    {
+      "phase": "crowding",
+      "totalMs": 2011.3855999999987,
+      "maxMs": 9.5064,
+      "calls": 1050,
+      "meanMs": 1.915605333333332
+    },
+    {
+      "phase": "officeEntries",
+      "totalMs": 1.8679999999999963,
+      "maxMs": 0.4468,
+      "calls": 1050,
+      "meanMs": 0.0017790476190476156
+    },
+    {
+      "phase": "simulation",
+      "totalMs": 4758.8021000000035,
+      "maxMs": 23.988,
+      "calls": 1050,
+      "meanMs": 4.532192476190479
+    },
+    {
+      "phase": "replayAfter",
+      "totalMs": 0.02919999999999997,
+      "maxMs": 0.0101,
+      "calls": 1050,
+      "meanMs": 2.780952380952378E-05
+    }
+  ],
+  "unitDrawingIncludingWarmup": [
+    {
+      "kind": "Base",
+      "totalMs": 138.44940000000094,
+      "draws": 12618
+    },
+    {
+      "kind": "Tidebreaker",
+      "totalMs": 507.7026000000768,
+      "draws": 100944
+    },
+    {
+      "kind": "Artillery",
+      "totalMs": 686.4563999998106,
+      "draws": 126180
+    },
+    {
+      "kind": "Rocket",
+      "totalMs": 675.8994999998309,
+      "draws": 126180
+    },
+    {
+      "kind": "Tank",
+      "totalMs": 869.835400000034,
+      "draws": 113562
+    },
+    {
+      "kind": "Infantry",
+      "totalMs": 595.3053999999233,
+      "draws": 113562
+    },
+    {
+      "kind": "Harvester",
+      "totalMs": 136.17360000000016,
+      "draws": 25236
+    },
+    {
+      "kind": "Hornet",
+      "totalMs": 546.9545999999591,
+      "draws": 100944
+    },
+    {
+      "kind": "Wisp",
+      "totalMs": 525.9981000000103,
+      "draws": 100944
+    }
+  ],
+  "hash": 9374531150148117060
+}

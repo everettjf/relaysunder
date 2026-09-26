@@ -33,6 +33,10 @@ public partial class Main
     };
     private bool CanView(Unit unit)=>ViewOwner<0||sim.CanSee(ViewOwner,unit);
     private bool ViewerVisible(Vector2 point)=>ViewOwner<0||sim.IsVisible(ViewOwner,point);
+    // A seat must have witnessed the event and still see its location. Full-map observers
+    // intentionally bypass both restrictions; changing seats never changes the stored mask.
+    private bool ViewerWitnessed(Destruction effect)=>
+        (ViewOwner<0||(effect.SeenBy&(1<<ViewOwner))!=0)&&ViewerVisible(effect.Position);
     private bool ViewerExplored(Vector2 point)=>ViewOwner<0||sim.IsExplored(ViewOwner,point);
     private bool ViewerCellVisible(int x,int y)=>ViewOwner<0||sim.Visible[ViewOwner,x,y];
     private bool ViewerCellExplored(int x,int y)=>ViewOwner<0||sim.Explored[ViewOwner,x,y];
@@ -58,7 +62,7 @@ public partial class Main
         for(int i=1;i<participantViewChoice.ItemCount;i++)participantViewChoice.SetItemDisabled(i,i>sim.Teams.Length);
         if(IsParticipantSpectator)
         {
-            selected.Clear();placing=null;attackMove=false;sidebar.Visible=false;
+            selection.ClearTargets();placing=null;attackMove=false;sidebar.Visible=false;
             supportButton.Visible=false;stormButton.Visible=false;warheadButton.Visible=false;chronoButton.Visible=false;fieldButton.Visible=false;transportButton.Visible=false;coreAlertButton.Visible=false;
             hud.Text=ViewOwner<0?Loc.F("SPECTATING / {0} participants",sim.Teams.Length):Loc.F("Seat {0} / credits ${1} / units {2}",ViewOwner+1,(int)sim.Teams[ViewOwner].Credits,sim.MobileCount(ViewOwner));
             participantViewStatus.Text=replayUi.Session!=null?

@@ -33,6 +33,8 @@ internal static class WorldAtlasAudit
     }
     internal static void Verify()
     {
+            VerifyPedestrianLayouts();
+            VerifyRoadsideLayouts();
             int total=0;var navalFailures=new List<string>();
             for(int index=WorldAtlas.FirstIndex;index<Maps.All.Length;index++)
             {
@@ -89,6 +91,116 @@ internal static class WorldAtlasAudit
             if(navalFailures.Count>0)throw new Exception("No shared naval theater: "+string.Join(", ",navalFailures));
             if(total!=WorldAtlas.Briefs.Length||total<33)throw new Exception("Atlas must include all original-map remasters");
             GD.Print($"WORLD_ATLAS_OK {total} maps; 2–6 owners; ground connectivity and snapshot equality");
+    }
+    // Independently flood the final collision grid, then check every perimeter cell.
+    // This detects later tree placement, shore pinches and sealed courtyards, not just
+    // non-overlapping rectangles. Runtime unit-radius/path tests follow version wiring.
+    private static void VerifyPedestrianLayouts()
+    {
+        const int revision=3;
+        var maps=WorldAtlas.Build(revision);
+        foreach(var map in maps)
+        {
+            var blocked=new HashSet<Vector2I>(map.Rocks.Concat(map.Water??Array.Empty<Vector2I>()));
+            var heights=new Dictionary<Vector2I,int>();
+            foreach(var plateau in map.Plateaus!)
+                for(int y=plateau.Y;y<plateau.Y+plateau.Height;y++)
+                for(int x=plateau.X;x<plateau.X+plateau.Width;x++)heights[new(x,y)]=plateau.Level;
+            var seen=new HashSet<Vector2I>();var queue=new Queue<Vector2I>();
+            var start=Simulation.Cell(map.Spawns![0]);seen.Add(start);queue.Enqueue(start);
+            while(queue.TryDequeue(out var cell))foreach(var d in new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
+            {
+                var next=cell+d;
+                if(next.X<0||next.Y<0||next.X>=map.Width||next.Y>=map.Height||blocked.Contains(next)||
+                    Math.Abs(heights.GetValueOrDefault(cell)-heights.GetValueOrDefault(next))>1||!seen.Add(next))continue;
+                queue.Enqueue(next);
+            }
+            int buildings=0;
+            foreach(var item in map.Landscape!.Where(o=>o.Kind>=LandscapeObjectKind.Apartment))
+            {
+                var origin=Simulation.Cell(item.Position);
+                // Deliberately don't call the generator's perimeter helper in this assertion.
+                for(int y=origin.Y-1;y<=origin.Y+item.Footprint.Y;y++)
+                for(int x=origin.X-1;x<=origin.X+item.Footprint.X;x++)
+                {
+                    if(x>=origin.X&&x<origin.X+item.Footprint.X&&y>=origin.Y&&y<origin.Y+item.Footprint.Y)continue;
+                    var point=new Vector2I(x,y);
+                    if(blocked.Contains(point)||heights.GetValueOrDefault(point)!=0||!seen.Contains(point))
+                        throw new Exception($"{map.Name}: unusable pedestrian gap {point} at {origin}");
+                }
+                buildings++;
+            }
+            if(buildings<30||map.LayoutRevision!=revision||map.Spawns.Any(p=>!seen.Contains(Simulation.Cell(p)))||
+                map.Ore.Any(p=>!seen.Contains(Simulation.Cell(p)))||!seen.Contains(Simulation.Cell(map.Relay!.Value)))
+                throw new Exception(map.Name+": pedestrian layout lost city density or strategic connectivity");
+            int mapIndex=WorldAtlas.FirstIndex+Array.IndexOf(maps,map);
+            var sim=new Simulation(mapIndex,atlasLayoutRevision:revision){ComputerEnabled=false};
+            var plot=map.Landscape!.First(o=>o.Kind>=LandscapeObjectKind.Apartment);
+            var originPoint=plot.Position+new Vector2(-1,-1);
+            var destination=plot.Position+new Vector2(plot.Footprint.X,-1);
+            var soldier=sim.Spawn(0,Kind.Infantry,originPoint);
+            if(!sim.CanMoveTo(soldier,destination)||sim.FindPath(originPoint,destination).Count==0)
+                throw new Exception(map.Name+": soldier cannot plan alley traversal");
+            sim.Order(soldier,"move",-1,destination,"Pedestrian passage",true);
+            for(int tick=0;tick<300;tick++)sim.Tick(1f/30);
+            if(soldier.Position.DistanceTo(destination)>.75f)
+                throw new Exception($"{map.Name}: soldier blocked in alley {soldier.Position} -> {destination}");
+            var snapshot=sim.Snapshot();
+            var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(snapshot)));
+            if(snapshot.Version!=8||restored.AtlasLayoutRevision!=revision||restored.WorldHash()!=sim.WorldHash())
+                throw new Exception(map.Name+": current layout save mismatch");
+            snapshot.AtlasLayoutRevision=4;
+            bool rejected=false;
+            try{SaveGame.Decode(SaveGame.Encode(snapshot));}catch(System.IO.InvalidDataException){rejected=true;}
+            if(!rejected)throw new Exception("Unknown atlas layout accepted");
+            GD.Print($"ATLAS_PEDESTRIAN_OK {map.Name} buildings={buildings} connected={seen.Count} soldier-traversal/current-save/invalid-version");
+        }
+    }
+    private static void VerifyRoadsideLayouts()
+    {
+        for(int index=WorldAtlas.FirstIndex;index<Maps.All.Length;index++)
+        {
+            var map=Maps.All[index];var previous=Maps.Get(index,true,2);
+            var added=map.Landscape!.Except(previous.Landscape!).ToArray();
+            if(map.Style==TerrainStyle.Oil)
+            {if(added.Length!=0)throw new Exception("Oil tank district acquired office strongpoints");continue;}
+            if(added.Length<map.Players||added.Length>map.Players*3)
+                throw new Exception($"{map.Name}: missing or excessive roadside offices ({added.Length})");
+            if(!previous.Landscape!.All(map.Landscape!.Contains))
+                throw new Exception(map.Name+": roadside addition moved historical scenery");
+            var s=new Simulation(index,officeGarrisons:true){ComputerEnabled=false};
+            foreach(var item in added)
+            {
+                var office=s.Offices.Single(o=>o.Plot.Position==item.Position);
+                var roadPoints=map.Roads!.SelectMany(road=>road.Zip(road.Skip(1))).Select(pair=>
+                {
+                    var delta=pair.Second-pair.First;
+                    return pair.First+delta*Math.Clamp((office.Plot.Entrance-pair.First).Dot(delta)/MathF.Max(.001f,delta.LengthSquared()),0,1);
+                }).OrderBy(p=>p.DistanceSquaredTo(office.Plot.Entrance)).ToArray();
+                var position=(Vector2)Simulation.Cell(roadPoints[0]);
+                var soldier=s.Spawn(0,Kind.Infantry,position);s.RefreshVision();
+                if(!s.CanMoveTo(soldier,position)||s.ObserveOffice(0,office.Plot.Id)?.Visible!=true||
+                    !s.EnterOffice(soldier,office.Plot.Id,out _))
+                    throw new Exception($"{map.Name}: roadside office not discoverable/reachable at {item.Position}");
+                for(int tick=0;tick<360&&!office.Occupants.Contains(soldier);tick++)s.Tick(1f/30);
+                if(!office.Occupants.Contains(soldier))throw new Exception(map.Name+": roadside soldier never reaches office");
+            }
+            // The continuous road center retains three cells of obstacle clearance; sample
+            // every half-cell independently of placement to catch diagonal corners too.
+            foreach(var road in map.Roads!)foreach(var pair in road.Zip(road.Skip(1)))
+            {
+                int steps=(int)MathF.Ceiling(pair.First.DistanceTo(pair.Second)*2);
+                for(int step=0;step<=steps;step++)
+                {
+                    var point=pair.First.Lerp(pair.Second,step/(float)Math.Max(1,steps));
+                    foreach(var item in added)
+                    for(int x=0;x<item.Footprint.X;x++)for(int y=0;y<item.Footprint.Y;y++)
+                        if(point.DistanceTo(item.Position+new Vector2(x,y))<2.99f)
+                            throw new Exception(map.Name+": roadside footprint narrowed main road");
+                }
+            }
+            GD.Print($"ATLAS_ROADSIDE_OK map={index} offices={added.Length} road-sight/actual-entry/clearance/unchanged-old-scenery");
+        }
     }
     private static void VerifyCombat(int index,MatchParticipants config,Action<bool,string> require)
     {

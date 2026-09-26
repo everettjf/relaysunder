@@ -1,0 +1,10 @@
+{
+  "height": 4096,
+  "maskSha256": "772fe2cb54ac14af1bf21f618cb4d4857734a196c7b8033f93c2f516c838d052",
+  "opaquePixels": 764882,
+  "schema": 1,
+  "source": "buildings.png",
+  "sourceSha256": "913fca70e75796fad29dd60312e17cb73108707670d024dd4152809cae090603",
+  "threshold": 0.15,
+  "width": 2048
+}

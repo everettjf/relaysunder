@@ -82,6 +82,7 @@ public sealed partial class AgentSession
                 action=u.Action,target=u.Target,goalX=u.Goal.X,goalY=u.Goal.Y,mission=unitMissions.GetValueOrDefault(u.Id).Id,
                 cargo=u.Cargo,revision=u.Revision,queue=u.Queue.Select(q=>q.Kind.ToString())}).ToArray(),
             visible=s.Units.Where(u=>u.Alive&&u.Team!=Owner&&s.CanSee(Owner,u)).Select(u=>new{id=u.Id,owner=u.Team,kind=u.Kind.ToString(),hp=u.Hp,x=u.Position.X,y=u.Position.Y,hostile=s.AreHostile(Owner,u.Team)}).ToArray(),
+            offices=OfficeFacts(),
             ores=s.Ores.Where(o=>s.IsExplored(Owner,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=s.KnownOreAmount(Owner,o),radius=o.FieldRadius}).ToArray()};
     }
     // A changed battlefield requests another decision immediately after the minimum cadence.
@@ -100,10 +101,11 @@ public sealed partial class AgentSession
                 .Append(':').Append(u.Hp<u.MaxHp*.35f?1:0);
         foreach(var u in s.Units.Where(u=>u.Alive&&u.Team!=Owner&&s.CanSee(Owner,u)).OrderBy(u=>u.Id))
             key.Append('|').Append('E').Append(u.Id);
+        AppendOfficeDecisionKey(key);
         return key.ToString();
     }
     public bool HasVisibleThreat()=>World.Units.Any(enemy=>enemy.Alive&&enemy.Team!=Owner&&World.AreHostile(Owner,enemy.Team)&&World.CanSee(Owner,enemy)&&
-        World.Units.Any(own=>own.Alive&&own.Team==Owner&&own.Position.DistanceSquaredTo(enemy.Position)<100));
+        World.Units.Any(own=>own.Alive&&own.Team==Owner&&own.Position.DistanceSquaredTo(enemy.Position)<100))||HasOfficeThreat();
     private bool EmergencySalvage(Unit building)=>building.Hp<building.MaxHp*.5f&&World.Units.Any(enemy=>enemy.Alive&&World.AreHostile(Owner,enemy.Team)&&
         World.CanSee(Owner,enemy)&&enemy.Position.DistanceSquaredTo(building.Position)<25);
     private bool EmergencyConstructionRefund(Unit building)
@@ -151,6 +153,7 @@ public sealed partial class AgentSession
     {
         var s=World;reason="Accepted";
         if(c.Action=="wait")return true;
+        if(c.Action is "office-enter" or "office-exit" or "office-attack")return ApplyOfficeCandidate(c,out reason);
         if(c.Action=="strategy")
         {
             if(s.Participants?.Players[Owner].RuleBaseline!=true||

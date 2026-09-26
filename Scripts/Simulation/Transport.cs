@@ -28,7 +28,7 @@ public sealed partial class Simulation
         int room=LifterCapacity-transport.Passengers.Count;
         if(room<=0){message=GameText.T("The lifter is full.");return false;}
         var boarding=riders.Take(room).ToArray();
-        foreach(var rider in boarding){MutableUnits.Remove(rider);transport.Passengers.Add(rider);rider.Revision++;}
+        foreach(var rider in boarding){officeEntries.Remove(rider.Id);officeAttacks.Remove(rider.Id);MutableUnits.Remove(rider);transport.Passengers.Add(rider);rider.Revision++;}
         transport.Revision++;
         message=GameText.F("Loaded {0} of {1}. Cargo {2}/{3}.",boarding.Length,riders.Length,transport.Passengers.Count,LifterCapacity);
         if(team==LocalHumanOwner)Notice=message;

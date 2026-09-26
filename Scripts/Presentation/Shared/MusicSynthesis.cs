@@ -1,61 +1,77 @@
-// MusicSynthesis.cs — 合成循环环境音乐的采样数据。
-// 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
-// 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：Render。
+// MusicSynthesis.cs — 合成建设与交战共用节拍的原创循环乐段。
+// 学习顺序：Scripts/Main.cs → Presentation/Audio/BattleMusic.cs → 当前文件。
+// 使用方式：仅在音频初始化时生成 PCM；乐谱、噪声种子和音色独立于模拟状态。
+// 阅读入口：Render、Tone、Percussion。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using System;
 namespace SignalFront;
 
-// Original looping ambience: a low industrial drone, not a melody and not a rhythm. A detuned root
-// stack, a fifth and an octave beat slowly against each other, with a quiet low rumble underneath;
-// the combat layer adds a lower, tenser drone with a slow tremolo. Every frequency is snapped to an
-// exact multiple of the loop rate, so the loop is phase continuous and the seam is inaudible.
-// Rendered once to PCM at startup; nothing is synthesized per frame.
+// Original 16-bar score at 96 BPM. Construction carries a four-chord harmonic
+// bed and a sparse recurring motif; the synchronized combat stem adds bass,
+// percussion, answering stabs and phrase-ending fills. No recordings or borrowed
+// themes. Notes crossing the loop end wrap their tails into its beginning, so
+// the exported PCM represents the steady repeating score, not a faded excerpt.
 internal static class MusicSynthesis
 {
     internal const int Rate=22050;
-    internal const int Frames=529200; // 24 s at 22.05 kHz.
-    private static double LoopSeconds=>(double)Frames/Rate;
-    private static double Snap(double frequency)=>Math.Max(1,Math.Round(frequency*LoopSeconds))/LoopSeconds;
+    internal const int Frames=882000; // 16 bars * 4 beats * 60/96 = 40 seconds.
+    private const double BeatSeconds=60.0/96;
+    private enum Timbre { Pad, Bell, Bass, Stab }
 
     internal static byte[] Render(bool combat)
     {
         var left=new float[Frames];var right=new float[Frames];
-        (double Frequency,float Gain,float Pan)[] voices=combat
-            ?new[]{(41.0,.34f,0f),(55.0,.30f,0f),(58.3,.22f,0f),(82.4,.16f,-.35f),(87.3,.14f,.35f),(110.0,.08f,.2f),(123.5,.06f,-.2f)}
-            :new[]{(36.7,.34f,0f),(55.0,.26f,0f),(82.4,.18f,-.3f),(110.0,.10f,.3f),(164.8,.05f,0f)};
-        double swell=Snap(combat?.11:.07),tremolo=Snap(.55);
-        foreach(var voice in voices)
+        var random=new Random(combat?9703:9701);
+        int[] roots={50,46,53,48}; // D minor, Bb major, F major, C major.
+        for(int bar=0;bar<16;bar++)
         {
-            double frequency=Snap(voice.Frequency),phase=0;
-            for(int i=0;i<Frames;i++)
+            int chord=bar/2%4,root=roots[chord],third=chord==0?3:4;
+            double start=bar*4;
+            float section=bar<4?.78f:bar<12?1f:.9f;
+            if(!combat)
             {
-                double time=(double)i/Rate;
-                phase+=2*Math.PI*frequency/Rate;
-                double breathing=.78+.22*Math.Sin(2*Math.PI*swell*time);
-                double pulse=combat?1+.28*Math.Sin(2*Math.PI*tremolo*time):1;
-                float value=(float)(Math.Sin(phase)*breathing*pulse)*voice.Gain;
-                left[i]+=value*MathF.Sqrt((1-voice.Pan)*.5f);
-                right[i]+=value*MathF.Sqrt((1+voice.Pan)*.5f);
+                foreach(var (interval,pan) in new[]{(0,-.45f),(third,.35f),(7,-.15f),(14,.55f)})
+                    Tone(left,right,root+interval,start,4.5,.047f*section,pan,Timbre.Pad);
+                Tone(left,right,root-12,start,2.8,.10f,0,Timbre.Bass);
+                // A rising answer in the second half of each phrase gives the
+                // repeated harmony a destination without filling every beat.
+                int answer=bar%4<2?7:12+third;
+                Tone(left,right,root+12,start+.5,1.35,.07f,-.3f,Timbre.Bell);
+                Tone(left,right,root+answer,start+2.25,1.6,.06f,.3f,Timbre.Bell);
+                if(bar>=8&&bar%2==1)
+                    Tone(left,right,root+19,start+3.25,.7,.035f,-.1f,Timbre.Bell);
+                if(bar>=4)
+                    Percussion(left,right,random,start+2,0,.027f,0);
             }
-        }
-        // Low rumble built from bin-snapped tones with fixed phases, so it loops without a seam and
-        // reads as machinery rather than as hiss.
-        for(int n=0;n<6;n++)
-        {
-            double frequency=Snap(18+n*11+(combat?3:0)),phase=(n*1.7+.3)%(2*Math.PI);
-            float gain=(combat?.05f:.032f)/(1+n*.35f);
-            for(int i=0;i<Frames;i++)
+            else
             {
-                phase+=2*Math.PI*frequency/Rate;
-                float value=(float)Math.Sin(phase)*gain;
-                left[i]+=value;right[i]+=value*(n%2==0?1f:.92f);
+                int[] bassPattern={0,0,7,0,12,7,0,7};
+                for(int step=0;step<8;step++)
+                {
+                    Tone(left,right,root-12+bassPattern[(step+(bar%4==3?2:0))%8],start+step*.5,
+                        .4,.115f*section,0,Timbre.Bass);
+                    if(bar>=2||step%2==0)
+                        Percussion(left,right,random,start+step*.5,2,(step%2==0?.033f:.021f)*section,step%2==0?-.35f:.35f);
+                }
+                foreach(double beat in new[]{0.0,1.5,2.5})Percussion(left,right,random,start+beat,0,.19f*section,0);
+                foreach(double beat in new[]{1.0,3.0})Percussion(left,right,random,start+beat,1,.095f*section,.12f);
+                foreach(int interval in new[]{0,third,7})
+                {
+                    Tone(left,right,root+12+interval,start+.75,.28,.033f*section,-.25f,Timbre.Stab);
+                    if(bar>=4)Tone(left,right,root+interval,start+2.75,.36,.037f*section,.25f,Timbre.Stab);
+                }
+                if(bar%4==3)
+                    for(int fill=0;fill<3;fill++)
+                        Percussion(left,right,random,start+3.25+fill*.25,1,.037f,fill*.35f-.35f);
             }
         }
         float peak=0;
         for(int i=0;i<Frames;i++)peak=Math.Max(peak,Math.Max(Math.Abs(left[i]),Math.Abs(right[i])));
-        float normalization=peak>.65f?.65f/peak:1;
+        // Give both arrangements the same export peak; their maximum playback
+        // gains (.65/.6) leave at least 6 dB of music-only headroom when layered.
+        // Effects and perceived loudness still require a separate listening mix.
+        float normalization=peak>0?.4f/peak:1;
         var pcm=new byte[Frames*4];
         for(int i=0;i<Frames;i++)
         {
@@ -63,5 +79,53 @@ internal static class MusicSynthesis
             pcm[i*4]=(byte)l;pcm[i*4+1]=(byte)(l>>8);pcm[i*4+2]=(byte)r;pcm[i*4+3]=(byte)(r>>8);
         }
         return pcm;
+    }
+
+    // Beat coordinates refer to the authored loop, never simulation time. Each
+    // note has finite attack/release and wraps sample indices across the seam.
+    private static void Tone(float[] left,float[] right,int note,double beat,double length,float gain,float pan,Timbre timbre)
+    {
+        double frequency=440*Math.Pow(2,(note-69)/12.0),duration=length*BeatSeconds;
+        double attack=timbre==Timbre.Pad?.3:.008,release=timbre==Timbre.Pad?.65:.07;
+        int start=(int)Math.Round(beat*BeatSeconds*Rate),count=(int)Math.Round(duration*Rate);
+        float l=MathF.Sqrt((1-pan)*.5f)*gain,r=MathF.Sqrt((1+pan)*.5f)*gain;
+        for(int i=0;i<count;i++)
+        {
+            double t=(double)i/Rate,phase=2*Math.PI*frequency*t;
+            double envelope=Math.Min(1,t/attack)*Math.Min(1,(duration-t)/release);
+            double wave=timbre switch
+            {
+                Timbre.Pad=>.65*Math.Sin(phase)+.2*Math.Sin(phase*1.002)+.12*Math.Sin(phase*2),
+                Timbre.Bell=>(.72*Math.Sin(phase)+.2*Math.Sin(phase*2)+.08*Math.Sin(phase*3))*Math.Exp(-2.8*t/duration),
+                Timbre.Bass=>(.82*Math.Sin(phase)+.18*Math.Sin(phase*2))*Math.Exp(-1.8*t/duration),
+                _=>(.6*Math.Sin(phase)+.25*Math.Sin(phase*2)+.15*Math.Sin(phase*3))*Math.Exp(-3*t/duration)
+            };
+            int index=(start+i)%Frames;float sample=(float)(wave*envelope);
+            left[index]+=sample*l;right[index]+=sample*r;
+        }
+    }
+
+    // Original synthesized kick/snare/hat. Deterministic noise belongs only to
+    // audio generation; percussion tails also wrap and end at zero amplitude.
+    private static void Percussion(float[] left,float[] right,Random random,double beat,int instrument,float gain,float pan)
+    {
+        double duration=instrument==0?.24:instrument==1?.16:.065;
+        int start=(int)Math.Round(beat*BeatSeconds*Rate),count=(int)(duration*Rate);
+        double previousNoise=0;
+        float l=MathF.Sqrt((1-pan)*.5f)*gain,r=MathF.Sqrt((1+pan)*.5f)*gain;
+        for(int i=0;i<count;i++)
+        {
+            double t=(double)i/Rate,noise=random.NextDouble()*2-1;
+            double envelope=Math.Min(1,t/.002)*Math.Pow(1-t/duration,3);
+            double wave=instrument switch
+            {
+                0=>Math.Sin(2*Math.PI*(46*t+7*(1-Math.Exp(-t*22)))),
+                1=>noise*.68+Math.Sin(2*Math.PI*175*t)*.32,
+                _=>(noise-previousNoise)*.5
+            };
+            previousNoise=noise;
+            int index=(start+i)%Frames;float sample=(float)(wave*envelope);
+            left[index]+=sample*l;right[index]+=sample*r;
+        }
     }
 }

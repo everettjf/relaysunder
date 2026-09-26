@@ -19,6 +19,18 @@ internal enum BattleMode
 // The live session owns the world and the fixed-step clock. It has no Godot node or UI dependency.
 internal sealed class BattleSession
 {
+#if DIAGNOSTICS
+    // Optional game-thread timing sink. Excluded from production; it observes phase
+    // boundaries without changing the fixed step or replay sampling order.
+    internal Action<string,double>? StepMeasured;
+    private void MeasureStepPhase(string phase,ref long started)
+    {
+        if(StepMeasured==null)return;
+        long now=System.Diagnostics.Stopwatch.GetTimestamp();
+        StepMeasured(phase,System.Diagnostics.Stopwatch.GetElapsedTime(started,now).TotalMilliseconds);
+        started=System.Diagnostics.Stopwatch.GetTimestamp();
+    }
+#endif
     public const float StepSeconds = 1f / 30;
     private Simulation world = new(expandedMap: false);
     private IBattleQueries? queries;
@@ -75,12 +87,27 @@ internal sealed class BattleSession
     {
         while (Accumulator >= StepSeconds)
         {
+#if DIAGNOSTICS
+            long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
             recording.BeforeTick(World);
+#if DIAGNOSTICS
+            MeasureStepPhase("replayBefore",ref phaseStarted);
+#endif
             if (hybridRules)
                 World.TickHybridAi();
+#if DIAGNOSTICS
+            MeasureStepPhase("hybridRules",ref phaseStarted);
+#endif
             World.Tick(StepSeconds);
+#if DIAGNOSTICS
+            MeasureStepPhase("simulation",ref phaseStarted);
+#endif
             Accumulator -= StepSeconds;
             recording.AfterTick(World);
+#if DIAGNOSTICS
+            MeasureStepPhase("replayAfter",ref phaseStarted);
+#endif
             if (pauseAfterTick())
             {
                 Paused = true;

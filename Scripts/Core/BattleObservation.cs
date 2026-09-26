@@ -12,12 +12,18 @@ namespace SignalFront;
 /// <summary>按可见性和数量预算构造世界观察，避免暴露隐藏目标。</summary>
 public static class BattleObservation
 {
-    public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>enemy.Alive&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy));
-    public static int IncomingThreats(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>
+    // Game-thread queries: existence checks short-circuit, while observation facts
+    // still count every match. Both use identical visibility and combat predicates.
+    public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsTargetInRange(sim,unit,enemy));
+    public static bool HasTargetInRange(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsTargetInRange(sim,unit,enemy));
+    private static bool IsTargetInRange(Simulation sim,Unit unit,Unit enemy)=>enemy.Alive&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy);
+    public static int IncomingThreats(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsIncomingThreat(sim,unit,enemy));
+    public static bool HasIncomingThreat(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsIncomingThreat(sim,unit,enemy));
+    private static bool IsIncomingThreat(Simulation sim,Unit unit,Unit enemy)=>
         enemy.Ready&&(!enemy.Building||enemy.DisabledUntil<=sim.Time)&&enemy.Armed&&Combat.CanTarget(enemy,unit)&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&
         (enemy.Kind!=Kind.PhotonArray||sim.Supply(enemy.Team)>=sim.Demand(enemy.Team))&&
         enemy.Position.DistanceTo(unit.Position)>=enemy.MinRange&&enemy.Position.DistanceTo(unit.Position)<=enemy.Range&&
-        sim.ClearWeaponLine(enemy,unit));
+        sim.ClearWeaponLine(enemy,unit);
     /// <summary>单个已观察单位的值记录，包含身份、角色、生命值、位置与战斗层。</summary>
     public sealed record Observation(int id,int team,string role,int hp,float x,float y,string layer="Ground");
     public static object WorldPayload(Observation[] observed,bool compact,int team=0,MatchParticipants? participants=null)

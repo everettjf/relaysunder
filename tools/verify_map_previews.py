@@ -17,9 +17,23 @@ root = Path(__file__).resolve().parents[1]
 preview_dir = root / "Assets/Previews"
 manifest_path = preview_dir / "MANIFEST.json"
 sources = [
-    "Scripts/Core/Maps.cs", "Scripts/Core/WorldAtlas.cs", "Scripts/Presentation/Rendering/LandscapeRenderer.cs", "Scripts/Presentation/Rendering/BattleTerrain.cs", "Scripts/Presentation/Rendering/EnvironmentArt.cs",
+    "Scripts/Presentation/Battle/World/DestructionFeedbackView.cs", "Scripts/Presentation/Shared/DestructionDrawing.cs",
+    "Scripts/Presentation/Rendering/EffectGround.cs", "Scripts/Presentation/Battle/World/MissileDefenseView.cs",
+    "Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs", "Scripts/Presentation/Rendering/CruiseMissileDrawing.cs",
+    "Scripts/Presentation/Battle/World/SiegeView.cs", "Scripts/Presentation/Battle/Powers/WarheadUI.cs",
+    "Scripts/Presentation/Rendering/MovementFeedbackCache.cs", "Scripts/Presentation/Battle/World/MovementFeedbackView.cs",
+    "Scripts/Presentation/Rendering/ConstructionDrawing.cs", "Scripts/Presentation/Rendering/BattleRenderAdapter.cs",
+    "Scripts/Presentation/Battle/Commands/BuildingPicking.cs",
+    "Scripts/Presentation/Rendering/HealthOverlays.cs",
+    "Scripts/Main.cs", "Scripts/Presentation/Rendering/TerrainGeometryCache.cs",
+    "Scripts/Presentation/Rendering/CityDistrictLayout.cs", "Scripts/Presentation/Rendering/CoastPresentation.cs",
+    "Scripts/Presentation/Battle/World/NavalMovementView.cs",
+    "Scripts/Core/Maps.cs", "Scripts/Core/WorldAtlas.cs", "Scripts/Core/OfficePlot.cs", "Scripts/Presentation/Rendering/LandscapeRenderer.cs", "Scripts/Presentation/Rendering/BattleTerrain.cs", "Scripts/Presentation/Rendering/EnvironmentArt.cs",
     "Scripts/Presentation/Shared/TerrainPalette.cs", "Scripts/Presentation/Lobby/MapScenicPreviews.cs",
     "Scripts/Presentation/Rendering/FactionArt.cs", "Scripts/Presentation/Battle/Economy/EconomyUI.cs",
+    "Scripts/Presentation/Rendering/FactionAircraftAtlas.cs",
+    "Scripts/Presentation/Rendering/FactionHarvesterAtlas.cs", "Scripts/Presentation/Rendering/FactionRepairAtlas.cs",
+    "Scripts/Presentation/Rendering/FactionArtilleryAtlas.cs", "Scripts/Presentation/Rendering/DefenseTurretDrawing.cs",
     "Scripts/Presentation/Shared/EffectArt.cs", "Scripts/Presentation/Shared/OrderedQuadBatch.cs",
     "Scripts/Presentation/Battle/World/AirWarfareView.cs", "Scripts/Presentation/Rendering/BattleRenderer.cs",
     "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
@@ -28,6 +42,14 @@ sources = [
 sources = [path for path in sources if (root / path).exists()]
 sources += [path.relative_to(root).as_posix() for path in (root / "Assets").rglob("*.png")
             if preview_dir not in path.parents]
+sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Terrain/Landscape").glob("*.json")]
+# Compression changes visible pixels even when source PNGs are unchanged; masks
+# affect scenery occlusion. Neither change may silently reuse old preview evidence.
+sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Terrain/Landscape").glob("*.png.import")]
+sources += ["Assets/Terrain/Landscape/buildings-mask.res"]
+sources += ["Scripts/Presentation/Rendering/FactionTankAtlas.cs", "Scripts/Presentation/Rendering/WeaponFeedback.cs", "Scripts/Presentation/Rendering/DirectionalAtlas.cs"]
+sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Factions").glob("*/*/atlas-v1.json")]
+sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Factions").glob("*/*/sprite-v1.json")]
 sources.sort()
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--record", action="store_true")

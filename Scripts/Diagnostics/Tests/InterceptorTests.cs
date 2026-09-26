@@ -19,7 +19,7 @@ public static class InterceptorTests
         var leftJet=ridge.Spawn(0,Kind.Kestrel,new(8,8));var rightJet=ridge.Spawn(1,Kind.Kestrel,new(12,8));
         ridge.RefreshVision();
         check(!ridge.ClearShot(leftJet.Position,rightJet.Position)&&ridge.ClearWeaponLine(leftJet,rightJet),"air-to-air weapon line clears ground ridge");
-        check(BattleObservation.TargetsInRange(ridge,leftJet)==1&&BattleObservation.IncomingThreats(ridge,leftJet)==1,"air combat and AI range/threat facts agree across ridge");
+        check(BattleObservation.TargetsInRange(ridge,leftJet)==1&&BattleObservation.IncomingThreats(ridge,leftJet)==1&&BattleObservation.HasIncomingThreat(ridge,leftJet),"air combat and AI range/threat facts agree across ridge");
         ridge.Tick(.1f);
         // The requirement is that both jets take real damage, not that the number is 24: a hardcoded
         // value silently pins the global lethality scale and fails the moment it is tuned.

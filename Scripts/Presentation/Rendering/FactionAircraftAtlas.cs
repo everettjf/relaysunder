@@ -72,7 +72,7 @@ public partial class Main
         var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            atlas.Region(frame));
+            atlas.Region(frame),NightUnitLight);
         if(infantry){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float artScale=atlas.LogicalSize/80;
@@ -85,11 +85,20 @@ public partial class Main
         DrawMultiline(aircraftStripeLines,owner,1.7f,false);
         return true;
     }
+    // Directional metadata uses the same frame selection as the body sprite.
+    private Vector2 AirWeaponMuzzleOffset(Kind kind,Vector2 heading,Faction faction)
+    {
+        if(factionAircraftAtlasEnabled&&factionRenderedBodies.TryGetValue((faction,kind),out var atlas)&&atlas.MuzzleOffsets is {} muzzles)
+            return muzzles[TankDirectionIndex(heading,atlas.Directions)];
+        var forward=new Vector2(heading.X-heading.Y,(heading.X+heading.Y)*.57f).Normalized();
+        if(forward.LengthSquared()<.1f)forward=Vector2.Right;
+        return forward*(kind==Kind.Marauder?11:23*.85f);
+    }
     private Vector2 AircraftMuzzleOffset(Vector2 heading,Faction faction)
     {
         var atlas=factionAircraftAtlases[faction];
         var facing=Vector2.FromAngle(TankDirectionIndex(heading,atlas.Directions)*Mathf.Tau/atlas.Directions);
-        return TankArtPoint(facing,16,0)*(atlas.LogicalSize/80);
+        return atlas.MuzzleOffsets is {} muzzles?muzzles[TankDirectionIndex(heading,atlas.Directions)]:TankArtPoint(facing,16,0)*(atlas.LogicalSize/80);
     }
     private bool DrawFactionAircraft(Unit unit,Vector2 position,Color owner)
     {
@@ -98,7 +107,7 @@ public partial class Main
         var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
-            atlas.Region(frame));
+            atlas.Region(frame),NightUnitLight);
         // Dynamic attachments must use the same quantized pose and scale as the rendered body.
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float artScale=atlas.LogicalSize/80;
@@ -120,7 +129,7 @@ public partial class Main
                 aircraftRotorLines[segment]=P(-d.X,side*9.82f-d.Y,3);
                 aircraftRotorLines[segment+1]=P(d.X,side*9.82f+d.Y,3);
             }
-            DrawMultiline(aircraftRotorLines,new Color(.67f,.76f,.79f,.6f),1,false);
+            DrawMultiline(aircraftRotorLines,new Color(.67f,.76f,.79f,.6f)*NightUnitLight,1,false);
         }
         else if(unit.Faction==Faction.Veil)
         {

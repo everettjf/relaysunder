@@ -1,0 +1,52 @@
+{
+  "candidate": {
+    "Id": 264,
+    "Owner": 2,
+    "Kind": "Tank",
+    "Start": 777.9983,
+    "End": 960.98694,
+    "Seconds": 182.98865,
+    "X": 108.42906,
+    "Y": 48.660713,
+    "GoalX": 105.599976,
+    "GoalY": 190.66766,
+    "Action": "advance",
+    "Reason": "Standing mission: retarget surviving enemy core",
+    "Path": 1,
+    "Hp": 220
+  },
+  "hash": 3380651357679887180,
+  "Time": 960.98694,
+  "next": [
+    {
+      "x": 107,
+      "y": 49,
+      "endpointClear": true,
+      "segmentClear": true
+    }
+  ],
+  "neighbors": [
+    {
+      "Id": 277,
+      "Team": 2,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 154,
+      "x": 106.83895,
+      "y": 49.26374,
+      "Action": "advance",
+      "path": 1
+    },
+    {
+      "Id": 291,
+      "Team": 2,
+      "kind": "Tank",
+      "Building": false,
+      "Hp": 220,
+      "x": 107.09353,
+      "y": 47.582024,
+      "Action": "advance",
+      "path": 1
+    }
+  ]
+}

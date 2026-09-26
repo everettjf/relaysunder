@@ -1,4 +1,4 @@
-// CoreAlert.cs — 根据核心受威胁状态更新警报界面。
+// CoreAlert.cs — 根据本地玩家核心受威胁状态更新警报界面并清理会话缓存。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：Update、SetupCoreAlert、UpdateCoreAlert。
@@ -12,9 +12,12 @@ public sealed class CoreDamageAlert
     private Simulation? world;
     private float previousHp,visibleUntil,nextSoundAt;
     public bool Visible(Simulation sim)=>world==sim&&!sim.Finished&&sim.Time<visibleUntil;
+    // Presentation lifecycle reset; releases the previous world reference and
+    // prevents damage/cooldown history from carrying into another session.
+    public void Reset(){world=null;previousHp=visibleUntil=nextSoundAt=0;}
     public bool Update(Simulation sim)
     {
-        if(sim.LocalHumanOwner is not { } owner)return false;
+        if(sim.LocalHumanOwner is not { } owner){Reset();return false;}
         float hp=sim.Base(owner).Hp;
         if(world!=sim){world=sim;previousHp=hp;visibleUntil=nextSoundAt=0;return false;}
         bool damaged=hp<previousHp;previousHp=hp;
@@ -24,7 +27,7 @@ public sealed class CoreDamageAlert
         nextSoundAt=sim.Time+12;return true;
     }
 }
-// 本分文件负责：根据核心受威胁状态更新警报界面；与同名 partial 类型共享状态。
+// 本分文件负责：根据本地玩家核心受威胁状态更新警报界面并清理会话缓存；与同名 partial 类型共享状态。
 public partial class Main
 {
     private readonly CoreDamageAlert coreDamageAlert=new();
@@ -36,9 +39,9 @@ public partial class Main
     {
         coreAlertButton=ButtonAt(ui,"CORE UNDER ATTACK / Locate",new(22,74),new(156,20),()=>
         {
-            if(running&&!sim.Finished)
+            if(running&&!sim.Finished&&!IsParticipantSpectator&&sim.LocalHumanOwner is { } owner)
             {
-                camera.Offset+=battleCenter-Project(sim.Base(LocalOwner).Position);
+                camera.Offset+=battleCenter-Project(sim.Base(owner).Position);
                 if(homeThreat!=HomeThreat.None)lastEvent=DefenseGuidance.Counter(homeThreat);
             }
         });
@@ -50,14 +53,23 @@ public partial class Main
         coreAlertButton.TooltipText=Loc.T("Your command core is taking damage. Click to center the battlefield on it.");
         coreAlertButton.Visible=false;
     }
+    // Game-thread UI state belongs only to the active local player. Observing a
+    // participant seat (including participant replay) does not make it the player's base.
+    private void ResetCoreAlerts()
+    {
+        coreDamageAlert.Reset();threatWorld=null;homeThreat=HomeThreat.None;
+        nextThreatCheck=nextThreatSound=0;
+        if(coreAlertButton!=null)coreAlertButton.Visible=false;
+    }
     private void UpdateCoreAlert()
     {
-        if(!running){coreAlertButton.Visible=false;return;}
+        if(!running||sim.Finished||IsParticipantSpectator||sim.LocalHumanOwner is not { } owner)
+        {ResetCoreAlerts();return;}
         bool sound=coreDamageAlert.Update(sim);
         if(threatWorld!=sim){threatWorld=sim;homeThreat=HomeThreat.None;nextThreatCheck=nextThreatSound=0;}
         if(sim.Time>=nextThreatCheck)
         {
-            var previous=homeThreat;homeThreat=DefenseGuidance.Observe(sim,0);nextThreatCheck=sim.Time+.5f;
+            var previous=homeThreat;homeThreat=DefenseGuidance.Observe(sim,owner);nextThreatCheck=sim.Time+.5f;
             if(homeThreat!=HomeThreat.None&&homeThreat!=previous&&sim.Time>=nextThreatSound)
             {sound=true;nextThreatSound=sim.Time+12;}
         }

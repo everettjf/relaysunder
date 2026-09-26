@@ -1,0 +1,343 @@
+{
+  "before": [
+    {
+      "capacity": 32,
+      "owners": 6,
+      "linearTargets": false,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 192,
+      "maximumMobile": 221,
+      "meanMs": 4.588667111111111,
+      "meanAiMs": 0.7282574999999994,
+      "meanSimulationMs": 3.8604096111111112,
+      "p95Ms": 5.9712,
+      "p99Ms": 6.5552,
+      "maxMs": 8.4274,
+      "over33msPercent": 0,
+      "allocatedBytes": 550168104,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 18877152,
+          "residentBytes": 235945984,
+          "pendingPaths": 192,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 28628088,
+          "residentBytes": 237764608,
+          "pendingPaths": 0,
+          "PathSearches": 697,
+          "PathExpansions": 59314
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 21586664,
+          "residentBytes": 237977600,
+          "pendingPaths": 0,
+          "PathSearches": 1294,
+          "PathExpansions": 65790
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 21048216,
+          "residentBytes": 238059520,
+          "pendingPaths": 0,
+          "PathSearches": 2355,
+          "PathExpansions": 67401
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 24431360,
+          "residentBytes": 238125056,
+          "pendingPaths": 0,
+          "PathSearches": 4049,
+          "PathExpansions": 73604
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 20822200,
+          "residentBytes": 238141440,
+          "pendingPaths": 0,
+          "PathSearches": 6056,
+          "PathExpansions": 80064
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 27857152,
+          "residentBytes": 238141440,
+          "pendingPaths": 0,
+          "PathSearches": 7146,
+          "PathExpansions": 82181
+        }
+      ],
+      "damage": 68551.805,
+      "hash": 6306140065037514085
+    },
+    {
+      "capacity": 64,
+      "owners": 6,
+      "linearTargets": false,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 384,
+      "maximumMobile": 384,
+      "meanMs": 13.181843222222225,
+      "meanAiMs": 1.8216193333333328,
+      "meanSimulationMs": 11.360223888888893,
+      "p95Ms": 15.8305,
+      "p99Ms": 17.7289,
+      "maxMs": 23.7,
+      "over33msPercent": 0,
+      "allocatedBytes": 1008084104,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 26217552,
+          "residentBytes": 240926720,
+          "pendingPaths": 384,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 16967456,
+          "residentBytes": 242204672,
+          "pendingPaths": 0,
+          "PathSearches": 1357,
+          "PathExpansions": 122096
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 20090744,
+          "residentBytes": 242286592,
+          "pendingPaths": 0,
+          "PathSearches": 2832,
+          "PathExpansions": 140674
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 21300048,
+          "residentBytes": 242270208,
+          "pendingPaths": 0,
+          "PathSearches": 4312,
+          "PathExpansions": 145716
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 22470336,
+          "residentBytes": 242270208,
+          "pendingPaths": 0,
+          "PathSearches": 6774,
+          "PathExpansions": 162705
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 23763944,
+          "residentBytes": 242319360,
+          "pendingPaths": 4,
+          "PathSearches": 9314,
+          "PathExpansions": 179998
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 23907032,
+          "residentBytes": 242270208,
+          "pendingPaths": 0,
+          "PathSearches": 11187,
+          "PathExpansions": 186260
+        }
+      ],
+      "damage": 133012.02,
+      "hash": 3416002413724641235
+    }
+  ],
+  "after": [
+    {
+      "capacity": 32,
+      "owners": 6,
+      "linearTargets": false,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 192,
+      "maximumMobile": 221,
+      "meanMs": 4.392783666666671,
+      "meanAiMs": 0.7051338333333333,
+      "meanSimulationMs": 3.6876498333333374,
+      "p95Ms": 5.7024,
+      "p99Ms": 6.3219,
+      "maxMs": 9.1385,
+      "over33msPercent": 0,
+      "allocatedBytes": 553544080,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 19933008,
+          "residentBytes": 236158976,
+          "pendingPaths": 192,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 19207080,
+          "residentBytes": 237862912,
+          "pendingPaths": 0,
+          "PathSearches": 697,
+          "PathExpansions": 59314
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 24495712,
+          "residentBytes": 238059520,
+          "pendingPaths": 0,
+          "PathSearches": 1294,
+          "PathExpansions": 65790
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 23951776,
+          "residentBytes": 238141440,
+          "pendingPaths": 0,
+          "PathSearches": 2355,
+          "PathExpansions": 67401
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 27320712,
+          "residentBytes": 238206976,
+          "pendingPaths": 0,
+          "PathSearches": 4049,
+          "PathExpansions": 73604
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 24083480,
+          "residentBytes": 238206976,
+          "pendingPaths": 0,
+          "PathSearches": 6056,
+          "PathExpansions": 80064
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 20618352,
+          "residentBytes": 238206976,
+          "pendingPaths": 0,
+          "PathSearches": 7146,
+          "PathExpansions": 82181
+        }
+      ],
+      "damage": 68551.805,
+      "hash": 6306140065037514085
+    },
+    {
+      "capacity": 64,
+      "owners": 6,
+      "linearTargets": false,
+      "measuredTicks": 1800,
+      "warmupTicks": 120,
+      "minimumMobile": 384,
+      "maximumMobile": 384,
+      "meanMs": 12.952980944444436,
+      "meanAiMs": 1.7961683888888962,
+      "meanSimulationMs": 11.15681255555554,
+      "p95Ms": 15.289,
+      "p99Ms": 17.0911,
+      "maxMs": 19.2355,
+      "over33msPercent": 0,
+      "allocatedBytes": 1011856800,
+      "memory": [
+        {
+          "tick": 0,
+          "gameSeconds": 0.033333335,
+          "managedBytes": 20819248,
+          "residentBytes": 241025024,
+          "pendingPaths": 384,
+          "PathSearches": 27,
+          "PathExpansions": 1068
+        },
+        {
+          "tick": 300,
+          "gameSeconds": 10.033354,
+          "managedBytes": 22472016,
+          "residentBytes": 242335744,
+          "pendingPaths": 0,
+          "PathSearches": 1357,
+          "PathExpansions": 122096
+        },
+        {
+          "tick": 600,
+          "gameSeconds": 20.033371,
+          "managedBytes": 16345368,
+          "residentBytes": 242466816,
+          "pendingPaths": 0,
+          "PathSearches": 2832,
+          "PathExpansions": 140674
+        },
+        {
+          "tick": 900,
+          "gameSeconds": 30.033218,
+          "managedBytes": 18597536,
+          "residentBytes": 242450432,
+          "pendingPaths": 0,
+          "PathSearches": 4312,
+          "PathExpansions": 145716
+        },
+        {
+          "tick": 1200,
+          "gameSeconds": 40.033066,
+          "managedBytes": 18698664,
+          "residentBytes": 242450432,
+          "pendingPaths": 0,
+          "PathSearches": 6774,
+          "PathExpansions": 162705
+        },
+        {
+          "tick": 1500,
+          "gameSeconds": 50.032913,
+          "managedBytes": 20320936,
+          "residentBytes": 242483200,
+          "pendingPaths": 4,
+          "PathSearches": 9314,
+          "PathExpansions": 179998
+        },
+        {
+          "tick": 1800,
+          "gameSeconds": 60.03276,
+          "managedBytes": 20445392,
+          "residentBytes": 242434048,
+          "pendingPaths": 0,
+          "PathSearches": 11187,
+          "PathExpansions": 186260
+        }
+      ],
+      "damage": 133012.02,
+      "hash": 3416002413724641235
+    }
+  ],
+  "qualification": "Concurrent workloads differ; equality evidence, not isolated timing comparison"
+}
