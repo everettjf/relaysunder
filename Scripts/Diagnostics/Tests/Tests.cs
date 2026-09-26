@@ -22,6 +22,7 @@ public static class Tests
         try
         {
             MapEditorTests.Run(Check);
+            await MapAiTests.Run(Check);
             SnapshotIsolationTests.Run(Check);
             ComponentBoundaryTests.Run(Check);
             BattleCommandTests.Run(Check);

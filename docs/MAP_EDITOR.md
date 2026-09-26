@@ -38,3 +38,24 @@
 自定义地图存档使用版本 10，内嵌完整地图内容；回放起始快照沿用相同协议。删除或修改外部地图文件不会改变旧存档和回放。世界构造、编辑导出和快照分别深复制地图数组；自定义世界哈希包含固定字段顺序的地图内容哈希。旧内置存档继续使用原有版本、编号和地形 revision。
 
 验证入口：完整 `--self-test` 包含 `MapEditorTests`；原生 `--map-editor-audit --capture-dir=.build-cache/map-editor-captures` 检查画布手势、撤销重做、河流渡口试玩、返回草稿和双语布局并输出截图。无头测试不能代替截图审阅。
+
+## AI 辅助创作
+
+点击工具栏 **AI 助手**，配置服务地址与模型，可读取模型列表或直接填写模型名称：
+
+| 服务 | 地址示例 | 协议 |
+| --- | --- | --- |
+| Ollama | `http://127.0.0.1:11434` | `/api/chat`，模型列表 `/api/tags` |
+| OpenAI-compatible | `https://api.openai.com/v1` 或供应商的兼容地址 | `/chat/completions`，模型列表 `/models` |
+
+兼容服务支持 Bearer API key；无鉴权本地服务可留空。远程地址要求 HTTPS，本机回环地址允许 HTTP。填写完整的 chat endpoint 时会自动归一化。JSON mode 默认开启；供应商不支持时可关闭，回复仍必须符合地图 JSON 编辑协议。模型列表不可用时可手动填模型名称。
+
+选择 **修改当前地图** 或 **生成全新布局**，描述需求，例如：“保留出生点，在中央加入南北向河流，留两处四格宽渡口，矿点左右对称。”生成新布局保留地图尺寸和身份，清空旧地形、道路、景物和矿点，要求模型重新布置资源。
+
+提示词和地图布局会发送到所配置的服务。回复先生成独立候选地图，界面并排显示原图和提案，列出模型摘要与实际校验问题。错误阻止应用；警告仍需作者试玩确认。点击 **应用提案** 才修改草稿，整份提案可以一次撤销。关闭助手、丢弃提案或替换地图会取消请求；地图版本变化后拒绝旧回复。
+
+密钥只驻留内存，关闭助手、取消或更换服务地址时清空；不读取战斗 AI 凭据。`user://maps/ai-settings.json` 只保存服务类型、地址、模型、JSON mode 和超时。网络响应限制为 1 MiB，提案限制 256 项操作，默认超时 180 秒，可调至 600 秒；不自动重试。模型只能提交受限地图编辑动作，不能执行代码、写文件或控制对局。
+
+协议依据：[Ollama Chat](https://docs.ollama.com/api/chat)、[Ollama 模型列表](https://docs.ollama.com/api/tags)、[OpenAI JSON mode](https://developers.openai.com/api/docs/guides/structured-outputs)。这里的 OpenAI-compatible 指 Chat Completions 兼容接口。
+
+`MapAiPlan` 编译提案，`MapAiCoordinator` 在游戏线程管理版本与应用，`MapAiClient` 只负责网络字符串传输；`MapAiTests` 使用内存 HTTP handler 验证两种协议，不依赖真实服务或密钥。

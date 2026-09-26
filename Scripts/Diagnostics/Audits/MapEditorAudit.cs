@@ -58,10 +58,24 @@ public partial class Main
             DisplayServer.WindowSetSize(new(1280,720));await Settle();
             Check(editor.Size.X<=ScreenSize.X+1&&editor.Size.Y<=ScreenSize.Y+1,"editor fits 1280 by 720");
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-small");
+            var aiHash=editor.Session.Document.ContentHash();
+            var fake=new MapAiTests.FakeClient();editor.AiClientFactory=(_,_)=>fake;
+            Press("AI assistant");await Settle();
+            var aiWindow=editor.GetChildren().OfType<Window>().Single(w=>w.Title==Loc.T("AI map assistant"));
+            Descendants(aiWindow).OfType<TextEdit>().First(t=>t.Editable).Text="Create twin lakes";
+            Press("Generate proposal");fake.Completion.SetResult(MapAiTests.Reply);await Settle();
+            Check(editor.Session.Document.ContentHash()==aiHash,"AI preview preserves original");
+            SaveEffectShot(aiWindow.GetViewport().GetTexture().GetImage(),"map-editor-ai-en");
+            Check(!Descendants(aiWindow).OfType<Button>().First(b=>b.Text==Loc.T("Apply proposal")).Disabled,"valid AI proposal enables apply");
+            Press("Apply proposal");Check(editor.Session.Document.ContentHash()!=aiHash,"AI apply changes map");
+            aiWindow.EmitSignal(Window.SignalName.CloseRequested);Press("Undo");Check(editor.Session.Document.ContentHash()==aiHash,"AI application is one undo step");
             editor.Hide();ui.RemoveChild(editor);editor.QueueFree();mapEditor=null;
             Loc.SetLanguage(GameLanguage.SimplifiedChinese);ShowMapEditor();mapEditor!.StorageDirectory=System.IO.Path.GetFullPath(".build-cache/map-editor-audit");await Settle();
             Check(mapEditor.Size.Y<=ScreenSize.Y+1,"Chinese editor fits 720p");
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-zh");
+            Press("AI assistant");await Settle();
+            var chineseAi=mapEditor.GetChildren().OfType<Window>().Single(w=>w.Title==Loc.T("AI map assistant"));
+            SaveEffectShot(chineseAi.GetViewport().GetTexture().GetImage(),"map-editor-ai-zh");
             GD.Print("MAP_EDITOR_AUDIT_OK");GetTree().Quit();
         }
         catch(Exception e){GD.PrintErr("MAP_EDITOR_AUDIT_FAILED "+e);GetTree().Quit(1);}

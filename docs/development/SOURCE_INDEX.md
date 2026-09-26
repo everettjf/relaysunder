@@ -1,11 +1,13 @@
 # 逐文件源码索引
 
-覆盖游戏与独立测试项目的 493 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
+覆盖游戏与独立测试项目的 498 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
 
 ## Scripts/Application
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Application/MapEditing/MapAiCoordinator.cs](../../Scripts/Application/MapEditing/MapAiCoordinator.cs) | 捕获请求版本，异步传输结束后由游戏线程领取并编译地图提案 | Start、Poll、Apply |
+| [Scripts/Application/MapEditing/MapAiPlan.cs](../../Scripts/Application/MapEditing/MapAiPlan.cs) | 定义模型的有限地图编辑协议，严格解析后在独立草稿上编译提案 | Compile、CreatePrompt |
 | [Scripts/Application/MapEditing/MapPlayability.cs](../../Scripts/Application/MapEditing/MapPlayability.cs) | 复用模拟地形与高差规则检查自定义地图 | Check、CreateWorld |
 | [Scripts/Application/MapEditing/MapEditorSession.cs](../../Scripts/Application/MapEditing/MapEditorSession.cs) | 管理地图草稿、笔画事务和撤销重做 | Paint、Commit、Undo、Export |
 | [Scripts/Application/AI/AgentSession.cs](../../Scripts/Application/AI/AgentSession.cs) | 把单个参与者的可见世界转成有限候选动作，并校验外部代理提交 | Observe、DecisionStateKey、HasVisibleThreat、Submit |
@@ -75,6 +77,7 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Diagnostics/Tests/MapAiTests.cs](../../Scripts/Diagnostics/Tests/MapAiTests.cs) | AI 地图提案隔离、版本拒绝、取消及双协议传输回归 | Run |
 | [Scripts/Diagnostics/Audits/MapEditorAudit.cs](../../Scripts/Diagnostics/Audits/MapEditorAudit.cs) | 原生编辑手势、试玩返回与双语截图审计 | AuditMapEditor |
 | [Scripts/Diagnostics/Tests/MapEditorTests.cs](../../Scripts/Diagnostics/Tests/MapEditorTests.cs) | 自定义地图保存、编辑与回放回归 | Run |
 | [Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs](../../Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs) | 验证办公楼容量、进出、战斗、迷雾、存档与回放 | Run |
@@ -266,6 +269,7 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Infrastructure/Maps/MapAiClient.cs](../../Scripts/Infrastructure/Maps/MapAiClient.cs) | 地图创作专用 Ollama / OpenAI-compatible 传输与无密钥设置 | Complete、Models |
 | [Scripts/Infrastructure/Maps/CustomMapStore.cs](../../Scripts/Infrastructure/Maps/CustomMapStore.cs) | 地图 JSON、内容摘要与原子备份恢复 | Encode、Decode、Write、ReadWithBackup |
 | [Scripts/Infrastructure/Agents/AgentHttpServer.cs](../../Scripts/Infrastructure/Agents/AgentHttpServer.cs) | 把外部 HTTP 请求排队交给游戏线程，并返回观察与动作回执 | AgentHttpServer、Accept、Handle、Reply |
 | [Scripts/Infrastructure/Models/JevClient.cs](../../Scripts/Infrastructure/Models/JevClient.cs) | 实现 Jev 选择服务的 HTTP 请求、响应和取消 | JevClient、Choose |
@@ -293,6 +297,7 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Presentation/MapEditor/MapEditorAi.cs](../../Scripts/Presentation/MapEditor/MapEditorAi.cs) | 地图 AI 连接设置、只读提案预览及显式应用 | OpenAi、PollAi |
 | [Scripts/Presentation/MapEditor/MapEditorHost.cs](../../Scripts/Presentation/MapEditor/MapEditorHost.cs) | 连接菜单、编辑器和独立试玩世界 | ShowMapEditor |
 | [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
 | [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |

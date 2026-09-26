@@ -59,6 +59,7 @@ public partial class MapEditorView : PanelContainer
         toolbar.AddChild(Button("Undo",()=>{Canvas.Finish();Session.Undo();Sync();}));
         toolbar.AddChild(Button("Redo",()=>{Session.Redo();Sync();}));
         toolbar.AddChild(Button("Validate",Validate));
+        toolbar.AddChild(Button("AI assistant",OpenAi));
         toolbar.AddChild(Button("Test map",Test));
         toolbar.AddChild(Button("Close",()=>{Canvas.Finish();ApplyProperties();if(Recover())Closed?.Invoke();}));
         var templateRow=new HBoxContainer();column.AddChild(templateRow);
@@ -116,6 +117,7 @@ public partial class MapEditorView : PanelContainer
     private Vector2I SizePreset()=>sizes.Selected switch{1=>new(160,120),2=>new(240,180),3=>new(320,240),_=>new(96,72)};
     private void Replace(CustomMap document,string? source)
     {
+        CancelAi();
         Session=new MapEditorSession(document); Session.Changed+=()=>{pendingAutosave=true;autosaveAt=0;Canvas.QueueRedraw();};
         Canvas.Session=Session;path=source;pendingAutosave=false;issues.Clear();problems.Clear();Sync();Canvas.Fit();
     }
@@ -177,6 +179,7 @@ public partial class MapEditorView : PanelContainer
     }
     public override void _Process(double delta)
     {
+        PollAi();
         if(!Visible||!pendingAutosave)return;
         autosaveAt+=delta;if(autosaveAt>=2){Canvas.Finish();ApplyProperties();if(Recover())status.Text=T("Recovery draft saved.");autosaveAt=0;}
     }
@@ -201,7 +204,7 @@ public partial class MapEditorView : PanelContainer
     }
     public void HandleShortcut(InputEvent e)
     {
-        if(files.Visible||confirm.Visible)return;
+        if(files.Visible||confirm.Visible||aiWindow?.Visible==true)return;
         if(e is not InputEventKey k||!k.Pressed||k.Echo||!(k.CtrlPressed||k.MetaPressed))return;
         if(k.Keycode==Key.S){Save(k.ShiftPressed);GetViewport().SetInputAsHandled();}
         if(k.Keycode==Key.Z){Canvas.Finish();if(k.ShiftPressed)Session.Redo();else Session.Undo();Sync();GetViewport().SetInputAsHandled();}

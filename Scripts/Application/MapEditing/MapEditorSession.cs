@@ -46,6 +46,15 @@ public sealed class MapEditorSession
     {
         Begin(); Document = Document with { Definition = Document.Definition with { Name = name, Description = description, Style = style } }; Commit();
     }
+    /// <summary>游戏线程应用已预览提案；版本变化拒绝覆盖，整份地图作为一个可撤销事务。</summary>
+    public bool ApplyProposal(CustomMap proposal, int expectedRevision)
+    {
+        if (Revision != expectedRevision || proposal.Id != Document.Id) return false;
+        proposal.ValidateStructure();
+        var copy=proposal.DeepCopy();
+        Begin();Document=copy;Commit();return true;
+    }
+
     public void SetPlayers(int count)
     {
         if (count < 2 || count > 6 || count == Document.Definition.Players) return;
