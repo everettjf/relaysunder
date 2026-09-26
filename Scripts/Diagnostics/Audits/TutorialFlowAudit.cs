@@ -1,6 +1,6 @@
 // TutorialFlowAudit.cs — 逐阶段验证教学完成流程。
 // 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
-// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 使用方式：在开发构建中通过已登记入口运行；RA7_TUTORIAL_MAP_RANGE=start:end 可让独立进程覆盖连续地图段。
 // 阅读入口：AuditTutorialFlow。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
@@ -18,7 +18,17 @@ public partial class Main
         {
             pauseWhenUnfocused=false;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
-            for(int map=0;map<Maps.All.Length;map++)for(int faction=0;faction<Factions.Playable.Count;faction++)
+            int firstMap=0,lastMap=Maps.All.Length;
+            // Separate processes can cover disjoint map ranges while keeping each real training flow intact.
+            var mapRange=System.Environment.GetEnvironmentVariable("RA7_TUTORIAL_MAP_RANGE");
+            if(!string.IsNullOrEmpty(mapRange))
+            {
+                var endpoints=mapRange.Split(':');
+                if(endpoints.Length!=2||!int.TryParse(endpoints[0],out firstMap)||!int.TryParse(endpoints[1],out lastMap)||
+                   firstMap<0||lastMap<=firstMap||lastMap>Maps.All.Length)
+                    throw new ArgumentException("RA7_TUTORIAL_MAP_RANGE must be start:end within the map catalog");
+            }
+            for(int map=firstMap;map<lastMap;map++)for(int faction=0;faction<Factions.Playable.Count;faction++)
             {
                 mapChoice.Select(map);factionChoice.Select(faction);UpdateMenuStartHint();
                 if(!menuStartHint.Text.Contains(Loc.T(Factions.FromChoice(faction).ToString())))throw new Exception("Training start summary describes wrong faction");
@@ -72,7 +82,7 @@ public partial class Main
                 // Drain UI updates between cases instead of queueing 33 complete matches in one frame.
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
-            GD.Print($"TUTORIAL_FLOW_OK: {Maps.All.Length*Factions.Playable.Count} map/faction cases, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
+            GD.Print($"TUTORIAL_FLOW_OK: {(lastMap-firstMap)*Factions.Playable.Count} map/faction cases, maps {firstMap}:{lastMap}, ordinary resources, actual command/placement/recruit handlers, paid construction/production, delivery, relay capture and rules delegation");
             await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();
         }
         catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}

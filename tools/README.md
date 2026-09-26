@@ -25,6 +25,7 @@
 | [laya_server.py](laya_server.py) | 提供本地 Laya MLX 到 Jev 协议的桥接 | 先读 compact_state、select_options 和 make_handler；依赖及启动步骤见 docs/LAYA_LOCAL.md |
 | [package_macos.py](package_macos.py) | 打包已经验证的本地 macOS 导出和声明文件 | 先读参数和构建身份检查；会生成归档，导出、签名和发布各有独立入口 |
 | [package_windows.py](package_windows.py) | 打包 Windows 交叉导出的文件 | 先读参数和文件清单；结构检查不能代替 Windows 机器上的运行验证 |
+| [package_windows_store.ps1](package_windows_store.ps1) | 将 Windows 生产导出封装为 MSIX 候选包 | 需 Windows SDK 与 Partner Center 身份；独立解包核对全部文件，详见 [商店指南](../docs/WINDOWS_STORE.md) |
 | [prepare_app_icon.py](prepare_app_icon.py) | 在 macOS 图标网格中合成应用图标并检查尺寸 | 先读 grid_problems、verify 和 compose；输入输出及依赖以命令参数为准 |
 | [prepare_icon_alpha.py](prepare_icon_alpha.py) | 提取选定图标的外部透明边界 | 先读固定输入输出路径与边缘连通遍历；脚本会生成图像，不是只读校验器 |
 | [probe_ai_schema.py](probe_ai_schema.py) | 把已记录模型请求重新发送到本地服务以比较格式 | 先读参数和请求变体；输入含 AI_REQUEST_PAYLOAD 的开发日志，会实际调用模型服务 |
@@ -63,7 +64,7 @@
 | 文件 | 用途与边界 |
 | --- | --- |
 | [run_macos_audit.command](run_macos_audit.command) | 启动原生审计；按参数选择场景，保留输出日志。 |
-| [verify_windows_runtime.ps1](verify_windows_runtime.ps1) | 随解压后的 Windows 测试包运行；执行无头测试，原生显示和完整对局另验。 |
+| [verify_windows_runtime.ps1](verify_windows_runtime.ps1) | 随解压后的 Windows 包运行生产版启动/退出烟雾测试；`-Diagnostics` 仅用于带诊断代码的导出。 |
 | [encode_godot_movie.swift](encode_godot_movie.swift) | 把 Godot AVI 指定帧编码为 MP4；输出同名文件会被替换。 |
 | [根启动入口](../run) / [macOS 启动器](../run-macos.command) | 构建、导入、启动；Godot 路径可通过 RA7_GODOT 覆盖。 |
 | [Laya 启动器](../run-laya-macos.command) | 启动本地模型桥接，先完成模型环境准备。 |
