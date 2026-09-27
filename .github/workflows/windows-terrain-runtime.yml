@@ -76,6 +76,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows Godot import failed' }
           $import = Get-Content "$env:RUNNER_TEMP\godot-import.log" -Raw
           if ($import -match 'ERROR:|SCRIPT ERROR:') { throw 'Windows Godot import reported an error' }
+      - name: Verify one-click Windows launcher
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./run-windows.ps1 --headless --quit-after 15
+          if ($LASTEXITCODE -ne 0) { throw 'Windows source launcher failed' }
       - name: Run terrain, replay and UI audits on Windows
         shell: pwsh
         run: |

@@ -18,6 +18,7 @@ public static partial class BrandDataMigration
 
     public static void CopyLegacyUserData()
     {
+        if(DistributionPolicy.MacAppStore)return;
         try
         {
             string current=OS.GetUserDataDir();

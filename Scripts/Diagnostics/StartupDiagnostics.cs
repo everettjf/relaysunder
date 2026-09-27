@@ -159,6 +159,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--superweapon-audit")){SetProcess(false);_=AuditSuperweapon();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--effects-audit")){_=AuditEffects();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--unit-draw-benchmark")){_=AuditUnitDrawBenchmark();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--mac-store-audit")){_=AuditMacStore();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--map-editor-audit")){_=AuditMapEditor();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-capture")){_=AuditUiCapture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-glyph-audit")){_=AuditUiGlyphs();return true;}

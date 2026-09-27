@@ -1,5 +1,5 @@
 #!/bin/sh
-# run — 统一的 macOS 源码启动入口。
+# run — 统一的 macOS / Windows 源码启动入口。
 # 学习与使用：从帮助分支读起，再进入 run-macos.command；原样传递 Godot 参数。
 # 相关指南：CONTRIBUTING.md、tools/README.md。
 
@@ -7,11 +7,15 @@ set -eu
 case "${1-}" in
   -h|--help)
     echo 'Usage: ./run [Godot arguments]'
-    echo 'Build and launch Orbiraze from source on macOS.'
+    echo 'Build and launch Orbiraze from source on macOS or Windows (run.cmd).'
     echo 'Requires the .NET SDK and Godot 4.7.2 .NET.'
     echo 'Set RA7_GODOT to override the Godot executable path.'
     exit 0
     ;;
 esac
 cd "$(dirname "$0")"
-exec ./run-macos.command "$@"
+case "$(uname -s)" in
+  Darwin) exec ./run-macos.command "$@" ;;
+  MINGW*|MSYS*|CYGWIN*) exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./run-windows.ps1 "$@" ;;
+  *) echo 'Supported platforms: macOS and Windows (run.cmd).' >&2; exit 1 ;;
+esac

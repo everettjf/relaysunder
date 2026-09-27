@@ -2,6 +2,10 @@
 
 The Windows build is a self-contained Godot 4.7.2 .NET export. Extract the entire ZIP and run `Orbiraze.exe` with `Orbiraze.pck` and `data_RA7_windows_x86_64` beside it. The .NET runtime is included. Rules-only play works offline.
 
+## One-click source launch
+
+Install Godot 4.7.2 **.NET** and .NET SDK 8 or newer, then double-click `run.cmd`. The wrapper runs `run-windows.ps1` without changing machine execution policy. Set `RA7_GODOT` or `GODOT_EXE` to the console editor, place the official extracted editor under `tools/godot/`, or add it to PATH. Missing dependencies and build/import failures stop before launching. Logs are saved in `.build-cache`. To pass engine arguments without the interactive error pause, invoke `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./run-windows.ps1 --headless --quit-after 15`.
+
 ## Build on Windows
 
 Install the .NET 8 SDK, Godot 4.7.2 .NET editor, its matching Mono export templates, and Python 3. Set `$godot` to the full path of `Godot_v4.7.2-stable_mono_win64_console.exe`, then run from the repository root:

@@ -71,6 +71,8 @@ public partial class MapEditorView
     private void GenerateAi()=>AiTry(()=>
     {
         Canvas.Finish();ApplyProperties();aiApply.Disabled=true;
+        string destination=MapAiClient.BaseUrl(AiSettings());
+        if(AiDataConsent.Require(aiWindow!,destination,"your prompt and map layout",GenerateAi))return;
         var settings=AiSettings();var client=AiClientFactory?.Invoke(settings,aiKey.Text)??new MapAiClient(settings,aiKey.Text);
         MapAiClient.SaveSettings(Path.Combine(Root,"ai-settings.json"),settings);
         ai.Start(Session,aiPrompt.Text,aiMode.Selected==1,client);

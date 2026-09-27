@@ -31,7 +31,7 @@ public partial class Main
 #endif
         }
     }
-    private static bool LayaAvailable=>OperatingSystem.IsMacOS();
+    private static bool LayaAvailable=>OperatingSystem.IsMacOS()&&!DistributionPolicy.MacAppStore;
 
     // Stable item IDs are independent of platform-specific list indices and saved values.
     private static void PopulateParticipantControllers(OptionButton choice,bool macOS)

@@ -59,7 +59,7 @@ public static class CustomMapStore
     {
         recovered = false;
         try { return Read(path); }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
         { var map = Read(path+".bak"); recovered = true; return map; }
     }
     public static void Write(string path, CustomMap map)
@@ -72,6 +72,28 @@ public static class CustomMapStore
         }
         Atomic(path,json);
     }
+    /// <summary>沙盒原生面板可能只授权选中的文件；备份留在容器，不创建未授权的相邻 .tmp/.bak。</summary>
+    public static void WriteSelectedFile(string path,CustomMap map,string backupDirectory)
+    {
+        string json=Encode(map); // Validate completely before opening the authorized destination.
+        if(File.Exists(path))
+        {
+            try{Write(SelectedBackup(path,backupDirectory),Read(path));}
+            catch(Exception e)when(e is InvalidDataException or JsonException) { }
+        }
+        using var file=new FileStream(path,FileMode.Create,System.IO.FileAccess.Write,FileShare.None);
+        file.Write(Encoding.UTF8.GetBytes(json));file.Flush(true);
+    }
+    public static CustomMap ReadSelectedFile(string path,string backupDirectory,out bool recovered)
+    {
+        recovered=false;
+        try{return Read(path);}
+        catch(Exception e)when(e is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
+        {var map=Read(SelectedBackup(path,backupDirectory));recovered=true;return map;}
+    }
+    private static string SelectedBackup(string path,string directory)
+        =>Path.Combine(directory,Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(path))))+".orbmap");
+
     private static void Atomic(string path, string json)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);

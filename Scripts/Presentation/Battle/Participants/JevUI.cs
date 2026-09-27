@@ -34,6 +34,7 @@ public partial class Main
     private double jevUiAt;
     internal static string LocalJevKey()
     {
+        if(DistributionPolicy.MacAppStore)return "";
         var key=OS.GetEnvironment("JEV_API_KEY");if(!string.IsNullOrWhiteSpace(key))return key;
         // Read this one literal assignment; never source arbitrary shell code.
         var path=Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile),".zshrc");
@@ -95,9 +96,10 @@ public partial class Main
         if(provider==null||provider==AgentProvider.Laya&&!LayaAvailable)return;
         if(provider==AgentProvider.Jev&&string.IsNullOrWhiteSpace(key)){jevSetupStatus.Text=Loc.T("A TypeSafe API key is required.");return;}
         if(provider==AgentProvider.Laya&&!LocalLayaReady()){jevSetupStatus.Text=Loc.T("Start the local Laya service on port 18772 first.");return;}
+        if(AiDataConsent.Require(jevDialog,"https://api.typesafe.ai/v1/systemone","battle observations and action choices",()=>StartJevMatch(provider,key)))return;
         StopJev();
-        AgentHttpServer server;
-        try{server=new AgentHttpServer();}
+        AgentHttpServer? server=null;
+        try{if(!DistributionPolicy.MacAppStore)server=new AgentHttpServer();}
         catch(Exception){jevSetupStatus.Text=Loc.T("Could not open local API port 18771.");return;}
         var faction=Factions.FromChoice(jevFactionChoice.Selected);
         var config=new MatchParticipants(new[]{new ParticipantConfig(0,0,ParticipantController.ExternalAgent,faction,0,0)

@@ -19,6 +19,8 @@ public partial class Main
     private void StartParticipantExternalDrivers(MatchParticipants config,string jevKey)
     {
         StopParticipantExternalDrivers();
+        var requestedWorld=sim;
+        if(jevKey.Length>0&&config.Players.Any(p=>p.ExternalProvider==AgentProvider.Jev)&&AiDataConsent.Require(this,"https://api.typesafe.ai/v1/systemone","battle observations and action choices",()=>{if(sim==requestedWorld&&running)StartParticipantExternalDrivers(config,jevKey);}))return;
         participantExternalWorld=sim;
         foreach(var seat in config.Players.Where(p=>p.ExternalProvider!=null))
         {

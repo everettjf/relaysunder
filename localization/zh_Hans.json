@@ -1251,5 +1251,13 @@
   "AI selected an unknown terrain style.": "AI 选择了未知的地形风格。",
   "AI proposal contains an invalid operation or coordinate.": "AI 提案含有无效操作或越界坐标。",
   "AI proposal contains too many ore deposits.": "AI 提案中的矿点过多。",
-  "Map context is too large for an AI request.": "地图数据过大，无法发送 AI 请求。"
+  "Map context is too large for an AI request.": "地图数据过大，无法发送 AI 请求。",
+  "Allow AI connection?": "允许连接 AI 服务？",
+  "Send {0} to {1}? The service receives your data and any API key you entered. Its privacy terms apply. AI is optional; cancelling keeps offline play available.": "将{0}发送至 {1}？该服务会收到这些数据及你填写的 API 密钥，并适用其隐私条款。AI 为可选功能，取消后仍可离线游玩。",
+  "Allow for this session": "在本次会话中允许",
+  "your prompt and map layout": "你的描述和地图布局",
+  "battle observations and action choices": "战场观察和动作选项",
+  "Choose where to export the recording.": "选择回放导出位置。",
+  "Privacy and AI": "隐私与 AI",
+  "Offline battles need no account or model service. Settings, maps, saves and replays stay in this app's local container unless you export them. Optional AI sends map prompts/layouts or battle observations/action choices to the service you approve. The service receives your API key and network address; its own privacy and retention terms apply. API keys and AI permissions are kept for this session only. Closing the game clears them. This build does not include advertising or analytics SDKs. You can decline AI and keep playing offline.": "离线对局不需要账号或模型服务。除非你主动导出，设置、地图、存档与回放保存在应用本地容器中。可选 AI 会将地图描述与布局，或战场观察与动作选项发送给你允许的服务。该服务会收到 API 密钥及网络地址，并适用其自身的隐私与保留条款。API 密钥和 AI 授权只保留在当前会话中，退出游戏后清除。本版本不包含广告或分析 SDK。拒绝 AI 不影响离线游玩。"
 }
