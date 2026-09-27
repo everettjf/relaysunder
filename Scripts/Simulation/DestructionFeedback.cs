@@ -39,7 +39,7 @@ public sealed partial class Simulation
         if(directFire&&StationaryArmored(unit)){ArmorPreventedDamage[unit.Team]=ArmorPreventedDamage.GetValueOrDefault(unit.Team)+amount*.2f;amount*=.8f;}
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
-        if(unit.Alive)return;
+        if(unit.Alive){NoticeLocalAttack(unit,attacker);return;}
         officeEntries.Remove(unit.Id);officeAttacks.Remove(unit.Id);
         // A transport goes down with its passengers: they were never in the world, and clearing the list is
         // what makes them unrecoverable rather than a ghost that could be unloaded later.

@@ -334,7 +334,9 @@ public sealed partial class Simulation
     {
         // Modern factory traffic plans around vehicle bodies, not only terrain.
         // Keep these waypoints unsmoothed so shortcutting cannot cross a parked tank.
-        if(Rules.ProductionSpacing&&u.Source=="Rally"&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
+        if(Rules.LocalCounterattack&&u.Source=="Alert")
+            u.Path=LocalAlertPath(u,u.Goal)??new();
+        else if(Rules.ProductionSpacing&&u.Source=="Rally"&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
             u.Path=FindPath(u.Position,u.Goal,traffic:u);
         else u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
             u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));

@@ -1,0 +1,98 @@
+// LocalCounterattack.cs — 受击后在固定警戒圈内反击，手动命令和既有任务优先。
+// 学习顺序：DestructionFeedback.cs → 本文件 → UnitSnapshot.cs；规则 revision 22 起启用。
+// 使用方式：伤害结算只记录警戒，单位阶段在游戏线程选目标/路径；不使用墙钟或隐藏敌情。
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+namespace SignalFront;
+public sealed partial class Simulation
+{
+    internal const float CounterattackRadius=3f;
+    private const float CounterattackSeconds=8f;
+    private bool CanReactLocally(Unit unit)=>unit.Ready&&unit.Armed&&!unit.Building&&Time>=unit.LockUntil&&
+        Time>=unit.DisabledUntil&&unit.Orders.Count==0&&unit.ServiceBay<0&&
+        (unit.Source=="Alert"||unit.Action=="hold"||unit.Source=="Rally"&&unit.Path.Count==0&&!PathPending(unit));
+    private static void ClearLocalAlert(Unit unit)
+    {unit.AlertUntil=0;unit.AlertOrigin=Vector2.Zero;unit.AlertReturning=false;}
+    private void NoticeLocalAttack(Unit unit,int attacker)
+    {
+        if(!Rules.LocalCounterattack||attacker<0||attacker>=Teams.Length||!AreHostile(unit.Team,attacker)||!CanReactLocally(unit))return;
+        // Repeated hits extend the response window, never move its origin toward a kiting enemy.
+        if(unit.AlertUntil==0)unit.AlertOrigin=unit.Position;
+        unit.AlertUntil=Time+CounterattackSeconds;
+        unit.AlertReturning=false;
+    }
+    private void AlertOrder(Unit unit,string action,int target,Vector2 goal,bool returning=false)
+    {
+        var origin=unit.AlertOrigin;float until=unit.AlertUntil;
+        Order(unit,"hold",target,unit.Position,"Local alert",record:false);
+        unit.Source="Alert";unit.AlertOrigin=origin;unit.AlertUntil=until;unit.AlertReturning=returning;
+        unit.Action=action;
+        Destination(unit,goal);
+    }
+    private List<Vector2>? LocalAlertPath(Unit unit,Vector2 point)
+    {
+        if(point.DistanceTo(unit.AlertOrigin)>CounterattackRadius||!InAirBounds(point))return null;
+        if(unit.Airborne)return new(){point};
+        if(!(unit.Seaborne?SeaWalkable(Cell(point)):Walkable(Cell(point))))return null;
+        var path=FindPath(unit.Position,point,unit.Seaborne);
+        if(path.Count==0&&unit.Position.DistanceTo(point)>.6f)return null;
+        return path.All(p=>p.DistanceTo(unit.AlertOrigin)<=CounterattackRadius)?path:null;
+    }
+    private void FinishLocalAlert(Unit unit)
+    {
+        if(unit.Source!="Alert"){ClearLocalAlert(unit);return;}
+        if(unit.AlertReturning&&(unit.Path.Count>0||PathPending(unit)))return;
+        if(unit.Position.DistanceTo(unit.AlertOrigin)>.6f&&LocalAlertPath(unit,unit.AlertOrigin) is {Count:>0})
+        {
+            if(!unit.AlertReturning||unit.Path.Count==0&&Time>=unit.RepathAt)
+            {AlertOrder(unit,"move",-1,unit.AlertOrigin,true);}
+            return;
+        }
+        Order(unit,"hold",-1,unit.Position,"Awaiting local AI orders",record:false);unit.Source="Pending";
+    }
+    // Runs at the start of the unit phase: the preceding volley and world-system damage are known.
+    // Defensive reactions apply to every owner and both AI levels, but never invent a weapon.
+    private void TickLocalCounterattacks()
+    {
+        if(!Rules.LocalCounterattack)return;
+        foreach(var unit in Units.Where(u=>u.Alive&&u.AlertUntil>0).ToArray())
+        {
+            if(!CanReactLocally(unit))
+            {
+                if(unit.Source=="Alert")
+                {Order(unit,"hold",-1,unit.Position,"Awaiting local AI orders",record:false);unit.Source="Pending";}
+                else ClearLocalAlert(unit);
+                continue;
+            }
+            if(unit.AlertReturning||Time>=unit.AlertUntil){FinishLocalAlert(unit);continue;}
+            var enemies=Units.Where(enemy=>enemy.Ready&&AreHostile(unit.Team,enemy.Team)&&Combat.CanTarget(unit,enemy)&&CanSee(unit.Team,enemy)&&
+                enemy.Position.DistanceTo(unit.AlertOrigin)<=unit.Range+CounterattackRadius)
+                .OrderBy(enemy=>enemy.Id==unit.Target?0:1).ThenBy(enemy=>unit.Position.DistanceSquaredTo(enemy.Position)).ThenBy(enemy=>enemy.Id).ToArray();
+            var enemy=enemies.FirstOrDefault();
+            if(enemy==null){FinishLocalAlert(unit);continue;}
+            if(unit.Source=="Alert"&&unit.Target==enemy.Id&&Time<unit.RepathAt&&unit.Path.Count>0)continue;
+            float distance=unit.Position.DistanceTo(enemy.Position);
+            if(distance>=unit.MinRange&&distance<=unit.Range&&ClearWeaponLine(unit,enemy))
+            {
+                if(unit.Source!="Alert"||unit.Action!="hold"||unit.Target!=enemy.Id)AlertOrder(unit,"hold",enemy.Id,unit.Position);
+                continue;
+            }
+            if(unit.Source=="Alert"&&Time<unit.RepathAt)continue;
+            // Stay inside weapon range after the movement system accepts a waypoint
+            // within its arrival tolerance; an exact range-edge goal can never fire.
+            var candidates=Enumerable.Range(-3,7).SelectMany(x=>Enumerable.Range(-3,7).Select(y=>unit.AlertOrigin+new Vector2(x,y)))
+                .Where(p=>p.DistanceTo(enemy.Position)>=unit.MinRange+.1f&&p.DistanceTo(enemy.Position)<=unit.Range-.15f&&
+                    (unit.Airborne||unit.Kind==Kind.Atlas||ClearShot(p,enemy.Position)))
+                .OrderBy(p=>p.DistanceSquaredTo(unit.Position)).ThenBy(p=>p.Y).ThenBy(p=>p.X);
+            bool routed=false;
+            foreach(var point in candidates)
+            {
+                if(point.DistanceTo(unit.AlertOrigin)>CounterattackRadius||!InAirBounds(point)||
+                    !unit.Airborne&&!(unit.Seaborne?SeaWalkable(Cell(point)):Walkable(Cell(point))))continue;
+                AlertOrder(unit,"move",enemy.Id,point);routed=true;break;
+            }
+            if(!routed)FinishLocalAlert(unit);
+        }
+    }
+}

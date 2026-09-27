@@ -12,6 +12,19 @@ public sealed partial class Simulation
     {
         if(Recording&&Participants!=null)
             Replay.Add(new(TickIndex,unit.Id,"release-control",-1,0,0,reason,false){Owner=unit.Team});
+        if(Rules.LocalCounterattack)
+        {
+            // Releasing an alert-owned move must not leave its temporary destination
+            // running after the origin/expiry that bounded it have been discarded.
+            if(unit.Source=="Alert")
+            {
+                unit.CurrentAction=UnitAction.Hold;
+                unit.Target=-1;
+                unit.Goal=unit.Position;
+                RequestPath(unit);
+            }
+            ClearLocalAlert(unit);
+        }
         unit.Revision++;unit.LockUntil=0;unit.Orders.Clear();unit.Source="Pending";unit.Reason=reason;
     }
 }
