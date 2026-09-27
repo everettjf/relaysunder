@@ -120,6 +120,22 @@ public sealed partial class Simulation
             else if(Time>=u.RepathAt)Destination(u,ore.Position);
         }
     }
+    // Reserve separate reachable parking slots for new ground vehicles. Stable ordering
+    // preserves determinism; historical replays retain their shared rally destination.
+    private Vector2 ProductionRallyPosition(Unit born,Unit producer)
+    {
+        var rally=producer.Rally;
+        if(!Rules.ProductionSpacing||born.Kind is not (Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas))return rally;
+        var neighbors=Units.Where(u=>u!=born&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).ToArray();
+        bool Free(Vector2 p)=>p.DistanceTo(producer.Position)>=3.5f&&Walkable(Cell(p))&&!neighbors.Any(u=>
+            p.DistanceTo(u.Position)<BodyRadius(born)+BodyRadius(u)+.15f||
+            u.Source=="Rally"&&p.DistanceTo(u.Goal)<BodyRadius(born)+BodyRadius(u)+.15f);
+        var candidates=Enumerable.Range(-6,13).SelectMany(x=>Enumerable.Range(-6,13).Select(y=>rally+new Vector2(x,y)))
+            .Where(Free).OrderBy(p=>p.DistanceSquaredTo(rally)).ThenBy(p=>p.Y).ThenBy(p=>p.X);
+        foreach(var point in candidates)
+            if(ProductionExitReaches(born.Kind,born.Position,point))return point;
+        return born.Position; // No legal space: settle at the exit instead of forcing an overlap.
+    }
     private void EconomyTick(float dt)
     {
         foreach(var b in Units.Where(u=>u.Alive&&u.Building).ToArray())
@@ -130,7 +146,7 @@ public sealed partial class Simulation
             if(b.Queue.Count==0)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
-            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*1.2f).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<.5f)).ToArray();
+            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*1.2f).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
             if(exits.Length==0)continue;
             // Choose the exit nearest the rally instead of a fixed compass order. A fixed Right-first
             // order sent both owners' units east, which is one owner's front and the other's back, so
@@ -141,7 +157,7 @@ public sealed partial class Simulation
                     .FirstOrDefault(p=>ProductionExitReaches(job.Kind,p,b.Rally),exits.OrderBy(p=>p.DistanceSquaredTo(b.Rally)).First());
             var born=Spawn(b.Team,job.Kind,launch);Teams[b.Team].Produced++;b.Queue.RemoveAt(0);
             if(born.Kind==Kind.Harvester){var ore=RefineryRallyOre(b)??PreferredOre(born);if(ore!=null){Order(born,"harvest",ore.Id,ore.Position,"Automatic mining cycle");born.Source="Economy";}}
-            else {Order(born,"move",-1,b.Rally,"Factory rally point");born.Source="Rally";}
+            else {Order(born,"move",-1,ProductionRallyPosition(born,b),"Factory rally point");born.Source="Rally";}
             if(b.Team==LocalHumanOwner)Notice=GameText.F("{0} ready.",born.Name);
         }
     }

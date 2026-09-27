@@ -132,7 +132,7 @@ public partial class Main
         // Keep troops accessible around large production sprites, using the
         // established nearest-anchor priority inside their small click radius.
         var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,UnitScreen,camera.Zoom);
-        troop??=candidates.Where(u=>FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
+        troop??=candidates.Where(u=>FactionTankHit(u,point)||FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
         return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
             .OrderByDescending(u=>u.Airborne)
             .ThenByDescending(u=>u.Position.X+u.Position.Y)

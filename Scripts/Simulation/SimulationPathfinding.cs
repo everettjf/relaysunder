@@ -111,7 +111,7 @@ public sealed partial class Simulation
         System.Array.Clear(pathWaitHistogram);PathWaitSamples=0;PathWaitMaxSeconds=0;
     }
     public long PathSearches,PathExpansions;
-    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false)
+    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false,Unit? traffic=null)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
         if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return result;
@@ -122,6 +122,7 @@ public sealed partial class Simulation
         if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
         int visit=++pathVisit;
         PathSearches++;LastPathExpansions=0;
+        var parked=traffic==null?System.Array.Empty<Unit>():Units.Where(other=>other!=traffic&&other.Ready&&!other.Building&&!other.Airborne&&!other.Seaborne&&SolidVehicle(other)).ToArray();
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -136,7 +137,13 @@ public sealed partial class Simulation
             }
             return pathBlockedStamp[p.Y*Width+p.X]==pathBlockedVisit;
         }
-        bool CanEnter(Vector2I p)=>p!=excluded&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
+        bool TrafficClear(Vector2I p)
+        {
+            foreach(var other in parked)
+                if(((Vector2)p).DistanceTo(other.Position)<BodyRadius(traffic!)+BodyRadius(other)+.15f)return false;
+            return true;
+        }
+        bool CanEnter(Vector2I p)=>p!=excluded&&TrafficClear(p)&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
         if(end.X<0||end.Y<0||end.X>=Width||end.Y>=Height)return result;
         bool endOpen=CanEnter(end);
         if(!endOpen&&!partial)return result;
@@ -154,7 +161,7 @@ public sealed partial class Simulation
             if(index==endIndex||partial&&!endOpen&&distance==1)
             {
                 while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
-                result.Reverse();if(EightWayMovement)SmoothPath(result,sea);return result;
+                result.Reverse();if(EightWayMovement&&traffic==null)SmoothPath(result,sea);return result;
             }
             LastPathExpansions++;PathExpansions++;
             float baseCost=pathCost[index];
@@ -206,7 +213,7 @@ public sealed partial class Simulation
             while(closest!=startIndex){result.Add(new Vector2I(closest%Width,closest/Width));closest=pathPrevious[closest];}
             result.Reverse();
         }
-        if(EightWayMovement)SmoothPath(result,sea);
+        if(EightWayMovement&&traffic==null)SmoothPath(result,sea);
         return result;
     }
     // A grid search answers with a staircase, and a staircase is both slower to walk and ugly to watch. Every
@@ -325,10 +332,14 @@ public sealed partial class Simulation
     public bool PathPending(Unit u)=>pendingRepathGoals.ContainsKey(u.Id);
     private void ComputePath(Unit u)
     {
-        u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
+        // Modern factory traffic plans around vehicle bodies, not only terrain.
+        // Keep these waypoints unsmoothed so shortcutting cannot cross a parked tank.
+        if(Rules.ProductionSpacing&&u.Source=="Rally"&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
+            u.Path=FindPath(u.Position,u.Goal,traffic:u);
+        else u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
             u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));
-        // Routes arrive already straightened: FindPath and FindPathSmart are the only two doors a route comes
-        // through, and both smooth before returning. Airborne routes are a single waypoint and skip it.
+        // Ordinary routes are straightened; occupied-vehicle routes retain their safe grid waypoints.
+        // Airborne routes are a single waypoint.
         // Failed/partial routes must not retry every simulation tick once the
         // original order's deadline has passed.
         u.RepathAt=Time+1.2f;

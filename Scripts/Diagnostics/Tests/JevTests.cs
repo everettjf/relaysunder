@@ -29,6 +29,8 @@ public static class JevTests
                 {RuleBaseline=true},
             new ParticipantConfig(1,1,ParticipantController.Computer,Faction.Bastion,1,1)}),
             adaptiveParticipantLayout:true,startingCredits:5000,wideOreFields:true);
+        check(LayaOpeningBook.For(advised,0,true)==null,"Laya: new production rules do not reuse a revision-20 measured opening");
+        advised.ParticipantRulesRevision=20; // The evidence-backed opening book is intentionally historical.
         var advisedSession=new AgentSession(advised,0,true);var advisedPacket=advisedSession.Decide();
         check(advised.IsComputer(0)&&advisedPacket.Candidates.Any(c=>c.Id=="strategy_armor")&&
             !advisedPacket.Candidates.Any(c=>c.Id=="strategy_balanced")&&

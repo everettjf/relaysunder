@@ -1,4 +1,4 @@
-// FactionTankAtlas.cs — 加载分层坦克图集并协调车体、炮塔方向和锚点。
+// FactionTankAtlas.cs — 加载分层坦克图集，共享车体/炮塔姿态以绘制、点击命中及框选。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：LoadFactionTankAtlases、TankDirectionIndex、FactionTankMuzzle、DrawFactionTank。
@@ -65,10 +65,9 @@ public partial class Main
             return TankMuzzleOffset(heading);
         return offsets[TankDirectionIndex(heading,offsets.Length)]+new Vector2(0,-TankHover(shot.SourceFaction,shot.From,shot.At));
     }
-    private bool DrawFactionTank(Unit unit,Vector2 position,Color owner)
+    // Hit tests and rendering share the same moving hull and independently aimed turret.
+    private (Vector2 Hull,Vector2 Turret) TankHeadings(Unit unit,TankAtlas atlas)
     {
-        if(!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
-        tankArtDrawCount++;
         var hullFacing=unit.Facing.Normalized();if(hullFacing.LengthSquared()<.001f)hullFacing=Vector2.Right;
         bool moving=unit.Path.Count>0;
         if(moving&&(unit.Path[0]-unit.Position).LengthSquared()>.001f)hullFacing=(unit.Path[0]-unit.Position).Normalized();
@@ -80,6 +79,61 @@ public partial class Main
         // Ownership marks and recoil follow the same discrete pose as the pixels.
         hullFacing=Vector2.FromAngle(TankDirectionIndex(hullFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
         turretFacing=Vector2.FromAngle(TankDirectionIndex(turretFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
+        return (hullFacing,turretFacing);
+    }
+    private bool FactionTankHit(Unit unit,Vector2 point)
+    {
+        if(unit.Kind!=Kind.Tank||!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
+        var (hull,turret)=TankHeadings(unit,atlas);
+        var local=(point-UnitScreen(unit))/camera.Zoom;
+        float hover=TankHover(unit.Faction,unit.Position,sim.Time);
+        float recoil=Mathf.Clamp(1-(sim.Time-unit.LastVisualShotAt)/.16f,0,1)*1.5f;
+        return TankLayerHit(atlas,atlas.Hull,hull,local-new Vector2(0,-hover))||
+            TankLayerHit(atlas,atlas.Turret,turret,local+TankArtPoint(turret,recoil,0)-new Vector2(0,-hover));
+    }
+    private bool TankLayerHit(TankAtlas atlas,Texture2D texture,Vector2 heading,Vector2 local)
+    {
+        var sample=local+Vector2.One*atlas.LogicalSize*.5f;
+        if(sample.X<0||sample.Y<0||sample.X>=atlas.LogicalSize||sample.Y>=atlas.LogicalSize)return false;
+        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=texture.GetImage();
+        int frame=TankDirectionIndex(heading,atlas.Directions);
+        var pixel=sample/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
+        return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+    }
+    private readonly Dictionary<(Texture2D,int),Rect2> tankSelectionBounds=new();
+    private Rect2 TankLayerBounds(TankAtlas atlas,Texture2D texture,Vector2 heading)
+    {
+        int frame=TankDirectionIndex(heading,atlas.Directions);
+        if(tankSelectionBounds.TryGetValue((texture,frame),out var bounds))return bounds;
+        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=texture.GetImage();
+        int minX=atlas.Frame,minY=atlas.Frame,maxX=-1,maxY=-1;
+        for(int y=0;y<atlas.Frame;y++)for(int x=0;x<atlas.Frame;x++)
+            if(mask.GetPixel(frame%atlas.Columns*atlas.Frame+x,frame/atlas.Columns*atlas.Frame+y).A>=.15f)
+            {minX=Math.Min(minX,x);minY=Math.Min(minY,y);maxX=Math.Max(maxX,x);maxY=Math.Max(maxY,y);}
+        float scale=atlas.LogicalSize/atlas.Frame;
+        bounds=maxX<0?new Rect2():new Rect2(new Vector2(minX,minY)*scale-Vector2.One*atlas.LogicalSize*.5f,new Vector2(maxX-minX+1,maxY-minY+1)*scale);
+        tankSelectionBounds[(texture,frame)]=bounds;return bounds;
+    }
+    // Screen-space silhouette bounds include the visible body above the ground pivot.
+    // This is presentation only: neither drag selection nor pixel picking changes world state.
+    private Rect2 UnitSelectionBounds(Unit unit)
+    {
+        var local=new Rect2(-18,-22,36,36);
+        if(unit.Kind==Kind.Tank&&factionTankAtlasEnabled&&factionTankAtlases.TryGetValue(unit.Faction,out var atlas))
+        {
+            var (hull,turret)=TankHeadings(unit,atlas);
+            local=TankLayerBounds(atlas,atlas.Hull,hull).Merge(TankLayerBounds(atlas,atlas.Turret,turret)).Grow(2);
+        }
+        else if(unit.Kind==Kind.Artillery&&factionArtilleryAtlasEnabled&&factionArtilleryAtlases.TryGetValue(unit.Faction,out var gun))
+            local=TankLayerBounds(gun,gun.Hull,unit.Facing).Merge(TankLayerBounds(gun,gun.Turret,unit.Facing)).Grow(3);
+        return new Rect2(UnitScreen(unit)+local.Position*camera.Zoom,local.Size*camera.Zoom);
+    }
+    private bool DrawFactionTank(Unit unit,Vector2 position,Color owner)
+    {
+        if(!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
+        tankArtDrawCount++;
+        bool moving=unit.Path.Count>0;
+        var (hullFacing,turretFacing)=TankHeadings(unit,atlas);
         void Layer(Texture2D texture,Vector2 heading,Vector2 offset)
         {
             int frame=TankDirectionIndex(heading,atlas.Directions);

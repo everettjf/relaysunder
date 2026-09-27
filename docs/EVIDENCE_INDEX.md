@@ -18,6 +18,8 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [Tank selection and factory rally](playtests/tank-selection-rally-2026-09-27.md): 5915 self-tests, revision 21 vehicle spacing, prism rally firing and bilingual native selection checks.
+
 - [Map editor first version](playtests/map-editor-2026-09-26.md): 5845 self-tests, custom-map save/replay isolation, native file/edit/test workflow and bilingual screenshots.
 
 - `docs/PLAYTEST.md`: current native/manual testing status and recent validation notes.

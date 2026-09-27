@@ -29,6 +29,7 @@ internal readonly record struct RuleCapabilities(int Revision)
     public bool RepairLinks => Revision >= 18;
     public bool MobileRepair => Revision >= 19;
     public bool EngineeringReset => Revision >= 20;
+    public bool ProductionSpacing => Revision >= 21;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

@@ -123,7 +123,11 @@ public partial class Main
                     dragging=false;selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
                     var rect=new Rect2(dragStart,b.Position-dragStart).Abs();
                     var candidates=sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive);
-                    if(rect.Size.Length()>8){foreach(var u in candidates.Where(u=>!u.Building&&rect.HasPoint(UnitScreen(u))))selected.Add(u.Id);}
+                    if(rect.Size.Length()>8)
+                    {
+                        foreach(var u in candidates.Where(u=>!u.Building&&rect.Intersects(UnitSelectionBounds(u),true)))selected.Add(u.Id);
+                        ShowSelectionFeedback(Loc.F("Units selected: {0}",selected.Count));
+                    }
                     else
                     {
                         var hit=b.AltPressed?CycleBuildingPick(candidates,b.Position,previousSelection):PickBattleUnit(candidates,b.Position);
