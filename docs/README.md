@@ -30,3 +30,5 @@ Start with the guide for the task at hand. Historical playtest evidence remains 
 - [Current playtest candidate](PLAYTEST_CANDIDATE.md)
 - [Source license review](SOURCE_LICENSE_REVIEW.md)
 - [Asset policy and provenance](ASSET_POLICY.md)
+
+- [Mac App Store 适配](MAC_APP_STORE.md)：独立沙盒候选、数据授权、原生文件操作与账号配置。

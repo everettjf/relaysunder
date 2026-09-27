@@ -232,6 +232,7 @@ public partial class Main
         try
         {
             var config=ReadParticipantLobby();
+            if(config.Players.Any(p=>p.ExternalProvider==AgentProvider.Jev)&&AiDataConsent.Require(participantLobby,"https://api.typesafe.ai/v1/systemone","battle observations and action choices",()=>{_ = ConfirmParticipantMatch();}))return;
             var jevKey=participantJevKey.Text.Trim();
             if(config.Players.Any(p=>p.ExternalProvider==AgentProvider.Jev)&&jevKey.Length==0)jevKey=LocalJevKey();
             if(config.Players.Any(p=>p.ExternalProvider==AgentProvider.Jev)&&jevKey.Length==0)

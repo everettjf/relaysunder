@@ -39,7 +39,7 @@ public partial class Main
             ReplayRowLabels[index]="";
         }
         ButtonAt(replayBrowserBox,"Export selected",new(28,468),new(198,32),()=>ExportSelectedReplay())
-            .TooltipText=Loc.T("Copies the recording to your Desktop and opens the folder, so it can be shared.");
+            .TooltipText=Loc.T(DistributionPolicy.MacAppStore?"Choose where to export the recording.":"Copies the recording to your Desktop and opens the folder, so it can be shared.");
         ButtonAt(replayBrowserBox,"Diff newest two",new(200,426),new(164,30),ShowReplayDiff)
             .TooltipText=Loc.T("Diffs the two newest recordings sample by sample and names the first tick that differs.");
         ButtonAt(replayBrowserBox,"Clean up old files",new(28,426),new(164,30),PruneReplayFolders)
@@ -139,6 +139,20 @@ public partial class Main
     {
         if(replaySelected<0||replaySelected>=replayEntries.Count){replaySummary.Text=Loc.T("Select a recording first.");return null;}
         var entry=replayEntries[replaySelected];
+        if(DistributionPolicy.MacAppStore)
+        {
+            // The native panel grants access to this destination; never assume Desktop permission.
+            string source=entry.Path;
+            var picker=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,UseNativeDialog=true,FileMode=FileDialog.FileModeEnum.SaveFile,CurrentFile=Path.GetFileName(source),Filters=new[]{"*.json ; Orbiraze replay"}};
+            AddChild(picker);
+            picker.FileSelected+=target=>
+            {
+                try{if(Path.GetFullPath(source)!=Path.GetFullPath(target))File.Copy(source,target,true);replaySummary.Text=Loc.F("Exported to {0}",target);}
+                catch(Exception error)when(error is IOException or UnauthorizedAccessException){replaySummary.Text=Loc.T("Map operation failed:")+" "+error.Message;}
+                finally{picker.QueueFree();}
+            };
+            picker.Canceled+=()=>picker.QueueFree();picker.PopupCentered();return null;
+        }
         try
         {
             // A player expects an exported replay on the Desktop. An unattended audit must not require a

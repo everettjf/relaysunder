@@ -100,13 +100,13 @@ public partial class MapEditorView : PanelContainer
         problems=new ItemList{CustomMinimumSize=new(240,210)};properties.AddChild(problems);problems.ItemSelected+=i=>{if(i<issues.Count&&issues[(int)i].Cell is {} c)Canvas.FocusCell(c);};
         var hint=Label("Wheel: zoom · Right drag: pan · Select: move markers · Ctrl/Cmd+Z: undo");hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(hint);
         status=Label("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(status);
-        files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,Filters=new[]{"*.orbmap ; Orbiraze map"},UseNativeDialog=false,MinSize=new(700,450)};AddChild(files);
+        files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,Filters=new[]{"*.orbmap ; Orbiraze map"},UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);
         files.FileSelected+=file=>Try(()=>
         {
             // Retire the exclusive file window before opening the unsaved-changes confirmation.
             files.Hide();
             if(files.FileMode==FileDialog.FileModeEnum.SaveFile)SaveTo(file,saveAs);
-            else ConfirmReplace(()=>{var map=CustomMapStore.ReadWithBackup(file,out bool recovered);Replace(map,file);status.Text=T(recovered?"Recovered backup map.":"Map opened.");});
+            else ConfirmReplace(()=>{bool recovered;var map=DistributionPolicy.MacAppStore?CustomMapStore.ReadSelectedFile(file,Path.Combine(Root,"file-backups"),out recovered):CustomMapStore.ReadWithBackup(file,out recovered);Replace(map,file);status.Text=T(recovered?"Recovered backup map.":"Map opened.");});
         });
         confirm=new ConfirmationDialog{DialogText=T("Replace the current map? A recovery draft will be kept.")};AddChild(confirm);confirm.Confirmed+=()=>{var action=pending;pending=null;Try(()=>action?.Invoke());};
         Canvas.Hovered+=c=>{if(!pendingAutosave)status.Text=$"{c.X}, {c.Y}  ·  {T(Canvas.Brush.ToString())}";};
@@ -169,7 +169,7 @@ public partial class MapEditorView : PanelContainer
     {
         if(!file.EndsWith(".orbmap",StringComparison.OrdinalIgnoreCase))file+=".orbmap";
         var map=Session.Export();if(copy)map=map with{Id=Guid.NewGuid().ToString("N")};
-        CustomMapStore.Write(file,map);
+        if(DistributionPolicy.MacAppStore)CustomMapStore.WriteSelectedFile(file,map,Path.Combine(Root,"file-backups"));else CustomMapStore.Write(file,map);
         if(copy)Replace(map,file);else path=file;
         Session.MarkSaved();pendingAutosave=false;status.Text=T("Map saved.")+" "+file;
     }
@@ -200,7 +200,7 @@ public partial class MapEditorView : PanelContainer
     }
     private void Try(Action action)
     {
-        try{action();}catch(Exception e)when(e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException){status.Text=T("Map operation failed:")+" "+e.Message;}
+        try{action();}catch(Exception e)when(e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException){status.Text=T("Map operation failed:")+" "+e.Message;}
     }
     public void HandleShortcut(InputEvent e)
     {

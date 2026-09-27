@@ -17,6 +17,10 @@
 | --- | --- | --- |
 | [analyze_ai_log.py](analyze_ai_log.py) | 汇总原生 AI 日志中的请求响应指标；只使用能配对的记录 | 先读 summarize 的配对规则，再看文件末尾参数解析；输入游戏日志，输出统计或指定报告 |
 | [build_identity.py](build_identity.py) | 把导出绑定到构建前源码快照与实际应用字节 | 先读 source_snapshot 和 app_snapshot，再读 verified_identity；导出与打包流程用它验证身份 |
+| [export_macos_store.py](export_macos_store.py) | 在隔离工程导出沙盒测试 app 或正式商店 pkg | 默认本地 ad-hoc；正式签名要求账号资料，不上传，见 [Mac App Store](../docs/MAC_APP_STORE.md) |
+| [verify_macos_store.py](verify_macos_store.py) | 读取实际应用签名与沙盒权限 | 本地检查与 `--submission` 分开；不等同于 App Review |
+| [test_export_macos_store.py](test_export_macos_store.py) | 验证导出配置隔离及权限差异 | 纯 Python unittest，不签名 |
+| [test_launchers.py](test_launchers.py) | 检查启动器帮助与错误短路 | zsh / PowerShell 可用时执行对应测试 |
 | [check_macos_release.py](check_macos_release.py) | 只读检查 macOS 分发的技术前提 | 先读 inspect 再读 main；签名、公证与游戏体验验收是不同证据 |
 | [clean_sprite_alpha.py](clean_sprite_alpha.py) | 按指定模式清理图像透明度，保留 RGB | 先读 clean 的连通边界规则；选择输入输出路径并逐张审阅结果 |
 | [compare_visual_performance.py](compare_visual_performance.py) | 顺序运行两份项目的原生绘制对照 | 先读参数与 ABBA 执行顺序；两份项目需已还原和导入，运行时保持机器负载一致 |

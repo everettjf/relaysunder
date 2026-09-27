@@ -3,15 +3,31 @@
 # 学习与使用：先读 RA7_GODOT 与构建步骤；预览生成会在运行后再次导入资源。
 # 相关指南：CONTRIBUTING.md、tools/README.md。
 
-set -e
+set -eu
 cd "$(dirname "$0")"
-RA7_GODOT="${RA7_GODOT:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
-if ! command -v dotnet >/dev/null; then
-  echo 'Install the .NET SDK before running Orbiraze.'
+# Finder-launched Terminal sessions may not include the SDK installation directory.
+export PATH="/usr/local/share/dotnet:/opt/homebrew/bin:/usr/local/bin:$HOME/.dotnet:$PATH"
+trap 'ra7_exit=$?; if (( ra7_exit != 0 )) && [[ -t 0 ]]; then read "?Launch failed. Press Return to close."; fi' EXIT
+if [[ "${1-}" == "--help" || "${1-}" == "-h" ]]; then
+  echo 'Usage: ./run-macos.command [Godot arguments]. Requires .NET SDK 8+ and Godot 4.7.2 .NET.'
+  exit 0
+fi
+RA7_GODOT="${RA7_GODOT:-${GODOT_EXE:-/Applications/Godot_mono.app/Contents/MacOS/Godot}}"
+if [[ ! -x "$RA7_GODOT" ]]; then
+  echo 'Install Godot 4.7.2 .NET: https://godotengine.org/download/macos/ ; set RA7_GODOT to its executable.' >&2
   exit 1
 fi
-# Rebuild so a previous unoptimized Debug assembly cannot be reused.
-dotnet build --nologo -t:Rebuild -p:Optimize=true
+ra7_version="$("$RA7_GODOT" --version)"
+if [[ "$ra7_version" != 4.7.2.stable.mono.* ]]; then
+  echo "Godot 4.7.2 .NET required; found $ra7_version" >&2
+  exit 1
+fi
+if ! command -v dotnet >/dev/null || ! dotnet --list-sdks | /usr/bin/grep -Eq '^(8|9|[1-9][0-9])\.'; then
+  echo 'Install .NET SDK 8 or newer: https://dotnet.microsoft.com/download/dotnet/8.0' >&2
+  exit 1
+fi
+# Build with optimization; MSBuild tracks option and source changes.
+dotnet build --nologo -p:Optimize=true
 "$RA7_GODOT" --headless --path "$PWD" --import --editor --quit
 mkdir -p .build-cache
 touch .build-cache/.gdignore

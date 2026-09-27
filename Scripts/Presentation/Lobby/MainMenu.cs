@@ -133,6 +133,7 @@ public partial class Main
         requestGapLabel=MenuLabel(menuAdvancedPage,"Local rules / No model requests",new(MenuPad,MenuPageTop+198),new(MenuContentWidth,18),10,muted);
         interval=new HSlider{Position=new(MenuPad,MenuPageTop+216),Size=new(MenuContentWidth,20),MinValue=.5f,MaxValue=5,Step=.5,Value=1,Visible=false};
         menuAdvancedPage.AddChild(interval);
+        if(DistributionPolicy.MacAppStore)ButtonAt(menuAdvancedPage,"Privacy and AI",new(MenuPad,MenuPageTop+216),new(MenuContentWidth,24),()=>AiDataConsent.ShowPrivacy(this));
         MenuLabel(menuAdvancedPage,"TRAINING & DIAGNOSTICS",new(MenuPad,MenuPageTop+244),new(MenuContentWidth,14),10,muted);
         ButtonAt(menuAdvancedPage,"Artillery drill",new(MenuPad,MenuPageTop+262),new(MenuHalfButton,26),StartSiegeDrill)
             .TooltipText=Loc.T("Short siege and counter-battery exercise.");

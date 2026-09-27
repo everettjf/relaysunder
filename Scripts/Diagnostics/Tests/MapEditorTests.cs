@@ -11,6 +11,17 @@ public static class MapEditorTests
 {
     public static void Run(Action<bool,string> check)
     {
+        string sandboxDirectory=Path.Combine(Path.GetTempPath(),"map-selected-"+Guid.NewGuid());Directory.CreateDirectory(sandboxDirectory);
+        try
+        {
+            string chosen=Path.Combine(sandboxDirectory,"chosen.orbmap"),backups=Path.Combine(sandboxDirectory,"container");
+            var original=CustomMap.Blank();CustomMapStore.WriteSelectedFile(chosen,original,backups);
+            CustomMapStore.WriteSelectedFile(chosen,original with{Definition=original.Definition with{Name="Changed"}},backups);
+            check(!File.Exists(chosen+".bak")&&!File.Exists(chosen+".tmp"),"sandbox map: selected file needs no sibling writes");
+            File.WriteAllText(chosen,"damaged");var restored=CustomMapStore.ReadSelectedFile(chosen,backups,out bool recovered);
+            check(recovered&&restored.ContentHash()==original.ContentHash(),"sandbox map: container backup recovers interrupted external write");
+        }
+        finally{Directory.Delete(sandboxDirectory,true);}
         var map=CustomMap.Blank();var session=new MapEditorSession(map);
         session.Paint(new(40,20),new(40,50),MapBrush.Water,1,0,MapSymmetry.Horizontal,true);session.Commit();
         check(session.Document.Definition.Water!.Length==62,"map editor: symmetric rectangular river is one transaction");

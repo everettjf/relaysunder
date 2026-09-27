@@ -23,3 +23,6 @@ __pycache__/
 # Raw per-frame benchmark captures. The project keeps text evidence and summaries (see the rule above);
 # a per-frame dump is a capture, and nothing tracked so far is one.
 docs/playtests/**/*-frames.json
+
+# Optional local Godot editor for the Windows source launcher.
+tools/godot/
