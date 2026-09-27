@@ -6,6 +6,7 @@
 
 using Godot;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace SignalFront;
 
@@ -59,6 +60,13 @@ public sealed class Unit
     // this froze four of them completely, with every mobile unit of both sides on retreat and no
     // damage, movement or production for over twenty minutes.
     public float RetreatUntil;
+    // Fixed response origin and expiry survive save/replay; only local-alert rules own them.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public float AlertUntil;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public Vector2 AlertOrigin;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AlertReturning;
     [System.Text.Json.Serialization.JsonIgnore]
     public UnitAction CurrentAction { get; internal set; } = UnitAction.Hold;
     // Wire names remain stable for snapshots, model protocols and historical replays.

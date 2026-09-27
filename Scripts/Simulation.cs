@@ -118,7 +118,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 21;
+            ParticipantRulesRevision = 22;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -463,6 +463,11 @@ public sealed partial class Simulation
 
             if (unit.Kind == Kind.SignalSpire)
                 Mix((long)MathF.Round(unit.SignalCharge * 1000));
+            if(Rules.LocalCounterattack)
+            {
+                Mix((long)MathF.Round(unit.AlertUntil*1000));Mix((long)MathF.Round(unit.AlertOrigin.X*1000));
+                Mix((long)MathF.Round(unit.AlertOrigin.Y*1000));Mix(unit.AlertReturning?1:0);
+            }
             Mix(unit.Id);
             Mix((int)unit.Kind);
             Mix(unit.Team);
@@ -529,6 +534,11 @@ public sealed partial class Simulation
 
     public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false, bool record = true)
     {
+        if(Rules.LocalCounterattack&&(!queue||u.Orders.Count<MaxQueuedOrders))
+        {
+            if(queue&&u.Source=="Alert"){u.CurrentAction=UnitAction.Hold;u.Path.Clear();u.Source="Pending";}
+            ClearLocalAlert(u);
+        }
         if(!queue){ResetOfficePrism(u);officeEntries.Remove(u.Id);officeAttacks.Remove(u.Id);}
         // A player order always replaces the plan, so a plain right-click drops anything still queued.
         // Shift-queued orders are appended instead and start when the current player order finishes.
@@ -716,6 +726,7 @@ public sealed partial class Simulation
 #endif
         // Every unit in this pass sees the same starting health: the volley it fires is resolved
         // after the loop, in ResolvePendingDirectDamage, so turn order cannot decide a fight.
+        TickLocalCounterattacks();
         pendingDirectDamage.Clear();pendingOfficeDamage.Clear();
         if (VehicleFootprints)
             RebuildCrowdBuckets();
@@ -921,7 +932,7 @@ public sealed partial class Simulation
                     }
 
                     u.Cooldown = Combat.Reload(u) / (u.Building ? Efficiency(u.Team) : 1);
-                    if (u.Kind == Kind.Skyhammer)
+                    if (u.Kind == Kind.Skyhammer && !(Rules.LocalCounterattack&&u.Source=="Alert"))
                     {
                         var heading = (enemy.Position - u.Position);
                         u.PassHeading = heading.LengthSquared() > .01f ? heading.Normalized() : u.Facing;
@@ -1040,7 +1051,7 @@ public sealed partial class Simulation
     /// <summary>在当前命令与目标约束下推进移动；与寻路预算和局部避让共同工作。</summary>
     private void TickUnitMovement(Unit u, Unit? target, float dt)
     {
-        if (u.Kind == Kind.Skyhammer && u.PassUntil > Time)
+        if (u.Kind == Kind.Skyhammer && u.PassUntil > Time && !(Rules.LocalCounterattack&&u.Source=="Alert"))
         {
             var exit = u.Position + u.PassHeading * 7f;
             exit = new(Math.Clamp(exit.X, 0.5f, Width - .5f), Math.Clamp(exit.Y, 0.5f, Height - .5f));
@@ -1117,6 +1128,9 @@ public sealed partial class Simulation
                 return;
             }
             var p = TrafficStep(u, intended);
+            if(Rules.LocalCounterattack&&u.Source=="Alert"&&u.AlertUntil>0&&
+                p.DistanceTo(u.AlertOrigin)>Math.Max(CounterattackRadius,u.Position.DistanceTo(u.AlertOrigin)))
+                p=u.Position;
             if (Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) &&
                 p.DistanceSquaredTo(u.Position) < .000001f && Time >= u.RepathAt && !PathPending(u))
             { RequestPath(u); return; }

@@ -54,6 +54,9 @@ public sealed class UnitSnapshot
     public bool RepairEnabled;
     public bool ResumeGroundAdvance;
     public float RetreatUntil;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float AlertUntil;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Vector2 AlertOrigin;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool AlertReturning;
     public string Action = "hold";
     public string Reason = "Awaiting local AI orders";
     public string Source = "Pending";
@@ -108,6 +111,7 @@ public sealed class UnitSnapshot
         RepairEnabled=unit.RepairEnabled,
         ResumeGroundAdvance=unit.ResumeGroundAdvance,
         RetreatUntil=unit.RetreatUntil,
+        AlertUntil=unit.AlertUntil,AlertOrigin=unit.AlertOrigin,AlertReturning=unit.AlertReturning,
         Action=unit.Action,
         Reason=unit.Reason,
         Source=unit.Source,
@@ -159,6 +163,7 @@ public sealed class UnitSnapshot
         RepairEnabled=RepairEnabled,
         ResumeGroundAdvance=ResumeGroundAdvance,
         RetreatUntil=RetreatUntil,
+        AlertUntil=AlertUntil,AlertOrigin=AlertOrigin,AlertReturning=AlertReturning,
         Action=Action,
         Reason=Reason,
         Source=Source,

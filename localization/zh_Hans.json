@@ -465,6 +465,8 @@
   "Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Saved with the other settings.": "单位可以斜向移动，路线会画成直线段。取消勾选则使用经典网格移动。每段行进时间相同，但直线经过的地面不同，可能改变对局走向。该选项随其它设置一起保存。",
   "Paused": "已暂停",
   "Pending": "待命",
+  "Alert": "警觉",
+  "Local alert": "局部警戒反击",
   "Photon array": "光子阵列",
   "Photon array #{0} / HP {1:F0}/{2:F0} / Range 5 / Ground targets\n": "光子阵列 #{0} / 生命 {1:F0}/{2:F0} / 射程 5 / 对地目标\n",
   "Pick a battlefield, then press START SKIRMISH.": "先选战场，然后按「开始遭遇战」。",

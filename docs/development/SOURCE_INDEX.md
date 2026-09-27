@@ -1,6 +1,6 @@
 # 逐文件源码索引
 
-覆盖游戏与独立测试项目的 501 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
+覆盖游戏与独立测试项目的 503 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
 
 ## Scripts/Application
 
@@ -241,6 +241,7 @@
 | [Scripts/Diagnostics/Tests/PlateauTests.cs](../../Scripts/Diagnostics/Tests/PlateauTests.cs) | 回归验证高地移动与视线的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs](../../Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs) | 回归验证：维护玩家本地基地防御反应 | Run |
 | [Scripts/Diagnostics/Tests/PreviewTerrainTests.cs](../../Scripts/Diagnostics/Tests/PreviewTerrainTests.cs) | 回归验证预览地形一致性的正常路径与边界条件 | Run |
+| [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/RefineryRallyTests.cs](../../Scripts/Diagnostics/Tests/RefineryRallyTests.cs) | 回归验证：校验炼矿厂集结点并关联可达矿藏 | Run |
@@ -492,6 +493,7 @@
 | [Scripts/Simulation/ComputerTechnologyBudget.cs](../../Scripts/Simulation/ComputerTechnologyBudget.cs) | 按存活及排队兵种决定车辆补充与科技储备 | ComputerVehicleChoice、ComputerTechnologyReserve |
 | [Scripts/Simulation/Crowding.cs](../../Scripts/Simulation/Crowding.cs) | 构建空间邻域、编队槽位与局部避让，减少单位拥堵 | FormationSlots、RebuildCrowdBuckets、FindTrafficNeighbors、TrafficStep |
 | [Scripts/Simulation/DefenseCoverage.cs](../../Scripts/Simulation/DefenseCoverage.cs) | 从已探索地形估计防御覆盖，避免读取隐藏敌情 | DefenseCoverage |
+| [Scripts/Simulation/LocalCounterattack.cs](../../Scripts/Simulation/LocalCounterattack.cs) | 记录受击警觉并在固定半径内自动反击、回位 | NoticeLocalAttack、TickLocalCounterattacks |
 | [Scripts/Simulation/DestructionFeedback.cs](../../Scripts/Simulation/DestructionFeedback.cs) | 执行伤害并记录摧毁反馈，区分领域结果与观测计数 | ApplyDamage |
 | [Scripts/Simulation/Difficulty.cs](../../Scripts/Simulation/Difficulty.cs) | 定义难度压力参数并保持旧存档中的枚举数值 | Get |
 | [Scripts/Simulation/DroneService.cs](../../Scripts/Simulation/DroneService.cs) | 寻找有电且可达的维护设施，处理无人机与舰艇付费维修 | TickDroneService、ContinueDroneService |
