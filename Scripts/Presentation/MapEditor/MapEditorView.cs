@@ -23,6 +23,7 @@ public partial class MapEditorView : PanelContainer
     private VBoxContainer seats=null!;
     private readonly List<(OptionButton faction,OptionButton controller,OptionButton alliance)> seatChoices=new();
     private List<MapIssue> issues=new();
+    private Label issueDetails=null!;
     private FileDialog files=null!;
     private ConfirmationDialog confirm=null!;
     private Action? pending;
@@ -97,7 +98,8 @@ public partial class MapEditorView : PanelContainer
         properties.AddChild(new HSeparator());properties.AddChild(Label("Test battle setup"));
         properties.AddChild(Label("Slot / faction / controller / alliance"));seats=new VBoxContainer();properties.AddChild(seats);
         properties.AddChild(new HSeparator());properties.AddChild(Label("Validation issues"));
-        problems=new ItemList{CustomMinimumSize=new(240,210)};properties.AddChild(problems);problems.ItemSelected+=i=>{if(i<issues.Count&&issues[(int)i].Cell is {} c)Canvas.FocusCell(c);};
+        issueDetails=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(240,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};properties.AddChild(issueDetails);
+        problems=new ItemList{CustomMinimumSize=new(240,150)};properties.AddChild(problems);problems.ItemSelected+=i=>{if(i>=issues.Count)return;issueDetails.Text=issues[(int)i].Message;if(issues[(int)i].Cell is {} c)Canvas.FocusCell(c);};
         var hint=Label("Wheel: zoom · Right drag: pan · Select: move markers · Ctrl/Cmd+Z: undo");hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(hint);
         status=Label("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(status);
         files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,Filters=new[]{"*.orbmap ; Orbiraze map"},UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);
@@ -119,7 +121,7 @@ public partial class MapEditorView : PanelContainer
     {
         CancelAi();
         Session=new MapEditorSession(document); Session.Changed+=()=>{pendingAutosave=true;autosaveAt=0;Canvas.QueueRedraw();};
-        Canvas.Session=Session;path=source;pendingAutosave=false;issues.Clear();problems.Clear();Sync();Canvas.Fit();
+        Canvas.Session=Session;path=source;pendingAutosave=false;issues.Clear();problems.Clear();issueDetails.Text="";Sync();Canvas.Fit();
     }
     private void ConfirmReplace(Action action)
     {
@@ -187,6 +189,7 @@ public partial class MapEditorView : PanelContainer
     {
         Canvas.Finish();ApplyProperties();issues=MapPlayability.Check(Session.Export());problems.Clear();
         foreach(var issue in issues){int i=problems.AddItem((issue.Error?"✕ ":"△ ")+issue.Message);problems.SetItemTooltip(i,issue.Message);}
+        issueDetails.Text=issues.Count==0?T("Map validation passed."):issues[0].Message;
         status.Text=issues.Count==0?T("Map validation passed."):$"{issues.Count(i=>i.Error)} {T("errors")}, {issues.Count(i=>!i.Error)} {T("warnings")}";
     }
     private void Test()
