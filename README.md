@@ -6,22 +6,42 @@ This is a local development build, not a public release. Current release work is
 
 ## Run
 
-Install the .NET SDK and Godot 4.7.2 .NET, then run:
+Install **.NET SDK 8 or newer** and **Godot 4.7.2 .NET**. The standard Godot editor and the .NET runtime alone are not sufficient.
+
+| Platform | Double-click | Terminal |
+| --- | --- | --- |
+| macOS | `run-macos.command` | `./run` |
+| Windows | `run.cmd` | `.\run.cmd` in PowerShell |
+
+Both launchers check dependencies, build the game, import assets, and launch from the repository directory. They do not install dependencies automatically. Godot arguments are forwarded; use `./run --help` or `.\run.cmd --help` for launcher help. Game logs are written to `.build-cache/`.
+
+On macOS, the default editor is `/Applications/Godot_mono.app/Contents/MacOS/Godot`. Set `RA7_GODOT` to its executable when installed elsewhere; `GODOT_EXE` is also accepted. On Windows, discovery checks `RA7_GODOT`, then `GODOT_EXE`, an editor under `tools/godot/`, and known editor names on PATH. Use the Godot .NET console `.exe`.
+
+See [local build instructions](docs/LOCAL_BUILD.md) and [Windows setup](docs/WINDOWS_BUILD.md) for platform details.
+
+## Play and create
+
+Ordinary battles use local rules and require no model service. The **AI opponent** selector supports Jev and, in ordinary macOS builds, Laya. Laya is unavailable on Windows and in Mac App Store builds.
+
+Open **Advanced settings → Map editor** to create, validate, save and play custom maps for 2–6 participants. The editor's **AI assistant** supports Ollama and OpenAI-compatible Chat Completions services. It previews a validated proposal before you apply it; applying a proposal is undoable. This map-authoring feature is separate from battle controllers. Prompts and map layouts are sent to the service you configure; API keys stay in memory. See the [map editor guide](docs/MAP_EDITOR.md) for setup and data handling.
+
+## macOS distribution
+
+The ordinary source launcher and the Mac App Store export use different platform policies. With the prerequisites in the [Mac App Store guide](docs/MAC_APP_STORE.md) installed, create and inspect a local sandbox candidate:
 
 ```sh
-./run
+./export-mac-app-store.command
+python3 tools/verify_macos_store.py
 ```
 
-On macOS, double-click **run-macos.command** (or run `./run`). On Windows, double-click **run.cmd**. Both check dependencies, build the game, import assets, then launch; installation is not automatic.
-
-The launcher builds the game and imports assets. It defaults to `/Applications/Godot_mono.app/Contents/MacOS/Godot`; set `RA7_GODOT` for a different editor location. On Windows it also finds `GODOT_EXE`, the editor in `tools/godot/`, or an editor on PATH; use the .NET console executable. Ordinary skirmishes use local rules without a model service. **AI opponent** supports Jev, plus Laya on macOS; Laya is hidden on Windows. See [local build instructions](docs/LOCAL_BUILD.md) for packaging.
+The default output is `dist/mac-app-store/Orbiraze.app`, an ad-hoc signed test app that cannot be submitted to the store. The store build uses native file panels, container storage and session consent for optional AI requests. Formal package export requires Apple account signing materials and passing release checks; the tool does not upload or submit for review. Local sandbox success does not establish App Store approval or compatibility with every Mac. See the [dated validation record](docs/playtests/mac-store-launchers-2026-09-26.md) for what was actually tested and its limitations.
 
 ## Learn the code · 学习源码
 
 第一次参与时，建议按以下顺序阅读：
 
 1. [源码学习指南](docs/development/CODE_GUIDE.md)：入口、一帧到模拟步、命令、模型、存档与回放的完整路径。
-2. [逐文件索引](docs/development/SOURCE_INDEX.md)：全部 501 个 C# 文件的职责与阅读入口；每个文件头也提供学习和使用说明。
+2. [逐文件索引](docs/development/SOURCE_INDEX.md)：全部 C# 文件的职责与阅读入口；每个文件头也提供学习和使用说明。
 3. [How to contribute · 贡献指南](CONTRIBUTING.md)：环境准备、代码与注释约定、验证矩阵和提交流程。
 4. [AGENTS.md](AGENTS.md)：自动化协作者的仓库边界与工作约定。
 
