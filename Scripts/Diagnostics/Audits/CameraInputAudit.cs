@@ -192,4 +192,74 @@ public partial class Main
         }
         finally{sim=previous;camera.Zoom=previousZoom;camera.Offset=previousOffset;selected.Clear();}
     }
+    // Native-window audit through Godot's input dispatch, with a visible hull-only
+    // rectangle that excludes the ground anchor. Does not touch the player's save.
+    private async System.Threading.Tasks.Task AuditTankControls()
+    {
+        try
+        {
+            ProductionRallyTests.Run((ok,name)=>{if(!ok)throw new Exception(name);GD.Print("PASS "+name);});
+            StartAirControlsFixture();SetProcess(false);SetProcessInput(true);SetProcessUnhandledInput(true);pauseWhenUnfocused=false;paused=false;
+            GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().Size=new(1280,800);
+            await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            sim=new Simulation(expandedMap:false,playerFaction:Faction.Bastion){ComputerEnabled=false};
+            sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
+            sim.Spawn(0,Kind.Base,new(1,1));sim.Spawn(1,Kind.Base,new(22,18));
+            var tank=sim.Spawn(0,Kind.Tank,new(8,8));
+            var enemy=sim.Spawn(1,Kind.Tank,new(8,8));
+            sim.Spawn(0,Kind.Factory,new(8,9));sim.RefreshVision();
+            async System.Threading.Tasks.Task Mouse(Vector2 point,bool pressed)
+            {
+                GetViewport().PushInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=pressed,ButtonMask=pressed?MouseButtonMask.Left:0},true);
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            foreach(float zoom in new[]{.75f,1.5f,3f})foreach(int direction in new[]{0,2,4,6})
+            {
+                camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=new Vector2(480,360)-UnitScreen(tank);
+                tank.Facing=Vector2.FromAngle(direction*Mathf.Tau/8);enemy.Facing=tank.Facing;
+                var bounds=UnitSelectionBounds(tank);Vector2? visible=null;
+                for(float y=bounds.Position.Y;y<bounds.End.Y&&visible==null;y+=zoom)
+                    for(float x=bounds.Position.X;x<bounds.End.X;x+=zoom)
+                    {
+                        var p=new Vector2(x,y);
+                        if(p.DistanceTo(UnitScreen(tank))>24*zoom&&FactionTankHit(tank,p)){visible=p;break;}
+                    }
+                if(visible==null)throw new Exception("Tank fixture has no visible body outside old click radius");
+                selected.Clear();lastLeftClickUnit=-1;
+                // Keep synthetic press/release within one dispatch turn: real mouse motion
+                // between frames correctly cancels a drag whose physical button is not held.
+                GetViewport().PushInput(new InputEventMouseButton{Position=visible.Value,ButtonIndex=MouseButton.Left,Pressed=true,ButtonMask=MouseButtonMask.Left},true);
+                await Mouse(visible.Value,false);
+                if(!selected.SetEquals(new[]{tank.Id}))throw new Exception($"Visible tank click failed zoom={zoom} direction={direction} selected={string.Join(",",selected)} expected={tank.Id} paused={paused} running={running} size={ScreenSize} point={visible.Value} hover={GetViewport().GuiGetHoveredControl()?.GetPath()} input={IsProcessingUnhandledInput()} hit={PickBattleUnit(sim.Units.Where(u=>u.Team==LocalOwner),visible.Value)?.Id} dragging={dragging}");
+                selected.Clear();var from=visible.Value-new Vector2(5,5);var to=visible.Value+new Vector2(5,5);
+                if(new Rect2(from,to-from).HasPoint(UnitScreen(tank)))throw new Exception("Tank drag fixture includes ground pivot");
+                GetViewport().PushInput(new InputEventMouseButton{Position=from,ButtonIndex=MouseButton.Left,Pressed=true,ButtonMask=MouseButtonMask.Left},true);
+                GetViewport().PushInput(new InputEventMouseMotion{Position=to,Relative=to-from,ButtonMask=MouseButtonMask.Left},true);
+                await Mouse(to,false);
+                if(!selected.SetEquals(new[]{tank.Id})||dragging)throw new Exception($"Visible tank drag failed zoom={zoom} direction={direction}");
+            }
+            sim.MutableUnits.Remove(enemy);
+            sim.Units.First(u=>u.Kind==Kind.Factory).Position=new(12,12);
+            var buddy=sim.Spawn(0,Kind.Tank,new(10,8));buddy.Facing=Vector2.Right;
+            camera.Zoom=1.5f;camera.Offset=Vector2.Zero;camera.Offset=new Vector2(480,360)-UnitScreen(tank);
+            var group=UnitSelectionBounds(tank).Merge(UnitSelectionBounds(buddy)).Grow(5);
+            selected.Clear();
+            GetViewport().PushInput(new InputEventMouseButton{Position=group.End,ButtonIndex=MouseButton.Left,Pressed=true,ButtonMask=MouseButtonMask.Left},true);
+            GetViewport().PushInput(new InputEventMouseMotion{Position=group.Position,Relative=-group.Size,ButtonMask=MouseButtonMask.Left},true);
+            await Mouse(group.Position,false);
+            if(!selected.SetEquals(new[]{tank.Id,buddy.Id})||selectionFeedback!=Loc.F("Units selected: {0}",2))throw new Exception("Reverse group drag did not select both tanks");
+            UpdateEconomyUI();QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            using var image=GetViewport().GetTexture().GetImage();
+            string folder=ProjectSettings.GlobalizePath("res://.build-cache/tank-controls");System.IO.Directory.CreateDirectory(folder);
+            image.SavePng(System.IO.Path.Combine(folder,"tank-selection.png"));
+            GD.Print("TANK_CONTROLS_OK: native input dispatch, hull click and box selection at three zooms/four directions and reverse group drag; enemy and building excluded");
+            QuitWithAudio();
+        }
+        catch(Exception error)
+        {
+            GD.PrintErr(error);using var capture=GetViewport().GetTexture().GetImage();
+            capture.SavePng(ProjectSettings.GlobalizePath("res://.build-cache/tank-controls-failure.png"));GetTree().Quit(1);
+        }
+    }
+
 }

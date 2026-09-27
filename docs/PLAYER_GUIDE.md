@@ -294,3 +294,9 @@ Settings (F10) → **Rain ambience** enables optional rain and wet streets in St
 ## Night ambience
 
 Settings (F10) → **Night ambience** enables cool city lighting, warm windows and frontage lamps in the same three coastal maps. It is off by default. Night and rain are separate choices: enabling one turns the other off. Static night lights remain when environment motion is reduced. Night lighting does not change sight, weapon range or movement.
+
+### 坦克选择与集结
+
+点击坦克可见车身，或用左键拖框覆盖车身即可选择己方单位；框选不包含建筑和敌军。新规则对局的工厂会为车辆寻找互不重叠的可达集结位置，出口堵塞时保留生产队列等待空位。到达集结点后恢复待命，光子坦克可以静止蓄能射击；坦克仍受射程、视野、武器对空能力与建筑遮挡限制。使用 A 攻击移动，或 X 散开可以手动调整阵形。旧存档/回放保留各自规则 revision，不自动升级。
+
+开发验证：`--tank-controls-audit` 在原生窗口通过输入分发检查三档缩放、四个方向的车身点击和框选，并排除敌军与建筑；截图写入 `.build-cache/tank-controls/`。

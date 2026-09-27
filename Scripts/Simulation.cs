@@ -118,7 +118,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 20;
+            ParticipantRulesRevision = 21;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -1058,6 +1058,16 @@ public sealed partial class Simulation
                 RequestPath(u);
         }
 
+        // A completed rally is idle, not a permanent move order. In particular prism
+        // tanks must be allowed to charge once parked; manual movement stays untouched.
+        if (Rules.ProductionSpacing && u.Source == "Rally" && u.CurrentAction == UnitAction.Move &&
+            u.Path.Count == 0 && !PathPending(u) && u.Position.DistanceTo(u.Goal) <= .6f)
+        {
+            u.CurrentAction = UnitAction.Hold;
+            u.Source = "Pending";
+            u.Reason = "Rally complete: awaiting orders";
+            u.Revision++;
+        }
         if (u.Building || u.CurrentAction == UnitAction.Hold)
             return;
         if (target != null && (u.CurrentAction == UnitAction.Repair || (u.CurrentAction == UnitAction.Attack && Combat.CanTarget(u, target) && CanSee(u.Team, target))) && Time >= u.RepathAt)
@@ -1068,6 +1078,9 @@ public sealed partial class Simulation
         // arrived must stay settled, otherwise it would oscillate between "arrived" and "moving" and
         // the rules that watch for a settled group would never see one.
         if (u.Path.Count == 0 && !PathPending(u) && Time >= u.RepathAt && u.Position.DistanceTo(u.Goal) > .6f && u.CurrentAction is UnitAction.Move or UnitAction.Advance or UnitAction.Retreat or UnitAction.Capture)
+            RequestPath(u);
+        if (Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) &&
+            u.Path.Count > 0 && Time >= u.RepathAt && !PathPending(u))
             RequestPath(u);
         if (u.Path.Count > 0)
         {
@@ -1104,6 +1117,9 @@ public sealed partial class Simulation
                 return;
             }
             var p = TrafficStep(u, intended);
+            if (Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) &&
+                p.DistanceSquaredTo(u.Position) < .000001f && Time >= u.RepathAt && !PathPending(u))
+            { RequestPath(u); return; }
             if (u.Kind == Kind.PrismTank && p.DistanceSquaredTo(u.Position) > .000001f)
                 u.PhotonCharge = 0;
             if (CanMoveTo(u, p))
@@ -1122,7 +1138,7 @@ public sealed partial class Simulation
             // Surface steering may pass an intermediate node within its cell,
             // instead of forcing opposing vehicles through the exact same point.
             // Final destinations and aircraft retain their precise arrival tolerance.
-            float waypointTolerance = u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
+            float waypointTolerance = Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) ? .08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
             if (u.Position.DistanceTo(u.Path[0]) < waypointTolerance && (!VehicleFootprints || u.Path.Count == 1 || PathStepClear(u.Position, u.Path[1], u.Seaborne)))
                 u.Path.RemoveAt(0);
             // A building can appear on the following segment after this route was planned.
