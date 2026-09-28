@@ -27,6 +27,7 @@ public partial class Main
         ResetBattleAudio();
         ResetCoreAlerts();
         movementFeedback.Clear();
+        commandFeedbackUntil=commandRejectionUntil=-1;pendingSalvage=-1;
         PrepareGroundDecorations();
         // These frame-local caches otherwise keep old Unit references or visual
         // state until another battlefield draw; a menu transition may never draw one.

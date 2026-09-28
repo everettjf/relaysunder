@@ -60,6 +60,9 @@ public sealed class Unit
     // this froze four of them completely, with every mobile unit of both sides on retreat and no
     // damage, movement or production for over twenty minutes.
     public float RetreatUntil;
+    // Player guard anchors survive a local reaction and save/restore (revision 23).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Guarding;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Vector2 GuardOrigin;
     // Fixed response origin and expiry survive save/replay; only local-alert rules own them.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
     public float AlertUntil;

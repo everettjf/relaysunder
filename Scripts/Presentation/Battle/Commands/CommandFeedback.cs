@@ -5,6 +5,7 @@
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
+using System.Linq;
 namespace SignalFront;
 // 本分文件负责：绘制命令目标、攻击移动光标及拒绝原因；与同名 partial 类型共享状态。
 public partial class Main
@@ -34,6 +35,14 @@ public partial class Main
     private void DrawCommandFeedback()
     {
         if(!running)return;
+        foreach(var target in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==LocalOwner&&u.Alive&&u.Target>=0)
+            .Select(u=>sim.Get(u.Target)).Where(u=>u is {Alive:true}&&sim.AreHostile(LocalOwner,u.Team)&&CanView(u)).Distinct())
+        {
+            var point=UnitScreen(target!);
+            DrawArc(point,24,0,Mathf.Tau,32,new Color(red,.9f),2,true);
+            DrawLine(point-new Vector2(30,0),point-new Vector2(18,0),red,2,true);
+            DrawLine(point+new Vector2(18,0),point+new Vector2(30,0),red,2,true);
+        }
         if(sim.Time<commandFeedbackUntil)
         {
             float remaining=Mathf.Clamp(commandFeedbackUntil-sim.Time,0,1);

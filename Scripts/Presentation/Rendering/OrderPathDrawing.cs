@@ -44,16 +44,22 @@ public partial class Main
     }
     private void DrawSelectedOrderPaths()
     {
+        foreach(var guard in sim.Units.Where(u=>u.Ready&&u.Team==LocalOwner&&u.Guarding&&selected.Contains(u.Id)))
+        {
+            var ring=Enumerable.Range(0,49).Select(i=>Project(guard.GuardOrigin+Vector2.FromAngle(i*Mathf.Tau/48)*Simulation.CounterattackRadius)).ToArray();
+            DrawPolyline(ring,new Color(cyan,.45f),1.5f,true);
+        }
         // A friendly plan is known even where terrain is unexplored. Draw it above
         // fog; the fixed HUD, minimap and child UI panels still draw over this pass.
         foreach(var unit in sim.Units.Where(u=>u.Ready&&u.Team==LocalOwner&&selected.Contains(u.Id)&&u.Path.Count>0))
         {
             var route=new System.Collections.Generic.List<Vector2>{UnitScreen(unit)};
             foreach(var waypoint in unit.Path)route.Add(Project(waypoint));
-            DrawRoundedRoute(route,new Color(cyan,.55f),2);
+            var orderColor=unit.Action is "attack" or "advance"?red:cyan;
+            DrawRoundedRoute(route,new Color(orderColor,.65f),2);
             var last=route[^1];
-            DrawArc(last,5,0,Mathf.Tau,16,cyan,1,true);
-            DrawCircle(last,2,cyan);
+            DrawArc(last,7,0,Mathf.Tau,20,orderColor,2,true);
+            DrawCircle(last,2,orderColor);
             // Shift-queued goals continue the plan as a fainter chain, so the whole route is visible. The chain is
             // rounded with the route it continues, so the plan does not turn from a curve back into a corner.
             var chain=new System.Collections.Generic.List<Vector2>{last};

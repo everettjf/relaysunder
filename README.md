@@ -25,6 +25,8 @@ Ordinary battles use local rules and require no model service. The **AI opponent
 
 Open **Advanced settings → Map editor** to create, validate, save and play custom maps for 2–6 participants. The editor's **AI assistant** supports Ollama and OpenAI-compatible Chat Completions services. It previews a validated proposal before you apply it; applying a proposal is undoable. This map-authoring feature is separate from battle controllers. Prompts and map layouts are sent to the service you configure; API keys stay in memory. See the [map editor guide](docs/MAP_EDITOR.md) for setup and data handling.
 
+Battle controls include box-selection previews, visible order routes, fixed-position guards, control groups and production cancellation. See the [player guide](docs/PLAYER_GUIDE.md) for shortcuts and the distinction between Move, Attack-move, Guard and Stop.
+
 ## macOS distribution
 
 The ordinary source launcher and the Mac App Store export use different platform policies. With the prerequisites in the [Mac App Store guide](docs/MAC_APP_STORE.md) installed, create and inspect a local sandbox candidate:

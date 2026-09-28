@@ -18,15 +18,17 @@ public sealed partial class Simulation
     {
         if(!Rules.LocalCounterattack||attacker<0||attacker>=Teams.Length||!AreHostile(unit.Team,attacker)||!CanReactLocally(unit))return;
         // Repeated hits extend the response window, never move its origin toward a kiting enemy.
-        if(unit.AlertUntil==0)unit.AlertOrigin=unit.Position;
+        if(unit.AlertUntil==0)unit.AlertOrigin=Rules.BattleUsability&&unit.Guarding?unit.GuardOrigin:unit.Position;
         unit.AlertUntil=Time+CounterattackSeconds;
         unit.AlertReturning=false;
     }
     private void AlertOrder(Unit unit,string action,int target,Vector2 goal,bool returning=false)
     {
         var origin=unit.AlertOrigin;float until=unit.AlertUntil;
+        bool guarding=unit.Guarding;var guardOrigin=unit.GuardOrigin;
         Order(unit,"hold",target,unit.Position,"Local alert",record:false);
         unit.Source="Alert";unit.AlertOrigin=origin;unit.AlertUntil=until;unit.AlertReturning=returning;
+        unit.Guarding=guarding;unit.GuardOrigin=guardOrigin;
         unit.Action=action;
         Destination(unit,goal);
     }
@@ -49,13 +51,22 @@ public sealed partial class Simulation
             {AlertOrder(unit,"move",-1,unit.AlertOrigin,true);}
             return;
         }
-        Order(unit,"hold",-1,unit.Position,"Awaiting local AI orders",record:false);unit.Source="Pending";
+        bool guarding=unit.Guarding;var guardOrigin=unit.GuardOrigin;
+        Order(unit,"hold",-1,unit.Position,guarding?"Guarding position":"Awaiting local AI orders",record:false);
+        unit.Source=guarding?"Player":"Pending";unit.Guarding=guarding;unit.GuardOrigin=guardOrigin;
     }
     // Runs at the start of the unit phase: the preceding volley and world-system damage are known.
     // Defensive reactions apply to every owner and both AI levels, but never invent a weapon.
     private void TickLocalCounterattacks()
     {
         if(!Rules.LocalCounterattack)return;
+        // A player guard watches its fixed sector without waiting to take damage.
+        // Automatic retreat or a new explicit order still cancels the guard mission.
+        if(Rules.BattleUsability)
+            foreach(var guard in Units.Where(u=>u.Guarding&&u.AlertUntil==0&&CanReactLocally(u)))
+                if(Units.Any(e=>e.Ready&&AreHostile(guard.Team,e.Team)&&Combat.CanTarget(guard,e)&&CanSee(guard.Team,e)&&
+                    e.Position.DistanceTo(guard.GuardOrigin)<=guard.Range+CounterattackRadius))
+                {guard.AlertOrigin=guard.GuardOrigin;guard.AlertUntil=Time+CounterattackSeconds;}
         foreach(var unit in Units.Where(u=>u.Alive&&u.AlertUntil>0).ToArray())
         {
             if(!CanReactLocally(unit))

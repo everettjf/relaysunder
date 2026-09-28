@@ -19,6 +19,12 @@ public sealed partial class Simulation
     {
         var remaining=units.Where(u=>u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToList();
         var slots=new Dictionary<int,Vector2>();
+        var movingIds=units.Select(u=>u.Id).ToHashSet();
+        bool ParkingClear(Unit unit,Vector2 point)=>!Rules.BattleUsability||
+            !Units.Any(other=>other.Ready&&!other.Building&&!movingIds.Contains(other.Id)&&(other.Team==unit.Team||CanSee(unit.Team,other))&&other.Airborne==unit.Airborne&&
+                other.Seaborne==unit.Seaborne&&other.Path.Count==0&&point.DistanceTo(other.Position)<BodyRadius(unit)+BodyRadius(other)+.15f)&&
+            !Units.Any(other=>other.Ready&&other.Team==unit.Team&&other.Kind is Kind.Factory or Kind.Barracks or Kind.Shipyard&&
+                point.DistanceTo(other.Position)<2.5f);
         var flyers=units.Where(u=>u.Ready&&u.Airborne).DistinctBy(u=>u.Id).ToList();
         if(flyers.Count>0&&InAirBounds(center))
         {
@@ -49,7 +55,7 @@ public sealed partial class Simulation
         foreach(var candidate in Water.Where(SeaWalkable).OrderBy(p=>((Vector2)p).DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y))
         {
             var ship=ships.OrderBy(u=>u.Position.DistanceSquaredTo(candidate)).ThenBy(u=>u.Id)
-                .FirstOrDefault(u=>Cell(u.Position)==candidate||FindPath(u.Position,candidate,true).Count>0);
+                .FirstOrDefault(u=>(!Rules.BattleUsability||!slots.Any(slot=>Get(slot.Key) is {} other&&other.Seaborne&&slot.Value.DistanceTo(candidate)<BodyRadius(u)+BodyRadius(other)+.15f))&&ParkingClear(u,candidate)&&(Cell(u.Position)==candidate||FindPath(u.Position,candidate,true).Count>0));
             if(ship==null)continue;
             slots[ship.Id]=candidate;ships.Remove(ship);if(ships.Count==0)break;
         }
@@ -60,12 +66,14 @@ public sealed partial class Simulation
         foreach(var candidate in candidates)
         {
             var unit=remaining.OrderBy(u=>u.Position.DistanceSquaredTo(candidate)).ThenBy(u=>u.Id)
-                .FirstOrDefault(u=>(!VehicleFootprints||!slots.Any(slot=>Get(slot.Key) is { } other&&!other.Airborne&&!other.Seaborne&&slot.Value.DistanceTo(candidate)<BodyRadius(u)+BodyRadius(other)+.05f))&&(Cell(u.Position)==Cell(candidate)||FindPath(u.Position,candidate).Count>0));
+                .FirstOrDefault(u=>ParkingClear(u,candidate)&&(!VehicleFootprints||!slots.Any(slot=>Get(slot.Key) is { } other&&!other.Airborne&&!other.Seaborne&&slot.Value.DistanceTo(candidate)<BodyRadius(u)+BodyRadius(other)+.05f))&&(Cell(u.Position)==Cell(candidate)||FindPath(u.Position,candidate).Count>0));
             if(unit==null)continue;
             slots[unit.Id]=candidate;remaining.Remove(unit);if(remaining.Count==0)break;
         }
         return slots;
     }
+    internal bool BodyAwareRoute(Unit unit)=>Rules.ProductionSpacing&&unit.Source=="Rally"||
+        Rules.BattleUsability&&unit.Source=="Player"&&unit.Action is "move" or "advance";
     private readonly Dictionary<Vector2I,List<Unit>> crowdBuckets=new();
     private readonly List<Unit> nearbyTraffic=new();
     private static Vector2I CrowdBucket(Vector2 point)=>new((int)MathF.Floor(point.X/2),(int)MathF.Floor(point.Y/2));

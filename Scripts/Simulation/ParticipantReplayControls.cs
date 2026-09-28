@@ -16,8 +16,15 @@ public sealed partial class Simulation
     public void GuardPlayerUnit(Unit unit)
     {
         Order(unit,"hold",-1,unit.Position,"Guarding position",true);
-        unit.LockUntil=0;
+        EnableGuardReaction(unit);
         RecordParticipantControl(unit,"guard-reactions");
+    }
+    // The recorded hold already owns revision/path changes; this second replay
+    // entry restores only the guard stance, exactly as the live command does.
+    internal void EnableGuardReaction(Unit unit)
+    {
+        unit.LockUntil=0;
+        if(Rules.BattleUsability){unit.Guarding=true;unit.GuardOrigin=unit.Position;}
     }
     public bool LoadPlayerTransport(int owner,Unit transport,IEnumerable<Unit> troops,out string message)
     {

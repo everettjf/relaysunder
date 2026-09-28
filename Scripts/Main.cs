@@ -576,6 +576,7 @@ public partial class Main : Node2D, IBattleUnitArt
         DrawSetTransform(Vector2.Zero);
         DrawCommandRejection();
         DrawSelectionFeedback();
+        DrawSelectionPreview();
         radarLayer.Visible = running;
         radarLayer.QueueRedraw();
         long remainingOverlayStarted = metrics.measureDrawSubmission ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;

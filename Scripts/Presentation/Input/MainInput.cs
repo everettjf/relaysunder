@@ -80,13 +80,15 @@ public partial class Main
         if(WarheadInput(e))return;
         if(ChronoFieldInput(e))return;
         if(TransportInput(e))return;
-        if(!paused&&EconomyInput(e))return;
+        if((!paused||e is InputEventKey{Pressed:true,Keycode:Key.Escape})&&EconomyInput(e))return;
         if(e is InputEventKey k&&k.Pressed&&!k.Echo)
         {
             // Escape opens the battle menu, which suspends play exactly like the original; pause
             // itself moved to the Pause key and Space became the jump-to-last-event key.
             if(k.Keycode==Key.Escape)
             {
+                if(CancelSalvage()){lastEvent=Loc.T("Salvage cancelled.");return;}
+                if(dragging){dragging=false;return;}
                 if(groundTarget!=GroundTarget.None){lastEvent=Loc.T(moveTarget?"Move cancelled.":"Attack-move cancelled.");attackMove=false;return;}
                 battleOptions.ShowPopup();return;
             }
@@ -119,6 +121,7 @@ public partial class Main
                 if(b.Pressed){dragging=true;dragStart=b.Position;mouse=b.Position;}
                 else if(dragging)
                 {
+                    bool sameTypeSelection=false;
                     int previousSelection=selected.Count==1?selected.First():-1;
                     dragging=false;selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
                     var rect=new Rect2(dragStart,b.Position-dragStart).Abs();
@@ -136,10 +139,11 @@ public partial class Main
                         // Red Alert 2: a double click selects every unit of that type on screen.
                         ulong now=Time.GetTicksMsec();
                         if(!b.ShiftPressed&&hit!=null&&!hit.Building&&hit.Id==lastLeftClickUnit&&now-lastLeftClickAt<=DoubleClickWindowMilliseconds&&hit.Team==LocalOwner)
-                            SelectAllOfKind(hit);
+                        {SelectAllOfKind(hit);sameTypeSelection=true;}
                         else if(now-lastLeftClickAt>DoubleClickWindowMilliseconds||hit?.Id!=lastLeftClickUnit)
                         {lastLeftClickAt=now;lastLeftClickUnit=hit?.Id??-1;}
                     }
+                    if(rect.Size.Length()<=8&&!sameTypeSelection)ShowSelectionFeedback(Loc.F("Units selected: {0}",selected.Count));
                     PlayUnitAcknowledgement("select");
                 }
             }

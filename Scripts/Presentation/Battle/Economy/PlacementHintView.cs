@@ -22,6 +22,7 @@ public partial class Main
         var name=Content.DisplayName(placing.Value);
         var text=reason.Length==0?Loc.F("{0} / ${1} / Click to build",name,definition.Cost):Loc.T(reason);
         if(exposed)text=Loc.F("{0} / ${1} / Exposed to enemy fire",name,definition.Cost);
+        if(reason.Length==0&&PlacementNarrowsPassage(site))text+=" / "+Loc.T("May narrow a passage or production exit");
         var size=new Vector2(font.GetStringSize(text,HorizontalAlignment.Left,-1,12).X+24,28);
         var area=LabelArea;
         if(size.X>area.Size.X||size.Y>area.Size.Y)return null;

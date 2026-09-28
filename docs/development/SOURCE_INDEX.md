@@ -1,6 +1,6 @@
 # 逐文件源码索引
 
-覆盖游戏与独立测试项目的 503 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
+覆盖游戏与独立测试项目的 505 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
 
 ## Scripts/Application
 
@@ -241,6 +241,7 @@
 | [Scripts/Diagnostics/Tests/PlateauTests.cs](../../Scripts/Diagnostics/Tests/PlateauTests.cs) | 回归验证高地移动与视线的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs](../../Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs) | 回归验证：维护玩家本地基地防御反应 | Run |
 | [Scripts/Diagnostics/Tests/PreviewTerrainTests.cs](../../Scripts/Diagnostics/Tests/PreviewTerrainTests.cs) | 回归验证预览地形一致性的正常路径与边界条件 | Run |
+| [Scripts/Diagnostics/Tests/BattleUsabilityTests.cs](../../Scripts/Diagnostics/Tests/BattleUsabilityTests.cs) | 验证编队停车、移动语义、固定区域守卫与回放 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -314,6 +315,7 @@
 | [Scripts/Presentation/Battle/Commands/BuildingPicking.cs](../../Scripts/Presentation/Battle/Commands/BuildingPicking.cs) | 结合建筑图像和实际轮廓处理命中、选择与目录缩略图 | RawBuildingSprite、BuildingSprite、CatalogThumbnail、DrawBuildingSprite |
 | [Scripts/Presentation/Battle/Commands/CommandFeedback.cs](../../Scripts/Presentation/Battle/Commands/CommandFeedback.cs) | 绘制命令目标、攻击移动光标及拒绝原因 | ShowCommandRejection、DrawAttackMoveCursor、DrawCommandFeedback、DrawCommandRejection |
 | [Scripts/Presentation/Battle/Commands/OfficeUI.cs](../../Scripts/Presentation/Battle/Commands/OfficeUI.cs) | 选取办公楼、显示可见驻军情报并提交进驻/撤离/攻击命令 | PickOffice、IssueOfficeOrder、UpdateOfficeControls |
+| [Scripts/Presentation/Battle/Commands/UsabilityFeedback.cs](../../Scripts/Presentation/Battle/Commands/UsabilityFeedback.cs) | 绘制框选预览并提供生产取消、出售确认和通路预警 | DrawSelectionPreview、ConfirmSalvage |
 | [Scripts/Presentation/Battle/Commands/SelectionFeedback.cs](../../Scripts/Presentation/Battle/Commands/SelectionFeedback.cs) | 显示选择操作的短暂反馈 | ShowSelectionFeedback、DrawSelectionFeedback |
 | [Scripts/Presentation/Battle/Commands/SuperCommandsView.cs](../../Scripts/Presentation/Battle/Commands/SuperCommandsView.cs) | 提供开发超级命令的输入界面 | OpenSuperCommand、SubmitSuperCommand |
 | [Scripts/Presentation/Battle/Commands/TransportUI.cs](../../Scripts/Presentation/Battle/Commands/TransportUI.cs) | 把运输机装载、卸载输入转成命令并显示运输状态 | TransportInput、UnloadSelectedTransport、TryLoadOnto、UpdateTransportButton |

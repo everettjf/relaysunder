@@ -262,4 +262,68 @@ public partial class Main
         }
     }
 
+    // Native viewport input and screenshots exercise the six usability improvements together.
+    private async System.Threading.Tasks.Task AuditBattleUsability()
+    {
+        try
+        {
+            StartAirControlsFixture();SetProcess(false);SetProcessInput(true);SetProcessUnhandledInput(true);pauseWhenUnfocused=false;paused=false;
+            GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().Size=new(1280,800);
+            await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            sim=new Simulation(participants:MatchParticipants.FreeForAll(2,true)){ComputerEnabled=false,ParticipantRulesRevision=23};
+            sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();sim.Teams[0].Credits=10000;
+            sim.Spawn(0,Kind.Base,new(3,3));sim.Spawn(1,Kind.Base,new(40,40));
+            var a=sim.Spawn(0,Kind.Tank,new(8,8));var b=sim.Spawn(0,Kind.Tank,new(11,8));
+            var factory=sim.Spawn(0,Kind.Factory,new(11,11));factory.Queue.Add(new Production(Kind.Tank));
+            sim.RefreshVision();camera.Zoom=1.5f;camera.Offset=Vector2.Zero;camera.Offset=new Vector2(430,320)-UnitScreen(a);
+            string folder=ProjectSettings.GlobalizePath("res://.build-cache/usability");System.IO.Directory.CreateDirectory(folder);
+            void Check(bool ok,string label){if(!ok)throw new Exception(label);GD.Print("PASS USABILITY "+label);}
+            void KeyPress(Key key,bool ctrl=false)=>GetViewport().PushInput(new InputEventKey{Keycode=key,Pressed=true,CtrlPressed=ctrl},true);
+            void Click(Vector2 point)=>GetViewport().PushInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true,ButtonMask=MouseButtonMask.Left},true);
+            void Release(Vector2 point)=>GetViewport().PushInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false},true);
+            async System.Threading.Tasks.Task Capture(string name)
+            {
+                UpdateEconomyUI();QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var image=GetViewport().GetTexture().GetImage();image.SavePng(System.IO.Path.Combine(folder,name+".png"));
+            }
+            var box=UnitSelectionBounds(a).Merge(UnitSelectionBounds(b)).Grow(6);
+            Click(box.Position);GetViewport().PushInput(new InputEventMouseMotion{Position=box.End,Relative=box.Size,ButtonMask=MouseButtonMask.Left},true);
+            // Freeze this preview explicitly; physical OS pointer motion must not cancel the screenshot fixture.
+            dragging=true;dragStart=box.Position;mouse=box.End;await Capture("box-preview");
+            dragging=true;dragStart=box.Position;Release(box.End);
+            Check(selected.SetEquals(new[]{a.Id,b.Id}),"box selection excludes producer");
+            KeyPress(Key.Key0,true);selected.Clear();KeyPress(Key.Key0);
+            Check(selected.Count==2&&selectionFeedback.Contains("0"),"group zero stores and recalls with correct label");
+            KeyPress(Key.Key0);Check(!dragging,"double group recall focuses");
+            BeginGroundTarget(false);KeyPress(Key.Escape);Check(groundTarget==GroundTarget.None,"Escape cancels move target");
+            BeginGroundTarget(true);var destination=SurfacePoint(new Vector2(15,8));Click(destination);Release(destination);
+            Check(a.Action=="advance"&&b.Action=="advance"&&a.Goal!=b.Goal,"attack-move uses distinct destinations");
+            await Capture("orders");
+            KeyPress(Key.G);Check(a.Guarding&&b.Guarding,"guard hotkey anchors both units");await Capture("guard");
+            KeyPress(Key.S);Check(!a.Guarding&&a.Action=="hold","stop clears guard");
+            TrackLastEvent();sim.Time+=.2f;sim.ApplyDamage(b,5,1);TrackLastEvent();KeyPress(Key.Space);
+            Check(lastEventPosition==b.Position,"Space tracks damage before destruction");
+            selected.Clear();selected.Add(factory.Id);SelectCatalog(CatalogSection.Vehicles);UpdateEconomyUI();
+            float credits=sim.Teams[0].Credits;cancelQueueButton.EmitSignal(Button.SignalName.Pressed);
+            Check(factory.Queue.Count==0&&sim.Teams[0].Credits>credits,"queue button refunds last paid production");
+            placing=Kind.PowerPlant;mouse=SurfacePoint(new Vector2(15,11));
+            Check(sim.CanBuild(0,Kind.PowerPlant,new(15,11))==""&&PlacementNarrowsPassage(new(15,11)),"valid placement warns about nearby production exit");
+            await Capture("passage-warning");KeyPress(Key.Escape);
+            salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(factory.Alive,"first salvage click does not sell");
+            KeyPress(Key.Escape);salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(factory.Alive,"Escape cancels salvage confirmation");
+            await Capture("confirm-salvage");
+            salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(!factory.Alive,"second salvage click confirms");
+            placing=Kind.PowerPlant;mouse=SurfacePoint(new Vector2(6,4));await Capture("placement");
+            KeyPress(Key.Escape);Check(placing==null,"Escape cancels construction");
+            Check(moveControlButton.TooltipText.Length>10&&guardControlButton.TooltipText.Length>10,"command semantics exposed in tooltips");
+            var originalLanguage=Loc.Language;
+            Loc.SetLanguage(Loc.IsChinese?GameLanguage.English:GameLanguage.SimplifiedChinese,ui);UpdateEconomyUI();
+            Check(moveControlButton.TooltipText==Loc.T("Move: travel to the destination; do not stop to chase enemies.")&&
+                cancelQueueButton.TooltipText==Loc.T("Cancel the last paid unit at the displayed producer. Full refund."),"live language switch refreshes command and refund tooltips");
+            Loc.SetLanguage(originalLanguage,ui);UpdateEconomyUI();
+            GD.Print("USABILITY_AUDIT_OK");QuitWithAudio();
+        }
+        catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}
+    }
+
 }
