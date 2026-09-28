@@ -122,7 +122,8 @@ public sealed partial class Simulation
         if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
         int visit=++pathVisit;
         PathSearches++;LastPathExpansions=0;
-        var parked=traffic==null?System.Array.Empty<Unit>():Units.Where(other=>other!=traffic&&other.Ready&&!other.Building&&!other.Airborne&&!other.Seaborne&&SolidVehicle(other)).ToArray();
+        var parked=traffic==null?System.Array.Empty<Unit>():Units.Where(other=>other!=traffic&&other.Ready&&!other.Building&&!other.Airborne&&!other.Seaborne&&SolidVehicle(other)&&
+            (!Rules.BattleUsability||traffic.Source!="Player"||other.Team==traffic.Team||CanSee(traffic.Team,other))).ToArray();
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -336,8 +337,8 @@ public sealed partial class Simulation
         // Keep these waypoints unsmoothed so shortcutting cannot cross a parked tank.
         if(Rules.LocalCounterattack&&u.Source=="Alert")
             u.Path=LocalAlertPath(u,u.Goal)??new();
-        else if(Rules.ProductionSpacing&&u.Source=="Rally"&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
-            u.Path=FindPath(u.Position,u.Goal,traffic:u);
+        else if(BodyAwareRoute(u)&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
+            u.Path=FindPath(u.Position,u.Goal,partial:u.Action=="advance",traffic:u);
         else u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
             u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));
         // Ordinary routes are straightened; occupied-vehicle routes retain their safe grid waypoints.

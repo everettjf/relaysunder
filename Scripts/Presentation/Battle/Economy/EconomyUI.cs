@@ -67,6 +67,7 @@ public partial class Main
         }
         queueInfo=LabelAt(trainTab,"",new(4,556),new(260,40),10,muted);
         locateProductionButton=ButtonAt(trainTab,"Locate production",new(4,600),new(260,24),LocateProduction);
+        cancelQueueButton=ButtonAt(trainTab,"Cancel last",Vector2.Zero,new(128,24),CancelLastProduction);
         selectionCaption=LabelAt(sidebar,"SELECTION",new(12,754),new(268,16),9,muted);
         selectionHelp=LabelAt(sidebar,"Select a unit or structure\nto view available commands.",new(12,774),new(268,36),10,muted);
         selectionHelp.AutowrapMode=TextServer.AutowrapMode.Off;
@@ -94,7 +95,7 @@ public partial class Main
             if(!running||sim.Finished||BattleSuspended)return;var b=SelectedBuilding();
             if(b!=null&&b.Ready){battle.Commands.Execute(new RepairSettingCommand(LocalOwner,b.Id,!b.RepairEnabled),out _);lastEvent=Loc.T(b.RepairEnabled?"Repairs enabled: $5/sec for 10 HP/sec.":"Repairs disabled.");}
         });
-        salvageControlButton=ButtonAt(sidebar,"Salvage",new(149,814),new(131,24),()=>{if(BattleSuspended)return;var b=SelectedBuilding();if(b!=null)battle.Commands.Execute(new BuildingCommand(LocalOwner,b.Id,BuildingOperation.Sell),out lastEvent);});
+        salvageControlButton=ButtonAt(sidebar,"Salvage",new(149,814),new(131,24),ConfirmSalvage);
         salvageControlButton.TooltipText=Loc.T("Refund 50% of value, scaled by health, plus paid queued units. Core cannot be sold.");
         cancelControlButton=ButtonAt(sidebar,"Cancel construction",new(12,870),new(268,24),()=>{
             if(BattleSuspended)return;var b=SelectedBuilding();if(b==null)return;
@@ -270,17 +271,17 @@ public partial class Main
         else if(policyUnits.Length>1)details.Text=string.Join("\n",policyUnits.GroupBy(v=>v.Kind)
             .OrderBy(g=>g.Key).Select(g=>$"{g.Count()} × {g.First().Name}"));
         else if(u.Building)details.Text=Loc.F("{0} #{1}   /   HP {2:F0}/{3:F0}   /   {4}\n{5}",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),BuildingOrderHint(u));
-        else details.Text=Loc.F("{0} / HP {1:F0}/{2:F0}\nTask: {3}",u.Name,u.Hp,u.MaxHp,Loc.Maybe(battle.Queries.UnitTask(LocalOwner,u.Id)??u.Action));
+        else details.Text=Loc.F("{0} / HP {1:F0}/{2:F0}\nTask: {3}",u.Name,u.Hp,u.MaxHp,TaskLabel(battle.Queries.UnitTask(LocalOwner,u.Id)??u.Action));
         if(u?.Kind==Kind.PhotonArray)details.Text=Loc.F("Photon array #{0} / HP {1:F0}/{2:F0} / Range 5 / Ground targets\n",u.Id,u.Hp,u.MaxHp)+(u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / charge interrupted"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED / charge interrupted"):u.Cooldown>0?Loc.F("Cooling: {0:F1}s",u.Cooldown):u.PhotonCharge>0?Loc.F("Charging: {0:F0}%",u.PhotonCharge*100):Loc.T("Ready to acquire target"))+Loc.T(" / Countered by aircraft and siege");
         if(u?.Kind==Kind.Aegis)details.Text=Loc.F("Aegis point defense #{0} / HP {1:F0}/{2:F0} / Range 4.5 / Cruise missiles\n",u.Id,u.Hp,u.MaxHp)+            (u.Construction>0?Loc.T("Under construction"):u.DisabledUntil>sim.Time?Loc.T("BLACKOUT / interception offline"):sim.Supply(u.Team)<sim.Demand(u.Team)?Loc.T("FULL POWER REQUIRED"):u.Cooldown>0?Loc.F("Recharging: {0:F1}s",u.Cooldown):Loc.T("Ready to intercept"))+Loc.T(" / One missile per shot; vulnerable to salvos");
         if(u?.Kind==Kind.Shipyard&&u.Ready)details.Text=Loc.F("{0} #{1} / HP {2:F0}/{3:F0} / {4} / Service: {5:F0}%\nRepairs one ship within 1.5 tiles: 12 HP/sec, $1 per HP. Right-click water sets rally.",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),sim.BuildingEfficiency(u)*100);
         if(u?.Kind==Kind.DroneBay&&u.Ready)details.Text=Loc.F("{0} #{1} / HP {2:F0}/{3:F0} / {4} / Service: {5:F0}%\nRepairs one drone within 1.5 tiles: 8 HP/sec, $1 per HP. Right-click sets rally.",u.Name,u.Id,u.Hp,u.MaxHp,BuildingStatus(u),sim.BuildingEfficiency(u)*100);
         if(policyUnits.Length>1)
-            selectionHelp.Text=Loc.F("{0} units / HP {1:F0}/{2:F0}",policyUnits.Length,policyUnits.Sum(v=>v.Hp),policyUnits.Sum(v=>v.MaxHp));
+            selectionHelp.Text=Loc.F("{0} units / HP {1:F0}/{2:F0}",policyUnits.Length,policyUnits.Sum(v=>v.Hp),policyUnits.Sum(v=>v.MaxHp))+"\n"+string.Join(" / ",policyUnits.GroupBy(v=>battle.Queries.UnitTask(LocalOwner,v.Id)??v.Action).Select(g=>TaskLabel(g.Key)+" "+g.Count()));
         else if(policyUnits.Length==1)
         {
             var unit=policyUnits[0];
-            selectionHelp.Text=Loc.F("HP {0:F0}/{1:F0} / {2}",unit.Hp,unit.MaxHp,Loc.Maybe(battle.Queries.UnitTask(LocalOwner,unit.Id)??unit.Action))+
+            selectionHelp.Text=Loc.F("HP {0:F0}/{1:F0} / {2}",unit.Hp,unit.MaxHp,TaskLabel(battle.Queries.UnitTask(LocalOwner,unit.Id)??unit.Action))+
                 (unit.Orders.Count>0?Loc.F(" / +{0} queued",unit.Orders.Count):"");
         }
         else if(u?.Building==true)
@@ -289,10 +290,15 @@ public partial class Main
             if(u.Queue.Count>0)selectionHelp.Text+="\n"+Loc.F("Queue {0}: {1}",u.Queue.Count,Factions.UnitName(u.Queue[0].Kind,u.Faction));
         }
         else selectionHelp.Text=Loc.T("Select a unit or structure\nto view available commands.");
-        selectionHelp.TooltipText="";
+        selectionHelp.TooltipText=selectionHelp.Text+"\n"+Loc.T(SelectionShortcuts);
         UpdateOfficeControls();
         var producer=SelectedBuilding();
+        cancelQueueButton.TooltipText=Loc.T("Cancel the last paid unit at the displayed producer. Full refund.");
         queueInfo.Text=ProductionSummary(QueueProducer);
+        cancelQueueButton.Disabled=QueueProducer?.Queue.Count is not >0||!running||sim.Finished||BattleSuspended||IsParticipantSpectator;
+        bool confirming=pendingSalvage>=0&&salvageWorld==sim&&SelectedBuilding()?.Id==pendingSalvage&&Time.GetTicksMsec()<salvageUntil;
+        if(!confirming)pendingSalvage=-1;
+        Loc.Bind(salvageControlButton,confirming?"Confirm salvage":"Salvage");
         locateProductionButton.Disabled=QueueProducer==null||!running||sim.Finished||IsParticipantSpectator;
         network.Text=Loc.T(model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA"));
         network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
@@ -305,11 +311,11 @@ public partial class Main
     }
     private bool EconomyInput(InputEvent e)
     {
-        if(e is InputEventKey k&&k.Pressed&&k.Keycode==Key.Escape&&placing!=null){placing=null;return true;}
+        if(e is InputEventKey k&&k.Pressed&&k.Keycode==Key.Escape&&placing!=null){placing=null;lastEvent=Loc.T("Construction cancelled.");return true;}
         if(e is not InputEventMouseButton b||b.Position.X>=BattleRight||b.Position.Y>=BattleBottom)return false;
         if(placing!=null)
         {
-            if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;swallowRightRelease=true;rightButtonHeld=false;return true;}
+            if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;lastEvent=Loc.T("Construction cancelled.");swallowRightRelease=true;rightButtonHeld=false;return true;}
             if(b.Pressed&&b.ButtonIndex==MouseButton.Left)
             {
                 if(battle.Commands.Execute(new BuildCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position)),out lastEvent))placing=null;
@@ -339,6 +345,12 @@ public partial class Main
             var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=sim.CanBuild(LocalOwner,placing.Value,goal)=="";
             DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
             Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
+            // The center cell becomes blocked; surrounding cells show the local passage.
+            foreach(var offset in new[]{Vector2I.Zero,Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
+            {
+                var cell=Simulation.Cell(goal)+offset;
+                Diamond(SurfacePoint(cell),27,16,new Color(offset==Vector2I.Zero?red:sim.Walkable(cell)?cyan:red,.24f));
+            }
             // Show actual exclusion distances around neighboring structures, not sprite bounds.
             foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))
             {

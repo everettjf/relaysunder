@@ -16,13 +16,14 @@ public partial class Main
     private void UseControlGroup(int group,bool store,ulong now)
     {
         if(groupRecallWorld!=sim){lastRecalledGroup=-1;groupRecallWorld=sim;}
+        int key=(group+1)%10;
         if(store)
         {
             groups[group]=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&selected.Contains(u.Id)).Select(u=>u.Id).ToArray();
-            lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} stored / {1} units.",group+1,groups[group].Length);
-            ShowSelectionFeedback(Loc.F("Group {0} saved: {1}",group+1,groups[group].Length));return;
+            lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} stored / {1} units.",key,groups[group].Length);
+            ShowSelectionFeedback(Loc.F("Group {0} saved: {1}",key,groups[group].Length));return;
         }
-        if(!groups.TryGetValue(group,out var ids)){lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} is empty. Ctrl/Cmd + {0} stores selection.",group+1);return;}
+        if(!groups.TryGetValue(group,out var ids)){lastRecalledGroup=-1;lastEvent=Loc.F("Group {0} is empty. Ctrl/Cmd + {0} stores selection.",key);return;}
         var members=ids.Select(sim.Get).Where(u=>u!=null&&u.Alive&&u.Team==LocalOwner).Select(u=>u!).ToArray();
         selection.ClearTargets();foreach(var unit in members)selected.Add(unit.Id);
         bool focus=lastRecalledGroup==group&&now>=lastGroupRecallAt&&now-lastGroupRecallAt<=400;
@@ -32,8 +33,8 @@ public partial class Main
             camera.Offset+=battleCenter-Project(center);dragging=false;panningBattle=false;
         }
         lastRecalledGroup=group;lastGroupRecallAt=now;
-        lastEvent=members.Length==0?Loc.F("Group {0} has no surviving units.",group+1):Loc.F("Group {0} / {1} selected. Double-tap {0} to locate.",group+1,members.Length);
+        lastEvent=members.Length==0?Loc.F("Group {0} has no surviving units.",key):Loc.F("Group {0} / {1} selected. Double-tap {0} to locate.",key,members.Length);
         PlayUnitAcknowledgement("select");
-        ShowSelectionFeedback(Loc.F("Group {0} selected: {1}",group+1,members.Length));
+        ShowSelectionFeedback(Loc.F("Group {0} selected: {1}",key,members.Length));
     }
 }

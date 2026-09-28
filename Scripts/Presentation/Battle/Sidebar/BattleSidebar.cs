@@ -40,6 +40,7 @@ public partial class Main
         if(!running||sim.Finished||BattleSuspended||IsParticipantSpectator||!SelectedTroops().Any())return;
         placing=null;targetingSupport=targetingStorm=targetingWarhead=targetingChrono=targetingField=false;
         groundTarget=attack?GroundTarget.Attack:GroundTarget.Move;dragging=false;
+        lastEvent=Loc.T(attack?"ATTACK MOVE / Click a destination. Esc cancels.":"MOVE / Click a destination. Esc cancels.");
     }
     private void SetupBattleSidebar()
     {
@@ -69,13 +70,20 @@ public partial class Main
     }
     private void UpdateManualControls(bool hasTroops,bool unavailable)
     {
+        moveControlButton.TooltipText=Loc.T("Move: travel to the destination; do not stop to chase enemies.");
+        attackControlButton.TooltipText=Loc.T("Attack-move: stop and fight visible enemies along the route, then continue.");
+        guardControlButton.TooltipText=Loc.T("Guard: defend within 3 tiles of this position and return after contact ends.");
+        stopControlButton.TooltipText=Loc.T("Stop: clear queued orders and hold here; fire only within weapon range.");
+        armyControlButton.TooltipText=Loc.T(SelectionShortcuts);
         foreach(var button in new[]{moveControlButton,attackControlButton,stopControlButton,guardControlButton,deployControlButton,scatterControlButton,strategyButton})
         {button.Visible=hasTroops;button.Disabled=unavailable||!hasTroops;}
         deployControlButton.Disabled=unavailable||!SelectedTroops().Any(u=>u.Kind is Kind.Artillery or Kind.Atlas);
         if(!hasTroops||unavailable)strategyPanel.Visible=false;
+        guardControlButton.TooltipText=Loc.T(sim.ParticipantRulesRevision>=23?
+            "Guard: defend within 3 tiles of this position and return after contact ends.":"Guard: hold here and allow local defensive reactions.");
         controlState.Visible=hasTroops;
         var troops=SelectedTroops();
-        int manual=troops.Count(u=>u.LockUntil>sim.Time),guard=troops.Count(u=>u.LockUntil<=sim.Time&&u.Action=="hold"&&u.Reason=="Guarding position");
+        int manual=troops.Count(u=>u.LockUntil>sim.Time),guard=troops.Count(u=>u.Guarding||u.LockUntil<=sim.Time&&u.Action=="hold"&&u.Reason=="Guarding position");
         controlState.Text=Loc.F("Manual {0} / Guard {1} / Auto {2}",manual,guard,troops.Length-manual-guard);
         foreach(var (button,section) in new[]{(buildModeButton,CatalogSection.Structures),(defenseModeButton,CatalogSection.Defenses),(infantryModeButton,CatalogSection.Infantry),(trainModeButton,CatalogSection.Vehicles)})
         {button.ToggleMode=true;button.SetPressedNoSignal(catalogSection==section);}

@@ -118,7 +118,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 22;
+            ParticipantRulesRevision = 23;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -463,6 +463,8 @@ public sealed partial class Simulation
 
             if (unit.Kind == Kind.SignalSpire)
                 Mix((long)MathF.Round(unit.SignalCharge * 1000));
+            if(Rules.BattleUsability)
+            {Mix(unit.Guarding?1:0);Mix((long)MathF.Round(unit.GuardOrigin.X*1000));Mix((long)MathF.Round(unit.GuardOrigin.Y*1000));}
             if(Rules.LocalCounterattack)
             {
                 Mix((long)MathF.Round(unit.AlertUntil*1000));Mix((long)MathF.Round(unit.AlertOrigin.X*1000));
@@ -538,6 +540,7 @@ public sealed partial class Simulation
         {
             if(queue&&u.Source=="Alert"){u.CurrentAction=UnitAction.Hold;u.Path.Clear();u.Source="Pending";}
             ClearLocalAlert(u);
+            if(Rules.BattleUsability){u.Guarding=false;u.GuardOrigin=Vector2.Zero;}
         }
         if(!queue){ResetOfficePrism(u);officeEntries.Remove(u.Id);officeAttacks.Remove(u.Id);}
         // A player order always replaces the plan, so a plain right-click drops anything still queued.
@@ -1090,7 +1093,7 @@ public sealed partial class Simulation
         // the rules that watch for a settled group would never see one.
         if (u.Path.Count == 0 && !PathPending(u) && Time >= u.RepathAt && u.Position.DistanceTo(u.Goal) > .6f && u.CurrentAction is UnitAction.Move or UnitAction.Advance or UnitAction.Retreat or UnitAction.Capture)
             RequestPath(u);
-        if (Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) &&
+        if (BodyAwareRoute(u) && SolidVehicle(u) &&
             u.Path.Count > 0 && Time >= u.RepathAt && !PathPending(u))
             RequestPath(u);
         if (u.Path.Count > 0)
@@ -1131,7 +1134,7 @@ public sealed partial class Simulation
             if(Rules.LocalCounterattack&&u.Source=="Alert"&&u.AlertUntil>0&&
                 p.DistanceTo(u.AlertOrigin)>Math.Max(CounterattackRadius,u.Position.DistanceTo(u.AlertOrigin)))
                 p=u.Position;
-            if (Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) &&
+            if (BodyAwareRoute(u) && SolidVehicle(u) &&
                 p.DistanceSquaredTo(u.Position) < .000001f && Time >= u.RepathAt && !PathPending(u))
             { RequestPath(u); return; }
             if (u.Kind == Kind.PrismTank && p.DistanceSquaredTo(u.Position) > .000001f)
@@ -1152,7 +1155,7 @@ public sealed partial class Simulation
             // Surface steering may pass an intermediate node within its cell,
             // instead of forcing opposing vehicles through the exact same point.
             // Final destinations and aircraft retain their precise arrival tolerance.
-            float waypointTolerance = Rules.ProductionSpacing && u.Source == "Rally" && SolidVehicle(u) ? .08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
+            float waypointTolerance = BodyAwareRoute(u) && SolidVehicle(u) ? .08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
             if (u.Position.DistanceTo(u.Path[0]) < waypointTolerance && (!VehicleFootprints || u.Path.Count == 1 || PathStepClear(u.Position, u.Path[1], u.Seaborne)))
                 u.Path.RemoveAt(0);
             // A building can appear on the following segment after this route was planned.

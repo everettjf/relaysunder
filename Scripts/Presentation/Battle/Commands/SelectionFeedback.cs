@@ -18,7 +18,7 @@ public partial class Main
     private void ShowSelectionFeedback(string message)
     {
         var members=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&selected.Contains(u.Id)).ToArray();
-        if(members.Length==0)return;
+        if(members.Length==0){selectionFeedbackUntil=0;selectionFeedback="";return;}
         selectionFeedback=message;
         selectionFeedbackWorldPosition=members.Aggregate(Vector2.Zero,(sum,u)=>sum+u.Position)/members.Length;
         selectionFeedbackWorld=sim;

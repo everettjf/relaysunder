@@ -24,6 +24,9 @@ public partial class Main
     private int lastLeftClickUnit=-1;
     private Simulation? lastEventWorld;
     private float lastTrackedDestructionAt=-1;
+    private readonly System.Collections.Generic.Dictionary<int,float> trackedUnitHealth=new();
+    private float attackTrackAt,lastUnitAttackAt=-1;
+    private int attackTrackOwner=-1;
     private Vector2? lastEventPosition;
 
     private UnitStatus[] SelectedTroops()=>battle.Queries.SelectedUnits(LocalOwner,selected,mobileOnly:true);
@@ -80,13 +83,26 @@ public partial class Main
     private void TrackLastEvent()
     {
         if(!running)return;
-        if(lastEventWorld!=sim){lastEventWorld=sim;lastTrackedDestructionAt=-1;lastEventPosition=null;}
-        if(coreDamageAlert.Visible(sim)){lastEventPosition=sim.Base(LocalOwner).Position;return;}
+        if(lastEventWorld!=sim||attackTrackOwner!=LocalOwner)
+        {lastEventWorld=sim;lastTrackedDestructionAt=-1;lastEventPosition=null;trackedUnitHealth.Clear();attackTrackAt=0;lastUnitAttackAt=-1;attackTrackOwner=LocalOwner;}
+        if(sim.Time>=attackTrackAt)
+        {
+            attackTrackAt=sim.Time+.1f;
+            var troops=battle.Queries.SelectedUnits(LocalOwner,sim.Units.Select(u=>u.Id).ToHashSet());
+            foreach(var unit in troops)
+            {
+                if(trackedUnitHealth.TryGetValue(unit.Id,out float hp)&&unit.Hp<hp-.01f){lastEventPosition=unit.Position;lastUnitAttackAt=sim.Time;}
+                trackedUnitHealth[unit.Id]=unit.Hp;
+            }
+            var alive=troops.Select(u=>u.Id).ToHashSet();
+            foreach(int id in trackedUnitHealth.Keys.Where(id=>!alive.Contains(id)).ToArray())trackedUnitHealth.Remove(id);
+        }
+        if(lastEventPosition==null&&coreDamageAlert.Visible(sim))lastEventPosition=sim.Base(LocalOwner).Position;
         foreach(var effect in sim.Destructions)
         {
             if(effect.At<=lastTrackedDestructionAt)continue;
-            if((effect.SeenBy&1)==0||!ViewerVisible(effect.Position))continue;
-            lastTrackedDestructionAt=effect.At;lastEventPosition=effect.Position;
+            if((effect.SeenBy&(1<<LocalOwner))==0||!ViewerVisible(effect.Position))continue;
+            lastTrackedDestructionAt=effect.At;if(effect.At>=lastUnitAttackAt)lastEventPosition=effect.Position;
         }
     }
 

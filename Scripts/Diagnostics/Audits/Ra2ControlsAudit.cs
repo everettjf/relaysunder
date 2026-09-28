@@ -127,7 +127,7 @@ public partial class Main
             selected.Clear();selected.Add(mate.Id);
             _UnhandledInput(new InputEventKey{Keycode=Key.Key0,Pressed=true,MetaPressed=true});
             if(!groups.TryGetValue(9,out var stored)||!stored.Contains(mate.Id))throw new Exception("Ctrl+0 did not store the tenth group");
-            if(selectionFeedback!=Loc.F("Group {0} saved: {1}",10,1))throw new Exception("Group save has no battlefield feedback");
+            if(selectionFeedback!=Loc.F("Group {0} saved: {1}",0,1))throw new Exception("Group save has no battlefield feedback");
             selected.Clear();
             _UnhandledInput(new InputEventKey{Keycode=Key.Key0,Pressed=true});
             if(!selected.Contains(mate.Id))throw new Exception("0 did not recall the tenth group");

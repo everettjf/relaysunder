@@ -24,6 +24,7 @@ public sealed partial class Simulation
                 RequestPath(unit);
             }
             ClearLocalAlert(unit);
+            if(Rules.BattleUsability){unit.Guarding=false;unit.GuardOrigin=Godot.Vector2.Zero;}
         }
         unit.Revision++;unit.LockUntil=0;unit.Orders.Clear();unit.Source="Pending";unit.Reason=reason;
     }

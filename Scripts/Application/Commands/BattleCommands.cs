@@ -85,7 +85,7 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
             case RecordedUnitOrder recorded:
                 return world.Order(unit, recorded.Action, recorded.Target, recorded.Goal, recorded.Reason, true, recorded.Queued);
             case RecordedGuardReaction:
-                unit.LockUntil = 0;
+                world.EnableGuardReaction(unit);
                 message = "";
                 return true;
             case ModelUnitOrder model when Enum.IsDefined(model.Action):

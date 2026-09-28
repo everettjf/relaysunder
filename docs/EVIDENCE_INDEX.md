@@ -18,6 +18,8 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [Battle usability improvements](playtests/battle-usability-2026-09-28.md): six control improvements, revision 23 guard and formation rules, 5961 self-tests and bilingual native input/screenshots.
+
 - [Local counterattack](playtests/local-counterattack-2026-09-27.md): revision 22 bounded retaliation, player priority, save/replay validation and six-map replay benchmark.
 
 - [Tank selection and factory rally](playtests/tank-selection-rally-2026-09-27.md): 5915 self-tests, revision 21 vehicle spacing, prism rally firing and bilingual native selection checks.

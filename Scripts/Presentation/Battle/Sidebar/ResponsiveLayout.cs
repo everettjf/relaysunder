@@ -53,7 +53,7 @@ public partial class Main
             if(box!=null)box.Position=(size-box.Size)*.5f;
         }
         // Keep the catalog above the compact contextual command block.
-        float catalogHeight=Mathf.Max(150,size.Y-622);
+        float catalogHeight=Mathf.Max(150,size.Y-642);
         buildTab.Size=new(content,catalogHeight);trainTab.Size=new(content,catalogHeight);
         foreach(var tab in new[]{buildTab,trainTab})
         {
@@ -61,8 +61,10 @@ public partial class Main
             scroll.Size=new(content,tab==buildTab?catalogHeight-4:catalogHeight-80);
         }
         queueInfo.Position=new(4,catalogHeight-76);queueInfo.Size=new(260,48);
-        locateProductionButton.Position=new(4,catalogHeight-26);
-        selectionCaption.Position=new(pad,size.Y-210);selectionHelp.Position=new(pad,size.Y-186);
+        locateProductionButton.Position=new(4,catalogHeight-26);locateProductionButton.Size=new(126,24);
+        cancelQueueButton.Position=new(136,catalogHeight-26);cancelQueueButton.Size=new(128,24);
+        selectionCaption.Position=new(pad,size.Y-230);selectionHelp.Position=new(pad,size.Y-206);
+        selectionHelp.Size=new(content,36);
         controlState.Position=new(pad,size.Y-168);controlState.Size=new(content,16);
         var commands=new[]{moveControlButton,attackControlButton,stopControlButton,guardControlButton,deployControlButton,scatterControlButton};
         for(int i=0;i<commands.Length;i++)

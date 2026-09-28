@@ -12,7 +12,7 @@ namespace SignalFront;
 /// <summary>选择集快捷操作的封闭集合，由命令控制器转换为领域命令。</summary>
 public enum SelectionCommand { Stop, Guard, Deploy, Scatter }
 /// <summary>一次选择集操作的汇总结果；选中数量与成功数量可能不同。</summary>
-public readonly record struct BattleOrderResult(int Selected,int Accepted,bool Mining,bool QueueFull,string MiningMessage);
+public readonly record struct BattleOrderResult(int Selected,int Accepted,bool Mining,bool QueueFull,string MiningMessage,int Unreachable=0);
 
 // Owns tactical command orchestration. Views resolve screen hits; this component operates in world coordinates.
 internal sealed class BattleOrderController(Simulation world,IBattleCommands commands,IBattleQueries queries)
@@ -45,7 +45,7 @@ internal sealed class BattleOrderController(Simulation world,IBattleCommands com
         if(ordered.Length==0)return new(0,0,false,false,"");
         var movers=ordered.Where(u=>!(!queued&&relay&&u.Kind is Kind.Infantry or Kind.Rocket)&&!(!queued&&u.Kind==Kind.Harvester&&ore!=null)).ToArray();
         var formation=target==null?world.FormationSlots(movers,point):new Dictionary<int,Vector2>();
-        int accepted=0;bool mining=false,queueFull=false;string message="";
+        int accepted=0,unreachable=0;bool mining=false,queueFull=false;string message="";
         foreach(var unit in ordered)
         {
             if(!queued&&unit.Kind is Kind.Infantry or Kind.Rocket&&relay)
@@ -59,12 +59,13 @@ internal sealed class BattleOrderController(Simulation world,IBattleCommands com
                 if(commands.Execute(new MiningCommand(owner,unit.Id,ore.Id),out message))accepted++;
                 continue;
             }
-            if(target==null&&!formation.ContainsKey(unit.Id))continue;
+            if(target==null&&!formation.ContainsKey(unit.Id)){unreachable++;continue;}
             var goal=target!=null?point:formation[unit.Id];
             if(commands.Execute(new PlayerUnitOrder(owner,unit.Id,target!=null&&unit.Armed?UnitAction.Attack:attackMove?UnitAction.Advance:UnitAction.Move,
                 target?.Id??-1,target?.Position??goal,queued?"Queued player order":"Player objective / Q returns AI control",queued),out _))accepted++;
-            else queueFull=true;
+            else if(queued&&unit.Orders.Count>=Simulation.MaxQueuedOrders)queueFull=true;
+            else unreachable++;
         }
-        return new(ordered.Length,accepted,mining,queueFull,message);
+        return new(ordered.Length,accepted,mining,queueFull,message,unreachable);
     }
 }

@@ -120,6 +120,7 @@ public partial class Main
             int exit=ReplayFileVerifier.Run(replayVerifyArg["--replay-verify=".Length..],GD.Print,GD.PrintErr);
             QuitWithAudio(exit);return true;
         }
+        if(OS.GetCmdlineUserArgs().Contains("--usability-audit")){_=AuditBattleUsability();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--tank-controls-audit")){_=AuditTankControls();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--camera-render-audit")||OS.GetCmdlineUserArgs().Contains("--photon-render-audit")){_=AuditCameraRendering();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--music-audit")){SetProcess(false);_=AuditMusic();return true;}

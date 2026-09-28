@@ -54,6 +54,9 @@ public sealed class UnitSnapshot
     public bool RepairEnabled;
     public bool ResumeGroundAdvance;
     public float RetreatUntil;
+    // Player guard anchors survive a local reaction and save/restore (revision 23).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Guarding;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Vector2 GuardOrigin;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float AlertUntil;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Vector2 AlertOrigin;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool AlertReturning;
@@ -111,6 +114,7 @@ public sealed class UnitSnapshot
         RepairEnabled=unit.RepairEnabled,
         ResumeGroundAdvance=unit.ResumeGroundAdvance,
         RetreatUntil=unit.RetreatUntil,
+        Guarding=unit.Guarding,GuardOrigin=unit.GuardOrigin,
         AlertUntil=unit.AlertUntil,AlertOrigin=unit.AlertOrigin,AlertReturning=unit.AlertReturning,
         Action=unit.Action,
         Reason=unit.Reason,
@@ -163,6 +167,7 @@ public sealed class UnitSnapshot
         RepairEnabled=RepairEnabled,
         ResumeGroundAdvance=ResumeGroundAdvance,
         RetreatUntil=RetreatUntil,
+        Guarding=Guarding,GuardOrigin=GuardOrigin,
         AlertUntil=AlertUntil,AlertOrigin=AlertOrigin,AlertReturning=AlertReturning,
         Action=Action,
         Reason=Reason,
