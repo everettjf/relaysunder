@@ -473,6 +473,7 @@ public sealed partial class Simulation
             if (unit.Kind == Kind.SignalSpire)
                 Mix((long)MathF.Round(unit.SignalCharge * 1000));
             if(Rules.Veterancy)Mix((long)MathF.Round(unit.Experience*10));
+            if(Rules.ProductionHold)Mix(unit.ProductionHeld?1:0);
             if(Rules.BattleUsability)
             {Mix(unit.Guarding?1:0);Mix((long)MathF.Round(unit.GuardOrigin.X*1000));Mix((long)MathF.Round(unit.GuardOrigin.Y*1000));}
             if(Rules.LocalCounterattack)

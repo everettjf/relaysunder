@@ -88,7 +88,7 @@ public static class ReplayRunner
             if(!accepted)throw new InvalidDataException("Recorded transport command could not be applied.");
             return;
         }
-        if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
+        if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "hold-production" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
         {
             if(sim.Participants==null||sim.Get(entry.UnitId) is not {} settingUnit||settingUnit.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded player setting owner.");
             bool accepted=true;
@@ -97,6 +97,7 @@ public static class ReplayRunner
                 case "ai-level":accepted=commands.Execute(new AiLevelCommand(entry.Owner,settingUnit.Id,entry.Target),out _);break;
                 case "retreat-policy":accepted=commands.Execute(new RetreatPolicyCommand(entry.Owner,settingUnit.Id,(RetreatPolicy)entry.Target),out _);break;
                 case "repair-setting":accepted=commands.Execute(new RepairSettingCommand(entry.Owner,settingUnit.Id,entry.Target==1),out _);break;
+                case "hold-production":accepted=commands.Execute(new ProductionHoldCommand(entry.Owner,settingUnit.Id,entry.Target==1),out _);break;
                 case "rally":accepted=commands.Execute(new RallyCommand(entry.Owner,settingUnit.Id,new(entry.GoalX,entry.GoalY)),out _);break;
                 case "cancel-building":accepted=commands.Execute(new BuildingCommand(entry.Owner,settingUnit.Id,BuildingOperation.CancelConstruction),out _);break;
                 case "cancel-production":accepted=commands.Execute(new BuildingCommand(entry.Owner,settingUnit.Id,BuildingOperation.CancelProduction),out _);break;

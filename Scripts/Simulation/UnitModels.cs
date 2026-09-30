@@ -63,6 +63,8 @@ public sealed class Unit
     // Player guard anchors survive a local reaction and save/restore (revision 23).
     // Revision 24 veterancy: the build value of everything this unit has destroyed.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float Experience;
+    // Revision 24: the producer's current job is paused; progress is kept and nothing is refunded.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool ProductionHeld;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Guarding;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public Vector2 GuardOrigin;
     // Fixed response origin and expiry survive save/replay; only local-alert rules own them.

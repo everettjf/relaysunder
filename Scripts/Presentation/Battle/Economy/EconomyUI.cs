@@ -148,6 +148,8 @@ public partial class Main
     {
         if(!running||BattleSuspended||sim.Finished)return;
         var d=Content.Get(kind);
+        // A held job of this kind resumes on click, as in the classic sidebar, instead of queueing another.
+        if(HeldProducer(kind) is {} held){if(battle.Commands.Execute(new ProductionHoldCommand(LocalOwner,held.Id,false),out lastEvent))PlayCue("click");return;}
         int wanted=batch?5:1,queued=0;
         for(int i=0;i<wanted;i++)
         {
@@ -157,11 +159,20 @@ public partial class Main
         }
         if(wanted>1&&queued>0)lastEvent=Loc.F("Queued {0} × {1}.",queued,Factions.UnitName(kind,sim.Teams[LocalOwner].Faction));
     }
-    // Right click on a recruit card takes back one unit of that kind with a full refund. The rule removes a
-    // producer's newest job, so the producer whose newest job is this kind is chosen, preferring the selection.
+    private Unit? HeldProducer(Kind kind)=>sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&u.ProductionHeld&&u.Queue.Count>0&&u.Queue[0].Kind==kind)
+        .OrderByDescending(u=>selected.Contains(u.Id)).ThenBy(u=>u.Id).FirstOrDefault();
+    // Right click on a recruit card: the first puts the running job of that kind on hold (revision 24), the next
+    // takes back one unit of that kind with a full refund. The rule removes a producer's newest job, so the
+    // producer whose newest job is this kind is chosen, preferring the selection.
     private void CancelFromCard(Kind kind)
     {
         if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator)return;
+        if(sim.Rules.ProductionHold&&sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&!u.ProductionHeld&&u.Queue.Count>0&&u.Queue[0].Kind==kind)
+            .OrderByDescending(u=>selected.Contains(u.Id)).ThenBy(u=>u.Id).FirstOrDefault() is {} busy)
+        {
+            if(battle.Commands.Execute(new ProductionHoldCommand(LocalOwner,busy.Id,true),out lastEvent))PlayCue("click");
+            return;
+        }
         var producers=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&u.Queue.Count>0&&u.Queue[^1].Kind==kind)
             .OrderByDescending(u=>selected.Contains(u.Id)).ThenBy(u=>u.Id).ToArray();
         if(producers.Length==0)
@@ -262,6 +273,7 @@ public partial class Main
             // the button and the full form in the tooltip are both rendered from it in the current language.
             CatalogStatus status=
                 BattleSuspended?new("Paused",Array.Empty<object>()):
+                HeldProducer(pair.Key)!=null?new("On hold / click to resume",Array.Empty<object>()):
                 requirement=="Insufficient credits."?new("Need ${0} more",new object[]{Math.Ceiling(d.Cost-e.Credits)}):
                 factory==null?new("Needs completed {0}",new object[]{Loc.T(ShortProducer(d.Producer!.Value))}):
                 requirement==$"Unit limit reached ({Simulation.UnitCap})."?new("Unit cap includes queued units",Array.Empty<object>()):
@@ -274,7 +286,7 @@ public partial class Main
             {
                 catalogTrainStatus[pair.Key]=rendered;
                 SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[LocalOwner].Faction),d.Cost,status,requirement!=""||BattleSuspended);
-                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,string.Join("\n",new[]{sim.UnitRoleDescription(sim.Teams[LocalOwner].Faction,pair.Key)}.Concat(sim.UnitAbilities(sim.Teams[LocalOwner].Faction,pair.Key).Select(Loc.T))),d.Seconds,Content.DisplayName(d.Producer!.Value))+"\n"+Loc.T("Shift-click: queue five / Right-click: cancel one");
+                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,string.Join("\n",new[]{sim.UnitRoleDescription(sim.Teams[LocalOwner].Faction,pair.Key)}.Concat(sim.UnitAbilities(sim.Teams[LocalOwner].Faction,pair.Key).Select(Loc.T))),d.Seconds,Content.DisplayName(d.Producer!.Value))+"\n"+Loc.T("Shift-click: queue five / Right-click: hold, again to cancel one");
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
             var totalQueued=queuedByKind.GetValueOrDefault(pair.Key);
@@ -283,7 +295,7 @@ public partial class Main
             var progressProducer=activeByKind.GetValueOrDefault(pair.Key);
             var activeJob=progressProducer?.Queue[0];
             UpdateCatalogProgress(pair.Value,activeJob?.Kind==pair.Key?1-activeJob.Remaining/d.Seconds:null,
-                BattleSuspended||progressProducer!=null&&(sim.BuildingEfficiency(progressProducer)<=0||activeJob?.Remaining<=0));
+                BattleSuspended||progressProducer!=null&&(progressProducer.ProductionHeld||sim.BuildingEfficiency(progressProducer)<=0||activeJob?.Remaining<=0));
         }
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocEconomyTrain+=allocNow-economyMark;economyMark=allocNow;}
         // One pass replaces the per-button Where/OrderBy/FirstOrDefault query the build loop used

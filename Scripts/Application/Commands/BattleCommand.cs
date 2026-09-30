@@ -34,6 +34,8 @@ public sealed record AiLevelCommand(int Owner,int UnitId,int Level):BattleComman
 public sealed record RetreatPolicyCommand(int Owner,int UnitId,RetreatPolicy Policy):BattleCommand(Owner,UnitId);
 /// <summary>切换指定建筑维修开关的请求。</summary>
 public sealed record RepairSettingCommand(int Owner,int UnitId,bool Enabled):BattleCommand(Owner,UnitId);
+/// <summary>暂停或恢复指定生产建筑当前任务的请求（revision 24）。</summary>
+public sealed record ProductionHoldCommand(int Owner,int UnitId,bool Held):BattleCommand(Owner,UnitId);
 /// <summary>修改指定建筑集结点的请求，坐标采用世界空间。</summary>
 public sealed record RallyCommand(int Owner,int UnitId,Vector2 Position):BattleCommand(Owner,UnitId);
 /// <summary>建筑管理操作的封闭集合。</summary>

@@ -1341,7 +1341,6 @@
   "{0} ready to place.": "{0} 已就绪，可以放置。",
   "Unit promoted to elite.": "单位晋升为精英。",
   "Unit promoted to veteran.": "单位晋升为老兵。",
-  "Shift-click: queue five / Right-click: cancel one": "Shift 点击：排队五个 / 右键：取消一个",
   "Unit lost": "单位阵亡",
   "Structure lost": "建筑被摧毁",
   "Construction complete": "建造完成",
@@ -1354,5 +1353,10 @@
   "View distance": "视野距离",
   "Near": "近",
   "Far": "远",
-  "How much of the battlefield the opening view and Home show. Near and Normal draw units larger; Far shows the most ground.": "开局视角和 Home 键显示的战场范围。近和普通会把单位画得更大；远可看到最多地面。"
+  "How much of the battlefield the opening view and Home show. Near and Normal draw units larger; Far shows the most ground.": "开局视角和 Home 键显示的战场范围。近和普通会把单位画得更大；远可看到最多地面。",
+  "Shift-click: queue five / Right-click: hold, again to cancel one": "Shift 点击：排队五个 / 右键：暂停，再次右键取消一个",
+  "Nothing is in production there.": "该处没有正在生产的单位。",
+  "Production on hold.": "生产已暂停。",
+  "Production resumed.": "生产已恢复。",
+  "On hold / click to resume": "已暂停 / 点击恢复"
 }

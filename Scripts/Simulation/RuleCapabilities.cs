@@ -39,6 +39,8 @@ internal readonly record struct RuleCapabilities(int Revision)
     public bool ReadyStructures => Revision >= 24;
     // Units gain rank from the value of what they destroy: veteran and elite hit harder and take less damage.
     public bool Veterancy => Revision >= 24;
+    // A producer's queue can be put on hold and resumed without losing progress.
+    public bool ProductionHold => Revision >= 24;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

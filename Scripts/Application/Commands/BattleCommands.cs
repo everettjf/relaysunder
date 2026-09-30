@@ -118,6 +118,8 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
                 world.SetPlayerRepair(unit, setting.Enabled);
                 message = "";
                 return true;
+            case ProductionHoldCommand hold when unit.Building:
+                return world.SetPlayerProductionHold(unit, hold.Held, out message);
             case RallyCommand rally when unit.Building && rally.Position.IsFinite():
                 return world.SetPlayerRally(unit, rally.Position, out message);
             case BuildingCommand building when unit.Building:

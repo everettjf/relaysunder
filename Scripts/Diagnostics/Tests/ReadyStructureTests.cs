@@ -50,15 +50,38 @@ internal static class ReadyStructureTests
         check(commands.Execute(new CancelStructureCommand(0,0),out _)&&Math.Abs(s.Teams[0].Credits-credits)<.01f&&s.Teams[0].LaneKind[0]==-1,"sidebar construction: cancelling before placement refunds the full price");
         check(!commands.Execute(new CancelStructureCommand(0,0),out _),"sidebar construction: an empty lane cannot be cancelled");
 
-        var (log,report)=ReplayRunner.RecordAndVerify("sidebar-construction",()=>World(24),420,(world,tick)=>
+        // Production hold (revision 24): a held job keeps its progress and makes no more until resumed.
+        var hold=World(24);var holdCommands=new BattleCommands(hold);
+        var barracks=hold.Spawn(0,Kind.Barracks,hold.Base(0).Position+new Vector2(-3,3));
+        holdCommands.Execute(new RecruitCommand(0,barracks.Id,Kind.Infantry),out _);
+        Step(hold,1);float remaining=barracks.Queue[0].Remaining;
+        check(holdCommands.Execute(new ProductionHoldCommand(0,barracks.Id,true),out _)&&barracks.ProductionHeld,"production hold: a running job can be put on hold");
+        Step(hold,3);
+        check(Math.Abs(barracks.Queue[0].Remaining-remaining)<.001f,"production hold: a held job makes no progress");
+        var held=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(hold.Snapshot())));
+        check(held.Get(barracks.Id)!.ProductionHeld&&held.WorldHash()==hold.WorldHash(),"production hold: the hold survives save and load");
+        check(holdCommands.Execute(new ProductionHoldCommand(0,barracks.Id,false),out _),"production hold: a held job resumes");
+        Step(hold,1);
+        check(barracks.Queue[0].Remaining<remaining,"production hold: a resumed job continues from where it stopped");
+        holdCommands.Execute(new ProductionHoldCommand(0,barracks.Id,true),out _);
+        holdCommands.Execute(new BuildingCommand(0,barracks.Id,BuildingOperation.CancelProduction),out _);
+        check(!barracks.ProductionHeld&&barracks.Queue.Count==0,"production hold: cancelling the last job clears the hold");
+        var legacy=World(23);var legacyBarracks=legacy.Spawn(0,Kind.Barracks,legacy.Base(0).Position+new Vector2(-3,3));var legacyCommands=new BattleCommands(legacy);
+        legacyCommands.Execute(new RecruitCommand(0,legacyBarracks.Id,Kind.Infantry),out _);
+        check(!legacyCommands.Execute(new ProductionHoldCommand(0,legacyBarracks.Id,true),out _),"production hold: revision 23 has no hold");
+
+        var (log,report)=ReplayRunner.RecordAndVerify("sidebar-construction",()=>{var world=World(24);world.Spawn(0,Kind.Barracks,world.Base(0).Position+new Vector2(-3,3));return world;},420,(world,tick)=>
         {
-            var gateway=new BattleCommands(world);
+            var gateway=new BattleCommands(world);var yard=world.Units.First(u=>u.Team==0&&u.Kind==Kind.Barracks);
+            if(tick==30)gateway.Execute(new RecruitCommand(0,yard.Id,Kind.Infantry),out _);
+            if(tick==60)gateway.Execute(new ProductionHoldCommand(0,yard.Id,true),out _);
+            if(tick==120)gateway.Execute(new ProductionHoldCommand(0,yard.Id,false),out _);
             if(tick==0)gateway.Execute(new PrepareStructureCommand(0,Kind.PowerPlant),out _);
             if(tick==10)gateway.Execute(new CancelStructureCommand(0,0),out _);
             if(tick==20)gateway.Execute(new PrepareStructureCommand(0,Kind.PowerPlant),out _);
             if(tick==300)gateway.Execute(new PlaceStructureCommand(0,Kind.PowerPlant,Site(world,Kind.PowerPlant)),out _);
         },_=>{},hybridRuleLayer:false);
-        check(log.Entries.Count(e=>e.Action.StartsWith("prepare:",StringComparison.Ordinal))==2&&log.Entries.Any(e=>e.Action=="cancel-structure:0")&&log.Entries.Any(e=>e.Action.StartsWith("place:",StringComparison.Ordinal))&&
-            report.Contains("REPLAY_MATCH_OK"),"sidebar construction: prepare, cancel and place replay exactly: "+report);
+        check(log.Entries.Count(e=>e.Action.StartsWith("prepare:",StringComparison.Ordinal))==2&&log.Entries.Any(e=>e.Action=="cancel-structure:0")&&log.Entries.Count(e=>e.Action=="hold-production")==2&&log.Entries.Any(e=>e.Action.StartsWith("place:",StringComparison.Ordinal))&&
+            report.Contains("REPLAY_MATCH_OK"),"sidebar construction and production hold: prepare, cancel, place, hold and resume replay exactly: "+report);
     }
 }

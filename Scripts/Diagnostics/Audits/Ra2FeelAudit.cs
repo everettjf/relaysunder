@@ -127,15 +127,19 @@ public partial class Main
             var barracks=sim.Spawn(0,Kind.Barracks,home+new Vector2(-3,3));
             RecruitFromCard(Kind.Infantry,batch:true);
             if(barracks.Queue.Count!=5)throw new Exception($"Shift-click queued {barracks.Queue.Count}, not five");
+            CancelFromCard(Kind.Infantry);
+            if(!barracks.ProductionHeld||barracks.Queue.Count!=5)throw new Exception("First right-click on the card did not put production on hold");
             float credits=sim.Teams[0].Credits;
             CancelFromCard(Kind.Infantry);
-            if(barracks.Queue.Count!=4||sim.Teams[0].Credits<=credits)throw new Exception("Right-click on the card did not cancel one unit with a refund");
+            if(barracks.Queue.Count!=4||sim.Teams[0].Credits<=credits)throw new Exception("Second right-click on the card did not cancel one unit with a refund");
+            RecruitFromCard(Kind.Infantry);
+            if(barracks.ProductionHeld||barracks.Queue.Count!=4)throw new Exception("Clicking a held card did not resume production");
             var doomed=sim.Spawn(0,Kind.Tank,home+new Vector2(4,-3));
             UpdateAnnouncer();announcementNextAt.Clear();
             sim.ApplyDamage(doomed,100000,1);
             UpdateAnnouncer();
             if(announcerCaption.Text!=Loc.T("Unit lost"))throw new Exception("A destroyed tank was not announced as lost: "+announcerCaption.Text);
-            GD.Print("RA2_FEEL_OK: announcer, context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card cancel");
+            GD.Print("RA2_FEEL_OK: announcer, context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card hold/cancel/resume");
         }
         finally
         {

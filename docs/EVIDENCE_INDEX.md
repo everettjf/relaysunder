@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [RA2-style control feel](playtests/ra2-control-feel-2026-09-30.md): motion interpolation, context cursors, revision 24 movement/sidebar construction/veterancy/production hold, synthesized voices and announcer, Blender infantry animation and explosions; 6003 self-tests and native measurements.
 - [Battle usability improvements](playtests/battle-usability-2026-09-28.md): six control improvements, revision 23 guard and formation rules, 5961 self-tests and bilingual native input/screenshots.
 
 - [Local counterattack](playtests/local-counterattack-2026-09-27.md): revision 22 bounded retaliation, player priority, save/replay validation and six-map replay benchmark.
