@@ -15,14 +15,14 @@ public sealed partial class Simulation
     private void FirePrismTank(Unit source,Unit primary)
     {
         source.PhotonCharge=0;
-        QueueDirectDamage(primary,Combat.Damage(source,primary),source.Team,directFire:false);
+        QueueDirectDamage(primary,Combat.Damage(source,primary),source.Team,directFire:false,source:source);
         Shots.Add(new(source.Position,primary.Position,false,Time,SourceKind:Kind.PrismTank,SourceFaction:source.Faction));
         if(OfficePrismEnabled){QueueOfficePrismLinks(source,primary.Position,primary.Id,-1);return;}
         foreach(var target in Units.Where(u=>u!=primary&&u.Ready&&AreHostile(source.Team,u.Team)&&
             Combat.CanTarget(source,u)&&CanSee(source.Team,u)&&u.Position.DistanceSquaredTo(primary.Position)<=6.25f&&
             ClearShot(primary.Position,u.Position)).OrderBy(u=>u.Position.DistanceSquaredTo(primary.Position)).ThenBy(u=>u.Id).Take(2))
         {
-            QueueDirectDamage(target,Combat.Damage(source,target)*.5f,source.Team,directFire:false);
+            QueueDirectDamage(target,Combat.Damage(source,target)*.5f,source.Team,directFire:false,source:source);
             Shots.Add(new(primary.Position,target.Position,false,Time,SourceKind:Kind.PrismTank,SourceFaction:source.Faction,PhotonLink:true));
         }
     }
@@ -42,7 +42,7 @@ public sealed partial class Simulation
         }
         foreach(var target in candidates.OrderBy(t=>t.Point.DistanceSquaredTo(origin)).ThenBy(t=>t.Category).ThenBy(t=>t.Id).Take(2))
         {
-            if(target.Unit is {} unit)QueueDirectDamage(unit,Combat.Damage(source,unit)*.5f,source.Team,directFire:false);
+            if(target.Unit is {} unit)QueueDirectDamage(unit,Combat.Damage(source,unit)*.5f,source.Team,directFire:false,source:source);
             else if(target.Office is {} office)pendingOfficeDamage.Add((office,source.Variant.Weapon.StructureDamage*.5f,source.Team));
             Shots.Add(new(origin,target.Point,false,Time,SourceKind:Kind.PrismTank,SourceFaction:source.Faction,PhotonLink:true));
         }

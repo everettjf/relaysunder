@@ -536,7 +536,7 @@ public partial class Main : Node2D, IBattleUnitArt
         PrepareSecondaryParticles();
         PrepareBuildingVisualStates();
         PrepareLandscapeFocus();
-        battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays);
+        battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays, hoveredUnitId);
         RecordDrawPhase("units", phaseStart);
         DrawMesaBodiesBehind(int.MaxValue);
         DrawLandscapeFocusMarkers();

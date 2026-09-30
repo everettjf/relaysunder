@@ -37,6 +37,7 @@ public sealed partial class Simulation
         // A friendly Aegis dome makes everything inside it immune, whatever the source.
         if(Fielded(unit))return;
         if(directFire&&StationaryArmored(unit)){ArmorPreventedDamage[unit.Team]=ArmorPreventedDamage.GetValueOrDefault(unit.Team)+amount*.2f;amount*=.8f;}
+        amount*=RankArmor(unit);
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
         if(unit.Alive){NoticeLocalAttack(unit,attacker);return;}

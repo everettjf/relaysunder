@@ -16,7 +16,7 @@ public partial class Main
         if(placing==null||!running||sim.Finished||BattleSuspended||!LabelArea.HasPoint(mouse)||
             MinimapPanel.HasPoint(mouse)||TopHudContains(mouse)||SupportContains(mouse))return null;
         var site=Simulation.Cell(SurfaceUnproject(mouse));
-        var reason=sim.CanBuild(LocalOwner,placing.Value,site);
+        var reason=PlacementCheck(placing.Value,site);
         var definition=Content.Get(placing.Value);
         bool exposed=reason.Length==0&&sim.KnownGroundThreatAt(LocalOwner,site);
         var name=Content.DisplayName(placing.Value);

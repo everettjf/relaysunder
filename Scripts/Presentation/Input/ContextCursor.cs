@@ -51,7 +51,15 @@ public partial class Main
     private void UpdateContextCursor()
     {
         if(!cursorArtLoaded)LoadCursorArt();
+        UpdateHoveredUnit(GetViewport().GetMousePosition());
         ApplyCursor(contextCursorsEnabled&&cursorArt.Count>0?ResolveBattleCursor(GetViewport().GetMousePosition()):"");
+    }
+
+    private void UpdateHoveredUnit(Vector2 mouse)
+    {
+        hoveredUnitId=-1;
+        if(!running||sim.Finished||replayUi.Session!=null||mouse.X<0||mouse.X>=BattleRight||mouse.Y<0||mouse.Y>=BattleBottom||MinimapPanel.HasPoint(mouse))return;
+        hoveredUnitId=PickBattleUnit(sim.Units.Where(u=>u.Alive&&CanView(u)),mouse)?.Id??-1;
     }
 
     private void ApplyCursor(string name)

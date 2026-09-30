@@ -244,6 +244,9 @@
 | [Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs](../../Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs) | 回归验证：维护玩家本地基地防御反应 | Run |
 | [Scripts/Diagnostics/Tests/PreviewTerrainTests.cs](../../Scripts/Diagnostics/Tests/PreviewTerrainTests.cs) | 回归验证预览地形一致性的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/BattleUsabilityTests.cs](../../Scripts/Diagnostics/Tests/BattleUsabilityTests.cs) | 验证编队停车、移动语义、固定区域守卫与回放 | Run |
+| [Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs](../../Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs) | 验证 revision 24 行军：保留路线等待刷新、错开刷新、编队完成与移动方式存档/回放 | Run |
+| [Scripts/Diagnostics/Tests/ReadyStructureTests.cs](../../Scripts/Diagnostics/Tests/ReadyStructureTests.cs) | 验证侧栏建造的付费、通道、就绪、放置、退款、存档与回放 | Run |
+| [Scripts/Diagnostics/Tests/VeterancyTests.cs](../../Scripts/Diagnostics/Tests/VeterancyTests.cs) | 验证军衔晋升、伤害与受伤倍率、精英自修和旧规则隔离 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -442,7 +445,7 @@
 | [Scripts/Presentation/Runtime/ModelDecisionView.cs](../../Scripts/Presentation/Runtime/ModelDecisionView.cs) | 在场景中安排单批模型请求并应用已授权结果 | ApplyCompletedDecision、ScheduleDecision |
 | [Scripts/Presentation/Shared/BattlefieldPreview.cs](../../Scripts/Presentation/Shared/BattlefieldPreview.cs) | 直接从真实地图数据绘制大厅战术预览 | Noise、CellAt、TerrainAt、_Draw |
 | [Scripts/Presentation/Shared/CatalogGlyph.cs](../../Scripts/Presentation/Shared/CatalogGlyph.cs) | 在目录卡片中绘制矢量符号与图集缩略图 | SetBuildingTexture、VisibleRegion、SetAtlas、GroundPlate |
-| [Scripts/Presentation/Shared/CatalogProgress.cs](../../Scripts/Presentation/Shared/CatalogProgress.cs) | 绘制紧凑的目录进度条 | _Draw |
+| [Scripts/Presentation/Shared/CatalogProgress.cs](../../Scripts/Presentation/Shared/CatalogProgress.cs) | 绘制紧凑的目录进度条和时钟式生产遮罩 | _Draw |
 | [Scripts/Presentation/Shared/DefenseGuidance.cs](../../Scripts/Presentation/Shared/DefenseGuidance.cs) | 只依据本方和可见敌情生成建议，不自动下令 | Observe、Heading、Counter、Debrief |
 | [Scripts/Presentation/Shared/DestructionDrawing.cs](../../Scripts/Presentation/Shared/DestructionDrawing.cs) | 绘制可复用的摧毁闪光、烟尘与冲击环 | Draw |
 | [Scripts/Presentation/Shared/DestructionPreview.cs](../../Scripts/Presentation/Shared/DestructionPreview.cs) | 提供摧毁效果的交互预览场景 | _UnhandledInput、_Draw |
@@ -534,6 +537,7 @@
 | [Scripts/Simulation/PrismTank.cs](../../Scripts/Simulation/PrismTank.cs) | 执行棱镜坦克开火与关联伤害规则 | FirePrismTank |
 | [Scripts/Simulation/RefineryRally.cs](../../Scripts/Simulation/RefineryRally.cs) | 校验炼矿厂集结点并关联可达矿藏 | RefineryCanReach、RefineryRallyOre、SetRefineryRally |
 | [Scripts/Simulation/Relay.cs](../../Scripts/Simulation/Relay.cs) | 推进中继站占领、视野与资源枯竭后的加时规则 | TickOvertime、TickRelay、RevealRelay |
+| [Scripts/Simulation/ReadyStructures.cs](../../Scripts/Simulation/ReadyStructures.cs) | 红警式侧栏建造：先付费建成，就绪后放置（revision 24） | StructureLane、PrepareStructure、PlaceStructure、CancelPreparedStructure |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |
@@ -558,6 +562,7 @@
 | [Scripts/Simulation/Transport.cs](../../Scripts/Simulation/Transport.cs) | 处理步兵登机、离机、降落位置和电脑运输任务 | LoadTransport、UnloadTransport、LandingSpot、TickComputerTransport |
 | [Scripts/Simulation/UnitCollection.cs](../../Scripts/Simulation/UnitCollection.cs) | 提供成员只读且支持值类型枚举的单位视图，元素仍是实时单位 | UnitCollection |
 | [Scripts/Simulation/UnitModels.cs](../../Scripts/Simulation/UnitModels.cs) | 定义单位、生产队列和排队指令的可变运行态 | Kind、RetreatPolicy、Unit、Production |
+| [Scripts/Simulation/Veterancy.cs](../../Scripts/Simulation/Veterancy.cs) | 单位军衔：击杀计价晋升，老兵与精英的伤害、受伤倍率和精英自修 | Rank、CreditKill、RankDamage、RankArmor |
 | [Scripts/Simulation/Vision.cs](../../Scripts/Simulation/Vision.cs) | 维护探索、当前视野与武器视线，区分空中和地面阻挡 | ClearShot、RefreshVision |
 | [Scripts/Simulation/Warhead.cs](../../Scripts/Simulation/Warhead.cs) | 推进战术弹头飞行、爆炸与辐射区域 | TickNukeCharge、CastWarhead、TickRadiation、DetonateWarhead |
 

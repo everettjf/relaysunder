@@ -55,7 +55,7 @@ public sealed partial class Simulation
     // first could kill a target before that target fired back in the same tick. That gave the
     // owner spawned first a first-strike advantage and decided mirror matches by spawn slot
     // instead of by play, so an identical army on identical ground could not draw or be reversed.
-    private readonly List<(Unit Target, float Amount, int Owner, bool DirectFire, bool Fragment)> pendingDirectDamage = new();
+    private readonly List<(Unit Target, float Amount, int Owner, bool DirectFire, bool Fragment, Unit? Source)> pendingDirectDamage = new();
     public readonly HashSet<Vector2I> Rocks = new();
     // Ground elevation per cell (0 = plain, 1..MaxElevation = high ground) and the cells that join two
     // heights. Built from map data; the diagnostic fixtures set cells directly through SetElevation.
@@ -118,7 +118,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 23;
+            ParticipantRulesRevision = 24;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -225,8 +225,10 @@ public sealed partial class Simulation
     // unit destroyed in this tick still returns fire. Resolving each shot inside the loop gave
     // whichever owner appears first in the unit list a first-strike advantage, which decided mirror
     // matches by spawn slot instead of by play.
-    private void QueueDirectDamage(Unit target, float amount, int owner, bool directFire = true) => pendingDirectDamage.Add((target, amount, owner, directFire, false));
-    private void QueueFragmentationDamage(Unit victim, float amount, int owner) => pendingDirectDamage.Add((victim, amount, owner, false, true));
+    // The optional source is the firing unit: from revision 24 its rank scales the hit and a kill it lands is
+    // credited to it. Area and support damage have no single shooter and stay unranked.
+    private void QueueDirectDamage(Unit target, float amount, int owner, bool directFire = true, Unit? source = null) => pendingDirectDamage.Add((target, amount * RankDamage(source), owner, directFire, false, source));
+    private void QueueFragmentationDamage(Unit victim, float amount, int owner, Unit? source = null) => pendingDirectDamage.Add((victim, amount * RankDamage(source), owner, false, true, source));
     /// <summary>所有单位完成本步行动后再结算已排队伤害，保证同一轮齐射语义。</summary>
     private void ResolvePendingDirectDamage()
     {
@@ -235,7 +237,10 @@ public sealed partial class Simulation
             if (shot.Target == null)
                 continue;
             float before = shot.Target.Hp;
+            bool aliveBefore = shot.Target.Alive;
             ApplyDamage(shot.Target, shot.Amount, shot.Owner, directFire: shot.DirectFire);
+            if (aliveBefore && !shot.Target.Alive && shot.Source != null)
+                CreditKill(shot.Source, shot.Target);
             if (shot.Fragment && shot.Target.Hp < before)
             {
                 FragmentHits[shot.Owner] = FragmentHits.GetValueOrDefault(shot.Owner) + 1;
@@ -397,6 +402,10 @@ public sealed partial class Simulation
         Mix(Teams[1].Earned);
         Mix(Teams[0].Produced);
         Mix(Teams[1].Produced);
+        if (ReadyStructuresEnabled)
+            foreach (var team in Teams)
+                for (int lane = 0; lane < 2; lane++)
+                { Mix(team.LaneKind[lane]); Mix((long)MathF.Round(team.LaneRemaining[lane] * 1000)); }
         if (Participants != null)
         {
             Mix(Teams.Length);
@@ -463,6 +472,7 @@ public sealed partial class Simulation
 
             if (unit.Kind == Kind.SignalSpire)
                 Mix((long)MathF.Round(unit.SignalCharge * 1000));
+            if(Rules.Veterancy)Mix((long)MathF.Round(unit.Experience*10));
             if(Rules.BattleUsability)
             {Mix(unit.Guarding?1:0);Mix((long)MathF.Round(unit.GuardOrigin.X*1000));Mix((long)MathF.Round(unit.GuardOrigin.Y*1000));}
             if(Rules.LocalCounterattack)
@@ -738,6 +748,7 @@ public sealed partial class Simulation
         {
             var previousBucket=WeaponTargetBucket(u.Position);
             TickUnit(u, dt);
+            if (Rules.Veterancy) EliteRepair(u, dt);
             UpdateWeaponTargetBucket(u,previousBucket);
         }
 #if DIAGNOSTICS
@@ -929,7 +940,7 @@ public sealed partial class Simulation
                             SignalFocusRawBonus[u.Team] = SignalFocusRawBonus.GetValueOrDefault(u.Team) + focusBonus;
                         }
 
-                        QueueDirectDamage(enemy, directDamage, u.Team);
+                        QueueDirectDamage(enemy, directDamage, u.Team, source: u);
                         QueueFragmentation(u, enemy);
                         Shots.Add(new(u.Position, enemy.Position, false, Time, u.Airborne, enemy.Airborne, SourceKind: u.Kind, SourceFaction: u.Faction));
                     }
@@ -1086,6 +1097,19 @@ public sealed partial class Simulation
             return;
         if (target != null && (u.CurrentAction == UnitAction.Repair || (u.CurrentAction == UnitAction.Attack && Combat.CanTarget(u, target) && CanSee(u.Team, target))) && Time >= u.RepathAt)
             Destination(u, target.Position);
+        // Revision 24: a player move that ends pressed against a friendly hull within about a tile of its slot has
+        // arrived. Formation neighbours park two tiles apart, so without this the last units nudge each other
+        // around their slots indefinitely and never report the order complete.
+        if (Rules.ResponsiveMovement && VehicleFootprints && SolidVehicle(u) && u.Source == "Player" && u.CurrentAction == UnitAction.Move &&
+            u.Orders.Count == 0 && (u.Path.Count > 0 || PathPending(u)) && u.Position.DistanceTo(u.Goal) < 1.1f &&
+            Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && SolidVehicle(other) &&
+                other.Position.DistanceTo(u.Position) < BodyRadius(u) + BodyRadius(other) + .25f))
+        {
+            u.Goal = u.Position;
+            u.Path.Clear();
+            pendingRepathGoals.Remove(u.Id);
+            retainedRouteRefresh.Remove(u.Id);
+        }
         // A movement order with no path is either still waiting for its turn or has lost its route,
         // for example across a save and restore. Both cases re-request rather than completing.
         // Only a unit that is genuinely away from its goal re-requests: a unit that has effectively
@@ -1095,7 +1119,7 @@ public sealed partial class Simulation
             RequestPath(u);
         if (BodyAwareRoute(u) && SolidVehicle(u) &&
             u.Path.Count > 0 && Time >= u.RepathAt && !PathPending(u))
-            RequestPath(u);
+            RequestPath(u, refresh: true);
         if (u.Path.Count > 0)
         {
             if (!(CanMoveTo(u, u.Path[0])))
@@ -1106,7 +1130,7 @@ public sealed partial class Simulation
 
             var delta = u.Path[0] - u.Position;
             float stepLength = u.Speed * dt;
-            if (EightWayMovement)
+            if (EightWayRoutes)
             {
                 // A straight segment crosses less ground than the staircase the four-way search would have
                 // walked between the same two points, and a unit that simply follows the shorter line would
@@ -1136,7 +1160,7 @@ public sealed partial class Simulation
                 p=u.Position;
             if (BodyAwareRoute(u) && SolidVehicle(u) &&
                 p.DistanceSquaredTo(u.Position) < .000001f && Time >= u.RepathAt && !PathPending(u))
-            { RequestPath(u); return; }
+            { RequestPath(u, refresh: true); return; }
             if (u.Kind == Kind.PrismTank && p.DistanceSquaredTo(u.Position) > .000001f)
                 u.PhotonCharge = 0;
             if (CanMoveTo(u, p))
@@ -1170,10 +1194,11 @@ public sealed partial class Simulation
         }
 
         // Shared AI rally/recovery points are areas: settle beside a parked ally
-        // instead of waiting forever for its occupied final waypoint.
+        // instead of waiting forever for its occupied final waypoint. From revision 24 a player's vehicle
+        // formation slot is treated the same way once a nudged neighbour has come to rest on it.
         // An office door is an exact transfer point, not an area rally. Settling beside a
         // parked ally would discard the door goal but leave an entry reservation forever.
-        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && u.Source is "Rules" or "Rally" && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 && other.Position.DistanceTo(u.Goal) < 1.5f))
+        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && (u.Source is "Rules" or "Rally" || Rules.ResponsiveMovement && u.Source == "Player" && SolidVehicle(u) && u.Orders.Count == 0) && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 && other.Position.DistanceTo(u.Goal) < 1.5f))
         {
             u.Goal = u.Position;
             u.Path.Clear();

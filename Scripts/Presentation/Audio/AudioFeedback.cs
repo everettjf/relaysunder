@@ -194,7 +194,7 @@ public partial class Main
     private void SetupAudio()
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
-        {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;var diagonal=config.GetValue("gameplay","eight_way_movement",false);if(diagonal.VariantType==Variant.Type.Bool)Simulation.EightWayMovement=(bool)diagonal;}
+        {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
         var motionPreference=config.GetValue("display","reduce_environment_motion",false);
         reduceEnvironmentMotion=motionPreference.VariantType==Variant.Type.Bool&&(bool)motionPreference;
         var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
@@ -215,6 +215,9 @@ public partial class Main
         var nightPreference=config.GetValue("display","night_environment",false);
         nightEnvironment=!commandLineRun&&!rainEnvironment&&nightPreference.VariantType==Variant.Type.Bool&&(bool)nightPreference;
         LoadControlSettings(config,commandLineRun);
+        // Eight-way routes are the player default, as in the classic games. Command-line runs never read the
+        // saved preference: suites and audits choose the mode with --eight-way-movement / --grid-movement.
+        if(!commandLineRun)Simulation.EightWayMovement=ReadBool(config,"gameplay","eight_way_movement",true);
         Loc.SetLanguage(localeAudit?GameLanguage.SimplifiedChinese:
             commandLineRun?GameLanguage.English:Loc.Parse(languagePreference.AsString()));
         GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
@@ -397,7 +400,7 @@ public partial class Main
         focus.Toggled+=v=>pauseWhenUnfocused=v;
         // An optional rule, not a display setting: off, units walk the grid as they always have.
         var diagonal=new CheckButton{Text=Loc.T("Eight-way movement"),Position=new(30,280),Size=new(510,30),ButtonPressed=Simulation.EightWayMovement};
-        diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Saved with the other settings.");
+        diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Applies to new matches; saves and replays keep the mode they were made with.");
         diagonal.Toggled+=v=>Simulation.EightWayMovement=v;
         box.AddChild(diagonal);
         Loc.Bind(diagonal,"Eight-way movement");

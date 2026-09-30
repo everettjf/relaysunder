@@ -13,9 +13,11 @@ public partial class Main
     private void UpdateCatalogProgress(Button button,float? fraction,bool waiting)
     {
         var bar=catalogProgress[button];bar.Visible=fraction.HasValue&&running&&!sim.Finished;
+        if(catalogClocks.TryGetValue(button,out var clock))clock.Visible=bar.Visible;
         if(!bar.Visible)return;
         bar.Value=Mathf.Clamp(fraction!.Value,0,1);
         bar.FillColor=waiting?new Color(UiPalette.Warning):UiPalette.Accent;
+        if(clock!=null){clock.Value=bar.Value;clock.Waiting=waiting;}
     }
     private string ProductionSummary(Unit? producer)
     {

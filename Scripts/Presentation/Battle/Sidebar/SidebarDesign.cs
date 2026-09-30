@@ -16,6 +16,7 @@ public partial class Main
     private bool BattleSuspended=>paused||(battleOptions?.GetPopup().Visible??false);
     private readonly System.Collections.Generic.Dictionary<Button,(Label Name,Label Price,Label Status)> catalogLabels=new();
     private readonly System.Collections.Generic.Dictionary<Button,CatalogProgress> catalogProgress=new();
+    private readonly System.Collections.Generic.Dictionary<Button,CatalogClock> catalogClocks=new();
     private readonly System.Collections.Generic.Dictionary<Button,(Kind Kind,TextureRect Image)> catalogImages=new();
     private void StyleCatalogButton(Button button,Kind kind)
     {
@@ -51,6 +52,8 @@ public partial class Main
         var price=LabelAt(button,"",new(76,5),new(46,14),10,UiPalette.Foreground);price.HorizontalAlignment=HorizontalAlignment.Right;
         var status=LabelAt(button,"",new(6,61),new(116,13),9,Colors.White);
         status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(116,13);
+        var clock=new CatalogClock{Position=Vector2.Zero,Size=new(CatalogCardWidth,CatalogCardHeight),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        button.AddChild(clock);catalogClocks[button]=clock;
         var progress=new CatalogProgress{Position=new(6,75),Size=new(116,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);

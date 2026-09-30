@@ -15,6 +15,8 @@ public partial class Main
 {
     private float scrollSpeed=1;
     private bool rightDragJoystick;
+    // Revision 24 matches only; older rules and the computer keep on-site construction.
+    private bool buildReadyThenPlace;
     private float keyScrollHeld,edgeScrollHeld;
     private const float JoystickPixelsPerSecondPerPixel=9f,JoystickMaxPixelsPerSecond=3200f;
 
@@ -29,6 +31,7 @@ public partial class Main
         contextCursorsEnabled=ReadBool(config,"controls","context_cursors",true);
         unitPoses.Enabled=unitPoses.Enabled&&ReadBool(config,"controls","motion_smoothing",true);
         leftClickOrders=ReadBool(config,"controls","left_click_orders",false);
+        buildReadyThenPlace=ReadBool(config,"controls","build_then_place",true);
     }
 
     private static bool ReadBool(ConfigFile config,string section,string key,bool fallback)
@@ -44,6 +47,7 @@ public partial class Main
         config.SetValue("controls","context_cursors",contextCursorsEnabled);
         config.SetValue("controls","motion_smoothing",unitPoses.Enabled);
         config.SetValue("controls","left_click_orders",leftClickOrders);
+        config.SetValue("controls","build_then_place",buildReadyThenPlace);
     }
 
     /// <summary>Adds the Controls column to the settings panel; x and width describe the column.</summary>
@@ -62,6 +66,8 @@ public partial class Main
             "Draw units between simulation steps and turn them smoothly. Visual only; rules, saves and replays are unchanged.");
         CheckSetting(box,"Left-click orders",new(x,276),width,leftClickOrders,v=>leftClickOrders=v,
             "Classic Red Alert 2 scheme: with units selected, left-click the ground or an enemy to order; right-click deselects. Right-drag still scrolls.");
+        CheckSetting(box,"Build, then place",new(x,314),width,buildReadyThenPlace,v=>buildReadyThenPlace=v,
+            "Structures are built in the sidebar and wait as READY until you click the card again and place them. Untick to choose the site first and build on it. Custom battles only; older saves keep on-site construction.");
     }
 
     private void CheckSetting(Control box,string text,Vector2 position,float width,bool value,Action<bool> changed,string tooltip)

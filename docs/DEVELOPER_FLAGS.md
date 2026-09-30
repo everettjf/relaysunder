@@ -86,7 +86,7 @@ Flags: 318.
 | `--economy-progression-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | A new --economy-progression-audit isolates computer development and local rules for 600 simulated seconds on both maps and all three difficulties, with a passive player and no mode… |
 | `--economy-trace` | `Scripts/Diagnostics/Benchmarks/SkirmishBenchmark.cs` | not described in prose yet |
 | `--effects-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | --effects-audit renders eighteen states through the real drawing code and saves one capture each, and prints |
-| `--eight-way-movement` | `Scripts/Diagnostics/StartupDiagnostics.cs` | ("Eight-way movement"), --eight-way-movement forces it for an audit run and --grid-movement forces the |
+| `--eight-way-movement` | `Scripts/Diagnostics/StartupDiagnostics.cs` | 八向移动：** 玩家默认开启斜向路线（设置里的 Eight-way movement），每段行进时间仍与网格路线相同。该选项在开局时写入对局，存档和回放保留录制时的移动方式；命令行测试默认仍为网格移动，可用 --eight-way-movement 切换。 |
 | `--elevated-projectile-render` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
 | `--endurance-performance` | `Scripts/Diagnostics/Audits/CameraRenderAudit.cs` | not described in prose yet |
 | `--entitlements` | `tools/sign_and_notarize_macos.py` | not described in prose yet |

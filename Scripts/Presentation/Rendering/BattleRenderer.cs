@@ -62,7 +62,7 @@ internal sealed class BattleRenderer
     /// <summary>集中处理单位排序与绘制提交，覆盖层在其既定阶段绘制以维持遮挡关系。</summary>
     public void DrawUnits(IEnumerable<Unit> units,CanvasItem canvas,BattleCameraTransform camera,
         Vector2 screenSize,IReadOnlySet<int> selected,int localOwner,IBattleUnitArt art,FrameMetrics metrics,
-        ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays)
+        ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays,int hovered=-1)
     {
         // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
         var mobileDrawViewport=new Rect2(Vector2.Zero,screenSize).Grow(256*camera.Zoom);
@@ -112,7 +112,8 @@ internal sealed class BattleRenderer
             else metrics.missingBodyRenderers?.Add(u.Kind);
 
             if(u.Building)art.DrawBuildingActivity(u,p);
-            if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
+            // Damaged, hovered, or selected (every building, mobile units while the selection stays small).
+            if(u.Hp<u.MaxHp||u.Id==hovered||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));
             if(metrics.profileUnitDrawing)
             {

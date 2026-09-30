@@ -29,6 +29,9 @@ public sealed class EconomySnapshot
     public int Spent;
     public int Produced;
     public int DefaultAi = 1;
+    // Absent before revision 24 sidebar construction: both lanes restore empty.
+    public int[]? LaneKind;
+    public float[]? LaneRemaining;
 
     public static EconomySnapshot Capture(Economy economy) => new()
     {
@@ -52,6 +55,8 @@ public sealed class EconomySnapshot
         Spent=economy.Spent,
         Produced=economy.Produced,
         DefaultAi=economy.DefaultAi,
+        LaneKind=(int[])economy.LaneKind.Clone(),
+        LaneRemaining=(float[])economy.LaneRemaining.Clone(),
     };
 
     public Economy Restore() => new()
@@ -76,5 +81,7 @@ public sealed class EconomySnapshot
         Spent=Spent,
         Produced=Produced,
         DefaultAi=DefaultAi,
+        LaneKind=LaneKind is {Length:2}?(int[])LaneKind.Clone():new[]{-1,-1},
+        LaneRemaining=LaneRemaining is {Length:2}?(float[])LaneRemaining.Clone():new float[2],
     };
 }

@@ -14,7 +14,7 @@ public partial class Main
     private void AuditRa2Feel()
     {
         var previousSim=sim;var previousSelected=selected.ToArray();float previousZoom=camera.Zoom;var previousOffset=camera.Offset;
-        bool previousRunning=running,previousPaused=paused,previousJoystick=rightDragJoystick,previousLeftClick=leftClickOrders,previousCursors=contextCursorsEnabled;
+        bool previousRunning=running,previousPaused=paused,previousJoystick=rightDragJoystick,previousLeftClick=leftClickOrders,previousCursors=contextCursorsEnabled,previousSidebarBuild=buildReadyThenPlace;
         try
         {
             sim=new Simulation(expandedMap:false){ComputerEnabled=false};
@@ -106,13 +106,34 @@ public partial class Main
             RightButtonPressed(interior);
             CameraInput(new InputEventMouseMotion{ButtonMask=MouseButtonMask.Right,Position=interior+new Vector2(60,0),Relative=new Vector2(60,0)});
             if(camera.Offset!=Vector2.Zero)throw new Exception("Joystick drag moved the map with the pointer");
-            GD.Print("RA2_FEEL_OK: context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag");
+            // Revision 24 custom battle: sidebar construction, batch recruitment and card cancellation.
+            sim=new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true){ComputerEnabled=false};
+            sim.Teams[0].Credits=5000;sim.RefreshVision();buildReadyThenPlace=true;
+            buildButtons[Kind.PowerPlant].EmitSignal(BaseButton.SignalName.Pressed);
+            if(sim.Teams[0].LaneKind[0]!=(int)Kind.PowerPlant||placing!=null)throw new Exception("Build card did not start sidebar construction: "+lastEvent);
+            for(int i=0;i<9*30;i++)sim.Tick(1f/30);
+            buildButtons[Kind.PowerPlant].EmitSignal(BaseButton.SignalName.Pressed);
+            if(placing!=Kind.PowerPlant||!PlacingReadyStructure)throw new Exception("Ready card did not pick the structure up for placement");
+            var home=sim.Base(0).Position;
+            var site=Enumerable.Range(-6,13).SelectMany(x=>Enumerable.Range(-6,13).Select(y=>home+new Vector2(x,y)))
+                .Where(p=>sim.BuildSiteRequirement(0,Kind.PowerPlant,p)=="").OrderBy(p=>p.DistanceSquaredTo(home)).ThenBy(p=>p.X).ThenBy(p=>p.Y).First();
+            camera.Offset+=battleCenter-Project(site);
+            int structures=sim.Units.Count(u=>u.Building);
+            EconomyInput(new InputEventMouseButton{Position=Project(site),ButtonIndex=MouseButton.Left,Pressed=true});
+            if(sim.Units.Count(u=>u.Building)!=structures+1||placing!=null||sim.Teams[0].LaneKind[0]!=-1)throw new Exception("Placing the ready structure failed: "+lastEvent);
+            var barracks=sim.Spawn(0,Kind.Barracks,home+new Vector2(-3,3));
+            RecruitFromCard(Kind.Infantry,batch:true);
+            if(barracks.Queue.Count!=5)throw new Exception($"Shift-click queued {barracks.Queue.Count}, not five");
+            float credits=sim.Teams[0].Credits;
+            CancelFromCard(Kind.Infantry);
+            if(barracks.Queue.Count!=4||sim.Teams[0].Credits<=credits)throw new Exception("Right-click on the card did not cancel one unit with a refund");
+            GD.Print("RA2_FEEL_OK: context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card cancel");
         }
         finally
         {
             sim=previousSim;selected.Clear();foreach(int id in previousSelected)selected.Add(id);
             camera.Zoom=previousZoom;camera.Offset=previousOffset;running=previousRunning;paused=previousPaused;
-            rightDragJoystick=previousJoystick;leftClickOrders=previousLeftClick;contextCursorsEnabled=previousCursors;
+            rightDragJoystick=previousJoystick;leftClickOrders=previousLeftClick;contextCursorsEnabled=previousCursors;buildReadyThenPlace=previousSidebarBuild;
             SetBuildingCursorMode(BuildingCursorMode.None);groundTarget=GroundTarget.None;
             placing=null;dragging=false;panningBattle=false;rightButtonHeld=false;rightButtonDragged=false;
             ApplyCursor("");

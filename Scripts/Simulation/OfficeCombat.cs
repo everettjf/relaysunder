@@ -100,7 +100,7 @@ public sealed partial class Simulation
                 .OrderBy(t=>t.Window.DistanceSquaredTo(t.Unit.Position)).ThenBy(t=>t.Unit.Id).FirstOrDefault();
             if(target.Unit==null)continue;
             soldier.Facing=(target.Unit.Position-target.Window).Normalized();soldier.LastVisualShotAt=Time;
-            QueueDirectDamage(target.Unit,DirectFireDamage(soldier,target.Unit)*1.25f,soldier.Team);
+            QueueDirectDamage(target.Unit,DirectFireDamage(soldier,target.Unit)*1.25f,soldier.Team,source:soldier);
             Shots.Add(new(target.Window,target.Unit.Position,false,Time,ToAir:target.Unit.Airborne,SourceKind:soldier.Kind,SourceFaction:soldier.Faction,SourceOfficeId:office.Plot.Id,SourceOfficeSlot:slot));
             soldier.Cooldown=Combat.Reload(soldier);
         }

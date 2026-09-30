@@ -20,6 +20,12 @@ public sealed record PlayerControlCommand(int Owner,int UnitId,PlayerControl Mod
 public sealed record MiningCommand(int Owner,int UnitId,int OreId):BattleCommand(Owner,UnitId);
 /// <summary>在指定世界位置建造指定类型建筑的请求。</summary>
 public sealed record BuildCommand(int Owner,Kind Kind,Vector2 Position):BattleCommand(Owner,-1);
+/// <summary>在侧栏为指定建筑付费并开始建造（revision 24）；完成后等待放置。</summary>
+public sealed record PrepareStructureCommand(int Owner,Kind Kind):BattleCommand(Owner,-1);
+/// <summary>把侧栏已就绪的建筑放到世界坐标位置。</summary>
+public sealed record PlaceStructureCommand(int Owner,Kind Kind,Vector2 Position):BattleCommand(Owner,-1);
+/// <summary>取消侧栏建造通道（0 建筑，1 防御）中的建筑并全额退款。</summary>
+public sealed record CancelStructureCommand(int Owner,int Lane):BattleCommand(Owner,-1);
 /// <summary>通过指定生产建筑招募单位的请求。</summary>
 public sealed record RecruitCommand(int Owner,int UnitId,Kind Kind):BattleCommand(Owner,UnitId);
 /// <summary>修改指定单位 AI 层级的请求。</summary>

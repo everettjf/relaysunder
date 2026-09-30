@@ -22,6 +22,9 @@ public static class Tests
         try
         {
             BattleUsabilityTests.Run(Check);
+            ResponsiveMovementTests.Run(Check);
+            ReadyStructureTests.Run(Check);
+            VeterancyTests.Run(Check);
             LocalCounterattackTests.Run(Check);
             MapEditorTests.Run(Check);
             await MapAiTests.Run(Check);

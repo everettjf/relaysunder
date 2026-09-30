@@ -26,6 +26,12 @@ public sealed partial class Simulation
     // fails two of its own thresholds (scripted-player Standard median 1242s against a 420-780 band, spawn-slot
     // share 75% against 35-65%), so the shipped default stays four-way.
     public static bool EightWayMovement;
+    // The movement mode of this world. A new world takes the player's preference (the static above) once, at
+    // construction; saves and replays carry it, so a recording plays back with the routes it was made with
+    // whatever the viewer's current setting is. Archived records without the field keep reading the static.
+    public bool EightWayRoutes { get; set; }=EightWayMovement;
+    // Units whose periodic refresh is queued while they keep walking their current route (revision 24).
+    private readonly HashSet<int> retainedRouteRefresh=new();
     private const float DiagonalCost=1.41421356f;
     private static readonly (Vector2I Delta,float Cost)[] PathSteps=
     {
@@ -107,7 +113,7 @@ public sealed partial class Simulation
     }
     public void ResetPathPlanning()
     {
-        pendingRepathOrder.Clear();pendingRepathGoals.Clear();repathBudget=MaxRepathsPerTick;
+        pendingRepathOrder.Clear();pendingRepathGoals.Clear();retainedRouteRefresh.Clear();repathBudget=MaxRepathsPerTick;
         System.Array.Clear(pathWaitHistogram);PathWaitSamples=0;PathWaitMaxSeconds=0;
     }
     public long PathSearches,PathExpansions;
@@ -123,7 +129,13 @@ public sealed partial class Simulation
         int visit=++pathVisit;
         PathSearches++;LastPathExpansions=0;
         var parked=traffic==null?System.Array.Empty<Unit>():Units.Where(other=>other!=traffic&&other.Ready&&!other.Building&&!other.Airborne&&!other.Seaborne&&SolidVehicle(other)&&
-            (!Rules.BattleUsability||traffic.Source!="Player"||other.Team==traffic.Team||CanSee(traffic.Team,other))).ToArray();
+            (!Rules.BattleUsability||traffic.Source!="Player"||other.Team==traffic.Team||CanSee(traffic.Team,other))&&
+            // Revision 24: a friendly vehicle that is itself under way will not be there when this one arrives;
+            // planning around it sent whole groups on detours around their own moving column. Local steering
+            // and crowd separation still keep moving hulls apart.
+            // Idle friendly hulls are not walls either: they make way when a moving friend reaches them
+            // (Crowding.YieldTo), so a formation can be crossed to reach its inner slots.
+            !(Rules.ResponsiveMovement&&other.Team==traffic.Team)).ToArray();
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -162,11 +174,11 @@ public sealed partial class Simulation
             if(index==endIndex||partial&&!endOpen&&distance==1)
             {
                 while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
-                result.Reverse();if(EightWayMovement&&traffic==null)SmoothPath(result,sea);return result;
+                result.Reverse();if(EightWayRoutes&&traffic==null)SmoothPath(result,sea);return result;
             }
             LastPathExpansions++;PathExpansions++;
             float baseCost=pathCost[index];
-            if(!EightWayMovement)
+            if(!EightWayRoutes)
             {
                 // The route the four-way search has always returned: axis steps, unit cost, Manhattan estimate.
                 float next=baseCost+1;
@@ -214,7 +226,7 @@ public sealed partial class Simulation
             while(closest!=startIndex){result.Add(new Vector2I(closest%Width,closest/Width));closest=pathPrevious[closest];}
             result.Reverse();
         }
-        if(EightWayMovement&&traffic==null)SmoothPath(result,sea);
+        if(EightWayRoutes&&traffic==null)SmoothPath(result,sea);
         return result;
     }
     // A grid search answers with a staircase, and a staircase is both slower to walk and ugly to watch. Every
@@ -302,12 +314,17 @@ public sealed partial class Simulation
     private void Destination(Unit u,Vector2 goal)
     {
         if(u.Seaborne)goal=SeaApproach(goal,u.Position);
-        u.Goal=goal;u.RepathAt=Time+1.2f;
+        u.Goal=goal;u.RepathAt=Time+RefreshInterval(u);
+        retainedRouteRefresh.Remove(u.Id);
         RequestPath(u);
     }
     // Resolve a path now when the tick still has budget and nothing is waiting; otherwise queue it. The
     // request records the goal cell so a newer order can supersede it instead of being overwritten.
-    private void RequestPath(Unit u)
+    // 1.2 s between route refreshes; from revision 24 each unit adds up to five ticks by id, so a group that was
+    // ordered together does not ask for new routes, and wait for budget, on the same tick forever after.
+    private const float SettleDistance=2.5f;
+    private float RefreshInterval(Unit u)=>1.2f+(Rules.ResponsiveMovement?(u.Id%6)/30f:0);
+    private void RequestPath(Unit u,bool refresh=false)
     {
         if(u.Building)return;
         // Holding units have no movement request. Construction may refresh every unit,
@@ -320,11 +337,18 @@ public sealed partial class Simulation
         if(u.Airborne){u.Path=InAirBounds(u.Goal)?new(){u.Goal}:new();return;}
         if(repathBudget>0&&pendingRepathOrder.Count==0)
         {
-            repathBudget--;pendingRepathGoals.Remove(u.Id);ComputePath(u);return;
+            repathBudget--;pendingRepathGoals.Remove(u.Id);retainedRouteRefresh.Remove(u.Id);ComputePath(u);return;
         }
-        // The old route belongs to the superseded goal. Keeping it would make the
-        // unit move the wrong way and DrainRepaths skip the new request as already routed.
-        u.Path.Clear();
+        // A refresh of the same goal keeps walking the route it has (revision 24): clearing it stopped every
+        // unit that missed this tick's budget, which in a large group is most of them, every 1.2 seconds.
+        if(refresh&&Rules.ResponsiveMovement&&u.Path.Count>0)retainedRouteRefresh.Add(u.Id);
+        else
+        {
+            // The old route belongs to the superseded goal. Keeping it would make the
+            // unit move the wrong way and DrainRepaths skip the new request as already routed.
+            retainedRouteRefresh.Remove(u.Id);
+            u.Path.Clear();
+        }
         var cell=Cell(u.Goal);
         if(!pendingRepathGoals.ContainsKey(u.Id))pendingRepathOrder.Enqueue(u.Id);
         pendingRepathGoals[u.Id]=(cell.X,cell.Y,Time);
@@ -338,14 +362,25 @@ public sealed partial class Simulation
         if(Rules.LocalCounterattack&&u.Source=="Alert")
             u.Path=LocalAlertPath(u,u.Goal)??new();
         else if(BodyAwareRoute(u)&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
+        {
             u.Path=FindPath(u.Position,u.Goal,partial:u.Action=="advance",traffic:u);
+            // Revision 24: a slot that parked hulls have closed off is not worth circling for. Within a couple of
+            // tiles the unit settles as close as it can get, as the classic games do, instead of re-planning an
+            // empty route every refresh while the rest of its group waits in formation.
+            if(Rules.ResponsiveMovement&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)>.6f&&u.Position.DistanceTo(u.Goal)<=SettleDistance+2)
+            {
+                var near=FindPath(u.Position,u.Goal,partial:true,traffic:u);
+                var end=near.Count>0?near[^1]:u.Position;
+                if(end.DistanceTo(u.Goal)<=SettleDistance){u.Path=near;u.Goal=end;}
+            }
+        }
         else u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):
             u.Action=="advance"?FindPath(u.Position,u.Goal,partial:true):PlanPath(u.Position,Approach(u.Goal,u.Position));
         // Ordinary routes are straightened; occupied-vehicle routes retain their safe grid waypoints.
         // Airborne routes are a single waypoint.
         // Failed/partial routes must not retry every simulation tick once the
         // original order's deadline has passed.
-        u.RepathAt=Time+1.2f;
+        u.RepathAt=Time+RefreshInterval(u);
         RepathComputations++;
     }
     // Serve the deferred requests from this tick's budget, dropping anything a newer order replaced.
@@ -357,11 +392,12 @@ public sealed partial class Simulation
         {
             repathBudget--;
             int id=pendingRepathOrder.Dequeue();
-            if(!pendingRepathGoals.Remove(id,out var goal)){DrainSuperseded++;continue;}
+            if(!pendingRepathGoals.Remove(id,out var goal)){retainedRouteRefresh.Remove(id);DrainSuperseded++;continue;}
             var unit=Get(id);
-            if(unit==null||!unit.Alive||unit.Building){DrainGone++;continue;}
-            if(unit.CurrentAction==UnitAction.Hold){unit.Path.Clear();DrainSuperseded++;continue;}
-            if(unit.Path.Count>0){DrainAlready++;continue;}
+            if(unit==null||!unit.Alive||unit.Building){retainedRouteRefresh.Remove(id);DrainGone++;continue;}
+            if(unit.CurrentAction==UnitAction.Hold){unit.Path.Clear();retainedRouteRefresh.Remove(id);DrainSuperseded++;continue;}
+            if(unit.Path.Count>0&&!retainedRouteRefresh.Remove(id)){DrainAlready++;continue;}
+            retainedRouteRefresh.Remove(id);
             var cell=Cell(unit.Goal);
             if(cell.X!=goal.X||cell.Y!=goal.Y){DrainGoalChanged++;continue;}
             ComputePath(unit);

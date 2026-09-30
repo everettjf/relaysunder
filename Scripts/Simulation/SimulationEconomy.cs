@@ -138,6 +138,7 @@ public sealed partial class Simulation
     }
     private void EconomyTick(float dt)
     {
+        AdvanceStructureLanes(dt);
         foreach(var b in Units.Where(u=>u.Alive&&u.Building).ToArray())
         {
             if(b.Construction>0)

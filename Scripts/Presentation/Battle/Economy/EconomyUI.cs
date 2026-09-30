@@ -43,12 +43,8 @@ public partial class Main
         foreach(var kind in Content.Buildings)
         {
             var k=kind;
-            var button=ButtonAt(buildList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>{
-                if(!running||BattleSuspended||sim.Finished)return;
-                var requirement=sim.BuildRequirement(LocalOwner,k);
-                if(requirement!=""){placing=null;lastEvent=requirement;return;}
-                placing=k;attackMove=false;lastEvent=Loc.T("Choose a construction site. Esc cancels.");
-            });
+            var button=ButtonAt(buildList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>BuildFromCard(k));
+            button.GuiInput+=e=>{if(e is InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){CancelBuildCard(k);button.AcceptEvent();}};
             row++;buildButtons[k]=button;StyleCatalogButton(button,k);
         }
         RefreshBuildCatalog();
@@ -59,11 +55,8 @@ public partial class Main
         foreach(var kind in Content.Troops)
         {
             var k=kind;var d=Content.Get(k);
-            var button=ButtonAt(troopsList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>{
-                if(!running||BattleSuspended||sim.Finished)return;
-                var b=Producer(k,true);if(b==null){lastEvent=Loc.F("Build {0} first.",Content.DisplayName(d.Producer!.Value));return;}
-                if(battle.Commands.Execute(new RecruitCommand(LocalOwner,b.Id,k),out lastEvent)){lastRecruitProducer=b;lastRecruitWorld=sim;}
-            });
+            var button=ButtonAt(troopsList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>RecruitFromCard(k,Input.IsKeyPressed(Key.Shift)));
+            button.GuiInput+=e=>{if(e is InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){CancelFromCard(k);button.AcceptEvent();}};
             row++;trainButtons[k]=button;StyleCatalogButton(button,k);button.TooltipText=Combat.Role(k)+(k==Kind.Harvester?"\nWith no refinery selected, recruitment favors a reachable field with fewer assigned or queued workers. Select a refinery to choose the production site. Right-click a nearby ore field to direct its new harvesters; right-click the refinery to restore automatic mining.":"");
         }
         queueInfo=LabelAt(trainTab,"",new(4,556),new(260,40),10,muted);
@@ -111,6 +104,72 @@ public partial class Main
         // This label floats directly over terrain, unlike the labels on the light sidebar.
         feed.AddThemeStyleboxOverride("normal",InterfaceSurface(UiPalette.Surface+"eb","00000000",3));
         SetupBattleSidebar();
+    }
+    // Build cards: with sidebar construction (revision 24 and the Build, then place setting) a click starts the
+    // structure in its lane and a second click on the finished card picks it up for placement; otherwise the
+    // card selects a site first and construction happens there, as before.
+    // The kind being placed is a finished lane structure, not a site for new construction.
+    private bool PlacingReadyStructure=>placing is {} kind&&SidebarConstruction&&
+        sim.Teams[LocalOwner].LaneKind[Simulation.StructureLane(kind)]==(int)kind&&sim.Teams[LocalOwner].LaneRemaining[Simulation.StructureLane(kind)]<=0;
+    // Placement preview and feed: a finished lane structure is already paid for, so only the site is checked.
+    private string PlacementCheck(Kind kind,Vector2 site)=>PlacingReadyStructure?sim.PlacementRequirement(LocalOwner,kind,site):sim.CanBuild(LocalOwner,kind,site);
+    private bool SidebarConstruction=>buildReadyThenPlace&&sim.ReadyStructuresEnabled&&!IsParticipantSpectator;
+    private void BuildFromCard(Kind kind)
+    {
+        if(!running||BattleSuspended||sim.Finished)return;
+        SetBuildingCursorMode(BuildingCursorMode.None);
+        if(!SidebarConstruction)
+        {
+            var requirement=sim.BuildRequirement(LocalOwner,kind);
+            if(requirement!=""){placing=null;lastEvent=requirement;return;}
+            placing=kind;attackMove=false;lastEvent=Loc.T("Choose a construction site. Esc cancels.");
+            return;
+        }
+        var economy=sim.Teams[LocalOwner];int lane=Simulation.StructureLane(kind);
+        if(economy.LaneKind[lane]==(int)kind&&economy.LaneRemaining[lane]<=0)
+        {placing=kind;attackMove=false;lastEvent=Loc.T("Place the structure. Esc keeps it ready.");return;}
+        if(economy.LaneKind[lane]==(int)kind){lastEvent=Loc.F("{0} is still being built. Right-click the card to cancel.",Content.DisplayName(kind));return;}
+        placing=null;
+        if(battle.Commands.Execute(new PrepareStructureCommand(LocalOwner,kind),out lastEvent))PlayCue("click");
+        else PlayUnitAcknowledgement("reject");
+    }
+    private void CancelBuildCard(Kind kind)
+    {
+        if(!running||BattleSuspended||sim.Finished||!SidebarConstruction)return;
+        int lane=Simulation.StructureLane(kind);
+        if(sim.Teams[LocalOwner].LaneKind[lane]!=(int)kind){lastEvent=Loc.T("Nothing of that type is being built.");return;}
+        if(placing==kind)placing=null;
+        if(battle.Commands.Execute(new CancelStructureCommand(LocalOwner,lane),out lastEvent))PlayCue("click");
+    }
+    // Shift + click queues five, as in the classic sidebar; each is a normal recorded recruit order and the
+    // batch stops at the first refusal (credits, queue, cap), which is reported like a single click.
+    private void RecruitFromCard(Kind kind,bool batch=false)
+    {
+        if(!running||BattleSuspended||sim.Finished)return;
+        var d=Content.Get(kind);
+        int wanted=batch?5:1,queued=0;
+        for(int i=0;i<wanted;i++)
+        {
+            var b=Producer(kind,true);if(b==null){lastEvent=Loc.F("Build {0} first.",Content.DisplayName(d.Producer!.Value));break;}
+            if(!battle.Commands.Execute(new RecruitCommand(LocalOwner,b.Id,kind),out lastEvent))break;
+            lastRecruitProducer=b;lastRecruitWorld=sim;queued++;
+        }
+        if(wanted>1&&queued>0)lastEvent=Loc.F("Queued {0} × {1}.",queued,Factions.UnitName(kind,sim.Teams[LocalOwner].Faction));
+    }
+    // Right click on a recruit card takes back one unit of that kind with a full refund. The rule removes a
+    // producer's newest job, so the producer whose newest job is this kind is chosen, preferring the selection.
+    private void CancelFromCard(Kind kind)
+    {
+        if(!running||BattleSuspended||sim.Finished||IsParticipantSpectator)return;
+        var producers=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&u.Queue.Count>0&&u.Queue[^1].Kind==kind)
+            .OrderByDescending(u=>selected.Contains(u.Id)).ThenBy(u=>u.Id).ToArray();
+        if(producers.Length==0)
+        {
+            lastEvent=Loc.T(sim.Units.Any(u=>u.Alive&&u.Team==LocalOwner&&u.Queue.Any(q=>q.Kind==kind))?"Cancel the later orders in that queue first.":"Nothing of that type is queued.");
+            PlayUnitAcknowledgement("reject");return;
+        }
+        if(battle.Commands.Execute(new BuildingCommand(LocalOwner,producers[0].Id,BuildingOperation.CancelProduction),out _))
+        {lastEvent=Loc.F("Cancelled one {0}. Full refund.",Factions.UnitName(kind,sim.Teams[LocalOwner].Faction));PlayCue("click");}
     }
     private Unit? SelectedBuilding()=>sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&selected.Contains(u.Id));
     private Simulation? lastRecruitWorld;
@@ -214,7 +273,7 @@ public partial class Main
             {
                 catalogTrainStatus[pair.Key]=rendered;
                 SetCatalogContent(pair.Value,Factions.UnitName(pair.Key,sim.Teams[LocalOwner].Faction),d.Cost,status,requirement!=""||BattleSuspended);
-                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,string.Join("\n",new[]{sim.UnitRoleDescription(sim.Teams[LocalOwner].Faction,pair.Key)}.Concat(sim.UnitAbilities(sim.Teams[LocalOwner].Faction,pair.Key).Select(Loc.T))),d.Seconds,Content.DisplayName(d.Producer!.Value));
+                pair.Value.TooltipText=Loc.F("{0}\n{1}\n{2}s / Requires {3}",rendered,string.Join("\n",new[]{sim.UnitRoleDescription(sim.Teams[LocalOwner].Faction,pair.Key)}.Concat(sim.UnitAbilities(sim.Teams[LocalOwner].Faction,pair.Key).Select(Loc.T))),d.Seconds,Content.DisplayName(d.Producer!.Value))+"\n"+Loc.T("Shift-click: queue five / Right-click: cancel one");
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished||requirement!="";
             var totalQueued=queuedByKind.GetValueOrDefault(pair.Key);
@@ -239,7 +298,15 @@ public partial class Main
         {
             pair.Value.ToggleMode=true;pair.Value.SetPressedNoSignal(placing==pair.Key);
             var d=Content.Get(pair.Key);string requirement=sim.BuildRequirement(LocalOwner,pair.Key);
+            int lane=Simulation.StructureLane(pair.Key);
+            bool inLane=SidebarConstruction&&e.LaneKind[lane]==(int)pair.Key,laneReady=inLane&&e.LaneRemaining[lane]<=0;
+            if(inLane)requirement="";
+            else if(SidebarConstruction&&requirement==""&&e.LaneKind[lane]>=0)requirement=e.LaneRemaining[lane]<=0?"Place the ready structure first.":"Another structure is already being built.";
             CatalogStatus line=
+                laneReady?new("READY / click to place",Array.Empty<object>()):
+                inLane?new("Building / {0}s",new object[]{Math.Ceiling(e.LaneRemaining[lane])}):
+                requirement=="Place the ready structure first."?new("Lane busy / place ready",Array.Empty<object>()):
+                requirement=="Another structure is already being built."?new("Lane busy",Array.Empty<object>()):
                 requirement=="Insufficient credits."?new("Need ${0} more",new object[]{Math.Ceiling(d.Cost-e.Credits)}):
                 requirement=="Requires completed barracks."?new("Needs completed barracks",Array.Empty<object>()):
                 requirement!=""?new(requirement,Array.Empty<object>()):
@@ -248,7 +315,7 @@ public partial class Main
             {
                 catalogBuildStatus[pair.Key]=line.Text();
                 SetCatalogContent(pair.Value,Content.DisplayName(pair.Key),d.Cost,line,requirement!=""||BattleSuspended);
-                string tooltip=requirement!=""?Loc.T(requirement):Loc.T("Select, then click a valid construction site.");
+                string tooltip=requirement!=""?Loc.T(requirement):Loc.T(SidebarConstruction?"Click to build in the sidebar; click again when READY to place it. Right-click cancels with a full refund.":"Select, then click a valid construction site.");
                 if(pair.Key==Kind.Aegis)tooltip+=Loc.T("\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.");
                 if(pair.Key==Kind.DroneBay)tooltip+=Loc.T("\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.");
                 if(pair.Key==Kind.Shipyard)tooltip+=Loc.T("\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.");
@@ -259,7 +326,8 @@ public partial class Main
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished;
             catalogConstruction.TryGetValue(pair.Key,out var construction);
-            UpdateCatalogProgress(pair.Value,construction==null?null:1-construction.Construction/d.Seconds,BattleSuspended);
+            if(inLane)UpdateCatalogProgress(pair.Value,1-e.LaneRemaining[lane]/d.Seconds,BattleSuspended);
+            else UpdateCatalogProgress(pair.Value,construction==null?null:1-construction.Construction/d.Seconds,BattleSuspended);
         }
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocEconomyBuild+=allocNow-economyMark;economyMark=allocNow;}
         var u=sim.Units.FirstOrDefault(u=>u.Alive&&selected.Contains(u.Id));
@@ -303,7 +371,7 @@ public partial class Main
         locateProductionButton.Disabled=QueueProducer==null||!running||sim.Finished||IsParticipantSpectator;
         network.Text=Loc.T(model==RulesOnlyModel?"LOCAL RULES  /  OFFLINE READY":consecutiveModelFailures>0?"LOCAL RULES  /  MODEL OFFLINE":ModelTacticsDelayed(Time.GetTicksMsec())?"HYBRID AI  /  TACTICS DELAYED":(model.StartsWith(OllamaBrain.CompatiblePrefix)?"HYBRID AI  /  API":"HYBRID AI  /  OLLAMA"));
         network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
-        if(placing!=null)feed.Text=sim.CanBuild(LocalOwner,placing.Value,Simulation.Cell(SurfaceUnproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
+        if(placing!=null)feed.Text=PlacementCheck(placing.Value,Simulation.Cell(SurfaceUnproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
         else if(moveTarget)feed.Text=Loc.T("MOVE / Click a destination. Esc cancels.");
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
@@ -319,7 +387,8 @@ public partial class Main
             if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;lastEvent=Loc.T("Construction cancelled.");swallowRightRelease=true;rightButtonHeld=false;return true;}
             if(b.Pressed&&b.ButtonIndex==MouseButton.Left)
             {
-                if(battle.Commands.Execute(new BuildCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position)),out lastEvent))placing=null;
+                BattleCommand command=PlacingReadyStructure?new PlaceStructureCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position)):new BuildCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position));
+                if(battle.Commands.Execute(command,out lastEvent))placing=null;
                 else ShowCommandRejection(lastEvent,b.Position);
                 return true;
             }
@@ -343,7 +412,7 @@ public partial class Main
         }
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {
-            var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=sim.CanBuild(LocalOwner,placing.Value,goal)=="";
+            var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=PlacementCheck(placing.Value,goal)=="";
             DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
             Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
             // The center cell becomes blocked; surrounding cells show the local passage.
