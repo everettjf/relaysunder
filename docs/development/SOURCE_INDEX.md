@@ -414,6 +414,7 @@
 | [Scripts/Presentation/Rendering/FactionRepairAtlas.cs](../../Scripts/Presentation/Rendering/FactionRepairAtlas.cs) | 绘制阵营维修车方向图集并处理命中 | LoadFactionRepairAtlases、DrawFactionRepair、FactionRepairHit |
 | [Scripts/Presentation/Rendering/FactionTankAtlas.cs](../../Scripts/Presentation/Rendering/FactionTankAtlas.cs) | 加载分层坦克图集并协调车体、炮塔方向和锚点 | LoadFactionTankAtlases、TankDirectionIndex、TankArtPoint、DrawFactionTank |
 | [Scripts/Presentation/Rendering/HealthOverlays.cs](../../Scripts/Presentation/Rendering/HealthOverlays.cs) | 在单位绘制后提交生命值等覆盖层 | DrawHealthOverlays |
+| [Scripts/Presentation/Rendering/InfantryAnimation.cs](../../Scripts/Presentation/Rendering/InfantryAnimation.cs) | 加载步兵动画图集，按移动、开火、待命与阵亡选帧并淡出躯体 | LoadInfantryAnimations、DrawInfantryAnimated、DrawInfantryCorpse |
 | [Scripts/Presentation/Rendering/InfantryDrawing.cs](../../Scripts/Presentation/Rendering/InfantryDrawing.cs) | 绘制步兵关节、瞄准和炮口表现 | InfantryJointTexture、InfantryAim、InfantryMuzzleOffset、DrawInfantryArt |
 | [Scripts/Presentation/Rendering/LandscapeRenderer.cs](../../Scripts/Presentation/Rendering/LandscapeRenderer.cs) | 构建并按遮挡顺序绘制世界图集中的树木与建筑 | BuildLandscape、DrawLandscapeGround、DrawLandscapeBehind、DrawLandscapeTree |
 | [Scripts/Presentation/Rendering/MovementFeedbackCache.cs](../../Scripts/Presentation/Rendering/MovementFeedbackCache.cs) | 按实际位移维护有上限的车辙与地表粒子缓存 | Observe、Clear |
@@ -450,7 +451,7 @@
 | [Scripts/Presentation/Shared/CatalogGlyph.cs](../../Scripts/Presentation/Shared/CatalogGlyph.cs) | 在目录卡片中绘制矢量符号与图集缩略图 | SetBuildingTexture、VisibleRegion、SetAtlas、GroundPlate |
 | [Scripts/Presentation/Shared/CatalogProgress.cs](../../Scripts/Presentation/Shared/CatalogProgress.cs) | 绘制紧凑的目录进度条和时钟式生产遮罩 | _Draw |
 | [Scripts/Presentation/Shared/DefenseGuidance.cs](../../Scripts/Presentation/Shared/DefenseGuidance.cs) | 只依据本方和可见敌情生成建议，不自动下令 | Observe、Heading、Counter、Debrief |
-| [Scripts/Presentation/Shared/DestructionDrawing.cs](../../Scripts/Presentation/Shared/DestructionDrawing.cs) | 绘制可复用的摧毁闪光、烟尘与冲击环 | Draw |
+| [Scripts/Presentation/Shared/DestructionDrawing.cs](../../Scripts/Presentation/Shared/DestructionDrawing.cs) | 绘制可复用的摧毁闪光、烟尘、冲击环与 Blender 爆炸逐帧 | Draw |
 | [Scripts/Presentation/Shared/DestructionPreview.cs](../../Scripts/Presentation/Shared/DestructionPreview.cs) | 提供摧毁效果的交互预览场景 | _UnhandledInput、_Draw |
 | [Scripts/Presentation/Shared/EffectArt.cs](../../Scripts/Presentation/Shared/EffectArt.cs) | 以模拟时间和显式参数绘制可复现的区域特效 | VaporIndices、Vapor、Noise、Loop |
 | [Scripts/Presentation/Shared/Localization.cs](../../Scripts/Presentation/Shared/Localization.cs) | 加载双语文本表并对接领域翻译目录 | Load、SetLanguage、LoadTable、Parse |

@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "frames": 16,
+ "columns": 4,
+ "framePixels": 128,
+ "duration": 0.9,
+ "groundPivot": [
+  0.5000001192092896,
+  0.676066666841507
+ ],
+ "worldSpan": 4.199999809265137,
+ "source": "tools/render_effects.py",
+ "renderer": "Blender Cycles CPU"
+}

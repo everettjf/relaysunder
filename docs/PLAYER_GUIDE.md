@@ -338,4 +338,6 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 - **语音与播报：** 每类单位（步兵、火箭兵、装甲、攻城、工程、飞行器、舰船、光棱）用不同音色的无线电“语音”应答选择、移动、攻击、命令和拒绝，每种动作 3 个变体。播报员在单位阵亡、建筑被毁、建造完成、侧栏建筑就绪、单位出厂、晋升、资金不足、出售和基地遇袭时发出提示音，并在战场上方显示字幕。本作不附带真人或 TTS 语音（系统语音的输出仅限个人非商业使用）；把录音按 `Assets/Audio/Voice/README.md` 的文件名放入该目录即可替换对应合成音。
 - **视野距离：** 设置 → 操控 → 视野距离（近 / 普通 / 远，对应横向约 32 / 42 / 50 格）。玩家默认“普通”，单位约为原先“远”视角的 1.2 倍大小；开局和 Home 键使用该距离，滚轮仍可自由缩放。
 
+- **步兵动画与爆炸：** 步兵与火箭兵使用 Blender 渲染的 16 方向动画图集：移动时迈步，开火时后坐并有枪口焰（火箭兵有尾焰），阵亡时向后倒地，约 6 秒后淡出。单位被摧毁时播放 Blender 渲染的火球转烟尘逐帧动画。`--static-infantry` 恢复单姿态步兵，`--procedural-explosions` 恢复程序绘制的爆炸，便于对比。重新生成：`Blender --background --factory-startup --python tools/render_faction_tanks.py -- --faction Bastion --unit Infantry --size 128 --samples 16 --animation` 与 `tools/render_effects.py`。
+
 强制攻击地面与强制攻击友军没有加入：攻城车需要友军侦察才能炮击是本作的既定规则，允许向迷雾中的地面开火会绕过这一限制。

@@ -49,6 +49,7 @@ public partial class Main
         foreach(var faction in Factions.Playable)
         foreach(var kind in RenderedBodies)
             if(FactionRoster.Get(faction,kind).Available&&LoadBodyAtlas(faction,kind) is {} strike)factionRenderedBodies[(faction,kind)]=strike;
+        LoadInfantryAnimations();
     }
     // Returns null when this faction and kind has no rendered body yet, so a partially rendered set
     // degrades to the procedural drawing instead of refusing to start. A present but malformed atlas
@@ -68,6 +69,7 @@ public partial class Main
         if(!factionAircraftAtlasEnabled||!factionRenderedBodies.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
         aircraftArtDrawCount++;
         bool infantry=unit.Kind is Kind.Infantry or Kind.Rocket;
+        if(infantry&&DrawInfantryAnimated(unit,position)){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         if(infantry&&unit.Path.Count>0)position.Y-=MathF.Abs(MathF.Sin(sim.Time*10+unit.Id))*1.1f;
         var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);

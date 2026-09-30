@@ -72,6 +72,22 @@ public partial class Main
                 }
                 SaveEffectShot(image,"control-feel-cursor-"+cursor);
             }
+            // Infantry animation and the rendered explosion, at a close view so the frames can be judged.
+            if(infantryAnimations.Count==0)throw new Exception("No infantry animation atlas loaded");
+            var squad=Enumerable.Range(0,4).Select(i=>sim.Spawn(LocalOwner,i%2==0?Kind.Infantry:Kind.Rocket,core.Position+new Vector2(-2+i,5))).ToArray();
+            battle.Orders.Issue(LocalOwner,squad.Take(2).Select(u=>u.Id).ToHashSet(),core.Position+new Vector2(-6,9),-1,-1,false,false,false);
+            foreach(var shooter in squad.Skip(2))shooter.LastVisualShotAt=sim.Time;
+            camera.Zoom=2.2f;camera.Offset+=battleCenter-Project(core.Position+new Vector2(-1,6));
+            for(int i=0;i<3;i++)await Frame();
+            foreach(var shooter in squad.Skip(2))shooter.LastVisualShotAt=sim.Time;
+            await Frame();
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-infantry");
+            var victim=sim.Spawn(LocalOwner,Kind.Tank,core.Position+new Vector2(1,7));sim.RefreshVision();
+            for(int i=0;i<2;i++)await Frame();
+            sim.ApplyDamage(victim,100000,1);
+            float blastAt=sim.Time;
+            while(sim.Time-blastAt<.3f)await Frame();
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-explosion");
             // View distance: the player default (Normal) opens closer than the far view the audits use.
             viewDistance=1;ResetBattleCamera();camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             selected.Clear();selected.Add(tanks[1].Id);

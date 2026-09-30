@@ -38,6 +38,7 @@ internal interface IBattleUnitArt
     void DrawStationaryArmor(Unit unit,Vector2 point,Color color);
     void DrawSignalFocus(Unit unit,Vector2 point,Color color);
     void DrawWreck(Vector2 point);
+    bool DrawInfantryCorpse(Unit unit,Vector2 point);
 }
 
 /// <summary>按稳定顺序提交单位绘制并处理遮挡与覆盖层。</summary>
@@ -81,6 +82,7 @@ internal sealed class BattleRenderer
             var p=art.UnitScreen(u);
             if(!u.Building&&!mobileDrawViewport.HasPoint(camera.Transform(p)))continue;
             var color=art.ParticipantColor(u.Team);
+            if(!u.Alive&&art.DrawInfantryCorpse(u,p))continue;
             if(!u.Alive){art.DrawWreck(p);canvas.DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
             long unitStarted=metrics.profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
             long unitAllocatedBefore=metrics.profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
