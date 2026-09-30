@@ -49,9 +49,11 @@ public partial class Main
     private Vector2 ArtilleryRecoil(Unit unit,int directions)
     {
         float recoil=Mathf.Clamp(1-(sim.Time-unit.LastVisualShotAt)/.28f,0,1)*3;
-        var facing=Vector2.FromAngle(TankDirectionIndex(unit.Facing,directions)*Mathf.Tau/directions);
+        var facing=Vector2.FromAngle(TankDirectionIndex(RenderHeading(unit,unit.Facing,TurretHeading),directions)*Mathf.Tau/directions);
         return -TankArtPoint(facing,recoil,0);
     }
+    // The chassis follows its route and the gun its aim; both swing at the visual turn rate.
+    private Vector2 ArtilleryHull(Unit unit)=>RenderHeading(unit,unit.Path.Count>0?unit.Path[0]-unit.Position:unit.Facing,HullHeading);
     private bool FactionArtilleryHit(Unit unit,Vector2 point)
     {
         if(unit.Kind!=Kind.Artillery||!factionArtilleryAtlasEnabled||!factionArtilleryAtlases.TryGetValue(unit.Faction,out var atlas))return false;
@@ -65,14 +67,14 @@ public partial class Main
             var pixel=sample/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
             return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
         }
-        return LayerHit(atlas.Hull,unit.Path.Count>0?unit.Path[0]-unit.Position:unit.Facing,Vector2.Zero)||LayerHit(atlas.Turret,unit.Facing,ArtilleryRecoil(unit,atlas.Directions));
+        return LayerHit(atlas.Hull,ArtilleryHull(unit),Vector2.Zero)||LayerHit(atlas.Turret,RenderHeading(unit,unit.Facing,TurretHeading),ArtilleryRecoil(unit,atlas.Directions));
     }
     private bool DrawFactionArtillery(Unit unit,Vector2 position,Color owner)
     {
         if(!factionArtilleryAtlasEnabled||!factionArtilleryAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         artilleryArtDrawCount++;
-        var hull=unit.Path.Count>0?unit.Path[0]-unit.Position:unit.Facing;
-        int hullIndex=TankDirectionIndex(hull,atlas.Directions),turretIndex=TankDirectionIndex(unit.Facing,atlas.Directions);
+        var hull=ArtilleryHull(unit);
+        int hullIndex=TankDirectionIndex(hull,atlas.Directions),turretIndex=TankDirectionIndex(RenderHeading(unit,unit.Facing,TurretHeading),atlas.Directions);
         void Layer(Texture2D texture,int frame,Vector2 offset)=>DrawTextureRectRegion(texture,new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame),NightUnitLight);
         Layer(atlas.Hull,hullIndex,Vector2.Zero);Layer(atlas.Turret,turretIndex,ArtilleryRecoil(unit,atlas.Directions));

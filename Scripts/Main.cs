@@ -79,6 +79,10 @@ public partial class Main : Node2D, IBattleUnitArt
     public override void _Ready()
     {
         pauseAfterTick = PauseAfterDestruction;
+        battle.BeforeStep = unitPoses.CaptureBeforeTick;
+        // Display interpolation and turn smoothing are on by default; the flag restores tick-exact drawing
+        // for pixel comparisons against older captures.
+        unitPoses.Enabled = !OS.GetCmdlineUserArgs().Contains("--no-motion-smoothing");
         labelHudIntersects = TopHudIntersects;
         if (TryRunPreloadDiagnostics())
             return;

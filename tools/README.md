@@ -34,6 +34,7 @@
 | [prepare_icon_alpha.py](prepare_icon_alpha.py) | 提取选定图标的外部透明边界 | 先读固定输入输出路径与边缘连通遍历；脚本会生成图像，不是只读校验器 |
 | [probe_ai_schema.py](probe_ai_schema.py) | 把已记录模型请求重新发送到本地服务以比较格式 | 先读参数和请求变体；输入含 AI_REQUEST_PAYLOAD 的开发日志，会实际调用模型服务 |
 | [refine_visual_models.py](refine_visual_models.py) | 为既有 Blender 模型添加次级结构 | 先读 refine_models；由离线渲染流程调用，需保留方向帧和武器锚点契约 |
+| [render_cursors.py](render_cursors.py) | 使用 Blender 生成战场上下文鼠标光标图集 | Blender 后台运行；写入 `Assets/UI/Cursors/` 的图集、热点元数据与可编辑源场景 |
 | [render_environment.py](render_environment.py) | 使用 Blender 生成确定性的环境模型与图集 | 先读材质和场景构造；在 Blender 后台执行，会写入素材和可编辑源场景 |
 | [render_landscape_trees.py](render_landscape_trees.py) | 生成针叶、阔叶、棕榈及积雪变体 | Blender 后台运行；写入景观图集、脚点元数据与可编辑模型 |
 | [render_landscape_buildings.py](render_landscape_buildings.py) | 生成八类城市建筑、双轮廓变体与地块内设施 | Blender 后台运行；四种占地、干燥/积雪共 128 帧，写入图集、投影元数据与可编辑模型 |

@@ -216,7 +216,7 @@ public partial class Main
     // cell, not under the sprite, so it cannot slide away from the body it belongs to.
     private void DrawContactShadow(Unit unit)
     {
-        var ground=SurfacePoint(unit.Position);
+        var ground=SurfacePoint(RenderPosition(unit));
         float width=unit.Kind==Kind.Base?38:unit.Building?24:unit.Airborne?10:unit.Kind is Kind.Infantry or Kind.Rocket?6:14;
         float depth=unit.Kind==Kind.Base?21:unit.Building?13:unit.Airborne?5:unit.Kind is Kind.Infantry or Kind.Rocket?3:7;
         if(unit.Building)Diamond(ground+new Vector2(1,4),width*1.2f,depth*1.5f,new Color(0,0,0,.12f));

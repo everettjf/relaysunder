@@ -36,7 +36,7 @@ public partial class Main
     {
         if(DrawFactionArtillery(unit,position,team))return;
         artilleryArtDrawCount++;
-        var facing=unit.Facing.Normalized();if(facing.LengthSquared()<.1f)facing=Vector2.Right;
+        var facing=VisualFacing(unit).Normalized();if(facing.LengthSquared()<.1f)facing=Vector2.Right;
         var side=new Vector2(-facing.Y,facing.X);
         Vector2 P(float x,float y,float height=0)
         {
@@ -66,7 +66,7 @@ public partial class Main
         DrawLine(P(3,0,16),P(30,0,20),UnitArtPalette.C91a9bb,3,true);
         DrawSiegeLines(stackalloc Vector2[]{P(10,-2,16),P(29,-2,20),P(10,2,16),P(29,2,20)},team,1.2f,true);
         DrawLine(P(30,-3,20),P(30,3,20),UnitArtPalette.Cd8e2e9,2.5f,true);
-        var muzzle=position+SiegeMuzzleOffset(unit.Facing);
+        var muzzle=position+SiegeMuzzleOffset(VisualFacing(unit));
         DrawLine(muzzle+(P(0,-2)-position),muzzle+(P(0,2)-position),UnitArtPalette.C172938,3,true);
     }
 }

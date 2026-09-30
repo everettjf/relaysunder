@@ -1,0 +1,214 @@
+{
+ "cell": 64,
+ "columns": 6,
+ "cursors": [
+  {
+   "name": "pointer",
+   "cell": 0,
+   "hotspot": [
+    12.0,
+    7.0
+   ]
+  },
+  {
+   "name": "select",
+   "cell": 1,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "move",
+   "cell": 2,
+   "hotspot": [
+    32.0,
+    43.7
+   ]
+  },
+  {
+   "name": "nomove",
+   "cell": 3,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "attack",
+   "cell": 4,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "attack_move",
+   "cell": 5,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "force_fire",
+   "cell": 6,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "enter",
+   "cell": 7,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "deploy",
+   "cell": 8,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "capture",
+   "cell": 9,
+   "hotspot": [
+    20.3,
+    55.4
+   ]
+  },
+  {
+   "name": "rally",
+   "cell": 10,
+   "hotspot": [
+    20.3,
+    55.4
+   ]
+  },
+  {
+   "name": "harvest",
+   "cell": 11,
+   "hotspot": [
+    32.0,
+    57.0
+   ]
+  },
+  {
+   "name": "sell",
+   "cell": 12,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "nosell",
+   "cell": 13,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "repair",
+   "cell": 14,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "norepair",
+   "cell": 15,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "guard",
+   "cell": 16,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "force_move",
+   "cell": 17,
+   "hotspot": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "name": "scroll_e",
+   "cell": 18,
+   "hotspot": [
+    57.0,
+    32.0
+   ]
+  },
+  {
+   "name": "scroll_ne",
+   "cell": 19,
+   "hotspot": [
+    49.7,
+    14.3
+   ]
+  },
+  {
+   "name": "scroll_n",
+   "cell": 20,
+   "hotspot": [
+    32.0,
+    7.0
+   ]
+  },
+  {
+   "name": "scroll_nw",
+   "cell": 21,
+   "hotspot": [
+    14.3,
+    14.3
+   ]
+  },
+  {
+   "name": "scroll_w",
+   "cell": 22,
+   "hotspot": [
+    7.0,
+    32.0
+   ]
+  },
+  {
+   "name": "scroll_sw",
+   "cell": 23,
+   "hotspot": [
+    14.3,
+    49.7
+   ]
+  },
+  {
+   "name": "scroll_s",
+   "cell": 24,
+   "hotspot": [
+    32.0,
+    57.0
+   ]
+  },
+  {
+   "name": "scroll_se",
+   "cell": 25,
+   "hotspot": [
+    49.7,
+    49.7
+   ]
+  }
+ ]
+}

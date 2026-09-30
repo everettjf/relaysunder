@@ -1,0 +1,80 @@
+// ControlFeelCapture.cs — 原生窗口中测量插值前后单位逐帧位移抖动，并输出叠加情境光标的截图。
+// 学习顺序：Scripts/Presentation/Rendering/UnitPoseCache.cs → Scripts/Presentation/Input/ContextCursor.cs → 当前诊断。
+// 使用方式：--control-feel-capture [--capture-dir=.build-cache/control-feel]；需要原生渲染窗口，只写截图目录。
+// 阅读入口：AuditControlFeel、MeasureMotion、CaptureCursor。
+// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
+
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+namespace SignalFront;
+// 本分文件负责：原生手感测量与光标截图；与同名 partial 类型共享状态。
+public partial class Main
+{
+    private async Task AuditControlFeel()
+    {
+        int exit=0;
+        try
+        {
+            pauseWhenUnfocused=false;
+            models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1440,900));
+            StartMatch();
+            async Task Frame(){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+            for(int i=0;i<8;i++)await Frame();
+            var core=sim.Base(LocalOwner);
+            var tanks=Enumerable.Range(0,4).Select(i=>sim.Spawn(LocalOwner,Kind.Tank,core.Position+new Vector2(3+i%2,2+i/2))).ToArray();
+            var enemy=sim.Spawn(sim.Teams.Select((t,i)=>i).First(i=>i!=LocalOwner&&sim.AreHostile(LocalOwner,i)),Kind.Tank,core.Position+new Vector2(7,5));
+            sim.RefreshVision();
+            camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
+            for(int i=0;i<4;i++)await Frame();
+
+            // Motion: order the tanks across open ground and sample the drawn screen point of one tank every frame.
+            async Task<(double Mean,double Deviation,int Frames,int Still)> MeasureMotion(bool smoothing)
+            {
+                unitPoses.Enabled=smoothing;
+                var tank=tanks[0];
+                battle.Orders.Issue(LocalOwner,new HashSet<int>{tank.Id},tank.Position+new Vector2(0,-9),-1,-1,false,false,false);
+                for(int i=0;i<6;i++)await Frame();
+                var steps=new List<double>();Vector2? previous=null;
+                for(int i=0;i<90;i++)
+                {
+                    await Frame();
+                    var point=UnitScreen(tank);
+                    if(previous is {} last)steps.Add(point.DistanceTo(last));
+                    previous=point;
+                }
+                double mean=steps.Average();
+                double deviation=Math.Sqrt(steps.Sum(s=>(s-mean)*(s-mean))/steps.Count);
+                return (mean,deviation,steps.Count,steps.Count(s=>s<.01));
+            }
+            var raw=await MeasureMotion(false);
+            var smooth=await MeasureMotion(true);
+            GD.Print($"CONTROL_FEEL_MOTION raw mean={raw.Mean:F3}px sd={raw.Deviation:F3}px still={raw.Still}/{raw.Frames} | smooth mean={smooth.Mean:F3}px sd={smooth.Deviation:F3}px still={smooth.Still}/{smooth.Frames} fps={Engine.GetFramesPerSecond()}");
+            if(smooth.Mean>.05&&smooth.Deviation>=raw.Deviation)throw new Exception("Smoothing did not reduce frame-to-frame motion jitter");
+
+            // Cursors: resolve each context at a real pointer position and composite the art into a capture.
+            selected.Clear();selected.Add(tanks[1].Id);
+            var ground=Project(core.Position+new Vector2(5,0));
+            var shots=new List<(string Expected,Vector2 Point)>{("attack",UnitScreen(enemy)),("move",ground),("select",UnitScreen(tanks[2]))};
+            foreach(var (expected,point) in shots)
+            {
+                await Frame();
+                string cursor=ResolveBattleCursor(point);
+                if(cursor!=expected)throw new Exception($"Cursor at {point} resolved {cursor}, expected {expected}");
+                var image=GetViewport().GetTexture().GetImage();
+                if(cursorArt.TryGetValue(cursor,out var art))
+                {
+                    image.Convert(Image.Format.Rgba8);var icon=art.Texture.GetImage();icon.Convert(Image.Format.Rgba8);
+                    image.BlendRect(icon,new Rect2I(Vector2I.Zero,icon.GetSize()),(Vector2I)(point-art.Hotspot));
+                }
+                SaveEffectShot(image,"control-feel-cursor-"+cursor);
+            }
+            GD.Print("CONTROL_FEEL_OK: interpolated motion and context cursors in a native match");
+        }
+        catch(Exception error){GD.PrintErr("CONTROL_FEEL_FAILED "+error);exit=1;}
+        GetTree().Quit(exit);
+    }
+}

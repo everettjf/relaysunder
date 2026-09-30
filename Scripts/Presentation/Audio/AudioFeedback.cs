@@ -214,6 +214,7 @@ public partial class Main
         rainEnvironment=!commandLineRun&&rainPreference.VariantType==Variant.Type.Bool&&(bool)rainPreference;
         var nightPreference=config.GetValue("display","night_environment",false);
         nightEnvironment=!commandLineRun&&!rainEnvironment&&nightPreference.VariantType==Variant.Type.Bool&&(bool)nightPreference;
+        LoadControlSettings(config,commandLineRun);
         Loc.SetLanguage(localeAudit?GameLanguage.SimplifiedChinese:
             commandLineRun?GameLanguage.English:Loc.Parse(languagePreference.AsString()));
         GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
@@ -378,7 +379,7 @@ public partial class Main
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,160),new(570,570),new Color(UiPalette.Surface));
+        var box=Panel(audioSettings,new(170,160),new(940,570),new Color(UiPalette.Surface));
         LabelAt(box,"GAME SETTINGS",new(30,22),new(510,36),22);
         LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
         var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
@@ -418,6 +419,7 @@ public partial class Main
         box.AddChild(nightEnvironmentToggle);Loc.Bind(nightEnvironmentToggle,"Night ambience");
         nightEnvironmentToggle.Toggled+=v=>{nightEnvironment=v;if(v)rainEnvironmentToggle.ButtonPressed=false;};
         SetSettingTooltips();
+        BuildControlSettings(box,580,330);
         settingsSaveStatus=LabelAt(box,"",new(30,470),new(510,20),12);
         StylePrimaryAction(ButtonAt(box,"Save and close",new(30,500),new(180,34),CloseAudioSettings));
         var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,500),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
@@ -435,6 +437,7 @@ public partial class Main
     private void SaveAndCloseAudioSettings(string path)
     {
         using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
+        SaveControlSettings(config);
         config.SetValue("display","rain_environment",rainEnvironment);
         config.SetValue("display","night_environment",nightEnvironment);
         if(config.Save(path)!=Error.Ok)

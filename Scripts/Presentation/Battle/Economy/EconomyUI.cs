@@ -27,11 +27,12 @@ public partial class Main
     private void SetupEconomyUI()
     {
         sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Surface));sidebar.Theme=CreateInterfaceTheme();
-        LabelAt(sidebar,"ORBIRAZE",new(12,10),new(198,24),15,UiPalette.Foreground);
+        LabelAt(sidebar,"ORBIRAZE",new(12,10),new(104,24),15,UiPalette.Foreground);
         // Resources occupy the sidebar header; the battlefield has no header bar.
         hud.Reparent(sidebar);
         hud.AddThemeColorOverride("font_color",new Color(UiPalette.Text));
         SetupBattleOptions();
+        SetupBuildingCursorButtons();
         economyHint=LabelAt(sidebar,"",new(12,84),new(268,20),10,UiPalette.Technology);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(12,108),new(131,26),()=>SelectCatalog(CatalogSection.Structures));
         trainModeButton=ButtonAt(sidebar,"RECRUIT",new(149,108),new(131,26),()=>SelectCatalog(CatalogSection.Vehicles));
@@ -327,7 +328,7 @@ public partial class Main
         // Shift-selection and control groups may contain both a producer and troops.
         // Their combat orders take priority over changing the producer's rally point.
         bool troopsSelected=sim.Units.Any(u=>u.Alive&&u.Team==LocalOwner&&!u.Building&&selected.Contains(u.Id));
-        if(!b.Pressed&&b.ButtonIndex==MouseButton.Right&&!troopsSelected&&SelectedBuilding() is { } factory&&IsProductionBuilding(factory)&&factory.Ready)
+        if(!leftClickOrders&&!b.Pressed&&b.ButtonIndex==MouseButton.Right&&!troopsSelected&&SelectedBuilding() is { } factory&&IsProductionBuilding(factory)&&factory.Ready)
         {var p=SurfaceUnproject(b.Position);battle.Commands.Execute(new RallyCommand(LocalOwner,factory.Id,p),out lastEvent);return true;}
         return false;
     }

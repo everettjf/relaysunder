@@ -230,7 +230,7 @@ public partial class Main
     }
     private void DrawFrigate(Unit ship,Vector2 p,Color color)
     {
-        var heading=ship.Path.Count>0&&(ship.Action is "move" or "retreat")?ship.Path[0]-ship.Position:ship.Facing;
+        var heading=ship.Path.Count>0&&(ship.Action is "move" or "retreat")?ship.Path[0]-ship.Position:VisualFacing(ship);
         if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         heading=heading.Normalized();var lateral=new Vector2(-heading.Y,heading.X);
         Vector2 Screen(Vector2 v)=>new(v.X-v.Y,(v.X+v.Y)*.57f);
@@ -276,7 +276,7 @@ public partial class Main
         DrawMultiline(frigateLaunchLines,trim,2,true);
         DrawLine(P(-23,-3,3),P(-23,3,3),new Color("80eaff"),2,true);
         var turret=P(7,0,6);DrawCircle(turret+new Vector2(0,1),4.7f,dark);DrawCircle(turret,3.7f,armor);
-        var aim=Screen(ship.Facing.Normalized()).Normalized();
+        var aim=Screen(VisualFacing(ship).Normalized()).Normalized();
         DrawLine(turret,turret+aim*13,dark,3.5f,true);DrawLine(turret,turret+aim*12,trim,1.5f,true);
         if(ship.Path.Count>0&&(ship.Action is "move" or "retreat"))
         {

@@ -132,6 +132,8 @@
 | [Scripts/Diagnostics/Audits/ParticipantStressAudit.cs](../../Scripts/Diagnostics/Audits/ParticipantStressAudit.cs) | 运行多参与者模拟压力场景 | Run |
 | [Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs](../../Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs) | 构造行星地形中的战斗视觉审阅场景 | AuditPlanetaryCombatReview |
 | [Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs) | 检查停止、守卫、展开、散开等操作 | AuditRa2Controls |
+| [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏 | AuditRa2Feel |
+| [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
 | [Scripts/Diagnostics/Audits/RenderFrameReport.cs](../../Scripts/Diagnostics/Audits/RenderFrameReport.cs) | 输出渲染采样报告，保持耗时与帧索引的关联 | Write |
@@ -312,6 +314,7 @@
 | [Scripts/Presentation/Audio/BattleMusic.cs](../../Scripts/Presentation/Audio/BattleMusic.cs) | 管理战斗音乐播放状态与流资源的生命周期 | Setup、Update、Stop |
 | [Scripts/Presentation/Battle/BattleHud.cs](../../Scripts/Presentation/Battle/BattleHud.cs) | 维护战斗抬头信息及每帧界面状态 | UpdateHeader |
 | [Scripts/Presentation/Battle/Commands/BattleOrders.cs](../../Scripts/Presentation/Battle/Commands/BattleOrders.cs) | 把战场与小地图输入交给同一个世界坐标命令入口 | IssueBattleOrder |
+| [Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs](../../Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs) | 红警式出售与维修光标模式 | ToggleBuildingCursorMode、BuildingModeInput、BuildingModeCursor |
 | [Scripts/Presentation/Battle/Commands/BuildingPicking.cs](../../Scripts/Presentation/Battle/Commands/BuildingPicking.cs) | 结合建筑图像和实际轮廓处理命中、选择与目录缩略图 | RawBuildingSprite、BuildingSprite、CatalogThumbnail、DrawBuildingSprite |
 | [Scripts/Presentation/Battle/Commands/CommandFeedback.cs](../../Scripts/Presentation/Battle/Commands/CommandFeedback.cs) | 绘制命令目标、攻击移动光标及拒绝原因 | ShowCommandRejection、DrawAttackMoveCursor、DrawCommandFeedback、DrawCommandRejection |
 | [Scripts/Presentation/Battle/Commands/OfficeUI.cs](../../Scripts/Presentation/Battle/Commands/OfficeUI.cs) | 选取办公楼、显示可见驻军情报并提交进驻/撤离/攻击命令 | PickOffice、IssueOfficeOrder、UpdateOfficeControls |
@@ -367,6 +370,8 @@
 | [Scripts/Presentation/Input/BattleCamera.cs](../../Scripts/Presentation/Input/BattleCamera.cs) | 处理镜头移动、缩放、旋转与边界限制 | ResetBattleCamera、ZoomBattle、ZoomBattleBy、_Input |
 | [Scripts/Presentation/Input/BattleSelection.cs](../../Scripts/Presentation/Input/BattleSelection.cs) | 持有选择、编组与清理操作的界面状态 | Clear |
 | [Scripts/Presentation/Input/ControlGroups.cs](../../Scripts/Presentation/Input/ControlGroups.cs) | 保存和恢复玩家控制编组 | UseControlGroup |
+| [Scripts/Presentation/Input/ContextCursor.cs](../../Scripts/Presentation/Input/ContextCursor.cs) | 按悬停目标、选中单位与输入模式切换战场鼠标光标 | UpdateContextCursor、ResolveBattleCursor、ApplyCursor |
+| [Scripts/Presentation/Input/ControlSettings.cs](../../Scripts/Presentation/Input/ControlSettings.cs) | 滚屏速度、摇杆式右键拖动、情境光标、平滑运动和左键下令偏好 | LoadControlSettings、BuildControlSettings、ContinuousCameraScroll |
 | [Scripts/Presentation/Input/MainInput.cs](../../Scripts/Presentation/Input/MainInput.cs) | 分发 Godot 输入事件和回放快捷操作 | _UnhandledInput、HandleReplayPlaybackInput |
 | [Scripts/Presentation/Input/Ra2Controls.cs](../../Scripts/Presentation/Input/Ra2Controls.cs) | 把停止、守卫、展开与散开快捷键转成战斗操作 | StopOrder、GuardOrder、DeployOrder、ScatterOrder |
 | [Scripts/Presentation/Lobby/MainMenu.cs](../../Scripts/Presentation/Lobby/MainMenu.cs) | 构建主菜单页面和快速开局入口 | SetupMainMenu、PlaceMenu、MenuLabel、MenuPage |
@@ -417,6 +422,7 @@
 | [Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs](../../Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs) | 绘制攻城弹道中的飞行炮弹 | DrawSiegeProjectiles |
 | [Scripts/Presentation/Rendering/TacticalBackdrop.cs](../../Scripts/Presentation/Rendering/TacticalBackdrop.cs) | 绘制菜单插画缺失时的中性背景 | DrawTacticalBackdrop |
 | [Scripts/Presentation/Rendering/TankPoseCache.cs](../../Scripts/Presentation/Rendering/TankPoseCache.cs) | 烘焙并复用坦克姿态，退出时释放缓存纹理 | DrawCachedTank、BakeTankPose、DisposeTankPoses |
+| [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 在 30 Hz 模拟步之间插值单位绘制位置并平滑朝向 | CaptureBeforeTick、BeginFrame、Position、Heading |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |
 | [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 从射击事件生成枪口、命中与直射弹道反馈 | ShotMuzzle、DrawMuzzleFlash、DrawImpact、DrawDirectShot |

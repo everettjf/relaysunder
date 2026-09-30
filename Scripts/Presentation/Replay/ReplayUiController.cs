@@ -233,7 +233,10 @@ public partial class Main
             while (accumulator >= 1f / 30 && !replay.Finished)
             {
                 for (int step = 0; step < replayUi.Speed && !replay.Finished; step++)
+                {
+                    unitPoses.CaptureBeforeTick(replay.Sim);
                     replay.Step();
+                }
                 accumulator -= 1f / 30;
             }
         else

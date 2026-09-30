@@ -530,6 +530,7 @@ public partial class Main
                     throw new Exception("Native control audit requires a focused window; the display did not grant focus after GrabFocus. Edge-scroll behavior is not certified.");
             }
             AuditRa2Controls();
+            AuditRa2Feel();
             AuditRecruitmentStates();
             AuditCompactBattleControls();
             AuditProductionFeedback();

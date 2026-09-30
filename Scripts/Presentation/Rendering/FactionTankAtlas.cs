@@ -76,6 +76,10 @@ public partial class Main
         if(sim.Get(unit.Target) is {} target&&target.Alive&&sim.CanSee(unit.Team,target)&&
             target.Position.DistanceSquaredTo(unit.Position)<=unit.Range*unit.Range)
             turretFacing=(target.Position-unit.Position).Normalized();
+        // Hull and turret swing toward their rule headings instead of snapping; recoil and marks still
+        // follow the quantised atlas pose below.
+        hullFacing=RenderHeading(unit,hullFacing,HullHeading);
+        turretFacing=RenderHeading(unit,turretFacing,TurretHeading);
         // Ownership marks and recoil follow the same discrete pose as the pixels.
         hullFacing=Vector2.FromAngle(TankDirectionIndex(hullFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
         turretFacing=Vector2.FromAngle(TankDirectionIndex(turretFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);

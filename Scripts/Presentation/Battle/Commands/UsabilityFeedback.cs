@@ -10,7 +10,7 @@ public partial class Main
     private Simulation? salvageWorld;
     private ulong salvageUntil;
     private Button cancelQueueButton=null!;
-    private const string SelectionShortcuts="Double-click: same type | Ctrl/Cmd + 1-0: save group | Double-tap group: locate | Space: latest attack";
+    private const string SelectionShortcuts="Double-click or E: same type (E twice: whole map) | Ctrl/Cmd + 1-0: save group | Shift + 1-0: add to group | Double-tap group: locate | Ctrl/Cmd + F2-F4: save view | Space: latest attack | Alt + right-click: force move | Z / C: sell / repair mode";
 
     private static string TaskLabel(string task)=>Loc.T(task switch
     {
