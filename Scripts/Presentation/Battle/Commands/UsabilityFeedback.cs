@@ -61,7 +61,7 @@ public partial class Main
         if(pendingSalvage==building.Id&&salvageWorld==sim&&now<salvageUntil)
         {
             pendingSalvage=-1;
-            battle.Commands.Execute(new BuildingCommand(LocalOwner,building.Id,BuildingOperation.Sell),out lastEvent);
+            if(battle.Commands.Execute(new BuildingCommand(LocalOwner,building.Id,BuildingOperation.Sell),out lastEvent))Announce("structure_sold");
             return;
         }
         pendingSalvage=building.Id;salvageWorld=sim;salvageUntil=now+4000;

@@ -247,6 +247,7 @@
 | [Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs](../../Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs) | 验证 revision 24 行军：保留路线等待刷新、错开刷新、编队完成与移动方式存档/回放 | Run |
 | [Scripts/Diagnostics/Tests/ReadyStructureTests.cs](../../Scripts/Diagnostics/Tests/ReadyStructureTests.cs) | 验证侧栏建造的付费、通道、就绪、放置、退款、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/VeterancyTests.cs](../../Scripts/Diagnostics/Tests/VeterancyTests.cs) | 验证军衔晋升、伤害与受伤倍率、精英自修和旧规则隔离 | Run |
+| [Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs](../../Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs) | 检查合成语音非静音、不削顶、可复现且各族群可区分 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -312,6 +313,8 @@
 | [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
 | [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |
 | [Scripts/Presentation/Audio/AudioFeedback.cs](../../Scripts/Presentation/Audio/AudioFeedback.cs) | 把可见战斗事件转成音效，并处理离局与退出前的录制保存 | ShotCue、Voice、Pcm、HandleSystemQuit |
+| [Scripts/Presentation/Audio/Announcer.cs](../../Scripts/Presentation/Audio/Announcer.cs) | 战场播报：阵亡、建造完成、就绪、出厂、晋升、资金不足、出售与基地遇袭的提示音和字幕 | UpdateAnnouncer、Announce、SetupAnnouncer |
+| [Scripts/Presentation/Audio/VoiceSynthesis.cs](../../Scripts/Presentation/Audio/VoiceSynthesis.cs) | 合成各兵种族群的无线电语音应答与播报音型，支持录音文件覆盖 | VoiceSynthesis.Pcm、Family、Announcement、LoadVoiceOverride |
 | [Scripts/Presentation/Audio/AudioShutdown.cs](../../Scripts/Presentation/Audio/AudioShutdown.cs) | 停止音频并等待混音器释放引用，协调安全退出 | StopAudioPlayback、QuitWithAudio |
 | [Scripts/Presentation/Audio/BackgroundMusic.cs](../../Scripts/Presentation/Audio/BackgroundMusic.cs) | 在主场景中初始化并更新背景音乐 | UpdateMusic |
 | [Scripts/Presentation/Audio/BattleMusic.cs](../../Scripts/Presentation/Audio/BattleMusic.cs) | 管理战斗音乐播放状态与流资源的生命周期 | Setup、Update、Stop |

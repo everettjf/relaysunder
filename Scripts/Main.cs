@@ -145,6 +145,7 @@ public partial class Main : Node2D, IBattleUnitArt
         SetupReplayDiffPanel();
         LoadSessionSettings();
         SetupCoreAlert();
+        SetupAnnouncer();
         SetupFocusPause();
         droneBodyBakeTask = BakeDroneBodies();
         ApplyResponsiveLayout();

@@ -73,7 +73,7 @@ public partial class Main
         {
             if(!battle.Commands.Execute(new BuildingCommand(LocalOwner,building.Id,BuildingOperation.Sell),out lastEvent))
                 ShowCommandRejection(lastEvent,b.Position);
-            else{PlayCue("click");selected.Remove(building.Id);}
+            else{Announce("structure_sold");selected.Remove(building.Id);}
         }
         else if(!building.Ready)ShowCommandRejection("Structure is still under construction",b.Position);
         else

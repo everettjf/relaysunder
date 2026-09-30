@@ -111,7 +111,10 @@ public partial class Main
             sim.Teams[0].Credits=5000;sim.RefreshVision();buildReadyThenPlace=true;
             buildButtons[Kind.PowerPlant].EmitSignal(BaseButton.SignalName.Pressed);
             if(sim.Teams[0].LaneKind[0]!=(int)Kind.PowerPlant||placing!=null)throw new Exception("Build card did not start sidebar construction: "+lastEvent);
+            ResetAnnouncer();UpdateAnnouncer();announcementNextAt.Clear();
             for(int i=0;i<9*30;i++)sim.Tick(1f/30);
+            UpdateAnnouncer();
+            if(!announcerCaption.Visible||announcerCaption.Text!=Loc.T("Structure ready"))throw new Exception("A finished lane was not announced: "+announcerCaption.Text);
             buildButtons[Kind.PowerPlant].EmitSignal(BaseButton.SignalName.Pressed);
             if(placing!=Kind.PowerPlant||!PlacingReadyStructure)throw new Exception("Ready card did not pick the structure up for placement");
             var home=sim.Base(0).Position;
@@ -127,7 +130,12 @@ public partial class Main
             float credits=sim.Teams[0].Credits;
             CancelFromCard(Kind.Infantry);
             if(barracks.Queue.Count!=4||sim.Teams[0].Credits<=credits)throw new Exception("Right-click on the card did not cancel one unit with a refund");
-            GD.Print("RA2_FEEL_OK: context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card cancel");
+            var doomed=sim.Spawn(0,Kind.Tank,home+new Vector2(4,-3));
+            UpdateAnnouncer();announcementNextAt.Clear();
+            sim.ApplyDamage(doomed,100000,1);
+            UpdateAnnouncer();
+            if(announcerCaption.Text!=Loc.T("Unit lost"))throw new Exception("A destroyed tank was not announced as lost: "+announcerCaption.Text);
+            GD.Print("RA2_FEEL_OK: announcer, context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card cancel");
         }
         finally
         {

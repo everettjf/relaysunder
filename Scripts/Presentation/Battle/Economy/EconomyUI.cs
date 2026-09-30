@@ -131,6 +131,7 @@ public partial class Main
         if(economy.LaneKind[lane]==(int)kind){lastEvent=Loc.F("{0} is still being built. Right-click the card to cancel.",Content.DisplayName(kind));return;}
         placing=null;
         if(battle.Commands.Execute(new PrepareStructureCommand(LocalOwner,kind),out lastEvent))PlayCue("click");
+        else if(lastEvent=="Insufficient credits.")Announce("insufficient_funds");
         else PlayUnitAcknowledgement("reject");
     }
     private void CancelBuildCard(Kind kind)
@@ -151,7 +152,7 @@ public partial class Main
         for(int i=0;i<wanted;i++)
         {
             var b=Producer(kind,true);if(b==null){lastEvent=Loc.F("Build {0} first.",Content.DisplayName(d.Producer!.Value));break;}
-            if(!battle.Commands.Execute(new RecruitCommand(LocalOwner,b.Id,kind),out lastEvent))break;
+            if(!battle.Commands.Execute(new RecruitCommand(LocalOwner,b.Id,kind),out lastEvent)){if(lastEvent=="Insufficient credits.")Announce("insufficient_funds");break;}
             lastRecruitProducer=b;lastRecruitWorld=sim;queued++;
         }
         if(wanted>1&&queued>0)lastEvent=Loc.F("Queued {0} × {1}.",queued,Factions.UnitName(kind,sim.Teams[LocalOwner].Faction));

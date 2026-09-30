@@ -11,7 +11,7 @@ namespace SignalFront;
 public partial class Main
 {
     private readonly BattleCameraTransform camera=new();
-    private float DefaultBattleZoom=>BattleCameraTransform.OpeningZoom(sim.ExpandedMap,BattleRight);
+    private float DefaultBattleZoom=>BattleCameraTransform.OpeningZoom(sim.ExpandedMap,BattleRight,ViewCellsAcross);
     private bool minimapDragging,minimapRightHeld,swallowRightRelease;
     private bool drawingBattle,panningBattle;
     private Vector2 minimapOrigin=>new(ScreenSize.X-274,142);

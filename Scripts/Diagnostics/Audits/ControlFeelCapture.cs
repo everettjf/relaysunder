@@ -72,6 +72,23 @@ public partial class Main
                 }
                 SaveEffectShot(image,"control-feel-cursor-"+cursor);
             }
+            // View distance: the player default (Normal) opens closer than the far view the audits use.
+            viewDistance=1;ResetBattleCamera();camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
+            selected.Clear();selected.Add(tanks[1].Id);
+            for(int i=0;i<4;i++)await Frame();
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-view-normal");
+            viewDistance=2;ResetBattleCamera();
+            ToggleAudioSettings();for(int i=0;i<4;i++)await Frame();
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-settings");
+            ToggleAudioSettings();
+            // Voice samples for listening: one line per family and action, and every announcer event.
+            var outputArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--capture-dir=",StringComparison.Ordinal));
+            var directory=System.IO.Path.Combine(outputArg==null?ProjectSettings.GlobalizePath("res://.build-cache"):System.IO.Path.GetFullPath(outputArg["--capture-dir=".Length..]),"voices");
+            System.IO.Directory.CreateDirectory(directory);
+            foreach(var (cue,stream) in cues)
+                if((cue.StartsWith("ack_",StringComparison.Ordinal)&&cue.EndsWith("_0",StringComparison.Ordinal)||cue.StartsWith("eva_",StringComparison.Ordinal))&&stream is AudioStreamWav wav)
+                    wav.SaveToWav(System.IO.Path.Combine(directory,cue+".wav"));
+            GD.Print("CONTROL_FEEL_VOICES "+directory);
             GD.Print("CONTROL_FEEL_OK: interpolated motion and context cursors in a native match");
         }
         catch(Exception error){GD.PrintErr("CONTROL_FEEL_FAILED "+error);exit=1;}

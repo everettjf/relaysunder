@@ -98,7 +98,7 @@ public static class SoundSynthesis
 // 本分文件负责：把可见战斗事件与玩家操作转成音效，并处理离局与退出前的录制保存；与同名 partial 类型共享状态。
 public partial class Main
 {
-    private readonly Dictionary<string,AudioStreamWav> cues=new();
+    private readonly Dictionary<string,AudioStream> cues=new();
     private readonly List<AudioStreamPlayer> voices=new();
     private readonly Dictionary<AudioStreamPlayer,int> voicePriorities=new();
     private const int CriticalAudioPriority=3,ResultAudioPriority=4;
@@ -224,13 +224,20 @@ public partial class Main
         foreach(string cue in new[]{"click","ready","warning","power_low","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
             cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
-        foreach(string family in new[]{"infantry","armor","air"})
-            foreach(string action in new[]{"select","move","attack","order","reject"})
-                for(int variant=0;variant<2;variant++)
+        // Unit voices: radio chatter per family, action and variant; announcer phrases per event. A recorded file
+        // under Assets/Audio/Voice/ with the same cue name takes precedence over the synthesized line.
+        foreach(string family in VoiceSynthesis.Families)
+            foreach(string action in VoiceSynthesis.Actions)
+                for(int variant=0;variant<VoiceSynthesis.Variants;variant++)
                 {
                     string cue=$"ack_{family}_{action}_{variant}";
-                    cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+                    cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Pcm(family,action,variant)};
                 }
+        foreach(string key in VoiceSynthesis.Announcements)
+        {
+            string cue="eva_"+key;
+            cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Announcement(key)};
+        }
         for(int i=0;i<10;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
         SetupMusic();
     }
@@ -285,9 +292,9 @@ public partial class Main
         var members=battle.Queries.SelectedUnits(LocalOwner,selected,mobileOnly:true);
         if(members.Length==0&&action!="reject")return;
         var kind=members.OrderBy(u=>u.Id).FirstOrDefault().Kind;
-        string family=members.Length==0?"armor":kind is Kind.Infantry or Kind.Rocket?"infantry":
-            Content.Get(kind).Layer==CombatLayer.Air?"air":"armor";
-        if(PlayCue($"ack_{family}_{action}_{acknowledgementVariant%2}",1))
+        // Each unit family answers in its own voice (VoiceSynthesis.Family); the lowest id speaks for a group.
+        string family=members.Length==0?"armor":VoiceSynthesis.Family(kind);
+        if(PlayCue($"ack_{family}_{action}_{acknowledgementVariant%VoiceSynthesis.Variants}",1))
         {acknowledgementNextAt=now+.28;acknowledgementVariant++;}
     }
     // Presentation-only edge detection from the local economy query. Opening or
@@ -342,7 +349,8 @@ public partial class Main
         }
         if(BattleSuspended)return;
         UpdatePowerAudio();
-        if(sim.Notice!=heardNotice){heardNotice=sim.Notice;PlayCue("ready");}
+        // The announcer already spoke for this change (unit ready, construction complete): no second chime.
+        if(sim.Notice!=heardNotice){heardNotice=sim.Notice;if(Time.GetTicksMsec()/1000.0-announcementPlayedAt>.5)PlayCue("ready");}
         foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.From)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself

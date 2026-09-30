@@ -14,6 +14,11 @@ namespace SignalFront;
 public partial class Main
 {
     private float scrollSpeed=1;
+    // Opening and Home zoom: cells across the battlefield. 50 is the far view the maps were laid out for;
+    // players start at the normal view, where units read closer to the classic scale.
+    private int viewDistance=2;
+    private static readonly int[] ViewDistanceCells={32,42,50};
+    private float ViewCellsAcross=>ViewDistanceCells[Math.Clamp(viewDistance,0,2)];
     private bool rightDragJoystick;
     // Revision 24 matches only; older rules and the computer keep on-site construction.
     private bool buildReadyThenPlace;
@@ -28,6 +33,8 @@ public partial class Main
             scrollSpeed=Math.Clamp((float)speed,.4f,2.5f);
         // Red Alert 2 scrolls with the right button like a joystick; that is the default outside audits.
         rightDragJoystick=ReadBool(config,"controls","right_drag_joystick",true);
+        var view=config.GetValue("controls","view_distance",1);
+        viewDistance=view.VariantType==Variant.Type.Int?Math.Clamp((int)view,0,2):1;
         contextCursorsEnabled=ReadBool(config,"controls","context_cursors",true);
         unitPoses.Enabled=unitPoses.Enabled&&ReadBool(config,"controls","motion_smoothing",true);
         leftClickOrders=ReadBool(config,"controls","left_click_orders",false);
@@ -43,6 +50,7 @@ public partial class Main
     private void SaveControlSettings(ConfigFile config)
     {
         config.SetValue("controls","scroll_speed",scrollSpeed);
+        config.SetValue("controls","view_distance",viewDistance);
         config.SetValue("controls","right_drag_joystick",rightDragJoystick);
         config.SetValue("controls","context_cursors",contextCursorsEnabled);
         config.SetValue("controls","motion_smoothing",unitPoses.Enabled);
@@ -66,6 +74,11 @@ public partial class Main
             "Draw units between simulation steps and turn them smoothly. Visual only; rules, saves and replays are unchanged.");
         CheckSetting(box,"Left-click orders",new(x,276),width,leftClickOrders,v=>leftClickOrders=v,
             "Classic Red Alert 2 scheme: with units selected, left-click the ground or an enemy to order; right-click deselects. Right-drag still scrolls.");
+        LabelAt(box,"View distance",new(x,352),new(120,24),12);
+        var view=new OptionButton{Name="ViewDistance",Position=new(x+125,350),Size=new(width-125,28),FocusMode=Control.FocusModeEnum.None};
+        foreach(var option in new[]{"Near","Normal","Far"})view.AddItem(Loc.T(option));
+        view.Selected=Math.Clamp(viewDistance,0,2);view.TooltipText=Loc.T("How much of the battlefield the opening view and Home show. Near and Normal draw units larger; Far shows the most ground.");
+        view.ItemSelected+=index=>viewDistance=(int)index;box.AddChild(view);
         CheckSetting(box,"Build, then place",new(x,314),width,buildReadyThenPlace,v=>buildReadyThenPlace=v,
             "Structures are built in the sidebar and wait as READY until you click the card again and place them. Untick to choose the site first and build on it. Custom battles only; older saves keep on-site construction.");
     }

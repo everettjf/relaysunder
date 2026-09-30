@@ -50,6 +50,7 @@ public partial class Main
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocProcessSim+=allocNow-allocMark;allocMark=allocNow;}
         if(!sim.Finished)destructionAfterEnd=0;else if(running&&!paused)destructionAfterEnd+=MathF.Min((float)delta,.1f);
         selected.RemoveWhere(id=>sim.Get(id)==null);
+        UpdateAnnouncer();
         UpdateAudio();
         UpdateMusic(delta);
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAudio+=allocNow-allocMark;allocMark=allocNow;}
