@@ -24,7 +24,9 @@ public partial class Main
         get
         {
 #if DIAGNOSTICS
-            return OS.GetCmdlineUserArgs().Any(arg=>arg is "--provider-ui-audit" or "--participant-lobby-audit" or "--participant-keychain-audit"
+            // --participant-replay-audit records and replays model strategy, tactics and usage events, so it needs the
+            // participant model runtime that normal launches no longer start.
+            return OS.GetCmdlineUserArgs().Any(arg=>arg is "--provider-ui-audit" or "--participant-lobby-audit" or "--participant-keychain-audit" or "--participant-replay-audit"
                 ||arg.StartsWith("--participant-persistence-audit=",StringComparison.Ordinal));
 #else
             return false;
