@@ -136,6 +136,7 @@
 | [Scripts/Diagnostics/Audits/Ra2ParityAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ParityAudit.cs) | 以真实输入事件逐项检查红警式常用操作：单击即生效、点到可见部位即选中、命令立即执行 | AuditRa2Parity |
 | [Scripts/Diagnostics/Audits/NukeCapture.cs](../../Scripts/Diagnostics/Audits/NukeCapture.cs) | 原生发射战术弹头并在发射、飞行与爆炸各阶段截图 | AuditNukeCapture |
 | [Scripts/Diagnostics/Audits/BridgeCapture.cs](../../Scripts/Diagnostics/Audits/BridgeCapture.cs) | 原生窗口中用真实输入攻击并修复一座桥并截图 | AuditBridgeCapture |
+| [Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs](../../Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs) | 原生窗口中隔帧截图，确认建筑环境动画在动 | AuditBuildingAnimationCapture |
 | [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
@@ -414,6 +415,7 @@
 | [Scripts/Presentation/Rendering/CityDistrictLayout.cs](../../Scripts/Presentation/Rendering/CityDistrictLayout.cs) | 缓存只读地形派生的城市支路、净空、街边庭院和停车装卸标线 | Build、Roads、RoadClearance、Markings |
 | [Scripts/Presentation/Rendering/CoastPresentation.cs](../../Scripts/Presentation/Rendering/CoastPresentation.cs) | 准备并绘制连续岸线表现 | PrepareCoastPresentation、DrawContinuousCoast |
 | [Scripts/Presentation/Rendering/ConstructionDrawing.cs](../../Scripts/Presentation/Rendering/ConstructionDrawing.cs) | 缓存并绘制建筑施工、生产、供电、维修与受损状态 | PrepareBuildingVisualStates、DrawBuildingBody、DrawBuildingActivity、DrawConstructionSite |
+| [Scripts/Presentation/Rendering/BuildingAnimation.cs](../../Scripts/Presentation/Rendering/BuildingAnimation.cs) | 建筑环境动画：反应环与蒸汽、矿厂传送带与卸矿、兵营与无人机坞灯光、受损火焰、施工焊花 | DrawBuildingAmbience、DrawRefineryDelivery、DrawBuildingFlames、DrawConstructionSparks |
 | [Scripts/Presentation/Rendering/CruiseMissileDrawing.cs](../../Scripts/Presentation/Rendering/CruiseMissileDrawing.cs) | 绘制巡航导弹与对应载具表现 | DrawAtlas、DrawCruiseMissiles |
 | [Scripts/Presentation/Rendering/DefenseTurretDrawing.cs](../../Scripts/Presentation/Rendering/DefenseTurretDrawing.cs) | 绘制防御炮塔、炮口与点击轮廓 | TurretMuzzleOffset、TurretGunHit、DrawDefenseTurretArt |
 | [Scripts/Presentation/Rendering/DirectionalAtlas.cs](../../Scripts/Presentation/Rendering/DirectionalAtlas.cs) | 加载并校验方向图集，提供帧区域与 alpha 命中查询 | Load、Hit |

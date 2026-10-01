@@ -168,6 +168,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--ra2-parity-audit")){_=AuditRa2Parity();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--nuke-capture")){_=AuditNukeCapture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--bridge-capture")){_=AuditBridgeCapture();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--building-animation-capture")){_=AuditBuildingAnimationCapture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-glyph-audit")){_=AuditUiGlyphs();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--strike-air-audit")){SetProcess(false);_=AuditStrikeAir();return true;}
         return false;

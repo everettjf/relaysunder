@@ -1,4 +1,4 @@
-// ConstructionDrawing.cs — 绘制建筑施工、工作、供电和受损状态。
+// ConstructionDrawing.cs — 绘制建筑施工、工作、供电和受损状态；环境动画、火焰与焊花见 BuildingAnimation.cs。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：PrepareBuildingVisualStates、DrawBuildingBody、DrawBuildingActivity、DrawConstructionSite。
@@ -56,6 +56,7 @@ public partial class Main
         var shown=new Rect2(target.Position+new Vector2(0,target.Size.Y*hidden),new Vector2(target.Size.X,target.Size.Y*reveal));
         var pixels=texture.GetSize();
         DrawTextureRectRegion(texture,shown,new Rect2(0,pixels.Y*hidden,pixels.X,pixels.Y*reveal),tint);
+        DrawConstructionSparks(unit,target,hidden);
     }
     private void DrawBuildingActivity(Unit unit,Vector2 point)
     {
@@ -63,6 +64,7 @@ public partial class Main
         if(state.Completion<1){DrawConstructionSite(unit,point);return;}
         var bounds=BuildingSprite(unit.Kind,unit.Faction).Bounds;
         var front=point+new Vector2(0,Mathf.Max(12,bounds.End.Y-5));
+        DrawBuildingAmbience(unit,point,state,bounds);
         if(state.Working||unit.Team==LocalOwner&&unit.Queue.Count>0)
         {
             var color=state.Offline?new Color("db735c"):state.LowPower?new Color("e6b960"):cyan;
@@ -97,7 +99,8 @@ public partial class Main
         int available=secondaryParticlesRemaining-reservedDestructionParticles;
         int allowance=damagedBuildingGroupsRemaining>0?Mathf.Min(vents*4,(available+damagedBuildingGroupsRemaining-1)/damagedBuildingGroupsRemaining):0;
         damagedBuildingGroupsRemaining=Mathf.Max(0,damagedBuildingGroupsRemaining-1);
-        if(state.Damage>.65f&&secondaryParticlesRemaining>reservedDestructionParticles)
+        // Rendered flames replace the procedural heat glow when the loop is available.
+        if(!DrawBuildingFlames(unit,point,state,bounds)&&state.Damage>.65f&&secondaryParticlesRemaining>reservedDestructionParticles)
         {
             var heat=point+new Vector2(-bounds.Size.X*.14f,bounds.Position.Y*.48f);
             float flicker=.65f+.15f*Mathf.Sin(sim.Time*11+unit.Id);
