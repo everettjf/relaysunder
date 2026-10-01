@@ -38,6 +38,8 @@ public partial class Main
         Kind.FieldEmitter=>(null,new(-30,-70,60,88)),
         // Rendered radar station (tools/render_faction_tanks.py --unit Radar --static --aspect 80:92).
         Kind.Radar=>(null,new(-40,-80,80,92)),
+        // Procedural wall block, drawn in WallView.cs.
+        Kind.Wall=>(null,new(-18,-36,36,46)),
         _=>(null,default)
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)
@@ -87,6 +89,7 @@ public partial class Main
         if(texture==null&&unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
         if(texture==null&&unit.Kind==Kind.Sentinel)return SentinelHit(local);
         if(texture==null&&unit.Kind==Kind.Aegis)return AegisHit(local);
+        if(texture==null&&unit.Kind==Kind.Wall)return Mathf.Abs(local.X)<18&&local.Y>-36&&local.Y<10;
         if(unit.Kind==Kind.Turret&&TurretGunHit(VisualFacing(unit),local))return true;
         if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
         if(!bounds.HasPoint(local))return false;

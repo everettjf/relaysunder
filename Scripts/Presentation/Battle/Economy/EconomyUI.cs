@@ -113,6 +113,8 @@ public partial class Main
     // The kind being placed is a finished lane structure, not a site for new construction.
     private bool PlacingReadyStructure=>placing is {} kind&&SidebarConstruction&&
         sim.Teams[LocalOwner].LaneKind[Simulation.StructureLane(kind)]==(int)kind&&sim.Teams[LocalOwner].LaneRemaining[Simulation.StructureLane(kind)]<=0;
+    // First cell of a wall line while the left button is held during wall placement.
+    private Vector2? wallDragStart;
     // Placement preview and feed: a finished lane structure is already paid for, so only the site is checked.
     private string PlacementCheck(Kind kind,Vector2 site)=>PlacingReadyStructure?sim.PlacementRequirement(LocalOwner,kind,site):sim.CanBuild(LocalOwner,kind,site);
     private bool SidebarConstruction=>buildReadyThenPlace&&sim.ReadyStructuresEnabled&&!IsParticipantSpectator;
@@ -225,7 +227,7 @@ public partial class Main
         {
             var button=buildButtons[kind];
             bool owned=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection&&
-                (kind!=Kind.Radar||sim.Rules.RadarStation);
+                (kind!=Kind.Radar||sim.Rules.RadarStation)&&(kind!=Kind.Wall||sim.Rules.Walls);
             button.Visible=owned;
             if(!owned)continue;
             button.Position=new((slot%CatalogColumns)*CatalogColumnStep,(slot/CatalogColumns)*CatalogRowStep);
@@ -399,11 +401,22 @@ public partial class Main
     }
     private bool EconomyInput(InputEvent e)
     {
-        if(e is InputEventKey k&&k.Pressed&&k.Keycode==Key.Escape&&placing!=null){placing=null;lastEvent=Loc.T("Construction cancelled.");return true;}
+        if(e is InputEventKey k&&k.Pressed&&k.Keycode==Key.Escape&&placing!=null){placing=null;wallDragStart=null;lastEvent=Loc.T("Construction cancelled.");return true;}
         if(e is not InputEventMouseButton b||b.Position.X>=BattleRight||b.Position.Y>=BattleBottom)return false;
         if(placing!=null)
         {
-            if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;lastEvent=Loc.T("Construction cancelled.");swallowRightRelease=true;rightButtonHeld=false;return true;}
+            if(b.Pressed&&b.ButtonIndex==MouseButton.Right){placing=null;wallDragStart=null;lastEvent=Loc.T("Construction cancelled.");swallowRightRelease=true;rightButtonHeld=false;return true;}
+            // A ready wall is laid by dragging: press marks the first segment, release the far end of the line.
+            if(placing==Kind.Wall&&PlacingReadyStructure&&b.ButtonIndex==MouseButton.Left)
+            {
+                var cell=SurfaceUnproject(b.Position);
+                if(b.Pressed){wallDragStart=(Vector2)Simulation.Cell(cell);return true;}
+                if(wallDragStart is not {} start)return true;
+                wallDragStart=null;
+                if(battle.Commands.Execute(new PlaceWallLineCommand(LocalOwner,start,cell),out lastEvent))placing=null;
+                else ShowCommandRejection(lastEvent,b.Position);
+                return true;
+            }
             if(b.Pressed&&b.ButtonIndex==MouseButton.Left)
             {
                 BattleCommand command=PlacingReadyStructure?new PlaceStructureCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position)):new BuildCommand(LocalOwner,placing.Value,SurfaceUnproject(b.Position));
@@ -432,6 +445,8 @@ public partial class Main
         if(placing!=null&&running&&mouse.X<BattleRight&&mouse.Y>=0&&mouse.Y<BattleBottom)
         {
             var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=PlacementCheck(placing.Value,goal)=="";
+            if(placing==Kind.Wall&&PlacingReadyStructure)
+            {DrawWallLineGhost(wallDragStart??goal,goal);return;}
             DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
             Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
             // The center cell becomes blocked; surrounding cells show the local passage.
@@ -461,7 +476,7 @@ public partial class Main
         // Modern faction paint stays independent of player ownership. Legacy art keeps its old tint.
         var spriteTint=u.Faction==Faction.Legacy&&u.Team!=LocalOwner?new Color(1,.75f,.68f):Colors.White;
         if(u.Construction>0)color=color.Darkened(.3f);
-        var dark=color.Darkened(.6f);if(FactionBuildingTexture(u.Kind,u.Faction)==null&&u.Kind is not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
+        var dark=color.Darkened(.6f);if(FactionBuildingTexture(u.Kind,u.Faction)==null&&u.Kind is not Kind.Wall and not Kind.PhotonArray and not Kind.PowerPlant and not Kind.Refinery and not Kind.Factory and not Kind.Barracks and not Kind.DroneBay and not Kind.Shipyard and not Kind.Turret)Diamond(p,28,16,dark);
         // Rendered structure bodies are preferred over the procedural drawing for these four kinds;
         // the charge arc and marker lines below stay, because they carry state rather than silhouette.
         bool renderedBody=FactionBuildingTexture(u.Kind,u.Faction)!=null;
@@ -499,6 +514,8 @@ public partial class Main
         {DrawBuildingBody(u,p,spriteTint);DrawLine(p+new Vector2(-13,19),p+new Vector2(13,19),color,2);}
         else if(u.Kind==Kind.Turret)
         {DrawDefenseTurret(u,p,color,spriteTint);}
+        // Walls are procedural blocks that join their neighbours, and never carry a name label.
+        else if(u.Kind==Kind.Wall){DrawWall(u,color);return;}
         else
         {DrawRect(new Rect2(p+new Vector2(-23,-24),new(46,27)),dark);Diamond(p+new Vector2(0,-24),30,12,color);DrawRect(new Rect2(p+new Vector2(-12,-16),new(24,19)),new Color("13252c"));for(int i=0;i<3;i++)DrawLine(p+new Vector2(-11,-12+i*5),p+new Vector2(11,-12+i*5),color.Darkened(.25f),1);}
         if(!ShowBuildingLabel(u))return;

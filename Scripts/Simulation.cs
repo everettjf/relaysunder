@@ -40,6 +40,13 @@ public sealed partial class Simulation
     internal float BuildingSeparation(Kind first, Kind second)
     {
         bool Compact(Kind kind) => kind is Kind.Turret or Kind.Sentinel or Kind.Aegis or Kind.PhotonArray;
+        // Walls join each other cell to cell (diagonals too) and may stand one cell from ordinary structures, but keep
+        // a two-cell lane around anything that produces, docks or launches, so a wall never closes an exit.
+        if (first == Kind.Wall || second == Kind.Wall)
+        {
+            var other = first == Kind.Wall ? second : first;
+            return other == Kind.Wall ? .9f : other is Kind.Base or Kind.Barracks or Kind.Factory or Kind.DroneBay or Kind.Shipyard or Kind.Refinery ? 2.9f : 1.9f;
+        }
         // Archived compact maps have too little shoreline/build area for the new spacing.
         if (!ExpandedMap)
             return Compact(first) || Compact(second) ? 2 : 2.5f;
@@ -118,7 +125,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 27;
+            ParticipantRulesRevision = 28;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -832,6 +839,7 @@ public sealed partial class Simulation
         TickRelay(dt);
         TickTechSites();
         TickCrates();
+        TickWallBreach();
         TickOvertime(dt);
 #if DIAGNOSTICS
         // Separate infrequent economy/director spikes from the enclosing worldSystems total.
@@ -1039,7 +1047,8 @@ public sealed partial class Simulation
         bool bestPreferred = false;
         void Consider(Unit candidate)
         {
-            if (!candidate.Alive || !AreHostile(candidate.Team, team))
+            // Walls are only shot on an explicit order or by a breach (WallBreach), never picked up in passing.
+            if (!candidate.Alive || candidate.Kind == Kind.Wall || !AreHostile(candidate.Team, team))
                 return;
             // Reject range and rank before querying variants, visibility or terrain.
             // The immutable weapon profile is constant during this game-thread scan.

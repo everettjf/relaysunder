@@ -100,7 +100,7 @@ public sealed partial class Simulation
     {
         if(!Rules.Engineers)return false;
         if(target>=TechSiteIdBase&&target<TechSiteIdBase+1000)return GetTechSite(target) is {} site&&!AreAllied(site.Owner,team);
-        return Get(target) is {Alive:true,Building:true} b&&(b.Team==team?b.Hp<b.MaxHp:AreHostile(team,b.Team)&&b.Kind!=Kind.Base);
+        return Get(target) is {Alive:true,Building:true} b&&(b.Team==team?b.Hp<b.MaxHp:AreHostile(team,b.Team)&&b.Kind is not (Kind.Base or Kind.Wall));
     }
 
     private void TickEngineers()

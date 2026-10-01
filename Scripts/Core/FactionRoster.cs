@@ -12,7 +12,7 @@ namespace SignalFront;
 public enum UnitRole
 {
     None=0, Economy=1, Production=2, Scout=4, AntiInfantry=8, AntiArmor=16,
-    AntiAir=32, Siege=64, Repair=128, Transport=256, MissileDefense=512, Superweapon=1024
+    AntiAir=32, Siege=64, Repair=128, Transport=256, MissileDefense=512, Superweapon=1024, Fortification=2048
 }
 /// <summary>单位的移动介质分类，与所属方和控制器身份无关。</summary>
 public enum MovementClass { Static, Ground, Air, Sea }
@@ -91,6 +91,7 @@ public static class FactionRoster
         Kind.Medic or Kind.Engineer=>UnitRole.Repair,
         Kind.Lifter=>UnitRole.Transport,
         Kind.Aegis=>UnitRole.MissileDefense,
+        Kind.Wall=>UnitRole.Fortification,
         Kind.PhotonArray=>UnitRole.AntiArmor,
         Kind.Turret or Kind.Hornet=>UnitRole.AntiInfantry,
         Kind.Tidebreaker=>UnitRole.Siege|UnitRole.AntiArmor,

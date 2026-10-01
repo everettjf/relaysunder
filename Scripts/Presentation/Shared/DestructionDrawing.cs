@@ -34,7 +34,7 @@ public static class DestructionDrawing
     {
         if(age<0||age>=Duration)return;
         bool lightDrone=effect.Kind is Kind.Wisp or Kind.Hornet;
-        float size=(effect.Building?34:lightDrone?14:Content.IsInfantry(effect.Kind)?11:22)*zoom;
+        float size=(effect.Kind==Kind.Wall?16:effect.Building?34:lightDrone?14:Content.IsInfantry(effect.Kind)?11:22)*zoom;
         float fade=1-age/Duration;
         float smokeDuration=SmokeDuration(effect.Kind);
         float smokeFade=Mathf.Max(0,1-age/smokeDuration);

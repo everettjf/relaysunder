@@ -29,6 +29,7 @@ public static class Tests
             RadarAndOreTests.Run(Check);
             EngineerTests.Run(Check);
             CrateTests.Run(Check);
+            WallTests.Run(Check);
             LocalCounterattackTests.Run(Check);
             MapEditorTests.Run(Check);
             await MapAiTests.Run(Check);

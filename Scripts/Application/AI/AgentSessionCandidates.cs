@@ -79,7 +79,8 @@ public sealed partial class AgentSession
     {
         foreach(var kind in Content.Buildings)
         {
-            if(s.BuildRequirement(Owner,kind)!="")continue;
+            // Walls are laid as lines from the sidebar; a single model-placed segment would only clutter the base.
+            if(kind==Kind.Wall||s.BuildRequirement(Owner,kind)!="")continue;
             if(s.Units.Any(u=>u.Alive&&u.Team==Owner&&u.Kind==kind&&u.Construction>0))continue;
             if(!buildSites.TryGetValue(kind,out var site)||s.CanBuild(Owner,kind,site)!="")
             {
@@ -113,7 +114,7 @@ public sealed partial class AgentSession
             var producer=s.Units.FirstOrDefault(u=>u.Team==Owner&&u.Ready&&u.Kind==Content.Get(kind).Producer&&u.Queue.Count<2&&s.RecruitmentRequirement(Owner,kind,u.Id)=="");
             if(producer!=null)Add("train_"+kind,"production",$"Produce {kind}: cost {Content.Get(kind).Cost}, producer {producer.Id}","train",kind,producer.Id);
         }
-        foreach(var building in s.Units.Where(u=>u.Alive&&u.Team==Owner&&u.Building&&u.Kind!=Kind.Base).OrderBy(u=>u.Id))
+        foreach(var building in s.Units.Where(u=>u.Alive&&u.Team==Owner&&u.Building&&u.Kind is not (Kind.Base or Kind.Wall)).OrderBy(u=>u.Id))
         {
             if(EmergencyConstructionRefund(building))
                 Add("cancel_build_"+building.Id,"economy",$"Emergency cash: cancel unfinished {building.Kind} {building.Id} for 75% refund to restore mining income","cancel-build",target:building.Id);
@@ -226,7 +227,7 @@ public sealed partial class AgentSession
                 if(riders.Length>0)Add("load_"+lifter.Id,"tactics",$"Load {riders.Length} nearby infantry into lifter {lifter.Id}","load",target:lifter.Id,units:new[]{lifter}.Concat(riders).ToArray());
             }
         }
-        var targets=s.Units.Where(u=>u.Alive&&s.AreHostile(Owner,u.Team)&&s.CanSee(Owner,u)).OrderByDescending(u=>u.Building).ThenBy(u=>u.Id).Take(4).ToArray();
+        var targets=s.Units.Where(u=>u.Alive&&u.Kind!=Kind.Wall&&s.AreHostile(Owner,u.Team)&&s.CanSee(Owner,u)).OrderByDescending(u=>u.Building).ThenBy(u=>u.Id).Take(4).ToArray();
         bool supportReady=s.Time>=s.Teams[Owner].SupportReadyAt&&s.Teams[Owner].Credits>=400&&s.Efficiency(Owner)>=1&&
             s.Units.Any(u=>u.Team==Owner&&u.Kind==Kind.Factory&&u.Ready&&u.DisabledUntil<=s.Time);
         foreach(var enemy in targets)

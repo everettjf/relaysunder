@@ -19,7 +19,7 @@ public sealed partial class Simulation
         if(!Valid(target))
         {
             if(!(OfficeDefenseEnabled&&tower.PrismTarget < -1))tower.PhotonCharge=0;
-            target=Units.Where(Valid).OrderBy(u=>u.Position.DistanceSquaredTo(tower.Position)).ThenBy(u=>u.Id).FirstOrDefault();
+            target=Units.Where(u=>Valid(u)&&u.Kind!=Kind.Wall).OrderBy(u=>u.Position.DistanceSquaredTo(tower.Position)).ThenBy(u=>u.Id).FirstOrDefault();
             tower.Target=target?.Id??-1;
         }
         if(target==null)

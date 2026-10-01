@@ -147,7 +147,7 @@ public sealed partial class Simulation
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
         int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
-        bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&CanSee(team,u));
+        bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u));
         if(missilePlan&&CountWithQueues(team,Kind.Atlas)<1&&Teams[team].Credits>=Content.Get(Kind.Atlas).Cost+350&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var factory=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.Factory&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
@@ -167,7 +167,7 @@ public sealed partial class Simulation
             if(bay!=null)Enqueue(team,Kind.Wisp,bay.Id,out _);
         }
         if(airEconomy&&Time>200&&Teams[team].Credits>=Content.Get(Kind.Skyhammer).Cost+Math.Max(400,technologyReserve)&&
-            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&CanSee(team,u))&&
+            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u))&&
             ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Factory))
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);

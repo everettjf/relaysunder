@@ -15,7 +15,7 @@ public sealed partial class Simulation
         if(Time<carrier.RepathAt)return;
         if((Participants==null?carrier.Team==1:Participants.Players[carrier.Team].Controller==ParticipantController.Computer)?(!ComputerEnabled||Time<240):carrier.AiLevel<1)return;
         carrier.RepathAt=Time+3;
-        var target=Units.Where(u=>u.Ready&&AreHostile(u.Team,carrier.Team)&&u.Building&&CanSee(carrier.Team,u))
+        var target=Units.Where(u=>u.Ready&&AreHostile(u.Team,carrier.Team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(carrier.Team,u))
             .OrderBy(u=>u.Kind==Kind.Base?0:1).ThenBy(u=>carrier.Position.DistanceSquaredTo(u.Position)).FirstOrDefault();
         if(target==null)return;
         float distance=carrier.Position.DistanceTo(target.Position);

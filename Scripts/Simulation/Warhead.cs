@@ -104,7 +104,7 @@ public sealed partial class Simulation
         foreach(var candidate in visible)
         {
             float score=visible.Count(u=>u.Position.DistanceTo(candidate.Position)<=NukeRadius*.6f)
-                +(candidate.Building?3:0)+(candidate.Kind==Kind.Base?4:0);
+                +(candidate.Building&&candidate.Kind!=Kind.Wall?3:0)+(candidate.Kind==Kind.Base?4:0);
             if(score>bestScore){bestScore=score;best=candidate.Position;}
         }
         return bestScore>=4?best:null;

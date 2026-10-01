@@ -50,6 +50,8 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
                 return world.PrepareStructure(prepare.Owner, prepare.Kind, out message);
             case PlaceStructureCommand place when Enum.IsDefined(place.Kind) && place.Position.IsFinite():
                 return world.PlaceStructure(place.Owner, place.Kind, place.Position, out message);
+            case PlaceWallLineCommand wall when wall.From.IsFinite() && wall.To.IsFinite():
+                return world.PlaceWallLine(wall.Owner, wall.From, wall.To, out message);
             case CancelStructureCommand cancel:
                 return world.CancelPreparedStructure(cancel.Owner, cancel.Lane, out message);
             case PowerCommand power when power.Position.IsFinite():

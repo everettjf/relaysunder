@@ -134,6 +134,11 @@ public partial class CatalogGlyph : Control
         }
         switch(Kind)
         {
+            case Kind.Wall:
+                // Three posts joined by two lower spans, the shape a laid wall line takes on the field.
+                Block(4,14,14,24,GlyphSteelDark,GlyphSteel);Block(24,14,34,24,GlyphSteelDark,GlyphSteel);
+                foreach(float x in new[]{1f,14f,27f})Block(x,8,x+10,24,GlyphSteel,GlyphAccent);
+                break;
             case Kind.Skyhammer:
                 // A swept delta with a bomb under it.
                 Line(3,17,31,17,2);Line(3,17,17,4);Line(31,17,17,4);

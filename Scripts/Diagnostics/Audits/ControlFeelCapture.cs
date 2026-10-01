@@ -80,6 +80,43 @@ public partial class Main
                 for(int i=0;i<12;i++)await Frame();
                 SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-crate-taken");
             }
+            // Revision 28: lay a wall line from the sidebar with one real drag.
+            if(sim.Rules.Walls)
+            {
+                if(!sim.Units.Any(u=>u.Team==LocalOwner&&u.Kind==Kind.PowerPlant&&u.Ready))sim.Spawn(LocalOwner,Kind.PowerPlant,core.Position+new Vector2(-5,-5));
+                sim.Teams[LocalOwner].Credits+=1000;
+                bool previousSidebarBuild=buildReadyThenPlace;buildReadyThenPlace=true;
+                if(!battle.Commands.Execute(new PrepareStructureCommand(LocalOwner,Kind.Wall),out var prepared))throw new Exception("Wall could not be prepared: "+prepared);
+                float preparedAt=sim.Time;
+                while(sim.Teams[LocalOwner].LaneRemaining[1]>0&&sim.Time-preparedAt<8)await Frame();
+                Vector2? lineStart=null;
+                for(int r=3;r<10&&lineStart==null;r++)for(int dy=-r;dy<=r&&lineStart==null;dy++)for(int dx=-r;dx<=r&&lineStart==null;dx++)
+                {
+                    var cell=(Vector2)Simulation.Cell(core.Position+new Vector2(dx,dy));
+                    if(Enumerable.Range(0,5).All(i=>sim.BuildSiteRequirement(LocalOwner,Kind.Wall,cell+new Vector2(i,0))==""))lineStart=cell;
+                }
+                if(lineStart is not {} wallStart)throw new Exception("No room for a wall line beside the core");
+                camera.Offset+=battleCenter-Project(wallStart+new Vector2(2,0));ClampBattleCamera();
+                placing=Kind.Wall;
+                for(int i=0;i<3;i++)await Frame();
+                int wallsBefore=sim.Units.Count(u=>u.Kind==Kind.Wall);
+                var from=GetViewport().GetFinalTransform()*SurfacePoint(wallStart);var to=GetViewport().GetFinalTransform()*SurfacePoint(wallStart+new Vector2(4,0));
+                Input.WarpMouse(from);await Frame();
+                Input.ParseInputEvent(new InputEventMouseButton{Position=from,GlobalPosition=from,ButtonIndex=MouseButton.Left,ButtonMask=MouseButtonMask.Left,Pressed=true});
+                await Frame();
+                Input.WarpMouse(to);
+                Input.ParseInputEvent(new InputEventMouseMotion{Position=to,GlobalPosition=to,Relative=to-from,ButtonMask=MouseButtonMask.Left});
+                for(int i=0;i<3;i++)await Frame();
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-wall-drag");
+                Input.ParseInputEvent(new InputEventMouseButton{Position=to,GlobalPosition=to,ButtonIndex=MouseButton.Left,Pressed=false});
+                float laidAt=sim.Time;while(sim.Time-laidAt<1.2f)await Frame();
+                int laid=sim.Units.Count(u=>u.Kind==Kind.Wall)-wallsBefore;
+                if(laid!=5)throw new Exception($"One drag laid {laid} wall segments instead of five: {lastEvent}");
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-wall");
+                buildReadyThenPlace=previousSidebarBuild;
+                camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
+                for(int i=0;i<3;i++)await Frame();
+            }
             camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             // One real right click (press and release through the viewport, as the OS delivers them) must move
             // the selection: no second click, no waiting.
@@ -133,13 +170,20 @@ public partial class Main
 
             // Cursors: resolve each context at a real pointer position and composite the art into a capture.
             selected.Clear();selected.Add(tanks[1].Id);
+            // The sections above run long enough for the enemy tank to die or drive off; bring a fresh one and hold it.
+            var enemySpot=core.Position+new Vector2(7,5);
+            if(!enemy.Alive||enemy.Position.DistanceTo(enemySpot)>1.5f)
+            {
+                enemy=sim.Spawn(enemy.Team,Kind.Tank,enemySpot);sim.Order(enemy,"hold",-1,enemySpot,"Capture hold",true);
+                sim.RefreshVision();for(int i=0;i<3;i++)await Frame();
+            }
             var ground=Project(core.Position+new Vector2(5,0));
             var shots=new List<(string Expected,Vector2 Point)>{("attack",UnitScreen(enemy)),("move",ground),("select",UnitScreen(tanks[2]))};
             foreach(var (expected,point) in shots)
             {
                 await Frame();
                 string cursor=ResolveBattleCursor(point);
-                if(cursor!=expected)throw new Exception($"Cursor at {point} resolved {cursor}, expected {expected}");
+                if(cursor!=expected)throw new Exception($"Cursor at {point} resolved {cursor}, expected {expected}; enemy alive={enemy.Alive} at {enemy.Position} visible={CanView(enemy)}");
                 var image=GetViewport().GetTexture().GetImage();
                 if(cursorArt.TryGetValue(cursor,out var art))
                 {

@@ -374,7 +374,7 @@ public partial class Main
             previousShells.Remove(shell);
             if(sim.Time>=shell.Impact-.1f&&ViewerVisible(shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
         }
-        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&ViewerWitnessed(effect))PlayCue(effect.Building?"explosion_big":"explosion",effect.Building?2:1);
+        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&ViewerWitnessed(effect))PlayCue(effect.Building&&effect.Kind!=Kind.Wall?"explosion_big":"explosion",effect.Building&&effect.Kind!=Kind.Wall?2:1);
         heardDestructions.IntersectWith(sim.Destructions);
         heardShots.IntersectWith(sim.Shots);heardShells.IntersectWith(sim.Shells);
     }

@@ -21,7 +21,7 @@ public sealed partial class Simulation
             Teams[team].Credits>=Content.Get(Kind.PrismTank).Cost&&CountWithQueues(team,Kind.PrismTank)<Math.Max(1,tanks/4))return Kind.PrismTank;
         if(repairs==0)return Kind.Medic;
         if(Rules.SiegeBudget&&tanks>=4&&siege==0)return Kind.Artillery;
-        bool exposedStructures=Units.Any(u=>u.Ready&&u.Building&&AreHostile(team,u.Team)&&CanSee(team,u));
+        bool exposedStructures=Units.Any(u=>u.Ready&&u.Building&&u.Kind!=Kind.Wall&&AreHostile(team,u.Team)&&CanSee(team,u));
         int tankScreen=Teams[team].Faction==Faction.Resonance?2:3;
         if((exposedStructures||StrategyFor(team)?.Production=="siege")&&siege<Math.Max(1,tanks/tankScreen))return Kind.Artillery;
         if(repairs<Math.Max(1,tanks/4))return Kind.Medic;
@@ -42,7 +42,7 @@ public sealed partial class Simulation
             bool site=Enumerable.Range(0,Width).Any(x=>Enumerable.Range(0,Height).Any(y=>BuildSiteRequirement(team,Kind.Shipyard,new Vector2(x,y))==""));
             if(site)return Content.Get(Kind.Shipyard).Cost+350;
         }
-        if(Time>=240&&CountWithQueues(team,Kind.Atlas)==0&&Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&CanSee(team,u)))
+        if(Time>=240&&CountWithQueues(team,Kind.Atlas)==0&&Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u)))
             return Content.Get(Kind.Atlas).Cost+350;
         return 0;
     }

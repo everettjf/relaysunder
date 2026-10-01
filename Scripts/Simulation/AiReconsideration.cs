@@ -19,7 +19,7 @@ public sealed partial class Simulation
     private readonly Dictionary<int,AiReview> aiReviews=new();
     private AiContext SenseAiContext(Unit unit)
     {
-        string enemies=string.Join(",",Units.Where(v=>v.Ready&&AreHostile(v.Team,unit.Team)&&CanSee(unit.Team,v)&&v.Position.DistanceTo(unit.Position)<=unit.Range+2).Select(v=>v.Id).OrderBy(id=>id));
+        string enemies=string.Join(",",Units.Where(v=>v.Ready&&v.Kind!=Kind.Wall&&AreHostile(v.Team,unit.Team)&&CanSee(unit.Team,v)&&v.Position.DistanceTo(unit.Position)<=unit.Range+2).Select(v=>v.Id).OrderBy(id=>id));
         string patients=unit.Kind!=Kind.Medic?"":string.Join(",",Units.Where(v=>v.Ready&&v.Team==unit.Team&&v.Id!=unit.Id&&!v.Airborne&&(v.Hp<v.MaxHp*.9f||NeedsEngineeringReset(unit,v))&&v.Position.DistanceTo(unit.Position)<=6).Select(v=>v.Id).OrderBy(id=>id));
         string ore=unit.Kind!=Kind.Harvester?"":string.Join(",",Ores.Where(o=>IsExplored(unit.Team,o.Position)&&KnownOreAmount(unit.Team,o)>0&&InHarvestArea(unit,o.Position)).Select(o=>o.Id).OrderBy(id=>id));
         return new(unit.Hp,enemies,patients,ore,unit.Armed?RelayOwner:-1,unit.Armed&&Time>=150,unit.AiLevel,unit.RetreatPolicy);

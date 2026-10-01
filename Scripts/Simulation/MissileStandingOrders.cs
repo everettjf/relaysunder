@@ -22,7 +22,7 @@ public sealed partial class Simulation
             CanSee(carrier.Team,target)&&carrier.Position.DistanceTo(target.Position)>=carrier.MinRange&&carrier.Position.DistanceTo(target.Position)<=carrier.Range;
         var current=Get(carrier.Target);
         if(firing&&Valid(current))return;
-        var target=Units.Where(u=>Valid(u))
+        var target=Units.Where(u=>Valid(u)&&u.Kind!=Kind.Wall)
             .OrderBy(u=>u.Kind==Kind.Base?0:u.Kind==Kind.PowerPlant?1:u.Building?2:3)
             .ThenBy(u=>carrier.Position.DistanceSquaredTo(u.Position)).ThenBy(u=>u.Id).FirstOrDefault();
         if(target!=null)

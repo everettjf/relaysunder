@@ -44,7 +44,8 @@ public sealed partial class AgentSession
     {
         var s=World;
         if(s.Teams[Owner].Spent!=observedSpending){observedSpending=s.Teams[Owner].Spent;lastSpendAt=s.Time;}
-        var own=s.Units.Where(u=>u.Alive&&u.Team==Owner).ToArray();
+        // Wall segments are left out of model facts: a fortified base would otherwise fill the observation.
+        var own=s.Units.Where(u=>u.Alive&&u.Team==Owner&&u.Kind!=Kind.Wall).ToArray();
         bool refinery=own.Any(u=>u.Kind==Kind.Refinery&&u.Ready);
         bool miner=own.Any(u=>u.Kind==Kind.Harvester&&u.Ready);
         bool power=own.Any(u=>u.Kind==Kind.PowerPlant&&u.Ready);
@@ -81,7 +82,7 @@ public sealed partial class AgentSession
             own=own.Select(u=>new{id=u.Id,kind=u.Kind.ToString(),hp=u.Hp,maxHp=u.MaxHp,x=u.Position.X,y=u.Position.Y,construction=u.Construction,
                 action=u.Action,target=u.Target,goalX=u.Goal.X,goalY=u.Goal.Y,mission=unitMissions.GetValueOrDefault(u.Id).Id,
                 cargo=u.Cargo,revision=u.Revision,queue=u.Queue.Select(q=>q.Kind.ToString())}).ToArray(),
-            visible=s.Units.Where(u=>u.Alive&&u.Team!=Owner&&s.CanSee(Owner,u)).Select(u=>new{id=u.Id,owner=u.Team,kind=u.Kind.ToString(),hp=u.Hp,x=u.Position.X,y=u.Position.Y,hostile=s.AreHostile(Owner,u.Team)}).ToArray(),
+            visible=s.Units.Where(u=>u.Alive&&u.Kind!=Kind.Wall&&u.Team!=Owner&&s.CanSee(Owner,u)).Select(u=>new{id=u.Id,owner=u.Team,kind=u.Kind.ToString(),hp=u.Hp,x=u.Position.X,y=u.Position.Y,hostile=s.AreHostile(Owner,u.Team)}).ToArray(),
             offices=OfficeFacts(),
             ores=s.Ores.Where(o=>s.IsExplored(Owner,o.Position)).Select(o=>new{id=o.Id,x=o.Position.X,y=o.Position.Y,remaining=s.KnownOreAmount(Owner,o),radius=o.FieldRadius}).ToArray()};
     }
@@ -95,7 +96,7 @@ public sealed partial class AgentSession
             .Append('|').Append(Events.LastOrDefault(e=>!e.Applied)?.Id??0);
         if(s.Participants?.Players[Owner].RuleBaseline==true)
             key.Append('|').Append(s.StrategyFor(Owner) is { } plan&&plan.Until-s.Time>8?"plan-active":"plan-renew");
-        foreach(var u in s.Units.Where(u=>u.Alive&&u.Team==Owner).OrderBy(u=>u.Id))
+        foreach(var u in s.Units.Where(u=>u.Alive&&u.Team==Owner&&u.Kind!=Kind.Wall).OrderBy(u=>u.Id))
             key.Append('|').Append(u.Id).Append(':').Append(u.Ready?1:0).Append(':').Append(u.Queue.Count==0?0:1)
                 .Append(':').Append(u.Kind==Kind.Harvester&&u.Action!="harvest"?1:0)
                 .Append(':').Append(u.Hp<u.MaxHp*.35f?1:0);

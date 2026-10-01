@@ -64,7 +64,7 @@ public sealed partial class Simulation
         // Automatic retreat or a new explicit order still cancels the guard mission.
         if(Rules.BattleUsability)
             foreach(var guard in Units.Where(u=>u.Guarding&&u.AlertUntil==0&&CanReactLocally(u)))
-                if(Units.Any(e=>e.Ready&&AreHostile(guard.Team,e.Team)&&Combat.CanTarget(guard,e)&&CanSee(guard.Team,e)&&
+                if(Units.Any(e=>e.Ready&&e.Kind!=Kind.Wall&&AreHostile(guard.Team,e.Team)&&Combat.CanTarget(guard,e)&&CanSee(guard.Team,e)&&
                     e.Position.DistanceTo(guard.GuardOrigin)<=guard.Range+CounterattackRadius))
                 {guard.AlertOrigin=guard.GuardOrigin;guard.AlertUntil=Time+CounterattackSeconds;}
         foreach(var unit in Units.Where(u=>u.Alive&&u.AlertUntil>0).ToArray())
@@ -77,7 +77,7 @@ public sealed partial class Simulation
                 continue;
             }
             if(unit.AlertReturning||Time>=unit.AlertUntil){FinishLocalAlert(unit);continue;}
-            var enemies=Units.Where(enemy=>enemy.Ready&&AreHostile(unit.Team,enemy.Team)&&Combat.CanTarget(unit,enemy)&&CanSee(unit.Team,enemy)&&
+            var enemies=Units.Where(enemy=>enemy.Ready&&enemy.Kind!=Kind.Wall&&AreHostile(unit.Team,enemy.Team)&&Combat.CanTarget(unit,enemy)&&CanSee(unit.Team,enemy)&&
                 enemy.Position.DistanceTo(unit.AlertOrigin)<=unit.Range+CounterattackRadius)
                 .OrderBy(enemy=>enemy.Id==unit.Target?0:1).ThenBy(enemy=>unit.Position.DistanceSquaredTo(enemy.Position)).ThenBy(enemy=>enemy.Id).ToArray();
             var enemy=enemies.FirstOrDefault();

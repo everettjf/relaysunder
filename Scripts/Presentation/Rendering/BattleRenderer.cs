@@ -113,9 +113,11 @@ internal sealed class BattleRenderer
             else if(Content.IsInfantry(u.Kind)){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
             else metrics.missingBodyRenderers?.Add(u.Kind);
 
-            if(u.Building)art.DrawBuildingActivity(u,p);
+            if(u.Building&&u.Kind!=Kind.Wall)art.DrawBuildingActivity(u,p);
             // Damaged, hovered, or selected (every building, mobile units while the selection stays small).
-            if(u.Hp<u.MaxHp||u.Id==hovered||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
+            // A wall segment shows its bar only once it is standing and has really been hit, so a fresh line stays clean.
+            bool damaged=u.Kind==Kind.Wall?u.Ready&&u.Hp<u.MaxHp-1:u.Hp<u.MaxHp;
+            if(damaged||u.Id==hovered||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));
             if(metrics.profileUnitDrawing)
             {

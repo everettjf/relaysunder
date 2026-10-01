@@ -93,7 +93,7 @@ public sealed partial class Simulation
         {
             soldier.Cooldown-=dt*(OfficeSignalEnabled?WeaponRecoveryRate(soldier,office.Plot.Position+((Vector2)office.Plot.Footprint-Vector2.One)*.5f,false):WeaponRecoveryRate(soldier));
             if(!soldier.Ready||soldier.DisabledUntil>Time||soldier.Cooldown>0||OfficeEmpEnabled&&office.DisabledUntil>Time)continue;
-            var target=Units.Where(u=>u.Alive&&AreHostile(soldier.Team,u.Team)&&Combat.CanTarget(soldier,u)&&CanSee(soldier.Team,u))
+            var target=Units.Where(u=>u.Alive&&u.Kind!=Kind.Wall&&AreHostile(soldier.Team,u.Team)&&Combat.CanTarget(soldier,u)&&CanSee(soldier.Team,u))
                 .Select(u=>(Unit:u,Window:OfficeWindow(office,u.Position)))
                 .Where(t=>t.Window.DistanceTo(t.Unit.Position)<=soldier.Range+1&&t.Window.DistanceTo(t.Unit.Position)>=soldier.MinRange&&
                     (t.Unit.Airborne||OfficeWeaponLine(office,t.Window,t.Unit.Position)))

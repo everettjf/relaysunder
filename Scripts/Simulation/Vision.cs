@@ -40,7 +40,7 @@ public sealed partial class Simulation
         foreach(var u in Units.Where(u=>u.Ready))
         {
             // H2/H3 extends sight by one/two cells. Scan the full radius, including the H3 rim.
-            float radius=(u.Airborne?6:u.Building?4.5f:u.Kind==Kind.Harvester?3.5f:5.5f)
+            float radius=(u.Airborne?6:u.Kind==Kind.Wall?1.5f:u.Building?4.5f:u.Kind==Kind.Harvester?3.5f:5.5f)
                 +(u.Building?0:Math.Max(0,ElevationAt(Cell(u.Position))-1));
             var center=Cell(u.Position);
             int scanRadius=Mathf.CeilToInt(radius);

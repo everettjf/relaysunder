@@ -18,7 +18,7 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public const float PlacementBuildup=.8f;
-    public static int StructureLane(Kind kind)=>kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis?1:0;
+    public static int StructureLane(Kind kind)=>kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Wall?1:0;
     public bool ReadyStructuresEnabled=>(Participants!=null||ModernControls)&&Rules.ReadyStructures;
 
     public string PrepareRequirement(int team,Kind kind)
