@@ -22,6 +22,9 @@ public partial class Main
         // Relay capture and mining assignments stay direct orders because they are loops, not
         // steps the unit can finish.
         bool queue=b.ShiftPressed;
+        // Engineers act on structures and tech sites first; whoever is left takes the ordinary order.
+        var orderSet=TryEngineerOrder(b.Position,b,fromMinimap);
+        if(orderSet.Count==0&&selected.Count>0){attackMove=false;return;}
         // Alt forces a plain move through anything under the pointer, like the Move [M] targeting mode.
         bool forcedMove=moveTarget||b.AltPressed&&!fromMinimap;
         var target=forcedMove?null:fromMinimap
@@ -37,7 +40,7 @@ public partial class Main
         if(target==null&&!sim.InAirBounds(p)){ShowCommandRejection("Destination outside battlefield",b.Position);return;}
         var oreTarget=forcedMove?null:sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?p.DistanceTo(o.Position)<=o.FieldRadius:fromMinimap?o.Position.DistanceSquaredTo(p)<1:Project(o.Position).DistanceTo(b.Position)<25*camera.Zoom)).FirstOrDefault();
         bool relayClicked=!forcedMove&&(fromMinimap?p.DistanceSquaredTo(sim.RelayPosition)<1:RelayHit(b.Position));
-        var issued=battle.Orders.Issue(LocalOwner,selected,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force&&!forcedMove);
+        var issued=battle.Orders.Issue(LocalOwner,orderSet,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force&&!forcedMove);
         if(issued.Selected==0){ShowCommandRejection("Select units first",b.Position);lastEvent=Loc.T("Select units first");return;}
         int i=issued.Accepted;bool miningCommand=issued.Mining,queueFull=issued.QueueFull;
         if(miningCommand)lastEvent=issued.MiningMessage;

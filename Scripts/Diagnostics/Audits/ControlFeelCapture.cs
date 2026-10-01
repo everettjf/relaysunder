@@ -42,6 +42,31 @@ public partial class Main
             if(!MinimapAvailable)throw new Exception("A powered radar station did not bring the map online");
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-radar-online");
             camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
+            // Revision 26: an engineer, a tech site, the capture cursor and the captured site.
+            for(int i=0;i<3;i++)await Frame();
+            if(sim.TechSites.Count==0)throw new Exception("A quick skirmish placed no tech sites");
+            var nearestSite=sim.TechSites.OrderBy(t=>t.Position.DistanceSquaredTo(core.Position)).First();
+            for(int x=-3;x<=3;x++)for(int y=-3;y<=3;y++)sim.Explored[LocalOwner,Math.Clamp((int)nearestSite.Position.X+x,0,sim.Width-1),Math.Clamp((int)nearestSite.Position.Y+y,0,sim.Height-1)]=true;
+            var engineerUnit=sim.Spawn(LocalOwner,Kind.Engineer,nearestSite.Position+new Vector2(-3,2));
+            var helper=sim.Spawn(LocalOwner,Kind.Infantry,nearestSite.Position+new Vector2(-4,2.5f));
+            sim.RefreshVision();
+            camera.Offset+=battleCenter-Project(nearestSite.Position+new Vector2(-1,1));ClampBattleCamera();
+            selected.Clear();selected.Add(engineerUnit.Id);
+            for(int i=0;i<4;i++)await Frame();
+            var sitePoint=TechSiteScreenRect(nearestSite).GetCenter();
+            string siteCursor=ResolveBattleCursor(sitePoint);
+            if(siteCursor!="capture")throw new Exception("Engineer over a tech site did not show the capture cursor: "+siteCursor);
+            var siteImage=GetViewport().GetTexture().GetImage();siteImage.Convert(Image.Format.Rgba8);
+            if(cursorArt.TryGetValue(siteCursor,out var capArt)){var icon=capArt.Texture.GetImage();icon.Convert(Image.Format.Rgba8);siteImage.BlendRect(icon,new Rect2I(Vector2I.Zero,icon.GetSize()),(Vector2I)(sitePoint-capArt.Hotspot));}
+            SaveEffectShot(siteImage,"control-feel-engineer-target");
+            IssueBattleOrder(SurfaceUnproject(sitePoint),new InputEventMouseButton{Position=sitePoint,ButtonIndex=MouseButton.Right},false);
+            float sentAt=sim.Time;
+            while(nearestSite.Owner!=LocalOwner&&sim.Time-sentAt<12)await Frame();
+            if(nearestSite.Owner!=LocalOwner)throw new Exception("The engineer did not capture the tech site");
+            for(int i=0;i<4;i++)await Frame();
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-engineer-captured");
+            _=helper;
+            camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             // One real right click (press and release through the viewport, as the OS delivers them) must move
             // the selection: no second click, no waiting.
             async Task<string> RealRightClick(Unit unit,Vector2 goal)

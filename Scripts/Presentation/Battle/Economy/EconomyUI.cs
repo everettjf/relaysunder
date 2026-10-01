@@ -236,7 +236,8 @@ public partial class Main
         foreach(var kind in Content.Troops)
         {
             if(!trainButtons.TryGetValue(kind,out var button))continue;
-            button.Visible=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection;
+            button.Visible=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection&&
+                (kind!=Kind.Engineer||sim.Rules.Engineers);
             if(!button.Visible)continue;
             button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);slot++;
         }

@@ -48,6 +48,9 @@ public static class Content
         [Kind.Turret] = new("Defense turret", 200, 10, 350, -20, Targets:CombatLayer.Ground, Prereq:Kind.Barracks),
         [Kind.Infantry] = new("Rifle squad", 70, 6, 75, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
         [Kind.Rocket] = new("Rocket team", 120, 9, 65, Producer: Kind.Barracks, Targets:CombatLayer.Ground),
+        // Revision 26: captures hostile structures and tech sites, or fully repairs a damaged friendly structure,
+        // and is used up doing so (Scripts/Simulation/TechSites.cs). Unarmed.
+        [Kind.Engineer] = new("Engineer", 300, 12, 60, Producer: Kind.Barracks),
         [Kind.Artillery] = new("Siege crawler", 320, 18, 130, Producer: Kind.Factory, Targets:CombatLayer.Ground),
         [Kind.Tank] = new("Battle tank", 220, 13, 220, Producer: Kind.Factory, Targets:CombatLayer.Ground),
         [Kind.Medic] = new("Repair rover", 150, 10, 100, Producer: Kind.Factory),
@@ -68,12 +71,15 @@ public static class Content
         [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
     };
     public static readonly ImmutableArray<Kind> Buildings = [ Kind.PowerPlant, Kind.Refinery, Kind.Radar, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire ];
-    public static readonly ImmutableArray<Kind> Troops = [ Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank ];
+    public static readonly ImmutableArray<Kind> Troops = [ Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Engineer, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank ];
     public static IReadOnlyDictionary<Kind,Definition> Definitions { get; } = new ReadOnlyDictionary<Kind,Definition>(definitions);
 #if DIAGNOSTICS
     internal static void SetDefinitionForTest(Kind kind,Definition value)=>definitions[kind]=value;
 #endif
     public static Definition Get(Kind k) => Definitions[k];
+    /// <summary>Foot soldiers: body size, crowding, the damage they take, transport and drawing. Relay capture and
+    /// office garrisons stay limited to the armed squads.</summary>
+    public static bool IsInfantry(Kind k) => k is Kind.Infantry or Kind.Rocket or Kind.Engineer;
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change
     // with the interface language.
     public static string DisplayName(Kind k)=>GameText.T(Definitions[k].Name);

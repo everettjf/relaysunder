@@ -1366,5 +1366,20 @@
   "Radar station is not part of these rules.": "当前规则没有雷达站。",
   "RADAR OFFLINE / restore power": "雷达离线 / 恢复电力",
   "NO RADAR / build a radar station": "无雷达 / 建造雷达站",
-  "The battlefield map needs a powered radar station.": "战场地图需要一座供电正常的雷达站。"
+  "The battlefield map needs a powered radar station.": "战场地图需要一座供电正常的雷达站。",
+  "Engineer": "工程师",
+  "Engineer / unarmed / used up on arrival\nRight-click a hostile structure (not a command core) to capture it, a damaged friendly structure to repair it fully, or an oil derrick or field hospital to take it. Protect it on the way in.": "工程师 / 无武器 / 到达后消耗\n右键敌方建筑（指挥核心除外）可占领，右键己方受损建筑可修满，右键油井或野战医院可夺取。途中注意掩护。",
+  "Engineers are not part of these rules.": "当前规则没有工程师。",
+  "Oil derrick captured.": "已占领油井。",
+  "Field hospital captured.": "已占领野战医院。",
+  "A tech site was captured.": "有科技设施被占领。",
+  "{0} fully repaired.": "{0} 已完全修复。",
+  "{0} captured.": "已占领 {0}。",
+  "Our {0} was captured.": "我方 {0} 被敌方占领。",
+  "Oil derrick": "油井",
+  "Field hospital": "野战医院",
+  "ours": "我方",
+  "held": "已被占领",
+  "{0} engineers sent to repair.": "{0} 名工程师前往修理。",
+  "{0} engineers sent to capture.": "{0} 名工程师前往占领。"
 }

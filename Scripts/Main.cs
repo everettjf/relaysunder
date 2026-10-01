@@ -564,6 +564,7 @@ public partial class Main : Node2D, IBattleUnitArt
             metrics.allocDrawFog += GC.GetAllocatedBytesForCurrentThread() - allocFogBefore;
         DrawSelectedOrderPaths();
         DrawCommandFeedback();
+        DrawTechSites();
         DrawRelay();
         DrawSiegeWarnings();
         DrawInterceptions();

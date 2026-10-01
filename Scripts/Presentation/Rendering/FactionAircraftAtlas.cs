@@ -19,7 +19,7 @@ public partial class Main
     // Hornet's layered set: strike aircraft, the transport and scout drones in the air, the missile
     // carrier on the ground and the frigate at sea. The art stays optional here, so a pair with no
     // atlas keeps its procedural drawing, which is also what --legacy-aircraft-art selects.
-    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Infantry,Kind.Rocket,Kind.PrismTank};
+    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Infantry,Kind.Rocket,Kind.PrismTank,Kind.Engineer};
     private readonly Dictionary<(Faction Faction,Kind Kind),DirectionalAtlas> factionRenderedBodies=new();
     private bool factionAircraftAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-aircraft-art");
     private long aircraftArtDrawCount;
@@ -68,7 +68,7 @@ public partial class Main
     {
         if(!factionAircraftAtlasEnabled||!factionRenderedBodies.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
         aircraftArtDrawCount++;
-        bool infantry=unit.Kind is Kind.Infantry or Kind.Rocket;
+        bool infantry=Content.IsInfantry(unit.Kind);
         if(infantry&&DrawInfantryAnimated(unit,position)){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         if(infantry&&unit.Path.Count>0)position.Y-=MathF.Abs(MathF.Sin(sim.Time*10+unit.Id))*1.1f;
         var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;

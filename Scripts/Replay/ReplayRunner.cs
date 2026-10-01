@@ -80,7 +80,7 @@ public static class ReplayRunner
             {
                 var ids=entry.PassengerIds;
                 if(ids==null||ids.Length is <1 or >Simulation.LifterCapacity||ids.Distinct().Count()!=ids.Length||
-                    ids.Any(id=>sim.Get(id) is not {} rider||!rider.Alive||rider.Team!=entry.Owner||rider.Kind is not (Kind.Infantry or Kind.Rocket))||carrier.Passengers.Count+ids.Length>Simulation.LifterCapacity)
+                    ids.Any(id=>sim.Get(id) is not {} rider||!rider.Alive||rider.Team!=entry.Owner||!Content.IsInfantry(rider.Kind))||carrier.Passengers.Count+ids.Length>Simulation.LifterCapacity)
                     throw new InvalidDataException("Invalid recorded transport passengers.");
                 accepted=commands.Execute(new LoadTransportCommand(entry.Owner,carrier.Id,ids),out _);
             }

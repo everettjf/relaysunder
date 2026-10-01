@@ -110,7 +110,7 @@ internal sealed class BattleRenderer
             else if(u.Kind==Kind.Base)
             {art.DrawBuildingBody(u,p,u.Faction==Faction.Legacy&&u.Team!=localOwner?new Color(1,.75f,.68f):Colors.White);canvas.DrawLine(p+new Vector2(-16,18),p+new Vector2(16,18),color,3);}
             else if(u.Building)art.DrawStructure(u,p,color);
-            else if(u.Kind is Kind.Infantry or Kind.Rocket){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
+            else if(Content.IsInfantry(u.Kind)){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
             else metrics.missingBodyRenderers?.Add(u.Kind);
 
             if(u.Building)art.DrawBuildingActivity(u,p);

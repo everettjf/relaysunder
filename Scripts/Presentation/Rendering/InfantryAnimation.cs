@@ -42,7 +42,7 @@ public partial class Main
     {
         if(OS.GetCmdlineUserArgs().Contains("--static-infantry"))return;
         foreach(var faction in Factions.Playable)
-            foreach(var kind in new[]{Kind.Infantry,Kind.Rocket})
+            foreach(var kind in new[]{Kind.Infantry,Kind.Rocket,Kind.Engineer})
                 if(InfantryAnimationAtlas.Load($"res://Assets/Factions/{faction}/{kind}/") is {} atlas)infantryAnimations[(faction,kind)]=atlas;
     }
 
@@ -62,7 +62,7 @@ public partial class Main
     // A fallen soldier plays the fall, lies still, then fades away instead of leaving a vehicle wreck marker.
     private bool DrawInfantryCorpse(Unit unit,Vector2 position)
     {
-        if(unit.Kind is not (Kind.Infantry or Kind.Rocket)||!infantryAnimations.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
+        if(!Content.IsInfantry(unit.Kind)||!infantryAnimations.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
         if(infantryDeathWorld!=sim){infantryDeathSeenAt.Clear();infantryDeathWorld=sim;}
         if(!infantryDeathSeenAt.TryGetValue(unit.Id,out var diedAt))
         {
