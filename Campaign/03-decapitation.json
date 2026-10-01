@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "decapitation",
+  "title": "Decapitation",
+  "briefing": "Frontier Expanse. The enemy commander is building up behind a ring of turrets. Destroy their command core before the base grows too strong. Oil derricks in the field will fund the assault if your engineers take them.",
+  "mapName": "Frontier Expanse",
+  "customMapId": null,
+  "playerFaction": "Veil",
+  "enemyFaction": "Bastion",
+  "startingCredits": 3000,
+  "enemyComputer": true,
+  "difficulty": 0,
+  "spawns": [
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": 3}},
+    {"team": 0, "kind": "Barracks", "at": {"anchor": "player", "x": 4, "y": 4}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": 0}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": 2}},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "enemy", "x": -5, "y": 3}, "tag": "ring"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "enemy", "x": -5, "y": -3}, "tag": "ring"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "enemy", "x": -2, "y": 6}, "tag": "ring"}
+  ],
+  "objectives": [
+    {"id": "core", "text": "Destroy the enemy command core", "type": "destroy-core", "team": 1},
+    {"id": "derricks", "text": "Capture two oil derricks", "type": "capture-tech", "count": 2, "primary": false},
+    {"id": "ring", "text": "Break the turret ring", "type": "destroy-tag", "tag": "ring", "primary": false, "hidden": true}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "Scout the field and find the derricks."}]},
+    {"id": "engineers", "when": {"type": "time", "seconds": 40}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Engineer", "count": 2, "at": {"anchor": "player", "x": 3, "y": 3}},
+      {"type": "message", "text": "Two engineers are ready. Take the oil derricks."}]},
+    {"id": "ring-sighted", "when": {"type": "area", "team": 0, "at": {"anchor": "enemy"}, "radius": 14}, "actions": [
+      {"type": "show-objective", "objective": "ring"},
+      {"type": "message", "text": "Turret ring sighted. Siege crawlers outrange it."}]},
+    {"id": "armour", "when": {"type": "time", "seconds": 240}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Tank", "count": 4, "at": {"anchor": "player", "x": 4, "y": -3}},
+      {"type": "message", "text": "Reinforcements: four tanks at the base."}]},
+    {"id": "bonus", "when": {"type": "objective", "objective": "derricks"}, "actions": [
+      {"type": "credits", "team": 0, "amount": 1000},
+      {"type": "message", "text": "Derricks secured. Headquarters sends $1000."}]}
+  ]
+}

@@ -100,6 +100,7 @@ public partial class MapEditorView : PanelContainer
         properties.AddChild(new HSeparator());properties.AddChild(Label("Validation issues"));
         issueDetails=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(240,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};properties.AddChild(issueDetails);
         problems=new ItemList{CustomMinimumSize=new(240,150)};properties.AddChild(problems);problems.ItemSelected+=i=>{if(i>=issues.Count)return;issueDetails.Text=issues[(int)i].Message;if(issues[(int)i].Cell is {} c)Canvas.FocusCell(c);};
+        BuildMissionSection(properties);
         var hint=Label("Wheel: zoom · Right drag: pan · Select: move markers · Ctrl/Cmd+Z: undo");hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(hint);
         status=Label("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(status);
         files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,Filters=new[]{"*.orbmap ; Orbiraze map"},UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);

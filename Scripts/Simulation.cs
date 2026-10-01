@@ -418,6 +418,13 @@ public sealed partial class Simulation
             foreach (var site in TechSites)
             { Mix(site.Id); Mix((int)site.Kind); Mix((long)MathF.Round(site.Position.X * 1000)); Mix((long)MathF.Round(site.Position.Y * 1000)); Mix(site.Owner); }
         }
+        if (Mission != null)
+        {
+            MixText(Mission.Definition.Id); Mix((long)MathF.Round(Mission.StartedAt * 1000));
+            foreach (var state in Mission.States.OrderBy(e => e.Key, StringComparer.Ordinal)) { MixText(state.Key); Mix((int)state.Value); }
+            foreach (var id in Mission.Fired.OrderBy(id => id, StringComparer.Ordinal)) MixText(id);
+            foreach (var id in Mission.Revealed.OrderBy(id => id, StringComparer.Ordinal)) MixText(id);
+        }
         if (Rules.Bridges)
         {
             Mix(BridgesPlaced ? 1 : 0);
@@ -849,6 +856,7 @@ public sealed partial class Simulation
         TickCrates();
         TickWallBreach();
         TickBridges();
+        TickMission();
         TickOvertime(dt);
 #if DIAGNOSTICS
         // Separate infrequent economy/director spikes from the enclosing worldSystems total.

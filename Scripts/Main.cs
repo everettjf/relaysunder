@@ -125,6 +125,7 @@ public partial class Main : Node2D, IBattleUnitArt
         SetupTransportButton();
         SetupMainMenu();
         SetupDebrief();
+        SetupMissionView();
         SetupModelProviderUI();
         SetupParticipantLobby();
         SetupParticipantProfiles();
@@ -138,6 +139,7 @@ public partial class Main : Node2D, IBattleUnitArt
         SetupAudioSettings();
         SetupFieldManual();
         SetupMapPicker();
+        SetupCampaignMenu();
         SetupReplayBrowser();
         SetupReplayOrdersPanel();
         SetupReplayDiagnosticsPanel();

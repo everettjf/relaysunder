@@ -370,6 +370,15 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
         if (s.BridgeAttacks != null && (s.BridgeAttacks.Count > 512 || s.BridgeAttacks.Any(a => a == null || s.Bridges?.Any(b => b.Id == a.BridgeId) != true) ||
             s.BridgeAttacks.Select(a => a.UnitId).Distinct().Count() != s.BridgeAttacks.Count))
             throw new InvalidDataException("Invalid bridge attack orders.");
+        if (s.Mission is { } mission)
+        {
+            var ids = mission.Definition?.Objectives?.Select(o => o?.Id).ToHashSet();
+            if (mission.Definition == null || mission.Definition.Validate() != "" || mission.States == null || mission.Revealed == null || mission.Fired == null || mission.Tags == null ||
+                !Fin(mission.StartedAt) || mission.States.Count != ids!.Count || mission.States.Any(e => !ids.Contains(e.Key) || e.Value is < 0 or > 2) ||
+                mission.Revealed.Any(id => !ids.Contains(id)) || mission.Fired.Any(id => mission.Definition.Triggers.All(t => t.Id != id)) ||
+                mission.Tags.Count > 64 || mission.Tags.Any(e => e.Key == null || e.Key.Length > 32 || e.Value == null || e.Value.Length > 200))
+                throw new InvalidDataException("Invalid mission state.");
+        }
         if (s.Teams.Any(e => e == null
             || e.LaneKind != null && (e.LaneKind.Length != 2 || e.LaneKind.Any(k => k != -1 && (!Enum.IsDefined((Kind)k) || !Content.Buildings.Contains((Kind)k) || Simulation.StructureLane((Kind)k) != Array.IndexOf(e.LaneKind, k))))
             || e.LaneRemaining != null && (e.LaneRemaining.Length != 2 || e.LaneRemaining.Any(r => !Fin(r) || r < 0 || r > 600))

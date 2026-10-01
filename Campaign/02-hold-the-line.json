@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "id": "hold-the-line",
+  "title": "Hold the Line",
+  "briefing": "The enemy is massing for a counterattack on Canyon Pass. Fortify the base and hold out for five minutes until the relief column arrives. The radar station must not fall: without it the column cannot find you. Walls and turrets are your friends.",
+  "mapName": "Canyon Pass",
+  "customMapId": null,
+  "playerFaction": "Bastion",
+  "enemyFaction": "Resonance",
+  "startingCredits": 3500,
+  "enemyComputer": false,
+  "difficulty": 0,
+  "spawns": [
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": 3}},
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": -1}},
+    {"team": 0, "kind": "Refinery", "at": {"anchor": "player", "x": 0, "y": 5}},
+    {"team": 0, "kind": "Barracks", "at": {"anchor": "player", "x": 4, "y": 4}},
+    {"team": 0, "kind": "Radar", "at": {"anchor": "player", "x": -2, "y": -5}, "tag": "radar"},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 4, "y": 0}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": 1}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": -1}},
+    {"team": 0, "kind": "Harvester", "at": {"anchor": "player", "x": 1, "y": 7}}
+  ],
+  "objectives": [
+    {"id": "hold", "text": "Hold out for 5 minutes", "type": "survive", "seconds": 300},
+    {"id": "radar", "text": "Keep the radar station standing", "type": "protect-tag", "tag": "radar"}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "First wave in under a minute. Build defences now."}]},
+    {"id": "wave1", "when": {"type": "time", "seconds": 50}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Infantry", "count": 4, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 2, "at": {"anchor": "enemy", "x": -7, "y": 2}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave one is on its way."}]},
+    {"id": "wave2", "when": {"type": "time", "seconds": 120}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 4, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Rocket", "count": 2, "at": {"anchor": "enemy", "x": -7, "y": 2}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave two: armour with rocket support."}]},
+    {"id": "supply", "when": {"type": "time", "seconds": 150}, "actions": [
+      {"type": "credits", "team": 0, "amount": 1500},
+      {"type": "message", "text": "Supply drop: $1500 received."}]},
+    {"id": "wave3", "when": {"type": "time", "seconds": 190}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 5, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Artillery", "count": 2, "at": {"anchor": "enemy", "x": -8, "y": 1}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave three: they have brought siege crawlers."}]},
+    {"id": "wave4", "when": {"type": "time", "seconds": 250}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 6, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Infantry", "count": 4, "at": {"anchor": "enemy", "x": -7, "y": 2}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Final wave. Hold on, the column is close."}]}
+  ]
+}

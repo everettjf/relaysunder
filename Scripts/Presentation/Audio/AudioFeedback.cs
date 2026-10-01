@@ -319,7 +319,8 @@ public partial class Main
     }
     private string ResultAudioCue()
     {
-        if(sim.Participants==null)return sim.Winner==0?"victory":sim.Winner==1?"defeat":"ready";
+        // A mission decides its own result, also on a custom map that runs as a two-seat participant match.
+        if(sim.Participants==null||sim.Mission!=null)return sim.Winner==0?"victory":sim.Winner==1?"defeat":"ready";
         // Winner is only a representative owner. Match the debrief's local-human
         // alliance result; an observer or a draw receives neutral completion.
         if(sim.LocalHumanOwner is not {} owner||sim.Lifecycle!.Outcome==MatchOutcome.Draw)return "ready";

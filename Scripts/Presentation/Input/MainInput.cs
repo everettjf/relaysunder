@@ -40,6 +40,11 @@ public partial class Main
             return;
         }
         if(quitDialog.Visible||providerDialog?.Visible==true||participantLobby.Visible)return;
+        if(campaignMenu.Visible)
+        {
+            if(e is InputEventKey campaignKey&&campaignKey.Pressed&&campaignKey.Keycode==Key.Escape)campaignMenu.Visible=false;
+            return;
+        }
         if(mapPicker.Visible)
         {
             if(e is InputEventKey pickerKey&&pickerKey.Pressed&&pickerKey.Keycode==Key.Escape)MapPickerCancel();
