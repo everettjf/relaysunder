@@ -1098,7 +1098,10 @@ public sealed partial class Simulation
         }
         if (u.Building || u.CurrentAction == UnitAction.Hold)
             return;
-        if (target != null && (u.CurrentAction == UnitAction.Repair || (u.CurrentAction == UnitAction.Attack && Combat.CanTarget(u, target) && CanSee(u.Team, target))) && Time >= u.RepathAt)
+        // Revision 24: a chase follows a target that has slipped well away from the chase goal at once instead of
+        // driving on to where it stood for the rest of the 1.2-second refresh; in range, nothing needs replanning.
+        if (target != null && (u.CurrentAction == UnitAction.Repair || (u.CurrentAction == UnitAction.Attack && Combat.CanTarget(u, target) && CanSee(u.Team, target))) &&
+            (Time >= u.RepathAt || Rules.ResponsiveMovement && !PathPending(u) && target.Position.DistanceSquaredTo(u.Goal) > 2.25f && u.Position.DistanceSquaredTo(target.Position) > u.Range * u.Range))
             Destination(u, target.Position);
         // Revision 24: a player move that ends pressed against a friendly hull within about a tile of its slot has
         // arrived. Formation neighbours park two tiles apart, so without this the last units nudge each other

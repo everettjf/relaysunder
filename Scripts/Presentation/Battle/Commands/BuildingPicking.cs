@@ -126,12 +126,15 @@ public partial class Main
         lastEvent=Loc.F("{0} / overlapping structure {1} of {2}",next.Name,(index+1)%hits.Length+1,hits.Length);
         return next;
     }
+    private static Vector2 PickCenterOffset(Unit unit)=>unit.Airborne?Vector2.Zero:unit.Kind is Kind.Infantry or Kind.Rocket?new(0,-12):new(0,-7);
     private Unit? PickBattleUnit(IEnumerable<Unit> units,Vector2 point)
     {
         var candidates=units.Where(u=>u.Alive).ToArray();
         // Keep troops accessible around large production sprites, using the
         // established nearest-anchor priority inside their small click radius.
-        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,UnitScreen,camera.Zoom);
+        // Distance is measured to the middle of the drawn body, not to the feet: a soldier stands about two dozen
+        // pixels tall, so a click on one man's helmet used to land nearer the feet of the man behind him.
+        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,u=>UnitScreen(u)+PickCenterOffset(u)*camera.Zoom,camera.Zoom);
         troop??=candidates.Where(u=>FactionTankHit(u,point)||FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
         return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
             .OrderByDescending(u=>u.Airborne)

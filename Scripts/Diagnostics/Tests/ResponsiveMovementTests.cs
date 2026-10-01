@@ -91,6 +91,20 @@ internal static class ResponsiveMovementTests
             check(!new Simulation(0,Faction.Bastion,Faction.Veil).Rules.ResponsiveMovement,"movement: worlds without the option keep their historical movement rules");
         }
 
+        // Chasing a slower visible target: while out of range, the hunter's goal keeps up with it instead of lagging a refresh behind.
+        foreach(int revision in new[]{23,24})
+        {
+            var chase=World(revision);
+            var hunter=chase.Spawn(0,Kind.Tank,new(8,20));var prey=chase.Spawn(1,Kind.Artillery,new(14,20));prey.Hp=prey.MaxHp*500;prey.Cooldown=1000;
+            chase.RefreshVision();
+            chase.Order(hunter,"attack",prey.Id,prey.Position,"Player attack",true);
+            chase.Order(prey,"move",-1,new(16,40),"Flee",true);
+            float worst=0;
+            for(int tick=0;tick<300;tick++){chase.Tick(1f/30);if(tick>30&&chase.CanSee(0,prey)&&hunter.Position.DistanceTo(prey.Position)>hunter.Range)worst=MathF.Max(worst,hunter.Goal.DistanceTo(prey.Position));}
+            GD.Print($"CHASE r{revision} worst goal lag={worst:F2} final gap={hunter.Position.DistanceTo(prey.Position):F2}");
+            if(revision==24)check(worst<2.2f,$"movement: a chase keeps its goal within reach of a fleeing target (worst lag {worst:F2} tiles)");
+        }
+
         // The movement mode belongs to the world and travels with saves and replays.
         bool preference=Simulation.EightWayMovement;
         try
