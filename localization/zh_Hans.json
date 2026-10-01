@@ -1397,5 +1397,11 @@
   "Walls are not part of these rules.": "当前规则没有围墙。",
   "{0} segments / ${1}": "{0} 段 / ${1}",
   "Wall / blocks ground units / not shot at in passing\nDrag to lay a straight line; each extra segment costs the same as the first. Units only fire on walls when ordered, and computer forces breach walls that block their way.": "围墙 / 阻挡地面单位 / 不会被顺带攻击\n拖动可铺一条直线，每多一段按同样价格付费。部队只在接到命令时攻击围墙，电脑部队会打穿挡路的围墙。",
-  "Breach wall": "破墙"
+  "Breach wall": "破墙",
+  "Bridge unavailable": "桥梁不可用",
+  "A bridge has been destroyed.": "一座桥被摧毁了。",
+  "Bridge rebuilt.": "桥梁已重建。",
+  "Bridge repaired.": "桥梁已修复。",
+  "{0} units firing on the bridge.": "{0} 个单位正在攻击桥梁。",
+  "Attack bridge": "攻击桥梁"
 }

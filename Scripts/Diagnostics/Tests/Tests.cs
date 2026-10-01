@@ -30,6 +30,7 @@ public static class Tests
             EngineerTests.Run(Check);
             CrateTests.Run(Check);
             WallTests.Run(Check);
+            BridgeTests.Run(Check);
             LocalCounterattackTests.Run(Check);
             MapEditorTests.Run(Check);
             await MapAiTests.Run(Check);

@@ -99,6 +99,7 @@ public sealed partial class Simulation
     public bool EngineerCanTarget(int team,int target)
     {
         if(!Rules.Engineers)return false;
+        if(GetBridge(target) is {} bridge)return bridge.Hp<bridge.MaxHp;
         if(target>=TechSiteIdBase&&target<TechSiteIdBase+1000)return GetTechSite(target) is {} site&&!AreAllied(site.Owner,team);
         return Get(target) is {Alive:true,Building:true} b&&(b.Team==team?b.Hp<b.MaxHp:AreHostile(team,b.Team)&&b.Kind is not (Kind.Base or Kind.Wall));
     }
@@ -112,7 +113,13 @@ public sealed partial class Simulation
                 engineer.CurrentAction=UnitAction.Hold;engineer.Path.Clear();engineer.Goal=engineer.Position;
                 engineer.Reason="Engineer target no longer valid";engineer.Revision++;engineer.LockUntil=0;continue;
             }
-            if(engineer.Target>=TechSiteIdBase)
+            if(GetBridge(engineer.Target) is {} bridge)
+            {
+                var end=BridgeEndNear(bridge,engineer.Position);
+                if(engineer.Position.DistanceTo(end)>EngineerReach)continue;
+                RepairBridge(bridge,engineer.Team);ConsumeEngineer(engineer);continue;
+            }
+            if(engineer.Target>=TechSiteIdBase&&engineer.Target<TechSiteIdBase+1000)
             {
                 var site=GetTechSite(engineer.Target)!;
                 if(engineer.Position.DistanceTo(site.Position)>EngineerReach)continue;

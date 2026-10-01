@@ -28,6 +28,7 @@ public sealed partial class Simulation
                 {unit.PulseUntil=Time+2;unit.PulseSource=source.Id;unit.PulseCenter=shell.To;}
             }
             QueueOfficeShellDamage(shell);
+            DamageBridgesAt(shell.To,.85f,FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery).Weapon.StructureDamage,shell.Team);
             Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
         }
         if(OfficeSiegeEnabled)ResolveOfficeDamage();

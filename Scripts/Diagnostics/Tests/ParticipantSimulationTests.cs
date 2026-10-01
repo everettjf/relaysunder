@@ -172,7 +172,7 @@ public static class ParticipantSimulationTests
             if(revisionArg!=null)
             {
                 int revision=int.Parse(revisionArg.Split('=',2)[1]);
-                if(revision<0||revision>28)throw new ArgumentOutOfRangeException(nameof(revision));
+                if(revision<0||revision>29)throw new ArgumentOutOfRangeException(nameof(revision));
                 sim.ParticipantRulesRevision=revision;
             }
             string artifactPrefix=ProjectSettings.GlobalizePath($"res://.build-cache/participant-factions-{(threeFactions?3:2)}-{(coastal?"coastal":"ground")}-{count}-rotation-{rotation}-{alliance}-vision-{sharedVision}-rules-{(fixedRule?.ToString()??(mixed?"mixed":"default"))}-revision-{sim.ParticipantRulesRevision}-{Guid.NewGuid():N}");

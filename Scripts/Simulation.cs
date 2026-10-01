@@ -125,7 +125,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 28;
+            ParticipantRulesRevision = 29;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -294,7 +294,8 @@ public sealed partial class Simulation
     public int Demand(int team) => Units.Where(u => u.Team == team && u.Ready).Sum(u => Math.Max(0, -Content.Get(u.Kind).Power));
     public float Efficiency(int team) => Demand(team) <= Supply(team) ? 1f : .35f;
     public int MobileCount(int team) => Units.Count(u => u.Team == team && u.Alive && !u.Building)+GarrisonCount(team);
-    public bool Terrain(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && !Rocks.Contains(p) && !Water.Contains(p);
+    // An intact bridge deck (revision 29) is land laid over water; ships still pass beneath it.
+    public bool Terrain(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && !Rocks.Contains(p) && (!Water.Contains(p) || bridgeDeck.Contains(p));
     public bool Walkable(Vector2I p) => Walkable(p,null);
     // A caller may supply a phase-local building snapshot only while buildings cannot
     // move, spawn or die. Ordinary path and command queries always inspect live units.
@@ -416,6 +417,13 @@ public sealed partial class Simulation
             Mix(TechSitesPlaced ? 1 : 0);
             foreach (var site in TechSites)
             { Mix(site.Id); Mix((int)site.Kind); Mix((long)MathF.Round(site.Position.X * 1000)); Mix((long)MathF.Round(site.Position.Y * 1000)); Mix(site.Owner); }
+        }
+        if (Rules.Bridges)
+        {
+            Mix(BridgesPlaced ? 1 : 0);
+            foreach (var bridge in Bridges)
+            { Mix(bridge.Id); Mix(bridge.EndA.X); Mix(bridge.EndA.Y); Mix(bridge.EndB.X); Mix(bridge.EndB.Y); Mix((long)MathF.Round(bridge.Hp * 1000)); }
+            foreach (var attack in bridgeAttacks.OrderBy(e => e.Key)) { Mix(attack.Key); Mix(attack.Value); }
         }
         if (Rules.BonusCrates)
         {
@@ -574,7 +582,7 @@ public sealed partial class Simulation
             ClearLocalAlert(u);
             if(Rules.BattleUsability){u.Guarding=false;u.GuardOrigin=Vector2.Zero;}
         }
-        if(!queue){ResetOfficePrism(u);officeEntries.Remove(u.Id);officeAttacks.Remove(u.Id);}
+        if(!queue){ResetOfficePrism(u);officeEntries.Remove(u.Id);officeAttacks.Remove(u.Id);bridgeAttacks.Remove(u.Id);}
         // A player order always replaces the plan, so a plain right-click drops anything still queued.
         // Shift-queued orders are appended instead and start when the current player order finishes.
         if (manual && !queue)
@@ -840,6 +848,7 @@ public sealed partial class Simulation
         TickTechSites();
         TickCrates();
         TickWallBreach();
+        TickBridges();
         TickOvertime(dt);
 #if DIAGNOSTICS
         // Separate infrequent economy/director spikes from the enclosing worldSystems total.
@@ -863,6 +872,7 @@ public sealed partial class Simulation
             return;
         u.Cooldown -= dt * WeaponRecoveryRate(u);
         if(TickOfficeAttack(u,dt))return;
+        if(TickBridgeAttack(u,dt))return;
         if (u.Kind == Kind.PhotonArray)
         {
             TickPhotonArray(u, dt);

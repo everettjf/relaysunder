@@ -35,6 +35,9 @@ public sealed partial class Simulation
             Crates = Rules.BonusCrates ? Crates.Select(c => new SavedCrate(c.Id, (int)c.Kind, c.Position.X, c.Position.Y)).ToList() : null,
             CratesSpawned = CratesSpawned,
             NextCrateTick = Rules.BonusCrates ? NextCrateTick : 0,
+            Bridges = BridgesPlaced ? Bridges.Select(b => new SavedBridge(b.Id, b.Deck.SelectMany(c => new[] { c.X, c.Y }).ToArray(), b.EndA.X, b.EndA.Y, b.EndB.X, b.EndB.Y, b.MaxHp, b.Hp)).ToList() : null,
+            BridgesPlaced = BridgesPlaced,
+            BridgeAttacks = bridgeAttacks.Count > 0 ? bridgeAttacks.OrderBy(e => e.Key).Select(e => new SavedBridgeAttack(e.Key, e.Value)).ToList() : null,
             AdaptiveParticipantLayout = AdaptiveParticipantLayout,
             FastProduction = FastProduction,
             ExpandingBuildArea = ExpandingBuildArea,
@@ -104,6 +107,7 @@ public sealed partial class Simulation
             ModernControls = s.ModernControls,
             TechSitesPlaced = s.TechSitesPlaced,
             CratesSpawned = s.CratesSpawned,
+            BridgesPlaced = s.BridgesPlaced,
             Difficulty = s.Difficulty,
             Time = s.Time,
             directorAt = s.DirectorAt,
@@ -169,6 +173,17 @@ public sealed partial class Simulation
                 sim.Crates.Add(new Crate(c.Id, (CrateKind)c.Kind, new Vector2(c.X, c.Y)));
             sim.NextCrateTick = s.NextCrateTick;
         }
+        if (s.Bridges != null)
+        {
+            foreach (var b in s.Bridges)
+                sim.Bridges.Add(new Bridge(b.Id, Enumerable.Range(0, b.Deck.Length / 2).Select(i => new Vector2I(b.Deck[i * 2], b.Deck[i * 2 + 1])).ToArray(),
+                    new Vector2I(b.AX, b.AY), new Vector2I(b.BX, b.BY), b.MaxHp) { Hp = b.Hp });
+            if (sim.Bridges.Any(b => b.Deck.Append(b.EndA).Append(b.EndB).Any(c => c.X >= sim.Width || c.Y >= sim.Height)))
+                throw new System.IO.InvalidDataException("Bridge outside the map.");
+            sim.RebuildBridgeDeck();
+        }
+        if (s.BridgeAttacks != null)
+            foreach (var attack in s.BridgeAttacks) sim.bridgeAttacks[attack.UnitId] = attack.BridgeId;
         sim.knownOre.Clear();
         foreach (var m in s.Memory)
             sim.knownOre[(m.Team, m.Id)] = m.Amount;

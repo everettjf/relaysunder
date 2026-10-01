@@ -518,6 +518,7 @@ public partial class Main : Node2D, IBattleUnitArt
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWaterSurround();
         DrawWater();
+        DrawBridges();
         DrawRainGround();
         DrawNightGround();
         RecordDrawPhase("water", phaseStart);

@@ -56,6 +56,8 @@ public sealed record UnloadTransportCommand(int Owner,int UnitId):BattleCommand(
 public sealed record EnterOfficeCommand(int Owner,int UnitId,int OfficeId):BattleCommand(Owner,UnitId);
 /// <summary>攻击独立办公楼目标；允许明确攻击中立楼，不允许攻击盟友驻军。</summary>
 public sealed record AttackOfficeCommand(int Owner,int UnitId,int OfficeId):BattleCommand(Owner,UnitId);
+/// <summary>命令单位向一座桥开火直至其断开（revision 29）。</summary>
+public sealed record AttackBridgeCommand(int Owner,int UnitId,int BridgeId):BattleCommand(Owner,UnitId);
 /// <summary>撤出本方办公楼的全部可撤离乘员。</summary>
 public sealed record EvacuateOfficeCommand(int Owner,int OfficeId):BattleCommand(Owner,-1);
 /// <summary>指定所属方的投降请求。</summary>

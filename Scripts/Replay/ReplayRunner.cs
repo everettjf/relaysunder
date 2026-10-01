@@ -53,6 +53,11 @@ public static class ReplayRunner
             if(!commands.Execute(command,out _))throw new InvalidDataException("Invalid office replay command.");
             return;
         }
+        if(entry.Action=="bridge-attack")
+        {
+            if(!commands.Execute(new AttackBridgeCommand(entry.Owner,entry.UnitId,entry.Target),out _))throw new InvalidDataException("Invalid bridge replay command.");
+            return;
+        }
         if(entry.Action=="cheat-fast")
         {
             if(entry.Owner!=entry.UnitId||entry.Target!=(sim.FastProduction?0:1)||!commands.Execute(new SuperCommand(entry.Owner,"/fast"),out _))

@@ -89,6 +89,7 @@ public sealed partial class Simulation
             ApplyDamage(unit,damage,shell.Team);
         }
         DamageOfficesByPower(shell.To,NukeRadius,shell.Team,warhead:true);
+        DamageBridgesAt(shell.To,NukeRadius*.6f,BridgeHealth,shell.Team);
         Radiation.Add(new(shell.To,Time+RadiationSeconds,Time));
         if(Radiation.Count>8)Radiation.RemoveAt(0);
         Shots.Add(new(shell.To,shell.To,false,Time));

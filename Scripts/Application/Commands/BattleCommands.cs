@@ -93,6 +93,8 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
         {
             case AttackOfficeCommand office:
                 return world.AttackOffice(unit,office.OfficeId,out message);
+            case AttackBridgeCommand bridge:
+                return world.AttackBridge(unit,bridge.BridgeId,out message);
             case EnterOfficeCommand office:
                 return world.EnterOffice(unit,office.OfficeId,out message);
             case RecordedUnitOrder recorded:
