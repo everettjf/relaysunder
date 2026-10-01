@@ -29,7 +29,7 @@ if options.workers < 1 or options.samples < 1:
 log_dir = ROOT / '.build-cache/colorful-render'
 log_dir.mkdir(parents=True, exist_ok=True)
 aspects = {'Aegis':'48:58','Sentinel':'64:64','PhotonArray':'86:116',
-           'Shipyard':'110:96','ChronoChamber':'72:84','FieldEmitter':'60:88'}
+           'Shipyard':'110:96','ChronoChamber':'72:84','FieldEmitter':'60:88','Radar':'80:92'}
 jobs = []
 for path in sorted((ROOT / 'Assets/Factions').glob('*/*/*-v1.json')):
     if path.name not in ['atlas-v1.json','sprite-v1.json']:

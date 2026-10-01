@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "unit": "Radar",
+  "width": 142,
+  "height": 163,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "projectionYRatio": 0.57,
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.4929578807991995,
+    0.7361962020031514
+  ],
+  "weaponPivot": [
+    0.4929578807991995,
+    0.7361962020031514
+  ]
+}

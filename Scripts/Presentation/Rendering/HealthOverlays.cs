@@ -46,7 +46,7 @@ public partial class Main
         {
             bool isSelected=selected.Contains(unit.Id);
             float width=unit.Building?44:isSelected?28:20;
-            float height=unit.Kind==Kind.Base?-90:unit.Kind==Kind.PhotonArray?-111:unit.Kind==Kind.Turret?-68:unit.Kind==Kind.Aegis?-56:
+            float height=unit.Kind==Kind.Base?-90:unit.Kind==Kind.PhotonArray?-111:unit.Kind==Kind.Turret?-68:unit.Kind==Kind.Aegis?-56:unit.Kind==Kind.Radar?-84:
                 unit.Kind is Kind.PowerPlant or Kind.Refinery or Kind.Factory or Kind.Barracks or Kind.DroneBay?-80:unit.Building?-46:unit.Kind==Kind.Rocket?-36:-29;
             var bar=TryStaticBuildingHealthAnchor(unit,out var anchor)
                 ?CameraPoint(position+anchor)-new Vector2(width/2,6)

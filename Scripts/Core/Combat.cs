@@ -48,6 +48,7 @@ public static class Combat
         Kind.StormConduit=>"Bastion superweapon / charges for five minutes / calls a lightning storm on marked ground\nNeeds a vehicle factory and is Bastion technology only. Costs no credits to fire. Destroy it or cut its power to stop the charge.",
         Kind.MissileSilo=>"Veil superweapon / charges for seven minutes / launches an interceptable tactical warhead\nNeeds a vehicle factory and is Veil technology only. The missile is visible for eight seconds and Aegis or Sentinel fire can shoot it down. Destroy the silo or cut its power to stop the charge.",
         Kind.ChronoChamber=>"Veil superweapon / charges for four minutes / shifts the six nearest ground units to marked terrain\nVeil technology only. The arrival point and every traveller are marked for two seconds first. Destroy the chamber or cut its power to stop the charge.",
+        Kind.Radar=>"Radar station / your battlefield map needs one, powered\nWithout a working radar station, or during a power shortage, the map goes dark and cannot be clicked. The computer plays from its own vision.",
         Kind.FieldEmitter=>"Bastion superweapon / charges for three minutes / raises a damage-proof dome over four tiles\nBastion technology only. Friendly units and buildings inside take no damage for twelve seconds. Destroy the emitter or attack elsewhere.",
         _=>""
     });

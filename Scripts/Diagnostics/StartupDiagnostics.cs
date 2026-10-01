@@ -176,7 +176,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--faction-art-load-audit"))
         {
             SetProcess(false);
-            bool loaded=factionBuildingArt.Count==23&&factionBuildingArt.Values.All(t=>t!=null&&t.GetWidth()>0)&&factionTankAtlases.Count==3&&factionAircraftAtlases.Count==3&&factionArtilleryAtlases.Count==3&&factionRepairAtlases.Count==3&&factionHarvesterAtlases.Count==3&&
+            bool loaded=factionBuildingArt.Count==26&&factionBuildingArt.Values.All(t=>t!=null&&t.GetWidth()>0)&&factionTankAtlases.Count==3&&factionAircraftAtlases.Count==3&&factionArtilleryAtlases.Count==3&&factionRepairAtlases.Count==3&&factionHarvesterAtlases.Count==3&&
                 factionRenderedBodies.Count==Factions.Playable.Sum(f=>RenderedBodies.Count(k=>FactionRoster.Get(f,k).Available));
             // Counts only prove that the sets which were expected did load. This proves the other direction:
             // every kind a playable faction can own reaches the screen with art, so a new Kind cannot ship
@@ -209,7 +209,7 @@ public partial class Main
                 if(!HasArt(faction,kind))unartworked.Add($"{faction}/{kind}");
             }
             loaded=loaded&&unartworked.Count==0;
-            GD.Print(loaded?$"FACTION_ART_LOAD_OK every kind a faction can own has art ({checkedPairs} faction/kind pairs checked): twenty-three structure sprites, three tank, three aircraft, three artillery, three repair, three harvester and {factionRenderedBodies.Count} rendered bodies":
+            GD.Print(loaded?$"FACTION_ART_LOAD_OK every kind a faction can own has art ({checkedPairs} faction/kind pairs checked): twenty-six structure sprites, three tank, three aircraft, three artillery, three repair, three harvester and {factionRenderedBodies.Count} rendered bodies":
                 $"FACTION_ART_LOAD_FAILED strike={factionRenderedBodies.Count}/{Factions.Playable.Sum(f=>RenderedBodies.Count(k=>FactionRoster.Get(f,k).Available))} unartworked=[{string.Join(", ",unartworked)}]");
             GetTree().Quit(loaded?0:1);return true;
         }

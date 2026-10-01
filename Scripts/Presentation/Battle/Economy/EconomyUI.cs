@@ -183,6 +183,8 @@ public partial class Main
         if(battle.Commands.Execute(new BuildingCommand(LocalOwner,producers[0].Id,BuildingOperation.CancelProduction),out _))
         {lastEvent=Loc.F("Cancelled one {0}. Full refund.",Factions.UnitName(kind,sim.Teams[LocalOwner].Faction));PlayCue("click");}
     }
+    // The catalog depends on the world's rules too (the radar station exists from revision 25).
+    private Simulation? catalogWorld;
     private Unit? SelectedBuilding()=>sim.Units.FirstOrDefault(u=>u.Alive&&u.Team==LocalOwner&&u.Building&&selected.Contains(u.Id));
     private Simulation? lastRecruitWorld;
     private Unit? lastRecruitProducer;
@@ -220,7 +222,8 @@ public partial class Main
         foreach(var kind in Content.Buildings)
         {
             var button=buildButtons[kind];
-            bool owned=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection;
+            bool owned=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection&&
+                (kind!=Kind.Radar||sim.Rules.RadarStation);
             button.Visible=owned;
             if(!owned)continue;
             button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);
@@ -263,7 +266,7 @@ public partial class Main
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle
         // forces one full refresh of both catalogs.
-        if(catalogBuildSuspended!=BattleSuspended||catalogFaction!=e.Faction){catalogBuildSuspended=BattleSuspended;catalogFaction=e.Faction;catalogTrainStatus.Clear();catalogBuildStatus.Clear();RefreshBuildCatalog();}
+        if(catalogBuildSuspended!=BattleSuspended||catalogFaction!=e.Faction||catalogWorld!=sim){catalogBuildSuspended=BattleSuspended;catalogFaction=e.Faction;catalogWorld=sim;catalogTrainStatus.Clear();catalogBuildStatus.Clear();RefreshBuildCatalog();}
         RefreshProductionOverview();
         foreach(var pair in trainButtons)
         {
@@ -476,6 +479,17 @@ public partial class Main
         else if(u.Kind==Kind.FieldEmitter){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawFieldEmitter(u,p,color,spriteTint);}
         else if(u.Kind==Kind.Shipyard){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawShipyard(u,p,color);}
         else if(u.Kind==Kind.Aegis){if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawAegis(u,p,color);}
+        else if(u.Kind==Kind.Radar)
+        {
+            if(renderedBody)DrawBuildingBody(u,p,spriteTint);
+            // A sweeping beacon tells a working station from one that is down for lack of power.
+            if(u.Ready&&sim.RadarOnline(u.Team))
+            {
+                float sweep=sim.Time*2.4f;
+                DrawArc(p+new Vector2(0,-62),9,sweep,sweep+1.2f,10,new Color(.55f,1,.7f,.8f),2,true);
+            }
+            DrawLine(p+new Vector2(-13,16),p+new Vector2(13,16),color,2);
+        }
         else if(u.Kind==Kind.Sentinel)
         {if(renderedBody)DrawBuildingBody(u,p,spriteTint);else DrawSentinelArray(u,p,color);}
         else if(u.Kind==Kind.DroneBay)
