@@ -96,7 +96,7 @@ public partial class CatalogGlyph : Control
         GroundPlate(new Vector2(18,25),12,3.2f);
         // Fallback silhouettes follow the owning panel so they remain legible on both palettes.
         var color=GetThemeColor("font_color","Label");
-        if(Kind is Kind.Infantry or Kind.Rocket)
+        if(Content.IsInfantry(Kind))
         {
             DrawSetTransform(new Vector2(12,22),0,new Vector2(.9f,.9f));
             Main.DrawInfantryArt(this,new Unit{Kind=Kind,Faction=Faction,Facing=Vector2.Right},Vector2.Zero,color);

@@ -25,7 +25,7 @@ public partial class Main
     private static CatalogSection SectionFor(Kind kind)
     {
         if(Content.Buildings.Contains(kind))return kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis?CatalogSection.Defenses:CatalogSection.Structures;
-        return kind is Kind.Infantry or Kind.Rocket?CatalogSection.Infantry:CatalogSection.Vehicles;
+        return Content.IsInfantry(kind)?CatalogSection.Infantry:CatalogSection.Vehicles;
     }
     private void SelectCatalog(CatalogSection section)
     {

@@ -115,7 +115,7 @@ public partial class Main
     // reversal reads as a turn. Aircraft already bank in the rules and infantry pivot almost at once.
     private static float VisualTurnRate(Unit unit,int channel)=>unit.Kind switch
     {
-        Kind.Infantry or Kind.Rocket=>900,
+        Kind.Infantry or Kind.Rocket or Kind.Engineer=>900,
         _ when unit.Airborne=>540,
         _ when unit.Building=>360,
         _ when channel==TurretHeading=>480,

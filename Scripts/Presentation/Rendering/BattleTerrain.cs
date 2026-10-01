@@ -217,10 +217,10 @@ public partial class Main
     private void DrawContactShadow(Unit unit)
     {
         var ground=SurfacePoint(RenderPosition(unit));
-        float width=unit.Kind==Kind.Base?38:unit.Building?24:unit.Airborne?10:unit.Kind is Kind.Infantry or Kind.Rocket?6:14;
-        float depth=unit.Kind==Kind.Base?21:unit.Building?13:unit.Airborne?5:unit.Kind is Kind.Infantry or Kind.Rocket?3:7;
+        float width=unit.Kind==Kind.Base?38:unit.Building?24:unit.Airborne?10:Content.IsInfantry(unit.Kind)?6:14;
+        float depth=unit.Kind==Kind.Base?21:unit.Building?13:unit.Airborne?5:Content.IsInfantry(unit.Kind)?3:7;
         if(unit.Building)Diamond(ground+new Vector2(1,4),width*1.2f,depth*1.5f,new Color(0,0,0,.12f));
-        Diamond(ground+(unit.Kind is Kind.Infantry or Kind.Rocket?new Vector2(0,1):new Vector2(2,5)),width,depth,new Color(0,0,0,unit.Airborne?.12f:.3f));
+        Diamond(ground+(Content.IsInfantry(unit.Kind)?new Vector2(0,1):new Vector2(2,5)),width,depth,new Color(0,0,0,unit.Airborne?.12f:.3f));
     }
     // Preserve the authored environment color. Multiplying the brown earth photograph by the
     // palette crushed snow, sand and grass into the same dark muddy range. A restrained detail

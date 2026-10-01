@@ -26,7 +26,7 @@ public static class VoiceSynthesis
 
     public static string Family(Kind kind)=>kind switch
     {
-        Kind.Infantry=>"infantry",
+        Kind.Infantry or Kind.Engineer=>"infantry",
         Kind.Rocket=>"rocket",
         Kind.Artillery or Kind.Atlas=>"siege",
         Kind.Harvester or Kind.Medic=>"utility",

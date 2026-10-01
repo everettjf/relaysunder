@@ -19,7 +19,7 @@ public enum MovementClass { Static, Ground, Air, Sea }
 /// <summary>武器对步兵、车辆和建筑的伤害及装填时间。</summary>
 public sealed record WeaponProfile(float InfantryDamage,float VehicleDamage,float StructureDamage,float Reload)
 {
-    public float Against(Unit target)=>target.Kind is Kind.Infantry or Kind.Rocket?InfantryDamage:target.Building?StructureDamage:VehicleDamage;
+    public float Against(Unit target)=>Content.IsInfantry(target.Kind)?InfantryDamage:target.Building?StructureDamage:VehicleDamage;
 }
 // Immutable, cached definitions contain no player, alliance, controller, or model state.
 // Kind and Faction remain stable saved IDs; VariantId and ArtId address their presentation.
@@ -88,7 +88,7 @@ public static class FactionRoster
         Kind.PrismTank=>UnitRole.Siege|UnitRole.AntiArmor,
         Kind.Artillery or Kind.Atlas or Kind.Skyhammer=>UnitRole.Siege,
         Kind.Kestrel or Kind.Sentinel=>UnitRole.AntiAir,
-        Kind.Medic=>UnitRole.Repair,
+        Kind.Medic or Kind.Engineer=>UnitRole.Repair,
         Kind.Lifter=>UnitRole.Transport,
         Kind.Aegis=>UnitRole.MissileDefense,
         Kind.PhotonArray=>UnitRole.AntiArmor,

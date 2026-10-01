@@ -27,6 +27,7 @@ public static class Tests
             VeterancyTests.Run(Check);
             VoiceSynthesisTests.Run(Check);
             RadarAndOreTests.Run(Check);
+            EngineerTests.Run(Check);
             LocalCounterattackTests.Run(Check);
             MapEditorTests.Run(Check);
             await MapAiTests.Run(Check);

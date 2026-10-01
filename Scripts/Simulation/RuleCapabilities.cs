@@ -47,6 +47,8 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // Revision 25: a powered radar station is needed for the player's battlefield map, and ore regrows.
     public bool RadarStation => Revision >= 25 || ModernControls;
     public bool OreRegrowth => Revision >= 25 || ModernControls;
+    // Revision 26: engineers capture structures and the map's neutral tech sites (oil derrick, field hospital).
+    public bool Engineers => Revision >= 26 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

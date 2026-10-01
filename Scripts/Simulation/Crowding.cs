@@ -13,8 +13,8 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public bool VehicleFootprints=true;
-    private static bool SolidVehicle(Unit unit)=>!unit.Airborne&&unit.Kind is not (Kind.Infantry or Kind.Rocket or Kind.Harvester or Kind.Medic);
-    public static float BodyRadius(Unit unit)=>unit.Kind is Kind.Infantry or Kind.Rocket?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
+    private static bool SolidVehicle(Unit unit)=>!unit.Airborne&&!Content.IsInfantry(unit.Kind)&&unit.Kind is not (Kind.Harvester or Kind.Medic);
+    public static float BodyRadius(Unit unit)=>Content.IsInfantry(unit.Kind)?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
     public Dictionary<int,Vector2> FormationSlots(Unit[] units,Vector2 center)
     {
         var remaining=units.Where(u=>u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToList();

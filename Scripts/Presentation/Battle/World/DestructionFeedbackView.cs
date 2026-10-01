@@ -88,7 +88,7 @@ public partial class Main
         float age=sim.Time-scar.At;
         var point=SurfacePoint(scar.Position);
         if(!EnvironmentOnScreen(point,45))return;
-        float radius=scar.Building?27:scar.Kind is Kind.Infantry or Kind.Rocket?7:15;
+        float radius=scar.Building?27:Content.IsInfantry(scar.Kind)?7:15;
         float fade=Mathf.Min(1,(90-age)/20)*Mathf.Min(1,age);
         for(int i=0;i<scarOutline.Length;i++)
         {

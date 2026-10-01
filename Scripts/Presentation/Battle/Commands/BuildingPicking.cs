@@ -128,7 +128,7 @@ public partial class Main
         lastEvent=Loc.F("{0} / overlapping structure {1} of {2}",next.Name,(index+1)%hits.Length+1,hits.Length);
         return next;
     }
-    private static Vector2 PickCenterOffset(Unit unit)=>unit.Airborne?Vector2.Zero:unit.Kind is Kind.Infantry or Kind.Rocket?new(0,-12):new(0,-7);
+    private static Vector2 PickCenterOffset(Unit unit)=>unit.Airborne?Vector2.Zero:Content.IsInfantry(unit.Kind)?new(0,-12):new(0,-7);
     private Unit? PickBattleUnit(IEnumerable<Unit> units,Vector2 point)
     {
         var candidates=units.Where(u=>u.Alive).ToArray();

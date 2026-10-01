@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "source": "tools/render_tech_sites.py",
+ "renderer": "Blender Cycles CPU",
+ "cameraOrthoSize": 6.8,
+ "sprites": {
+  "oil-derrick": {
+   "file": "oil-derrick-v1.png",
+   "width": 166,
+   "height": 137,
+   "groundPivot": [
+    0.5000001149005201,
+    0.6423356272008297
+   ]
+  },
+  "hospital": {
+   "file": "hospital-v1.png",
+   "width": 172,
+   "height": 138,
+   "groundPivot": [
+    0.5000001108923624,
+    0.6304346443950266
+   ]
+  }
+ }
+}

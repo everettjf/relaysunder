@@ -23,7 +23,7 @@ from refine_visual_models import refine_models
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
-parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter','Radar'], default='Tank')
+parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter','Radar','Engineer'], default='Tank')
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
@@ -138,7 +138,7 @@ def aircraft_surface(mat):
     mat.node_tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
     mat.node_tree.links.new(bump.outputs['Normal'],mat.node_tree.nodes.get('Principled BSDF').inputs['Normal'])
 
-if args.unit in ['Infantry','Rocket']:
+if args.unit in ['Infantry','Rocket','Engineer']:
     # Human proportions with distinct readable armor groups, boots, visor, rifle and equipment.
     heavy=args.faction=='Bastion';slim=args.faction=='Veil'
     cloth=material('Woven uniform',tuple(v*.55 for v in colors['dark']),0,.92)
@@ -173,6 +173,16 @@ if args.unit in ['Infantry','Rocket']:
         cylinder('Launcher rim',(1.30,-.30,1.72),.205,.08,steel,'X')
         cylinder('Launcher bore',(1.345,-.30,1.72),.15,.012,recess,'X')
         box('Launcher sight',(.57,-.30,1.96),(.27,.10,.13),dark,.025)
+    elif args.unit=='Engineer':
+        # Engineer: no weapon. A tool satchel, a hand-held scanner and a high-visibility helmet band.
+        hivis=material('High-visibility band',(.95,.62,.08),.05,.5,.4)
+        box('Helmet band',(0,0,2.30),(.51,.56,.08),hivis,.02)
+        box('Tool satchel',(-.05,.40,1.25),(.34,.18,.34),panel,.04)
+        box('Satchel strap',(.05,.0,1.62),(.06,.75,.06),dark,.01)
+        box('Scanner body',(.55,-.22,1.40),(.30,.16,.20),dark,.03)
+        box('Scanner screen',(.71,-.22,1.46),(.02,.12,.10),light,.005)
+        cylinder('Scanner probe',(.82,-.22,1.36),.035,.30,steel,'X')
+        box('Shoulder lamp',(.18,.34,1.88),(.10,.10,.08),hivis,.01)
     else:
         box('Rifle stock',(.30,-.10,1.42),(.45,.16,.20),dark,.045)
         box('Rifle receiver',(.65,-.10,1.42),(.50,.16,.22),panel,.035)
@@ -1224,7 +1234,7 @@ if args.animation:
     # tips the whole soldier backwards for the death frames. Frames per direction:
     #   0-5 walk cycle (0 is the neutral standing pose), 6-7 fire (flash, then recoil), 8-11 fall.
     import numpy as np
-    if args.unit not in ('Infantry','Rocket'):raise ValueError('--animation supports Infantry and Rocket')
+    if args.unit not in ('Infantry','Rocket','Engineer'):raise ValueError('--animation supports Infantry, Rocket and Engineer')
     root=parents['body']
     def pivot(name,location,parent):
         empty=bpy.data.objects.new(name,None);scene.collection.objects.link(empty)
@@ -1243,7 +1253,7 @@ if args.animation:
     flash_mat=material('Muzzle flash',(1.0,.62,.18),0,.4,28)
     flashes=[]
     muzzle=(1.33,-.30,1.72) if args.unit=='Rocket' else (1.32,-.10,1.43)
-    points=[muzzle]+([(-.55,-.30,1.72)] if args.unit=='Rocket' else [])
+    points=[] if args.unit=='Engineer' else [muzzle]+([(-.55,-.30,1.72)] if args.unit=='Rocket' else [])
     for point in points:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=point)
         flash=bpy.context.object;flash.scale=(.26,.16,.16) if point==muzzle else (.34,.22,.22)
@@ -1324,7 +1334,7 @@ for name in render_layers:
     atlas.filepath_raw=str(output/f'{name}-atlas-v1.png');atlas.file_format='PNG';atlas.save()
     bpy.data.images.remove(atlas)
 metadata={'version':1,'faction':args.faction,'directions':args.directions,'columns':columns,'rows':rows,
-    'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
+    'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket','Engineer'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
     'projectionYRatio':.57,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles CPU','samples':args.samples,
     'unit':args.unit,'layers':[name+'-atlas-v1.png' for name in render_layers]}
 if args.unit=='Artillery':

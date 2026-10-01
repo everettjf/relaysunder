@@ -29,6 +29,11 @@ public sealed class SavedGame
     public bool? EightWayRoutes;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ModernControls;
+    // Revision 26 tech sites; absent in older records, which never place any.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedTechSite>? TechSites;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TechSitesPlaced;
     public ParticipantConfig[]? Participants;
     public List<ParticipantStrategy> ModelStrategies=new();
     public List<ParticipantModelUsage> ModelUsage=new();
@@ -69,6 +74,7 @@ public sealed class SavedGame
 }
 /// <summary>存档中的待处理路径请求，恢复时重建寻路队列。</summary>
 // Retained: a revision-24 refresh that keeps walking its current route while it waits.
+public sealed record SavedTechSite(int Id,int Kind,float X,float Y,int Owner);
 public sealed record SavedPathRequest(int Id,int? X,int? Y,bool Retained=false);
 /// <summary>存档中的已知矿藏信息，用于恢复参与者观察。</summary>
 public sealed record OreMemory(int Team,int Id,int Amount);

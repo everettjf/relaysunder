@@ -30,6 +30,8 @@ public sealed partial class Simulation
             PathRequests = pendingRepathOrder.Select(id => pendingRepathGoals.TryGetValue(id, out var goal) ? new SavedPathRequest(id, goal.X, goal.Y, retainedRouteRefresh.Contains(id)) : new SavedPathRequest(id, null, null, retainedRouteRefresh.Contains(id))).ToList(),
             EightWayRoutes = EightWayRoutes,
             ModernControls = ModernControls,
+            TechSites = TechSitesPlaced ? TechSites.Select(t => new SavedTechSite(t.Id, (int)t.Kind, t.Position.X, t.Position.Y, t.Owner)).ToList() : null,
+            TechSitesPlaced = TechSitesPlaced,
             AdaptiveParticipantLayout = AdaptiveParticipantLayout,
             FastProduction = FastProduction,
             ExpandingBuildArea = ExpandingBuildArea,
@@ -97,6 +99,7 @@ public sealed partial class Simulation
             ParticipantRulesRevision = s.ParticipantRulesRevision,
             EightWayRoutes = s.EightWayRoutes ?? EightWayMovement,
             ModernControls = s.ModernControls,
+            TechSitesPlaced = s.TechSitesPlaced,
             Difficulty = s.Difficulty,
             Time = s.Time,
             directorAt = s.DirectorAt,
@@ -153,6 +156,9 @@ public sealed partial class Simulation
                     sim.Explored[t, x, y] = s.Explored[(t * sim.Width + x) * sim.Height + y];
         }
 
+        if (s.TechSites != null)
+            foreach (var t in s.TechSites)
+                sim.TechSites.Add(new TechSite(t.Id, (TechKind)t.Kind, new Vector2(t.X, t.Y)) { Owner = t.Owner });
         sim.knownOre.Clear();
         foreach (var m in s.Memory)
             sim.knownOre[(m.Team, m.Id)] = m.Amount;

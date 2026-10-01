@@ -66,6 +66,7 @@ public sealed partial class Simulation
         if(Finished)return "Match has ended.";
         var def=Content.Get(kind);var producer=Get(producerId);
         if(kind==Kind.PrismTank&&!PrismTechnology)return "Technology unavailable in this recording.";
+        if(kind==Kind.Engineer&&!Rules.Engineers)return "Engineers are not part of these rules.";
         if(!FactionRoster.Get(Teams[team].Faction,kind).Available)return "Bastion technology only.";
         if(producer==null||producer.Team!=team||producer.Kind!=def.Producer||!producer.Ready)return "Select a completed production building.";
         if(kind==Kind.PrismTank&&!Has(team,Kind.PhotonArray))return "Requires completed photon array.";

@@ -17,7 +17,7 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public const int LifterCapacity=4;
-    private static bool CanRide(Unit unit)=>unit.Kind is Kind.Infantry or Kind.Rocket;
+    private static bool CanRide(Unit unit)=>Content.IsInfantry(unit.Kind);
     public int PassengerCount(int team)=>Units.Where(u=>u.Team==team&&u.Kind==Kind.Lifter).Sum(u=>u.Passengers.Count);
     public bool LoadTransport(int team,Unit transport,IEnumerable<Unit> troops,out string message)
     {

@@ -55,7 +55,7 @@ internal sealed class MovementFeedbackCache
         foreach(var unit in current.Units)
         {
             if(!unit.Alive||unit.Building||unit.Airborne||unit.Seaborne||
-                unit.Kind is Kind.Infantry or Kind.Rocket||
+                Content.IsInfantry(unit.Kind)||
                 owner>=0&&(!current.CanSee(owner,unit)||!current.IsVisible(owner,unit.Position)))continue;
             var position=unit.Position;
             if(!samples.TryGetValue(unit.Id,out var old))old=new(position,position,time);
