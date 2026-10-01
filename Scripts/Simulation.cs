@@ -118,7 +118,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 26;
+            ParticipantRulesRevision = 27;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -409,6 +409,12 @@ public sealed partial class Simulation
             Mix(TechSitesPlaced ? 1 : 0);
             foreach (var site in TechSites)
             { Mix(site.Id); Mix((int)site.Kind); Mix((long)MathF.Round(site.Position.X * 1000)); Mix((long)MathF.Round(site.Position.Y * 1000)); Mix(site.Owner); }
+        }
+        if (Rules.BonusCrates)
+        {
+            Mix(CratesSpawned); Mix(NextCrateTick);
+            foreach (var crate in Crates)
+            { Mix(crate.Id); Mix((int)crate.Kind); Mix((long)MathF.Round(crate.Position.X * 1000)); Mix((long)MathF.Round(crate.Position.Y * 1000)); }
         }
         if (ReadyStructuresEnabled)
             foreach (var team in Teams)
@@ -825,6 +831,7 @@ public sealed partial class Simulation
         TickSupport();
         TickRelay(dt);
         TickTechSites();
+        TickCrates();
         TickOvertime(dt);
 #if DIAGNOSTICS
         // Separate infrequent economy/director spikes from the enclosing worldSystems total.

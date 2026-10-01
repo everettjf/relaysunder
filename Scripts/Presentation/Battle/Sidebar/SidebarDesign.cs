@@ -41,25 +41,37 @@ public partial class Main
             Kind.MissileSilo=>FactionBuildingTexture(kind,Faction.Veil),
             Kind.SignalSpire=>FactionBuildingTexture(kind,Faction.Resonance),_=>null
         };
+        // Cameo layout: the picture fills the tile, the price sits on it, and a dark strip at the foot carries
+        // the name - or, when something needs attention (blocked, ready, on hold), the short status instead.
+        var picture=new Rect2(3,3,CatalogCardWidth-6,CatalogCardHeight-22);
+        button.AddChild(new ColorRect{Position=picture.Position,Size=picture.Size,Color=new Color(0.07f,0.09f,0.11f,.85f),MouseFilter=Control.MouseFilterEnum.Ignore});
         if(thumbnail!=null)
         {
-            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[LocalOwner].Faction)??thumbnail,Position=new(6,2),Size=new(70,38),
+            var image=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,Texture=CatalogThumbnail(kind,sim.Teams[LocalOwner].Faction)??thumbnail,Position=picture.Position,Size=picture.Size,
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter=Control.MouseFilterEnum.Ignore};
             button.AddChild(image);catalogImages[button]=(kind,image);
         }
-        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=new(6,2),Size=new(70,38),MouseFilter=Control.MouseFilterEnum.Ignore});
-        var name=LabelAt(button,"",new(6,40),new(116,20),11,UiPalette.Foreground);
+        else button.AddChild(new CatalogGlyph{Kind=kind,TurretPlatform=kind==Kind.Turret?turretPlatformTexture:null,Position=picture.Position,Size=picture.Size,MouseFilter=Control.MouseFilterEnum.Ignore});
+        float strip=CatalogCardHeight-18;
+        button.AddChild(new ColorRect{Position=new(0,strip),Size=new(CatalogCardWidth,18),Color=new Color(0.04f,0.05f,0.06f,.92f),MouseFilter=Control.MouseFilterEnum.Ignore});
+        var name=LabelAt(button,"",new(2,CatalogCardHeight-23),new(CatalogCardWidth-4,23),9,UiPalette.Foreground);
+        name.HorizontalAlignment=HorizontalAlignment.Center;name.VerticalAlignment=VerticalAlignment.Bottom;
         name.AutowrapMode=TextServer.AutowrapMode.Off;name.MaxLinesVisible=1;name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        var price=LabelAt(button,"",new(76,5),new(46,14),10,UiPalette.Foreground);price.HorizontalAlignment=HorizontalAlignment.Right;
-        var status=LabelAt(button,"",new(6,61),new(116,13),9,Colors.White);
-        status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(116,13);
+        var price=LabelAt(button,"",new(CatalogCardWidth-50,3),new(47,14),9,UiPalette.Foreground);price.HorizontalAlignment=HorizontalAlignment.Right;
+        var status=LabelAt(button,"",new(2,CatalogCardHeight-23),new(CatalogCardWidth-4,23),9,Colors.White);
+        status.HorizontalAlignment=HorizontalAlignment.Center;status.VerticalAlignment=VerticalAlignment.Bottom;
+        status.AutowrapMode=TextServer.AutowrapMode.Off;status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;status.Size=new(CatalogCardWidth-4,23);
+        foreach(var label in new[]{price,status})
+        {label.AddThemeConstantOverride("outline_size",4);label.AddThemeColorOverride("font_outline_color",new Color(0,0,0,.85f));}
         var clock=new CatalogClock{Position=Vector2.Zero,Size=new(CatalogCardWidth,CatalogCardHeight),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
         button.AddChild(clock);catalogClocks[button]=clock;
-        var progress=new CatalogProgress{Position=new(6,75),Size=new(116,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        var progress=new CatalogProgress{Position=new(3,strip-3),Size=new(CatalogCardWidth-6,2),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
         button.AddChild(progress);catalogProgress[button]=progress;
         catalogLabels[button]=(name,price,status);
-        queueBadges[button]=LabelAt(button,"",new(80,23),new(42,16),11,UiPalette.Foreground);
+        var badge=LabelAt(button,"",new(4,3),new(34,14),10,UiPalette.Foreground);
+        badge.AddThemeConstantOverride("outline_size",4);badge.AddThemeColorOverride("font_outline_color",new Color(0,0,0,.85f));
+        queueBadges[button]=badge;
     }
     private void SetFactionGlyph(CatalogGlyph glyph,Faction faction)
     {
@@ -89,8 +101,15 @@ public partial class Main
         button.Text=Loc.F("{0}   ${1}\n{2}",name,price,shown);button.AccessibilityName=Loc.F("{0}, {1} credits. {2}",name,price,shown);
         var labels=catalogLabels[button];labels.Name.Text=name;labels.Price.Text=$"${price}";labels.Status.Text=status.Key=="{0}s / Queue {1}/5"?Loc.F("Queue {0}/5",status.Args[1]):compact;
         // The warning colour keys off the template, not the rendered words, so it survives a language switch.
-        labels.Status.AddThemeColorOverride("font_color",unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")?new Color(UiPalette.Warning):new Color(UiPalette.Muted));
+        bool ready=status.Key=="READY / click to place";
+        labels.Status.AddThemeColorOverride("font_color",ready?UiPalette.Accent:unavailable||status.Key.StartsWith("BLACKOUT")||status.Key.StartsWith("LOW POWER")||status.Key.StartsWith("On hold")?new Color(UiPalette.Warning):new Color(UiPalette.Text));
         labels.Name.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.Muted:UiPalette.Text));
+        // The routine line (build time, power, queue count) lives in the tooltip and the queue badge; the strip
+        // switches from the name to the status only when the player has to notice it.
+        bool routine=!unavailable&&status.Key is "{0}s / Queue {1}/5" or "{0}s / {1}{2} power";
+        labels.Status.Visible=!routine;labels.Name.Visible=routine;
+        if(catalogImages.TryGetValue(button,out var dimmed))dimmed.Image.Modulate=unavailable?new Color(.55f,.55f,.58f):Colors.White;
+        foreach(var child in button.GetChildren())if(child is CatalogGlyph g)g.Modulate=unavailable?new Color(.55f,.55f,.58f):Colors.White;
         labels.Price.AddThemeColorOverride("font_color",new Color(unavailable?UiPalette.Muted:UiPalette.Text));
     }
     // A catalog line is a template plus its values: the button needs the short form, the tooltip needs the
@@ -106,20 +125,27 @@ public partial class Main
     };
     private static string CompactCatalogStatus(CatalogStatus status)
     {
-        if(status.Key=="Needs completed {0}")return Loc.F("Needs {0}",status.Args[0]);
+        // Producer names shrink to their noun so the cameo strip keeps the whole condition.
+        if(status.Key=="Needs completed {0}")return Loc.F("Needs {0}",status.Args[0] switch
+        {"Vehicle factory"=>Loc.T("Factory"),"Coastal shipyard"=>Loc.T("Shipyard"),var other=>other});
         string? shortForm=status.Key switch
         {
             "Requires completed photon array."=>"Needs Photon array",
             "Requires completed vehicle factory."=>"Needs Factory",
-            "Bastion technology only."=>"Needs Bastion tech",
-            "Veil technology only."=>"Needs Veil tech",
-            "Resonance technology only."=>"Needs Resonance tech",
+            "Bastion technology only."=>"Bastion only",
+            "Veil technology only."=>"Veil only",
+            "Resonance technology only."=>"Resonance only",
+            "READY / click to place"=>"READY",
+            "On hold / click to resume"=>"On hold",
+            "Needs completed barracks"=>"Needs Barracks",
+            "Place the ready structure first."=>"Lane busy",
+            "Lane busy / place ready"=>"Lane busy",
             "Requires completed barracks."=>"Needs Barracks",
-            "This map has no navigable sea."=>"No sea on this map",
-            "Unit cap includes queued units"=>"Unit cap reached",
-            "BLACKOUT / orders will wait"=>"Blackout / waiting",
-            "LOW POWER / 35% speed"=>"Low power / 35%",
-            "Queue full (5)."=>"Queue full / 5",
+            "This map has no navigable sea."=>"No sea",
+            "Unit cap includes queued units"=>"Unit cap",
+            "BLACKOUT / orders will wait"=>"Blackout",
+            "LOW POWER / 35% speed"=>"Low power",
+            "Queue full (5)."=>"Queue full",
             "Match has ended."=>"Match ended",
             _=>null
         };

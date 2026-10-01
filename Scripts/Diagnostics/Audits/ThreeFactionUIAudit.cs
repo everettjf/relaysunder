@@ -114,7 +114,9 @@ public partial class Main
                 foreach(var kind in new[]{Kind.Infantry,Kind.Rocket,Kind.Tank,Kind.Artillery,Kind.Hornet,Kind.Medic})
                 {
                     var glyph=trainButtons[kind].GetChildren().OfType<CatalogGlyph>().Single();
-                    Texture2D? expected=kind switch{Kind.Tank=>factionTankAtlases[faction].Hull,Kind.Artillery=>factionArtilleryAtlases[faction].Hull,Kind.Hornet=>factionAircraftAtlases[faction].Body,Kind.Medic=>factionRepairAtlases[faction].Body,_=>null};
+                    // Same precedence as SetFactionGlyph: rendered infantry bodies come before the repair atlas.
+                    Texture2D? expected=kind switch{Kind.Tank=>factionTankAtlases[faction].Hull,Kind.Artillery=>factionArtilleryAtlases[faction].Hull,Kind.Hornet=>factionAircraftAtlases[faction].Body,
+                        _ when factionRenderedBodies.TryGetValue((faction,kind),out var rendered)=>rendered.Body,Kind.Medic=>factionRepairAtlases[faction].Body,_=>null};
                     if(expected!=null&&(glyph.AtlasRegion.Size.X<=0||glyph.AtlasRegion.Size.Y<=0||glyph.AtlasRegion.Size.X>=192||glyph.AtlasRegion.Size.Y>=192))
                         throw new Exception("Recruitment atlas has no usable crop");
                     if(glyph.AtlasBody!=expected)throw new Exception($"Recruitment atlas mismatch: {kind}/{faction}");

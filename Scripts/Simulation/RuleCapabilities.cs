@@ -49,6 +49,8 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool OreRegrowth => Revision >= 25 || ModernControls;
     // Revision 26: engineers capture structures and the map's neutral tech sites (oil derrick, field hospital).
     public bool Engineers => Revision >= 26 || ModernControls;
+    // Revision 27: bonus crates drop on open ground and pay out to the first ground unit that reaches them.
+    public bool BonusCrates => Revision >= 27 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
