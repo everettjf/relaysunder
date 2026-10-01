@@ -1472,5 +1472,18 @@
   "Hold out until relieved.": "坚守到援军抵达。",
   "Destroy the enemy command core.": "摧毁敌方指挥核心。",
   "Enemy attack wave incoming.": "敌军进攻波次来袭。",
-  "Back": "返回"
+  "Back": "返回",
+  "Building captured": "建筑已占领",
+  "Our building has been captured": "我方建筑被占领",
+  "Tech building captured": "科技建筑已占领",
+  "Bridge destroyed": "桥梁已被摧毁",
+  "Radar offline": "雷达离线",
+  "Objective complete": "目标完成",
+  "New objective": "新目标",
+  "Music: rotate themes": "音乐：轮换主题",
+  "Music: soundtrack ({0} tracks)": "音乐：原声（{0} 首）",
+  "Music: {0}": "音乐：{0}",
+  "Now playing: {0}": "正在播放：{0}",
+  "Next track": "下一首",
+  "Skip to the next theme or soundtrack file.": "切换到下一个主题或原声曲目。"
 }

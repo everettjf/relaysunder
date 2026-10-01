@@ -79,6 +79,27 @@ public partial class Main
                 if(combined.SaveToWav(Path.Combine(directory,"combined.wav"))!=Error.Ok)throw new Exception("Cannot export combined review score");
             }
             GD.Print($"MUSIC_BLEND_OK peak={mixPeak} musicOnly=true");
+            // Jukebox: every theme renders a clean loop, a fixed theme plays and stays, rotation moves on per match,
+            // and soundtrack mode needs files (none ship), so it falls back to rotation.
+            for(int theme=0;theme<MusicSynthesis.Themes.Length;theme++)
+            {
+                music.SetMode(BattleMusic.ThemePrefix+theme);
+                for(int wait=0;wait<200&&music.ThemeIndex!=theme;wait++){await ToSignal(GetTree().CreateTimer(.05),SceneTreeTimer.SignalName.Timeout);UpdateMusic(.05);}
+                if(music.ThemeIndex!=theme||!music.Bed.Playing||!music.Pulse.Playing)throw new Exception($"Theme {theme} did not start");
+                foreach(var layer in new[]{music.Bed,music.Pulse})
+                {
+                    var pcm=((AudioStreamWav)layer.Stream).Data;int peak=0;
+                    for(int i=0;i<pcm.Length;i+=2)peak=Math.Max(peak,Math.Abs((int)(short)(pcm[i]|pcm[i+1]<<8)));
+                    if(peak<1000||peak>=30000||((AudioStreamWav)layer.Stream).LoopEnd!=MusicSynthesis.Frames)throw new Exception($"Theme {theme} stem is silent, clipped or not looping");
+                }
+            }
+            var fixedWorld=sim;sim=new Simulation{ComputerEnabled=false};UpdateMusic(.1);
+            if(music.ThemeIndex!=MusicSynthesis.Themes.Length-1)throw new Exception("A fixed theme changed with the match");
+            music.SetMode(BattleMusic.RotateMode);int before=music.ThemeIndex;sim=fixedWorld;UpdateMusic(.1);
+            if(music.ThemeIndex==before)throw new Exception("Rotation did not move to another theme for a new match");
+            music.SetMode(BattleMusic.SoundtrackMode);
+            if(music.SoundtrackTitles.Count==0&&music.Mode!=BattleMusic.RotateMode)throw new Exception("Soundtrack mode without files did not fall back");
+            GD.Print($"MUSIC_JUKEBOX_OK themes={MusicSynthesis.Themes.Length} ({string.Join(", ",MusicSynthesis.Themes.Select(t=>t.Name))}) soundtrack={music.SoundtrackTitles.Count}");
             running=false;paused=false;mutedAudio=true;UpdateMusic(0);ShowMenu();UpdateEconomyUI();ToggleAudioSettings();
             if(DisplayServer.GetName()!="headless"&&directory!=null)
             {

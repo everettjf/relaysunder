@@ -332,7 +332,7 @@
 | [Scripts/Presentation/Audio/VoiceSynthesis.cs](../../Scripts/Presentation/Audio/VoiceSynthesis.cs) | 合成各兵种族群的无线电语音应答与播报音型，支持录音文件覆盖 | VoiceSynthesis.Pcm、Family、Announcement、LoadVoiceOverride |
 | [Scripts/Presentation/Audio/AudioShutdown.cs](../../Scripts/Presentation/Audio/AudioShutdown.cs) | 停止音频并等待混音器释放引用，协调安全退出 | StopAudioPlayback、QuitWithAudio |
 | [Scripts/Presentation/Audio/BackgroundMusic.cs](../../Scripts/Presentation/Audio/BackgroundMusic.cs) | 在主场景中初始化并更新背景音乐 | UpdateMusic |
-| [Scripts/Presentation/Audio/BattleMusic.cs](../../Scripts/Presentation/Audio/BattleMusic.cs) | 管理战斗音乐播放状态与流资源的生命周期 | Setup、Update、Stop |
+| [Scripts/Presentation/Audio/BattleMusic.cs](../../Scripts/Presentation/Audio/BattleMusic.cs) | 战斗音乐：三首合成主题的双层播放、点唱模式与原声曲目 | Setup、Update、SetMode、NextTrack、Stop |
 | [Scripts/Presentation/Battle/BattleHud.cs](../../Scripts/Presentation/Battle/BattleHud.cs) | 维护战斗抬头信息及每帧界面状态 | UpdateHeader |
 | [Scripts/Presentation/Battle/Commands/BattleOrders.cs](../../Scripts/Presentation/Battle/Commands/BattleOrders.cs) | 把战场与小地图输入交给同一个世界坐标命令入口 | IssueBattleOrder |
 | [Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs](../../Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs) | 红警式出售与维修光标模式 | ToggleBuildingCursorMode、BuildingModeInput、BuildingModeCursor |

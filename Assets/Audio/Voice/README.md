@@ -10,8 +10,11 @@ The file is used instead of the synthesized sound on the next launch; nothing el
 - Unit acknowledgements: `ack_<family>_<action>_<variant>` with family `infantry`, `rocket`, `armor`, `siege`, `utility`,
   `air`, `naval` or `prism`; action `select`, `move`, `attack`, `order` or `reject`; variant `0`, `1` or `2`.
   Example: `ack_armor_move_1.ogg`.
-- Announcer: `eva_<event>` with event `unit_lost`, `structure_lost`, `construction_complete`, `structure_ready`,
-  `unit_ready`, `promoted`, `base_attack`, `insufficient_funds` or `structure_sold`. Example: `eva_unit_lost.wav`.
+- Announcer: `eva_<event>`, for example `eva_unit_lost.wav` or `eva_bridge_destroyed.ogg`.
 
-Record the source and licence of every file added here in `THIRD_PARTY.md` or a `PROVENANCE.md` beside it.
+The full list of cues, with the line each should say, its Chinese caption and its maximum length, is the generated
+[voice recording script](../../../docs/audio/VOICE_SCRIPT.md) (`python3 tools/voice_script.py --write`).
+
+Record the source and licence of every file added here in `THIRD_PARTY.md` or a `PROVENANCE.md` beside it, then run
+`python3 tools/voice_script.py --check` (known cue names, WAV format and length, provenance).
 `--control-feel-capture` writes the current synthesized set to `<capture dir>/voices/` for comparison.

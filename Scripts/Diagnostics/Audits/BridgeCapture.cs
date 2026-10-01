@@ -57,6 +57,7 @@ public partial class Main
             while(bridge.Intact&&sim.Time-sent<12)await Frames();
             if(bridge.Intact)throw new Exception("The ordered tank did not bring the bridge down");
             await Frames(8);
+            if(!announcerCaption.Visible||announcerCaption.Text!=Loc.T("Bridge destroyed"))throw new Exception("The announcer did not report the fallen bridge: "+announcerCaption.Text);
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"bridge-fallen");
             selected.Clear();selected.Add(engineer.Id);
             await RightClick(deckPoint,ctrl:false);
