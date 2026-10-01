@@ -1,4 +1,4 @@
-// Announcer.cs — 战场播报：单位阵亡、建筑损失、建造完成、侧栏就绪、单位出厂、晋升、资金不足、出售及基地遇袭的提示音与字幕。
+// Announcer.cs — 战场播报：单位阵亡、建筑损失、建造完成、侧栏就绪、单位出厂、晋升、资金不足、出售、基地遇袭、建筑被占领、科技设施、断桥、雷达离线与任务目标的提示音与字幕。
 // 学习顺序：Scripts/Presentation/Audio/VoiceSynthesis.cs → Scripts/Presentation/Audio/AudioFeedback.cs（PlayCue）→ 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；_Process 每帧调用 UpdateAnnouncer，只读本地玩家可见的世界状态，从不修改模拟。
 // 阅读入口：UpdateAnnouncer、Announce、SetupAnnouncer。
@@ -26,6 +26,11 @@ public partial class Main
     private readonly Dictionary<string,double> announcementNextAt=new();
     private int[] announcedLanes={-1,-1};
     private int announcedProduced;
+    // Later systems, compared the same way: building owners seen last frame, tech sites held, bridges seen down,
+    // whether the radar was online, and mission objectives done and shown.
+    private readonly Dictionary<int,int> announcedBuildingOwners=new();
+    private int announcedTechHeld,announcedBridgesDown,announcedObjectivesDone,announcedObjectivesShown;
+    private bool announcedRadarOnline;
     private double announcementPlayedAt=-10;
 
     private void SetupAnnouncer()
@@ -51,6 +56,13 @@ public partial class Main
         "structure_sold"=>"Structure sold",
         "nuclear_launch"=>"Nuclear missile launched",
         "nuclear_detected"=>"Warning: nuclear launch detected",
+        "building_captured"=>"Building captured",
+        "building_stolen"=>"Our building has been captured",
+        "tech_captured"=>"Tech building captured",
+        "bridge_destroyed"=>"Bridge destroyed",
+        "radar_offline"=>"Radar offline",
+        "objective_complete"=>"Objective complete",
+        "new_objective"=>"New objective",
         _=>key,
     };
 
@@ -73,6 +85,7 @@ public partial class Main
         announcedOwnMobile.Clear();announcedOwnStructures.Clear();announcedConstructing.Clear();announcedPlaced.Clear();
         announcedDestructions.Clear();announcedRanks.Clear();announcementNextAt.Clear();
         announcedLanes=new[]{-1,-1};announcedProduced=0;
+        announcedBuildingOwners.Clear();announcedTechHeld=announcedBridgesDown=announcedObjectivesDone=announcedObjectivesShown=0;announcedRadarOnline=false;
         if(announcerCaption!=null)announcerCaption.Visible=false;
     }
 
@@ -125,9 +138,35 @@ public partial class Main
         }
         if(economy.Produced>announcedProduced&&!seed)events.Add("unit_ready");
         announcedProduced=economy.Produced;
+        // A structure changing hands under the viewer's eyes was captured, by us or from us.
+        foreach(var building in sim.Units)
+        {
+            if(!building.Alive||!building.Building||building.Kind==Kind.Wall||!CanView(building))continue;
+            if(announcedBuildingOwners.TryGetValue(building.Id,out int before)&&before!=building.Team&&!seed)
+                events.Add(building.Team==owner?"building_captured":before==owner?"building_stolen":"");
+            announcedBuildingOwners[building.Id]=building.Team;
+        }
+        int techHeld=sim.TechSites.Count(t=>t.Owner==owner);
+        if(techHeld>announcedTechHeld&&!seed)events.Add("tech_captured");
+        announcedTechHeld=techHeld;
+        int bridgesDown=sim.Bridges.Count(b=>!b.Intact&&ViewerExplored(b.Center));
+        if(bridgesDown>announcedBridgesDown&&!seed)events.Add("bridge_destroyed");
+        announcedBridgesDown=bridgesDown;
+        bool hasRadar=sim.Rules.RadarStation&&sim.Units.Any(u=>u.Alive&&u.Ready&&u.Team==owner&&u.Kind==Kind.Radar);
+        bool radarOnline=hasRadar&&sim.RadarOnline(owner);
+        if(hasRadar&&announcedRadarOnline&&!radarOnline&&!seed)events.Add("radar_offline");
+        announcedRadarOnline=radarOnline;
+        if(sim.Mission is {} mission)
+        {
+            int done=mission.States.Count(s=>s.Value==ObjectiveState.Complete),shown=mission.Revealed.Count;
+            if(done>announcedObjectivesDone&&!seed)events.Add("objective_complete");
+            if(shown>announcedObjectivesShown&&!seed)events.Add("new_objective");
+            announcedObjectivesDone=done;announcedObjectivesShown=shown;
+        }
         if(BattleSuspended)return;
         // Losses outrank good news in the same frame; one announcement per frame keeps the voice intelligible.
-        foreach(var key in new[]{"structure_lost","unit_lost","promoted","construction_complete","structure_ready","unit_ready"})
+        foreach(var key in new[]{"building_stolen","structure_lost","unit_lost","radar_offline","objective_complete","new_objective","building_captured",
+            "tech_captured","bridge_destroyed","promoted","construction_complete","structure_ready","unit_ready"})
             if(events.Contains(key)&&Announce(key))break;
     }
 }

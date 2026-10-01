@@ -197,6 +197,7 @@ public partial class Main
         {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
         var motionPreference=config.GetValue("display","reduce_environment_motion",false);
         reduceEnvironmentMotion=motionPreference.VariantType==Variant.Type.Bool&&(bool)motionPreference;
+        musicMode=config.GetValue("audio","music_mode",BattleMusic.RotateMode).AsString();
         var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
         if((musicPreference.VariantType is Variant.Type.Float or Variant.Type.Int)&&double.IsFinite(musicPreference.AsDouble()))
         {
@@ -398,8 +399,10 @@ public partial class Main
         LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
         var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
         slider.ValueChanged+=v=>{effectsVolume=(float)v;foreach(var voice in voices)voice.VolumeDb=v<=0?-80:Mathf.LinearToDb((float)v);};
-        LabelAt(box,"Music volume",new(30,136),new(510,24),13);
-        var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,162),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
+        LabelAt(box,"Music volume",new(30,136),new(290,24),13);
+        var musicSlider=new HSlider{Name="MusicVolume",Position=new(30,162),Size=new(290,24),MinValue=0,MaxValue=1,Step=.05,Value=musicVolume};box.AddChild(musicSlider);
+        BuildMusicChoice(box,new(340,158),new(200,30));
+        ButtonAt(box,"Next track",new(340,128),new(200,26),NextMusicTrack).TooltipText=Loc.T("Skip to the next theme or soundtrack file.");
         musicSlider.ValueChanged+=v=>{musicVolume=(float)v;UpdateMusic(0);};
         var mute=new CheckButton{Text=Loc.T("Mute all game audio"),Position=new(30,204),Size=new(300,30),ButtonPressed=mutedAudio};box.AddChild(mute);
         Loc.Bind(mute,"Mute all game audio");
@@ -450,7 +453,7 @@ public partial class Main
         =>SaveAndCloseAudioSettings("user://settings.cfg");
     private void SaveAndCloseAudioSettings(string path)
     {
-        using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
+        using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","music_mode",musicMode);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
         SaveControlSettings(config);
         config.SetValue("display","rain_environment",rainEnvironment);
         config.SetValue("display","night_environment",nightEnvironment);

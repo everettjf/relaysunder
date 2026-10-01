@@ -22,7 +22,8 @@ public static class VoiceSynthesis
     public static readonly string[] Actions={"select","move","attack","order","reject"};
     public const int Variants=3;
     // Announcer events: each is a chime and a short phrase in the announcer's voice, with an on-screen caption.
-    public static readonly string[] Announcements={"unit_lost","structure_lost","construction_complete","structure_ready","unit_ready","promoted","base_attack","insufficient_funds","structure_sold","nuclear_launch","nuclear_detected"};
+    public static readonly string[] Announcements={"unit_lost","structure_lost","construction_complete","structure_ready","unit_ready","promoted","base_attack","insufficient_funds","structure_sold","nuclear_launch","nuclear_detected",
+        "building_captured","building_stolen","tech_captured","bridge_destroyed","radar_offline","objective_complete","new_objective"};
 
     public static string Family(Kind kind)=>kind switch
     {
@@ -136,7 +137,7 @@ public static class VoiceSynthesis
     // Announcer: a two-note chime, then a phrase in the announcer voice. The chime rises for good news, falls for losses.
     public static byte[] Announcement(string key)
     {
-        bool bad=key is "unit_lost" or "structure_lost" or "base_attack" or "insufficient_funds" or "nuclear_detected";
+        bool bad=key is "unit_lost" or "structure_lost" or "base_attack" or "insufficient_funds" or "nuclear_detected" or "building_stolen" or "bridge_destroyed" or "radar_offline";
         var chime=new List<float>();
         // An enemy launch gets a two-tone siren, three times, before the announcement.
         float[] notes=key=="nuclear_detected"?new[]{740f,523f,740f,523f,740f,523f}:bad?new[]{660f,494f}:new[]{587f,880f};

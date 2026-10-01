@@ -1,4 +1,4 @@
-// MusicSynthesis.cs — 合成建设与交战共用节拍的原创循环乐段。
+// MusicSynthesis.cs — 合成三首原创循环主题，每首的建设层与交战层共用节拍。
 // 学习顺序：Scripts/Main.cs → Presentation/Audio/BattleMusic.cs → 当前文件。
 // 使用方式：仅在音频初始化时生成 PCM；乐谱、噪声种子和音色独立于模拟状态。
 // 阅读入口：Render、Tone、Percussion。
@@ -7,7 +7,7 @@
 using System;
 namespace SignalFront;
 
-// Original 16-bar score at 96 BPM. Construction carries a four-chord harmonic
+// Original 16-bar scores at 96 BPM, in three themes that share one form. Construction carries a four-chord harmonic
 // bed and a sparse recurring motif; the synchronized combat stem adds bass,
 // percussion, answering stabs and phrase-ending fills. No recordings or borrowed
 // themes. Notes crossing the loop end wrap their tails into its beginning, so
@@ -19,14 +19,25 @@ internal static class MusicSynthesis
     private const double BeatSeconds=60.0/96;
     private enum Timbre { Pad, Bell, Bass, Stab }
 
-    internal static byte[] Render(bool combat)
+    /// <summary>One original theme: four chord roots (MIDI), which of them are minor, the noise seed and the combat bass line.
+    /// Theme 0 is the score the game has always had and renders bit for bit as before.</summary>
+    internal sealed record Theme(string Name,int[] Roots,bool[] Minor,int Seed,int[] BassPattern);
+    internal static readonly Theme[] Themes=
     {
+        new("Signal Front",new[]{50,46,53,48},new[]{true,false,false,false},9701,new[]{0,0,7,0,12,7,0,7}), // Dm Bb F C
+        new("Iron Tide",new[]{52,48,55,50},new[]{true,false,false,false},9711,new[]{0,7,0,10,12,7,10,7}),   // Em C G D
+        new("Red Mesa",new[]{45,53,48,55},new[]{true,false,false,false},9721,new[]{0,0,12,0,7,0,10,7}),     // Am F C G
+    };
+
+    internal static byte[] Render(bool combat,int themeIndex=0)
+    {
+        var theme=Themes[Math.Clamp(themeIndex,0,Themes.Length-1)];
         var left=new float[Frames];var right=new float[Frames];
-        var random=new Random(combat?9703:9701);
-        int[] roots={50,46,53,48}; // D minor, Bb major, F major, C major.
+        var random=new Random(theme.Seed+(combat?2:0));
+        int[] roots=theme.Roots;
         for(int bar=0;bar<16;bar++)
         {
-            int chord=bar/2%4,root=roots[chord],third=chord==0?3:4;
+            int chord=bar/2%4,root=roots[chord],third=theme.Minor[chord]?3:4;
             double start=bar*4;
             float section=bar<4?.78f:bar<12?1f:.9f;
             if(!combat)
@@ -46,7 +57,7 @@ internal static class MusicSynthesis
             }
             else
             {
-                int[] bassPattern={0,0,7,0,12,7,0,7};
+                int[] bassPattern=theme.BassPattern;
                 for(int step=0;step<8;step++)
                 {
                     Tone(left,right,root-12+bassPattern[(step+(bar%4==3?2:0))%8],start+step*.5,

@@ -52,6 +52,7 @@
 | 翻译、手册文案 | 本地化检查和切换语言后的界面检查 |
 | 工具脚本 | 相关 Python unittest、语法检查及适当的只读验证 |
 | 资源、导出、分发 | 对应素材校验、构建身份与归档验证；目标平台实际运行见发布指南 |
+| 配音、音乐与播报提示 | `python3 tools/voice_script.py --check`（新增播报后先 `--write` 更新录制脚本）与 `--music-audit`、`--audio-feedback-audit` |
 
 从仓库根目录运行常用检查：
 
