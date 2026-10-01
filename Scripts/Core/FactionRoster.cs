@@ -81,7 +81,7 @@ public static class FactionRoster
         Kind.Harvester or Kind.PowerPlant=>UnitRole.Economy,
         Kind.Refinery=>UnitRole.Economy|UnitRole.Production,
         Kind.Barracks or Kind.Factory or Kind.DroneBay or Kind.Shipyard=>UnitRole.Production,
-        Kind.Wisp=>UnitRole.Scout,
+        Kind.Wisp or Kind.Radar=>UnitRole.Scout,
         Kind.Infantry=>UnitRole.Scout|UnitRole.AntiInfantry,
         Kind.Tank or Kind.Marauder=>UnitRole.AntiArmor|UnitRole.AntiInfantry,
         Kind.Rocket=>UnitRole.AntiArmor,

@@ -140,6 +140,12 @@ public partial class Main
             if(MinimapPanel.HasPoint(button.Position))
             {
                 dragging=false;panningBattle=false;
+                if(!MinimapAvailable)
+                {
+                    if(button.Pressed&&button.ButtonIndex is MouseButton.Left or MouseButton.Right)
+                        lastEvent=Loc.T("The battlefield map needs a powered radar station.");
+                    minimapDragging=minimapRightHeld=false;return true;
+                }
                 bool inside=MinimapBounds.HasPoint(button.Position);
                 if(button.ButtonIndex==MouseButton.Left)
                 {

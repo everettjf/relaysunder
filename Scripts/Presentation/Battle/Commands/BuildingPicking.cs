@@ -36,6 +36,8 @@ public partial class Main
         // Procedural chrono chamber and field emitter, drawn in SuperweaponPowers.cs.
         Kind.ChronoChamber=>(null,new(-36,-64,72,84)),
         Kind.FieldEmitter=>(null,new(-30,-70,60,88)),
+        // Rendered radar station (tools/render_faction_tanks.py --unit Radar --static --aspect 80:92).
+        Kind.Radar=>(null,new(-40,-80,80,92)),
         _=>(null,default)
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)

@@ -23,7 +23,7 @@ from refine_visual_models import refine_models
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
-parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter'], default='Tank')
+parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter','Radar'], default='Tank')
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
@@ -824,6 +824,45 @@ elif args.unit=='Sentinel':
             cylinder('Beam emitter',(x,y,1.5),.09,1.2,light,'Z')
         cylinder('Core cap',(-.1,0,2.12),.26,.08,edge)
 
+elif args.unit=='Radar':
+    # Radar station: an equipment block on a plinth carrying a tilted search dish on a mast, so it reads as a
+    # sensor at a glance and not as a weapon. Faction differences live in the dish and the block, not the role.
+    armor_hull('Station plinth',[(-1.1,-.85),(.9,-.95),(1.15,-.6),(1.15,.6),(.9,.95),(-1.1,.85),(-1.3,0)],.0,.32,.9,armor)
+    box('Equipment block',(-.35,0,.68),(1.1,1.3,.72),armor,.06)
+    box('Block roof',(-.35,0,1.06),(1.0,1.18,.06),edge,.02)
+    for side in [-1,1]:
+        box('Cooling louvre',(-.35,side*.66,.68),(.7,.04,.4),dark,.01)
+        box('Status lamp',(.22,side*.45,1.12),(.08,.08,.06),light,.01)
+    cylinder('Mast',(.45,0,1.25),.11,1.4,dark)
+    cylinder('Bearing',(.45,0,1.9),.2,.16,edge)
+    dish_radius=.95 if args.faction=='Bastion' else .8 if args.faction=='Veil' else .9
+    # A real parabolic bowl, open towards the camera, with a feed held on three struts.
+    import bmesh
+    mesh=bpy.data.meshes.new('Search dish');bm=bmesh.new();rings,segments=8,40
+    grid=[[bm.verts.new((dish_radius*r/rings*math.cos(a*math.tau/segments),dish_radius*r/rings*math.sin(a*math.tau/segments),
+        .42*(r/rings)**2)) for a in range(segments)] for r in range(1,rings+1)]
+    centre=bm.verts.new((0,0,0))
+    for a in range(segments):bm.faces.new((centre,grid[0][a],grid[0][(a+1)%segments]))
+    for r in range(rings-1):
+        for a in range(segments):bm.faces.new((grid[r][a],grid[r+1][a],grid[r+1][(a+1)%segments],grid[r][(a+1)%segments]))
+    bm.to_mesh(mesh);bm.free()
+    dish=bpy.data.objects.new('Search dish',mesh);bpy.context.collection.objects.link(dish)
+    finish(dish,'Search dish',edge if args.faction!='Veil' else armor,0)
+    shell=dish.modifiers.new('Dish shell','SOLIDIFY');shell.thickness=.05
+    dish.location=(.45,0,2.0);dish.rotation_euler=(math.radians(-24),math.radians(30),0)
+    feed=Vector((0,0,.75));
+    for k in range(3):
+        a=k*math.tau/3;rim=Vector((dish_radius*.8*math.cos(a),dish_radius*.8*math.sin(a),.42*.64))
+        mid=(rim+feed)/2;length=(feed-rim).length
+        strut=cylinder('Feed strut',(0,0,0),.025,length,dark)
+        strut.parent=dish;strut.location=mid;strut.rotation_euler=(feed-rim).to_track_quat('Z','Y').to_euler()
+    horn=cylinder('Feed horn',(0,0,0),.09,.22,dark);horn.parent=dish;horn.location=feed
+    if args.faction=='Veil':
+        for side in [-1,1]:box('Phased panel',(-.35,side*.2,1.3),(.6,.32,.42),recess,.02)
+    elif args.faction=='Resonance':
+        ring('Signal ring',(-.35,0,1.2),.42,.05,light)
+    else:
+        box('Antenna array',(-.75,0,1.35),(.08,.6,.55),dark,.01)
 elif args.unit=='PhotonArray':
     # Long-range photon battery: a heavy base carrying paired emitter prongs, distinct from the
     # anti-air mast and the point-defense cell block.

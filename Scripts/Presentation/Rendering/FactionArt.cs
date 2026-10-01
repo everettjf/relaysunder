@@ -27,7 +27,7 @@ public partial class Main
         // painted headquarters, so switching a kind from procedural to rendered changes only this list.
         foreach(var faction in Factions.Playable)
         foreach(var asset in new[]{(Kind.Aegis,"Aegis","aegis-v1"),(Kind.Sentinel,"Sentinel","sentinel-v1"),
-            (Kind.PhotonArray,"PhotonArray","photonarray-v1"),(Kind.Shipyard,"Shipyard","shipyard-v1")})
+            (Kind.PhotonArray,"PhotonArray","photonarray-v1"),(Kind.Shipyard,"Shipyard","shipyard-v1"),(Kind.Radar,"Radar","radar-v1")})
             factionBuildingArt[FactionRoster.Get(faction,asset.Item1).ArtId]=
                 GD.Load<Texture2D>($"res://Assets/Factions/{faction}/{asset.Item2}/{asset.Item3}.png");
         // Faction-exclusive technology is loaded only for its owner, matching the painted superweapons:
@@ -43,7 +43,7 @@ public partial class Main
         // Static Blender crops retain their projected ground origin. Read once on the
         // game thread; drawing and alpha picking both consume BuildingSprite bounds.
         foreach(var faction in Factions.Playable)
-        foreach(var kind in new[]{Kind.Aegis,Kind.Sentinel,Kind.PhotonArray,Kind.Shipyard,Kind.ChronoChamber,Kind.FieldEmitter})
+        foreach(var kind in new[]{Kind.Aegis,Kind.Sentinel,Kind.PhotonArray,Kind.Shipyard,Kind.ChronoChamber,Kind.FieldEmitter,Kind.Radar})
         {
             string key=FactionRoster.Get(faction,kind).ArtId;
             if(!factionBuildingArt.ContainsKey(key))continue;

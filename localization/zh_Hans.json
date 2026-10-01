@@ -1360,5 +1360,11 @@
   "Production resumed.": "生产已恢复。",
   "On hold / click to resume": "已暂停 / 点击恢复",
   "Nuclear missile launched": "核弹已发射",
-  "Warning: nuclear launch detected": "警告：侦测到核弹发射"
+  "Warning: nuclear launch detected": "警告：侦测到核弹发射",
+  "Radar station": "雷达站",
+  "Radar station / your battlefield map needs one, powered\nWithout a working radar station, or during a power shortage, the map goes dark and cannot be clicked. The computer plays from its own vision.": "雷达站 / 战场地图需要一座供电正常的雷达站\n没有可用的雷达站或电力不足时，小地图变暗且无法点击。电脑按自己的视野作战，不受影响。",
+  "Radar station is not part of these rules.": "当前规则没有雷达站。",
+  "RADAR OFFLINE / restore power": "雷达离线 / 恢复电力",
+  "NO RADAR / build a radar station": "无雷达 / 建造雷达站",
+  "The battlefield map needs a powered radar station.": "战场地图需要一座供电正常的雷达站。"
 }

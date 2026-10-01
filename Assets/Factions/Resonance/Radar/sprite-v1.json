@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "unit": "Radar",
+  "width": 148,
+  "height": 170,
+  "source": "tools/render_faction_tanks.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 48,
+  "projectionYRatio": 0.57,
+  "cameraOrthoSize": 6.8,
+  "groundPivot": [
+    0.4932433721181509,
+    0.7352940054500805
+  ],
+  "weaponPivot": [
+    0.4932433721181509,
+    0.7352940054500805
+  ]
+}

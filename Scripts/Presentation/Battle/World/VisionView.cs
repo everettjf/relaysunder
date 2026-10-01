@@ -210,6 +210,8 @@ public partial class Main
         }
         (canvas??this).DrawTextureRect(cachedCircleTexture,new Rect2(center-Vector2.One*radius,Vector2.One*radius*2),false,color);
     }
+    // Replays, observers and every rule set before revision 25 keep the map; a player needs a working radar.
+    private bool MinimapAvailable=>replayUi.Session!=null||IsParticipantSpectator||ViewOwner<0||sim.RadarOnline(ViewOwner);
     private void DrawMinimap(CanvasItem canvas)
     {
         if(!running)return;
@@ -218,6 +220,18 @@ public partial class Main
         canvas.DrawRect(MinimapPanel,UiPalette.Panel);
         canvas.DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,UiPalette.Secondary);
         DrawMinimapTerrain(MinimapBounds,viewer,canvas);
+        // Revision 25: without a powered radar station the player's map is dark - the explored ground shows
+        // faintly, but no unit, ore or event is drawn and the map cannot be clicked.
+        if(!MinimapAvailable)
+        {
+            canvas.DrawRect(MinimapBounds,new Color(0.03f,0.05f,0.06f,.86f));
+            for(float y=MinimapBounds.Position.Y+2;y<MinimapBounds.End.Y;y+=4)
+                canvas.DrawLine(new Vector2(MinimapBounds.Position.X,y),new Vector2(MinimapBounds.End.X,y),new Color(.3f,.45f,.5f,.08f+.04f*MathF.Sin(y*.7f+sim.Time*6)),1);
+            string reason=Loc.T(sim.Units.Any(u=>u.Team==viewer&&u.Alive&&u.Kind==Kind.Radar&&u.Ready)?"RADAR OFFLINE / restore power":"NO RADAR / build a radar station");
+            float width=font.GetStringSize(reason,HorizontalAlignment.Left,-1,12).X;
+            canvas.DrawString(font,MinimapBounds.GetCenter()+new Vector2(-width/2,4),reason,HorizontalAlignment.Left,-1,12,new Color(UiPalette.Warning));
+            return;
+        }
         if(metrics.measureDrawSubmission){minimapPhaseMilliseconds.X=(float)System.Diagnostics.Stopwatch.GetElapsedTime(sectionStarted).TotalMilliseconds;sectionStarted=System.Diagnostics.Stopwatch.GetTimestamp();}
         // The minimap dot carries the grade too: a rich seam is a bigger, brighter mark than a poor one, so the
         // map can be read for where the ore actually is before scouting every field.

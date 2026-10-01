@@ -31,6 +31,17 @@ public partial class Main
             camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             for(int i=0;i<4;i++)await Frame();
 
+            // Revision 25 radar: dark map without a station, online once a powered station stands.
+            if(MinimapAvailable)throw new Exception("A quick skirmish without a radar station showed the battlefield map");
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-radar-offline");
+            sim.Spawn(LocalOwner,Kind.Refinery,core.Position+new Vector2(-4,-3));
+            for(int i=0;i<2;i++)sim.Spawn(LocalOwner,Kind.PowerPlant,core.Position+new Vector2(-6+i*2,4));
+            var station=sim.Spawn(LocalOwner,Kind.Radar,core.Position+new Vector2(-1,-4));
+            camera.Offset+=battleCenter-Project(core.Position+new Vector2(-1,-2));ClampBattleCamera();
+            for(int i=0;i<4;i++)await Frame();
+            if(!MinimapAvailable)throw new Exception("A powered radar station did not bring the map online");
+            SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-radar-online");
+            camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             // One real right click (press and release through the viewport, as the OS delivers them) must move
             // the selection: no second click, no waiting.
             async Task<string> RealRightClick(Unit unit,Vector2 goal)

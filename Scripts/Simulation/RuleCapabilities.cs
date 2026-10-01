@@ -7,8 +7,9 @@
 namespace SignalFront;
 
 // Historical rule gates: never upgrade an archived world while interpreting its inputs.
-// ModernControls opts a quick skirmish (which predates participant revisions) into the control and movement
-// rules only; the AI, economy and technology revisions keep the world's own number.
+// ModernControls opts a quick skirmish (which predates participant revisions) into the player-facing rules added
+// since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth); the computer's AI,
+// economy-planning and technology revisions keep the world's own number.
 internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false)
 {
     public bool RadialConstruction => Revision >= 1;
@@ -43,6 +44,9 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool Veterancy => Revision >= 24 || ModernControls;
     // A producer's queue can be put on hold and resumed without losing progress.
     public bool ProductionHold => Revision >= 24 || ModernControls;
+    // Revision 25: a powered radar station is needed for the player's battlefield map, and ore regrows.
+    public bool RadarStation => Revision >= 25 || ModernControls;
+    public bool OreRegrowth => Revision >= 25 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
