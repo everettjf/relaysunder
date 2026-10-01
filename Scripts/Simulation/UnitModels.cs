@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 namespace SignalFront;
 
 /// <summary>单位和建筑的稳定种类标识，目录与存档共同使用。</summary>
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank, Radar, Engineer }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank, Radar, Engineer, Wall }
 /// <summary>单位自动撤退策略，属于可持久化的控制设置。</summary>
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 /// <summary>模拟拥有的可变单位状态；界面读数经查询投影，存档通过 UnitSnapshot 深复制。</summary>

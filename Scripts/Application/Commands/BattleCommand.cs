@@ -24,6 +24,8 @@ public sealed record BuildCommand(int Owner,Kind Kind,Vector2 Position):BattleCo
 public sealed record PrepareStructureCommand(int Owner,Kind Kind):BattleCommand(Owner,-1);
 /// <summary>把侧栏已就绪的建筑放到世界坐标位置。</summary>
 public sealed record PlaceStructureCommand(int Owner,Kind Kind,Vector2 Position):BattleCommand(Owner,-1);
+/// <summary>把侧栏已就绪的围墙沿直线从 From 铺到 To（revision 28）；首段已付费，后续每段放置时付费。</summary>
+public sealed record PlaceWallLineCommand(int Owner,Vector2 From,Vector2 To):BattleCommand(Owner,-1);
 /// <summary>取消侧栏建造通道（0 建筑，1 防御）中的建筑并全额退款。</summary>
 public sealed record CancelStructureCommand(int Owner,int Lane):BattleCommand(Owner,-1);
 /// <summary>通过指定生产建筑招募单位的请求。</summary>

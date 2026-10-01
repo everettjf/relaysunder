@@ -23,7 +23,7 @@ public sealed partial class Simulation
         yield return (Base(team).Position,CoreBuildRadius);
         if(AreAllied(RelayOwner,team))yield return (RelayPosition,6);
         if(ExpandingBuildArea)
-            foreach(var building in Units.Where(u=>u.Team==team&&u.Building&&u.Ready&&u.Kind!=Kind.Base))
+            foreach(var building in Units.Where(u=>u.Team==team&&u.Building&&u.Ready&&u.Kind is not (Kind.Base or Kind.Wall)))
                 yield return (building.Position,CompletedStructureBuildRadius);
     }
     public bool InBuildArea(int team,Vector2 point)=>BuildAreas(team).Any(area=>point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius);

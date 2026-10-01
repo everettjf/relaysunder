@@ -98,6 +98,8 @@ public partial class Main
         foreach(var unit in sim.Units)
         {
             if(!unit.Alive||unit.Team!=owner)continue;
+            // A wall line is not news: no "structure lost" or "construction complete" for each segment.
+            if(unit.Kind==Kind.Wall)continue;
             if(unit.Building)
             {
                 announcedOwnStructures.Add(unit.Id);

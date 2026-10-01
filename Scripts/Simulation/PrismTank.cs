@@ -18,7 +18,7 @@ public sealed partial class Simulation
         QueueDirectDamage(primary,Combat.Damage(source,primary),source.Team,directFire:false,source:source);
         Shots.Add(new(source.Position,primary.Position,false,Time,SourceKind:Kind.PrismTank,SourceFaction:source.Faction));
         if(OfficePrismEnabled){QueueOfficePrismLinks(source,primary.Position,primary.Id,-1);return;}
-        foreach(var target in Units.Where(u=>u!=primary&&u.Ready&&AreHostile(source.Team,u.Team)&&
+        foreach(var target in Units.Where(u=>u!=primary&&u.Ready&&u.Kind!=Kind.Wall&&AreHostile(source.Team,u.Team)&&
             Combat.CanTarget(source,u)&&CanSee(source.Team,u)&&u.Position.DistanceSquaredTo(primary.Position)<=6.25f&&
             ClearShot(primary.Position,u.Position)).OrderBy(u=>u.Position.DistanceSquaredTo(primary.Position)).ThenBy(u=>u.Id).Take(2))
         {
@@ -31,7 +31,7 @@ public sealed partial class Simulation
     private void QueueOfficePrismLinks(Unit source,Vector2 origin,int primaryUnit,int primaryOffice)
     {
         var candidates=new List<(Vector2 Point,Unit? Unit,OfficeGarrison? Office,int Category,int Id)>();
-        foreach(var target in Units.Where(u=>u.Id!=primaryUnit&&u.Ready&&AreHostile(source.Team,u.Team)&&
+        foreach(var target in Units.Where(u=>u.Id!=primaryUnit&&u.Ready&&u.Kind!=Kind.Wall&&AreHostile(source.Team,u.Team)&&
             Combat.CanTarget(source,u)&&CanSee(source.Team,u)&&u.Position.DistanceSquaredTo(origin)<=6.25f&&ClearShot(origin,u.Position)))
             candidates.Add((target.Position,target,null,0,target.Id));
         foreach(var office in offices.Where(o=>o.Plot.Id!=primaryOffice&&o.Alive&&o.Owner>=0&&AreHostile(source.Team,o.Owner)))

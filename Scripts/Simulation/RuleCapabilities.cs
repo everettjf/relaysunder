@@ -51,6 +51,8 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool Engineers => Revision >= 26 || ModernControls;
     // Revision 27: bonus crates drop on open ground and pay out to the first ground unit that reaches them.
     public bool BonusCrates => Revision >= 27 || ModernControls;
+    // Revision 28: wall segments block ground movement; computer forces breach walls that block their route.
+    public bool Walls => Revision >= 28 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

@@ -157,6 +157,12 @@ public static class ReplayRunner
                 throw new InvalidDataException("Recorded structure placement could not be applied.");
             return;
         }
+        if(entry.Action=="place-wall")
+        {
+            if(!commands.Execute(new PlaceWallLineCommand(entry.UnitId,new(entry.GoalX,entry.GoalY),new(entry.Target%sim.Width,entry.Target/sim.Width)),out _))
+                throw new InvalidDataException("Recorded wall placement could not be applied.");
+            return;
+        }
         if(entry.Action.StartsWith("cancel-structure:",StringComparison.Ordinal))
         {
             if(!commands.Execute(new CancelStructureCommand(entry.UnitId,int.Parse(entry.Action["cancel-structure:".Length..])),out _))

@@ -53,7 +53,7 @@ public sealed partial class Simulation
         }
         bool blackout=Teams[team].Faction==Faction.Veil;
         // Only current vision informs targeting; do not spend a field on already disabled buildings.
-        return Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&CanSee(team,u)&&(!blackout||u.DisabledUntil<=Time))
+        return Units.Where(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u)&&(!blackout||u.DisabledUntil<=Time))
             .OrderByDescending(u=>blackout?u.Kind==Kind.PowerPlant:u.Kind==Kind.Base)
             .ThenByDescending(u=>u.Kind==Kind.Factory).ThenBy(u=>u.Id).FirstOrDefault();
     }

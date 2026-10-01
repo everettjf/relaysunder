@@ -114,7 +114,7 @@ public sealed partial class Simulation
         foreach(var candidate in visible)
         {
             float score=visible.Count(u=>u.Position.DistanceTo(candidate.Position)<=StormRadius)
-                +(candidate.Building?2:0)+(candidate.Kind==Kind.Base?3:0);
+                +(candidate.Building&&candidate.Kind!=Kind.Wall?2:0)+(candidate.Kind==Kind.Base?3:0);
             if(score>bestScore){bestScore=score;best=candidate.Position;}
         }
         // Three units, or a building plus one defender, is worth a five-minute charge.

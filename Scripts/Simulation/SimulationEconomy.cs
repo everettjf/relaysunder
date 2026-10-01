@@ -21,6 +21,7 @@ public sealed partial class Simulation
         // Stable rejection keys are shared by UI and computer planning. Legacy scenarios retain all technology.
         if(!variant.Available)return $"{definition.Owner} technology only.";
         if(kind==Kind.Radar&&!Rules.RadarStation)return "Radar station is not part of these rules.";
+        if(kind==Kind.Wall&&!Rules.Walls)return "Walls are not part of these rules.";
         if(Finished||!Base(team).Alive)return "No command core.";
         if(Teams[team].Credits<definition.Cost)return "Insufficient credits.";
         if(definition.Prereq is { } prereq&&!Has(team,prereq))

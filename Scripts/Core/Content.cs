@@ -43,6 +43,7 @@ public static class Content
         [Kind.Refinery] = new("Refinery", 300, 12, 550, -25),
         // Revision 25: the player's battlefield map needs a powered radar station (Scripts/Simulation/RadarAndOre.cs).
         [Kind.Radar] = new("Radar station", 500, 14, 500, -40, Prereq: Kind.Refinery),
+        [Kind.Wall] = new("Wall", 75, 3, 450, Prereq: Kind.PowerPlant),
         [Kind.Barracks] = new("Barracks", 220, 10, 400, -15),
         [Kind.Factory] = new("Vehicle factory", 450, 16, 600, -40, Prereq:Kind.Barracks),
         [Kind.Turret] = new("Defense turret", 200, 10, 350, -20, Targets:CombatLayer.Ground, Prereq:Kind.Barracks),
@@ -70,7 +71,7 @@ public static class Content
         [Kind.ChronoChamber] = new("Chrono chamber", 1000, 35, 650, -125, Prereq: Kind.Factory, Owner: Faction.Veil),
         [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
     };
-    public static readonly ImmutableArray<Kind> Buildings = [ Kind.PowerPlant, Kind.Refinery, Kind.Radar, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire ];
+    public static readonly ImmutableArray<Kind> Buildings = [ Kind.PowerPlant, Kind.Refinery, Kind.Radar, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Wall, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire ];
     public static readonly ImmutableArray<Kind> Troops = [ Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Engineer, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank ];
     public static IReadOnlyDictionary<Kind,Definition> Definitions { get; } = new ReadOnlyDictionary<Kind,Definition>(definitions);
 #if DIAGNOSTICS

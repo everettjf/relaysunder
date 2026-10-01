@@ -16,7 +16,7 @@ public static class BattleObservation
     // still count every match. Both use identical visibility and combat predicates.
     public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsTargetInRange(sim,unit,enemy));
     public static bool HasTargetInRange(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsTargetInRange(sim,unit,enemy));
-    private static bool IsTargetInRange(Simulation sim,Unit unit,Unit enemy)=>enemy.Alive&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy);
+    private static bool IsTargetInRange(Simulation sim,Unit unit,Unit enemy)=>enemy.Alive&&enemy.Kind!=Kind.Wall&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy);
     public static int IncomingThreats(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsIncomingThreat(sim,unit,enemy));
     public static bool HasIncomingThreat(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsIncomingThreat(sim,unit,enemy));
     private static bool IsIncomingThreat(Simulation sim,Unit unit,Unit enemy)=>

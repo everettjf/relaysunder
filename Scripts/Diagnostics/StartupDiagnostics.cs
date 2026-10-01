@@ -188,6 +188,8 @@ public partial class Main
                 // Structure sprites that are shared by every faction live in their own fields, reached
                 // through RawBuildingSprite, not in the per-faction building dictionary.
                 if(RawBuildingSprite(kind).Texture!=null)return true;
+                // Walls are procedural blocks (WallView.cs) for every faction.
+                if(kind==Kind.Wall)return true;
                 // The five original unit categories still keep a dictionary each rather than the shared
                 // keyed set. Infantry now belongs to that shared rendered-body set.
                 return kind switch

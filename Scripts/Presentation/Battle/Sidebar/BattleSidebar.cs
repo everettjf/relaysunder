@@ -24,7 +24,7 @@ public partial class Main
     private bool moveTarget=>groundTarget==GroundTarget.Move;
     private static CatalogSection SectionFor(Kind kind)
     {
-        if(Content.Buildings.Contains(kind))return kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis?CatalogSection.Defenses:CatalogSection.Structures;
+        if(Content.Buildings.Contains(kind))return kind is Kind.Turret or Kind.Sentinel or Kind.PhotonArray or Kind.Aegis or Kind.Wall?CatalogSection.Defenses:CatalogSection.Structures;
         return Content.IsInfantry(kind)?CatalogSection.Infantry:CatalogSection.Vehicles;
     }
     private void SelectCatalog(CatalogSection section)

@@ -1390,5 +1390,12 @@
   "Crate: map revealed.": "奖励箱：地图已揭示。",
   "Repaired": "已修复",
   "Promoted": "已晋升",
-  "Map revealed": "地图已揭示"
+  "Map revealed": "地图已揭示",
+  "Wall": "围墙",
+  "Wall placed.": "围墙已放置。",
+  "{0} wall segments placed.": "已放置 {0} 段围墙。",
+  "Walls are not part of these rules.": "当前规则没有围墙。",
+  "{0} segments / ${1}": "{0} 段 / ${1}",
+  "Wall / blocks ground units / not shot at in passing\nDrag to lay a straight line; each extra segment costs the same as the first. Units only fire on walls when ordered, and computer forces breach walls that block their way.": "围墙 / 阻挡地面单位 / 不会被顺带攻击\n拖动可铺一条直线，每多一段按同样价格付费。部队只在接到命令时攻击围墙，电脑部队会打穿挡路的围墙。",
+  "Breach wall": "破墙"
 }
