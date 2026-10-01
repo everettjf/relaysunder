@@ -1358,5 +1358,7 @@
   "Nothing is in production there.": "该处没有正在生产的单位。",
   "Production on hold.": "生产已暂停。",
   "Production resumed.": "生产已恢复。",
-  "On hold / click to resume": "已暂停 / 点击恢复"
+  "On hold / click to resume": "已暂停 / 点击恢复",
+  "Nuclear missile launched": "核弹已发射",
+  "Warning: nuclear launch detected": "警告：侦测到核弹发射"
 }

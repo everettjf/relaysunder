@@ -233,6 +233,8 @@ public partial class Main
                     string cue=$"ack_{family}_{action}_{variant}";
                     cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Pcm(family,action,variant)};
                 }
+        foreach(string cue in new[]{"nuke_launch","nuke_blast"})
+            cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Nuclear(cue)};
         foreach(string key in VoiceSynthesis.Announcements)
         {
             string cue="eva_"+key;

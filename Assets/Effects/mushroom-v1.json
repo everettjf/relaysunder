@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "frames": 24,
+ "columns": 6,
+ "framePixels": 256,
+ "duration": 5.5,
+ "groundPivot": [
+  0.5000000596046448,
+  0.7373639643192291
+ ],
+ "worldSpan": 9.0,
+ "source": "tools/render_nuke.py",
+ "renderer": "Blender Cycles CPU"
+}

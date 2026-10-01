@@ -27,7 +27,8 @@ public partial class Main
         new Vector2(0,-(missile.Warhead?61:18)*(1-progress)-Mathf.Sin(progress*Mathf.Pi)*(missile.Warhead?80:28));
     private void DrawCruiseMissiles()
     {
-        foreach(var missile in sim.Shells.Where(s=>s.CruiseMissile&&s.Fired<=sim.Time&&s.Impact>sim.Time))
+        // Warheads are drawn by NukeSpectacle with their trail and re-entry glow.
+        foreach(var missile in sim.Shells.Where(s=>s.CruiseMissile&&!s.Warhead&&s.Fired<=sim.Time&&s.Impact>sim.Time))
         {
             float progress=Mathf.Clamp((sim.Time-missile.Fired)/Mathf.Max(.001f,missile.Impact-missile.Fired),0,1);
             var world=missile.From.Lerp(missile.To,progress);

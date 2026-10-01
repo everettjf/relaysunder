@@ -342,4 +342,6 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 
 - **步兵动画与爆炸：** 步兵与火箭兵使用 Blender 渲染的 16 方向动画图集：移动时迈步，开火时后坐并有枪口焰（火箭兵有尾焰），阵亡时向后倒地，约 6 秒后淡出。单位被摧毁时播放 Blender 渲染的火球转烟尘逐帧动画。`--static-infantry` 恢复单姿态步兵，`--procedural-explosions` 恢复程序绘制的爆炸，便于对比。重新生成：`Blender --background --factory-startup --python tools/render_faction_tanks.py -- --faction Bastion --unit Infantry --size 128 --samples 16 --animation` 与 `tools/render_effects.py`。
 
+- **战术弹头演出：** 发射时发射井喷出烟柱与尾焰，伴随发射轰鸣和“核弹已发射”播报（敌方发射时响起警报并播报“警告：侦测到核弹发射”）；飞行中有烟迹，再入时弹头发红光。命中瞬间全屏白闪、战场震动（只移动画面，不影响鼠标；“减少环境动态”会减弱震动），冲击波向外扩散，半径内连环爆炸，Blender 渲染的蘑菇云升起约 5.5 秒，地面留下约一分钟的焦土。声音是 6 秒的巨响与滚雷。全部为表现层，规则、存档与回放不变。`--nuke-capture` 截取各阶段画面；`--procedural-explosions` 恢复旧的程序爆炸以便对比。
+
 强制攻击地面与强制攻击友军没有加入：攻城车需要友军侦察才能炮击是本作的既定规则，允许向迷雾中的地面开火会绕过这一限制。

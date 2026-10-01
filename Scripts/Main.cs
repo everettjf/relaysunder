@@ -505,7 +505,8 @@ public partial class Main : Node2D, IBattleUnitArt
         drawingBattle = true;
         battleHud.BeginFrame();
         healthOverlays.Clear();
-        DrawSetTransform(camera.Offset, 0, Vector2.One * camera.Zoom);
+        // The warhead's screen shake moves the battlefield drawing only; input and the interface stay put.
+        DrawSetTransform(camera.Offset + NukeShake, 0, Vector2.One * camera.Zoom);
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
         if (metrics.measureDrawSubmission)
             drawAdditionalPhaseMilliseconds.X = (float)System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
@@ -527,6 +528,7 @@ public partial class Main : Node2D, IBattleUnitArt
         // Ground half of the area effects, under the units: a radius tints the battlefield instead of covering
         // the troops standing in it. The air half stays with each effect's own draw call, after the units.
         DrawEffectGround();
+        DrawNukeGround();
         if (metrics.measureDrawSubmission)
             metrics.drawPhaseMilliseconds.X = (float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -582,6 +584,7 @@ public partial class Main : Node2D, IBattleUnitArt
         long overlayStarted = metrics.measureDrawSubmission ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         drawingBattle = false;
         DrawSetTransform(Vector2.Zero);
+        DrawNukeFlash();
         DrawCommandRejection();
         DrawSelectionFeedback();
         DrawSelectionPreview();

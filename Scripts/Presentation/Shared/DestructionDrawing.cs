@@ -11,12 +11,12 @@ namespace SignalFront;
 /// <summary>Blender-rendered fireball-to-smoke flipbook (tools/render_effects.py); frames run left to right, top to bottom.</summary>
 public sealed record ExplosionFlipbook(Texture2D Texture,int Frames,int Columns,int FramePixels,float Duration,Vector2 GroundPivot)
 {
-    public static ExplosionFlipbook? Load(string directory)
+    public static ExplosionFlipbook? Load(string directory,string name="explosion-v1")
     {
-        if(!FileAccess.FileExists(directory+"explosion-v1.json")||!ResourceLoader.Exists(directory+"explosion-v1.png"))return null;
-        using var document=System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(directory+"explosion-v1.json"));
+        if(!FileAccess.FileExists(directory+name+".json")||!ResourceLoader.Exists(directory+name+".png"))return null;
+        using var document=System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(directory+name+".json"));
         var root=document.RootElement;var pivot=root.GetProperty("groundPivot");
-        var texture=GD.Load<Texture2D>(directory+"explosion-v1.png");
+        var texture=GD.Load<Texture2D>(directory+name+".png");
         int frames=root.GetProperty("frames").GetInt32(),columns=root.GetProperty("columns").GetInt32(),pixels=root.GetProperty("framePixels").GetInt32();
         if(texture==null||frames<1||columns<1||texture.GetSize()!=new Vector2(columns*pixels,(frames+columns-1)/columns*pixels))
             throw new InvalidOperationException("Invalid explosion flipbook");

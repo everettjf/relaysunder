@@ -134,6 +134,7 @@
 | [Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs) | 检查停止、守卫、展开、散开等操作 | AuditRa2Controls |
 | [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏 | AuditRa2Feel |
 | [Scripts/Diagnostics/Audits/Ra2ParityAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ParityAudit.cs) | 以真实输入事件逐项检查红警式常用操作：单击即生效、点到可见部位即选中、命令立即执行 | AuditRa2Parity |
+| [Scripts/Diagnostics/Audits/NukeCapture.cs](../../Scripts/Diagnostics/Audits/NukeCapture.cs) | 原生发射战术弹头并在发射、飞行与爆炸各阶段截图 | AuditNukeCapture |
 | [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
@@ -354,6 +355,7 @@
 | [Scripts/Presentation/Battle/Participants/ParticipantView.cs](../../Scripts/Presentation/Battle/Participants/ParticipantView.cs) | 按观看者身份提供颜色、联盟和可见性查询 | ControllerLabel、SetupParticipantView、UpdateParticipantView、ParticipantSpectatorInput |
 | [Scripts/Presentation/Battle/Powers/AbilityPanel.cs](../../Scripts/Presentation/Battle/Powers/AbilityPanel.cs) | 排列小地图下方的技能按钮与固定槽位 | SetupAbilityPanel、LayoutAbilityPanel |
 | [Scripts/Presentation/Battle/Powers/FactionsView.cs](../../Scripts/Presentation/Battle/Powers/FactionsView.cs) | 处理阵营支援的目标输入、范围绘制和状态提示 | SupportInput、DrawSupport、DrawSupportRing、UpdateSupportUI |
+| [Scripts/Presentation/Battle/Powers/NukeSpectacle.cs](../../Scripts/Presentation/Battle/Powers/NukeSpectacle.cs) | 战术弹头演出：发射烟柱、飞行烟迹、白闪、震屏、冲击波、连环爆炸、蘑菇云、焦土 | UpdateNukeSpectacle、DrawNukeGround、DrawNukeAir、DrawNukeFlash |
 | [Scripts/Presentation/Battle/Powers/SignalSuperweaponView.cs](../../Scripts/Presentation/Battle/Powers/SignalSuperweaponView.cs) | 绘制信号尖塔及其可见状态 | DrawSignalSpire |
 | [Scripts/Presentation/Battle/Powers/StormUI.cs](../../Scripts/Presentation/Battle/Powers/StormUI.cs) | 提供风暴技能按钮、选点与世界充能表现 | SetupStormButton、BeginStorm、StormInput、UpdateStormButton |
 | [Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs](../../Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs) | 提供超时空与防护场技能输入和建筑表现 | SetupChronoFieldButtons、BeginChrono、BeginField、ChronoFieldInput |

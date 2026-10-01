@@ -22,7 +22,7 @@ public static class VoiceSynthesis
     public static readonly string[] Actions={"select","move","attack","order","reject"};
     public const int Variants=3;
     // Announcer events: each is a chime and a short phrase in the announcer's voice, with an on-screen caption.
-    public static readonly string[] Announcements={"unit_lost","structure_lost","construction_complete","structure_ready","unit_ready","promoted","base_attack","insufficient_funds","structure_sold"};
+    public static readonly string[] Announcements={"unit_lost","structure_lost","construction_complete","structure_ready","unit_ready","promoted","base_attack","insufficient_funds","structure_sold","nuclear_launch","nuclear_detected"};
 
     public static string Family(Kind kind)=>kind switch
     {
@@ -136,9 +136,10 @@ public static class VoiceSynthesis
     // Announcer: a two-note chime, then a phrase in the announcer voice. The chime rises for good news, falls for losses.
     public static byte[] Announcement(string key)
     {
-        bool bad=key is "unit_lost" or "structure_lost" or "base_attack" or "insufficient_funds";
+        bool bad=key is "unit_lost" or "structure_lost" or "base_attack" or "insufficient_funds" or "nuclear_detected";
         var chime=new List<float>();
-        float[] notes=bad?new[]{660f,494f}:new[]{587f,880f};
+        // An enemy launch gets a two-tone siren, three times, before the announcement.
+        float[] notes=key=="nuclear_detected"?new[]{740f,523f,740f,523f,740f,523f}:bad?new[]{660f,494f}:new[]{587f,880f};
         foreach(float note in notes)
         {
             int length=(int)(Rate*.09f);
@@ -154,6 +155,51 @@ public static class VoiceSynthesis
         var bytes=new byte[chime.Count*2+phrase.Length];
         for(int i=0;i<chime.Count;i++){short sample=(short)(chime[i]*9000);bytes[i*2]=(byte)(sample&255);bytes[i*2+1]=(byte)((sample>>8)&255);}
         Array.Copy(phrase,0,bytes,chime.Count*2,phrase.Length);
+        return bytes;
+    }
+
+    // The warhead's own sounds, built like the rest of the mix from deterministic synthesis.
+    // nuke_launch: an ignition crack, then a roar that climbs as the missile leaves the silo (3 s).
+    // nuke_blast: a sharp pressure crack, a sub-bass thud that sags in pitch, and a long rolling rumble (6 s).
+    public static byte[] Nuclear(string cue)
+    {
+        bool blast=cue=="nuke_blast";
+        float duration=blast?6f:3f;
+        int count=(int)(Rate*duration);var samples=new float[count];var random=new Random(blast?7171:9191);
+        float lowState=0,rumbleState=0,phase=0;
+        for(int i=0;i<count;i++)
+        {
+            float t=(float)i/Rate;
+            float noise=(float)random.NextDouble()*2-1;
+            float s;
+            if(blast)
+            {
+                float crack=t<.06f?noise*(1-t/.06f):0;
+                float pitch=48*MathF.Exp(-t*.9f)+22;phase+=pitch/Rate;
+                float thud=MathF.Sin(Mathf.Tau*phase)*MathF.Exp(-t*.85f)*1.1f;
+                rumbleState+=.018f*(noise-rumbleState);
+                float roll=.65f+.35f*MathF.Sin(t*5.3f)*MathF.Sin(t*2.1f+1);
+                float rumble=rumbleState*9*MathF.Exp(-t*.55f)*roll*MathF.Min(1,t/.05f);
+                s=crack*.9f+thud+rumble;
+            }
+            else
+            {
+                float crack=t<.04f?noise*(1-t/.04f):0;
+                float cutoff=.02f+.06f*MathF.Min(1,t/2.2f);
+                lowState+=cutoff*(noise-lowState);
+                float roar=lowState*6*MathF.Min(1,t/.15f)*MathF.Pow(1-t/duration,1.2f);
+                phase+=(55+40*t)/Rate;
+                s=crack*.8f+roar+MathF.Sin(Mathf.Tau*phase)*.25f*MathF.Pow(1-t/duration,2);
+            }
+            samples[i]=s;
+        }
+        float peak=1e-4f;foreach(var v in samples)peak=MathF.Max(peak,MathF.Abs(v));
+        var bytes=new byte[count*2];
+        for(int i=0;i<count;i++)
+        {
+            short sample=(short)(MathF.Tanh(samples[i]/peak*1.4f)*.95f*30000);
+            bytes[i*2]=(byte)(sample&255);bytes[i*2+1]=(byte)((sample>>8)&255);
+        }
         return bytes;
     }
 
