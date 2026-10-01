@@ -24,8 +24,10 @@ internal sealed class BattleCameraTransform
         return new((point.X/ProjectionScale.X+point.Y/ProjectionScale.Y)/2,
             (point.Y/ProjectionScale.Y-point.X/ProjectionScale.X)/2);
     }
-    public static float OpeningZoom(bool expanded,float viewportWidth)=>expanded
-        ?Mathf.Clamp(Mathf.Max(320,viewportWidth)/(ProjectionScale.X*50f),.6f,1.4f):1;
+    // Expanded maps open with a fixed number of cells across the battlefield (50 unless the player chose a
+    // closer view), so a larger window shows more ground at the same unit size rather than bigger units.
+    public static float OpeningZoom(bool expanded,float viewportWidth,float cellsAcross=50)=>expanded
+        ?Mathf.Clamp(Mathf.Max(320,viewportWidth)/(ProjectionScale.X*cellsAcross),.6f,cellsAcross<50?2.2f:1.4f):1;
     public void Clamp(bool expanded,int width,int height,Vector2 center,Vector2 origin)
     {
         if(!expanded)return;

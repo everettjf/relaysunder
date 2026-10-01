@@ -39,7 +39,7 @@ public sealed partial class Simulation
         foreach(var victim in Units.Where(u=>u.Alive&&u.Id!=primaryId&&u.Kind is Kind.Infantry or Kind.Rocket&&
             AreHostile(aircraft.Team,u.Team)&&u.Position.DistanceSquaredTo(impact)<=.65f*.65f).ToArray())
         {
-            QueueFragmentationDamage(victim,Combat.Damage(aircraft,victim)*.5f,aircraft.Team);
+            QueueFragmentationDamage(victim,Combat.Damage(aircraft,victim)*.5f,aircraft.Team,aircraft);
             Shots.Add(new(victim.Position,victim.Position,false,Time,false,false,SourceKind:Kind.Hornet,SourceFaction:aircraft.Faction));
         }
     }

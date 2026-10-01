@@ -80,6 +80,10 @@ internal sealed class BattleSession
 
     public float Accumulator { get; set; }
 
+    /// <summary>Optional game-thread observer called before every fixed step. Presentation uses it to keep the
+    /// pre-step pose for display interpolation; it must not mutate the world.</summary>
+    public Action<Simulation>? BeforeStep { get; set; }
+
     /// <summary>将单帧贡献限制为 0.1 秒，避免卡顿后一次补跑过多模拟步。</summary>
     public void AddFrameTime(double delta) => Accumulator += MathF.Min((float)delta, .1f);
     /// <summary>以 30 Hz 消耗积累时间，围绕每步执行录制采样；暂停回调命中后丢弃剩余积累。</summary>
@@ -91,6 +95,7 @@ internal sealed class BattleSession
             long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
             recording.BeforeTick(World);
+            BeforeStep?.Invoke(World);
 #if DIAGNOSTICS
             MeasureStepPhase("replayBefore",ref phaseStarted);
 #endif

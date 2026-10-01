@@ -12,7 +12,7 @@ public partial class Main
 {
     private void DrawKestrel(Unit unit,Vector2 position,Color teamColor)
     {
-        var forward=new Vector2(unit.Facing.X-unit.Facing.Y,(unit.Facing.X+unit.Facing.Y)*.57f).Normalized();
+        var forward=new Vector2(VisualFacing(unit).X-VisualFacing(unit).Y,(VisualFacing(unit).X+VisualFacing(unit).Y)*.57f).Normalized();
         if(forward.LengthSquared()<.1f)forward=Vector2.Right;
         var side=new Vector2(-forward.Y,forward.X);
         Vector2 P(float x,float y)=>position+(forward*x+side*y)*.85f;

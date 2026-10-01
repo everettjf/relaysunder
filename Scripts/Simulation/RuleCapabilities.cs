@@ -32,6 +32,15 @@ internal readonly record struct RuleCapabilities(int Revision)
     public bool ProductionSpacing => Revision >= 21;
     public bool LocalCounterattack => Revision >= 22;
     public bool BattleUsability => Revision >= 23;
+    // Units keep their route while a periodic refresh waits for search budget, and refresh timers are spread
+    // across the group so a whole army does not re-plan (and stop) on the same tick.
+    public bool ResponsiveMovement => Revision >= 24;
+    // Structures can be built in the sidebar and placed when ready (the classic flow) besides on-site building.
+    public bool ReadyStructures => Revision >= 24;
+    // Units gain rank from the value of what they destroy: veteran and elite hit harder and take less damage.
+    public bool Veterancy => Revision >= 24;
+    // A producer's queue can be put on hold and resumed without losing progress.
+    public bool ProductionHold => Revision >= 24;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

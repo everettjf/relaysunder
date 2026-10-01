@@ -113,6 +113,8 @@ public partial class Main
 
     private void EdgeScrollAt(Vector2 pointer,float delta)
     {
+        edgeScrollDirection=Vector2.Zero;
+        if(!EdgeScrollActive(pointer))edgeScrollHeld=0;
         if(!running||sim.Finished||BattleSuspended||!GetWindow().HasFocus())return;
         if(pointer.X<0||pointer.X>=BattleRight||pointer.Y<0||pointer.Y>=BattleBottom)return;
         if(MinimapPanel.HasPoint(pointer))return;
@@ -121,10 +123,36 @@ public partial class Main
         else if(pointer.X>BattleRight-EdgeScrollMargin)direction.X=-1;
         if(pointer.Y<0+EdgeScrollMargin)direction.Y=1;
         else if(pointer.Y>BattleBottom-EdgeScrollMargin)direction.Y=-1;
+        edgeScrollDirection=direction;
         if(direction==Vector2.Zero)return;
-        camera.Offset+=direction*(EdgeScrollPixelsPerSecond*delta);
+        edgeScrollHeld+=delta;
+        camera.Offset+=direction.Normalized()*(EdgeScrollPixelsPerSecond*scrollSpeed*ScrollRamp(edgeScrollHeld)*delta);
         ClampBattleCamera();
     }
+
+    private bool EdgeScrollActive(Vector2 pointer)=>pointer.X<EdgeScrollMargin||pointer.X>BattleRight-EdgeScrollMargin||
+        pointer.Y<EdgeScrollMargin||pointer.Y>BattleBottom-EdgeScrollMargin;
+
+    // E: every unit of the selected kinds on screen; pressed again with the same kinds, across the whole map.
+    private ulong lastTypeSelectAt;
+    private void SelectSameType()
+    {
+        if(!running||sim.Finished||BattleSuspended)return;
+        var kinds=sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&!u.Building&&selected.Contains(u.Id)).Select(u=>u.Kind).ToHashSet();
+        if(kinds.Count==0){lastEvent=Loc.T("Select a unit first, then E selects its type.");return;}
+        ulong now=Time.GetTicksMsec();
+        var onScreen=sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&!u.Building&&kinds.Contains(u.Kind)&&OnBattleScreen(UnitScreen(u))).Select(u=>u.Id).ToHashSet();
+        // A second press expands to the map when the first already selected everything that was visible.
+        bool mapWide=now-lastTypeSelectAt<=1500&&onScreen.IsSubsetOf(selected);
+        lastTypeSelectAt=now;
+        selection.ClearTargets();
+        foreach(var candidate in sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&!u.Building&&kinds.Contains(u.Kind)))
+            if(mapWide||onScreen.Contains(candidate.Id))selected.Add(candidate.Id);
+        PlayUnitAcknowledgement("select");
+        ShowSelectionFeedback(Loc.F(mapWide?"Same type across the map: {0}":"Same type selected: {0}",selected.Count));
+    }
+
+    private bool OnBattleScreen(Vector2 point)=>point.X>=0&&point.X<BattleRight&&point.Y>=0&&point.Y<BattleBottom;
 
     private void SelectAllOfKind(Unit unit)
     {
@@ -166,7 +194,9 @@ public partial class Main
         if(!rightButtonDragged&&motion.Position.DistanceTo(rightButtonPressAt)>RightDragThreshold)
         {rightButtonDragged=true;panningBattle=true;dragging=false;}
         if(!rightButtonDragged)return false;
-        camera.Offset+=motion.Relative;ClampBattleCamera();
+        // Joystick mode scrolls every frame from the pull distance (ContinuousCameraScroll); grab mode moves
+        // the map with the pointer.
+        if(!rightDragJoystick){camera.Offset+=motion.Relative;ClampBattleCamera();}
         return true;
     }
 }

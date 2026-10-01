@@ -55,7 +55,8 @@ public partial class Main
         }
         return Unproject(screen);
     }
-    private Vector2 UnitScreen(Unit u)=>u.Airborne?Project(u.Position)+new Vector2(0,-25)*(drawingBattle?1:camera.Zoom):SurfacePoint(u.Position);
+    // Drawn and picked where the player sees the unit: between the last two rule steps.
+    private Vector2 UnitScreen(Unit u){var at=RenderPosition(u);return u.Airborne?Project(at)+new Vector2(0,-25)*(drawingBattle?1:camera.Zoom):SurfacePoint(at);}
     private static readonly Vector2[] RotorOffsets={new(-12,-5),new(12,5),new(-12,5),new(12,-5)};
     private void DrawWisp(Unit u,Vector2 p,Color color)
     {
@@ -84,7 +85,7 @@ public partial class Main
         if(!DrawCachedDrone(u,p))DrawDroneBody(this,p,color);
         if(u.Kind==Kind.Hornet)
         {
-            var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
+            var nose=new Vector2(VisualFacing(u).X-VisualFacing(u).Y,(VisualFacing(u).X+VisualFacing(u).Y)*.57f).Normalized();
             var side=new Vector2(-nose.Y,nose.X)*2.2f;
             DrawMultiline(new[]{p+side+nose*4,p+side+nose*16,p-side+nose*4,p-side+nose*16},new Color("4a6072"),3,true);
             DrawMultiline(new[]{p+side+nose*12,p+side+nose*16,p-side+nose*12,p-side+nose*16},new Color("ffd19a"),1.3f,true);
@@ -99,7 +100,7 @@ public partial class Main
     private void DrawSkyhammer(Unit u,Vector2 p,Color color)
     {
         var body=new Color("b7ab92");var dark=new Color("29383e");
-        var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
+        var nose=new Vector2(VisualFacing(u).X-VisualFacing(u).Y,(VisualFacing(u).X+VisualFacing(u).Y)*.57f).Normalized();
         if(nose.LengthSquared()<.1f)nose=Vector2.Right;
         var side=new Vector2(-nose.Y,nose.X);
         Vector2 P(float x,float y)=>p+nose*x+side*y;
@@ -122,7 +123,7 @@ public partial class Main
     // The gunship: the shared rotor body with stub wings and a chin gun, so it reads as a flying gun platform.
     private void DrawMarauder(Unit u,Vector2 p,Color color)
     {
-        var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
+        var nose=new Vector2(VisualFacing(u).X-VisualFacing(u).Y,(VisualFacing(u).X+VisualFacing(u).Y)*.57f).Normalized();
         if(nose.LengthSquared()<.1f)nose=Vector2.Right;
         var side=new Vector2(-nose.Y,nose.X);
         Vector2 P(float x,float y)=>p+nose*x+side*y;

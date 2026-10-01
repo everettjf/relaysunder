@@ -105,8 +105,12 @@ public partial class Main
         }
     }
 
+    // Loaded once; null keeps the procedural blast (--procedural-explosions compares the two).
+    private ExplosionFlipbook? explosionFlipbook;
+    private bool explosionFlipbookLoaded;
     private void DrawDestructions()
     {
+        if(!explosionFlipbookLoaded){explosionFlipbookLoaded=true;if(Array.IndexOf(OS.GetCmdlineUserArgs(),"--procedural-explosions")<0)explosionFlipbook=ExplosionFlipbook.Load("res://Assets/Effects/");}
         smokeDensity.Clear();
         Vector2I Sector(Destruction effect)=>new(Mathf.FloorToInt(effect.Position.X/2),Mathf.FloorToInt(effect.Position.Y/2));
         foreach(var effect in sim.Destructions)
@@ -120,7 +124,7 @@ public partial class Main
             {
                 // Reduce only smoke opacity in a dense loss cluster; every impact remains visible.
                 float strength=1/(1+.45f*Math.Max(0,smokeDensity.GetValueOrDefault(Sector(effect))-1));
-                DestructionDrawing.Draw(this,effect,DestructionPoint(effect),sim.Time+destructionAfterEnd-effect.At,smokeStrength:strength,particles:TakeDestructionParticles(),smokeTexture:environmentMask);
+                DestructionDrawing.Draw(this,effect,DestructionPoint(effect),sim.Time+destructionAfterEnd-effect.At,smokeStrength:strength,particles:TakeDestructionParticles(),smokeTexture:environmentMask,flipbook:explosionFlipbook);
             }
         }
     }

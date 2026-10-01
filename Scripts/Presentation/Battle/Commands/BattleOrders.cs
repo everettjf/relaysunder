@@ -22,20 +22,22 @@ public partial class Main
         // Relay capture and mining assignments stay direct orders because they are loops, not
         // steps the unit can finish.
         bool queue=b.ShiftPressed;
-        var target=moveTarget?null:fromMinimap
+        // Alt forces a plain move through anything under the pointer, like the Move [M] targeting mode.
+        bool forcedMove=moveTarget||b.AltPressed&&!fromMinimap;
+        var target=forcedMove?null:fromMinimap
             ?sim.Units.Where(u=>u.Alive&&sim.AreHostile(LocalOwner,u.Team)&&CanView(u)&&u.Position.DistanceSquaredTo(p)<1)
                 .OrderBy(u=>u.Position.DistanceSquaredTo(p)).FirstOrDefault()
             :PickBattleUnit(sim.Units.Where(u=>sim.AreHostile(LocalOwner,u.Team)&&(force||CanView(u))),b.Position);
         // Right-clicking a friendly lifter with troops selected boards them, which is the order a
         // transport game expects; the troops never receive a move order in that case.
-        var ownLifter=!moveTarget&&!fromMinimap&&target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
+        var ownLifter=!forcedMove&&!fromMinimap&&target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
         if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
-        if(!moveTarget&&!fromMinimap&&target==null&&PickOffice(b.Position) is {} office)
+        if(!forcedMove&&!fromMinimap&&target==null&&PickOffice(b.Position) is {} office)
         {IssueOfficeOrder(office,b,force);return;}
         if(target==null&&!sim.InAirBounds(p)){ShowCommandRejection("Destination outside battlefield",b.Position);return;}
-        var oreTarget=moveTarget?null:sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?p.DistanceTo(o.Position)<=o.FieldRadius:fromMinimap?o.Position.DistanceSquaredTo(p)<1:Project(o.Position).DistanceTo(b.Position)<25*camera.Zoom)).FirstOrDefault();
-        bool relayClicked=!moveTarget&&(fromMinimap?p.DistanceSquaredTo(sim.RelayPosition)<1:RelayHit(b.Position));
-        var issued=battle.Orders.Issue(LocalOwner,selected,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force);
+        var oreTarget=forcedMove?null:sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?p.DistanceTo(o.Position)<=o.FieldRadius:fromMinimap?o.Position.DistanceSquaredTo(p)<1:Project(o.Position).DistanceTo(b.Position)<25*camera.Zoom)).FirstOrDefault();
+        bool relayClicked=!forcedMove&&(fromMinimap?p.DistanceSquaredTo(sim.RelayPosition)<1:RelayHit(b.Position));
+        var issued=battle.Orders.Issue(LocalOwner,selected,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force&&!forcedMove);
         if(issued.Selected==0){ShowCommandRejection("Select units first",b.Position);lastEvent=Loc.T("Select units first");return;}
         int i=issued.Accepted;bool miningCommand=issued.Mining,queueFull=issued.QueueFull;
         if(miningCommand)lastEvent=issued.MiningMessage;

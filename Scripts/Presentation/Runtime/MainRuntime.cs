@@ -25,7 +25,7 @@ public partial class Main
         if(running&&!BattleSuspended&&(!sim.Finished||replayUi.Session!=null))
         {
             battle.AddFrameTime(delta);
-            if(replayUi.Session!=null){ProcessReplayFrame();return;}
+            if(replayUi.Session!=null){ProcessReplayFrame();unitPoses.BeginFrame(sim,replayUi.Paused?1:accumulator/BattleSession.StepSeconds,(float)delta);return;}
             AdvanceSimulation();
             UpdateSiegeDrill();
             UpdateTutorial();
@@ -50,9 +50,11 @@ public partial class Main
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocProcessSim+=allocNow-allocMark;allocMark=allocNow;}
         if(!sim.Finished)destructionAfterEnd=0;else if(running&&!paused)destructionAfterEnd+=MathF.Min((float)delta,.1f);
         selected.RemoveWhere(id=>sim.Get(id)==null);
+        UpdateAnnouncer();
         UpdateAudio();
         UpdateMusic(delta);
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAudio+=allocNow-allocMark;allocMark=allocNow;}
+        unitPoses.BeginFrame(sim,battle.Accumulator/BattleSession.StepSeconds,(float)delta);
         UpdateCoreAlert();
         TrackLastEvent();
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
@@ -73,6 +75,8 @@ public partial class Main
         UpdateNavalTrainingUI();
         if(airControlsFixture)hud.Text=Loc.T("DEV AIR CONTROLS / Manual fixture / AI disabled");
         EdgeScroll((float)delta);
+        ContinuousCameraScroll((float)delta);
+        UpdateContextCursor();
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocProcessUi+=allocNow-allocMark;allocMark=allocNow;}
         QueueRedraw();
         if(metrics.profileAllocations){metrics.allocProcessOther+=GC.GetAllocatedBytesForCurrentThread()-allocMark;metrics.allocFrames++;}

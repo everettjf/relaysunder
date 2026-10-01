@@ -88,7 +88,7 @@ public static class ReplayRunner
             if(!accepted)throw new InvalidDataException("Recorded transport command could not be applied.");
             return;
         }
-        if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
+        if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "hold-production" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
         {
             if(sim.Participants==null||sim.Get(entry.UnitId) is not {} settingUnit||settingUnit.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded player setting owner.");
             bool accepted=true;
@@ -97,6 +97,7 @@ public static class ReplayRunner
                 case "ai-level":accepted=commands.Execute(new AiLevelCommand(entry.Owner,settingUnit.Id,entry.Target),out _);break;
                 case "retreat-policy":accepted=commands.Execute(new RetreatPolicyCommand(entry.Owner,settingUnit.Id,(RetreatPolicy)entry.Target),out _);break;
                 case "repair-setting":accepted=commands.Execute(new RepairSettingCommand(entry.Owner,settingUnit.Id,entry.Target==1),out _);break;
+                case "hold-production":accepted=commands.Execute(new ProductionHoldCommand(entry.Owner,settingUnit.Id,entry.Target==1),out _);break;
                 case "rally":accepted=commands.Execute(new RallyCommand(entry.Owner,settingUnit.Id,new(entry.GoalX,entry.GoalY)),out _);break;
                 case "cancel-building":accepted=commands.Execute(new BuildingCommand(entry.Owner,settingUnit.Id,BuildingOperation.CancelConstruction),out _);break;
                 case "cancel-production":accepted=commands.Execute(new BuildingCommand(entry.Owner,settingUnit.Id,BuildingOperation.CancelProduction),out _);break;
@@ -143,6 +144,25 @@ public static class ReplayRunner
             commands.Execute(new BuildCommand(entry.UnitId,(Kind)int.Parse(entry.Action["build:".Length..]),new(entry.GoalX,entry.GoalY)),out _);
             return;
         }
+        // Revision 24 sidebar construction. A refused input means the recording and the rules disagree.
+        if(entry.Action.StartsWith("prepare:",StringComparison.Ordinal))
+        {
+            if(!commands.Execute(new PrepareStructureCommand(entry.UnitId,(Kind)int.Parse(entry.Action["prepare:".Length..])),out _))
+                throw new InvalidDataException("Recorded structure preparation could not be applied.");
+            return;
+        }
+        if(entry.Action.StartsWith("place:",StringComparison.Ordinal))
+        {
+            if(!commands.Execute(new PlaceStructureCommand(entry.UnitId,(Kind)int.Parse(entry.Action["place:".Length..]),new(entry.GoalX,entry.GoalY)),out _))
+                throw new InvalidDataException("Recorded structure placement could not be applied.");
+            return;
+        }
+        if(entry.Action.StartsWith("cancel-structure:",StringComparison.Ordinal))
+        {
+            if(!commands.Execute(new CancelStructureCommand(entry.UnitId,int.Parse(entry.Action["cancel-structure:".Length..])),out _))
+                throw new InvalidDataException("Recorded structure cancellation could not be applied.");
+            return;
+        }
         if(entry.Action.StartsWith("support:",StringComparison.Ordinal))
         {
             commands.Execute(new PowerCommand(entry.UnitId,BattlePower.Support,new(entry.GoalX,entry.GoalY)),out _);
@@ -186,6 +206,10 @@ public static class ReplayRunner
         var log=new ReplayLog();
         var live=create();
         log.Version=live.Participants==null?1:2;
+        // Match ReplayRecorder.Start: a participant recording begins from a world with fresh path planning,
+        // which is also the world ReplayRunner.CreateWorld rebuilds. Without this a fixture whose setup spent
+        // search budget replays orders against a larger budget than it recorded them with.
+        if(log.Version==2)live.ResetPathPlanning();
         log.InitialSnapshot=SaveGame.Encode(live.Snapshot());
         live.Recording=true;
         var hashes=new List<(int Tick,ulong Hash)>();

@@ -24,7 +24,7 @@ public partial class Main
     private bool DrawFactionRepair(Unit unit,Vector2 position,Color owner)
     {
         if(!factionRepairAtlases.TryGetValue(unit.Faction,out var atlas))return false;
-        int frame=TankDirectionIndex(unit.Facing,atlas.Directions);
+        int frame=TankDirectionIndex(VisualFacing(unit),atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
         var heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
@@ -68,6 +68,6 @@ public partial class Main
     {
         if(unit.Kind!=Kind.Medic||!factionRepairAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         return atlas.Hit((point-UnitScreen(unit))/camera.Zoom,
-            TankDirectionIndex(unit.Facing,atlas.Directions),buildingHitImages);
+            TankDirectionIndex(VisualFacing(unit),atlas.Directions),buildingHitImages);
     }
 }

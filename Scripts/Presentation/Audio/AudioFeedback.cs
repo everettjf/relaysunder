@@ -98,7 +98,7 @@ public static class SoundSynthesis
 // 本分文件负责：把可见战斗事件与玩家操作转成音效，并处理离局与退出前的录制保存；与同名 partial 类型共享状态。
 public partial class Main
 {
-    private readonly Dictionary<string,AudioStreamWav> cues=new();
+    private readonly Dictionary<string,AudioStream> cues=new();
     private readonly List<AudioStreamPlayer> voices=new();
     private readonly Dictionary<AudioStreamPlayer,int> voicePriorities=new();
     private const int CriticalAudioPriority=3,ResultAudioPriority=4;
@@ -194,7 +194,7 @@ public partial class Main
     private void SetupAudio()
     {
         using var config=new ConfigFile();if(config.Load("user://settings.cfg")==Error.Ok)
-        {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;var diagonal=config.GetValue("gameplay","eight_way_movement",false);if(diagonal.VariantType==Variant.Type.Bool)Simulation.EightWayMovement=(bool)diagonal;}
+        {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
         var motionPreference=config.GetValue("display","reduce_environment_motion",false);
         reduceEnvironmentMotion=motionPreference.VariantType==Variant.Type.Bool&&(bool)motionPreference;
         var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
@@ -214,19 +214,30 @@ public partial class Main
         rainEnvironment=!commandLineRun&&rainPreference.VariantType==Variant.Type.Bool&&(bool)rainPreference;
         var nightPreference=config.GetValue("display","night_environment",false);
         nightEnvironment=!commandLineRun&&!rainEnvironment&&nightPreference.VariantType==Variant.Type.Bool&&(bool)nightPreference;
+        LoadControlSettings(config,commandLineRun);
+        // Eight-way routes are the player default, as in the classic games. Command-line runs never read the
+        // saved preference: suites and audits choose the mode with --eight-way-movement / --grid-movement.
+        if(!commandLineRun)Simulation.EightWayMovement=ReadBool(config,"gameplay","eight_way_movement",true);
         Loc.SetLanguage(localeAudit?GameLanguage.SimplifiedChinese:
             commandLineRun?GameLanguage.English:Loc.Parse(languagePreference.AsString()));
         GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
         foreach(string cue in new[]{"click","ready","warning","power_low","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
             cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
-        foreach(string family in new[]{"infantry","armor","air"})
-            foreach(string action in new[]{"select","move","attack","order","reject"})
-                for(int variant=0;variant<2;variant++)
+        // Unit voices: radio chatter per family, action and variant; announcer phrases per event. A recorded file
+        // under Assets/Audio/Voice/ with the same cue name takes precedence over the synthesized line.
+        foreach(string family in VoiceSynthesis.Families)
+            foreach(string action in VoiceSynthesis.Actions)
+                for(int variant=0;variant<VoiceSynthesis.Variants;variant++)
                 {
                     string cue=$"ack_{family}_{action}_{variant}";
-                    cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+                    cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Pcm(family,action,variant)};
                 }
+        foreach(string key in VoiceSynthesis.Announcements)
+        {
+            string cue="eva_"+key;
+            cues[cue]=LoadVoiceOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynthesis.Rate,Data=VoiceSynthesis.Announcement(key)};
+        }
         for(int i=0;i<10;i++){var player=new AudioStreamPlayer();AddChild(player);voices.Add(player);}
         SetupMusic();
     }
@@ -281,9 +292,9 @@ public partial class Main
         var members=battle.Queries.SelectedUnits(LocalOwner,selected,mobileOnly:true);
         if(members.Length==0&&action!="reject")return;
         var kind=members.OrderBy(u=>u.Id).FirstOrDefault().Kind;
-        string family=members.Length==0?"armor":kind is Kind.Infantry or Kind.Rocket?"infantry":
-            Content.Get(kind).Layer==CombatLayer.Air?"air":"armor";
-        if(PlayCue($"ack_{family}_{action}_{acknowledgementVariant%2}",1))
+        // Each unit family answers in its own voice (VoiceSynthesis.Family); the lowest id speaks for a group.
+        string family=members.Length==0?"armor":VoiceSynthesis.Family(kind);
+        if(PlayCue($"ack_{family}_{action}_{acknowledgementVariant%VoiceSynthesis.Variants}",1))
         {acknowledgementNextAt=now+.28;acknowledgementVariant++;}
     }
     // Presentation-only edge detection from the local economy query. Opening or
@@ -338,7 +349,8 @@ public partial class Main
         }
         if(BattleSuspended)return;
         UpdatePowerAudio();
-        if(sim.Notice!=heardNotice){heardNotice=sim.Notice;PlayCue("ready");}
+        // The announcer already spoke for this change (unit ready, construction complete): no second chime.
+        if(sim.Notice!=heardNotice){heardNotice=sim.Notice;if(Time.GetTicksMsec()/1000.0-announcementPlayedAt>.5)PlayCue("ready");}
         foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.From)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself
@@ -378,7 +390,7 @@ public partial class Main
         quitDialog.Confirmed+=()=>{if(leaveForMenu)ShowMenu();else{AutoSaveRecordingBeforeQuit();QuitWithAudio();}};
         quitDialog.Canceled+=()=>paused=quitWasPaused;
         audioSettings=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.8f),Visible=false};ui.AddChild(audioSettings);
-        var box=Panel(audioSettings,new(355,160),new(570,570),new Color(UiPalette.Surface));
+        var box=Panel(audioSettings,new(170,160),new(940,570),new Color(UiPalette.Surface));
         LabelAt(box,"GAME SETTINGS",new(30,22),new(510,36),22);
         LabelAt(box,"Effects volume",new(30,74),new(510,24),13);
         var slider=new HSlider{Position=new(30,100),Size=new(510,24),MinValue=0,MaxValue=1,Step=.05,Value=effectsVolume};box.AddChild(slider);
@@ -396,7 +408,7 @@ public partial class Main
         focus.Toggled+=v=>pauseWhenUnfocused=v;
         // An optional rule, not a display setting: off, units walk the grid as they always have.
         var diagonal=new CheckButton{Text=Loc.T("Eight-way movement"),Position=new(30,280),Size=new(510,30),ButtonPressed=Simulation.EightWayMovement};
-        diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Saved with the other settings.");
+        diagonal.TooltipText=Loc.T("Units step diagonally and their routes are drawn as straight segments. Untick for classic grid movement. Equal travel time per leg, but a straight line crosses different ground, so it can change how a match plays out. Applies to new matches; saves and replays keep the mode they were made with.");
         diagonal.Toggled+=v=>Simulation.EightWayMovement=v;
         box.AddChild(diagonal);
         Loc.Bind(diagonal,"Eight-way movement");
@@ -418,6 +430,7 @@ public partial class Main
         box.AddChild(nightEnvironmentToggle);Loc.Bind(nightEnvironmentToggle,"Night ambience");
         nightEnvironmentToggle.Toggled+=v=>{nightEnvironment=v;if(v)rainEnvironmentToggle.ButtonPressed=false;};
         SetSettingTooltips();
+        BuildControlSettings(box,580,330);
         settingsSaveStatus=LabelAt(box,"",new(30,470),new(510,20),12);
         StylePrimaryAction(ButtonAt(box,"Save and close",new(30,500),new(180,34),CloseAudioSettings));
         var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,500),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});
@@ -435,6 +448,7 @@ public partial class Main
     private void SaveAndCloseAudioSettings(string path)
     {
         using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
+        SaveControlSettings(config);
         config.SetValue("display","rain_environment",rainEnvironment);
         config.SetValue("display","night_environment",nightEnvironment);
         if(config.Save(path)!=Error.Ok)

@@ -24,6 +24,9 @@ public sealed class SavedGame
     public List<OfficeEntry> OfficeEntries=new();
     public List<SavedPathRequest>? PathRequests;
     public int PathBudget;
+    // Null in records made before the movement mode was saved: those keep following the viewer's setting.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? EightWayRoutes;
     public ParticipantConfig[]? Participants;
     public List<ParticipantStrategy> ModelStrategies=new();
     public List<ParticipantModelUsage> ModelUsage=new();
@@ -63,6 +66,7 @@ public sealed class SavedGame
     public List<OreMemory> Memory=new();
 }
 /// <summary>存档中的待处理路径请求，恢复时重建寻路队列。</summary>
-public sealed record SavedPathRequest(int Id,int? X,int? Y);
+// Retained: a revision-24 refresh that keeps walking its current route while it waits.
+public sealed record SavedPathRequest(int Id,int? X,int? Y,bool Retained=false);
 /// <summary>存档中的已知矿藏信息，用于恢复参与者观察。</summary>
 public sealed record OreMemory(int Team,int Id,int Amount);

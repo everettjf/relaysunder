@@ -41,6 +41,12 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
         {
             case BuildCommand build when Enum.IsDefined(build.Kind) && build.Position.IsFinite():
                 return world.Build(build.Owner, build.Kind, build.Position, out message, external: true);
+            case PrepareStructureCommand prepare when Enum.IsDefined(prepare.Kind):
+                return world.PrepareStructure(prepare.Owner, prepare.Kind, out message);
+            case PlaceStructureCommand place when Enum.IsDefined(place.Kind) && place.Position.IsFinite():
+                return world.PlaceStructure(place.Owner, place.Kind, place.Position, out message);
+            case CancelStructureCommand cancel:
+                return world.CancelPreparedStructure(cancel.Owner, cancel.Lane, out message);
             case PowerCommand power when power.Position.IsFinite():
                 return power.Power switch
                 {
@@ -112,6 +118,8 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
                 world.SetPlayerRepair(unit, setting.Enabled);
                 message = "";
                 return true;
+            case ProductionHoldCommand hold when unit.Building:
+                return world.SetPlayerProductionHold(unit, hold.Held, out message);
             case RallyCommand rally when unit.Building && rally.Position.IsFinite():
                 return world.SetPlayerRally(unit, rally.Position, out message);
             case BuildingCommand building when unit.Building:

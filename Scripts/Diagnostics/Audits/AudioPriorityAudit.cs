@@ -73,7 +73,7 @@ public partial class Main
             {
                 ResetBattleAudio();UpdateAudio();action();UpdateAudio();
                 if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&v.Stream==cues[cue]))
-                    throw new Exception("Incorrect shortcut/transport acknowledgement: "+cue);
+                    throw new Exception("Incorrect shortcut/transport acknowledgement: "+cue+" playing="+string.Join(",",voices.Where(v=>v.Playing).Select(v=>cues.FirstOrDefault(pair=>pair.Value==v.Stream).Key)));
             }
             selected.Clear();selected.Add(tank.Id);
             ExpectAction(StopOrder,"ack_armor_order_0");
@@ -82,7 +82,8 @@ public partial class Main
             ExpectAction(DeployOrder,"ack_armor_reject_0");
             var artillery=sim.Spawn(0,Kind.Artillery,new Vector2(12,12));
             selected.Clear();selected.Add(artillery.Id);
-            ExpectAction(DeployOrder,"ack_armor_order_0");
+            // Siege crawlers answer in their own voice family (VoiceSynthesis.Family).
+            ExpectAction(DeployOrder,"ack_siege_order_0");
             selected.Clear();ExpectAction(StopOrder,"ack_armor_reject_0");
             var lifter=sim.Spawn(0,Kind.Lifter,sim.Base(0).Position+new Vector2(-8,10));
             var rider=sim.Spawn(0,Kind.Infantry,lifter.Position);selected.Add(rider.Id);

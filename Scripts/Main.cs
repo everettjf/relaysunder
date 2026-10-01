@@ -79,6 +79,10 @@ public partial class Main : Node2D, IBattleUnitArt
     public override void _Ready()
     {
         pauseAfterTick = PauseAfterDestruction;
+        battle.BeforeStep = unitPoses.CaptureBeforeTick;
+        // Display interpolation and turn smoothing are on by default; the flag restores tick-exact drawing
+        // for pixel comparisons against older captures.
+        unitPoses.Enabled = !OS.GetCmdlineUserArgs().Contains("--no-motion-smoothing");
         labelHudIntersects = TopHudIntersects;
         if (TryRunPreloadDiagnostics())
             return;
@@ -141,6 +145,7 @@ public partial class Main : Node2D, IBattleUnitArt
         SetupReplayDiffPanel();
         LoadSessionSettings();
         SetupCoreAlert();
+        SetupAnnouncer();
         SetupFocusPause();
         droneBodyBakeTask = BakeDroneBodies();
         ApplyResponsiveLayout();
@@ -532,7 +537,7 @@ public partial class Main : Node2D, IBattleUnitArt
         PrepareSecondaryParticles();
         PrepareBuildingVisualStates();
         PrepareLandscapeFocus();
-        battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays);
+        battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays, hoveredUnitId);
         RecordDrawPhase("units", phaseStart);
         DrawMesaBodiesBehind(int.MaxValue);
         DrawLandscapeFocusMarkers();

@@ -49,6 +49,7 @@ public partial class Main
         foreach(var faction in Factions.Playable)
         foreach(var kind in RenderedBodies)
             if(FactionRoster.Get(faction,kind).Available&&LoadBodyAtlas(faction,kind) is {} strike)factionRenderedBodies[(faction,kind)]=strike;
+        LoadInfantryAnimations();
     }
     // Returns null when this faction and kind has no rendered body yet, so a partially rendered set
     // degrades to the procedural drawing instead of refusing to start. A present but malformed atlas
@@ -68,8 +69,9 @@ public partial class Main
         if(!factionAircraftAtlasEnabled||!factionRenderedBodies.TryGetValue((unit.Faction,unit.Kind),out var atlas))return false;
         aircraftArtDrawCount++;
         bool infantry=unit.Kind is Kind.Infantry or Kind.Rocket;
+        if(infantry&&DrawInfantryAnimated(unit,position)){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         if(infantry&&unit.Path.Count>0)position.Y-=MathF.Abs(MathF.Sin(sim.Time*10+unit.Id))*1.1f;
-        var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
+        var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
@@ -104,7 +106,7 @@ public partial class Main
     {
         if(!factionAircraftAtlasEnabled||!factionAircraftAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         aircraftArtDrawCount++;
-        var heading=unit.Facing.Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
+        var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
         DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
@@ -157,7 +159,7 @@ public partial class Main
         var local=(point-UnitScreen(unit))/camera.Zoom+Vector2.One*atlas.LogicalSize*.5f;
         if(local.X<0||local.Y<0||local.X>=atlas.LogicalSize||local.Y>=atlas.LogicalSize)return false;
         if(!buildingHitImages.TryGetValue(atlas.Body,out var mask))buildingHitImages[atlas.Body]=mask=atlas.Body.GetImage();
-        int frame=TankDirectionIndex(unit.Facing,atlas.Directions);
+        int frame=TankDirectionIndex(VisualFacing(unit),atlas.Directions);
         var pixel=local/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
         return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
     }

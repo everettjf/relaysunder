@@ -52,11 +52,32 @@ public partial class Main
                 ?CameraPoint(position+anchor)-new Vector2(width/2,6)
                 :CameraPoint(position+new Vector2(0,height))-new Vector2(width/2,0);
             DrawSeatBadge(bar+new Vector2(-9,1),unit.Team);
-            if(isSelected)DrawRect(new Rect2(bar-new Vector2(1,1),new Vector2(width+2,5)),new Color("d8e7e4"),false,1);
+            bool hovered=unit.Id==hoveredUnitId;
+            if(isSelected||hovered)DrawRect(new Rect2(bar-new Vector2(1,1),new Vector2(width+2,5)),new Color(isSelected?"d8e7e4":"9fb1b5"),false,1);
             DrawRect(new Rect2(bar,new Vector2(width,3)),new Color("17252e"));
-            DrawRect(new Rect2(bar,new Vector2(width*Math.Clamp(unit.Hp/unit.MaxHp,0,1),3)),color);
+            // Classic reading: the fill says how hurt the unit is (green, yellow, red); the seat badge says whose it is.
+            float health=Math.Clamp(unit.Hp/unit.MaxHp,0,1);
+            var fill=healthColors?(health>.5f?new Color("5fd35f"):health>.25f?new Color("f2cf3a"):new Color("ef4b3c")):color;
+            DrawRect(new Rect2(bar,new Vector2(width*health,3)),fill);
+            if(healthColors&&!unit.Building)for(float x=4;x<width-.5f;x+=4)DrawLine(bar+new Vector2(x,0),bar+new Vector2(x,3),new Color("17252e",.8f),1);
+            DrawRankChevrons(unit,bar+new Vector2(width+3,-1));
             if(unit.Decisions>0)DrawCircle(bar+new Vector2(width+4,1),2,cyan);
         }
         DrawSetTransform(camera.Offset,0,Vector2.One*camera.Zoom);
+    }
+    // Hover target for the health bar and outline, set by the cursor resolver each frame.
+    private int hoveredUnitId=-1;
+    private bool healthColors=true;
+    // One silver chevron for a veteran, two gold ones for elite, beside the bar in screen space.
+    private void DrawRankChevrons(Unit unit,Vector2 at)
+    {
+        int rank=sim.Rank(unit);if(rank==0)return;
+        var ink=rank==2?new Color("ffd24a"):new Color("dfe6ea");
+        for(int i=0;i<rank;i++)
+        {
+            var o=at+new Vector2(i*6,0);
+            DrawPolyline(new[]{o,o+new Vector2(2.5f,2.5f),o+new Vector2(5,0)},new Color(0,0,0,.7f),3,true);
+            DrawPolyline(new[]{o,o+new Vector2(2.5f,2.5f),o+new Vector2(5,0)},ink,1.5f,true);
+        }
     }
 }

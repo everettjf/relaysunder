@@ -84,7 +84,7 @@ public sealed partial class Simulation
         Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;producer.Queue.Add(new(kind));message=GameText.F("Queued {0}.",def.Name);return true;
     }
     public bool CancelProduction(Unit b)
-    {if(Finished||!b.Alive||b.Queue.Count==0)return false;Teams[b.Team].Credits+=Content.Get(b.Queue[^1].Kind).Cost;b.Queue.RemoveAt(b.Queue.Count-1);return true;}
+    {if(Finished||!b.Alive||b.Queue.Count==0)return false;Teams[b.Team].Credits+=Content.Get(b.Queue[^1].Kind).Cost;b.Queue.RemoveAt(b.Queue.Count-1);if(b.Queue.Count==0)b.ProductionHeld=false;return true;}
     private void Harvest(Unit u,float dt)
     {
         var ore=Ores.FirstOrDefault(o=>o.Id==u.Target&&o.Amount>0&&IsExplored(u.Team,o.Position)&&InHarvestArea(u,o.Position));
@@ -138,12 +138,14 @@ public sealed partial class Simulation
     }
     private void EconomyTick(float dt)
     {
+        AdvanceStructureLanes(dt);
         foreach(var b in Units.Where(u=>u.Alive&&u.Building).ToArray())
         {
             if(b.Construction>0)
             {float step=MathF.Min(b.Construction,FastProduction&&b.Team==LocalHumanOwner?b.Construction:dt);b.Construction-=step;b.Hp=MathF.Min(b.MaxHp,b.Hp+b.MaxHp*.7f*step/Content.Get(b.Kind).Seconds);if(b.Construction<=0&&b.Team==LocalHumanOwner)Notice=b.Name+" ready.";continue;}
             if(b.RepairEnabled&&b.Hp<b.MaxHp&&Teams[b.Team].Credits>=dt*5){b.Hp=MathF.Min(b.MaxHp,b.Hp+dt*10);Teams[b.Team].Credits-=dt*5;}
             if(b.Queue.Count==0)continue;
+            if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
             var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*1.2f).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();

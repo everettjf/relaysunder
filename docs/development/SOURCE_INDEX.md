@@ -132,6 +132,8 @@
 | [Scripts/Diagnostics/Audits/ParticipantStressAudit.cs](../../Scripts/Diagnostics/Audits/ParticipantStressAudit.cs) | 运行多参与者模拟压力场景 | Run |
 | [Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs](../../Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs) | 构造行星地形中的战斗视觉审阅场景 | AuditPlanetaryCombatReview |
 | [Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs) | 检查停止、守卫、展开、散开等操作 | AuditRa2Controls |
+| [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏 | AuditRa2Feel |
+| [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
 | [Scripts/Diagnostics/Audits/RenderFrameReport.cs](../../Scripts/Diagnostics/Audits/RenderFrameReport.cs) | 输出渲染采样报告，保持耗时与帧索引的关联 | Write |
@@ -242,6 +244,10 @@
 | [Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs](../../Scripts/Diagnostics/Tests/PlayerBaseDefenseTests.cs) | 回归验证：维护玩家本地基地防御反应 | Run |
 | [Scripts/Diagnostics/Tests/PreviewTerrainTests.cs](../../Scripts/Diagnostics/Tests/PreviewTerrainTests.cs) | 回归验证预览地形一致性的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/BattleUsabilityTests.cs](../../Scripts/Diagnostics/Tests/BattleUsabilityTests.cs) | 验证编队停车、移动语义、固定区域守卫与回放 | Run |
+| [Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs](../../Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs) | 验证 revision 24 行军：保留路线等待刷新、错开刷新、编队完成与移动方式存档/回放 | Run |
+| [Scripts/Diagnostics/Tests/ReadyStructureTests.cs](../../Scripts/Diagnostics/Tests/ReadyStructureTests.cs) | 验证侧栏建造的付费、通道、就绪、放置、退款、存档与回放 | Run |
+| [Scripts/Diagnostics/Tests/VeterancyTests.cs](../../Scripts/Diagnostics/Tests/VeterancyTests.cs) | 验证军衔晋升、伤害与受伤倍率、精英自修和旧规则隔离 | Run |
+| [Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs](../../Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs) | 检查合成语音非静音、不削顶、可复现且各族群可区分 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -307,11 +313,14 @@
 | [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
 | [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |
 | [Scripts/Presentation/Audio/AudioFeedback.cs](../../Scripts/Presentation/Audio/AudioFeedback.cs) | 把可见战斗事件转成音效，并处理离局与退出前的录制保存 | ShotCue、Voice、Pcm、HandleSystemQuit |
+| [Scripts/Presentation/Audio/Announcer.cs](../../Scripts/Presentation/Audio/Announcer.cs) | 战场播报：阵亡、建造完成、就绪、出厂、晋升、资金不足、出售与基地遇袭的提示音和字幕 | UpdateAnnouncer、Announce、SetupAnnouncer |
+| [Scripts/Presentation/Audio/VoiceSynthesis.cs](../../Scripts/Presentation/Audio/VoiceSynthesis.cs) | 合成各兵种族群的无线电语音应答与播报音型，支持录音文件覆盖 | VoiceSynthesis.Pcm、Family、Announcement、LoadVoiceOverride |
 | [Scripts/Presentation/Audio/AudioShutdown.cs](../../Scripts/Presentation/Audio/AudioShutdown.cs) | 停止音频并等待混音器释放引用，协调安全退出 | StopAudioPlayback、QuitWithAudio |
 | [Scripts/Presentation/Audio/BackgroundMusic.cs](../../Scripts/Presentation/Audio/BackgroundMusic.cs) | 在主场景中初始化并更新背景音乐 | UpdateMusic |
 | [Scripts/Presentation/Audio/BattleMusic.cs](../../Scripts/Presentation/Audio/BattleMusic.cs) | 管理战斗音乐播放状态与流资源的生命周期 | Setup、Update、Stop |
 | [Scripts/Presentation/Battle/BattleHud.cs](../../Scripts/Presentation/Battle/BattleHud.cs) | 维护战斗抬头信息及每帧界面状态 | UpdateHeader |
 | [Scripts/Presentation/Battle/Commands/BattleOrders.cs](../../Scripts/Presentation/Battle/Commands/BattleOrders.cs) | 把战场与小地图输入交给同一个世界坐标命令入口 | IssueBattleOrder |
+| [Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs](../../Scripts/Presentation/Battle/Commands/BuildingCursorModes.cs) | 红警式出售与维修光标模式 | ToggleBuildingCursorMode、BuildingModeInput、BuildingModeCursor |
 | [Scripts/Presentation/Battle/Commands/BuildingPicking.cs](../../Scripts/Presentation/Battle/Commands/BuildingPicking.cs) | 结合建筑图像和实际轮廓处理命中、选择与目录缩略图 | RawBuildingSprite、BuildingSprite、CatalogThumbnail、DrawBuildingSprite |
 | [Scripts/Presentation/Battle/Commands/CommandFeedback.cs](../../Scripts/Presentation/Battle/Commands/CommandFeedback.cs) | 绘制命令目标、攻击移动光标及拒绝原因 | ShowCommandRejection、DrawAttackMoveCursor、DrawCommandFeedback、DrawCommandRejection |
 | [Scripts/Presentation/Battle/Commands/OfficeUI.cs](../../Scripts/Presentation/Battle/Commands/OfficeUI.cs) | 选取办公楼、显示可见驻军情报并提交进驻/撤离/攻击命令 | PickOffice、IssueOfficeOrder、UpdateOfficeControls |
@@ -367,6 +376,8 @@
 | [Scripts/Presentation/Input/BattleCamera.cs](../../Scripts/Presentation/Input/BattleCamera.cs) | 处理镜头移动、缩放、旋转与边界限制 | ResetBattleCamera、ZoomBattle、ZoomBattleBy、_Input |
 | [Scripts/Presentation/Input/BattleSelection.cs](../../Scripts/Presentation/Input/BattleSelection.cs) | 持有选择、编组与清理操作的界面状态 | Clear |
 | [Scripts/Presentation/Input/ControlGroups.cs](../../Scripts/Presentation/Input/ControlGroups.cs) | 保存和恢复玩家控制编组 | UseControlGroup |
+| [Scripts/Presentation/Input/ContextCursor.cs](../../Scripts/Presentation/Input/ContextCursor.cs) | 按悬停目标、选中单位与输入模式切换战场鼠标光标 | UpdateContextCursor、ResolveBattleCursor、ApplyCursor |
+| [Scripts/Presentation/Input/ControlSettings.cs](../../Scripts/Presentation/Input/ControlSettings.cs) | 滚屏速度、摇杆式右键拖动、情境光标、平滑运动和左键下令偏好 | LoadControlSettings、BuildControlSettings、ContinuousCameraScroll |
 | [Scripts/Presentation/Input/MainInput.cs](../../Scripts/Presentation/Input/MainInput.cs) | 分发 Godot 输入事件和回放快捷操作 | _UnhandledInput、HandleReplayPlaybackInput |
 | [Scripts/Presentation/Input/Ra2Controls.cs](../../Scripts/Presentation/Input/Ra2Controls.cs) | 把停止、守卫、展开与散开快捷键转成战斗操作 | StopOrder、GuardOrder、DeployOrder、ScatterOrder |
 | [Scripts/Presentation/Lobby/MainMenu.cs](../../Scripts/Presentation/Lobby/MainMenu.cs) | 构建主菜单页面和快速开局入口 | SetupMainMenu、PlaceMenu、MenuLabel、MenuPage |
@@ -403,6 +414,7 @@
 | [Scripts/Presentation/Rendering/FactionRepairAtlas.cs](../../Scripts/Presentation/Rendering/FactionRepairAtlas.cs) | 绘制阵营维修车方向图集并处理命中 | LoadFactionRepairAtlases、DrawFactionRepair、FactionRepairHit |
 | [Scripts/Presentation/Rendering/FactionTankAtlas.cs](../../Scripts/Presentation/Rendering/FactionTankAtlas.cs) | 加载分层坦克图集并协调车体、炮塔方向和锚点 | LoadFactionTankAtlases、TankDirectionIndex、TankArtPoint、DrawFactionTank |
 | [Scripts/Presentation/Rendering/HealthOverlays.cs](../../Scripts/Presentation/Rendering/HealthOverlays.cs) | 在单位绘制后提交生命值等覆盖层 | DrawHealthOverlays |
+| [Scripts/Presentation/Rendering/InfantryAnimation.cs](../../Scripts/Presentation/Rendering/InfantryAnimation.cs) | 加载步兵动画图集，按移动、开火、待命与阵亡选帧并淡出躯体 | LoadInfantryAnimations、DrawInfantryAnimated、DrawInfantryCorpse |
 | [Scripts/Presentation/Rendering/InfantryDrawing.cs](../../Scripts/Presentation/Rendering/InfantryDrawing.cs) | 绘制步兵关节、瞄准和炮口表现 | InfantryJointTexture、InfantryAim、InfantryMuzzleOffset、DrawInfantryArt |
 | [Scripts/Presentation/Rendering/LandscapeRenderer.cs](../../Scripts/Presentation/Rendering/LandscapeRenderer.cs) | 构建并按遮挡顺序绘制世界图集中的树木与建筑 | BuildLandscape、DrawLandscapeGround、DrawLandscapeBehind、DrawLandscapeTree |
 | [Scripts/Presentation/Rendering/MovementFeedbackCache.cs](../../Scripts/Presentation/Rendering/MovementFeedbackCache.cs) | 按实际位移维护有上限的车辙与地表粒子缓存 | Observe、Clear |
@@ -417,6 +429,7 @@
 | [Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs](../../Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs) | 绘制攻城弹道中的飞行炮弹 | DrawSiegeProjectiles |
 | [Scripts/Presentation/Rendering/TacticalBackdrop.cs](../../Scripts/Presentation/Rendering/TacticalBackdrop.cs) | 绘制菜单插画缺失时的中性背景 | DrawTacticalBackdrop |
 | [Scripts/Presentation/Rendering/TankPoseCache.cs](../../Scripts/Presentation/Rendering/TankPoseCache.cs) | 烘焙并复用坦克姿态，退出时释放缓存纹理 | DrawCachedTank、BakeTankPose、DisposeTankPoses |
+| [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 在 30 Hz 模拟步之间插值单位绘制位置并平滑朝向 | CaptureBeforeTick、BeginFrame、Position、Heading |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |
 | [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 从射击事件生成枪口、命中与直射弹道反馈 | ShotMuzzle、DrawMuzzleFlash、DrawImpact、DrawDirectShot |
@@ -436,9 +449,9 @@
 | [Scripts/Presentation/Runtime/ModelDecisionView.cs](../../Scripts/Presentation/Runtime/ModelDecisionView.cs) | 在场景中安排单批模型请求并应用已授权结果 | ApplyCompletedDecision、ScheduleDecision |
 | [Scripts/Presentation/Shared/BattlefieldPreview.cs](../../Scripts/Presentation/Shared/BattlefieldPreview.cs) | 直接从真实地图数据绘制大厅战术预览 | Noise、CellAt、TerrainAt、_Draw |
 | [Scripts/Presentation/Shared/CatalogGlyph.cs](../../Scripts/Presentation/Shared/CatalogGlyph.cs) | 在目录卡片中绘制矢量符号与图集缩略图 | SetBuildingTexture、VisibleRegion、SetAtlas、GroundPlate |
-| [Scripts/Presentation/Shared/CatalogProgress.cs](../../Scripts/Presentation/Shared/CatalogProgress.cs) | 绘制紧凑的目录进度条 | _Draw |
+| [Scripts/Presentation/Shared/CatalogProgress.cs](../../Scripts/Presentation/Shared/CatalogProgress.cs) | 绘制紧凑的目录进度条和时钟式生产遮罩 | _Draw |
 | [Scripts/Presentation/Shared/DefenseGuidance.cs](../../Scripts/Presentation/Shared/DefenseGuidance.cs) | 只依据本方和可见敌情生成建议，不自动下令 | Observe、Heading、Counter、Debrief |
-| [Scripts/Presentation/Shared/DestructionDrawing.cs](../../Scripts/Presentation/Shared/DestructionDrawing.cs) | 绘制可复用的摧毁闪光、烟尘与冲击环 | Draw |
+| [Scripts/Presentation/Shared/DestructionDrawing.cs](../../Scripts/Presentation/Shared/DestructionDrawing.cs) | 绘制可复用的摧毁闪光、烟尘、冲击环与 Blender 爆炸逐帧 | Draw |
 | [Scripts/Presentation/Shared/DestructionPreview.cs](../../Scripts/Presentation/Shared/DestructionPreview.cs) | 提供摧毁效果的交互预览场景 | _UnhandledInput、_Draw |
 | [Scripts/Presentation/Shared/EffectArt.cs](../../Scripts/Presentation/Shared/EffectArt.cs) | 以模拟时间和显式参数绘制可复现的区域特效 | VaporIndices、Vapor、Noise、Loop |
 | [Scripts/Presentation/Shared/Localization.cs](../../Scripts/Presentation/Shared/Localization.cs) | 加载双语文本表并对接领域翻译目录 | Load、SetLanguage、LoadTable、Parse |
@@ -528,6 +541,7 @@
 | [Scripts/Simulation/PrismTank.cs](../../Scripts/Simulation/PrismTank.cs) | 执行棱镜坦克开火与关联伤害规则 | FirePrismTank |
 | [Scripts/Simulation/RefineryRally.cs](../../Scripts/Simulation/RefineryRally.cs) | 校验炼矿厂集结点并关联可达矿藏 | RefineryCanReach、RefineryRallyOre、SetRefineryRally |
 | [Scripts/Simulation/Relay.cs](../../Scripts/Simulation/Relay.cs) | 推进中继站占领、视野与资源枯竭后的加时规则 | TickOvertime、TickRelay、RevealRelay |
+| [Scripts/Simulation/ReadyStructures.cs](../../Scripts/Simulation/ReadyStructures.cs) | 红警式侧栏建造：先付费建成，就绪后放置（revision 24） | StructureLane、PrepareStructure、PlaceStructure、CancelPreparedStructure |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |
@@ -552,6 +566,7 @@
 | [Scripts/Simulation/Transport.cs](../../Scripts/Simulation/Transport.cs) | 处理步兵登机、离机、降落位置和电脑运输任务 | LoadTransport、UnloadTransport、LandingSpot、TickComputerTransport |
 | [Scripts/Simulation/UnitCollection.cs](../../Scripts/Simulation/UnitCollection.cs) | 提供成员只读且支持值类型枚举的单位视图，元素仍是实时单位 | UnitCollection |
 | [Scripts/Simulation/UnitModels.cs](../../Scripts/Simulation/UnitModels.cs) | 定义单位、生产队列和排队指令的可变运行态 | Kind、RetreatPolicy、Unit、Production |
+| [Scripts/Simulation/Veterancy.cs](../../Scripts/Simulation/Veterancy.cs) | 单位军衔：击杀计价晋升，老兵与精英的伤害、受伤倍率和精英自修 | Rank、CreditKill、RankDamage、RankArmor |
 | [Scripts/Simulation/Vision.cs](../../Scripts/Simulation/Vision.cs) | 维护探索、当前视野与武器视线，区分空中和地面阻挡 | ClearShot、RefreshVision |
 | [Scripts/Simulation/Warhead.cs](../../Scripts/Simulation/Warhead.cs) | 推进战术弹头飞行、爆炸与辐射区域 | TickNukeCharge、CastWarhead、TickRadiation、DetonateWarhead |
 

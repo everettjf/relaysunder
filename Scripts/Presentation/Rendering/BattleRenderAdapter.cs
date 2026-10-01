@@ -21,6 +21,7 @@ public partial class Main
     void IBattleUnitArt.DrawBuildingBody(Unit unit,Vector2 point,Color tint)=>DrawBuildingBody(unit,point,tint);
     void IBattleUnitArt.DrawBuildingActivity(Unit unit,Vector2 point)=>DrawBuildingActivity(unit,point);
     bool IBattleUnitArt.DrawRenderedBody(Unit unit,Vector2 point,Color color)=>DrawRenderedBody(unit,point,color);
+    bool IBattleUnitArt.DrawInfantryCorpse(Unit unit,Vector2 point)=>DrawInfantryCorpse(unit,point);
     bool IBattleUnitArt.DrawFactionTank(Unit unit,Vector2 point,Color color)=>DrawFactionTank(unit,point,color);
     bool IBattleUnitArt.DrawCachedTank(Unit unit,Vector2 point,Color color)=>DrawCachedTank(unit,point,color);
     void IBattleUnitArt.DrawFrigate(Unit unit,Vector2 point,Color color)=>DrawFrigate(unit,point,color);

@@ -85,7 +85,7 @@ public partial class Main
         if(texture==null&&unit.Kind==Kind.Shipyard)return ShipyardHit(unit,local);
         if(texture==null&&unit.Kind==Kind.Sentinel)return SentinelHit(local);
         if(texture==null&&unit.Kind==Kind.Aegis)return AegisHit(local);
-        if(unit.Kind==Kind.Turret&&TurretGunHit(unit,local))return true;
+        if(unit.Kind==Kind.Turret&&TurretGunHit(VisualFacing(unit),local))return true;
         if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
         if(!bounds.HasPoint(local))return false;
         if(!buildingHitImages.TryGetValue(texture,out var image))

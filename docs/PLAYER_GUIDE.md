@@ -193,7 +193,13 @@ Combat destruction now produces a short flash, shock ring, drifting smoke and de
 
 ### Controls
 
-Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click forces fire. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click targets an enemy even where it is not currently visible. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+
+**Classic control details.** The pointer changes with context before you click: move arrow, attack reticle, no-go sign over known blocked ground, entry marker (transport, garrison), relay flag, harvest, rally flag, sell/repair, and scroll arrows while scrolling. Alt + right-click forces a plain move through enemies, ore and buildings. E selects every unit of the selected types on screen; press E again to take them across the whole map. Shift + 0–9 adds the selection to a group. Ctrl/Cmd + F2–F4 saves a camera view; F2–F4 returns to it. Z arms sell mode and C repair mode (also the **Sell** / **Fix** buttons beside Menu): click your structures one after another, and right-click or Esc ends the mode. A band box that holds combat units leaves harvesters out. Holding an arrow key scrolls smoothly.
+
+Settings → **Controls** adjusts scroll speed and offers: joystick right-drag scrolling (default; the further you pull from the press point, the faster the view moves; untick to drag the map), context cursors, smooth unit motion (units are drawn between the 30 Hz rule steps and turn at a limited rate; visual only), and the classic **left-click orders** scheme (with units selected, left-click orders and right-click deselects; right-drag still scrolls; Shift + left-click queues).
+
+`--no-motion-smoothing` draws units exactly at the rule positions again, for pixel comparisons with older captures. `--control-feel-capture` starts a native match, measures frame-to-frame motion of a moving tank with smoothing off and on, and writes cursor captures (add `--capture-dir=`); on the 2026-09-30 Mac run the unsmoothed tank stood still in 58 of 89 frames (step deviation 0.48 px) and the smoothed one in none (0.01 px).
 
 Player movement orders persist until arrival, and explicit attacks until the target dies; Hold persists until replaced or Q. Attack-move remains player-controlled until Q/another order. Units continue their jobs while model inference is pending.
 
@@ -317,3 +323,21 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 - Esc 取消选点、框选、建造或出售确认。生产区“取消末项”全额退款；回收建筑需 4 秒内再次点击确认。建造预览显示占用格和相邻通路，狭窄路口、生产出口会出现风险提示；提示不等于全地图连通性证明。
 
 旧存档及回放保留原有模拟规则。开发验证：`--usability-audit` 在原生窗口通过输入事件验证选择、快捷键、命令、受袭定位和取消/确认流程，并保存截图到 `.build-cache/usability/`。
+
+### 行军、侧栏建造与军衔（revision 24）
+
+新开的自定义战斗使用 revision 24，旧存档和回放继续按录制时的规则运行。
+
+- **部队行军：** 同一命令里的车辆不再把正在移动的友军当作墙，编队由先到的车辆占据远端，后到的依次补位；停着的己方车辆被挡路时会让开，最后几辆贴着友军停在槽位 1.1 格以内即视为到达。路线刷新按单位错开，等待寻路预算时继续沿原路线行驶，不再整队定时停顿。20 辆坦克横穿开阔地的测试中，80 秒内完成命令的数量由 14 辆提高到 19 辆；同一时刻需要重算路线的 30 辆坦克中，原来 22 辆原地等待，现在全部继续行驶。
+- **八向移动：** 玩家默认开启斜向路线（设置里的 Eight-way movement），每段行进时间仍与网格路线相同。该选项在开局时写入对局，存档和回放保留录制时的移动方式；命令行测试默认仍为网格移动，可用 `--eight-way-movement` 切换。
+- **侧栏建造：** 设置 → 操控 → “先建造，后放置”（默认开启）。点击建筑卡片在侧栏付款建造，建筑与防御各有一条通道；显示“就绪”后再次点击卡片并左键放置，放置后约 0.8 秒完成展开。右键卡片取消并全额退款；Esc 只退出放置，建筑保持就绪。电脑与模型玩家仍使用现场施工，时间和价格与侧栏建造相同。
+- **军衔：** 武装单位按亲手击毁目标的造价积累经验，达到自身造价 1.5 倍成为老兵（伤害 +10%、受伤 −10%，银色一道 V 标），3.5 倍成为精英（伤害 +20%、受伤 −20%、每秒自修 0.5% 生命，金色两道 V 标）。溅射、炮击弹壳、风暴和弹头不计入击杀经验。
+- **生产：** Shift 点击招募卡片一次排队 5 个。右键正在生产的卡片先暂停该任务（进度保留，卡片显示“已暂停”，左键恢复）；再次右键取消一个同类单位（仅当它是某个生产建筑队列的最后一项）并全额退款。生产中的卡片显示时钟式遮罩。
+- **血条：** 颜色表示伤势（绿、黄、红），归属看座位标记；鼠标悬停的单位也显示血条。
+
+- **语音与播报：** 每类单位（步兵、火箭兵、装甲、攻城、工程、飞行器、舰船、光棱）用不同音色的无线电“语音”应答选择、移动、攻击、命令和拒绝，每种动作 3 个变体。播报员在单位阵亡、建筑被毁、建造完成、侧栏建筑就绪、单位出厂、晋升、资金不足、出售和基地遇袭时发出提示音，并在战场上方显示字幕。本作不附带真人或 TTS 语音（系统语音的输出仅限个人非商业使用）；把录音按 `Assets/Audio/Voice/README.md` 的文件名放入该目录即可替换对应合成音。
+- **视野距离：** 设置 → 操控 → 视野距离（近 / 普通 / 远，对应横向约 32 / 42 / 50 格）。玩家默认“普通”，单位约为原先“远”视角的 1.2 倍大小；开局和 Home 键使用该距离，滚轮仍可自由缩放。
+
+- **步兵动画与爆炸：** 步兵与火箭兵使用 Blender 渲染的 16 方向动画图集：移动时迈步，开火时后坐并有枪口焰（火箭兵有尾焰），阵亡时向后倒地，约 6 秒后淡出。单位被摧毁时播放 Blender 渲染的火球转烟尘逐帧动画。`--static-infantry` 恢复单姿态步兵，`--procedural-explosions` 恢复程序绘制的爆炸，便于对比。重新生成：`Blender --background --factory-startup --python tools/render_faction_tanks.py -- --faction Bastion --unit Infantry --size 128 --samples 16 --animation` 与 `tools/render_effects.py`。
+
+强制攻击地面与强制攻击友军没有加入：攻城车需要友军侦察才能炮击是本作的既定规则，允许向迷雾中的地面开火会绕过这一限制。

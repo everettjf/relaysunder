@@ -11,7 +11,7 @@ namespace SignalFront;
 public partial class Main
 {
     private readonly BattleCameraTransform camera=new();
-    private float DefaultBattleZoom=>BattleCameraTransform.OpeningZoom(sim.ExpandedMap,BattleRight);
+    private float DefaultBattleZoom=>BattleCameraTransform.OpeningZoom(sim.ExpandedMap,BattleRight,ViewCellsAcross);
     private bool minimapDragging,minimapRightHeld,swallowRightRelease;
     private bool drawingBattle,panningBattle;
     private Vector2 minimapOrigin=>new(ScreenSize.X-274,142);
@@ -127,7 +127,8 @@ public partial class Main
             {ZoomBattle(battleCenter,cameraKey.Keycode!=Key.Minus);return true;}
             var movement=cameraKey.Keycode switch
             {Key.Left=>new Vector2(35,0),Key.Right=>new Vector2(-35,0),Key.Up=>new Vector2(0,35),Key.Down=>new Vector2(0,-35),_=>Vector2.Zero};
-            if(movement!=Vector2.Zero){camera.Offset+=movement;ClampBattleCamera();return true;}
+            // A press nudges the view at once; holding is continuous and smooth (ContinuousCameraScroll).
+            if(movement!=Vector2.Zero){if(!cameraKey.Echo){camera.Offset+=movement*scrollSpeed;ClampBattleCamera();}return true;}
         }
         if(input is InputEventKey key&&key.Pressed&&!key.Echo&&key.Keycode==Key.Home)
         {ResetBattleCamera();return true;}

@@ -27,7 +27,8 @@ public sealed partial class Simulation
             ActualStationaryArmor = ActualStationaryArmor,
             StationaryArmorEnabled = StationaryArmorEnabled,
             PathBudget = repathBudget,
-            PathRequests = pendingRepathOrder.Select(id => pendingRepathGoals.TryGetValue(id, out var goal) ? new SavedPathRequest(id, goal.X, goal.Y) : new SavedPathRequest(id, null, null)).ToList(),
+            PathRequests = pendingRepathOrder.Select(id => pendingRepathGoals.TryGetValue(id, out var goal) ? new SavedPathRequest(id, goal.X, goal.Y, retainedRouteRefresh.Contains(id)) : new SavedPathRequest(id, null, null, retainedRouteRefresh.Contains(id))).ToList(),
+            EightWayRoutes = EightWayRoutes,
             AdaptiveParticipantLayout = AdaptiveParticipantLayout,
             FastProduction = FastProduction,
             ExpandingBuildArea = ExpandingBuildArea,
@@ -93,6 +94,7 @@ public sealed partial class Simulation
             VehicleFootprints = s.VehicleFootprints,
             PrismTechnology = s.PrismTechnology,
             ParticipantRulesRevision = s.ParticipantRulesRevision,
+            EightWayRoutes = s.EightWayRoutes ?? EightWayMovement,
             Difficulty = s.Difficulty,
             Time = s.Time,
             directorAt = s.DirectorAt,
@@ -164,6 +166,8 @@ public sealed partial class Simulation
                 // original session had already waited, so a loaded game cannot report a wait it never had.
                 if (request.X is int x && request.Y is int y)
                     sim.pendingRepathGoals[request.Id] = (x, y, sim.Time);
+                if (request.Retained)
+                    sim.retainedRouteRefresh.Add(request.Id);
             }
         }
 

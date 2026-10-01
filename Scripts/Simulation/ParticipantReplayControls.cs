@@ -57,6 +57,13 @@ public sealed partial class Simulation
     {
         building.RepairEnabled=enabled;RecordParticipantControl(building,"repair-setting",enabled?1:0);
     }
+    public bool SetPlayerProductionHold(Unit building,bool held,out string message)
+    {
+        message=GameText.T("Nothing is in production there.");
+        if(!Rules.ProductionHold||Finished||!building.Alive||!building.Building||building.Queue.Count==0||building.ProductionHeld==held)return false;
+        building.ProductionHeld=held;RecordParticipantControl(building,"hold-production",held?1:0);
+        message=GameText.T(held?"Production on hold.":"Production resumed.");return true;
+    }
     public bool SetPlayerRally(Unit building,Vector2 point,out string message)
     {
         bool accepted;

@@ -38,6 +38,7 @@ internal interface IBattleUnitArt
     void DrawStationaryArmor(Unit unit,Vector2 point,Color color);
     void DrawSignalFocus(Unit unit,Vector2 point,Color color);
     void DrawWreck(Vector2 point);
+    bool DrawInfantryCorpse(Unit unit,Vector2 point);
 }
 
 /// <summary>按稳定顺序提交单位绘制并处理遮挡与覆盖层。</summary>
@@ -62,7 +63,7 @@ internal sealed class BattleRenderer
     /// <summary>集中处理单位排序与绘制提交，覆盖层在其既定阶段绘制以维持遮挡关系。</summary>
     public void DrawUnits(IEnumerable<Unit> units,CanvasItem canvas,BattleCameraTransform camera,
         Vector2 screenSize,IReadOnlySet<int> selected,int localOwner,IBattleUnitArt art,FrameMetrics metrics,
-        ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays)
+        ICollection<Rect2> buildingLabelObstacles,ICollection<(Unit Unit,Vector2 Position,Color Color)> healthOverlays,int hovered=-1)
     {
         // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
         var mobileDrawViewport=new Rect2(Vector2.Zero,screenSize).Grow(256*camera.Zoom);
@@ -81,6 +82,7 @@ internal sealed class BattleRenderer
             var p=art.UnitScreen(u);
             if(!u.Building&&!mobileDrawViewport.HasPoint(camera.Transform(p)))continue;
             var color=art.ParticipantColor(u.Team);
+            if(!u.Alive&&art.DrawInfantryCorpse(u,p))continue;
             if(!u.Alive){art.DrawWreck(p);canvas.DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
             long unitStarted=metrics.profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
             long unitAllocatedBefore=metrics.profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
@@ -112,7 +114,8 @@ internal sealed class BattleRenderer
             else metrics.missingBodyRenderers?.Add(u.Kind);
 
             if(u.Building)art.DrawBuildingActivity(u,p);
-            if(u.Hp<u.MaxHp||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
+            // Damaged, hovered, or selected (every building, mobile units while the selection stays small).
+            if(u.Hp<u.MaxHp||u.Id==hovered||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));
             if(metrics.profileUnitDrawing)
             {

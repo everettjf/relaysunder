@@ -1,4 +1,4 @@
-// DestructionDrawing.cs — 绘制可复用的摧毁闪光、烟尘与冲击环。
+// DestructionDrawing.cs — 绘制可复用的摧毁闪光、烟尘与冲击环，并叠加 Blender 渲染的爆炸逐帧（ExplosionFlipbook）。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：Draw。
@@ -8,6 +8,21 @@ using Godot;
 using System;
 using System.Collections.Generic;
 namespace SignalFront;
+/// <summary>Blender-rendered fireball-to-smoke flipbook (tools/render_effects.py); frames run left to right, top to bottom.</summary>
+public sealed record ExplosionFlipbook(Texture2D Texture,int Frames,int Columns,int FramePixels,float Duration,Vector2 GroundPivot)
+{
+    public static ExplosionFlipbook? Load(string directory)
+    {
+        if(!FileAccess.FileExists(directory+"explosion-v1.json")||!ResourceLoader.Exists(directory+"explosion-v1.png"))return null;
+        using var document=System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(directory+"explosion-v1.json"));
+        var root=document.RootElement;var pivot=root.GetProperty("groundPivot");
+        var texture=GD.Load<Texture2D>(directory+"explosion-v1.png");
+        int frames=root.GetProperty("frames").GetInt32(),columns=root.GetProperty("columns").GetInt32(),pixels=root.GetProperty("framePixels").GetInt32();
+        if(texture==null||frames<1||columns<1||texture.GetSize()!=new Vector2(columns*pixels,(frames+columns-1)/columns*pixels))
+            throw new InvalidOperationException("Invalid explosion flipbook");
+        return new(texture,frames,columns,pixels,root.GetProperty("duration").GetSingle(),new(pivot[0].GetSingle(),pivot[1].GetSingle()));
+    }
+}
 /// <summary>绘制可复用的摧毁闪光、烟尘与冲击环。</summary>
 public static class DestructionDrawing
 {
@@ -15,7 +30,7 @@ public static class DestructionDrawing
     // Shared scratch is confined to the Godot game thread, including the encyclopedia preview.
     private static readonly Vector2[] shockOutline=new Vector2[25];
     public static float SmokeDuration(Kind kind)=>kind is Kind.Wisp or Kind.Hornet?1.15f:kind==Kind.Kestrel?1.6f:Duration;
-    public static void Draw(CanvasItem canvas,Destruction effect,Vector2 point,float age,float zoom=1,float smokeStrength=1,int particles=5,Texture2D? smokeTexture=null)
+    public static void Draw(CanvasItem canvas,Destruction effect,Vector2 point,float age,float zoom=1,float smokeStrength=1,int particles=5,Texture2D? smokeTexture=null,ExplosionFlipbook? flipbook=null)
     {
         if(age<0||age>=Duration)return;
         bool lightDrone=effect.Kind is Kind.Wisp or Kind.Hornet;
@@ -53,6 +68,16 @@ public static class DestructionDrawing
             var debris=point+new Vector2(MathF.Cos(angle),MathF.Sin(angle)*.55f)*size*spread;
             debris.Y-=MathF.Sin(Math.Min(age/.7f,1)*MathF.PI)*size*.45f;
             canvas.DrawLine(debris,debris+new Vector2(4,-2)*zoom,new Color(.75f,.62f,.40f,fade),2*zoom,true);
+        }
+        // The rendered fireball carries the body of the blast; the procedural flash stays as its bright core.
+        if(flipbook!=null&&age<flipbook.Duration)
+        {
+            int frame=Math.Clamp((int)(age/flipbook.Duration*flipbook.Frames),0,flipbook.Frames-1);
+            float side=size*(lightDrone?3.2f:4.6f);
+            var origin=point-flipbook.GroundPivot*side;
+            canvas.DrawTextureRectRegion(flipbook.Texture,new Rect2(origin,Vector2.One*side),
+                new Rect2(new Vector2(frame%flipbook.Columns,frame/flipbook.Columns)*flipbook.FramePixels,Vector2.One*flipbook.FramePixels),
+                new Color(1,1,1,Math.Min(1,smokeStrength*1.4f)));
         }
         if(age<.28f)
         {

@@ -30,6 +30,8 @@ parser.add_argument('--samples', type=int, default=24)
 parser.add_argument('--output-root', type=Path, help='stage candidate Factions assets outside the live asset tree')
 parser.add_argument('--static', action='store_true',
     help='render one unrotated dimetric frame and crop it to a structure sprite')
+parser.add_argument('--animation', action='store_true',
+    help='infantry only: render walk, fire and death frames for every direction into anim-atlas-v1.png')
 parser.add_argument('--aspect', default='1:1',
     help='width:height the static sprite is padded to, matching the game rectangle it is drawn into')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
@@ -1175,6 +1177,86 @@ if args.static:
         'groundPivot':[(width*ground.x-x0)/wide,1-(height*ground.y-y0)/high],
         'weaponPivot':[(width*weapon.x-x0)/wide,1-(height*weapon.y-y0)/high]},indent=2)+'\n')
     print('TANK_RENDER_OK '+args.faction,flush=True)
+    sys.exit(0)
+
+if args.animation:
+    # Infantry animation: the same model, split at the hips and waist and posed per frame. Legs are rigid and
+    # swing from the hip, the upper body leans, recoils and carries the weapon, and a fall pivot behind the heels
+    # tips the whole soldier backwards for the death frames. Frames per direction:
+    #   0-5 walk cycle (0 is the neutral standing pose), 6-7 fire (flash, then recoil), 8-11 fall.
+    import numpy as np
+    if args.unit not in ('Infantry','Rocket'):raise ValueError('--animation supports Infantry and Rocket')
+    root=parents['body']
+    def pivot(name,location,parent):
+        empty=bpy.data.objects.new(name,None);scene.collection.objects.link(empty)
+        empty.parent=parent;empty.location=location;return empty
+    fall=pivot('Fall pivot',(-.35,0,0),root)
+    hips={-1:pivot('Hip R',(.35-.03,-.21,1.12),fall),1:pivot('Hip L',(.35-.03,.21,1.12),fall)}
+    waist=pivot('Waist',(.35-.03,0,1.20),fall)
+    def attach(obj,holder,origin):
+        location=obj.location.copy()
+        obj.parent=holder;obj.location=location-Vector(origin)
+    for obj in [o for o in bpy.data.objects if o.type=='MESH' and o.parent==root]:
+        z=obj.location.z;y=obj.location.y
+        if z<1.10 and abs(y)>.05:attach(obj,hips[1 if y>0 else -1],(-.03,.21 if y>0 else -.21,1.12))
+        elif z>=1.28:attach(obj,waist,(-.03,0,1.20))
+        else:attach(obj,fall,(-.35,0,0))
+    flash_mat=material('Muzzle flash',(1.0,.62,.18),0,.4,28)
+    flashes=[]
+    muzzle=(1.33,-.30,1.72) if args.unit=='Rocket' else (1.32,-.10,1.43)
+    points=[muzzle]+([(-.55,-.30,1.72)] if args.unit=='Rocket' else [])
+    for point in points:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=point)
+        flash=bpy.context.object;flash.scale=(.26,.16,.16) if point==muzzle else (.34,.22,.22)
+        flash.name='Muzzle flash';flash.data.materials.append(flash_mat)
+        attach(flash,waist,(-.03,0,1.20));flashes.append(flash)
+    def pose(frame):
+        for hip in hips.values():hip.rotation_euler=(0,0,0)
+        waist.rotation_euler=(0,0,0);fall.rotation_euler=(0,0,0);fall.location=(-.35,0,0)
+        for flash in flashes:flash.hide_render=True
+        if frame<6:
+            phase=frame/6*math.tau
+            swing=.52*math.sin(phase)
+            hips[1].rotation_euler[1]=swing;hips[-1].rotation_euler[1]=-swing
+            if frame>0:
+                waist.rotation_euler[1]=.10;waist.rotation_euler[0]=.03*math.sin(phase)
+                fall.location=(-.35,0,-.05*abs(math.sin(phase)))
+        elif frame<8:
+            recoil=.13 if frame==6 else .06
+            waist.rotation_euler[1]=-recoil
+            for flash in flashes:flash.hide_render=frame!=6
+        else:
+            t=(frame-7)/4
+            fall.rotation_euler[1]=-1.52*t*t
+            hips[1].rotation_euler[1]=.25*t;hips[-1].rotation_euler[1]=-.1*t
+            waist.rotation_euler[1]=-.35*t
+    frames=12;size=args.size
+    atlas=np.zeros((args.directions*size,frames*size,4),dtype=np.float32)
+    for direction in range(args.directions):
+        root.rotation_euler[2]=math.pi/2-direction*math.tau/args.directions
+        for frame in range(frames):
+            pose(frame)
+            scene.render.filepath=str(scratch/f'anim-{direction:02}-{frame:02}.png')
+            bpy.ops.render.render(write_still=True)
+            image=bpy.data.images.load(scene.render.filepath,check_existing=False)
+            rgba=np.array(image.pixels[:],dtype=np.float32).reshape(size,size,4)
+            bpy.data.images.remove(image)
+            # Blender rows are bottom-up; atlas row 0 (direction 0) is the top of the PNG.
+            row=args.directions-1-direction
+            atlas[row*size:(row+1)*size,frame*size:(frame+1)*size]=rgba
+        print(f'INFANTRY_ANIMATION_DIRECTION {args.faction} {args.unit} {direction}',flush=True)
+    pose(0)
+    out=bpy.data.images.new('anim atlas',width=frames*size,height=args.directions*size,alpha=True)
+    out.alpha_mode='STRAIGHT';out.pixels[:]=atlas.ravel()
+    out.filepath_raw=str(output/'anim-atlas-v1.png');out.file_format='PNG';out.save()
+    bpy.ops.wm.save_as_mainfile(filepath=str(source_dir/(args.unit.lower()+'-animation-source-v1.blend')))
+    (output/'anim-atlas-v1.json').write_text(json.dumps({'version':1,'faction':args.faction,'unit':args.unit,
+        'directions':args.directions,'framesPerDirection':frames,'framePixels':size,'logicalFrameSize':70,
+        'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY','projectionYRatio':.57,
+        'clips':{'walk':[0,6],'fire':[6,2],'death':[8,4]},
+        'layout':'one row per direction, one column per frame',
+        'source':'tools/render_faction_tanks.py --animation','renderer':'Blender Cycles CPU','samples':args.samples},indent=2)+'\n')
+    print('INFANTRY_ANIMATION_OK '+args.faction+' '+args.unit,flush=True)
     sys.exit(0)
 
 # Frames retain a common ground pivot, so hull and independently aimed turret align.

@@ -22,7 +22,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 23)
+        if (s.ParticipantRulesRevision is < 0 or > 24)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");
@@ -252,6 +252,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
                     || !Fin(u.HarvestRadius)
                     || u.HarvestRadius < 0
                     || !Point(u.GuardOrigin)
+                    || !Fin(u.Experience) || u.Experience < 0 || u.Experience > 10_000_000
                     || !Fin(u.AlertUntil) || u.AlertUntil<0 || !Fin(u.AlertOrigin.X) || !Fin(u.AlertOrigin.Y)
                     || (u.AlertUntil>0&&!Point(u.AlertOrigin))
                     || u.Cargo is < 0 or > 200
@@ -352,6 +353,8 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     private void ValidateWorld()
     {
         if (s.Teams.Any(e => e == null
+            || e.LaneKind != null && (e.LaneKind.Length != 2 || e.LaneKind.Any(k => k != -1 && (!Enum.IsDefined((Kind)k) || !Content.Buildings.Contains((Kind)k) || Simulation.StructureLane((Kind)k) != Array.IndexOf(e.LaneKind, k))))
+            || e.LaneRemaining != null && (e.LaneRemaining.Length != 2 || e.LaneRemaining.Any(r => !Fin(r) || r < 0 || r > 600))
             || !Fin(e.Credits)
             || e.Credits < 0
             || !Enum.IsDefined(e.Faction)

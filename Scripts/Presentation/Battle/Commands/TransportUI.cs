@@ -72,7 +72,7 @@ public partial class Main
     private void DrawLifter(Unit u,Vector2 p,Color color)
     {
         var body=new Color("d2c6ac");var dark=new Color("29383e");
-        var nose=new Vector2(u.Facing.X-u.Facing.Y,(u.Facing.X+u.Facing.Y)*.57f).Normalized();
+        var nose=new Vector2(VisualFacing(u).X-VisualFacing(u).Y,(VisualFacing(u).X+VisualFacing(u).Y)*.57f).Normalized();
         var side=new Vector2(-nose.Y,nose.X);
         Vector2 P(float x,float y)=>p+nose*x+side*y;
         DrawColoredPolygon(new[]{P(18,0),P(12,-5),P(-12,-5),P(-17,-3),P(-17,3),P(-12,5),P(12,5)},dark);

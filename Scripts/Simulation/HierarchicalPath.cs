@@ -239,7 +239,7 @@ public sealed partial class Simulation
             if(HpaLastFallback.Length==0)HpaLastFallback="validation-failed";
             return FindPath(from,to,false,null);
         }
-        if(EightWayMovement)SmoothPath(result,false);
+        if(EightWayRoutes)SmoothPath(result,false);
         return result;
     }
     // A* over the entrance graph. The start cell is a real node so the backward walk from the goal ends on
@@ -384,7 +384,7 @@ public sealed partial class Simulation
         int cells=hpaClusterColumns*hpaClusterRows*HpaClusterSize*HpaClusterSize;
         if(hpaLocalQueue.Length<cells)hpaLocalQueue=new int[cells];
         int visit=++hpaLocalVisit;
-        if(!EightWayMovement)
+        if(!EightWayRoutes)
         {
             // The breadth-first search this has always used: with unit step costs it is optimal, and it is kept
             // verbatim so the default route is the one the shipped balance was measured against.

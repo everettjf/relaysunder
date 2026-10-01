@@ -71,6 +71,7 @@ public partial class Main
         if(!running||sim.Finished)return;
         if(paused&&e is InputEventMouseButton resumeClick&&resumeClick.Pressed&&resumeClick.ButtonIndex==MouseButton.Left&&PauseResumeBounds.HasPoint(resumeClick.Position))
         {TogglePause();return;}
+        if(!paused&&BuildingModeInput(e))return;
         if(CameraInput(e))return;
         if(ParticipantSpectatorInput(e))return;
         if(paused&&e is InputEventKey resumeKey&&resumeKey.Pressed&&!resumeKey.Echo&&resumeKey.Keycode==Key.Pause)
@@ -104,8 +105,12 @@ public partial class Main
             if(k.Keycode==Key.X)ScatterOrder();
             if(k.Keycode==Key.A)BeginGroundTarget(true);
             if(k.Keycode==Key.M)BeginGroundTarget(false);
+            if(k.Keycode==Key.Z)ToggleBuildingCursorMode(BuildingCursorMode.Sell);
+            if(k.Keycode==Key.C)ToggleBuildingCursorMode(BuildingCursorMode.Repair);
             if(k.Keycode>=Key.Key0&&k.Keycode<=Key.Key9)
-                UseControlGroup(k.Keycode==Key.Key0?9:(int)k.Keycode-(int)Key.Key1,k.CtrlPressed||k.MetaPressed,Time.GetTicksMsec());
+                UseControlGroup(k.Keycode==Key.Key0?9:(int)k.Keycode-(int)Key.Key1,k.CtrlPressed||k.MetaPressed,Time.GetTicksMsec(),k.ShiftPressed&&!(k.CtrlPressed||k.MetaPressed));
+            if(k.Keycode==Key.E)SelectSameType();
+            if(k.Keycode is Key.F2 or Key.F3 or Key.F4)UseCameraBookmark((int)k.Keycode-(int)Key.F1+1,k.CtrlPressed||k.MetaPressed);
         }
         if(paused)return;
         if(e is InputEventMouseMotion mm){mouse=mm.Position;}
@@ -123,12 +128,19 @@ public partial class Main
                 {
                     bool sameTypeSelection=false;
                     int previousSelection=selected.Count==1?selected.First():-1;
-                    dragging=false;selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
+                    dragging=false;
                     var rect=new Rect2(dragStart,b.Position-dragStart).Abs();
                     var candidates=sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive);
+                    // Classic scheme: with a selection, a plain left click is an order, not a new selection.
+                    if(rect.Size.Length()<=8&&LeftClickOrder(b,candidates))return;
+                    selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
                     if(rect.Size.Length()>8)
                     {
-                        foreach(var u in candidates.Where(u=>!u.Building&&rect.Intersects(UnitSelectionBounds(u),true)))selected.Add(u.Id);
+                        var boxed=candidates.Where(u=>!u.Building&&rect.Intersects(UnitSelectionBounds(u),true)).ToList();
+                        // A band box around an army leaves the harvesters working: they join only when the box
+                        // holds nothing else, so sweeping over a refinery never drags miners into a fight.
+                        if(boxed.Any(u=>u.Kind!=Kind.Harvester))boxed.RemoveAll(u=>u.Kind==Kind.Harvester);
+                        foreach(var u in boxed)selected.Add(u.Id);
                         ShowSelectionFeedback(Loc.F("Units selected: {0}",selected.Count));
                     }
                     else
@@ -149,10 +161,37 @@ public partial class Main
             }
             if(b.ButtonIndex==MouseButton.Right&&!b.Pressed)
             {
-                if(rightClickReady)IssueBattleOrder(SurfaceUnproject(b.Position),b,false);
+                if(rightClickReady)
+                {
+                    if(leftClickOrders){selection.ClearTargets();selection.OfficeId=-1;PlayCue("click");}
+                    else IssueBattleOrder(SurfaceUnproject(b.Position),b,false);
+                }
                 rightClickReady=false;
             }
         }
+    }
+    private bool leftClickOrders;
+    // Left-click scheme only: a click that is not on one of the player's own units orders the selected troops
+    // (move, attack, board, garrison, capture, harvest) or sets the selected producer's rally point. Clicking an
+    // own unit still selects it; Shift on the ground queues the order.
+    private bool LeftClickOrder(InputEventMouseButton b,System.Collections.Generic.IEnumerable<Unit> own)
+    {
+        if(!leftClickOrders||b.AltPressed)return false;
+        bool troops=selected.Any(id=>sim.Get(id) is {Alive:true,Building:false} u&&u.Team==LocalOwner);
+        var hit=PickBattleUnit(own,b.Position);
+        if(troops)
+        {
+            if(hit!=null&&!(hit.Kind==Kind.Lifter&&!selected.Contains(hit.Id)))return false;
+            // Shift queues the order exactly like Shift + right click in the default scheme.
+            IssueBattleOrder(SurfaceUnproject(b.Position),b,false);
+            return true;
+        }
+        if(hit==null&&SelectedBuilding() is {} factory&&IsProductionBuilding(factory)&&factory.Ready&&PickOffice(b.Position)==null)
+        {
+            battle.Commands.Execute(new RallyCommand(LocalOwner,factory.Id,SurfaceUnproject(b.Position)),out lastEvent);
+            PlayCue("click");return true;
+        }
+        return false;
     }
     private void HandleReplayPlaybackInput(InputEvent e)
     {

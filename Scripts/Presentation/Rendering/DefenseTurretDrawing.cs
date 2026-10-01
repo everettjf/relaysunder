@@ -16,22 +16,23 @@ public partial class Main
         facing=facing.Normalized();if(facing.LengthSquared()<.1f)facing=Vector2.Right;
         return new((facing.X-facing.Y)*30,(facing.X+facing.Y)*30*.57f-39);
     }
-    private static bool TurretGunHit(Unit unit,Vector2 point)
+    private static bool TurretGunHit(Vector2 facing,Vector2 point)
     {
         var pivot=new Vector2(0,-37);
-        return point.DistanceSquaredTo(pivot)<225||point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,pivot,TurretMuzzleOffset(unit.Facing)))<=25;
+        return point.DistanceSquaredTo(pivot)<225||point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,pivot,TurretMuzzleOffset(facing)))<=25;
     }
     private void DrawDefenseTurret(Unit unit,Vector2 origin,Color team,Color tint)
-        =>DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint*NightUnitLight);
-    internal static void DrawDefenseTurretArt(CanvasItem canvas,Texture2D platform,Unit unit,Vector2 origin,Color team,Color tint)
+        =>DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint*NightUnitLight,VisualFacing(unit));
+    internal static void DrawDefenseTurretArt(CanvasItem canvas,Texture2D platform,Unit unit,Vector2 origin,Color team,Color tint,Vector2? drawnFacing=null)
     {
         canvas.DrawTextureRect(platform,new Rect2(origin+new Vector2(-42,-62),new Vector2(84,84)),false,tint);
-        var forward=unit.Facing.Normalized();if(forward.LengthSquared()<.1f)forward=Vector2.Right;
+        var facing=drawnFacing??unit.Facing;
+        var forward=facing.Normalized();if(forward.LengthSquared()<.1f)forward=Vector2.Right;
         var side=new Vector2(-forward.Y,forward.X);
         Vector2 P(float x,float y,float height=0)
         {var v=forward*x+side*y;return origin+new Vector2(v.X-v.Y,(v.X+v.Y)*.57f-30-height);}
         Color Shade(string hex)=>new Color(hex)*tint;
-        var muzzle=origin+TurretMuzzleOffset(unit.Facing);
+        var muzzle=origin+TurretMuzzleOffset(facing);
         // One turret design, three parameter sets. The painted pad underneath is the shared sprite and stays
         // untouched; the rotating head is drawn from the same housing routine, the same wall/cap palette and
         // the same detail vocabulary (vent slots, team stripe, pale status dot) for every faction. Only the

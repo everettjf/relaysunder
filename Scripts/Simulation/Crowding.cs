@@ -70,7 +70,37 @@ public sealed partial class Simulation
             if(unit==null)continue;
             slots[unit.Id]=candidate;remaining.Remove(unit);if(remaining.Count==0)break;
         }
+        if(Rules.ResponsiveMovement)FillFormationFromFarSide(units,center,slots);
         return slots;
+    }
+    // Revision 24. The nearest unit used to take the slot nearest the click, so the front of the column parked in
+    // the middle and everyone behind it had to find a way around parked hulls - which the body-aware planner treats
+    // as 1.85-tile discs, sealing the inner slots once the outer ring filled. Twenty tanks crossing open ground
+    // left fourteen circling after fifty seconds. The same set of slots is now handed out so that the first to
+    // arrive take the far rows and later arrivals fill in behind, matched left-to-right within each row so paths
+    // do not cross. Any pairing the terrain cannot route falls back to the original assignment.
+    private void FillFormationFromFarSide(Unit[] units,Vector2 center,Dictionary<int,Vector2> slots)
+    {
+        var ground=units.Where(u=>slots.ContainsKey(u.Id)&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToArray();
+        if(ground.Length<2)return;
+        var centroid=Vector2.Zero;foreach(var unit in ground)centroid+=unit.Position;centroid/=ground.Length;
+        var travel=center-centroid;
+        if(travel.LengthSquared()<1)return;
+        travel=travel.Normalized();var across=new Vector2(-travel.Y,travel.X);
+        var arrival=ground.OrderBy(u=>u.Position.DistanceSquaredTo(center)).ThenBy(u=>u.Id).ToArray();
+        var places=ground.Select(u=>slots[u.Id]).OrderByDescending(p=>(p-center).Dot(travel)).ThenBy(p=>(p-center).Dot(across)).ThenBy(p=>p.X).ThenBy(p=>p.Y).ToArray();
+        int row=Math.Max(1,(int)MathF.Ceiling(MathF.Sqrt(ground.Length)));
+        var proposal=new Dictionary<int,Vector2>();
+        for(int start=0;start<ground.Length;start+=row)
+        {
+            int count=Math.Min(row,ground.Length-start);
+            var rowUnits=arrival.Skip(start).Take(count).OrderBy(u=>(u.Position-center).Dot(across)).ThenBy(u=>u.Id).ToArray();
+            var rowPlaces=places.Skip(start).Take(count).OrderBy(p=>(p-center).Dot(across)).ThenBy(p=>p.X).ThenBy(p=>p.Y).ToArray();
+            for(int i=0;i<count;i++)proposal[rowUnits[i].Id]=rowPlaces[i];
+        }
+        foreach(var unit in ground)
+            if(Cell(unit.Position)!=Cell(proposal[unit.Id])&&FindPath(unit.Position,proposal[unit.Id]).Count==0)return;
+        foreach(var (id,place) in proposal)slots[id]=place;
     }
     internal bool BodyAwareRoute(Unit unit)=>Rules.ProductionSpacing&&unit.Source=="Rally"||
         Rules.BattleUsability&&unit.Source=="Player"&&unit.Action is "move" or "advance";
@@ -119,7 +149,32 @@ public sealed partial class Simulation
             var candidate=unit.Position+step.Rotated(angle);
             if(Clear(candidate))return candidate;
         }
+        if(Rules.ResponsiveMovement)YieldTo(unit,step);
         return unit.Position;
+    }
+    // Revision 24: an idle friendly vehicle directly ahead of a blocked mover slides aside, away from the mover's
+    // line, by at most the mover's own step. The mover waits this tick and passes on the next. Units in combat,
+    // deployed artillery and anything with a route of its own are never displaced; the order is by id, so the
+    // result is deterministic.
+    private void YieldTo(Unit mover,Vector2 step)
+    {
+        if(step.LengthSquared()<1e-8f)return;
+        var heading=step.Normalized();
+        foreach(var other in nearbyTraffic.OrderBy(u=>u.Id))
+        {
+            if(other==mover||other.Team!=mover.Team||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=mover.Seaborne)continue;
+            if(other.Path.Count>0||PathPending(other)||other.Target>=0||other.Deployed>0||other.CurrentAction is not UnitAction.Hold)continue;
+            var offset=other.Position-mover.Position;
+            float reach=BodyRadius(mover)+BodyRadius(other)+.2f;
+            if(offset.LengthSquared()>reach*reach||offset.Dot(heading)<=0)continue;
+            float side=heading.Cross(offset)>=0?1:-1;
+            var aside=new Vector2(-heading.Y,heading.X)*side;
+            float amount=Math.Max(step.Length(),.03f);
+            var next=other.Position+(aside*.8f+heading*.2f).Normalized()*amount;
+            if(!CanMoveTo(other,next)){next=other.Position-aside*amount;if(!CanMoveTo(other,next))continue;}
+            other.Position=next;
+            return;
+        }
     }
     private readonly HashSet<int> trafficMovers=new();
     private readonly HashSet<Vector2I> crowdBuildingCells=new();

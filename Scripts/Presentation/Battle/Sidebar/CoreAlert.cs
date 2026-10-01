@@ -77,6 +77,6 @@ public partial class Main
         coreAlertButton.Visible=!sim.Finished&&(damaged||homeThreat!=HomeThreat.None);
         coreAlertButton.Text=damaged?Loc.T("CORE UNDER ATTACK / Locate"):DefenseGuidance.Heading(homeThreat);
         coreAlertButton.TooltipText=homeThreat!=HomeThreat.None?DefenseGuidance.Counter(homeThreat):Loc.T("Your command core is taking damage. Click to center the battlefield on it.");
-        if(sound&&!BattleSuspended)PlayCue("warning");
+        if(sound&&!BattleSuspended){PlayCue("warning");Announce("base_attack",sound:false);}
     }
 }
