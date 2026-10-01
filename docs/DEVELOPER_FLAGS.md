@@ -194,7 +194,7 @@ Flags: 321.
 | `--participant-load-recording-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | not described in prose yet |
 | `--participant-lobby-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `Scripts/Presentation/Lobby/ModelProviderUI.cs` | dotnet build、完整 --self-test、--participant-lobby-audit 与严格双语检查是本次代码门槛。自测使用伪造响应证明 Jev 对 Laya 的两个会话分别只操作自己的席位，并验证席位/模型类型经过存档恢复。原生大厅审计覆盖六行、中文/英文、点击地图号码交换出生点、人类位于 2 号席位的选择/视角、纯 AI 观战与回放… |
 | `--participant-provider-live` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
-| `--participant-replay-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | --participant-replay-audit 原生审计覆盖 F6 录制路径、文件往返、播放、最后一帧禁用、跳转及结束验证。临时回放在审计后删除。 |
+| `--participant-replay-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `Scripts/Presentation/Lobby/ModelProviderUI.cs` | --participant-replay-audit 原生审计覆盖 F6 录制路径、文件往返、播放、最后一帧禁用、跳转及结束验证。临时回放在审计后删除。 |
 | `--participant-stress-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | 无头 CPU 对照入口 --participant-stress-audit：六方分别 32/64 移动单位，120 步预热后测量 1800 步；可追加 --stress-linear-targets 使用诊断专用的原全场候选扫描，与默认空间邻域选敌比较。两种模式均维护相同索引以隔离候选查询差异，结果包含模式、世界哈希与伤害；不能将 CPU 用时换算成已验证… |
 | `--path` | `tools/verify_release.py` | not described in prose yet |
 | `--pause-on-destruction` | `Scripts/Main.cs` | run-macos.command now forwards quoted arguments. Added explicit developer --pause-on-destruction to pause once at the first witnessed visible combat destruction. It does not affect… |
