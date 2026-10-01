@@ -65,7 +65,21 @@ public partial class Main
             if(nearestSite.Owner!=LocalOwner)throw new Exception("The engineer did not capture the tech site");
             for(int i=0;i<4;i++)await Frame();
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-engineer-captured");
-            _=helper;
+            // Revision 27: a bonus crate beside the helper, then the helper rolls over it.
+            if(sim.Rules.BonusCrates)
+            {
+                var crateSpot=helper.Position+new Vector2(2,0);
+                var crate=new Crate(Simulation.CrateIdBase+999,CrateKind.Money,crateSpot);sim.Crates.Add(crate);
+                for(int i=0;i<6;i++)await Frame();
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-crate");
+                float creditsBefore=sim.Teams[LocalOwner].Credits;
+                battle.Commands.Execute(new PlayerUnitOrder(LocalOwner,helper.Id,UnitAction.Move,-1,crateSpot,"Take crate"),out _);
+                float crateSent=sim.Time;
+                while(sim.Crates.Contains(crate)&&sim.Time-crateSent<8)await Frame();
+                if(sim.Crates.Contains(crate)||sim.Teams[LocalOwner].Credits<creditsBefore+Simulation.CrateMoney)throw new Exception("The infantry did not take the crate");
+                for(int i=0;i<12;i++)await Frame();
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"control-feel-crate-taken");
+            }
             camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             // One real right click (press and release through the viewport, as the OS delivers them) must move
             // the selection: no second click, no waiting.

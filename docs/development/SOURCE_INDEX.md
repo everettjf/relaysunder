@@ -252,6 +252,7 @@
 | [Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs](../../Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs) | 检查合成语音非静音、不削顶、可复现且各族群可区分 | Run |
 | [Scripts/Diagnostics/Tests/RadarAndOreTests.cs](../../Scripts/Diagnostics/Tests/RadarAndOreTests.cs) | 验证雷达站与电力对地图的影响、矿藏再生及旧规则、存档与回放隔离 | Run |
 | [Scripts/Diagnostics/Tests/EngineerTests.cs](../../Scripts/Diagnostics/Tests/EngineerTests.cs) | 验证工程师占领与修理、科技设施放置与收益、电脑工程师及旧规则、存档与回放隔离 | Run |
+| [Scripts/Diagnostics/Tests/CrateTests.cs](../../Scripts/Diagnostics/Tests/CrateTests.cs) | 验证奖励箱的定时掉落、确定性位置、四种奖励、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -375,6 +376,7 @@
 | [Scripts/Presentation/Battle/World/NavalMovementView.cs](../../Scripts/Presentation/Battle/World/NavalMovementView.cs) | 缓存分块水面、按视口更新波纹并绘制舰艇几何 | PrepareWaterGeometry、DrawWater、FrigateHullTriangles、DrawFrigate |
 | [Scripts/Presentation/Battle/World/RelayView.cs](../../Scripts/Presentation/Battle/World/RelayView.cs) | 绘制中继站、占领反馈和加时提示 | DrawOvertimeBanner、DrawRelay |
 | [Scripts/Presentation/Battle/World/TechSiteView.cs](../../Scripts/Presentation/Battle/World/TechSiteView.cs) | 绘制和拾取科技设施，处理工程师占领与修理命令 | DrawTechSites、EngineerTargetAt、TryEngineerOrder |
+| [Scripts/Presentation/Battle/World/CrateView.cs](../../Scripts/Presentation/Battle/World/CrateView.cs) | 绘制可见奖励箱与拾取飘字 | DrawCrates |
 | [Scripts/Presentation/Battle/World/SiegeView.cs](../../Scripts/Presentation/Battle/World/SiegeView.cs) | 连接攻城演练界面并绘制炮击警告 | UpdateSiegeDrill、StartSiegeDrill、DrawSiegeWarnings |
 | [Scripts/Presentation/Battle/World/VisionView.cs](../../Scripts/Presentation/Battle/World/VisionView.cs) | 绘制战争迷雾并更新小地图可见区域 | DrawSmoothFog、DrawFogSurround、DrawFogAndMinimap、MinimapVisibility |
 | [Scripts/Presentation/Camera/BattleCameraTransform.cs](../../Scripts/Presentation/Camera/BattleCameraTransform.cs) | 集中定义战场投影、反投影和初始缩放 | Unproject、Clamp、ZoomAt |
@@ -550,6 +552,7 @@
 | [Scripts/Simulation/ReadyStructures.cs](../../Scripts/Simulation/ReadyStructures.cs) | 红警式侧栏建造：先付费建成，就绪后放置（revision 24） | StructureLane、PrepareStructure、PlaceStructure、CancelPreparedStructure |
 | [Scripts/Simulation/RadarAndOre.cs](../../Scripts/Simulation/RadarAndOre.cs) | revision 25：雷达站决定玩家战场地图，矿藏按品位再生 | RadarOnline、OreCapacity、RegrowOre |
 | [Scripts/Simulation/TechSites.cs](../../Scripts/Simulation/TechSites.cs) | revision 26：工程师占领或修理建筑，中立油井与野战医院 | PlaceTechSites、TickEngineers、TickTechSites、TickComputerEngineers |
+| [Scripts/Simulation/Crates.cs](../../Scripts/Simulation/Crates.cs) | revision 27：确定性掉落的奖励箱与地面单位拾取 | TickCrates、SpawnCrate、CollectCrate |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |

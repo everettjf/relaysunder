@@ -22,7 +22,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 26)
+        if (s.ParticipantRulesRevision is < 0 or > 27)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");
@@ -356,6 +356,10 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             !Fin(t.X) || !Fin(t.Y) || t.Owner < -1 || t.Owner >= s.Teams.Length || t.Id < Simulation.TechSiteIdBase || t.Id >= Simulation.TechSiteIdBase + 1000) ||
             s.TechSites.Select(t => t.Id).Distinct().Count() != s.TechSites.Count))
             throw new InvalidDataException("Invalid tech sites.");
+        if (s.CratesSpawned < 0 || s.NextCrateTick < 0 || s.Crates != null && (s.Crates.Count > 16 || s.Crates.Any(c => c == null || !Enum.IsDefined((CrateKind)c.Kind) ||
+            !Fin(c.X) || !Fin(c.Y) || c.Id < Simulation.CrateIdBase || c.Id >= Simulation.CrateIdBase + 1000) ||
+            s.Crates.Select(c => c.Id).Distinct().Count() != s.Crates.Count))
+            throw new InvalidDataException("Invalid bonus crates.");
         if (s.Teams.Any(e => e == null
             || e.LaneKind != null && (e.LaneKind.Length != 2 || e.LaneKind.Any(k => k != -1 && (!Enum.IsDefined((Kind)k) || !Content.Buildings.Contains((Kind)k) || Simulation.StructureLane((Kind)k) != Array.IndexOf(e.LaneKind, k))))
             || e.LaneRemaining != null && (e.LaneRemaining.Length != 2 || e.LaneRemaining.Any(r => !Fin(r) || r < 0 || r > 600))

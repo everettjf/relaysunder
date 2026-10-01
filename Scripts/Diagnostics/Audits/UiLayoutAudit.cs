@@ -444,7 +444,7 @@ public partial class Main
             }
             UpdateEconomyUI();
             GD.Print("CATALOG_CONDITIONS_OK: producer, terrain, capacity and power conditions fit; full descriptions retained");
-            GD.Print("COMPACT_CATALOG_OK: two-column cards, thumbnail/text bounds, accessible descriptions");
+            GD.Print("COMPACT_CATALOG_OK: three-column cameo cards, thumbnail/text bounds, accessible descriptions");
             var unit=sim.Units.First(u=>u.Team==0&&!u.Building);selected.Add(unit.Id);UpdateEconomyUI();
             retreatPolicyButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
             if(unit.RetreatPolicy!=RetreatPolicy.Cautious||retreatPolicyButton.Text!="Retreat: 45%")throw new Exception("Policy button did not update unit and label");

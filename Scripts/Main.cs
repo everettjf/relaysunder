@@ -565,6 +565,7 @@ public partial class Main : Node2D, IBattleUnitArt
         DrawSelectedOrderPaths();
         DrawCommandFeedback();
         DrawTechSites();
+        DrawCrates();
         DrawRelay();
         DrawSiegeWarnings();
         DrawInterceptions();

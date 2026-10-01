@@ -13,10 +13,12 @@ namespace SignalFront;
 public partial class Main
 {
     // Use the full column width for readable art and names, with less vertical chrome.
-    private const float CatalogCardWidth=128f;
-    private const float CatalogColumnStep=134f;
-    private const float CatalogRowStep=82f;
-    private const float CatalogCardHeight=78f;
+    // Classic cameo grid: three picture-first tiles per row, so about twelve items show without scrolling.
+    private const int CatalogColumns=3;
+    private const float CatalogCardWidth=84f;
+    private const float CatalogColumnStep=88f;
+    private const float CatalogRowStep=76f;
+    private const float CatalogCardHeight=72f;
     // --paper-battle-hud is retired: every battle surface now shares the graphite theme.
     private Kind? placing;
     private Control buildList=null!,buildTab=null!,trainTab=null!,bottomHud=null!;
@@ -38,24 +40,24 @@ public partial class Main
         trainModeButton=ButtonAt(sidebar,"RECRUIT",new(149,108),new(131,26),()=>SelectCatalog(CatalogSection.Vehicles));
         buildTab=new Control{Position=new(12,140),Size=new(268,600),MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(buildTab);
         var buildScroll=new ScrollContainer{Size=new(268,596),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};buildTab.AddChild(buildScroll);
-        buildList=new Control{CustomMinimumSize=new(262,((Content.Buildings.Length+1)/2)*CatalogRowStep)};buildScroll.AddChild(buildList);
+        buildList=new Control{CustomMinimumSize=new(262,((Content.Buildings.Length+CatalogColumns-1)/CatalogColumns)*CatalogRowStep)};buildScroll.AddChild(buildList);
         int row=0;
         foreach(var kind in Content.Buildings)
         {
             var k=kind;
-            var button=ButtonAt(buildList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>BuildFromCard(k));
+            var button=ButtonAt(buildList,"",new((row%CatalogColumns)*CatalogColumnStep,(row/CatalogColumns)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>BuildFromCard(k));
             button.GuiInput+=e=>{if(e is InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){CancelBuildCard(k);button.AcceptEvent();}};
             row++;buildButtons[k]=button;StyleCatalogButton(button,k);
         }
         RefreshBuildCatalog();
         trainTab=new Control{Position=new(12,140),Size=new(268,600),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(trainTab);
         var trainScroll=new ScrollContainer{Size=new(268,544),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};trainTab.AddChild(trainScroll);
-        var troopsList=new Control{CustomMinimumSize=new(262,((Content.Troops.Length+1)/2)*CatalogRowStep)};trainScroll.AddChild(troopsList);
+        var troopsList=new Control{CustomMinimumSize=new(262,((Content.Troops.Length+CatalogColumns-1)/CatalogColumns)*CatalogRowStep)};trainScroll.AddChild(troopsList);
         row=0;
         foreach(var kind in Content.Troops)
         {
             var k=kind;var d=Content.Get(k);
-            var button=ButtonAt(troopsList,"",new((row%2)*CatalogColumnStep,(row/2)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>RecruitFromCard(k,Input.IsKeyPressed(Key.Shift)));
+            var button=ButtonAt(troopsList,"",new((row%CatalogColumns)*CatalogColumnStep,(row/CatalogColumns)*CatalogRowStep),new(CatalogCardWidth,CatalogCardHeight),()=>RecruitFromCard(k,Input.IsKeyPressed(Key.Shift)));
             button.GuiInput+=e=>{if(e is InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){CancelFromCard(k);button.AcceptEvent();}};
             row++;trainButtons[k]=button;StyleCatalogButton(button,k);button.TooltipText=Combat.Role(k)+(k==Kind.Harvester?"\nWith no refinery selected, recruitment favors a reachable field with fewer assigned or queued workers. Select a refinery to choose the production site. Right-click a nearby ore field to direct its new harvesters; right-click the refinery to restore automatic mining.":"");
         }
@@ -226,11 +228,11 @@ public partial class Main
                 (kind!=Kind.Radar||sim.Rules.RadarStation);
             button.Visible=owned;
             if(!owned)continue;
-            button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);
+            button.Position=new((slot%CatalogColumns)*CatalogColumnStep,(slot/CatalogColumns)*CatalogRowStep);
             slot++;
         }
         // Compacted height, so the list does not keep empty rows where the removed buildings used to be.
-        buildList.CustomMinimumSize=new(262,((slot+1)/2)*CatalogRowStep);
+        buildList.CustomMinimumSize=new(262,((slot+CatalogColumns-1)/CatalogColumns)*CatalogRowStep);
         buildList.Size=buildList.CustomMinimumSize;
         slot=0;
         foreach(var kind in Content.Troops)
@@ -239,12 +241,12 @@ public partial class Main
             button.Visible=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection&&
                 (kind!=Kind.Engineer||sim.Rules.Engineers);
             if(!button.Visible)continue;
-            button.Position=new((slot%2)*CatalogColumnStep,(slot/2)*CatalogRowStep);slot++;
+            button.Position=new((slot%CatalogColumns)*CatalogColumnStep,(slot/CatalogColumns)*CatalogRowStep);slot++;
         }
         if(trainButtons.Count>0)
         {
             var content=(Control)trainButtons.Values.First().GetParent();
-            content.CustomMinimumSize=new(262,((slot+1)/2)*CatalogRowStep);
+            content.CustomMinimumSize=new(262,((slot+CatalogColumns-1)/CatalogColumns)*CatalogRowStep);
             // Cards use manual positions; synchronize the scroll extent even while the tab is hidden.
             // Container sorting is deferred and may otherwise expose the previous zero-height category.
             content.Size=content.CustomMinimumSize;
@@ -339,7 +341,7 @@ public partial class Main
                 if(pair.Key==Kind.PhotonArray)tooltip+=Loc.T("\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.");
                 if(pair.Key is Kind.Turret or Kind.PhotonArray)tooltip+="\nPlacement and selection show estimated ground coverage: blue clear, amber terrain-blocked.\nUnexplored paths are omitted. Actual fire requires target vision and range.";
                 if(pair.Key==Kind.Sentinel)tooltip+=Loc.T("\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.");
-                pair.Value.TooltipText=tooltip;
+                pair.Value.TooltipText=(requirement!=""&&line.Text()==Loc.T(requirement)?"":line.Text()+"\n")+tooltip;
             }
             pair.Value.Disabled=!running||BattleSuspended||sim.Finished;
             catalogConstruction.TryGetValue(pair.Key,out var construction);

@@ -1,15 +1,17 @@
-# render_tech_sites.py — 使用 Blender 生成中立科技设施（油井、野战医院）的静态建筑精灵。
-# 学习与使用：先读 build_derrick、build_hospital；在 Blender 后台执行，会写入精灵、地面锚点元数据与可编辑源场景。
+# render_tech_sites.py — 使用 Blender 生成中立地图物件：科技设施（油井、野战医院）与奖励箱的静态精灵。
+# 学习与使用：先读 build_derrick、build_hospital、build_crate；在 Blender 后台执行，会写入精灵、地面锚点元数据与可编辑源场景。
+# 只重绘部分精灵：在 `--` 之后列出键名，例如 `-- crate`；其余精灵与元数据条目保持不变。
 # 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
 
 """Original neutral tech-site sprites.
 
 Run: /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python tools/render_tech_sites.py
-Writes Assets/TechSites/oil-derrick-v1.png, hospital-v1.png, sprites-v1.json and Source/tech-sites-source-v1.blend.
+Writes Assets/TechSites/oil-derrick-v1.png, hospital-v1.png, crate-v1.png, sprites-v1.json and Source/tech-sites-source-v1.blend.
+Append `-- crate` (or any sprite keys) to render only those sprites and keep the rest.
 Neutral weathered steel and concrete, so ownership is shown by the game's flag rather than baked into the art.
 The field hospital uses a white cross on a green panel; the red cross emblem is protected and is not used.
 """
-import bpy, math, json
+import bpy, math, json, sys
 import numpy as np
 from pathlib import Path
 from mathutils import Vector
@@ -98,8 +100,32 @@ def build_hospital():
     cyl(root_obj, 'Water tank', (-1.05, .75, .55), .22, .8, steel)
     return root_obj
 
-meta = {'version': 1, 'source': 'tools/render_tech_sites.py', 'renderer': 'Blender Cycles CPU', 'cameraOrthoSize': 6.8, 'sprites': {}}
-for key, builder in (('oil-derrick', build_derrick), ('hospital', build_hospital)):
+def build_crate():
+    # A supply crate: timber boards in a steel frame with a hazard band and a lit emblem on the lid, so it reads as
+    # a pickup rather than scenery at battlefield zoom.
+    root_obj = bpy.data.objects.new('Bonus crate', None); scene.collection.objects.link(root_obj)
+    timber = mat('Timber', (.42, .28, .14), 0, .8)
+    box(root_obj, 'Body', (0, 0, .3), (.6, .6, .56), timber, .02)
+    for x in (-.31, .31):
+        for y in (-.31, .31): box(root_obj, 'Corner post', (x, y, .3), (.06, .06, .6), steel, .01)
+    for z in (.03, .57):
+        box(root_obj, 'Frame X', (0, -.31, z), (.66, .06, .06), steel, .01); box(root_obj, 'Frame X', (0, .31, z), (.66, .06, .06), steel, .01)
+        box(root_obj, 'Frame Y', (-.31, 0, z), (.06, .66, .06), steel, .01); box(root_obj, 'Frame Y', (.31, 0, z), (.06, .66, .06), steel, .01)
+    box(root_obj, 'Hazard band', (0, 0, .3), (.62, .62, .1), hazard, 0)
+    cyl(root_obj, 'Emblem', (0, 0, .6), .14, .03, lamp)
+    box(root_obj, 'Diagonal brace', (.0, -.305, .3), (.06, .02, .74), steel, 0).rotation_euler = (0, math.radians(43), 0)
+    box(root_obj, 'Diagonal brace', (.305, 0, .3), (.02, .06, .74), steel, 0).rotation_euler = (math.radians(-43), 0, 0)
+    return root_obj
+
+only = set(sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else set()
+meta_path = out / 'sprites-v1.json'
+meta = json.loads(meta_path.read_text(encoding='utf-8')) if only and meta_path.exists() else \
+    {'version': 1, 'source': 'tools/render_tech_sites.py', 'renderer': 'Blender Cycles CPU', 'cameraOrthoSize': 6.8, 'sprites': {}}
+# Each sprite renders at its own orthographic scale; the crate is a small prop, so it gets a tighter frame.
+SCALES = {'oil-derrick': 6.8, 'hospital': 6.8, 'crate': 2.2}
+for key, builder in (('oil-derrick', build_derrick), ('hospital', build_hospital), ('crate', build_crate)):
+    if only and key not in only: continue
+    cam_data.ortho_scale = SCALES[key]
     for obj in list(scene.objects):
         if obj.type == 'MESH': obj.hide_render = True
     holder = builder()
@@ -115,10 +141,10 @@ for key, builder in (('oil-derrick', build_derrick), ('hospital', build_hospital
     result.pixels = crop.ravel().tolist(); result.filepath_raw = str(out / f'{key}-v1.png'); result.file_format = 'PNG'; result.save()
     ground = world_to_camera_view(scene, cam, Vector((0, 0, 0)))
     gx = ground.x * SIZE; gy_bottom = ground.y * SIZE  # Blender rows start at the bottom
-    meta['sprites'][key] = {'file': f'{key}-v1.png', 'width': w, 'height': h,
+    meta['sprites'][key] = {'file': f'{key}-v1.png', 'width': w, 'height': h, 'orthoSize': SCALES[key],
         'groundPivot': [(gx - x0) / w, 1 - (gy_bottom - y0) / h]}
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.parent == holder: obj.hide_render = True
-(out / 'sprites-v1.json').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
+meta_path.write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
 bpy.ops.wm.save_as_mainfile(filepath=str(out / 'Source' / 'tech-sites-source-v1.blend'))
 print('TECH_SITES_OK')

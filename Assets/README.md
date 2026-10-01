@@ -13,7 +13,7 @@
 | `Fonts/` | 字体与来源声明；详见 [字体来源](Fonts/PROVENANCE.md)，保留字体许可。 |
 | `UI/Cursors/` | Blender 渲染的情境光标图集与热点元数据；见 [来源](UI/Cursors/PROVENANCE.md)。 |
 | `Effects/` | Blender 渲染的爆炸逐帧图集；见 [来源](Effects/PROVENANCE.md)。 |
-| `TechSites/` | Blender 渲染的中立科技设施（油井、野战医院）精灵；见 [来源](TechSites/PROVENANCE.md)。 |
+| `TechSites/` | Blender 渲染的中立科技设施（油井、野战医院）与奖励箱精灵；见 [来源](TechSites/PROVENANCE.md)。 |
 | `Audio/Voice/` | 可选录音覆盖目录，文件名对应合成语音提示；见 [说明](Audio/Voice/README.md)。 |
 | 其余美术目录 | 按资源路径由相应加载器使用；读取邻近 PROVENANCE、清单或源文件记录。 |
 | `*.png`, `*.jpg`, `*.otf` | 二进制运行时素材；说明写在邻近 Markdown 或清单中。 |

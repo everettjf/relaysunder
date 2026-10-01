@@ -32,6 +32,9 @@ public sealed partial class Simulation
             ModernControls = ModernControls,
             TechSites = TechSitesPlaced ? TechSites.Select(t => new SavedTechSite(t.Id, (int)t.Kind, t.Position.X, t.Position.Y, t.Owner)).ToList() : null,
             TechSitesPlaced = TechSitesPlaced,
+            Crates = Rules.BonusCrates ? Crates.Select(c => new SavedCrate(c.Id, (int)c.Kind, c.Position.X, c.Position.Y)).ToList() : null,
+            CratesSpawned = CratesSpawned,
+            NextCrateTick = Rules.BonusCrates ? NextCrateTick : 0,
             AdaptiveParticipantLayout = AdaptiveParticipantLayout,
             FastProduction = FastProduction,
             ExpandingBuildArea = ExpandingBuildArea,
@@ -100,6 +103,7 @@ public sealed partial class Simulation
             EightWayRoutes = s.EightWayRoutes ?? EightWayMovement,
             ModernControls = s.ModernControls,
             TechSitesPlaced = s.TechSitesPlaced,
+            CratesSpawned = s.CratesSpawned,
             Difficulty = s.Difficulty,
             Time = s.Time,
             directorAt = s.DirectorAt,
@@ -159,6 +163,12 @@ public sealed partial class Simulation
         if (s.TechSites != null)
             foreach (var t in s.TechSites)
                 sim.TechSites.Add(new TechSite(t.Id, (TechKind)t.Kind, new Vector2(t.X, t.Y)) { Owner = t.Owner });
+        if (s.Crates != null)
+        {
+            foreach (var c in s.Crates)
+                sim.Crates.Add(new Crate(c.Id, (CrateKind)c.Kind, new Vector2(c.X, c.Y)));
+            sim.NextCrateTick = s.NextCrateTick;
+        }
         sim.knownOre.Clear();
         foreach (var m in s.Memory)
             sim.knownOre[(m.Team, m.Id)] = m.Amount;
