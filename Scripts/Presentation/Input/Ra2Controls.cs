@@ -13,7 +13,9 @@ namespace SignalFront;
 // existing order and camera APIs; none of them changes simulation rules.
 public partial class Main
 {
-    private const float RightDragThreshold=4f;
+    // A right click becomes a scroll only after the pointer travels this far. Four pixels turned ordinary hand
+    // jitter and trackpad clicks into tiny drags that issued no order, so one click often seemed to do nothing.
+    private const float RightDragThreshold=10f;
     private const float EdgeScrollMargin=16f;
     private const float EdgeScrollPixelsPerSecond=1100f;
     private const ulong DoubleClickWindowMilliseconds=400;

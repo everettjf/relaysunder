@@ -36,7 +36,7 @@ public partial class Main
         debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),StartSkirmishAfterTraining);
         debriefSkirmish.Visible=false;
-        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);else StartMatch();});
+        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);else StartMatch(sim.ModernControls);});
         debriefMenu=ButtonAt(result,"Main menu",new(352,254),new(292,40),ShowMenu);
     }
     private void UpdateDebrief()
@@ -75,7 +75,7 @@ public partial class Main
     {
         mapChoice.Select(sim.MapIndex);
         for(int i=0;i<models.ItemCount;i++)
-            if(ModelChoiceName(i)==model){models.Select(i);StartMatch();return;}
-        AddModelChoice(model);models.Select(models.ItemCount-1);StartMatch();
+            if(ModelChoiceName(i)==model){models.Select(i);StartMatch(true);return;}
+        AddModelChoice(model);models.Select(models.ItemCount-1);StartMatch(true);
     }
 }

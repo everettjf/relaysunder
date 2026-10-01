@@ -117,7 +117,7 @@ public sealed partial class Simulation
         System.Array.Clear(pathWaitHistogram);PathWaitSamples=0;PathWaitMaxSeconds=0;
     }
     public long PathSearches,PathExpansions;
-    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false,Unit? traffic=null)
+    public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false,Unit? traffic=null,bool throughIdleFriends=false)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
         if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return result;
@@ -133,9 +133,9 @@ public sealed partial class Simulation
             // Revision 24: a friendly vehicle that is itself under way will not be there when this one arrives;
             // planning around it sent whole groups on detours around their own moving column. Local steering
             // and crowd separation still keep moving hulls apart.
-            // Idle friendly hulls are not walls either: they make way when a moving friend reaches them
-            // (Crowding.YieldTo), so a formation can be crossed to reach its inner slots.
-            !(Rules.ResponsiveMovement&&other.Team==traffic.Team)).ToArray();
+            // Idle friendly hulls are planned around when there is a way around; only when there is none (an inner
+            // formation slot) does the route pass through them, and they make way on contact (Crowding.YieldTo).
+            !(Rules.ResponsiveMovement&&other.Team==traffic.Team&&(throughIdleFriends||other.Path.Count>0||PathPending(other)))).ToArray();
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -364,6 +364,8 @@ public sealed partial class Simulation
         else if(BodyAwareRoute(u)&&!u.Airborne&&!u.Seaborne&&SolidVehicle(u))
         {
             u.Path=FindPath(u.Position,u.Goal,partial:u.Action=="advance",traffic:u);
+            if(Rules.ResponsiveMovement&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)>.6f)
+                u.Path=FindPath(u.Position,u.Goal,partial:u.Action=="advance",traffic:u,throughIdleFriends:true);
             // Revision 24: a slot that parked hulls have closed off is not worth circling for. Within a couple of
             // tiles the unit settles as close as it can get, as the classic games do, instead of re-planning an
             // empty route every refresh while the rest of its group waits in formation.

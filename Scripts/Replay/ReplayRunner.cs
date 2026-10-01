@@ -67,13 +67,13 @@ public static class ReplayRunner
         }
         if(entry.Action=="guard-reactions")
         {
-            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} guard||!guard.Alive||guard.Team!=entry.Owner)
+            if(sim.Participants==null&&!sim.ModernControls||sim.Get(entry.UnitId) is not {} guard||!guard.Alive||guard.Team!=entry.Owner)
                 throw new InvalidDataException("Invalid recorded guard owner.");
             commands.Execute(new RecordedGuardReaction(entry.Owner,guard.Id),out _);return;
         }
         if(entry.Action is "transport-load" or "transport-unload")
         {
-            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} carrier||carrier.Team!=entry.Owner)
+            if(sim.Participants==null&&!sim.ModernControls||sim.Get(entry.UnitId) is not {} carrier||carrier.Team!=entry.Owner)
                 throw new InvalidDataException("Invalid recorded transport owner.");
             bool accepted;
             if(entry.Action=="transport-load")
@@ -90,7 +90,7 @@ public static class ReplayRunner
         }
         if(entry.Action is "ai-level" or "retreat-policy" or "repair-setting" or "hold-production" or "rally" or "cancel-building" or "cancel-production" or "sell-building")
         {
-            if(sim.Participants==null||sim.Get(entry.UnitId) is not {} settingUnit||settingUnit.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded player setting owner.");
+            if(sim.Participants==null&&!sim.ModernControls||sim.Get(entry.UnitId) is not {} settingUnit||settingUnit.Team!=entry.Owner)throw new InvalidDataException("Invalid recorded player setting owner.");
             bool accepted=true;
             switch(entry.Action)
             {
@@ -206,10 +206,10 @@ public static class ReplayRunner
         var log=new ReplayLog();
         var live=create();
         log.Version=live.Participants==null?1:2;
-        // Match ReplayRecorder.Start: a participant recording begins from a world with fresh path planning,
+        // Match ReplayRecorder.Start: every recording begins from a world with fresh path planning,
         // which is also the world ReplayRunner.CreateWorld rebuilds. Without this a fixture whose setup spent
         // search budget replays orders against a larger budget than it recorded them with.
-        if(log.Version==2)live.ResetPathPlanning();
+        live.ResetPathPlanning();
         log.InitialSnapshot=SaveGame.Encode(live.Snapshot());
         live.Recording=true;
         var hashes=new List<(int Tick,ulong Hash)>();

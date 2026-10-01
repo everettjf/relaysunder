@@ -53,6 +53,58 @@ internal static class ResponsiveMovementTests
         check(burstOld.Waiting>0&&burstOld.WaitingWithRoute==0,"movement: revision 23 units waiting for a refresh stand still without a route");
         check(burstNew.Waiting>0&&burstNew.WaitingWithRoute==burstNew.Waiting,"movement: revision 24 units keep walking their route while a refresh waits for budget");
 
+        // A tank parked behind idle friends gets moving on the first order instead of waiting behind them.
+        {
+            var quick=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false,ModernControls=true};
+            var home=quick.Base(0).Position+new Vector2(4,4);
+            var cluster=new[]{quick.Spawn(0,Kind.Tank,home),quick.Spawn(0,Kind.Tank,home+new Vector2(2,0)),quick.Spawn(0,Kind.Tank,home+new Vector2(0,-1.6f)),quick.Spawn(0,Kind.Tank,home+new Vector2(2,-1.6f))};
+            var mover=cluster[1];var start=mover.Position;
+            new BattleSession{World=quick}.Orders.Issue(0,new System.Collections.Generic.HashSet<int>{mover.Id},home+new Vector2(-10,2),-1,-1,false,false,false);
+            for(int i=0;i<15;i++)quick.Tick(1f/30);
+            GD.Print($"PARKED_START moved={mover.Position.DistanceTo(start):F2} path={mover.Path.Count} next={(mover.Path.Count>0?mover.Path[0]:Vector2.Zero)} pos={mover.Position} "+string.Join(";",cluster.Where(u=>u!=mover).Select(u=>$"{u.Position}/{u.Action}/t{u.Target}/p{u.Path.Count}/d{u.Deployed}")));
+            check(mover.Position.DistanceTo(start)>.15f,$"movement: a tank behind idle friends starts moving within half a second (moved {mover.Position.DistanceTo(start):F2})");
+        }
+
+        // A quick skirmish opted into the current controls keeps them through save, load and replay.
+        {
+            var (quickLog,quickReport)=ReplayRunner.RecordAndVerify("quick-skirmish-modern-controls",()=>
+            {
+                var world=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false,ModernControls=true};
+                var home=world.Base(0).Position;
+                for(int i=0;i<10;i++)world.Spawn(0,Kind.Tank,home+new Vector2(3+i%5*2,3+i/5*2));
+                world.Spawn(0,Kind.Barracks,home+new Vector2(-3,3));
+                world.Teams[0].Credits=5000;return world;
+            },450,(world,tick)=>
+            {
+                var gateway=new BattleCommands(world);var home=world.Base(0).Position;
+                if(tick==0)new BattleSession{World=world}.Orders.Issue(0,world.Units.Where(u=>u.Team==0&&u.Kind==Kind.Tank).Select(u=>u.Id).ToHashSet(),home+new Vector2(14,10),-1,-1,false,false,false);
+                if(tick==5)gateway.Execute(new PrepareStructureCommand(0,Kind.PowerPlant),out _);
+                var yard=world.Units.First(u=>u.Team==0&&u.Kind==Kind.Barracks);
+                if(tick==10)gateway.Execute(new RecruitCommand(0,yard.Id,Kind.Infantry),out _);
+                if(tick==40)gateway.Execute(new ProductionHoldCommand(0,yard.Id,true),out _);
+                if(tick==90)gateway.Execute(new ProductionHoldCommand(0,yard.Id,false),out _);
+            },_=>{},hybridRuleLayer:false);
+            check(quickLog.Entries.Any(e=>e.Action=="hold-production")&&quickLog.Entries.Any(e=>e.Action.StartsWith("prepare:",StringComparison.Ordinal))&&quickReport.Contains("REPLAY_MATCH_OK"),
+                "movement: a quick skirmish with current controls replays its orders, sidebar construction and production hold: "+quickReport+" / "+string.Join(",",quickLog.Entries.Select(e=>e.Tick+":"+e.Action)));
+            var quick=new Simulation(0,Faction.Bastion,Faction.Veil){ComputerEnabled=false,ModernControls=true};
+            check(Simulation.Restore(SaveGame.Decode(SaveGame.Encode(quick.Snapshot()))).ModernControls,"movement: a quick skirmish keeps current controls across save and load");
+            check(!new Simulation(0,Faction.Bastion,Faction.Veil).Rules.ResponsiveMovement,"movement: worlds without the option keep their historical movement rules");
+        }
+
+        // Chasing a slower visible target: while out of range, the hunter's goal keeps up with it instead of lagging a refresh behind.
+        foreach(int revision in new[]{23,24})
+        {
+            var chase=World(revision);
+            var hunter=chase.Spawn(0,Kind.Tank,new(8,20));var prey=chase.Spawn(1,Kind.Artillery,new(14,20));prey.Hp=prey.MaxHp*500;prey.Cooldown=1000;
+            chase.RefreshVision();
+            chase.Order(hunter,"attack",prey.Id,prey.Position,"Player attack",true);
+            chase.Order(prey,"move",-1,new(16,40),"Flee",true);
+            float worst=0;
+            for(int tick=0;tick<300;tick++){chase.Tick(1f/30);if(tick>30&&chase.CanSee(0,prey)&&hunter.Position.DistanceTo(prey.Position)>hunter.Range)worst=MathF.Max(worst,hunter.Goal.DistanceTo(prey.Position));}
+            GD.Print($"CHASE r{revision} worst goal lag={worst:F2} final gap={hunter.Position.DistanceTo(prey.Position):F2}");
+            if(revision==24)check(worst<2.2f,$"movement: a chase keeps its goal within reach of a fleeing target (worst lag {worst:F2} tiles)");
+        }
+
         // The movement mode belongs to the world and travels with saves and replays.
         bool preference=Simulation.EightWayMovement;
         try

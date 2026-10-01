@@ -21,6 +21,8 @@ public partial class Main
     private void StyleCatalogButton(Button button,Kind kind)
     {
         button.Alignment=HorizontalAlignment.Left;button.ClipContents=true;button.ClipText=true;
+        // The classic sidebar acts when the button goes down, so rapid clicks queue at the speed they are made.
+        button.ActionMode=BaseButton.ActionModeEnum.Press;
         button.AddThemeFontSizeOverride("font_size",11);
         foreach(var state in new[]{"normal","hover","pressed","disabled"})
         {

@@ -41,7 +41,7 @@ public partial class Main
         BuildQuickPage();
         BuildAdvancedPage();
         // Shared by both pages, so switching pages can never move the primary action or the way out.
-        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,440),new(MenuContentWidth,38),StartMatch);start.Disabled=true;StylePrimaryAction(start);
+        start=ButtonAt(menu,"START SKIRMISH  →",new(MenuPad,440),new(MenuContentWidth,38),()=>StartMatch(true));start.Disabled=true;StylePrimaryAction(start);
         start.TooltipText=Loc.T("Begin a standard skirmish on the selected battlefield.");
         menuStartHint=MenuLabel(menu,"",new(MenuPad,482),new(MenuContentWidth,44),10,muted);
         menuStartHint.MaxLinesVisible=2;menuStartHint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
