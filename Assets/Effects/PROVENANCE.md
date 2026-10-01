@@ -10,3 +10,7 @@ downloaded textures, simulations or game-extracted art.
 - `Source/effects-source-v1.blend`: editable scene (excluded from import).
 
 Reproduce with `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python tools/render_effects.py`.
+
+- `mushroom-v1.png` / `mushroom-v1.json`: the warhead's mushroom cloud, 24 frames of 256 pixels (6 x 4) from
+  `tools/render_nuke.py`: a white-hot fireball rises and rolls into a cap on a turbulent stem while a dust skirt
+  spreads; emission cools to a red glow in dark smoke that thins out. Source: `Source/mushroom-source-v1.blend`.

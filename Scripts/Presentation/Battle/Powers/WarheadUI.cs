@@ -117,7 +117,9 @@ public partial class Main
             if(ViewerVisible(radiation.Center))
                 WorldLabel(center+new Vector2(0,-26),Loc.T("RADIATION"),12,new Color(.62f,.94f,.42f,Mathf.Max(.25f,fade)));
         }
-        foreach(var blast in sim.Blasts)
+        DrawNukeAir();
+        // The rendered spectacle (NukeSpectacle) replaces this compact blast when its cloud art is present.
+        foreach(var blast in sim.Blasts.Where(b=>!b.Nuclear||mushroomFlipbook==null))
         {
             float age=sim.Time-blast.At;float fade=Mathf.Clamp(1-age/1.2f,0,1);
             if(age<0||fade<=0)continue;

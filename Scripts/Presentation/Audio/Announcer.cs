@@ -49,6 +49,8 @@ public partial class Main
         "base_attack"=>"Our base is under attack",
         "insufficient_funds"=>"Insufficient funds",
         "structure_sold"=>"Structure sold",
+        "nuclear_launch"=>"Nuclear missile launched",
+        "nuclear_detected"=>"Warning: nuclear launch detected",
         _=>key,
     };
 

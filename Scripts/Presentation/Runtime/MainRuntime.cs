@@ -74,6 +74,7 @@ public partial class Main
         UpdateTutorialUI();
         UpdateNavalTrainingUI();
         if(airControlsFixture)hud.Text=Loc.T("DEV AIR CONTROLS / Manual fixture / AI disabled");
+        UpdateNukeSpectacle();
         EdgeScroll((float)delta);
         ContinuousCameraScroll((float)delta);
         UpdateContextCursor();

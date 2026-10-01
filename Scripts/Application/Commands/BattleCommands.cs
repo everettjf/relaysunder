@@ -14,13 +14,18 @@ namespace SignalFront;
 // Rule validation and replay recording remain in the simulation's existing operations.
 internal sealed class BattleCommands(Simulation world) : IBattleCommands
 {
-    /// <summary>校验命令所属方并返回统一结果；成功时清空旧错误文本，避免界面显示上一次拒绝原因。</summary>
+    /// <summary>校验命令所属方并返回统一结果；成功时只带回模拟给出的成功说明（如“风暴已召唤”），不带回旧的拒绝原因。</summary>
     public CommandResult Execute(BattleCommand command)
     {
         if (command.Owner < 0 || command.Owner >= world.Teams.Length)
             return new(false, CommandFailure.InvalidOwner, "Unit unavailable");
         bool accepted = ExecuteCore(command, out var message);
-        return accepted ? CommandResult.Success : new(false, CommandFailure.Rejected, message);
+        // ExecuteCore starts from the rejection text; an accepted branch that never wrote a message must not
+        // report it. Branches that did (a power's "Storm called", a recruit's "Queued ...") keep their words,
+        // which the feed used to lose: the success result always came back empty.
+        if (accepted)
+            return message == "Unit unavailable" || message.Length == 0 ? CommandResult.Success : new(true, CommandFailure.None, message);
+        return new(false, CommandFailure.Rejected, message);
     }
 
     /// <summary>校验命令所属方并返回统一结果；成功时清空旧错误文本，避免界面显示上一次拒绝原因。</summary>

@@ -44,6 +44,7 @@
 | [audit_landscape_compression.gd](audit_landscape_compression.gd) | 对比景观图集的 S3TC/BPTC 压缩数据量 | Godot 编辑器二进制以 `--headless --path . --script tools/audit_landscape_compression.gd` 运行；只向 `.build-cache/landscape-compression` 写报告和解码对照图，不修改导入设置；不代表 GPU 驻留或视觉验收 |
 | [bake_landscape_mask.gd](bake_landscape_mask.gd) | 从原始建筑 alpha 烘焙 CPU 遮挡掩码 | Godot 编辑器 `--headless --path . --script tools/bake_landscape_mask.gd`；写入 `buildings-mask.res/json` 并逐位验证；建筑图重建后必须重跑 |
 | [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集；`--animation` 为步兵生成行走、开火与倒地帧 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致 |
+| [render_nuke.py](render_nuke.py) | 使用 Blender 生成战术弹头蘑菇云逐帧图集 | Blender 后台运行；写入 `Assets/Effects/mushroom-v1.*` 与可编辑源场景 |
 | [render_visual_library.py](render_visual_library.py) | 按保留元数据重建选定的阵营素材 | 先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验 |
 | [screen_openra_source.py](screen_openra_source.py) | 对源码做启发式相似性筛查 | 先读 lines 和比较阈值；无匹配只表示未命中筛查，不能作为来源许可结论 |
 | [sign_and_notarize_macos.py](sign_and_notarize_macos.py) | 执行 macOS 签名、公证及后续验证 | 先读 main 与 signable_files；需要真实凭据并会修改应用和调用外部公证服务 |
