@@ -118,6 +118,7 @@ public partial class Main
         // Ctrl/Cmd targets a hostile even where the viewer cannot currently see it.
         if(forceFire&&troops.Any(u=>u.Armed)&&PickBattleUnit(sim.Units.Where(u=>u.Alive&&sim.AreHostile(LocalOwner,u.Team)),mouse)!=null)
             return "force_fire";
+        if(forceFire&&troops.Any(sim.CanAttackBridge)&&BridgeAtScreen(mouse) is {Intact:true})return "force_fire";
         if(troops.Any(u=>u.Kind==Kind.Engineer)&&EngineerTargetAt(mouse) is {} engineerTarget)return engineerTarget.Repair?"repair":"capture";
         if(hostile!=null)return troops.Any(u=>u.Armed)?"attack":"nomove";
         var ownUnit=PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner),mouse);

@@ -22,7 +22,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 28)
+        if (s.ParticipantRulesRevision is < 0 or > 29)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");
@@ -360,6 +360,16 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             !Fin(c.X) || !Fin(c.Y) || c.Id < Simulation.CrateIdBase || c.Id >= Simulation.CrateIdBase + 1000) ||
             s.Crates.Select(c => c.Id).Distinct().Count() != s.Crates.Count))
             throw new InvalidDataException("Invalid bonus crates.");
+        // The record carries no map size here; restoring checks the cells against the map itself.
+        static bool Cell(int x, int y) => x is >= 0 and < 1024 && y is >= 0 and < 1024;
+        if (s.Bridges != null && (s.Bridges.Count > Simulation.MaxBridges || s.Bridges.Any(b => b == null || b.Deck == null || b.Deck.Length is < 2 or > 16 || b.Deck.Length % 2 != 0 ||
+            Enumerable.Range(0, b.Deck.Length / 2).Any(i => !Cell(b.Deck[i * 2], b.Deck[i * 2 + 1])) || !Cell(b.AX, b.AY) || !Cell(b.BX, b.BY) ||
+            !Fin(b.MaxHp) || !Fin(b.Hp) || b.MaxHp <= 0 || b.Hp < 0 || b.Hp > b.MaxHp || b.Id < Simulation.BridgeIdBase || b.Id >= Simulation.BridgeIdBase + 1000) ||
+            s.Bridges.Select(b => b.Id).Distinct().Count() != s.Bridges.Count))
+            throw new InvalidDataException("Invalid bridges.");
+        if (s.BridgeAttacks != null && (s.BridgeAttacks.Count > 512 || s.BridgeAttacks.Any(a => a == null || s.Bridges?.Any(b => b.Id == a.BridgeId) != true) ||
+            s.BridgeAttacks.Select(a => a.UnitId).Distinct().Count() != s.BridgeAttacks.Count))
+            throw new InvalidDataException("Invalid bridge attack orders.");
         if (s.Teams.Any(e => e == null
             || e.LaneKind != null && (e.LaneKind.Length != 2 || e.LaneKind.Any(k => k != -1 && (!Enum.IsDefined((Kind)k) || !Content.Buildings.Contains((Kind)k) || Simulation.StructureLane((Kind)k) != Array.IndexOf(e.LaneKind, k))))
             || e.LaneRemaining != null && (e.LaneRemaining.Length != 2 || e.LaneRemaining.Any(r => !Fin(r) || r < 0 || r > 600))

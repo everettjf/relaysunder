@@ -41,6 +41,13 @@ public sealed class SavedGame
     public int CratesSpawned;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int NextCrateTick;
+    // Revision 29 bridges and the units ordered to fire on them; absent in older records.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedBridge>? Bridges;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BridgesPlaced;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedBridgeAttack>? BridgeAttacks;
     public ParticipantConfig[]? Participants;
     public List<ParticipantStrategy> ModelStrategies=new();
     public List<ParticipantModelUsage> ModelUsage=new();
@@ -84,6 +91,10 @@ public sealed class SavedGame
 public sealed record SavedTechSite(int Id,int Kind,float X,float Y,int Owner);
 /// <summary>存档中的奖励箱；Kind 为 CrateKind 数值。</summary>
 public sealed record SavedCrate(int Id,int Kind,float X,float Y);
+/// <summary>存档中的桥：Deck 为桥面格坐标的 x,y 交替序列。</summary>
+public sealed record SavedBridge(int Id,int[] Deck,int AX,int AY,int BX,int BY,float MaxHp,float Hp);
+/// <summary>存档中受命攻击桥梁的单位。</summary>
+public sealed record SavedBridgeAttack(int UnitId,int BridgeId);
 public sealed record SavedPathRequest(int Id,int? X,int? Y,bool Retained=false);
 /// <summary>存档中的已知矿藏信息，用于恢复参与者观察。</summary>
 public sealed record OreMemory(int Team,int Id,int Amount);

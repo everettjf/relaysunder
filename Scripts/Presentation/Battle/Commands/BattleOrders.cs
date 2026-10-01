@@ -33,6 +33,8 @@ public partial class Main
             :PickBattleUnit(sim.Units.Where(u=>sim.AreHostile(LocalOwner,u.Team)&&(force||CanView(u))),b.Position);
         // Right-clicking a friendly lifter with troops selected boards them, which is the order a
         // transport game expects; the troops never receive a move order in that case.
+        // Ctrl/Cmd right-click on a bridge deck fires on the bridge itself (a unit standing on it still wins).
+        if(force&&target==null&&!fromMinimap&&!forcedMove&&TryBridgeAttackOrder(b.Position,b))return;
         var ownLifter=!forcedMove&&!fromMinimap&&target==null?PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner&&u.Kind==Kind.Lifter&&selected.Contains(u.Id)==false),b.Position):null;
         if(ownLifter!=null&&selected.Count>0&&TryLoadOnto(ownLifter))return;
         if(!forcedMove&&!fromMinimap&&target==null&&PickOffice(b.Position) is {} office)

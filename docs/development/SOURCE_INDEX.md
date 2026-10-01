@@ -135,6 +135,7 @@
 | [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏 | AuditRa2Feel |
 | [Scripts/Diagnostics/Audits/Ra2ParityAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ParityAudit.cs) | 以真实输入事件逐项检查红警式常用操作：单击即生效、点到可见部位即选中、命令立即执行 | AuditRa2Parity |
 | [Scripts/Diagnostics/Audits/NukeCapture.cs](../../Scripts/Diagnostics/Audits/NukeCapture.cs) | 原生发射战术弹头并在发射、飞行与爆炸各阶段截图 | AuditNukeCapture |
+| [Scripts/Diagnostics/Audits/BridgeCapture.cs](../../Scripts/Diagnostics/Audits/BridgeCapture.cs) | 原生窗口中用真实输入攻击并修复一座桥并截图 | AuditBridgeCapture |
 | [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
@@ -254,6 +255,7 @@
 | [Scripts/Diagnostics/Tests/EngineerTests.cs](../../Scripts/Diagnostics/Tests/EngineerTests.cs) | 验证工程师占领与修理、科技设施放置与收益、电脑工程师及旧规则、存档与回放隔离 | Run |
 | [Scripts/Diagnostics/Tests/CrateTests.cs](../../Scripts/Diagnostics/Tests/CrateTests.cs) | 验证奖励箱的定时掉落、确定性位置、四种奖励、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/WallTests.cs](../../Scripts/Diagnostics/Tests/WallTests.cs) | 验证围墙的直线铺设、阻挡、目标选择、电脑破墙、旧规则、存档与回放 | Run |
+| [Scripts/Diagnostics/Tests/BridgeTests.cs](../../Scripts/Diagnostics/Tests/BridgeTests.cs) | 验证桥梁的确定性架设、通行、攻击与坠毁、工程师修复、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -379,6 +381,7 @@
 | [Scripts/Presentation/Battle/World/TechSiteView.cs](../../Scripts/Presentation/Battle/World/TechSiteView.cs) | 绘制和拾取科技设施，处理工程师占领与修理命令 | DrawTechSites、EngineerTargetAt、TryEngineerOrder |
 | [Scripts/Presentation/Battle/World/CrateView.cs](../../Scripts/Presentation/Battle/World/CrateView.cs) | 绘制可见奖励箱与拾取飘字 | DrawCrates |
 | [Scripts/Presentation/Battle/World/WallView.cs](../../Scripts/Presentation/Battle/World/WallView.cs) | 程序化绘制相连的围墙段与铺墙预览 | DrawWall、DrawWallLineGhost |
+| [Scripts/Presentation/Battle/World/BridgeView.cs](../../Scripts/Presentation/Battle/World/BridgeView.cs) | 绘制桥梁与断桥、小地图标记，处理 Ctrl+右键攻击桥梁 | DrawBridges、BridgeAtScreen、TryBridgeAttackOrder |
 | [Scripts/Presentation/Battle/World/SiegeView.cs](../../Scripts/Presentation/Battle/World/SiegeView.cs) | 连接攻城演练界面并绘制炮击警告 | UpdateSiegeDrill、StartSiegeDrill、DrawSiegeWarnings |
 | [Scripts/Presentation/Battle/World/VisionView.cs](../../Scripts/Presentation/Battle/World/VisionView.cs) | 绘制战争迷雾并更新小地图可见区域 | DrawSmoothFog、DrawFogSurround、DrawFogAndMinimap、MinimapVisibility |
 | [Scripts/Presentation/Camera/BattleCameraTransform.cs](../../Scripts/Presentation/Camera/BattleCameraTransform.cs) | 集中定义战场投影、反投影和初始缩放 | Unproject、Clamp、ZoomAt |
@@ -556,6 +559,7 @@
 | [Scripts/Simulation/TechSites.cs](../../Scripts/Simulation/TechSites.cs) | revision 26：工程师占领或修理建筑，中立油井与野战医院 | PlaceTechSites、TickEngineers、TickTechSites、TickComputerEngineers |
 | [Scripts/Simulation/Crates.cs](../../Scripts/Simulation/Crates.cs) | revision 27：确定性掉落的奖励箱与地面单位拾取 | TickCrates、SpawnCrate、CollectCrate |
 | [Scripts/Simulation/Walls.cs](../../Scripts/Simulation/Walls.cs) | revision 28：围墙直线放置与电脑破墙 | WallLineCells、PlaceWallLine、TickWallBreach |
+| [Scripts/Simulation/Bridges.cs](../../Scripts/Simulation/Bridges.cs) | revision 29：狭窄水道上可摧毁、可修复的桥梁 | PlaceBridges、AttackBridge、TickBridgeAttack、DamageBridgesAt、RepairBridge |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |

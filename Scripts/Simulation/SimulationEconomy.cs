@@ -36,7 +36,7 @@ public sealed partial class Simulation
     }
     internal string BuildSiteRequirement(int team,Kind kind,Vector2 p)
     {
-        if(!Terrain(Cell(p)))return "Invalid terrain.";
+        if(!Terrain(Cell(p))||bridgeDeck.Contains(Cell(p)))return "Invalid terrain.";
         if(kind==Kind.Shipyard&&!Shoreline(Cell(p)))return "Shipyard requires a shoreline.";
         if(!InBuildArea(team,p))return "Build near a completed friendly structure or capture the relay.";
         if(p.DistanceTo(Base(team).Position)>6.5f&&!IsVisible(team,p))return "Scout the forward construction site first.";

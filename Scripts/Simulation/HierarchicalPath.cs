@@ -152,7 +152,7 @@ public sealed partial class Simulation
             hpaCost=new float[cells];hpaPrevious=new int[cells];hpaVisited=new int[cells];
             hpaLocalCost=new float[cells];hpaLocalPrevious=new int[cells];hpaLocalVisited=new int[cells];
         }
-        hpaTerrainEpoch=Rocks.Count;
+        hpaTerrainEpoch=Rocks.Count^(BridgeEpoch<<20);
         hpaEdgeBlockerStamp=int.MinValue;
         hpaEdges.Clear();
     }
@@ -208,7 +208,7 @@ public sealed partial class Simulation
         var start=Cell(from);var end=Cell(to);
         if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return new List<Vector2>();
         if(end.X<0||end.Y<0||end.X>=Width||end.Y>=Height)return new List<Vector2>();
-        if(Rocks.Count!=hpaTerrainEpoch)BuildHierarchicalGraph();
+        if((Rocks.Count^(BridgeEpoch<<20))!=hpaTerrainEpoch)BuildHierarchicalGraph();
         StampBlockers();
         if(!HpaEnterable(end)||!HpaEnterable(start)){HpaLastFallback="endpoint-blocked";return FindPath(from,to,false,null);}
         int startIndex=start.Y*Width+start.X,endIndex=end.Y*Width+end.X;

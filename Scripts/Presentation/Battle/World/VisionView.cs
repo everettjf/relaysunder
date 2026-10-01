@@ -239,6 +239,7 @@ public partial class Main
             DrawCachedDot(corner+ore.Position*cell,ore.Grade==OreGrade.Rich?3:ore.Grade==OreGrade.Poor?1.6f:2,
                 new Color(ore.Grade==OreGrade.Rich?"f7dd93":ore.Grade==OreGrade.Poor?"a98b52":"e7b967"),canvas);
         DrawTechSitesOnMinimap(canvas,corner,cell);
+        DrawBridgesOnMinimap(canvas,corner,cell);
         foreach(var u in sim.Units.Where(u=>u.Alive&&CanView(u)))
         {
             var position=corner+u.Position*cell;var color=ParticipantColor(u.Team);

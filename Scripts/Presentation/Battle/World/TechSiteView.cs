@@ -93,6 +93,13 @@ public partial class Main
     private (int Target,bool Repair,Vector2 Goal)? EngineerTargetAt(Vector2 screen)
     {
         if(!sim.Rules.Engineers)return null;
+        // A damaged or fallen bridge: the engineer walks to the bank nearest the selection.
+        if(BridgeAtScreen(screen) is {} bridge)
+        {
+            if(!sim.EngineerCanTarget(LocalOwner,bridge.Id))return null;
+            var from=sim.Units.Where(u=>u.Alive&&u.Kind==Kind.Engineer&&selected.Contains(u.Id)).Select(u=>u.Position).DefaultIfEmpty(bridge.Center).First();
+            return (bridge.Id,true,(Vector2)sim.BridgeEndNear(bridge,from));
+        }
         if(TechSiteAt(screen) is {} site)
             return sim.EngineerCanTarget(LocalOwner,site.Id)?(site.Id,false,site.Position):null;
         var structure=PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Building&&(u.Team==LocalOwner||sim.AreHostile(LocalOwner,u.Team)&&CanView(u))),screen);
