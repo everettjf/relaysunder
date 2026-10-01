@@ -324,6 +324,10 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 
 旧存档及回放保留原有模拟规则。开发验证：`--usability-audit` 在原生窗口通过输入事件验证选择、快捷键、命令、受袭定位和取消/确认流程，并保存截图到 `.build-cache/usability/`。
 
+### 建筑动画
+
+纯表现，不改变规则，所有对局（包括旧存档和回放）都会显示：电厂反应环脉动、烟囱冒蒸汽；矿厂传送带运矿，矿车卸货时矿石倾入进料口；生产中的兵营门灯亮起，天线闪烁；无人机坞起降灯绕场流动。建筑受损过半起火，三分之二以上两处起火；施工时上升边缘有焊花。断电时动画停止，电力不足时放慢。火焰与蒸汽由 Blender 渲染（tools/render_ambient_effects.py）。开发验证：`--building-animation-capture` 隔帧截图并确认画面在动。
+
 ### 可摧毁的桥梁（revision 29）
 
 新开的自定义战斗与主菜单快速遭遇战使用 revision 29。
