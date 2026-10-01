@@ -30,7 +30,7 @@ public sealed partial class Simulation
     {
         var before=transport.Passengers.Select(p=>p.Id).ToHashSet();
         if(!LoadTransport(owner,transport,troops,out message))return false;
-        if(Recording&&Participants!=null)Replay.Add(new(TickIndex,transport.Id,"transport-load",0,0,0,"Player transport",false)
+        if(Recording&&(Participants!=null||ModernControls))Replay.Add(new(TickIndex,transport.Id,"transport-load",0,0,0,"Player transport",false)
             {Owner=owner,PassengerIds=transport.Passengers.Where(p=>!before.Contains(p.Id)).Select(p=>p.Id).ToArray()});
         return true;
     }
@@ -41,7 +41,7 @@ public sealed partial class Simulation
     }
     private void RecordParticipantControl(Unit unit,string action,int value=0,Vector2 point=default)
     {
-        if(Recording&&Participants!=null)Replay.Add(new(TickIndex,unit.Id,action,value,point.X,point.Y,"Player setting",false){Owner=unit.Team});
+        if(Recording&&(Participants!=null||ModernControls))Replay.Add(new(TickIndex,unit.Id,action,value,point.X,point.Y,"Player setting",false){Owner=unit.Team});
     }
     public void SetPlayerAiLevel(Unit unit,int level)
     {

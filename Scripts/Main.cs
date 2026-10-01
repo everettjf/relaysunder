@@ -325,13 +325,16 @@ public partial class Main : Node2D, IBattleUnitArt
         }
     }
 
-    private void StartMatch()
+    // modernControls: a player's quick skirmish gets the current control and movement rules. Tutorials, drills and
+    // diagnostics call this without it and keep the rules their scripts and baselines were written for.
+    private void StartMatch(bool modernControls = false)
     {
         if (models.ItemCount == 0)
             return;
         var world = new Simulation(mapChoice.Selected, Factions.FromChoice(factionChoice.Selected), Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)), startingCredits: startingFunds, wideOreFields: true, officeGarrisons: true)
         {
-            Difficulty = (OpponentDifficulty)difficultyChoice.Selected
+            Difficulty = (OpponentDifficulty)difficultyChoice.Selected,
+            ModernControls = modernControls
         };
         StartBattleWorld(world);
     }

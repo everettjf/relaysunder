@@ -27,6 +27,8 @@ public sealed class SavedGame
     // Null in records made before the movement mode was saved: those keep following the viewer's setting.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public bool? EightWayRoutes;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ModernControls;
     public ParticipantConfig[]? Participants;
     public List<ParticipantStrategy> ModelStrategies=new();
     public List<ParticipantModelUsage> ModelUsage=new();

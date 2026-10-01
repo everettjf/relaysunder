@@ -19,11 +19,13 @@ internal sealed class ReplayRecorder(Func<SavedGame, string> encodeSnapshot)
     private string startedUtc = "";
     private bool hybridRules;
     private readonly List<(int Tick, ulong Hash)> hashes = new();
-    /// <summary>清除旧输入并捕获起始快照；参与者对局先重置寻路规划，确保录制和重放起点一致。</summary>
+    /// <summary>清除旧输入并捕获起始快照；先重置寻路规划，确保录制和重放起点一致。</summary>
     public void Start(Simulation world, string model, bool tactical, float gap, bool rules)
     {
-        if (world.Participants != null)
-            world.ResetPathPlanning();
+        // Playback rebuilds every recording from its snapshot with fresh path planning (ReplayRunner.CreateWorld), so
+        // every recording starts from fresh planning too. Only participant worlds did before, and a quick skirmish
+        // whose first order exceeded the leftover search budget replayed differently.
+        world.ResetPathPlanning();
         world.Replay.Clear();
         world.Recording = true;
         Active = true;

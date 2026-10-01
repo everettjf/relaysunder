@@ -159,14 +159,24 @@ public sealed partial class Simulation
     private void YieldTo(Unit mover,Vector2 step)
     {
         if(step.LengthSquared()<1e-8f)return;
-        var heading=step.Normalized();
-        foreach(var other in nearbyTraffic.OrderBy(u=>u.Id))
+        var heading=step.Normalized();var desired=mover.Position+step;
+        // Only the hull that actually stops the intended step makes way. Nudging any idle neighbour ahead moved the
+        // wrong tank in a cluster, and the one in the way never moved, so the order looked ignored.
+        Unit? blocker=null;float best=float.MinValue;
+        foreach(var other in nearbyTraffic)
         {
-            if(other==mover||other.Team!=mover.Team||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=mover.Seaborne)continue;
+            if(other==mover||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=mover.Seaborne)continue;
+            float radius=BodyRadius(mover)+BodyRadius(other);
+            float before=mover.Position.DistanceSquaredTo(other.Position),after=desired.DistanceSquaredTo(other.Position);
+            if(after>=radius*radius-.0001f||after>=before+.000001f)continue;
+            float ahead=(other.Position-mover.Position).Normalized().Dot(heading);
+            if(ahead>best||ahead==best&&blocker!=null&&other.Id<blocker.Id){best=ahead;blocker=other;}
+        }
+        foreach(var other in blocker==null?Array.Empty<Unit>():new[]{blocker})
+        {
+            if(other.Team!=mover.Team)continue;
             if(other.Path.Count>0||PathPending(other)||other.Target>=0||other.Deployed>0||other.CurrentAction is not UnitAction.Hold)continue;
             var offset=other.Position-mover.Position;
-            float reach=BodyRadius(mover)+BodyRadius(other)+.2f;
-            if(offset.LengthSquared()>reach*reach||offset.Dot(heading)<=0)continue;
             float side=heading.Cross(offset)>=0?1:-1;
             var aside=new Vector2(-heading.Y,heading.X)*side;
             float amount=Math.Max(step.Length(),.03f);

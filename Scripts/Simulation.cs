@@ -380,6 +380,8 @@ public sealed partial class Simulation
             MixText("defensive-suppression-budget-v1");
         if (AdaptiveParticipantLayout)
             MixText("adaptive-participant-layout-v1");
+        if (ModernControls)
+            MixText("modern-controls-v1");
         if (FastProduction)
         {
             MixText("player-fast-production");

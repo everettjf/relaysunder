@@ -7,7 +7,9 @@
 namespace SignalFront;
 
 // Historical rule gates: never upgrade an archived world while interpreting its inputs.
-internal readonly record struct RuleCapabilities(int Revision)
+// ModernControls opts a quick skirmish (which predates participant revisions) into the control and movement
+// rules only; the AI, economy and technology revisions keep the world's own number.
+internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false)
 {
     public bool RadialConstruction => Revision >= 1;
     public bool ParticipantDirector => Revision >= 2;
@@ -29,22 +31,25 @@ internal readonly record struct RuleCapabilities(int Revision)
     public bool RepairLinks => Revision >= 18;
     public bool MobileRepair => Revision >= 19;
     public bool EngineeringReset => Revision >= 20;
-    public bool ProductionSpacing => Revision >= 21;
-    public bool LocalCounterattack => Revision >= 22;
-    public bool BattleUsability => Revision >= 23;
+    public bool ProductionSpacing => Revision >= 21 || ModernControls;
+    public bool LocalCounterattack => Revision >= 22 || ModernControls;
+    public bool BattleUsability => Revision >= 23 || ModernControls;
     // Units keep their route while a periodic refresh waits for search budget, and refresh timers are spread
     // across the group so a whole army does not re-plan (and stop) on the same tick.
-    public bool ResponsiveMovement => Revision >= 24;
+    public bool ResponsiveMovement => Revision >= 24 || ModernControls;
     // Structures can be built in the sidebar and placed when ready (the classic flow) besides on-site building.
-    public bool ReadyStructures => Revision >= 24;
+    public bool ReadyStructures => Revision >= 24 || ModernControls;
     // Units gain rank from the value of what they destroy: veteran and elite hit harder and take less damage.
-    public bool Veterancy => Revision >= 24;
+    public bool Veterancy => Revision >= 24 || ModernControls;
     // A producer's queue can be put on hold and resumed without losing progress.
-    public bool ProductionHold => Revision >= 24;
+    public bool ProductionHold => Revision >= 24 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
-    internal RuleCapabilities Rules => new(ParticipantRulesRevision);
+    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls);
+    /// <summary>Quick skirmishes started from this version use the current control and movement rules
+    /// (production spacing through revision 24) without adopting the participant AI revisions. Saved and replayed.</summary>
+    public bool ModernControls { get; set; }
 }

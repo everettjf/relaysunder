@@ -21,7 +21,7 @@ public partial class Main
             pauseWhenUnfocused=false;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1440,900));
-            StartMatch();
+            StartMatch(modernControls:true);
             async Task Frame(){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
             for(int i=0;i<8;i++)await Frame();
             var core=sim.Base(LocalOwner);
@@ -31,6 +31,32 @@ public partial class Main
             camera.Offset+=battleCenter-Project(core.Position+new Vector2(4,3));ClampBattleCamera();
             for(int i=0;i<4;i++)await Frame();
 
+            // One real right click (press and release through the viewport, as the OS delivers them) must move
+            // the selection: no second click, no waiting.
+            async Task<string> RealRightClick(Unit unit,Vector2 goal)
+            {
+                selected.Clear();selected.Add(unit.Id);
+                var start=unit.Position;var point=Project(goal);
+                Input.WarpMouse(point);await Frame();
+                Input.ParseInputEvent(new InputEventMouseButton{Position=point,GlobalPosition=point,ButtonIndex=MouseButton.Right,ButtonMask=MouseButtonMask.Right,Pressed=true});
+                await Frame();
+                // Ordinary hand jitter during the click must not turn it into a scroll.
+                var jitter=point+new Vector2(5,3);
+                Input.ParseInputEvent(new InputEventMouseMotion{Position=jitter,GlobalPosition=jitter,Relative=jitter-point,ButtonMask=MouseButtonMask.Right});
+                await Frame();
+                Input.ParseInputEvent(new InputEventMouseButton{Position=jitter,GlobalPosition=jitter,ButtonIndex=MouseButton.Right,Pressed=false});
+                for(int i=0;i<15;i++)await Frame();
+                return $"{unit.Kind} action={unit.Action} src={unit.Source} lock={unit.LockUntil} path={unit.Path.Count} next={(unit.Path.Count>0?unit.Path[0]:Vector2.Zero)} pos={unit.Position} moved={unit.Position.DistanceTo(start):F2} goal={unit.Goal} modern={sim.ModernControls} near="+string.Join(";",sim.Units.Where(u=>u!=unit&&u.Alive&&!u.Building&&u.Position.DistanceTo(unit.Position)<2.5f).Select(u=>$"{u.Kind}@{u.Position.X:F2},{u.Position.Y:F2}/{u.Action}/t{u.Target}/p{u.Path.Count}/team{u.Team}"));
+            }
+            var rifle=sim.Spawn(LocalOwner,Kind.Infantry,core.Position+new Vector2(-2,4));sim.RefreshVision();
+            for(int i=0;i<3;i++)await Frame();
+            string rifleResult=await RealRightClick(rifle,core.Position+new Vector2(-4,8));
+            string tankResult=await RealRightClick(tanks[3],core.Position+new Vector2(7,8));
+            GD.Print("CONTROL_FEEL_SINGLE_RIGHT_CLICK "+rifleResult+" | "+tankResult);
+            if(rifleResult.Contains("moved=0.00")||tankResult.Contains("moved=0.00"))throw new Exception("One right click did not set the selection moving: "+rifleResult+" | "+tankResult);
+            var trace=new System.Collections.Generic.List<string>();var tracked=tanks[3];
+            for(int i=0;i<90;i++){await Frame();if(i%10==0)trace.Add($"{sim.Time:F1}:{tracked.Position.X:F2},{tracked.Position.Y:F2} p{tracked.Path.Count} next={(tracked.Path.Count>0?tracked.Path[0]:Vector2.Zero)}");}
+            GD.Print("CONTROL_FEEL_TANK_TRACE "+string.Join(" ",trace)+" neighbours="+string.Join(";",sim.Units.Where(u=>u!=tracked&&u.Alive&&!u.Building&&u.Position.DistanceTo(tracked.Position)<2.5f).Select(u=>$"{u.Kind}@{u.Position.X:F1},{u.Position.Y:F1}/{u.Action}/p{u.Path.Count}")));
             // Motion: order the tanks across open ground and sample the drawn screen point of one tank every frame.
             async Task<(double Mean,double Deviation,int Frames,int Still)> MeasureMotion(bool smoothing)
             {
