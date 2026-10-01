@@ -59,6 +59,7 @@ public partial class Main
         TrackLastEvent();
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
         UpdateEconomyUI();
+        UpdateMissionView();
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
         if(running&&drillMode){hud.Text=Loc.T("ARTILLERY DRILL / Destroy the training battery");economyHint.Text=Loc.T("Dodge rings / close within 2.5 tiles");feed.Text=Loc.T("Right-click to move. Approach the battery to exploit its minimum range.");}
         UpdateSupportUI();

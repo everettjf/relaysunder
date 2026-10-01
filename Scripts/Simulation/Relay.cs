@@ -27,6 +27,8 @@ public sealed partial class Simulation
     public bool OvertimeProtected(int team)=>AreAllied(RelayOwner,team);
     private void TickOvertime(float dt)
     {
+        // A mission ends on its own objectives; relay overtime would bombard cores the script relies on.
+        if(Mission!=null)return;
         if(Time>=OvertimeAnnounceSeconds&&Time-dt<OvertimeAnnounceSeconds)
             Notice=GameText.F("Relay overtime in {0}s. Hold the relay or your core will be bombarded.",(int)(OvertimeSeconds-OvertimeAnnounceSeconds));
         if(Time<OvertimeSeconds)return;

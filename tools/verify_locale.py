@@ -9,7 +9,8 @@ What fails (a real defect, never a style preference):
 * `localization/zh_Hans.json` is not valid JSON, repeats a key, or carries an empty value;
 * a value contains no Chinese character, which almost always means an English string was pasted in;
 * a key is not mentioned by any source file, i.e. a stale entry left behind when a string was reworded
-  (the lookup would fall back to English and nobody would notice);
+  (the lookup would fall back to English and nobody would notice); string values in `Campaign/*.json`
+  count as sources, because mission text is translated at run time;
 * a character used by a translation is missing from the bundled face, so it would draw as a box.
 
 What is reported rather than failed unless `--strict` is passed: how many user-visible English literals in
@@ -31,6 +32,17 @@ table_path = root / 'localization/zh_Hans.json'
 font_path = root / 'Assets/Fonts/NotoSansCJKsc-Regular.otf'
 scripts = sorted((root / 'Scripts').rglob('*.cs'))
 source = '\n'.join(path.read_text(encoding='utf-8') for path in scripts)
+
+
+def json_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from json_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from json_strings(item)
 
 
 def csharp_literal(text):
@@ -90,6 +102,12 @@ for path in scripts:
             if len(parts) < 2:
                 continue
             skeletons.append(re.compile('^' + '[0-9]+'.join(re.escape(part) for part in parts) + '$', re.S))
+
+# Shipped campaign missions are content the game translates at run time (titles, briefings, objectives and
+# trigger messages), so their strings count as sources alongside the C# literals.
+import json as _json
+for mission_path in sorted((root / 'Campaign').glob('*.json')):
+    source += '\n' + '\n'.join(csharp_literal(text) for text in json_strings(_json.loads(mission_path.read_text(encoding='utf-8'))))
 
 stale = []
 for key in table:

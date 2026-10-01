@@ -37,6 +37,9 @@ public sealed partial class Simulation
             NextCrateTick = Rules.BonusCrates ? NextCrateTick : 0,
             Bridges = BridgesPlaced ? Bridges.Select(b => new SavedBridge(b.Id, b.Deck.SelectMany(c => new[] { c.X, c.Y }).ToArray(), b.EndA.X, b.EndA.Y, b.EndB.X, b.EndB.Y, b.MaxHp, b.Hp)).ToList() : null,
             BridgesPlaced = BridgesPlaced,
+            Mission = Mission == null ? null : new SavedMission(Mission.Definition,
+                Mission.States.ToDictionary(e => e.Key, e => (int)e.Value), Mission.Revealed.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
+                Mission.Fired.OrderBy(id => id, StringComparer.Ordinal).ToArray(), Mission.Tags.ToDictionary(e => e.Key, e => e.Value.ToArray()), Mission.StartedAt),
             BridgeAttacks = bridgeAttacks.Count > 0 ? bridgeAttacks.OrderBy(e => e.Key).Select(e => new SavedBridgeAttack(e.Key, e.Value)).ToList() : null,
             AdaptiveParticipantLayout = AdaptiveParticipantLayout,
             FastProduction = FastProduction,
@@ -181,6 +184,14 @@ public sealed partial class Simulation
             if (sim.Bridges.Any(b => b.Deck.Append(b.EndA).Append(b.EndB).Any(c => c.X >= sim.Width || c.Y >= sim.Height)))
                 throw new System.IO.InvalidDataException("Bridge outside the map.");
             sim.RebuildBridgeDeck();
+        }
+        if (s.Mission is { } mission)
+        {
+            sim.Mission = new MissionRuntime(mission.Definition) { StartedAt = mission.StartedAt };
+            foreach (var state in mission.States) sim.Mission.States[state.Key] = (ObjectiveState)state.Value;
+            sim.Mission.Revealed.Clear(); sim.Mission.Revealed.UnionWith(mission.Revealed);
+            sim.Mission.Fired.UnionWith(mission.Fired);
+            foreach (var tag in mission.Tags) sim.Mission.Tags[tag.Key] = tag.Value.ToList();
         }
         if (s.BridgeAttacks != null)
             foreach (var attack in s.BridgeAttacks) sim.bridgeAttacks[attack.UnitId] = attack.BridgeId;

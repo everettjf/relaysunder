@@ -9,6 +9,7 @@
 | [Scripts/Application/MapEditing/MapAiCoordinator.cs](../../Scripts/Application/MapEditing/MapAiCoordinator.cs) | 捕获请求版本，异步传输结束后由游戏线程领取并编译地图提案 | Start、Poll、Apply |
 | [Scripts/Application/MapEditing/MapAiPlan.cs](../../Scripts/Application/MapEditing/MapAiPlan.cs) | 定义模型的有限地图编辑协议，严格解析后在独立草稿上编译提案 | Compile、CreatePrompt |
 | [Scripts/Application/MapEditing/MapPlayability.cs](../../Scripts/Application/MapEditing/MapPlayability.cs) | 复用模拟地形与高差规则检查自定义地图 | Check、CreateWorld |
+| [Scripts/Application/MapEditing/MissionTemplate.cs](../../Scripts/Application/MapEditing/MissionTemplate.cs) | 把编辑器的任务设置变成任务定义与进攻波次 | Build、Waves |
 | [Scripts/Application/MapEditing/MapEditorSession.cs](../../Scripts/Application/MapEditing/MapEditorSession.cs) | 管理地图草稿、笔画事务和撤销重做 | Paint、Commit、Undo、Export |
 | [Scripts/Application/AI/AgentSession.cs](../../Scripts/Application/AI/AgentSession.cs) | 把单个参与者的可见世界转成有限候选动作，并校验外部代理提交 | Observe、DecisionStateKey、HasVisibleThreat、Submit |
 | [Scripts/Application/AI/AgentSessionOffices.cs](../../Scripts/Application/AI/AgentSessionOffices.cs) | 模型办公楼观察、候选与成员版本验证 | OfficeFacts、ApplyOfficeCandidate |
@@ -47,6 +48,7 @@
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
 | [Scripts/Core/Maps/CustomMap.cs](../../Scripts/Core/Maps/CustomMap.cs) | 定义版本化地图、深复制与结构校验 | FromTemplate、ValidateStructure、ContentHash |
+| [Scripts/Core/Campaign/MissionDefinition.cs](../../Scripts/Core/Campaign/MissionDefinition.cs) | 战役任务的数据定义与结构校验 | MissionDefinition、Validate |
 | [Scripts/Core/Snapshots/OfficeSnapshot.cs](../../Scripts/Core/Snapshots/OfficeSnapshot.cs) | 深复制办公楼乘员、侦察记忆、视野边界与待进入命令 | OfficeSnapshot、OfficeEntry、OfficeVisionSnapshot |
 | [Scripts/Core/OfficePlot.cs](../../Scripts/Core/OfficePlot.cs) | 定义办公楼地块、容量、入口与不可变观察值 | FromMap、OfficeObservation、OfficeView |
 | [Scripts/Core/BattleObservation.cs](../../Scripts/Core/BattleObservation.cs) | 按可见性和数量预算构造世界观察，避免暴露隐藏目标 | IncomingThreats、WorldPayload、Observe |
@@ -137,6 +139,7 @@
 | [Scripts/Diagnostics/Audits/NukeCapture.cs](../../Scripts/Diagnostics/Audits/NukeCapture.cs) | 原生发射战术弹头并在发射、飞行与爆炸各阶段截图 | AuditNukeCapture |
 | [Scripts/Diagnostics/Audits/BridgeCapture.cs](../../Scripts/Diagnostics/Audits/BridgeCapture.cs) | 原生窗口中用真实输入攻击并修复一座桥并截图 | AuditBridgeCapture |
 | [Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs](../../Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs) | 原生窗口中隔帧截图，确认建筑环境动画在动 | AuditBuildingAnimationCapture |
+| [Scripts/Diagnostics/Audits/CampaignCapture.cs](../../Scripts/Diagnostics/Audits/CampaignCapture.cs) | 原生窗口走一遍战役流程并截图 | AuditCampaignCapture |
 | [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
@@ -257,6 +260,7 @@
 | [Scripts/Diagnostics/Tests/CrateTests.cs](../../Scripts/Diagnostics/Tests/CrateTests.cs) | 验证奖励箱的定时掉落、确定性位置、四种奖励、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/WallTests.cs](../../Scripts/Diagnostics/Tests/WallTests.cs) | 验证围墙的直线铺设、阻挡、目标选择、电脑破墙、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/BridgeTests.cs](../../Scripts/Diagnostics/Tests/BridgeTests.cs) | 验证桥梁的确定性架设、通行、攻击与坠毁、工程师修复、旧规则、存档与回放 | Run |
+| [Scripts/Diagnostics/Tests/CampaignTests.cs](../../Scripts/Diagnostics/Tests/CampaignTests.cs) | 验证战役任务的读取校验、目标与触发器、胜负、存档、回放、编辑器模板与解锁顺序 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
@@ -290,6 +294,7 @@
 | [Scripts/Infrastructure/Platform/DistributionPolicy.cs](../../Scripts/Infrastructure/Platform/DistributionPolicy.cs) | 识别商店导出渠道并约束平台能力 | MacAppStore |
 | [Scripts/Infrastructure/Maps/MapAiClient.cs](../../Scripts/Infrastructure/Maps/MapAiClient.cs) | 地图创作专用 Ollama / OpenAI-compatible 传输与无密钥设置 | Complete、Models |
 | [Scripts/Infrastructure/Maps/CustomMapStore.cs](../../Scripts/Infrastructure/Maps/CustomMapStore.cs) | 地图 JSON、内容摘要与原子备份恢复 | Encode、Decode、Write、ReadWithBackup |
+| [Scripts/Infrastructure/Campaign/MissionCatalog.cs](../../Scripts/Infrastructure/Campaign/MissionCatalog.cs) | 读取内置与自定义任务，保存自定义任务与战役进度 | BuiltIn、Custom、SaveCustom、MarkCompleted |
 | [Scripts/Infrastructure/Agents/AgentHttpServer.cs](../../Scripts/Infrastructure/Agents/AgentHttpServer.cs) | 把外部 HTTP 请求排队交给游戏线程，并返回观察与动作回执 | AgentHttpServer、Accept、Handle、Reply |
 | [Scripts/Infrastructure/Models/JevClient.cs](../../Scripts/Infrastructure/Models/JevClient.cs) | 实现 Jev 选择服务的 HTTP 请求、响应和取消 | JevClient、Choose |
 | [Scripts/Infrastructure/Models/JevDriverFactory.cs](../../Scripts/Infrastructure/Models/JevDriverFactory.cs) | 在组合边界连接抽象 Jev 驱动与具体 HTTP 客户端 | JevDriverFactory |
@@ -320,6 +325,7 @@
 | [Scripts/Presentation/MapEditor/MapEditorAi.cs](../../Scripts/Presentation/MapEditor/MapEditorAi.cs) | 地图 AI 连接设置、只读提案预览及显式应用 | OpenAi、PollAi |
 | [Scripts/Presentation/MapEditor/MapEditorHost.cs](../../Scripts/Presentation/MapEditor/MapEditorHost.cs) | 连接菜单、编辑器和独立试玩世界 | ShowMapEditor |
 | [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
+| [Scripts/Presentation/MapEditor/MapEditorMission.cs](../../Scripts/Presentation/MapEditor/MapEditorMission.cs) | 地图编辑器的任务模式与任务导出 | BuildMissionSection、ExportMission |
 | [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |
 | [Scripts/Presentation/Audio/AudioFeedback.cs](../../Scripts/Presentation/Audio/AudioFeedback.cs) | 把可见战斗事件转成音效，并处理离局与退出前的录制保存 | ShotCue、Voice、Pcm、HandleSystemQuit |
 | [Scripts/Presentation/Audio/Announcer.cs](../../Scripts/Presentation/Audio/Announcer.cs) | 战场播报：阵亡、建造完成、就绪、出厂、晋升、资金不足、出售与基地遇袭的提示音和字幕 | UpdateAnnouncer、Announce、SetupAnnouncer |
@@ -383,6 +389,8 @@
 | [Scripts/Presentation/Battle/World/CrateView.cs](../../Scripts/Presentation/Battle/World/CrateView.cs) | 绘制可见奖励箱与拾取飘字 | DrawCrates |
 | [Scripts/Presentation/Battle/World/WallView.cs](../../Scripts/Presentation/Battle/World/WallView.cs) | 程序化绘制相连的围墙段与铺墙预览 | DrawWall、DrawWallLineGhost |
 | [Scripts/Presentation/Battle/World/BridgeView.cs](../../Scripts/Presentation/Battle/World/BridgeView.cs) | 绘制桥梁与断桥、小地图标记，处理 Ctrl+右键攻击桥梁 | DrawBridges、BridgeAtScreen、TryBridgeAttackOrder |
+| [Scripts/Presentation/Campaign/CampaignMenu.cs](../../Scripts/Presentation/Campaign/CampaignMenu.cs) | 战役页面：任务列表、解锁、简报与开始任务 | ShowCampaignMenu、StartCampaignMission |
+| [Scripts/Presentation/Campaign/MissionView.cs](../../Scripts/Presentation/Campaign/MissionView.cs) | 任务中的目标清单与消息横幅 | UpdateMissionView |
 | [Scripts/Presentation/Battle/World/SiegeView.cs](../../Scripts/Presentation/Battle/World/SiegeView.cs) | 连接攻城演练界面并绘制炮击警告 | UpdateSiegeDrill、StartSiegeDrill、DrawSiegeWarnings |
 | [Scripts/Presentation/Battle/World/VisionView.cs](../../Scripts/Presentation/Battle/World/VisionView.cs) | 绘制战争迷雾并更新小地图可见区域 | DrawSmoothFog、DrawFogSurround、DrawFogAndMinimap、MinimapVisibility |
 | [Scripts/Presentation/Camera/BattleCameraTransform.cs](../../Scripts/Presentation/Camera/BattleCameraTransform.cs) | 集中定义战场投影、反投影和初始缩放 | Unproject、Clamp、ZoomAt |
@@ -562,6 +570,7 @@
 | [Scripts/Simulation/Crates.cs](../../Scripts/Simulation/Crates.cs) | revision 27：确定性掉落的奖励箱与地面单位拾取 | TickCrates、SpawnCrate、CollectCrate |
 | [Scripts/Simulation/Walls.cs](../../Scripts/Simulation/Walls.cs) | revision 28：围墙直线放置与电脑破墙 | WallLineCells、PlaceWallLine、TickWallBreach |
 | [Scripts/Simulation/Bridges.cs](../../Scripts/Simulation/Bridges.cs) | revision 29：狭窄水道上可摧毁、可修复的桥梁 | PlaceBridges、AttackBridge、TickBridgeAttack、DamageBridgesAt、RepairBridge |
+| [Scripts/Simulation/Missions.cs](../../Scripts/Simulation/Missions.cs) | 战役任务运行时：部署、目标、触发器与胜负 | ForMission、StartMission、TickMission |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |

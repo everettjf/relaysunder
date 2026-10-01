@@ -106,7 +106,8 @@ public partial class Main
             .TooltipText=Loc.T("Twenty guided cases that teach economy, capture, air, sea and missiles. No model needed.");
         loadMenuButton=ButtonAt(menuQuickPage,"Load saved skirmish",new(MenuPad,MenuPageTop+180),new(MenuContentWidth,30),QuickLoad);
         ButtonAt(menuQuickPage,"Custom battle",new(MenuPad,MenuPageTop+232),new(MenuHalfButton,30),ShowParticipantLobby);
-        ButtonAt(menuQuickPage,"AI opponent",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+232),new(MenuHalfButton,30),ShowJev);
+        ButtonAt(menuQuickPage,"Campaign",new(MenuPad+MenuHalfButton+MenuHalfGap,MenuPageTop+232),new(MenuHalfButton,30),ShowCampaignMenu)
+            .TooltipText=Loc.T("Three short missions with objectives, and the missions you export from the map editor.");
         MenuLabel(menuQuickPage,"New here? Guided training teaches the first five minutes.",new(MenuPad,MenuPageTop+214),new(MenuContentWidth,14),10,muted);
     }
     // Set once and then forgotten: faction, unit AI, the optional model, the drills and the monitor.

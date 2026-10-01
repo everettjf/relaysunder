@@ -48,6 +48,9 @@ public sealed class SavedGame
     public bool BridgesPlaced;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedBridgeAttack>? BridgeAttacks;
+    // A campaign mission: its full definition and progress, so a save plays on without the mission files.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedMission? Mission;
     public ParticipantConfig[]? Participants;
     public List<ParticipantStrategy> ModelStrategies=new();
     public List<ParticipantModelUsage> ModelUsage=new();
@@ -95,6 +98,8 @@ public sealed record SavedCrate(int Id,int Kind,float X,float Y);
 public sealed record SavedBridge(int Id,int[] Deck,int AX,int AY,int BX,int BY,float MaxHp,float Hp);
 /// <summary>存档中受命攻击桥梁的单位。</summary>
 public sealed record SavedBridgeAttack(int UnitId,int BridgeId);
+/// <summary>存档中的任务：定义、各目标状态（ObjectiveState 数值）、已显示目标、已触发的触发器与标签单位。</summary>
+public sealed record SavedMission(MissionDefinition Definition,Dictionary<string,int> States,string[] Revealed,string[] Fired,Dictionary<string,int[]> Tags,float StartedAt);
 public sealed record SavedPathRequest(int Id,int? X,int? Y,bool Retained=false);
 /// <summary>存档中的已知矿藏信息，用于恢复参与者观察。</summary>
 public sealed record OreMemory(int Team,int Id,int Amount);

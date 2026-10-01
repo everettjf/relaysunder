@@ -59,3 +59,9 @@
 协议依据：[Ollama Chat](https://docs.ollama.com/api/chat)、[Ollama 模型列表](https://docs.ollama.com/api/tags)、[OpenAI JSON mode](https://developers.openai.com/api/docs/guides/structured-outputs)。这里的 OpenAI-compatible 指 Chat Completions 兼容接口。
 
 `MapAiPlan` 编译提案，`MapAiCoordinator` 在游戏线程管理版本与应用，`MapAiClient` 只负责网络字符串传输；`MapAiTests` 使用内存 HTTP handler 验证两种协议，不依赖真实服务或密钥。
+
+## Missions
+
+The **Mission (campaign export)** section turns a validated two-player map into a mission — destroy the enemy command
+core, or hold out against escalating attack waves — that appears under **Campaign → Your missions**. See
+[Campaign and missions](CAMPAIGN.md).

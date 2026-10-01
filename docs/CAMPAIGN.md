@@ -1,0 +1,80 @@
+# Campaign and missions
+
+Open **Campaign** on the main menu. The shipped campaign has three short missions; each one you win opens the next.
+Missions you export from the map editor are listed below them under *Your missions*.
+
+| # | Mission | Map | Goal |
+|---|---|---|---|
+| 1 | Operation Beachhead | Iron Corridor | Destroy the outpost at the relay (barracks and two turrets). Optional: build a radar station. Rocket teams arrive at 1:00; nearing the relay brings enemy armour. |
+| 2 | Hold the Line | Canyon Pass | Hold out for 5 minutes against four waves and keep the radar station standing. $1500 supply drop at 2:30. |
+| 3 | Decapitation | Frontier Expanse | Destroy the enemy command core (the opponent builds and attacks). Optional: capture two oil derricks; a hidden objective to break the turret ring appears near the enemy base. |
+
+During a mission the objectives sit in the top-left corner (■ done, □ open, × failed, with what is left), and trigger
+messages appear as a banner over the battlefield. Saving and loading work as in a skirmish; the save carries the whole
+mission. The debrief shows how each objective ended and, after a won campaign mission, **Next mission**.
+
+## How a mission runs
+
+A mission is a classic two-side match — you are team 0, the opposition team 1 — with every modern rule on (radar,
+engineers, crates, walls, bridges) and a script on top (`Scripts/Simulation/Missions.cs`). Conditions are checked every
+fifteenth tick from world state only, never from the screen or the clock, so missions replay and reload exactly. Relay
+overtime is off: a mission ends on its objectives, or when a command core falls. A mission on a custom map runs as a
+two-seat participant match, because that is the only kind custom maps support; the mission still decides the result.
+
+Winning records the mission id in `user://campaign.cfg`. Exported missions live in `user://missions/` (a `.json` file
+and, for a custom map, the `.orbmap` beside it). Both stay inside the app's own data folder.
+
+## Mission files
+
+Shipped missions are `Campaign/*.json`, played in file-name order. `MissionDefinition.Validate` refuses a file with
+an unknown map, kind or faction, a missing primary objective, or a trigger that names an objective that does not
+exist; the campaign page counts files it could not read and lists the reasons in its tooltip.
+
+```json
+{
+  "formatVersion": 1, "id": "beachhead", "title": "…", "briefing": "…",
+  "mapName": "Iron Corridor", "customMapId": null,
+  "playerFaction": "Bastion", "enemyFaction": "Veil", "startingCredits": 1500,
+  "enemyComputer": false, "difficulty": 1,
+  "spawns": [{"team": 1, "kind": "Turret", "at": {"anchor": "relay", "x": -2, "y": 2}, "tag": "outpost"}],
+  "objectives": [{"id": "outpost", "text": "…", "type": "destroy-tag", "tag": "outpost"}],
+  "triggers": [{"id": "rockets", "when": {"type": "time", "seconds": 60},
+                "actions": [{"type": "reinforce", "team": 0, "kind": "Rocket", "count": 3, "at": {"anchor": "player", "x": 2, "y": 4}}]}]
+}
+```
+
+- **Points** have an `anchor` — `map` (absolute cells), `player` or `enemy` (that side's command core) or `relay` —
+  plus an `x`/`y` offset in cells. Spawns move to the nearest open cell.
+- **Spawns** place units or structures for either team; `tag` names a group for objectives and triggers, `hold` keeps
+  a unit at its post.
+- **Objectives** (`primary` defaults to true; `hidden` ones wait for a `show-objective` action):
+  `destroy-tag`, `protect-tag` (fails when the group is gone), `destroy-core` (`team`), `survive` (`seconds`),
+  `reach` (`at`, `radius`, optional `kind`), `capture-tech` (`count` tech sites held), `build` (`count` of `kind`).
+  All primary objectives complete → victory; any primary failed → defeat.
+- **Trigger conditions** fire once: `time` (`seconds` since the start), `objective` (completed), `tag-destroyed`,
+  `area` (`team` has a ground unit within `radius` of `at`).
+- **Actions**, in order: `message` (`text`), `reinforce` (`team`, `kind`, `count`, `at`, optional `tag`), `attack`
+  (the team's armed units attack-move to `at`), `reveal` (`at`, `radius` for the player), `credits` (`team`,
+  `amount`), `show-objective` (`objective`), `victory`, `defeat`.
+- `enemyComputer: false` keeps the opposition to what the triggers tell it; `true` lets the ordinary computer build and
+  attack. `difficulty` is 0 Standard, 1 Relaxed, 2 Veteran, 3 Brutal.
+
+Mission text is translated at run time: add each title, briefing, objective and message to
+`localization/zh_Hans.json`. `tools/verify_locale.py` treats the strings in `Campaign/*.json` as sources, so a
+translation for a reworded line is reported as stale.
+
+## Making a mission in the map editor
+
+In the map editor, fill in **Mission (campaign export)**: title, briefing, the goal — *destroy the enemy command
+core* or *hold out against attack waves* for a number of minutes (one wave a minute from 0:40, growing each time, with
+siege from the third) — and whether the enemy builds its own base. Factions come from slots 1 and 2 of *Test battle
+setup*. **Export mission** checks the map first and only accepts two-player maps; the mission then appears under
+*Your missions* on the campaign page. The template is `Scripts/Application/MapEditing/MissionTemplate.cs`; for
+spawns, tags and scripted triggers, edit the exported JSON by hand.
+
+## Verification
+
+`--self-test` covers loading and validation, every objective and trigger kind, hidden objectives, victory and defeat,
+save and load, a replayed mission, the editor template on a custom map and the unlock order. `--campaign-capture`
+plays the flow in a native window — menu, mission HUD, debrief, next mission — and writes progress to a scratch file
+that it deletes.

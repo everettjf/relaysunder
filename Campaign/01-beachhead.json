@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "beachhead",
+  "title": "Operation Beachhead",
+  "briefing": "An enemy outpost holds the relay at the centre of Iron Corridor. Take a strike group forward and destroy its barracks and the turrets guarding it. Rocket teams will join you once the landing zone is secure.",
+  "mapName": "Iron Corridor",
+  "customMapId": null,
+  "playerFaction": "Bastion",
+  "enemyFaction": "Veil",
+  "startingCredits": 1500,
+  "enemyComputer": false,
+  "difficulty": 1,
+  "spawns": [
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 4, "y": 2}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": 3}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 4, "y": 4}},
+    {"team": 0, "kind": "Infantry", "at": {"anchor": "player", "x": 3, "y": 1}},
+    {"team": 0, "kind": "Infantry", "at": {"anchor": "player", "x": 3, "y": 5}},
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": 3}},
+    {"team": 1, "kind": "Barracks", "at": {"anchor": "relay", "x": 3, "y": -3}, "tag": "outpost"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "relay", "x": -2, "y": 2}, "tag": "outpost"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "relay", "x": 3, "y": 2}, "tag": "outpost"},
+    {"team": 1, "kind": "Infantry", "at": {"anchor": "relay", "x": 0, "y": 0}, "hold": true},
+    {"team": 1, "kind": "Infantry", "at": {"anchor": "relay", "x": 1, "y": 1}, "hold": true},
+    {"team": 1, "kind": "Rocket", "at": {"anchor": "relay", "x": 1, "y": -1}, "hold": true}
+  ],
+  "objectives": [
+    {"id": "outpost", "text": "Destroy the enemy outpost at the relay", "type": "destroy-tag", "tag": "outpost"},
+    {"id": "radar", "text": "Build a radar station", "type": "build", "kind": "Radar", "primary": false}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "Commander, the outpost is at the relay. Clear it out."},
+      {"type": "reveal", "at": {"anchor": "relay"}, "radius": 5}]},
+    {"id": "rockets", "when": {"type": "time", "seconds": 60}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Rocket", "count": 3, "at": {"anchor": "player", "x": 2, "y": 4}},
+      {"type": "message", "text": "Rocket teams have landed at the base."}]},
+    {"id": "counter", "when": {"type": "area", "team": 0, "at": {"anchor": "relay"}, "radius": 7}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 2, "at": {"anchor": "relay", "x": 6, "y": -1}},
+      {"type": "attack", "team": 1, "at": {"anchor": "relay"}},
+      {"type": "message", "text": "Enemy armour is moving to defend the outpost."}]}
+  ]
+}
