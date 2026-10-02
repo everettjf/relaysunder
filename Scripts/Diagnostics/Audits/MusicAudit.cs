@@ -18,6 +18,8 @@ public partial class Main
         try
         {
             if(music.Bed==null||music.Pulse==null)throw new Exception("Music streams absent");
+            // The layered-score checks below need the synthesized themes, whatever the saved jukebox choice is.
+            music.SetMode(BattleMusic.RotateMode);
             await ToSignal(GetTree().CreateTimer(.2),SceneTreeTimer.SignalName.Timeout);
             double loopSeconds=(double)MusicSynthesis.Frames/MusicSynthesis.Rate;
             double phaseGap=Math.Abs(music.Bed.GetPlaybackPosition()-music.Pulse.GetPlaybackPosition());
@@ -99,6 +101,19 @@ public partial class Main
             if(music.ThemeIndex==before)throw new Exception("Rotation did not move to another theme for a new match");
             music.SetMode(BattleMusic.SoundtrackMode);
             if(music.SoundtrackTitles.Count==0&&music.Mode!=BattleMusic.RotateMode)throw new Exception("Soundtrack mode without files did not fall back");
+            if(music.SoundtrackTitles.Count>0)
+            {
+                // Shipped soundtrack: it plays instead of the score, skips on request, and auto picks it.
+                for(int i=0;i<3;i++)UpdateMusic(.1);
+                if(music.Track is not {Playing:true}||music.Bed.VolumeDb>-79||music.Track.VolumeDb<=-80)throw new Exception("Soundtrack mode did not play a track over a silent score");
+                string first=music.NowPlaying;music.NextTrack();
+                if(music.NowPlaying==first||!music.Track.Playing)throw new Exception("Next track did not move on");
+                if(music.SoundtrackTitles.Any(t=>t.Length==0||char.IsDigit(t[0])))throw new Exception("Soundtrack titles kept their file prefixes: "+string.Join(", ",music.SoundtrackTitles));
+                music.SetMode(BattleMusic.AutoMode);
+                if(music.Mode!=BattleMusic.SoundtrackMode)throw new Exception("Auto did not choose the shipped soundtrack");
+                music.SetMode(BattleMusic.RotateMode);
+                if(music.Track.Playing)throw new Exception("Leaving soundtrack mode left a track playing");
+            }
             GD.Print($"MUSIC_JUKEBOX_OK themes={MusicSynthesis.Themes.Length} ({string.Join(", ",MusicSynthesis.Themes.Select(t=>t.Name))}) soundtrack={music.SoundtrackTitles.Count}");
             running=false;paused=false;mutedAudio=true;UpdateMusic(0);ShowMenu();UpdateEconomyUI();ToggleAudioSettings();
             if(DisplayServer.GetName()!="headless"&&directory!=null)

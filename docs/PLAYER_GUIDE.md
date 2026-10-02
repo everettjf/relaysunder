@@ -326,7 +326,7 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 
 ### 音乐与播报
 
-设置中的 **音乐** 可选：每局轮换三首原创合成主题（Signal Front、Iron Tide、Red Mesa）、固定一首主题，或在 `Assets/Audio/Music/` 放入曲目后播放原声；**下一首** 立即切换。各主题都有平静层，看到交战时叠加鼓点层。播报新增：建筑被我方占领、我方建筑被占领、科技建筑已占领、桥梁被摧毁、雷达离线、目标完成和新目标。所有播报和单位应答都是合成声音，可用同名录音替换；完整的录音清单见 [配音录制脚本](audio/VOICE_SCRIPT.md)。
+游戏自带八首原声：四首原创曲目 Iron March、Grid Runner、Cold Front、Signal Lost（由 tools/compose_soundtrack.py 合成），以及四首 OpenGameArt 上的 CC0 公有领域曲目（来源见 Assets/Audio/Music/PROVENANCE.md），默认依次播放。设置中的 **音乐** 还可选：每局轮换三首随战况变化的合成主题（Signal Front、Iron Tide、Red Mesa）或固定一首主题；在 `Assets/Audio/Music/` 放入更多曲目会自动加入原声列表；**下一首** 立即切换。各主题都有平静层，看到交战时叠加鼓点层。播报新增：建筑被我方占领、我方建筑被占领、科技建筑已占领、桥梁被摧毁、雷达离线、目标完成和新目标。所有播报和单位应答都是合成声音，可用同名录音替换；完整的录音清单见 [配音录制脚本](audio/VOICE_SCRIPT.md)。
 
 ### 战役
 

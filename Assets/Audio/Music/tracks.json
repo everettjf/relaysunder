@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "note": "Playback trim per file in dB, levelling every track to about -14 dB RMS (measured on the decoded OGG). Regenerate after replacing a file.",
+ "gainDb": {
+  "01-iron-march.ogg": 0.0,
+  "02-grid-runner.ogg": -1.7,
+  "03-cold-front.ogg": 0.5,
+  "04-signal-lost.ogg": -0.3,
+  "05-experiment-g.ogg": -2.9,
+  "06-space-collisions.ogg": -4.8,
+  "07-friendly-talk-on-a-robotic-battlefield.ogg": -7.2,
+  "08-technological-messup.ogg": 3.4
+ }
+}

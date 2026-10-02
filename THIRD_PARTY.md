@@ -12,6 +12,13 @@ This file records what the project depends on, what informed its design, and wha
 | Godot.NET.Sdk / .NET SDK | build-time only | MIT | Not redistributed; notices kept anyway. |
 | [Noto Sans CJK SC](https://github.com/googlefonts/noto-cjk) | 2.004 | SIL OFL 1.1 | `Assets/Fonts/NotoSansCJKsc-Regular.otf` is bundled unmodified as the interface font so Simplified Chinese can be drawn; the license text ships in `Licenses/OFL-NotoSansCJK.txt` and the file's hash and provenance are recorded in `Assets/Fonts/PROVENANCE.md`. |
 
+### CC0 music
+
+Four soundtrack files in `Assets/Audio/Music/` are public-domain (CC0 1.0) works from OpenGameArt.org, shipped
+unmodified: *Experiment G* and *Space Collisions* by tricksntraps (T & T Free Cyberpunk Pack), *Friendly Talk On a
+Robotic Battlefield* by illin, and *Technological Messup* by Centurion_of_war. CC0 asks for no attribution; they are
+credited anyway. Sources, dates and hashes: `Assets/Audio/Music/PROVENANCE.md`.
+
 There are no NuGet runtime dependencies: `RA7.csproj` references only `Godot.NET.Sdk`. A package added
 later must be listed here, with its license, before it is merged.
 
@@ -20,7 +27,7 @@ later must be listed here, with its license, before it is merged.
 No Command & Conquer or Red Alert asset, artwork, brand, audio file, map or game data is included in
 this project. All terrain, buildings, units, effects, audio and map data were created for this project
 (generated raster textures with retained prompts, procedural C# drawing, synthesized audio, hand-authored
-maps); see `docs/licenses/PROJECT_ASSETS.md` and `ASSET_INVENTORY.json`.
+maps), except the four CC0 music files listed above; see `docs/licenses/PROJECT_ASSETS.md` and `ASSET_INVENTORY.json`.
 
 Command & Conquer™ and Command & Conquer: Red Alert™ are trademarks or registered trademarks of
 Electronic Arts Inc. This is an independent work: it is not affiliated with, endorsed by or supported by

@@ -197,7 +197,7 @@ public partial class Main
         {var volume=config.GetValue("audio","volume",.55f);if(volume.VariantType is Variant.Type.Float or Variant.Type.Int)effectsVolume=Math.Clamp((float)volume,0,1);var mute=config.GetValue("audio","mute",false);if(mute.VariantType==Variant.Type.Bool)mutedAudio=(bool)mute;if(!float.IsFinite(effectsVolume))effectsVolume=.55f;var focus=config.GetValue("gameplay","pause_unfocused",true);if(focus.VariantType==Variant.Type.Bool)pauseWhenUnfocused=(bool)focus;}
         var motionPreference=config.GetValue("display","reduce_environment_motion",false);
         reduceEnvironmentMotion=motionPreference.VariantType==Variant.Type.Bool&&(bool)motionPreference;
-        musicMode=config.GetValue("audio","music_mode",BattleMusic.RotateMode).AsString();
+        musicMode=config.GetValue("audio","music_mode",BattleMusic.AutoMode).AsString();
         var musicPreference=config.GetValue("audio","music",DefaultMusicVolume);
         if((musicPreference.VariantType is Variant.Type.Float or Variant.Type.Int)&&double.IsFinite(musicPreference.AsDouble()))
         {
