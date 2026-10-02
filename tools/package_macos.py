@@ -36,7 +36,8 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     (stage / 'tools').mkdir()
     shutil.copy(root / 'tools/laya_server.py', stage / 'tools/laya_server.py')
     shutil.copy(root / 'docs/LAYA_LOCAL.md', stage / 'LAYA_LOCAL.md')
-    shutil.copy(root / 'docs/RELEASE_NOTES_0.1.0.md', stage / 'RELEASE_NOTES.md')
+    # The notes for exactly this version; a missing file stops packaging rather than shipping stale notes.
+    shutil.copy(root / f"docs/RELEASE_NOTES_{info['CFBundleShortVersionString']}.md", stage / 'RELEASE_NOTES.md')
     notices = stage / 'Licenses'
     shutil.copytree(root / 'docs/licenses', notices)
     shutil.copy(root / 'THIRD_PARTY.md', stage / 'THIRD_PARTY.md')

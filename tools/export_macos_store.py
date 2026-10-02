@@ -15,6 +15,9 @@ import sys
 import subprocess
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from build_identity import project_version
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def run(command, cwd, env, log):
@@ -60,7 +63,7 @@ def main():
     p.add_argument('--identity', default='')
     p.add_argument('--installer-identity', default='')
     p.add_argument('--profile', type=pathlib.Path)
-    p.add_argument('--version', default='0.1.0')
+    p.add_argument('--version', default=project_version())
     p.add_argument('--build-version', default='1')
     p.add_argument('--godot', default=os.environ.get('RA7_GODOT', '/Applications/Godot_mono.app/Contents/MacOS/Godot'))
     args = p.parse_args()

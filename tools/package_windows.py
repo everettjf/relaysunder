@@ -3,8 +3,10 @@
 # 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
 
 """Package cross-exported Windows files. Structural checks are not runtime validation."""
-import datetime, hashlib, json, os, pathlib, shutil, struct, zipfile
+import datetime, hashlib, json, os, pathlib, shutil, struct, sys, zipfile
 root=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools'))
+from build_identity import project_version
 stage=root/'dist/windows'
 data=stage/'data_RA7_windows_x86_64'
 for path in (stage/'Orbiraze.exe',stage/'Orbiraze.pck',data/'RA7.dll',data/'coreclr.dll',data/'hostfxr.dll',data/'RA7.runtimeconfig.json'):
@@ -22,7 +24,7 @@ for name in ('LICENSE.TXT','THIRD-PARTY-NOTICES.TXT'):
     shutil.copy(packages/'microsoft.netcore.app.runtime.win-x64'/version/name,notices/('dotnet-win-x64-'+name))
 shutil.copy(root/'docs/WINDOWS_BUILD.md',stage/'READ_ME.md')
 shutil.copy(root/'tools/verify_windows_runtime.ps1',stage/'verify_windows_runtime.ps1')
-(stage/'BUILD.json').write_text(json.dumps(dict(version='0.1.0',engine='Godot 4.7.2 .NET',architecture='windows-x64',runtime=version,built_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),signing='unsigned',status='cross-exported development build; Windows runtime unverified'),indent=2)+'\n')
+(stage/'BUILD.json').write_text(json.dumps(dict(version=project_version(root),engine='Godot 4.7.2 .NET',architecture='windows-x64',runtime=version,built_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),signing='unsigned',status='cross-exported development build; Windows runtime unverified'),indent=2)+'\n')
 archive=root/'dist/Orbiraze-Windows-x64-local.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
     for path in sorted(stage.rglob('*')):

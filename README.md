@@ -1,8 +1,8 @@
 # Orbiraze · 诸星裂境
 
-An original planetary RTS built with Godot 4.7.2 .NET and C#. Play custom battles with 2–6 participants, three factions, local rules and optional model controllers. The interface supports English and Simplified Chinese.
+An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, 33 battlefields, skirmish and 2–6 seat custom battles, a three-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
 
-This is a local development build, not a public release. Current release work is tracked in [TODO.md](TODO.md); validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
+Version **0.9.0** is the release candidate for the first public version ([release notes](docs/RELEASE_NOTES_0.9.0.md)). The gates still open before publishing — human play acceptance, another clean Mac and Intel hardware, Developer ID signing and notarization — are tracked in [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md); validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
 
 ## Run
 
@@ -21,7 +21,7 @@ See [local build instructions](docs/LOCAL_BUILD.md) and [Windows setup](docs/WIN
 
 ## Play and create
 
-Ordinary battles use local rules and require no model service. The **AI opponent** selector supports Jev and, in ordinary macOS builds, Laya. Laya is unavailable on Windows and in Mac App Store builds.
+Ordinary battles use local rules and require no model service. Start with **GUIDED TRAINING**, then **Campaign** ([missions and their format](docs/CAMPAIGN.md)) or a skirmish. **Advanced settings → Configure AI opponent** supports Jev and, in ordinary macOS builds, Laya. Laya is unavailable on Windows and in Mac App Store builds.
 
 Open **Advanced settings → Map editor** to create, validate, save and play custom maps for 2–6 participants. The editor's **AI assistant** supports Ollama and OpenAI-compatible Chat Completions services. It previews a validated proposal before you apply it; applying a proposal is undoable. This map-authoring feature is separate from battle controllers. Prompts and map layouts are sent to the service you configure; API keys stay in memory. See the [map editor guide](docs/MAP_EDITOR.md) for setup and data handling.
 

@@ -278,7 +278,9 @@ public partial class Main
             sim.RefreshVision();camera.Zoom=1.5f;camera.Offset=Vector2.Zero;camera.Offset=new Vector2(430,320)-UnitScreen(a);
             string folder=ProjectSettings.GlobalizePath("res://.build-cache/usability");System.IO.Directory.CreateDirectory(folder);
             void Check(bool ok,string label){if(!ok)throw new Exception(label);GD.Print("PASS USABILITY "+label);}
-            void KeyPress(Key key,bool ctrl=false)=>GetViewport().PushInput(new InputEventKey{Keycode=key,Pressed=true,CtrlPressed=ctrl},true);
+            // A stray GUI focus owner (or an OS focus-loss pause) would take keys meant for the battle; the audit
+            // checks the game's handling of each key, so it starts every press from a clean focus state.
+            void KeyPress(Key key,bool ctrl=false){GetViewport().GuiReleaseFocus();GetViewport().PushInput(new InputEventKey{Keycode=key,Pressed=true,CtrlPressed=ctrl},true);}
             void Click(Vector2 point)=>GetViewport().PushInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=true,ButtonMask=MouseButtonMask.Left},true);
             void Release(Vector2 point)=>GetViewport().PushInput(new InputEventMouseButton{Position=point,ButtonIndex=MouseButton.Left,Pressed=false},true);
             async System.Threading.Tasks.Task Capture(string name)
@@ -310,7 +312,9 @@ public partial class Main
             Check(sim.CanBuild(0,Kind.PowerPlant,new(15,11))==""&&PlacementNarrowsPassage(new(15,11)),"valid placement warns about nearby production exit");
             await Capture("passage-warning");KeyPress(Key.Escape);
             salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(factory.Alive,"first salvage click does not sell");
-            KeyPress(Key.Escape);salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(factory.Alive,"Escape cancels salvage confirmation");
+            KeyPress(Key.Escape);
+            string escapeState=$"pending={pendingSalvage} paused={paused} menu={battleOptions.GetPopup().Visible} mode={buildingCursorMode} placing={placing} focus={GetViewport().GuiGetFocusOwner()?.Name}";
+            salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(factory.Alive,"Escape cancels salvage confirmation ("+escapeState+")");
             await Capture("confirm-salvage");
             salvageControlButton.EmitSignal(Button.SignalName.Pressed);Check(!factory.Alive,"second salvage click confirms");
             placing=Kind.PowerPlant;mouse=SurfacePoint(new Vector2(6,4));await Capture("placement");

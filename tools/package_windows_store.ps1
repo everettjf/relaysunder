@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$IdentityName,
     [Parameter(Mandatory=$true)][string]$Publisher,
     [Parameter(Mandatory=$true)][string]$PublisherDisplayName,
-    [string]$Version = '0.1.0.0'
+    # Keep in step with application/config/version in project.godot (four components for MSIX).
+    [string]$Version = '0.9.0.0'
 )
 
 $ErrorActionPreference = 'Stop'
