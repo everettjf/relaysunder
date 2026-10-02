@@ -15,7 +15,7 @@ public partial class Main
     private readonly BattleMusic music=new();
     private const float DefaultMusicVolume=.18f,LegacyDefaultMusicVolume=.3f;
     private float musicVolume=DefaultMusicVolume;
-    private string musicMode=BattleMusic.RotateMode;
+    private string musicMode=BattleMusic.AutoMode;
     private OptionButton? musicModeChoice;
     private void SetupMusic(){music.Setup(this);music.SetMode(musicMode);}
     // Jukebox choices: rotate the themes, one theme, or the soundtrack files when any ship in Assets/Audio/Music.
