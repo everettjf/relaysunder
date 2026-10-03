@@ -16,5 +16,5 @@ game, at least 8 of 12 for one side happens about 19% of the time per direction.
 
 The groups now run on all four two-seat battlefields (Convergence, Frontier Expanse, Tempest Coast, Mesa Shelf): 48
 duels, where a fair game leaves the band about 1 time in 25. Result on this commit: **56%**, PASS; full suite 87/87
-matches finished, `PLAYTEST_SUITE_OK` (`report.md` beside this note). The failing 51-match run is kept as
+matches finished, `PLAYTEST_SUITE_OK` (`report.md` beside this note, written by the 0.9.0 release sweep). The failing 51-match run is kept as
 `../20261003-182820/`.
