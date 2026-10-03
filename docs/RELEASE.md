@@ -2,6 +2,28 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## Release candidate 0.9.0 — 2026-10-01
+
+Version 0.9.0 is the first public-release candidate: classic controls and systems (radar, engineers and tech sites,
+icon sidebar, crates, walls, bridges), building animation, a three-mission campaign with map-editor mission export, and
+an eight-track soundtrack ([release notes](RELEASE_NOTES_0.9.0.md)). Package: `dist/Orbiraze-macOS-local.zip`,
+SHA-256 `ff1970f8b540046e4dcbff18ab59fa55b49882a047e9db1b8f15856af93cb82f`, exported from commit `0584cba`
+(clean tree), universal, ad-hoc signed.
+
+**Verified on this candidate:** packaged self-test `TESTS_OK 6108`; asset inventory (260 assets, hashes and evidence)
+and 138 recaptured map previews; the extracted package's own building-animation, campaign and music audits (proving
+the effect flipbooks, mission files and soundtrack now ship — earlier packages silently lacked the effect and
+animation JSON); distribution preflight: bundle signature valid, Developer ID / hardened runtime / notarization /
+Gatekeeper not yet (no credentials). App icon carries all sizes 16–1024 px. CI on `main` green through #28.
+
+**Not yet verified:** the full `verify_release.py --native --determinism` sweep did not complete for this candidate —
+its `sprite assets` gate needs Pillow (and the glyph check fontTools), which this machine lacks, and installing them
+was not authorized in the session. Install them, rerun the sweep and record `RELEASE_SWEEP_OK` before publishing.
+
+**Before a public release:** the full sweep above; human acceptance (INPUT-01, PLAY-01, MOVE-01, PRESENT-01,
+SESSION-01 in [TODO](../TODO.md)); another clean Mac and real Intel hardware (MAC-01); Developer ID signing and
+notarization ([signing runbook](SIGNING.md)). Steam and Windows delivery remain deferred.
+
 ## Latest local candidate — 2026-09-24
 
 The Orbiraze macOS test package now includes the 2–6 seat custom battle lobby with Human, Jev, Laya and three rules difficulties. Its packaged `TESTS_OK 2739`, independent `ARCHIVE_OK`, bilingual checks and native lobby audit pass. [The candidate record](PLAYTEST_CANDIDATE.md) gives the ZIP checksum and precise pre-commit source identity. Real Jev/Laya matches, manual sessions, performance, clean-machine and public distribution gates remain open.

@@ -27,7 +27,7 @@ These are retained requests/ideas, not reasons to keep expanding the local first
 - [ ] **POLISH-LATER:** Extra plateau strata/rubble and persistent scorch/crater decals; advanced formation tools and expanded save-slot/schema UX with compatibility checks. These additions are separate from fixing present readability or movement defects.
 - [ ] **INPUT-LATER:** Gamepad support/navigation only after an explicit supported-input scope decision; current mouse/keyboard and macOS trackpad checks stay in PRESENT-01.
 - [ ] **DISTRIBUTION-LATER:** Source/asset provenance and dependency-notice review remains paused, with existing notices preserved. Closed-source development is not proof of cleared asset rights. Developer ID signing, notarization, clean distribution preparation, Steam store/integration/achievements/cloud and Windows native work remain deferred. No public/Steam release is claimed.
-- [ ] **PLATFORM-LATER:** Multiplayer, campaigns, editor/mod platform, new engine or rotatable 3D require separate scope/architecture decisions.
+- [ ] **PLATFORM-LATER:** Multiplayer, a mod platform, a new engine or rotatable 3D require separate scope/architecture decisions. (A three-mission campaign and map-editor mission export shipped in 0.9.0; see [campaign and missions](CAMPAIGN.md).)
 
 ## Resume order and records
 

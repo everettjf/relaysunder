@@ -1,5 +1,7 @@
 # Remaining work — Orbiraze / RA7
 
+**0.9.0 release candidate (2026-10-01):** version, release notes, player readme, asset inventory and map previews are current; the package, its full release sweep and what remains before publishing are recorded in [the release gate](docs/RELEASE.md#release-candidate-090--2026-10-01). The open items below that need a person or another machine (INPUT-01, PERF-01 judgement, PLAY-01, MOVE-01, PRESENT-01, SESSION-01, MAC-01) and Developer ID signing/notarization are what stands between this candidate and a public release.
+
 2026-09-25 reference-driven implementation: [battlefield quality plan](docs/BATTLEFIELD_QUALITY_PLAN.md) defines city/terrain/vehicle samples, combat feedback, audio, weather, 33-map rollout and acceptance gates. Initial trees/city atlases, textured highlands, roads, urban paving and quay presentation are connected; [implementation evidence](docs/playtests/battlefield-quality/README.md) records native coverage and remaining scope. Full-plan acceptance is still open.
 
 2026-09-24 custom battle controller work: the 2–6 seat lobby now offers Human, Jev, Laya and three rule difficulties, with numbered clickable spawn positions. Implementation and verification scope: [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Live provider matches remain to be verified.
@@ -11,7 +13,8 @@ Map selection and terrain pass: [same-source scenic/tactical/elevation preview a
 Brand update 2026-09-23: the Orbiraze / 诸星裂境 source title, bilingual UI, icon, menu art, world brief and local export paths are in place. The previous 2026-09-13 checkpoint and exported-package claims below describe the historical Signal Front build.
 
 - [x] Obtain the official Godot 4.7.2 .NET export template archive and export `dist/Orbiraze.app`; packaged self-test, native menu checks and independent archive verification pass.
-- [ ] Produce title-correct Steam capsules and native-sized app icons from the new planetary visual identity; old title-bearing drafts in `marketing/store/` are history only.
+- [x] Native-sized app icons: the exported `icon.icns` carries every size from 16 px to 1024 px of the planetary drone identity (checked in the 0.9.0 package).
+- [ ] Produce title-correct Steam capsules from the new planetary visual identity (Steam work is deferred); old title-bearing drafts in `marketing/store/` are history only.
 - [ ] Test the renamed normal launch's one-time, missing-only `user://` import from `RA7 · Signal Front` with an existing save, settings and replay, then a fresh install.
 - [ ] Before Steam submission, complete target-market trademark review for Orbiraze / 诸星裂境 and final store-asset compliance.
 
@@ -38,7 +41,8 @@ Detailed tasks, evidence and completion criteria: [docs/TODO.md](docs/TODO.md). 
 - [ ] Optional terrain detail additions (plateau strata/rubble and post-battle scorch/craters) after core visual acceptance; gamepad support needs a separate scope decision.
 - [ ] Resume source/asset notices review when distribution work resumes; it is paused at the owner's request, not cleared.
 - [ ] Developer ID signing/notarization, Steam integration/store/release work, Windows native packaging and testing.
-- [x] Local 2–6 participant simulation, alliance relationships, 1v1–1v5/FFA lobby and seat assignments are implemented. See [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Real-human networking is a separate phase; campaign and mods remain separate scopes. The first in-game [map editor](docs/MAP_EDITOR.md) supports local custom-map authoring and playtests.
+- [x] Local 2–6 participant simulation, alliance relationships, 1v1–1v5/FFA lobby and seat assignments are implemented. See [custom battle controllers](docs/CUSTOM_BATTLE_CONTROLLERS.md). Real-human networking is a separate phase; mods remain a separate scope.
+- [x] Campaign: three missions, objectives/triggers/briefings and map-editor mission export ship in 0.9.0. See [campaign and missions](docs/CAMPAIGN.md). The first in-game [map editor](docs/MAP_EDITOR.md) supports local custom-map authoring and playtests.
 
 ## Already verified — do not reopen without new evidence
 
