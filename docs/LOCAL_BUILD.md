@@ -1,6 +1,10 @@
-# Orbiraze — Mac development build 0.1.0
+# Orbiraze 0.9.0 — macOS release candidate
 
-This describes the local development package produced by the export script, not the finished public release. The export script uses the official Godot 4.7.2 .NET templates and bundles Apple Silicon and Intel binaries plus a .NET runtime. Check the archive's BUILD.json for its actual source identity; this guide is not evidence that an existing archive includes the latest work. Native testing has covered Apple Silicon; Intel and clean-machine operation remain unverified. This archive contains no Steam or Windows installer.
+Open **Orbiraze.app** to play; it bundles its own runtime (Apple Silicon and Intel binaries plus .NET), so nothing else
+needs installing. What is new is in `RELEASE_NOTES.md`. This candidate is ad-hoc signed and not notarized: macOS blocks
+the first launch, and System Settings → Privacy & Security → *Open Anyway* allows it once. Do not disable system
+security settings. Native testing has covered Apple Silicon; Intel and other clean machines are not yet verified. This
+archive contains no Steam or Windows installer.
 
 The archive includes BUILD.json with the exported source revision, source fingerprint, build timestamps and application file hashes and Licenses for dependency and asset notices. Detailed development evidence and remaining release work are retained in the source repository.
 
@@ -65,7 +69,7 @@ Archive verification prints `ARCHIVE_OK` only after the extracted app passes its
 
 ## Start playing
 
-Open Orbiraze.app. Choose **Rules only (no model)** to play immediately. **Guided Training** teaches selection, movement, the economy, production, relay capture and AI delegation. **Naval drill** teaches shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
+Open Orbiraze.app; no model or account is needed. **GUIDED TRAINING / start here** teaches selection, movement, the economy, production, relay capture and AI delegation. **Campaign** has three short missions with objectives (Operation Beachhead, Hold the Line, Decapitation), each unlocking the next, plus any missions you export from the map editor. The artillery and naval drills (Advanced settings) teach siege, shoreline construction, frigate combat and paid repairs. Training cannot overwrite your skirmish quicksave.
 
 For a regular match, choose a battlefield, faction and opponent, then **START SKIRMISH**. **Custom battle** supports 2–6 seats with at most one human; zero humans starts a spectator match. Each map has a fixed seat count. Destroy enemy command cores while protecting your own core and ore income.
 
@@ -93,6 +97,11 @@ Roadside offices provide defensive positions. Tanks and other weapons that can a
 - When your command core takes damage, a warning appears above the minimap. Click it to center the camera on your core. Repeated warning sounds are limited.
 - Opening Menu temporarily pauses the battle. Closing it restores your prior pause state. Use the Pause key or Menu → Pause / resume to toggle explicit pause. Space jumps to the last event.
 - F1 opens the scrolling field manual; F8 shows AI status; F10 opens settings. Mac function keys may require Fn.
+- The sidebar shows picture icons by section (Buildings, Defenses, Infantry, Vehicles). Click a building to build it in the sidebar, click again when READY and place it; right-click a card to hold or cancel. Shift-click recruits five.
+- **Engineers** (barracks): right-click an enemy building to capture it, a damaged one of yours to repair it, or an oil derrick / field hospital to take it.
+- **Walls** (Defenses): when ready, hold the left button and drag to lay a straight line; each extra segment costs the same as the first.
+- **Bridges**: Ctrl/Cmd + right-click a bridge to fire on it; an engineer rebuilds a fallen one. **Crates** on the field reward the first ground unit to reach them.
+- A powered **radar station** is needed for the battlefield map in new matches.
 
 Choose the **Battlefield** row (marked **change**) in the setup screen to inspect starting cores, ore fields, ridges and sea lanes for the selected battlefield. Press Esc to return to setup. macOS Cmd+Q and window close ask before exiting, just like Quit game; Keep playing preserves the current pause state.
 
@@ -114,11 +123,11 @@ F5 saves an active skirmish. F9 or Load restores it paused; use Pause or Menu �
 
 There is one quicksave slot, `saves/quicksave.json`, plus the previous valid save at `quicksave.json.bak`. If the primary is missing, damaged or incompatible, loading tries the backup and explicitly reports recovery without rewriting the primary. If neither copy is usable, your current session stays intact. Backup-write failure prevents primary replacement. This unreleased build validates current-version saves and replays; compatibility with older development builds is not a release requirement.
 
-Settings include separate music and effects volume, master mute, display mode and pause on focus loss. Music adds a combat rhythm during visible fighting and lowers itself for important warnings; it uses separate channels from sound effects. Music/effects volume, mute and focus-pause preferences persist. Display mode can be changed for the current session; new launches start fullscreen. Main menu and quit actions warn before discarding an unfinished match.
+Settings include separate music and effects volume, master mute, display mode and pause on focus loss. **Music** plays the eight-track soundtrack by default; switch to the adaptive score (which adds a combat rhythm during visible fighting) or a single theme, and use **Next track** to skip. Music lowers itself for important warnings and uses separate channels from sound effects. Music/effects volume, mute and focus-pause preferences persist. Display mode can be changed for the current session; new launches start fullscreen. Main menu and quit actions warn before discarding an unfinished match.
 
 ## Optional model providers
 
-Rules-only play needs no model installation. The supported optional model controllers are **Jev** and, on macOS, **Laya**. Select them in **AI opponent** or per seat in **Custom battle**. Jev needs an API key; keys are retained in memory for the application session. Laya requires its local service on port 18772; the model weights are not bundled. See [Laya local setup](LAYA_LOCAL.md).
+Rules-only play needs no model installation. The supported optional model controllers are **Jev** and, on macOS, **Laya**. Select them in **Advanced settings → Configure AI opponent** or per seat in **Custom battle**. Jev needs an API key; keys are retained in memory for the application session. Laya requires its local service on port 18772; the model weights are not bundled. See [Laya local setup](LAYA_LOCAL.md).
 
 C# rules continue movement, combat, economy and urgent reactions while model requests are pending. Player orders retain priority. Real-service reliability and full-match model behavior require their own verification; automated mock-service tests do not establish them.
 
@@ -143,6 +152,6 @@ Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed
 
 ## Model player
 
-Choose **AI opponent** to watch Jev or experimental local Laya MLX control a faction against the rules AI. Jev needs `JEV_API_KEY` in the environment, as a literal assignment in `~/.zshrc`, or in the session-only password field. For Laya, start `./run-laya-macos.command` on an Apple Silicon Mac before choosing **Laya MLX local**; see [Laya local setup](LAYA_LOCAL.md). The right-hand panel shows decisions and model metrics and collapses from its header.
+Choose **Advanced settings → Configure AI opponent** to watch Jev or experimental local Laya MLX control a faction against the rules AI. Jev needs `JEV_API_KEY` in the environment, as a literal assignment in `~/.zshrc`, or in the session-only password field. For Laya, start `./run-laya-macos.command` on an Apple Silicon Mac before choosing **Laya MLX local**; see [Laya local setup](LAYA_LOCAL.md). The right-hand panel shows decisions and model metrics and collapses from its header.
 
 New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for all seats. Jev defaults to a 200 ms request interval, adjustable to 100/500/1,000 ms, with one request in flight. New resource fields occupy a broad mineral bed with rock clusters and a mine entrance. Click anywhere in the field to assign a harvester. Starting fields favor the perimeter where land access permits; contested fields remain in the interior.

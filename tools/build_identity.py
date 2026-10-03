@@ -79,3 +79,13 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def project_version(root=None):
+    """The game version from project.godot (application/config/version), which every package tool uses."""
+    import pathlib, re
+    root = pathlib.Path(root or pathlib.Path(__file__).resolve().parents[1])
+    match = re.search(r'^config/version="([0-9]+(?:\.[0-9]+){2})"', (root / 'project.godot').read_text(encoding='utf-8'), re.M)
+    if not match:
+        raise SystemExit('project.godot has no application/config/version')
+    return match.group(1)
