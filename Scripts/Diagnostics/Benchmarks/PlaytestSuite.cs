@@ -60,6 +60,9 @@ public static class PlaytestSuite
         try
         {
             var scenarios=Matrix();
+            // Diagnostic narrowing for bisection: --playtest-groups=A-cross,B-mirror keeps only those groups.
+            var groupsArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--playtest-groups=",StringComparison.Ordinal));
+            if(groupsArg!=null){var keep=groupsArg["--playtest-groups=".Length..].Split(',');scenarios=scenarios.Where(s=>keep.Contains(s.Group)).ToList();}
             var results=new List<MatchResult>();
             GD.Print($"PLAYTEST_SUITE_START scenarios={scenarios.Count} capSeconds={MatchCapSeconds:F0} tick={TickSeconds:F4}");
             foreach(var scenario in scenarios)
@@ -98,15 +101,23 @@ public static class PlaytestSuite
     {
         var playable=new[]{Faction.Bastion,Faction.Veil,Faction.Resonance};
         var scenarios=new List<Scenario>();
-        for(int i=0;i<playable.Length;i++)
-        for(int j=i+1;j<playable.Length;j++)
-        for(int rotation=0;rotation<2;rotation++)
-            scenarios.Add(new("A-cross",$"{playable[i]}-{playable[j]}-rot{rotation}",
-                new[]{playable[i],playable[j]},rotation,OpponentDifficulty.Standard));
-        foreach(var faction in playable)
-        for(int rotation=0;rotation<2;rotation++)
-            scenarios.Add(new("B-mirror",$"{faction}-{faction}-rot{rotation}",
-                new[]{faction,faction},rotation,OpponentDifficulty.Standard));
+        // The spawn-fairness share is read from groups A and B, so they run on every two-seat battlefield:
+        // twelve duels on one map swing the share by 8 points a match, and a fair game then lands outside
+        // the 35-65% band about 4 times in 10. Forty-eight duels on four maps make that about 1 in 25.
+        var duelFields=new[]{ParticipantMap.Convergence,ParticipantMap.FrontierExpanse,ParticipantMap.TempestCoast,ParticipantMap.MesaShelf};
+        foreach(var field in duelFields)
+        {
+            string at=field==ParticipantMap.Convergence?"":$"@{field}";
+            for(int i=0;i<playable.Length;i++)
+            for(int j=i+1;j<playable.Length;j++)
+            for(int rotation=0;rotation<2;rotation++)
+                scenarios.Add(new("A-cross",$"{playable[i]}-{playable[j]}-rot{rotation}{at}",
+                    new[]{playable[i],playable[j]},rotation,OpponentDifficulty.Standard,-1,field));
+            foreach(var faction in playable)
+            for(int rotation=0;rotation<2;rotation++)
+                scenarios.Add(new("B-mirror",$"{faction}-{faction}-rot{rotation}{at}",
+                    new[]{faction,faction},rotation,OpponentDifficulty.Standard,-1,field));
+        }
         foreach(var difficulty in new[]{OpponentDifficulty.Relaxed,OpponentDifficulty.Standard,OpponentDifficulty.Veteran})
         for(int rotation=0;rotation<2;rotation++)
             scenarios.Add(new("D-difficulty",$"Bastion-Veil-{difficulty}-rot{rotation}",
@@ -189,6 +200,9 @@ public static class PlaytestSuite
             players=players.Select(p=>p with{AllianceId=scenario.Alliance=="coalition"?(p.Id==0?0:1):p.Id/3}).ToArray();
         var sim=new Simulation(participants:new MatchParticipants(players,battlefield:scenario.Battlefield),adaptiveParticipantLayout:true)
             {RadialBuildSites=true,ComputerEnabled=true};
+        // Diagnostic: --playtest-rules-revision=N plays the same matrix under an older rules revision.
+        var revisionArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--playtest-rules-revision=",StringComparison.Ordinal));
+        if(revisionArg!=null&&int.TryParse(revisionArg["--playtest-rules-revision=".Length..],out int revision))sim.ParticipantRulesRevision=revision;
         float firstCombat=-1;
         int peakMobile=0,superweaponOwners=0,peakShipyards=0,peakFrigates=0;
         // Where the last stretch of the match actually goes: a core that dies to a group which

@@ -41,6 +41,7 @@ current). The ones used most:
 | `--self-test` | runs the whole rule suite headlessly and prints `TESTS_OK <n>` |
 | `--brand-data-audit` | checks that the title-change copy imports missing saves and replays without overwriting existing settings or deleting the old data |
 | `--skirmish-benchmark` | scripted map/faction matches; add `--record-replays=<dir>` to keep a recording per match |
+| `--playtest-suite` | the computer-versus-computer pacing and fairness suite (duels on four battlefields, mirrors, difficulty, layouts, alliances, coastal, focus maps); `--playtest-groups=A-cross,B-mirror` keeps named groups and `--playtest-rules-revision=<n>` replays the matrix under an older rules revision, both for bisection |
 | `--replay-benchmark` | records, replays and hash-verifies six long matches (including Mesa Shelf, Mire Delta and Frost Summit), then writes one recording to disk |
 | `--replay-verify=<file>` | replays one recording headlessly, reporting the first divergent tick and writing a diagnostics bundle |
 | `--replay-diff=<a>,<b>` | compares two recordings sample by sample (exit 0 identical, 2 divergent) |

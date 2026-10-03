@@ -96,8 +96,15 @@ public partial class Main
         for(int a=0;a<buttons.Length;a++)for(int b=a+1;b<buttons.Length;b++)
             if(buttons[a].GetGlobalRect().Intersects(buttons[b].GetGlobalRect()))
                 throw new Exception($"Review buttons overlap: {buttons[a].Name} and {buttons[b].Name}");
+        // Since the dark-UI unification, Muted is the ordinary secondary text on dark panels, so the test is
+        // legibility itself: every label needs WCAG AA contrast (4.5:1) against the panel's own surface.
+        var surface=panel.GetThemeStylebox("panel") is StyleBoxFlat flat?flat.BgColor:new Color(UiPalette.Surface);
+        static double Luminance(Color c){double Channel(float v)=>v<=.03928?v/12.92:Math.Pow((v+.055)/1.055,2.4);return .2126*Channel(c.R)+.7152*Channel(c.G)+.0722*Channel(c.B);}
         foreach(var label in controls.OfType<Label>())
-            if(label.GetThemeColor("font_color")==new Color(UiPalette.Muted)||label.GetThemeColor("font_color")==new Color(UiPalette.Ink))
-                throw new Exception("Dark review panel inherited paper-theme text");
+        {
+            var text=label.GetThemeColor("font_color");
+            double a=Luminance(text),b=Luminance(surface),ratio=(Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
+            if(ratio<4.5)throw new Exception($"Review panel text is not legible: \"{label.Text}\" #{text.ToHtml(false)} on #{surface.ToHtml(false)} is {ratio:F2}:1");
+        }
     }
 }
