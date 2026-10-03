@@ -42,10 +42,16 @@ def benchmark_lines(path, returncode):
 def gate(name, command, timeout, headless, root, cwd=None, required_markers=()):
     printable = " ".join(str(part) for part in command)
     started = time.monotonic()
-    process = subprocess.run([str(part) for part in command], capture_output=True, text=True,
-                             timeout=timeout, cwd=str(cwd or root))
+    try:
+        process = subprocess.run([str(part) for part in command], capture_output=True, text=True,
+                                 timeout=timeout, cwd=str(cwd or root))
+        returncode, output = process.returncode, process.stdout + process.stderr
+    except subprocess.TimeoutExpired as expired:
+        # A gate that runs out of time fails like any other and the sweep goes on to report the rest.
+        def text(value):
+            return value.decode(errors="replace") if isinstance(value, bytes) else (value or "")
+        returncode, output = -1, text(expired.stdout) + text(expired.stderr) + f"\nGATE_TIMEOUT after {timeout}s"
     elapsed = time.monotonic() - started
-    output = process.stdout + process.stderr
     marker = next((line for line in reversed(output.splitlines())
                    if line.startswith(("TESTS_OK", "TESTS_FAILED", "UI_LAYOUT_OK", "TERRAIN_", "CAMERA_",
                                        "TUTORIAL_FLOW_OK", "NAVAL_TRAINING_OK", "MUSIC_AUDIT_OK",
@@ -54,7 +60,7 @@ def gate(name, command, timeout, headless, root, cwd=None, required_markers=()):
     # Godot can report runtime/rendering errors and still exit successfully.
     # A later success marker must never hide an earlier engine error.
     engine_error = re.search(r"^\s*(?:SCRIPT )?ERROR:", output, re.MULTILINE) is not None
-    passed = process.returncode == 0 and "FAILED" not in marker and "Exception" not in marker and not engine_error
+    passed = returncode == 0 and "FAILED" not in marker and "Exception" not in marker and not engine_error
     passed = passed and all(any(line.startswith(required) for line in output.splitlines()) for required in required_markers)
     print(f"GATE {'PASS' if passed else 'FAIL'} {name} {elapsed:6.1f}s  {marker[:110]}")
     # Every gate's own output is kept, indented, so the log is a complete record rather than a summary of it.
@@ -131,7 +137,8 @@ def main():
     results["playtest suite"] = gate("playtest suite",
                                      [args.godot, "--headless", "--path", ".", "--", "--playtest-suite"],
                                      3600, True, root, required_markers=("PLAYTEST_SUITE_OK",))
-    results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 2400, args.no_display, root)
+    # Every map x faction case (46 maps x 3 factions since the 33-battlefield atlas, ~26 s each): about an hour.
+    results["tutorial flow audit"] = gate("tutorial flow audit", [*launch, "--", "--tutorial-flow-audit"], 7200, args.no_display, root)
     results["naval training audit"] = gate("naval training audit", [args.godot, "--headless", "--path", ".", "--", "--naval-training-audit"], 1200, True, root)
     results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)
     results["quit flow audit"] = gate("quit flow audit", [args.godot, "--headless", "--path", ".", "--", "--quit-flow-audit"], 600, True, root)
