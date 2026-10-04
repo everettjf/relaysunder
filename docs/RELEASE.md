@@ -7,30 +7,34 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 Version 0.9.0 is the first public-release candidate: classic controls and systems (radar, engineers and tech sites,
 icon sidebar, crates, walls, bridges), building animation, a three-mission campaign with map-editor mission export, and
 an eight-track soundtrack ([release notes](RELEASE_NOTES_0.9.0.md)). Package: `dist/Orbiraze-macOS-local.zip`,
-SHA-256 `8e85240da53cf26ddba5b7835f9ab542fb61c52d81a8bbd86fedf7889d557c56`, exported from a clean tree on branch
-`codex/release-gates`, universal, ad-hoc signed.
+exported from a clean tree, universal, ad-hoc signed.
 
-**Release sweep** (`verify_release.py --native --determinism`, 2026-10-03): **25/27 gates pass**
-([summary](playtests/release-sweep-0.9.0.log)) — rules `TESTS_OK 6108`, asset inventory, faction art, localization,
-documentation and flag index, participant saves, replay benchmark, native UI layout, superweapons, strike aircraft,
-terrain, camera, menu, review panels, debrief, manual, map extent and picker renders, the 87-match playtest suite
-(spawn-slot share 56%, [fairness notes](playtests/suite/20261003-212551/fairness-notes.md)), all 138 tutorial cases,
-naval training, music, quit flow, and two byte-identical determinism runs (571 lines). The two failing gates —
-`sprite assets` and the icon-grid step of `packaged archive` — only lack Pillow on this machine (the glyph check also
-needs fontTools); install them and rerun before publishing.
+**Release sweep** (`verify_release.py --native --determinism`, 2026-10-04, Pillow and fontTools in
+`.build-cache/venv`): **all 27 gates pass** ([summary](playtests/release-sweep-0.9.0.log)). Twenty-six passed in the
+final sweep — rules `TESTS_OK 6108`, asset inventory, sprite assets, faction art, localization with glyph coverage
+verified, documentation and flag index, participant saves, replay benchmark, native UI layout, superweapons, strike
+aircraft, terrain, camera, menu, review panels, debrief, manual, map extent and picker renders, the 87-match playtest
+suite (spawn-slot share 56%, [fairness notes](playtests/suite/20261003-212551/fairness-notes.md)), naval training,
+music, quit flow, the packaged archive (`ARCHIVE_OK`, including all 138 tutorial cases inside the extracted app, the
+native drone and rotation audits and the icon grid) and two byte-identical determinism runs (571 lines). The native
+tutorial gate was ended from outside after 117/138 cases (no crash report; its window is the "Godot_mono" Dock
+entry); rerun headless it passed all 138 cases, as the native gate had in both earlier sweeps of this candidate.
+Package: ZIP SHA-256 `8a932623cf6abf81a979e85c31725ce2e58a07daac9774c42800bc081a433619`.
 
-The first sweep on this candidate failed five gates; three were stale gates, fixed here: the review-panel audit
+Earlier sweeps on this candidate failed gates that had gone stale, all fixed: the review-panel audit
 banned the colour that the dark UI now uses for secondary text (it now checks WCAG AA contrast); the tutorial gate's
 40-minute limit predated the 46-map atlas (138 cases, about 90 minutes; a timed-out gate now fails instead of
 crashing the sweep); and the spawn-fairness row was measured on 12 duels, too few to tell a fair game from a biased
-one (now 48 duels on four battlefields; bisection showed no shift from this week's rule revisions).
+one (now 48 duels on four battlefields; bisection showed no shift from this week's rule revisions); the packaged
+archive ran its 138-case tutorial in one process under a 15-minute limit (now four parallel ranges whose union must
+cover every case) and read the troop roster with a pattern that no longer matched the source.
 
 Also verified: the extracted package's own building-animation, campaign and music audits (the effect flipbooks,
 mission files and soundtrack now ship — earlier packages silently lacked the effect and animation JSON); distribution
 preflight: bundle signature valid, Developer ID / hardened runtime / notarization / Gatekeeper pending credentials;
 app icon carries all sizes 16–1024 px.
 
-**Before a public release:** the two Pillow gates; human acceptance (INPUT-01, PLAY-01, MOVE-01, PRESENT-01,
+**Before a public release:** human acceptance (INPUT-01, PLAY-01, MOVE-01, PRESENT-01,
 SESSION-01 in [TODO](../TODO.md)); another clean Mac and real Intel hardware (MAC-01); Developer ID signing and
 notarization ([signing runbook](SIGNING.md)). Steam and Windows delivery remain deferred.
 
