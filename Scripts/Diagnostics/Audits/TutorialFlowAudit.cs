@@ -1,6 +1,6 @@
 // TutorialFlowAudit.cs — 逐阶段验证教学完成流程。
 // 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
-// 使用方式：在开发构建中通过已登记入口运行；RA7_TUTORIAL_MAP_RANGE=start:end 可让独立进程覆盖连续地图段。
+// 使用方式：在开发构建中通过已登记入口运行；RA7_TUTORIAL_MAP_RANGE=start:end 可让独立进程覆盖连续地图段，=count 只打印地图数量（供并行拆分）。
 // 阅读入口：AuditTutorialFlow。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
@@ -21,6 +21,8 @@ public partial class Main
             int firstMap=0,lastMap=Maps.All.Length;
             // Separate processes can cover disjoint map ranges while keeping each real training flow intact.
             var mapRange=System.Environment.GetEnvironmentVariable("RA7_TUTORIAL_MAP_RANGE");
+            // "count" lets a caller split the catalog across parallel processes without knowing its size.
+            if(mapRange=="count"){GD.Print($"TUTORIAL_MAP_COUNT {Maps.All.Length}");QuitWithAudio();return;}
             if(!string.IsNullOrEmpty(mapRange))
             {
                 var endpoints=mapRange.Split(':');

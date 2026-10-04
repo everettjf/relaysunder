@@ -143,7 +143,8 @@ def main():
     results["music audit"] = gate("music audit", [args.godot, "--headless", "--path", ".", "--", "--music-audit"], 600, True, root)
     results["quit flow audit"] = gate("quit flow audit", [args.godot, "--headless", "--path", ".", "--", "--quit-flow-audit"], 600, True, root)
     archive = [python, "tools/verify_macos_archive.py"] + (["--native"] if args.native else [])
-    results["packaged archive"] = gate("packaged archive", archive, 3600, False, root)
+    # The archive branch replays the full tutorial catalog in four parallel processes (~25 min) among its other audits.
+    results["packaged archive"] = gate("packaged archive", archive, 5400, False, root)
     if args.determinism:
         import tempfile
         first = pathlib.Path(tempfile.mkdtemp(prefix="ra7-determinism-")) / "a.log"
