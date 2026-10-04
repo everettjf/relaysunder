@@ -27,7 +27,7 @@ game_environment["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
 def run_game(command, **kwargs):
     if arguments.architecture == "x86_64":
         kwargs["timeout"] = max(kwargs.get("timeout", 60), 180)
-    return subprocess.run(command, env=game_environment, **kwargs)
+    return subprocess.run(command, env=kwargs.pop('env', game_environment), **kwargs)
 
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -160,22 +160,42 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
             raise SystemExit(f'Immediate audio shutdown failed: {quit_output[-4000:]}')
     print('ARCHIVE_QUIT_OK: three immediate startup/confirmed-exit runs; no retained audio objects')
 
-    training_result = run_game([*launch,
-                                      '--headless', '--', '--tutorial-flow-audit'],
-                                     cwd=temporary, capture_output=True, text=True, timeout=900)
-    training_output = training_result.stdout + training_result.stderr
+    # Every map x faction case, split across parallel headless processes: the 46-map catalog is 138 cases,
+    # over an hour in one process. The packaged app reports its own catalog size, so a new battlefield
+    # cannot silently drop out of coverage; the union of the ranges must be exactly every case.
+    count_result = run_game([*launch, '--headless', '--', '--tutorial-flow-audit'], cwd=temporary,
+                            capture_output=True, text=True, timeout=300,
+                            env={**game_environment, 'RA7_TUTORIAL_MAP_RANGE': 'count'})
+    declared = re.search(r'^TUTORIAL_MAP_COUNT (\d+)', count_result.stdout + count_result.stderr, re.MULTILINE)
+    if not declared:
+        raise SystemExit('Extracted application did not report its map catalog: ' + (count_result.stdout + count_result.stderr)[-2000:])
+    map_count = int(declared.group(1))
+    workers = 4
+    bounds = [map_count * k // workers for k in range(workers + 1)]
+    processes = []
+    for k in range(workers):
+        log = open(root / f'.build-cache/archive-training-test-{k}.log', 'w')
+        processes.append((subprocess.Popen([*launch, '--headless', '--', '--tutorial-flow-audit'], cwd=temporary,
+                                           stdout=log, stderr=subprocess.STDOUT,
+                                           env={**game_environment, 'RA7_TUTORIAL_MAP_RANGE': f'{bounds[k]}:{bounds[k + 1]}'}), log))
+    failures = []
+    for k, (process, log) in enumerate(processes):
+        try:
+            process.wait(timeout=3600)
+        except subprocess.TimeoutExpired:
+            process.kill(); process.wait(); failures.append(f'range {bounds[k]}:{bounds[k + 1]} timed out')
+        log.close()
+        if process.returncode:
+            failures.append(f'range {bounds[k]}:{bounds[k + 1]} exited {process.returncode}')
+    training_output = ''.join((root / f'.build-cache/archive-training-test-{k}.log').read_text() for k in range(workers))
     (root / '.build-cache/archive-training-test.log').write_text(training_output)
     cases = re.findall(r'^TUTORIAL_FLOW_CASE_OK map=(\d+) faction=(Bastion|Veil|Resonance) ', training_output, re.MULTILINE)
-    # The expected case count comes from the audit's own summary so adding a battlefield cannot silently
-    # invalidate this check the way a hard-coded six maps did.
-    declared = re.search(r'^TUTORIAL_FLOW_OK: (\d+) map/faction cases', training_output, re.MULTILINE)
-    expected_count = int(declared.group(1)) if declared else 0
     expected_factions = ('Bastion', 'Veil', 'Resonance')
-    expected_cases = {(str(index), faction) for index in range(expected_count // len(expected_factions)) for faction in expected_factions}
-    if (training_result.returncode or 'TUTORIAL_FLOW_OK:' not in training_output or
+    expected_cases = {(str(index), faction) for index in range(map_count) for faction in expected_factions}
+    if (failures or training_output.count('TUTORIAL_FLOW_OK:') != workers or
             'ERROR:' in training_output or 'SCRIPT ERROR:' in training_output or
-            expected_count != len(cases) or len(cases) == 0 or expected_count % len(expected_factions) != 0 or set(cases) != expected_cases):
-        raise SystemExit(f'Extracted application training audit failed: {training_output[-4000:]}')
+            len(cases) != len(expected_cases) or set(cases) != expected_cases):
+        raise SystemExit(f'Extracted application training audit failed: {failures} {training_output[-4000:]}')
     print(f'ARCHIVE_TRAINING_OK: all {len(cases)} map/faction cases complete paid economy and command tutorial')
     naval_result = run_game([*launch,
                                    '--headless', '--', '--naval-training-audit'],
@@ -219,7 +239,8 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
         print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
         # Match RotationRenderAudit's roster: every current mobile role plus four procedural defenses.
         # A literal 15 became stale when Skyhammer, Marauder and Lifter were added.
-        troops = re.search(r'Kind\[\]\s+Troops\s*=\s*\{([^}]+)\}', (root / 'Scripts/Core/Content.cs').read_text())
+        # Accept the array initializer and the collection-expression form the roster uses now.
+        troops = re.search(r'\bTroops\s*=\s*[\[{]([^\]}]+)[\]}]', (root / 'Scripts/Core/Content.cs').read_text())
         if troops is None:
             raise SystemExit('Cannot determine the current mobile roster for rotation verification')
         expected_roles = len(re.findall(r'Kind\.\w+', troops.group(1))) + 4
