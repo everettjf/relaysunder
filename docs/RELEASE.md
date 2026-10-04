@@ -36,7 +36,10 @@ app icon carries all sizes 16–1024 px.
 
 **Before a public release:** human acceptance (INPUT-01, PLAY-01, MOVE-01, PRESENT-01,
 SESSION-01 in [TODO](../TODO.md)); another clean Mac and real Intel hardware (MAC-01); Developer ID signing and
-notarization ([signing runbook](SIGNING.md)). Steam and Windows delivery remain deferred.
+notarization ([signing runbook](SIGNING.md)). A Developer ID Application certificate is present on the build Mac; the
+`notarytool` keychain profile is not, and signing was deferred at the owner's request on 2026-10-04. When ready: store
+the profile (`xcrun notarytool store-credentials`), then run `tools/sign_and_notarize_macos.py` and
+`tools/check_macos_release.py`. Steam and Windows delivery remain deferred.
 
 ## Latest local candidate — 2026-09-24
 
