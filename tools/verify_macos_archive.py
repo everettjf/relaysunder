@@ -239,7 +239,8 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
         print('ARCHIVE_NATIVE_DIRECT_OK: uncached bodies, three-zoom selection/orders and max-zoom capture; bundle signature intact')
         # Match RotationRenderAudit's roster: every current mobile role plus four procedural defenses.
         # A literal 15 became stale when Skyhammer, Marauder and Lifter were added.
-        troops = re.search(r'Kind\[\]\s+Troops\s*=\s*\{([^}]+)\}', (root / 'Scripts/Core/Content.cs').read_text())
+        # Accept the array initializer and the collection-expression form the roster uses now.
+        troops = re.search(r'\bTroops\s*=\s*[\[{]([^\]}]+)[\]}]', (root / 'Scripts/Core/Content.cs').read_text())
         if troops is None:
             raise SystemExit('Cannot determine the current mobile roster for rotation verification')
         expected_roles = len(re.findall(r'Kind\.\w+', troops.group(1))) + 4
