@@ -193,7 +193,7 @@ Combat destruction now produces a short flash, shock ring, drifting smoke and de
 
 ### Controls
 
-Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click targets an enemy even where it is not currently visible. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click targets an enemy even where it is not currently visible; from revision 30 it also fires on your own or an allied unit, and on open ground it orders siege crawlers and Atlas carriers to shell that point (other units refuse and say so). An explicit attack stays on its target: the unit keeps closing in and only shoots other enemies in passing. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
 
 **Classic control details.** The pointer changes with context before you click: move arrow, attack reticle, no-go sign over known blocked ground, entry marker (transport, garrison), relay flag, harvest, rally flag, sell/repair, and scroll arrows while scrolling. Alt + right-click forces a plain move through enemies, ore and buildings. E selects every unit of the selected types on screen; press E again to take them across the whole map. Shift + 0–9 adds the selection to a group. Ctrl/Cmd + F2–F4 saves a camera view; F2–F4 returns to it. Z arms sell mode and C repair mode (also the **Sell** / **Fix** buttons beside Menu): click your structures one after another, and right-click or Esc ends the mode. A band box that holds combat units leaves harvesters out. Holding an arrow key scrolls smoothly.
 
@@ -336,9 +336,20 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 
 纯表现，不改变规则，所有对局（包括旧存档和回放）都会显示：电厂反应环脉动、烟囱冒蒸汽；矿厂传送带运矿，矿车卸货时矿石倾入进料口；生产中的兵营门灯亮起，天线闪烁；无人机坞起降灯绕场流动。建筑受损过半起火，三分之二以上两处起火；施工时上升边缘有焊花。断电时动画停止，电力不足时放慢。火焰与蒸汽由 Blender 渲染（tools/render_ambient_effects.py）。开发验证：`--building-animation-capture` 隔帧截图并确认画面在动。
 
+### 专一攻击、强制攻击与路点续接（revision 30）
+
+新开的自定义战斗与主菜单快速遭遇战使用 revision 30。
+
+- **攻击专一**：右键指定的攻击目标不在射程内时，单位持续接近它，途中只顺手向射程内的其他敌人开火而不停车；目标死亡或命令被替换后才结束。此前单位会停在第一个进入射程的敌人旁边，不再追击指定目标。
+- **强制攻击**：选中部队后 **Ctrl（Mac 上为 Cmd）+ 右键**己方或盟友的单位、建筑即可向它开火（光标显示强制开火准星）；Ctrl/Cmd + 右键空地则命令攻城车和 Atlas 导弹车炮击该点，炮弹持续落下直到换命令。其他单位不能炮击地面，会显示拒绝原因；未探索的地方和最小射程以内不能指定。炮弹只伤害爆炸范围内的敌方单位、办公楼和桥梁。
+- **放建筑不再卡住全军**：放下建筑（含侧栏放置与围墙）时只有路线穿过新占用格的单位重新寻路，其余单位继续按原路行驶。此前所有单位都会重新寻路，每步只有 8 条预算，轮不到的单位会原地等待。
+- **攻击移动后的路点**：A 攻击移动到达目的地且射程内没有敌人后，继续执行 Shift 排队的下一条命令；有敌人时先打完再走。
+
+旧存档及回放保留原有规则。开发验证：自检套件 `FocusedOrderTests`，`--ui-layout-audit` 中的 `RA2_FEEL_OK` 用真实输入事件检查 Ctrl + 右键。
+
 ### 可摧毁的桥梁（revision 29）
 
-新开的自定义战斗与主菜单快速遭遇战使用 revision 29。
+revision 29 起的自定义战斗与快速遭遇战启用以下规则。
 
 - 有狭窄水道的地图会在 2–6 格宽、绕行很远的位置自动架起最多 3 座桥（每张地图位置固定）。地面单位可以从桥上通过，船只从桥下通过，桥面上不能建造。
 - 选中部队后 **Ctrl（Mac 上为 Cmd）+ 右键**桥面即可攻击桥梁（火炮与导弹车不能直接下令，但它们的炮弹落在桥面上同样会造成伤害；战术弹头会直接炸断附近的桥）。桥梁耐久 1200，受损后桥面变暗并出现裂纹。

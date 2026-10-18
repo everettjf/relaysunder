@@ -119,6 +119,17 @@ public partial class Main
         if(forceFire&&troops.Any(u=>u.Armed)&&PickBattleUnit(sim.Units.Where(u=>u.Alive&&sim.AreHostile(LocalOwner,u.Team)),mouse)!=null)
             return "force_fire";
         if(forceFire&&troops.Any(sim.CanAttackBridge)&&BridgeAtScreen(mouse) is {Intact:true})return "force_fire";
+        // Revision 30: Ctrl/Cmd on an own or allied unit outside the selection fires on it; on open ground it is a
+        // ground attack, which only siege units can carry out. Offices keep their own order below.
+        if(forceFire&&sim.Rules.FocusedAttack)
+        {
+            if(PickBattleUnit(sim.Units.Where(u=>u.Alive&&!selected.Contains(u.Id)&&CanView(u)),mouse)!=null)return troops.Any(u=>u.Armed)?"force_fire":"nomove";
+            if(PickOffice(mouse)==null)
+            {
+                var ground=SurfaceUnproject(mouse);
+                return troops.Any(u=>sim.CanAttackGround(u,ground))?"force_fire":"nomove";
+            }
+        }
         if(troops.Any(u=>u.Kind==Kind.Engineer)&&EngineerTargetAt(mouse) is {} engineerTarget)return engineerTarget.Repair?"repair":"capture";
         if(hostile!=null)return troops.Any(u=>u.Armed)?"attack":"nomove";
         var ownUnit=PickBattleUnit(sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner),mouse);

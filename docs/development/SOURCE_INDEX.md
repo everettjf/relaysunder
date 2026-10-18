@@ -26,7 +26,7 @@
 | [Scripts/Application/AI/StrategyRequestBuilder.cs](../../Scripts/Application/AI/StrategyRequestBuilder.cs) | 从参与者的观察构造战略请求，供模型选择生产和扩张方向 | Create |
 | [Scripts/Application/AI/TacticsRequestBuilder.cs](../../Scripts/Application/AI/TacticsRequestBuilder.cs) | 在游戏线程捕获战术观察、合法选项与解码上下文 | Create、ConstrainTargets、Decode |
 | [Scripts/Application/AI/TacticsRequestOptions.cs](../../Scripts/Application/AI/TacticsRequestOptions.cs) | 校验战术协议选项组合，并封装不持有实时世界的待发送请求 | FromArguments、Validate |
-| [Scripts/Application/Battle/BattleOrderController.cs](../../Scripts/Application/Battle/BattleOrderController.cs) | 把世界坐标中的选择与战术意图转成统一战斗命令 | ControlSelection、Issue |
+| [Scripts/Application/Battle/BattleOrderController.cs](../../Scripts/Application/Battle/BattleOrderController.cs) | 把世界坐标中的选择与战术意图转成统一战斗命令，含 Ctrl/Cmd 强制攻击友军与地面 | ControlSelection、Issue |
 | [Scripts/Application/Battle/BattleSession.cs](../../Scripts/Application/Battle/BattleSession.cs) | 持有当前世界、命令查询入口及固定步长时钟，统一会话模式切换 | ConfigureStartingAi、Transition、Advance |
 | [Scripts/Application/Commands/BattleCommand.cs](../../Scripts/Application/Commands/BattleCommand.cs) | 定义玩家、模型与历史回放可提交的类型化命令契约 | BattleCommand、PlayerUnitOrder、PlayerControl、PlayerControlCommand |
 | [Scripts/Application/Commands/BattleCommands.cs](../../Scripts/Application/Commands/BattleCommands.cs) | 在执行时解析单位 ID 并校验所属方，将外部意图送入模拟规则 | Execute、ExecuteCore |
@@ -134,7 +134,7 @@
 | [Scripts/Diagnostics/Audits/ParticipantStressAudit.cs](../../Scripts/Diagnostics/Audits/ParticipantStressAudit.cs) | 运行多参与者模拟压力场景 | Run |
 | [Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs](../../Scripts/Diagnostics/Audits/PlanetaryCombatReview.cs) | 构造行星地形中的战斗视觉审阅场景 | AuditPlanetaryCombatReview |
 | [Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs) | 检查停止、守卫、展开、散开等操作 | AuditRa2Controls |
-| [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏 | AuditRa2Feel |
+| [Scripts/Diagnostics/Audits/Ra2FeelAudit.cs](../../Scripts/Diagnostics/Audits/Ra2FeelAudit.cs) | 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令、摇杆滚屏与 Ctrl 强制攻击 | AuditRa2Feel |
 | [Scripts/Diagnostics/Audits/Ra2ParityAudit.cs](../../Scripts/Diagnostics/Audits/Ra2ParityAudit.cs) | 以真实输入事件逐项检查红警式常用操作：单击即生效、点到可见部位即选中、命令立即执行 | AuditRa2Parity |
 | [Scripts/Diagnostics/Audits/NukeCapture.cs](../../Scripts/Diagnostics/Audits/NukeCapture.cs) | 原生发射战术弹头并在发射、飞行与爆炸各阶段截图 | AuditNukeCapture |
 | [Scripts/Diagnostics/Audits/BridgeCapture.cs](../../Scripts/Diagnostics/Audits/BridgeCapture.cs) | 原生窗口中用真实输入攻击并修复一座桥并截图 | AuditBridgeCapture |
@@ -254,6 +254,7 @@
 | [Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs](../../Scripts/Diagnostics/Tests/ResponsiveMovementTests.cs) | 验证 revision 24 行军：保留路线等待刷新、错开刷新、编队完成与移动方式存档/回放 | Run |
 | [Scripts/Diagnostics/Tests/ReadyStructureTests.cs](../../Scripts/Diagnostics/Tests/ReadyStructureTests.cs) | 验证侧栏建造的付费、通道、就绪、放置、退款、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/VeterancyTests.cs](../../Scripts/Diagnostics/Tests/VeterancyTests.cs) | 验证军衔晋升、伤害与受伤倍率、精英自修和旧规则隔离 | Run |
+| [Scripts/Diagnostics/Tests/FocusedOrderTests.cs](../../Scripts/Diagnostics/Tests/FocusedOrderTests.cs) | 验证 revision 30 命令手感：攻击专一追击、强制向友军开火、攻城单位炮击地面、放建筑只让受影响单位重寻路、攻击移动续接路点、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs](../../Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs) | 检查合成语音非静音、不削顶、可复现且各族群可区分 | Run |
 | [Scripts/Diagnostics/Tests/RadarAndOreTests.cs](../../Scripts/Diagnostics/Tests/RadarAndOreTests.cs) | 验证雷达站与电力对地图的影响、矿藏再生及旧规则、存档与回放隔离 | Run |
 | [Scripts/Diagnostics/Tests/EngineerTests.cs](../../Scripts/Diagnostics/Tests/EngineerTests.cs) | 验证工程师占领与修理、科技设施放置与收益、电脑工程师及旧规则、存档与回放隔离 | Run |
@@ -540,6 +541,7 @@
 | [Scripts/Simulation/Expansion.cs](../../Scripts/Simulation/Expansion.cs) | 计算建造与采矿范围并执行电脑扩张规划 | BuildAreas、AssignOreGrades、ExpandComputer |
 | [Scripts/Simulation/ExpansionRecovery.cs](../../Scripts/Simulation/ExpansionRecovery.cs) | 通过正常建造与实际回收款恢复失去收入的扩张经济 | TryRecoverMiningExpansion |
 | [Scripts/Simulation/FactionTechnology.cs](../../Scripts/Simulation/FactionTechnology.cs) | 按阵营能力规划电脑科技与超级武器设施 | ComputerPlan、PlannedFactionSuperweapon |
+| [Scripts/Simulation/ForcedFire.cs](../../Scripts/Simulation/ForcedFire.cs) | revision 30：玩家显式攻击专一追击、Ctrl/Cmd 向己方或盟友开火、攻城单位炮击地面点 | FocusedPlayerAttack、CanAttackGround、TickGroundAttack |
 | [Scripts/Simulation/Factions.cs](../../Scripts/Simulation/Factions.cs) | 定义阵营身份、说明和技能选择映射 | Description、CastSupport、TickSupport |
 | [Scripts/Simulation/GroundRecovery.cs](../../Scripts/Simulation/GroundRecovery.cs) | 结束地面单位撤退休整并恢复战斗任务 | FinishGroundRecovery |
 | [Scripts/Simulation/GroundRelayMission.cs](../../Scripts/Simulation/GroundRelayMission.cs) | 给符合条件的部队安排中继站任务和枯竭经济恢复 | ContinueRelayAssault、NeedsRelayMiningRecovery、AssignRelayAssault |
@@ -586,7 +588,7 @@
 | [Scripts/Simulation/SignalSuppression.cs](../../Scripts/Simulation/SignalSuppression.cs) | 从已保存支援效果推导压制、共振与武器恢复修正 | ArtilleryPulseActive、SignalSourceOperational、ResonanceFocusActive、WeaponRecoveryRate |
 | [Scripts/Simulation/SimulationDirector.cs](../../Scripts/Simulation/SimulationDirector.cs) | 按节奏协调电脑经济、生产、防御与阵营规划 | ComputerTick |
 | [Scripts/Simulation/SimulationEconomy.cs](../../Scripts/Simulation/SimulationEconomy.cs) | 校验和执行建造、招募、取消与经济进度 | BuildRequirement、CanBuild、BuildSiteRequirement、Build |
-| [Scripts/Simulation/SimulationPathfinding.cs](../../Scripts/Simulation/SimulationPathfinding.cs) | 分配寻路预算、排队规划并维护移动路径 | Octile、RecordPathWait、PathWaitQuantile、ResetPathPlanning |
+| [Scripts/Simulation/SimulationPathfinding.cs](../../Scripts/Simulation/SimulationPathfinding.cs) | 分配寻路预算、排队规划并维护移动路径；放建筑后只重规划穿过新占用格的路线 | Octile、RecordPathWait、PathWaitQuantile、ResetPathPlanning、RepathAroundStructures |
 | [Scripts/Simulation/SnapshotMapping.cs](../../Scripts/Simulation/SnapshotMapping.cs) | 在整个世界与存档之间映射地形、单位、经济和规划状态 | Snapshot、Restore |
 | [Scripts/Simulation/SuperCommands.cs](../../Scripts/Simulation/SuperCommands.cs) | 解析开发超级命令并在世界中执行 | ExecuteSuperCommand |
 | [Scripts/Simulation/SuperweaponPowers.cs](../../Scripts/Simulation/SuperweaponPowers.cs) | 推进超时空移动和防护场的充能、预告与效果 | TickPowerCharge、TickChronoFieldCharges、CastChrono、ChronoMovers |

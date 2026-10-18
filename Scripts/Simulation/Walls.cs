@@ -40,7 +40,7 @@ public sealed partial class Simulation
         if(Recording)Replay.Add(new ReplayEntry(TickIndex,team,"place-wall",Cell(to).Y*Width+Cell(to).X,from.X,from.Y,"Place wall",false){Owner=team});
         var def=Content.Get(Kind.Wall);var economy=Teams[team];int lane=StructureLane(Kind.Wall);
         economy.LaneKind[lane]=-1;economy.LaneRemaining[lane]=0;
-        int placed=0;
+        int placed=0;var placedCells=new List<Vector2>();
         foreach(var cell in WallLineCells(from,to))
         {
             if(placed>0)
@@ -50,9 +50,9 @@ public sealed partial class Simulation
             }
             var wall=Spawn(team,Kind.Wall,cell);
             wall.Construction=PlacementBuildup;wall.Hp=wall.MaxHp*(1-.7f*PlacementBuildup/def.Seconds);
-            placed++;
+            placed++;placedCells.Add(cell);
         }
-        foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
+        RepathAroundStructures(placedCells);
         message=placed==1?GameText.T("Wall placed."):GameText.F("{0} wall segments placed.",placed);
         return true;
     }

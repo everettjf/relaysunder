@@ -125,7 +125,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 29;
+            ParticipantRulesRevision = 30;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -583,6 +583,9 @@ public sealed partial class Simulation
 
     public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false, bool record = true)
     {
+        // A ground attack is refused outright for a unit without a siege weapon, so neither a live order nor a
+        // replayed one can leave a tank parked in an action it cannot perform.
+        if(action=="attack-ground"&&!CanAttackGround(u,goal))return false;
         if(Rules.LocalCounterattack&&(!queue||u.Orders.Count<MaxQueuedOrders))
         {
             if(queue&&u.Source=="Alert"){u.CurrentAction=UnitAction.Hold;u.Path.Clear();u.Source="Pending";}
@@ -895,6 +898,8 @@ public sealed partial class Simulation
             u.Deployed = u.Path.Count > 0 && u.CurrentAction is UnitAction.Move or UnitAction.Retreat ? 0 : u.Deployed + dt;
         if (u.Kind == Kind.Harvester && u.CurrentAction == UnitAction.Harvest)
             Harvest(u, dt);
+        if (TickGroundAttack(u, dt))
+            return;
         var target = Get(u.Target);
         if (u.CurrentAction == UnitAction.Repair && target != null && target.Team == u.Team && u.Kind == Kind.Medic && !target.Airborne && u.Position.DistanceTo(target.Position) <= u.Range && ClearShot(u.Position, target.Position))
         {
@@ -929,11 +934,17 @@ public sealed partial class Simulation
                 }
             }
 
-            var enemy = airFocus ?? (target != null && AreHostile(target.Team, u.Team) && Combat.CanTarget(u, target) && CanSee(u.Team, target) && ClearWeaponLine(u, target) && u.Position.DistanceTo(target.Position) >= u.MinRange ? target : null);
+            // Revision 30: a player's explicit attack order is focused on its target. While that target cannot be
+            // shot from here the unit keeps closing in (TickUnitMovement) and only fires at other enemies in
+            // passing; before, it stopped at the first enemy in range and never chased the one it was given.
+            // The same order may name an own or allied unit (Ctrl/Cmd force fire), which is hostile to no one.
+            bool focused = FocusedPlayerAttack(u, target);
+            var enemy = airFocus ?? (target != null && (focused || AreHostile(target.Team, u.Team)) && Combat.CanTarget(u, target) && CanSee(u.Team, target) && ClearWeaponLine(u, target) && u.Position.DistanceTo(target.Position) >= u.MinRange ? target : null);
             if (enemy == null || u.Position.DistanceTo(enemy.Position) > u.Range)
             {
                 enemy = FindWeaponTarget(u);
             }
+            bool chasing = focused && enemy != target;
 
             if (u.Kind == Kind.PrismTank && (enemy == null || u.Position.DistanceTo(enemy.Position) > u.Range) &&
                 !(OfficePrismEnabled&&u.PrismTarget < -1&&enemy==null))
@@ -1002,7 +1013,7 @@ public sealed partial class Simulation
                 // difference between a pass and a hover.
                 TrySkirmishStep(u, enemy, dt);
                 TryOrbitFireStep(u, enemy, dt);
-                if (u.CurrentAction != UnitAction.Move && u.CurrentAction != UnitAction.Retreat && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time))
+                if (u.CurrentAction != UnitAction.Move && u.CurrentAction != UnitAction.Retreat && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time) && !chasing)
                     return;
             }
         }
@@ -1251,7 +1262,13 @@ public sealed partial class Simulation
             u.Path.Clear();
         }
 
-        if (float.IsPositiveInfinity(u.LockUntil) && !PathPending(u) && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time) && ((u.CurrentAction == UnitAction.Move && u.Path.Count == 0 && (ReachedMovementDestination(u) || u.Orders.Count > 0)) || (u.CurrentAction == UnitAction.Attack && target == null)))
+        // Revision 30: an attack-move with queued orders behind it hands over like a move does: at its destination, or
+        // when its route has run out (an unreachable leg is skipped, as for a move), once nothing is left in weapon
+        // range. A unit that is shooting never reaches this point (TickUnit returns after firing), so the scan only
+        // runs for a unit that has stopped with its queue waiting.
+        bool advanceDone = Rules.QueuedAdvance && u.CurrentAction == UnitAction.Advance && u.Orders.Count > 0 && u.Path.Count == 0 &&
+            (!u.Armed || FindWeaponTarget(u) == null);
+        if (float.IsPositiveInfinity(u.LockUntil) && !PathPending(u) && !(u.Kind == Kind.Skyhammer && u.PassUntil > Time) && ((u.CurrentAction == UnitAction.Move && u.Path.Count == 0 && (ReachedMovementDestination(u) || u.Orders.Count > 0)) || (u.CurrentAction == UnitAction.Attack && target == null) || advanceDone))
         {
             // Queued plans may skip an unreachable leg; the final movement intent waits
             // for a route instead of treating a temporarily empty path as arrival.

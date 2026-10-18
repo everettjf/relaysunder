@@ -54,7 +54,7 @@ public sealed partial class Simulation
         if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"build:{(int)kind}",0,p.X,p.Y,"Build",false));
         var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
         var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
-        foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
+        RepathAroundStructures(new[]{p});
         message=GameText.F("Constructing {0}.",def.Name);return true;
     }
     public bool CancelBuilding(Unit b,out string message)
