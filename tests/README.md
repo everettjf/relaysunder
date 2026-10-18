@@ -28,6 +28,6 @@ Keep a regression focused on observable behavior and its boundary cases. Use exi
 
 See the [contribution guide](../CONTRIBUTING.md) for the verification matrix and [source guide](../docs/development/CODE_GUIDE.md) for runtime ownership. A headless pass does not establish native display, focus, audio or target-platform acceptance.
 
-## Windows CI text encoding
+## Windows text encoding
 
-The GitHub workflow retains the Windows build, import, simulation, replay and UI checks because a macOS pass cannot establish Windows runtime behavior. Superseded runs on the same ref are cancelled. Its Python checks read and write repository text explicitly as UTF-8; console output is also configured as UTF-8. The tool regression suite includes a simulated Windows-1252 default to catch decoding failures and corrupted Chinese flag descriptions without requiring a Windows machine.
+The repository no longer carries a GitHub Actions workflow; the former Windows job (build, import, launcher, self-test, terrain-route, replay and UI audits, production build) must be run on a Windows machine by hand, because a macOS pass cannot establish Windows runtime behavior. The Python checks read and write repository text explicitly as UTF-8. The tool regression suite (`tools/test_ci_text_encoding.py`) includes a simulated Windows-1252 default to catch decoding failures and corrupted Chinese flag descriptions without requiring a Windows machine.
