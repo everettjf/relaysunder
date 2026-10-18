@@ -53,7 +53,7 @@ public partial class Main
         return -TankArtPoint(facing,recoil,0);
     }
     // The chassis follows its route and the gun its aim; both swing at the visual turn rate.
-    private Vector2 ArtilleryHull(Unit unit)=>RenderHeading(unit,unit.Path.Count>0?unit.Path[0]-unit.Position:unit.Facing,HullHeading);
+    private Vector2 ArtilleryHull(Unit unit)=>RenderHeading(unit,unit.Path.Count>0&&!sim.Rules.VehicleTurning?unit.Path[0]-unit.Position:unit.Facing,HullHeading);
     private bool FactionArtilleryHit(Unit unit,Vector2 point)
     {
         if(unit.Kind!=Kind.Artillery||!factionArtilleryAtlasEnabled||!factionArtilleryAtlases.TryGetValue(unit.Faction,out var atlas))return false;

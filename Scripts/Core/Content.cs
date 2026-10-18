@@ -4,6 +4,7 @@
 // 阅读入口：CombatLayer、Definition、Content。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
+using Godot;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -81,6 +82,26 @@ public static class Content
     /// <summary>Foot soldiers: body size, crowding, the damage they take, transport and drawing. Relay capture and
     /// office garrisons stay limited to the armed squads.</summary>
     public static bool IsInfantry(Kind k) => k is Kind.Infantry or Kind.Rocket or Kind.Engineer;
+    /// <summary>Ground vehicles: everything that drives on land. They turn at a limited rate under revision 31,
+    /// unlike infantry, aircraft and ships.</summary>
+    public static bool IsGroundVehicle(Kind k) => k is Kind.Tank or Kind.PrismTank or Kind.Harvester or Kind.Medic or Kind.Artillery or Kind.Atlas;
+    /// <summary>Hull turrets aim independently of the hull: firing never turns the vehicle under revision 31.</summary>
+    public static bool HasTurret(Kind k) => k is Kind.Tank or Kind.PrismTank;
+    private static readonly ImmutableArray<Vector2I> SingleCell = [ Vector2I.Zero ];
+    private static readonly ImmutableArray<Vector2I> CrossCells = [ Vector2I.Zero, Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down ];
+    private static readonly ImmutableArray<Vector2I> BlockCells = [ new(-1,-1), new(0,-1), new(1,-1), new(-1,0), Vector2I.Zero, new(1,0), new(-1,1), new(0,1), new(1,1) ];
+    /// <summary>Cells a structure occupies, as offsets from its centre cell (revision 31 StructureFootprints). The
+    /// sizes follow the drawn art: hubs, factories and launch sites fill a 3×3 block, mid-sized plants a cross, and
+    /// defences, emitters and walls one cell. Archived worlds keep blocking the centre cell only.</summary>
+    public static ImmutableArray<Vector2I> Footprint(Kind k) => k switch
+    {
+        Kind.Base or Kind.Factory or Kind.DroneBay or Kind.Refinery or Kind.StormConduit or Kind.SignalSpire or Kind.MissileSilo => BlockCells,
+        Kind.PowerPlant or Kind.Barracks or Kind.PhotonArray or Kind.Radar or Kind.ChronoChamber or Kind.Shipyard => CrossCells,
+        _ => SingleCell
+    };
+    /// <summary>How far the footprint reaches from the centre along an axis: 1 for a block or cross, 0 for one cell.
+    /// Exits, deliveries and engineer reach are measured from the centre plus this distance.</summary>
+    public static float FootprintReach(Kind k) => Footprint(k).Length > 1 ? 1 : 0;
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change
     // with the interface language.
     public static string DisplayName(Kind k)=>GameText.T(Definitions[k].Name);

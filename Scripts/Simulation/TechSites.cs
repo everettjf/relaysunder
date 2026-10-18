@@ -128,7 +128,7 @@ public sealed partial class Simulation
                 ConsumeEngineer(engineer);continue;
             }
             var structure=Get(engineer.Target)!;
-            if(engineer.Position.DistanceTo(structure.Position)>EngineerReach)continue;
+            if(engineer.Position.DistanceTo(structure.Position)>EngineerReach+StructureReach(structure))continue;
             if(structure.Team==engineer.Team)
             {
                 structure.Hp=structure.MaxHp;

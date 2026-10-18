@@ -8,7 +8,8 @@ namespace SignalFront;
 
 // Historical rule gates: never upgrade an archived world while interpreting its inputs.
 // ModernControls opts a quick skirmish (which predates participant revisions) into the player-facing rules added
-// since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks); the computer's AI,
+// since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks, vehicle
+// turning and structure footprints); the computer's AI,
 // economy-planning and technology revisions keep the world's own number.
 internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false)
 {
@@ -63,6 +64,17 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool LocalPlacementRepath => Revision >= 30 || ModernControls;
     // A Shift-queued order follows an attack-move once it reaches its destination with no enemy in range.
     public bool QueuedAdvance => Revision >= 30 || ModernControls;
+    // Revision 31 (the classic movement feel). Ground vehicles turn at a limited rate, turning in place before a
+    // sharp change of heading, and run up to speed over a short ramp; infantry still turns on the spot.
+    public bool VehicleTurning => Revision >= 31 || ModernControls;
+    // A route planned around parked hulls is straightened like any other, so a player's vehicles drive diagonals
+    // instead of staircases.
+    public bool StraightRoutes => Revision >= 31 || ModernControls;
+    // Ground speed is the same in every direction: a diagonal leg is no longer slowed to the time of its staircase.
+    public bool EuclideanSpeed => Revision >= 31 || ModernControls;
+    // Structures block every cell of their footprint (Content.Footprint) rather than their centre cell only; exits,
+    // deliveries and placement are measured from the footprint's edge.
+    public bool StructureFootprints => Revision >= 31 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

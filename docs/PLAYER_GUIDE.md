@@ -193,7 +193,7 @@ Combat destruction now produces a short flash, shock ring, drifting smoke and de
 
 ### Controls
 
-Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click targets an enemy even where it is not currently visible; from revision 30 it also fires on your own or an allied unit, and on open ground it orders siege crawlers and Atlas carriers to shell that point (other units refuse and say so). An explicit attack stays on its target: the unit keeps closing in and only shoots other enemies in passing. A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
+Click selects a friendly unit/building; double-click takes every unit of that type on screen. Drag selects mobile units; Shift adds. Right-click ground moves, right-click enemy attacks; holding the right button and dragging scrolls the view, as does pushing the pointer against the battlefield edge. Ctrl/Cmd + right-click targets an enemy even where it is not currently visible; from revision 30 it also fires on your own or an allied unit, and on open ground it orders siege crawlers and Atlas carriers to shell that point (other units refuse and say so). An explicit attack stays on its target: the unit keeps closing in and only shoots other enemies in passing. From revision 31 ground vehicles turn at a rate of their own, pivoting on the spot before a sharp turn and running up to speed over a short ramp, their routes are straightened, diagonals are driven at full speed, and structures block the footprint they are drawn with (placement, factory exits and refinery deliveries follow that edge). A then right-click attack-moves. Shift + right-click queues an order behind the current one (up to eight steps, shown as a fainter chain on the selected unit); a plain right-click replaces the queued plan, and Q clears it with the rest of the plan. S stops, G guards, D deploys siege crawlers and Atlas carriers, X scatters. Tab selects armed mobile units. H holds, Q restores AI control. Ctrl/Cmd + 0–9 stores groups; 0–9 recalls. Space jumps to the last event. Pause pauses. Esc cancels placement first, otherwise opens the battle menu.
 
 **Classic control details.** The pointer changes with context before you click: move arrow, attack reticle, no-go sign over known blocked ground, entry marker (transport, garrison), relay flag, harvest, rally flag, sell/repair, and scroll arrows while scrolling. Alt + right-click forces a plain move through enemies, ore and buildings. E selects every unit of the selected types on screen; press E again to take them across the whole map. Shift + 0–9 adds the selection to a group. Ctrl/Cmd + F2–F4 saves a camera view; F2–F4 returns to it. Z arms sell mode and C repair mode (also the **Sell** / **Fix** buttons beside Menu): click your structures one after another, and right-click or Esc ends the mode. A band box that holds combat units leaves harvesters out. Holding an arrow key scrolls smoothly.
 
@@ -335,6 +335,17 @@ Settings (F10) → **Night ambience** enables cool city lighting, warm windows a
 ### 建筑动画
 
 纯表现，不改变规则，所有对局（包括旧存档和回放）都会显示：电厂反应环脉动、烟囱冒蒸汽；矿厂传送带运矿，矿车卸货时矿石倾入进料口；生产中的兵营门灯亮起，天线闪烁；无人机坞起降灯绕场流动。建筑受损过半起火，三分之二以上两处起火；施工时上升边缘有焊花。断电时动画停止，电力不足时放慢。火焰与蒸汽由 Blender 渲染（tools/render_ambient_effects.py）。开发验证：`--building-animation-capture` 隔帧截图并确认画面在动。
+
+### 车辆转向、直线路线与建筑占地（revision 31）
+
+新开的自定义战斗与主菜单快速遭遇战使用 revision 31。
+
+- **车辆转向与起步**：地面车辆按种类的转向速率转动车体（Atlas 导弹车最慢，支援车最快），需要转过 45° 以上时先原地调头再起步；起步后约 0.4 秒内提到全速。坦克和光棱坦克开火时车体不转，炮塔自行瞄准；步兵、飞机和舰船仍即时转向。
+- **直线路线**：玩家下令的车辆路线（绕开停驻车体规划的那种）也会拉直，不再沿网格折线行驶。
+- **斜向等速**：地面单位各方向速度相同，斜向不再被压到原网格折线的用时。
+- **建筑占地**：指挥核心、车辆工厂、无人机坞、精炼厂、风暴导管、信号尖塔和导弹发射井阻挡 3×3 格；发电厂、兵营、光子阵列、雷达站、超时空室和船坞阻挡十字形 5 格；防御塔、力场发生器和围墙只占 1 格。放置预览按实际占地显示红色格子，占地内有单位或水面（船坞的栈桥除外）时不能放置。出厂口、矿车交货和工程师到达都从占地边缘起算。
+
+旧存档及回放保留原有规则（只阻挡中心格、即时转向、斜向减速）。开发验证：自检套件 `MovementFeelTests`。
 
 ### 专一攻击、强制攻击与路点续接（revision 30）
 

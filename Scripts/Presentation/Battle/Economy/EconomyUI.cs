@@ -449,11 +449,15 @@ public partial class Main
             {DrawWallLineGhost(wallDragStart??goal,goal);return;}
             DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
             Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
-            // The center cell becomes blocked; surrounding cells show the local passage.
-            foreach(var offset in new[]{Vector2I.Zero,Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
+            // The footprint becomes blocked (one cell under archived rules); the cells just beyond it along each
+            // axis show the local passage.
+            var footprint=sim.StructureCells(placing.Value,goal).ToList();
+            foreach(var cell in footprint)Diamond(SurfacePoint(cell),27,16,new Color(red,.24f));
+            int reach=(int)sim.StructureReach(placing.Value)+1;
+            foreach(var direction in new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
             {
-                var cell=Simulation.Cell(goal)+offset;
-                Diamond(SurfacePoint(cell),27,16,new Color(offset==Vector2I.Zero?red:sim.Walkable(cell)?cyan:red,.24f));
+                var cell=Simulation.Cell(goal)+direction*reach;
+                Diamond(SurfacePoint(cell),27,16,new Color(sim.Walkable(cell)?cyan:red,.24f));
             }
             // Show actual exclusion distances around neighboring structures, not sprite bounds.
             foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))

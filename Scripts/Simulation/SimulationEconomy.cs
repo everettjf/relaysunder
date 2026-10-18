@@ -37,6 +37,15 @@ public sealed partial class Simulation
     internal string BuildSiteRequirement(int team,Kind kind,Vector2 p)
     {
         if(!Terrain(Cell(p))||bridgeDeck.Contains(Cell(p)))return "Invalid terrain.";
+        // Revision 31: the whole footprint has to stand on land (a shipyard's piers may reach over water) and
+        // nothing may be standing on it.
+        if(Rules.StructureFootprints)
+        {
+            foreach(var cell in StructureCells(kind,p))
+                if(!(Terrain(cell)||kind==Kind.Shipyard&&Water.Contains(cell)&&!Rocks.Contains(cell))||bridgeDeck.Contains(cell))return "Invalid terrain.";
+            var standing=Units.FirstOrDefault(u=>u.Alive&&!u.Building&&!u.Airborne&&!u.Seaborne&&StructureCells(kind,p).Contains(Cell(u.Position)));
+            if(standing!=null)return "Area occupied.";
+        }
         if(kind==Kind.Shipyard&&!Shoreline(Cell(p)))return "Shipyard requires a shoreline.";
         if(!InBuildArea(team,p))return "Build near a completed friendly structure or capture the relay.";
         if(p.DistanceTo(Base(team).Position)>6.5f&&!IsVisible(team,p))return "Scout the forward construction site first.";
@@ -54,7 +63,7 @@ public sealed partial class Simulation
         if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"build:{(int)kind}",0,p.X,p.Y,"Build",false));
         var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
         var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
-        RepathAroundStructures(new[]{p});
+        RepathAroundStructures(StructureCells(kind,p).Select(c=>(Vector2)c));
         message=GameText.F("Constructing {0}.",def.Name);return true;
     }
     public bool CancelBuilding(Unit b,out string message)
@@ -104,14 +113,14 @@ public sealed partial class Simulation
         if(u.Cargo>=160||ore==null)
         {
             if(refinery==null){u.Reason="Cargo full / build a refinery";u.Path.Clear();return;}
-            if(u.Position.DistanceTo(refinery.Position)<1.6f){Teams[u.Team].Credits+=u.Cargo;Teams[u.Team].Earned+=u.Cargo;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";}
+            if(u.Position.DistanceTo(refinery.Position)<1.6f+StructureReach(refinery)){Teams[u.Team].Credits+=u.Cargo;Teams[u.Team].Earned+=u.Cargo;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";}
             else if(Time>=u.RepathAt)
             {
                 // A nearby refinery may be enclosed. Choose a reachable service
                 // approach only when replanning, not once per simulation frame.
                 var reachable=Units.Where(b=>b.Team==u.Team&&b.Kind==Kind.Refinery&&b.Ready)
                     .OrderBy(b=>b.Position.DistanceSquaredTo(u.Position))
-                    .FirstOrDefault(b=>Approach(b.Position,u.Position).DistanceTo(b.Position)<1.6f);
+                    .FirstOrDefault(b=>Approach(b.Position,u.Position).DistanceTo(b.Position)<1.6f+StructureReach(b));
                 if(reachable!=null)Destination(u,reachable.Position);
                 else {u.Path.Clear();u.Reason="No reachable refinery / clear a delivery route";u.RepathAt=Time+1.2f;}
             }
@@ -152,7 +161,7 @@ public sealed partial class Simulation
             if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
-            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*1.2f).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
+            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b))).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
             if(exits.Length==0)continue;
             // Choose the exit nearest the rally instead of a fixed compass order. A fixed Right-first
             // order sent both owners' units east, which is one owner's front and the other's back, so

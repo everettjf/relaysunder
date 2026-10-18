@@ -88,7 +88,7 @@ internal static class FocusedOrderTests
         check(World(30).Rules.FocusedAttack&&World(30).Rules.LocalPlacementRepath&&World(30).Rules.QueuedAdvance,"focus: revision 30 enables the focused command rules");
         check(new Simulation(0,Faction.Bastion,Faction.Veil){ModernControls=true}.Rules.FocusedAttack&&!new Simulation(0,Faction.Bastion,Faction.Veil).Rules.FocusedAttack,
             "focus: a quick skirmish with current controls gets the rules; a legacy world does not");
-        check(new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true).ParticipantRulesRevision==30,"focus: a new custom battle starts at revision 30");
+        check(new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true).ParticipantRulesRevision>=30,"focus: a new custom battle starts at revision 30 or later");
 
         // 1. An explicit attack order stays on its target.
         var oldChase=FocusChase(29);var newChase=FocusChase(30);

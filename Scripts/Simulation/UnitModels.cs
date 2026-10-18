@@ -45,6 +45,9 @@ public sealed class Unit
     public int PulseSource=-1;
     public Vector2 PulseCenter;
     public float Hp, Cooldown, LockUntil, LastRequest = -100, Construction, RepathAt;
+    // Revision 31: a ground vehicle's share of its full speed, 0 when stopped or turning in place and 1 once it has
+    // run up. Saved so a restored drive resumes at the same pace; hashed only under VehicleTurning.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float Throttle;
     // A strike fighter releases on a pass and keeps flying: the heading it will leave on and how long that
     // run lasts. Deterministic (a heading, not a random spread), so a replay agrees.
     // Riders inside a lifter: they are out of `Units`, so nothing in the world can see, target or damage

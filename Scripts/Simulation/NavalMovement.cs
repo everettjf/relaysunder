@@ -20,7 +20,9 @@ public sealed partial class Simulation
     private bool CanMoveTo(Unit unit,Vector2 point,System.Collections.Generic.IReadOnlySet<Vector2I>? buildingCells)
         =>unit.Airborne?InAirBounds(point)
         :unit.Seaborne?SeaWalkable(Cell(point))
-        :Walkable(Cell(point),buildingCells)&&HeightStep(Cell(unit.Position),Cell(point));
+        // Revision 31: a unit caught inside a footprint (it stood there before the structure, or came from an
+        // older world) may move within its own cell on the way out; it can never enter another blocked cell.
+        :(Walkable(Cell(point),buildingCells)||Rules.StructureFootprints&&Cell(point)==Cell(unit.Position)&&Terrain(Cell(point)))&&HeightStep(Cell(unit.Position),Cell(point));
     public Vector2 SeaApproach(Vector2 goal,Vector2 from)
     {
         var cell=Cell(goal);

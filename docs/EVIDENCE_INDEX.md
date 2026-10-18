@@ -19,6 +19,7 @@
 ## Current diagnostics (authoritative execution notes)
 
 - [Focused and forced attacks](playtests/focused-orders-2026-10-17.md): revision 30 focused attack orders, Ctrl/Cmd fire on own units and the ground, placement re-planning only crossing routes, queued orders after attack-move; 6135 self-tests, replay benchmark and headless input audit.
+- [Vehicle motion and structure footprints](playtests/movement-feel-2026-10-17.md): revision 31 vehicle rate of turn and throttle ramp, straightened player vehicle routes, full-speed diagonals and structures blocking their drawn footprint; self-test, replay benchmark and headless audits as recorded there.
 - [RA2-style control feel](playtests/ra2-control-feel-2026-09-30.md): motion interpolation, context cursors, revision 24 movement/sidebar construction/veterancy/production hold, synthesized voices and announcer, Blender infantry animation and explosions; 6003 self-tests and native measurements.
 - [Battle usability improvements](playtests/battle-usability-2026-09-28.md): six control improvements, revision 23 guard and formation rules, 5961 self-tests and bilingual native input/screenshots.
 
