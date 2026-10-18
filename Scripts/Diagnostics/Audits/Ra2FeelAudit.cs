@@ -1,4 +1,4 @@
-// Ra2FeelAudit.cs — 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令与摇杆滚屏。
+// Ra2FeelAudit.cs — 检查上下文光标、强制移动、同类选择、编组追加、镜头书签、出售模式、左键下令、摇杆滚屏与 revision 30 的 Ctrl 强制攻击。
 // 学习顺序：Scripts/Diagnostics/Audits/Ra2ControlsAudit.cs → Scripts/Presentation/Input/ContextCursor.cs → 当前诊断。
 // 使用方式：在开发构建中由 --ui-layout-audit 调用；只使用真实输入处理函数，结束后恢复世界、选择、镜头与操控设置。
 // 阅读入口：AuditRa2Feel。
@@ -139,7 +139,36 @@ public partial class Main
             sim.ApplyDamage(doomed,100000,1);
             UpdateAnnouncer();
             if(announcerCaption.Text!=Loc.T("Unit lost"))throw new Exception("A destroyed tank was not announced as lost: "+announcerCaption.Text);
-            GD.Print("RA2_FEEL_OK: announcer, context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card hold/cancel/resume");
+
+            // Revision 30 force fire through the real input path: Ctrl/Cmd + right-click on an own squad attacks it, and on
+            // open ground only the siege crawler fires while the tank is refused with a reason.
+            var spot=Enumerable.Range(-9,19).SelectMany(x=>Enumerable.Range(-9,19).Select(y=>home+new Vector2(x,y)))
+                .Where(p=>p.DistanceTo(home)>=5&&Enumerable.Range(-1,3).All(dx=>Enumerable.Range(-1,3).All(dy=>sim.Walkable(Simulation.Cell(p+new Vector2(dx*2,dy*2)))))&&!sim.Units.Any(u=>u.Position.DistanceTo(p)<4))
+                .OrderBy(p=>p.DistanceSquaredTo(home)).ThenBy(p=>p.X).ThenBy(p=>p.Y).First();
+            var gunner=sim.Spawn(0,Kind.Artillery,spot+new Vector2(-2,0));var escort=sim.Spawn(0,Kind.Tank,spot+new Vector2(-2,2));var squad=sim.Spawn(0,Kind.Infantry,spot+new Vector2(2,-2));
+            sim.RefreshVision();camera.Offset+=battleCenter-Project(spot);
+            selected.Clear();selected.Add(gunner.Id);selected.Add(escort.Id);
+            var squadPoint=UnitScreen(squad);var groundPoint=Project(spot+new Vector2(2,2));
+            _UnhandledInput(new InputEventMouseButton{Position=squadPoint,ButtonIndex=MouseButton.Right,Pressed=true,CtrlPressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=squadPoint,ButtonIndex=MouseButton.Right,Pressed=false,CtrlPressed=true});
+            if(escort.Action!="attack"||escort.Target!=squad.Id||squad.Action!="hold")throw new Exception($"Ctrl + right click on an own squad did not order an attack on it: {escort.Action} target={escort.Target} squad={squad.Action}");
+            _UnhandledInput(new InputEventMouseButton{Position=groundPoint,ButtonIndex=MouseButton.Right,Pressed=true,CtrlPressed=true});
+            _UnhandledInput(new InputEventMouseButton{Position=groundPoint,ButtonIndex=MouseButton.Right,Pressed=false,CtrlPressed=true});
+            if(gunner.Action!="attack-ground"||escort.Action!="attack")throw new Exception($"Ctrl + right click on the ground did not order ground fire for the crawler alone: crawler={gunner.Action} tank={escort.Action}");
+            if(commandRejectionUntil<=sim.Time||commandRejection!=Loc.F("{0} units cannot fire at the ground (siege units only)",1))throw new Exception("The tank's refusal of ground fire was not shown: "+commandRejection);
+            // The cursor reads the live Ctrl key; a synthetic press only counts where the engine registers it.
+            string forceCursors="force-fire cursors skipped (synthetic Ctrl not registered)";
+            Input.ParseInputEvent(new InputEventKey{Keycode=Key.Ctrl,PhysicalKeycode=Key.Ctrl,Pressed=true});Input.FlushBufferedEvents();
+            if(Input.IsKeyPressed(Key.Ctrl))
+            {
+                if(ResolveBattleCursor(squadPoint)!="force_fire")throw new Exception("Ctrl over an own squad is not force fire: "+ResolveBattleCursor(squadPoint));
+                if(ResolveBattleCursor(groundPoint)!="force_fire")throw new Exception("Ctrl over open ground with a crawler selected is not force fire: "+ResolveBattleCursor(groundPoint));
+                selected.Clear();selected.Add(escort.Id);
+                if(ResolveBattleCursor(groundPoint)!="nomove")throw new Exception("Ctrl over open ground with only a tank selected is not no-go: "+ResolveBattleCursor(groundPoint));
+                Input.ParseInputEvent(new InputEventKey{Keycode=Key.Ctrl,PhysicalKeycode=Key.Ctrl,Pressed=false});Input.FlushBufferedEvents();
+                forceCursors="force-fire cursors";
+            }
+            GD.Print("RA2_FEEL_OK: announcer, context cursors, Alt force-move, E type select, Shift group append, F2 bookmark, sell mode, left-click scheme, joystick drag, sidebar construction, batch recruit, card hold/cancel/resume, Ctrl force fire on own unit and ground, "+forceCursors);
         }
         finally
         {
@@ -148,6 +177,7 @@ public partial class Main
             rightDragJoystick=previousJoystick;leftClickOrders=previousLeftClick;contextCursorsEnabled=previousCursors;buildReadyThenPlace=previousSidebarBuild;
             SetBuildingCursorMode(BuildingCursorMode.None);groundTarget=GroundTarget.None;
             placing=null;dragging=false;panningBattle=false;rightButtonHeld=false;rightButtonDragged=false;
+            Input.ParseInputEvent(new InputEventKey{Keycode=Key.Ctrl,PhysicalKeycode=Key.Ctrl,Pressed=false});Input.FlushBufferedEvents();
             ApplyCursor("");
         }
     }

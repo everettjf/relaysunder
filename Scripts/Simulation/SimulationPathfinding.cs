@@ -1,7 +1,7 @@
 // SimulationPathfinding.cs — 分配寻路预算、排队规划并维护移动路径。
 // 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
 // 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
-// 阅读入口：Octile、RecordPathWait、PathWaitQuantile、ResetPathPlanning。
+// 阅读入口：Octile、RecordPathWait、PathWaitQuantile、ResetPathPlanning、RepathAroundStructures。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -355,6 +355,37 @@ public sealed partial class Simulation
     }
     // Exposed so the rule suite can tell "still waiting for its turn" apart from "has no route".
     public bool PathPending(Unit u)=>pendingRepathGoals.ContainsKey(u.Id);
+    // A structure that has just been placed blocks its cells. Until revision 30 every mobile unit re-requested its
+    // route, and with eight searches per tick most of a large army lost its path and stood still for several ticks
+    // waiting for budget each time anyone built anything. Now only a route that runs through the new cells (or ends
+    // on one) is planned again; everyone else keeps walking. A unit whose next step turns out to be blocked anyway
+    // still re-plans on contact (TickUnitMovement's CanMoveTo check), so the narrow test is safe.
+    internal void RepathAroundStructures(System.Collections.Generic.IEnumerable<Vector2> cells)
+    {
+        if(!Rules.LocalPlacementRepath)
+        {
+            foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
+            return;
+        }
+        var occupied=new HashSet<Vector2I>(cells.Select(Cell));
+        foreach(var u in Units.Where(u=>u.Alive&&!u.Building&&!u.Airborne).ToArray())
+            if(RouteCrosses(u,occupied))Destination(u,u.Goal);
+    }
+    private bool RouteCrosses(Unit u,HashSet<Vector2I> occupied)
+    {
+        if(u.Path.Count==0)return false;
+        if(occupied.Contains(Cell(u.Goal)))return true;
+        var previous=u.Position;
+        foreach(var node in u.Path)
+        {
+            // Sample each segment at half-cell steps: grid routes step one cell at a time, straightened routes
+            // may cross several cells between two nodes.
+            float length=previous.DistanceTo(node);int steps=Math.Max(1,(int)MathF.Ceiling(length*2));
+            for(int i=0;i<=steps;i++)if(occupied.Contains(Cell(previous.Lerp(node,(float)i/steps))))return true;
+            previous=node;
+        }
+        return false;
+    }
     private void ComputePath(Unit u)
     {
         // Modern factory traffic plans around vehicle bodies, not only terrain.

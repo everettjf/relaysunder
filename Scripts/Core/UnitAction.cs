@@ -8,7 +8,8 @@ using System;
 namespace SignalFront;
 
 /// <summary>集中维护运行态动作枚举与历史字符串协议之间的映射。</summary>
-public enum UnitAction { Hold, Move, Attack, Advance, Retreat, Capture, Harvest, Repair, Scout }
+// AttackGround (revision 30) is appended last: the enum order is part of the persisted contract.
+public enum UnitAction { Hold, Move, Attack, Advance, Retreat, Capture, Harvest, Repair, Scout, AttackGround }
 
 /// <summary>运行态动作与历史 wire 字符串之间的唯一转换入口。</summary>
 public static class UnitActions
@@ -19,7 +20,8 @@ public static class UnitActions
         {
             "hold"=>UnitAction.Hold,"move"=>UnitAction.Move,"attack"=>UnitAction.Attack,
             "advance"=>UnitAction.Advance,"retreat"=>UnitAction.Retreat,"capture"=>UnitAction.Capture,
-            "harvest"=>UnitAction.Harvest,"repair"=>UnitAction.Repair,"scout"=>UnitAction.Scout,_=>null
+            "harvest"=>UnitAction.Harvest,"repair"=>UnitAction.Repair,"scout"=>UnitAction.Scout,
+            "attack-ground"=>UnitAction.AttackGround,_=>null
         };
         action=decoded??default;return decoded.HasValue;
     }
@@ -29,6 +31,7 @@ public static class UnitActions
         UnitAction.Hold=>"hold",UnitAction.Move=>"move",UnitAction.Attack=>"attack",
         UnitAction.Advance=>"advance",UnitAction.Retreat=>"retreat",UnitAction.Capture=>"capture",
         UnitAction.Harvest=>"harvest",UnitAction.Repair=>"repair",UnitAction.Scout=>"scout",
+        UnitAction.AttackGround=>"attack-ground",
         _=>throw new ArgumentOutOfRangeException(nameof(action))
     };
 }

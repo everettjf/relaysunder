@@ -8,7 +8,7 @@ namespace SignalFront;
 
 // Historical rule gates: never upgrade an archived world while interpreting its inputs.
 // ModernControls opts a quick skirmish (which predates participant revisions) into the player-facing rules added
-// since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth); the computer's AI,
+// since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks); the computer's AI,
 // economy-planning and technology revisions keep the world's own number.
 internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false)
 {
@@ -55,6 +55,14 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool Walls => Revision >= 28 || ModernControls;
     // Revision 29: destructible bridges over narrow water channels, repaired by engineers.
     public bool Bridges => Revision >= 29 || ModernControls;
+    // Revision 30 (the classic command feel). A player's explicit attack order stays on its target: the unit keeps
+    // closing in and only shoots other enemies in passing, and Ctrl/Cmd lets it fire on own or allied units and
+    // lets siege units shell a point on the ground (UnitAction.AttackGround).
+    public bool FocusedAttack => Revision >= 30 || ModernControls;
+    // Placing a structure re-plans only the routes that run through its cells; everyone else keeps walking.
+    public bool LocalPlacementRepath => Revision >= 30 || ModernControls;
+    // A Shift-queued order follows an attack-move once it reaches its destination with no enemy in range.
+    public bool QueuedAdvance => Revision >= 30 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

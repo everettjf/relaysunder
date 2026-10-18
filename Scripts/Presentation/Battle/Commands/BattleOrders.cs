@@ -27,10 +27,13 @@ public partial class Main
         if(orderSet.Count==0&&selected.Count>0){attackMove=false;return;}
         // Alt forces a plain move through anything under the pointer, like the Move [M] targeting mode.
         bool forcedMove=moveTarget||b.AltPressed&&!fromMinimap;
+        // Ctrl/Cmd on the battlefield (revision 30) also targets a visible own or allied unit that is not itself
+        // selected, and on open ground becomes a ground attack for siege units.
+        bool forceFire=force&&!fromMinimap&&!forcedMove;
         var target=forcedMove?null:fromMinimap
             ?sim.Units.Where(u=>u.Alive&&sim.AreHostile(LocalOwner,u.Team)&&CanView(u)&&u.Position.DistanceSquaredTo(p)<1)
                 .OrderBy(u=>u.Position.DistanceSquaredTo(p)).FirstOrDefault()
-            :PickBattleUnit(sim.Units.Where(u=>sim.AreHostile(LocalOwner,u.Team)&&(force||CanView(u))),b.Position);
+            :PickBattleUnit(sim.Units.Where(u=>sim.AreHostile(LocalOwner,u.Team)?force||CanView(u):force&&sim.Rules.FocusedAttack&&u.Alive&&!selected.Contains(u.Id)&&CanView(u)),b.Position);
         // Right-clicking a friendly lifter with troops selected boards them, which is the order a
         // transport game expects; the troops never receive a move order in that case.
         // Ctrl/Cmd right-click on a bridge deck fires on the bridge itself (a unit standing on it still wins).
@@ -42,15 +45,17 @@ public partial class Main
         if(target==null&&!sim.InAirBounds(p)){ShowCommandRejection("Destination outside battlefield",b.Position);return;}
         var oreTarget=forcedMove?null:sim.Ores.Where(o=>ViewerExplored(o.Position)&&(o.FieldRadius>0?p.DistanceTo(o.Position)<=o.FieldRadius:fromMinimap?o.Position.DistanceSquaredTo(p)<1:Project(o.Position).DistanceTo(b.Position)<25*camera.Zoom)).FirstOrDefault();
         bool relayClicked=!forcedMove&&(fromMinimap?p.DistanceSquaredTo(sim.RelayPosition)<1:RelayHit(b.Position));
-        var issued=battle.Orders.Issue(LocalOwner,orderSet,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force&&!forcedMove);
+        var issued=battle.Orders.Issue(LocalOwner,orderSet,p,target?.Id??-1,oreTarget?.Id??-1,relayClicked,queue,attackMove&&!force&&!forcedMove,forceFire);
         if(issued.Selected==0){ShowCommandRejection("Select units first",b.Position);lastEvent=Loc.T("Select units first");return;}
         int i=issued.Accepted;bool miningCommand=issued.Mining,queueFull=issued.QueueFull;
+        bool attackOrder=target!=null||attackMove||forceFire&&!miningCommand&&!relayClicked;
         if(miningCommand)lastEvent=issued.MiningMessage;
-        if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=target!=null||attackMove;commandFeedbackUntil=sim.Time+1;if(!queueFull)commandRejectionUntil=-1;}
+        if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=attackOrder;commandFeedbackUntil=sim.Time+1;if(!queueFull)commandRejectionUntil=-1;}
         if(queueFull)ShowCommandRejection("Order queue full (8)",b.Position);
         else if(issued.Unreachable>0)ShowCommandRejection(Loc.F("{0} units cannot reach this destination",issued.Unreachable),b.Position);
+        else if(issued.GroundFireRefused>0)ShowCommandRejection(sim.Rules.FocusedAttack?Loc.F("{0} units cannot fire at the ground (siege units only)",issued.GroundFireRefused):Loc.T("Ground fire is not part of these rules"),b.Position);
         else if(i==0&&miningCommand)ShowCommandRejection(lastEvent,b.Position);
-        if(i>0&&!queueFull)PlayUnitAcknowledgement(target!=null||attackMove?"attack":"move");
+        if(i>0&&!queueFull)PlayUnitAcknowledgement(attackOrder?"attack":"move");
         else if(i==0&&!miningCommand&&!queueFull)PlayUnitAcknowledgement("reject");
         attackMove=false;
         if(queueFull&&i==0)lastEvent=Loc.T("Order queue full (8)");

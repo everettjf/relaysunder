@@ -69,7 +69,7 @@ public sealed partial class Simulation
         var b=Spawn(team,kind,p);
         // The buildup restores the health that on-site construction would have added over these last moments.
         b.Construction=PlacementBuildup;b.Hp=b.MaxHp*(1-.7f*PlacementBuildup/def.Seconds);
-        foreach(var u in Units.Where(u=>u.Alive&&!u.Building))Destination(u,u.Goal);
+        RepathAroundStructures(new[]{p});
         message=GameText.F("{0} placed.",def.Name);return true;
     }
 

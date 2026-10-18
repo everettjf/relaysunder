@@ -35,8 +35,12 @@ public partial class Main
     private void DrawCommandFeedback()
     {
         if(!running)return;
+        // The ring marks what the selection is shooting: hostile targets, and from revision 30 an own or allied unit
+        // under a forced attack order (a medic's repair target is not an attack and keeps no ring).
         foreach(var target in sim.Units.Where(u=>selected.Contains(u.Id)&&u.Team==LocalOwner&&u.Alive&&u.Target>=0)
-            .Select(u=>sim.Get(u.Target)).Where(u=>u is {Alive:true}&&sim.AreHostile(LocalOwner,u.Team)&&CanView(u)).Distinct())
+            .Select(u=>(Owner:u,Target:sim.Get(u.Target))).Where(p=>p.Target is {Alive:true}&&CanView(p.Target)&&
+                (sim.AreHostile(LocalOwner,p.Target.Team)||sim.Rules.FocusedAttack&&p.Owner.CurrentAction==UnitAction.Attack))
+            .Select(p=>p.Target).Distinct())
         {
             var point=UnitScreen(target!);
             DrawArc(point,24,0,Mathf.Tau,32,new Color(red,.9f),2,true);

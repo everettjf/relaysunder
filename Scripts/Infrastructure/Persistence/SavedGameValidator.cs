@@ -22,7 +22,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 29)
+        if (s.ParticipantRulesRevision is < 0 or > 30)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");
@@ -274,7 +274,8 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
                     "retreat",
                     "harvest",
                     "capture",
-                    "scout"
+                    "scout",
+                    "attack-ground"
                 }.Contains(u.Action) || u.Reason == null || u.Reason.Length > 2000 || u.Source == null || u.Source.Length > 100)
                     throw new InvalidDataException("Invalid unit state.");
                 if (u.Airborne && (!AirPoint(u.Position) || !AirPoint(u.Goal) || u.Path.Any(p => !AirPoint(p))))
