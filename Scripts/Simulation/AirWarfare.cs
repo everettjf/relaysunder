@@ -57,7 +57,7 @@ public sealed partial class Simulation
         if(!producer.Ready||!InAirBounds(point)||!Content.Troops.Any(k=>Content.Get(k).Producer==producer.Kind))return false;
         var kind=producer.Kind==Kind.Shipyard?Kind.Tidebreaker:producer.Kind==Kind.DroneBay?Kind.Wisp:Kind.Infantry;
         return new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}
-            .Any(d=>ProductionExitReaches(kind,producer.Position+d*1.2f,point));
+            .Any(d=>ProductionExitReaches(kind,producer.Position+d*(1.2f+StructureReach(producer)),point));
     }
     public bool InAirBounds(Vector2 p)=>float.IsFinite(p.X)&&float.IsFinite(p.Y)&&p.X>=0&&p.Y>=0&&p.X<Width&&p.Y<Height;
     /// <summary>侦察目标的稳定标识与世界坐标。</summary>

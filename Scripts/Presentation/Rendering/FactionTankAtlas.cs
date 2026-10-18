@@ -69,7 +69,9 @@ public partial class Main
     private (Vector2 Hull,Vector2 Turret) TankHeadings(Unit unit,TankAtlas atlas)
     {
         var hullFacing=unit.Facing.Normalized();if(hullFacing.LengthSquared()<.001f)hullFacing=Vector2.Right;
-        bool moving=unit.Path.Count>0;
+        // Under revision 31 the rules turn the hull themselves (Simulation.TurnHull), so the drawn hull is the
+        // rule heading; older worlds snap the heading to the next waypoint and let the painter swing it.
+        bool moving=unit.Path.Count>0&&!sim.Rules.VehicleTurning;
         if(moving&&(unit.Path[0]-unit.Position).LengthSquared()>.001f)hullFacing=(unit.Path[0]-unit.Position).Normalized();
         var turretFacing=unit.Facing.Normalized();if(turretFacing.LengthSquared()<.001f)turretFacing=hullFacing;
         // Aim is presentation-only. It never changes orders, facing, timing or saved state.

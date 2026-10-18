@@ -255,6 +255,7 @@
 | [Scripts/Diagnostics/Tests/ReadyStructureTests.cs](../../Scripts/Diagnostics/Tests/ReadyStructureTests.cs) | 验证侧栏建造的付费、通道、就绪、放置、退款、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/VeterancyTests.cs](../../Scripts/Diagnostics/Tests/VeterancyTests.cs) | 验证军衔晋升、伤害与受伤倍率、精英自修和旧规则隔离 | Run |
 | [Scripts/Diagnostics/Tests/FocusedOrderTests.cs](../../Scripts/Diagnostics/Tests/FocusedOrderTests.cs) | 验证 revision 30 命令手感：攻击专一追击、强制向友军开火、攻城单位炮击地面、放建筑只让受影响单位重寻路、攻击移动续接路点、旧规则、存档与回放 | Run |
+| [Scripts/Diagnostics/Tests/MovementFeelTests.cs](../../Scripts/Diagnostics/Tests/MovementFeelTests.cs) | 验证 revision 31 移动手感：车辆转向速率与原地调头、加速斜坡、玩家车辆路线拉直、斜向等速、建筑占地阻挡与边缘起算的出口/交货/放置、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs](../../Scripts/Diagnostics/Tests/VoiceSynthesisTests.cs) | 检查合成语音非静音、不削顶、可复现且各族群可区分 | Run |
 | [Scripts/Diagnostics/Tests/RadarAndOreTests.cs](../../Scripts/Diagnostics/Tests/RadarAndOreTests.cs) | 验证雷达站与电力对地图的影响、矿藏再生及旧规则、存档与回放隔离 | Run |
 | [Scripts/Diagnostics/Tests/EngineerTests.cs](../../Scripts/Diagnostics/Tests/EngineerTests.cs) | 验证工程师占领与修理、科技设施放置与收益、电脑工程师及旧规则、存档与回放隔离 | Run |
@@ -542,6 +543,8 @@
 | [Scripts/Simulation/ExpansionRecovery.cs](../../Scripts/Simulation/ExpansionRecovery.cs) | 通过正常建造与实际回收款恢复失去收入的扩张经济 | TryRecoverMiningExpansion |
 | [Scripts/Simulation/FactionTechnology.cs](../../Scripts/Simulation/FactionTechnology.cs) | 按阵营能力规划电脑科技与超级武器设施 | ComputerPlan、PlannedFactionSuperweapon |
 | [Scripts/Simulation/ForcedFire.cs](../../Scripts/Simulation/ForcedFire.cs) | revision 30：玩家显式攻击专一追击、Ctrl/Cmd 向己方或盟友开火、攻城单位炮击地面点 | FocusedPlayerAttack、CanAttackGround、TickGroundAttack |
+| [Scripts/Simulation/StructureFootprints.cs](../../Scripts/Simulation/StructureFootprints.cs) | revision 31：建筑按 Content.Footprint 阻挡整片格子，出口、交货与工程师到达从占地边缘起算 | Occupies、StructureCells、CollectStructureCells、StructureReach |
+| [Scripts/Simulation/VehicleMotion.cs](../../Scripts/Simulation/VehicleMotion.cs) | revision 31：地面车辆按种类转向速率转动车体，急转先原地调头，再沿短加速斜坡提速 | TurnsLikeVehicle、TurnRate、TurnHull |
 | [Scripts/Simulation/Factions.cs](../../Scripts/Simulation/Factions.cs) | 定义阵营身份、说明和技能选择映射 | Description、CastSupport、TickSupport |
 | [Scripts/Simulation/GroundRecovery.cs](../../Scripts/Simulation/GroundRecovery.cs) | 结束地面单位撤退休整并恢复战斗任务 | FinishGroundRecovery |
 | [Scripts/Simulation/GroundRelayMission.cs](../../Scripts/Simulation/GroundRelayMission.cs) | 给符合条件的部队安排中继站任务和枯竭经济恢复 | ContinueRelayAssault、NeedsRelayMiningRecovery、AssignRelayAssault |

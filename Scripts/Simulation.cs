@@ -125,7 +125,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 30;
+            ParticipantRulesRevision = 31;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -300,7 +300,7 @@ public sealed partial class Simulation
     // A caller may supply a phase-local building snapshot only while buildings cannot
     // move, spawn or die. Ordinary path and command queries always inspect live units.
     private bool Walkable(Vector2I p,IReadOnlySet<Vector2I>? buildingCells) =>
-        Terrain(p) && !(buildingCells?.Contains(p) ?? Units.Any(u => u.Alive && u.Building && Cell(u.Position) == p));
+        Terrain(p) && !(buildingCells?.Contains(p) ?? Units.Any(u => u.Alive && u.Building && Occupies(u, p)));
     public int ElevationAt(Vector2I p) => p.X < 0 || p.Y < 0 || p.X >= Width || p.Y >= Height ? 0 : Elevation[p.Y * Width + p.X];
     public bool IsRamp(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && RampCell[p.Y * Width + p.X];
     // High ground is walkable terrain: a unit may step between equal heights freely, and between heights
@@ -494,6 +494,8 @@ public sealed partial class Simulation
 
             if (StationaryArmorEnabled)
                 Mix((long)MathF.Round(unit.BraceTimer * 1000));
+            if (Rules.VehicleTurning)
+                Mix((long)MathF.Round(unit.Throttle * 1000));
             if (StationaryArmorEnabled && ActualStationaryArmor)
             {
                 Mix((long)MathF.Round(unit.BracePosition.X * 1000));
@@ -955,7 +957,10 @@ public sealed partial class Simulation
 
             if (enemy != null && u.Position.DistanceTo(enemy.Position) <= u.Range)
             {
-                u.Facing = (enemy.Position - u.Position).Normalized();
+                // Revision 31: a turreted hull keeps its heading and lets the turret aim (presentation);
+                // everything else still turns to face what it shoots.
+                if (!(Rules.VehicleTurning && Content.HasTurret(u.Kind)))
+                    u.Facing = (enemy.Position - u.Position).Normalized();
                 float deploy = u.Kind == Kind.Atlas ? 2 : u.Kind == Kind.Artillery ? 1.25f : 0;
                 bool prismReady = true;
                 if (u.Kind == Kind.PrismTank)
@@ -1178,6 +1183,9 @@ public sealed partial class Simulation
         if (BodyAwareRoute(u) && SolidVehicle(u) &&
             u.Path.Count > 0 && Time >= u.RepathAt && !PathPending(u))
             RequestPath(u, refresh: true);
+        // A vehicle with nowhere to go has stopped: the next drive starts from a standstill.
+        if (u.Path.Count == 0 && TurnsLikeVehicle(u))
+            u.Throttle = 0;
         if (u.Path.Count > 0)
         {
             if (!(CanMoveTo(u, u.Path[0])))
@@ -1188,7 +1196,8 @@ public sealed partial class Simulation
 
             var delta = u.Path[0] - u.Position;
             float stepLength = u.Speed * dt;
-            if (EightWayRoutes)
+            // Revision 31: ground speed is the same in every direction, so the scaling below is history only.
+            if (EightWayRoutes && !Rules.EuclideanSpeed)
             {
                 // A straight segment crosses less ground than the staircase the four-way search would have
                 // walked between the same two points, and a unit that simply follows the shorter line would
@@ -1201,6 +1210,17 @@ public sealed partial class Simulation
                     stepLength *= delta.Length() / manhattan;
             }
 
+            // Revision 31: a ground vehicle swings its hull toward the next waypoint at its rate of turn. A sharp
+            // turn is made on the spot before it drives off; a gentle one is steered through. Speed then runs up
+            // over a short ramp from a standstill, so a column reads as weight rather than as sliding sprites.
+            bool vehicle = TurnsLikeVehicle(u);
+            if (vehicle)
+            {
+                if (TurnHull(u, delta, dt))
+                    return;
+                u.Throttle = MathF.Min(1, u.Throttle + dt / ThrottleRampSeconds);
+                stepLength *= u.Throttle;
+            }
             var intended = u.Position + delta.LimitLength(stepLength);
             // Crowd separation can displace a unit beside a wall after route planning.
             // A legal endpoint does not imply that its approach from this new position
@@ -1232,7 +1252,7 @@ public sealed partial class Simulation
                 u.Position = p;
             }
 
-            if (delta.Length() > .01f)
+            if (delta.Length() > .01f && !vehicle)
                 u.Facing = delta.Normalized();
             // Surface steering may pass an intermediate node within its cell,
             // instead of forcing opposing vehicles through the exact same point.

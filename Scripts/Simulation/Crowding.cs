@@ -194,8 +194,7 @@ public sealed partial class Simulation
         // resolution every tick, including newly built and newly destroyed sites;
         // never reuse this snapshot for ordinary movement or the next tick.
         crowdBuildingCells.Clear();
-        foreach(var building in Units)
-            if(building.Alive&&building.Building)crowdBuildingCells.Add(Cell(building.Position));
+        CollectStructureCells(crowdBuildingCells);
         var mobile=Units.Where(u=>u.Ready&&!u.Building).OrderBy(u=>u.Id).ToArray();
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {

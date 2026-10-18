@@ -143,10 +143,8 @@ public sealed partial class Simulation
             {
                 blockedBuilt=true;int stamp=++pathBlockedVisit;
                 foreach(var u in Units)if(u.Alive&&u.Building)
-                {
-                    var c=Cell(u.Position);
-                    if(c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height)pathBlockedStamp[c.Y*Width+c.X]=stamp;
-                }
+                    foreach(var c in StructureCells(u.Kind,u.Position))
+                        if(c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height)pathBlockedStamp[c.Y*Width+c.X]=stamp;
             }
             return pathBlockedStamp[p.Y*Width+p.X]==pathBlockedVisit;
         }
@@ -174,7 +172,7 @@ public sealed partial class Simulation
             if(index==endIndex||partial&&!endOpen&&distance==1)
             {
                 while(index!=startIndex){result.Add(new Vector2I(index%Width,index/Width));index=pathPrevious[index];}
-                result.Reverse();if(EightWayRoutes&&traffic==null)SmoothPath(result,sea);return result;
+                result.Reverse();if(EightWayRoutes&&(traffic==null||Rules.StraightRoutes))SmoothPath(result,sea,traffic==null?null:TrafficClear);return result;
             }
             LastPathExpansions++;PathExpansions++;
             float baseCost=pathCost[index];
@@ -226,24 +224,26 @@ public sealed partial class Simulation
             while(closest!=startIndex){result.Add(new Vector2I(closest%Width,closest/Width));closest=pathPrevious[closest];}
             result.Reverse();
         }
-        if(EightWayRoutes&&traffic==null)SmoothPath(result,sea);
+        if(EightWayRoutes&&(traffic==null||Rules.StraightRoutes))SmoothPath(result,sea,traffic==null?null:TrafficClear);
         return result;
     }
     // A grid search answers with a staircase, and a staircase is both slower to walk and ugly to watch. Every
     // waypoint that the furthest reachable one can see in a straight line is dropped, which leaves a few long
     // segments - usually diagonal - that cross exactly the same safe cells. Nothing about which cells are legal
     // changes; the route is only described more directly. A headless check asserts the straightened route stays
-    // enterable and never cuts a corner.
-    private void SmoothPath(System.Collections.Generic.List<Vector2> points,bool sea)
+    // enterable and never cuts a corner. From revision 31 a route planned around parked hulls (a player's
+    // vehicles) is straightened too; `clear` then rejects any cell those hulls occupy, so the straight line
+    // respects exactly the bodies the search did.
+    private void SmoothPath(System.Collections.Generic.List<Vector2> points,bool sea,System.Func<Vector2I,bool>? clear=null)
     {
         if(points.Count<3)return;
         pathBuildingCells.Clear();
-        foreach(var unit in Units)if(unit.Alive&&unit.Building)pathBuildingCells.Add(Cell(unit.Position));
+        CollectStructureCells(pathBuildingCells);
         int anchor=0,write=1;
         while(anchor<points.Count-1)
         {
             int next=points.Count-1;
-            while(next>anchor+1&&!PathLineClear(points[anchor],points[next],sea))next--;
+            while(next>anchor+1&&!PathLineClear(points[anchor],points[next],sea,clear))next--;
             points[write++]=points[next];
             anchor=next;
         }
@@ -263,17 +263,18 @@ public sealed partial class Simulation
     public bool PathStepClear(Vector2 from,Vector2 to,bool sea=false)
     {
         pathBuildingCells.Clear();
-        foreach(var unit in Units)if(unit.Alive&&unit.Building)pathBuildingCells.Add(Cell(unit.Position));
+        CollectStructureCells(pathBuildingCells);
         return PathLineClear(from,to,sea);
     }
-    private bool PathPassable(Vector2I cell,bool sea)
+    private bool PathPassable(Vector2I cell,bool sea,System.Func<Vector2I,bool>? clear=null)
     {
         if(cell.X<0||cell.Y<0||cell.X>=Width||cell.Y>=Height)return false;
+        if(clear!=null&&!clear(cell))return false;
         if(sea)return SeaWalkable(cell);
         return Terrain(cell)&&!pathBuildingCells.Contains(cell);
     }
     // Half-cell sampling: fine enough that a segment cannot step over a blocked tile it clips.
-    private bool PathLineClear(Vector2 from,Vector2 to,bool sea)
+    private bool PathLineClear(Vector2 from,Vector2 to,bool sea,System.Func<Vector2I,bool>? clear=null)
     {
         if(from.DistanceSquaredTo(to)<.0001f)return true;
         int steps=(int)MathF.Ceiling(from.DistanceTo(to)*2f);
@@ -282,12 +283,12 @@ public sealed partial class Simulation
         {
             var cell=Cell(from.Lerp(to,i/(float)steps));
             if(cell==previous)continue;
-            if(!PathPassable(cell,sea))return false;
+            if(!PathPassable(cell,sea,clear))return false;
             if(!sea&&!HeightStep(previous,cell))return false;
             if(cell.X!=previous.X&&cell.Y!=previous.Y)
             {
                 var sideA=new Vector2I(cell.X,previous.Y);var sideB=new Vector2I(previous.X,cell.Y);
-                if(!PathPassable(sideA,sea)||!PathPassable(sideB,sea))return false;
+                if(!PathPassable(sideA,sea,clear)||!PathPassable(sideB,sea,clear))return false;
                 if(!sea&&(!HeightStep(previous,sideA)||!HeightStep(sideA,cell)||!HeightStep(previous,sideB)||!HeightStep(sideB,cell)))return false;
             }
             previous=cell;
@@ -307,6 +308,16 @@ public sealed partial class Simulation
         if(Walkable(Cell(goal)))return Cell(goal);
         // A free adjacent tile can still be sealed off by terrain. Try reachable
         // approaches in distance order instead of stranding the unit at the closest one.
+        // Revision 31: a goal inside a structure's footprint is up to two cells from open ground, so the
+        // search widens to that ring, nearest the goal first and then nearest the unit.
+        if(Rules.StructureFootprints)
+        {
+            var centre=Cell(goal);
+            return Enumerable.Range(-2,5).SelectMany(x=>Enumerable.Range(-2,5).Select(y=>new Vector2I(x,y)))
+                .Where(o=>o!=Vector2I.Zero).Select(o=>(Vector2)(centre+o))
+                .Where(p=>Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(goal)).ThenBy(p=>p.DistanceSquaredTo(from)).ThenBy(p=>p.X).ThenBy(p=>p.Y)
+                .FirstOrDefault(p=>Cell(p)==Cell(from)||FindPath(from,p).Count>0,from);
+        }
         return new[]{Vector2.Right,Vector2.Left,Vector2.Up,Vector2.Down}.Select(d=>(Vector2)Cell(goal+d))
             .Where(p=>Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(from))
             .FirstOrDefault(p=>Cell(p)==Cell(from)||FindPath(from,p).Count>0,from);

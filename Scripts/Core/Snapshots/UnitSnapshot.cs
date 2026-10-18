@@ -37,6 +37,8 @@ public sealed class UnitSnapshot
     public float PhotonCharge;
     public int PrismTarget=-1;
     public float BraceTimer;
+    // Revision 31 vehicle throttle; omitted at zero so older archives round-trip byte for byte.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float Throttle;
     public Vector2 BracePosition;
     public float SignalCharge;
     public float PulseUntil;
@@ -99,6 +101,7 @@ public sealed class UnitSnapshot
         PhotonCharge=unit.PhotonCharge,
         PrismTarget=unit.PrismTarget,
         BraceTimer=unit.BraceTimer,
+        Throttle=unit.Throttle,
         BracePosition=unit.BracePosition,
         SignalCharge=unit.SignalCharge,
         PulseUntil=unit.PulseUntil,
@@ -153,6 +156,7 @@ public sealed class UnitSnapshot
         PhotonCharge=PhotonCharge,
         PrismTarget=PrismTarget,
         BraceTimer=BraceTimer,
+        Throttle=Throttle,
         BracePosition=BracePosition,
         SignalCharge=SignalCharge,
         PulseUntil=PulseUntil,
