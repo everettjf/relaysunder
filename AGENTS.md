@@ -45,7 +45,7 @@ dotnet run --project tests/ArchitectureChecks/ArchitectureChecks.csproj -- .
 /Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . res://Scripts/Diagnostics/DiagnosticHost.tscn -- --self-test
 ```
 
-纯文档改动运行差异与文档检查即可，不需要重复完整游戏测试。启动器或导出工具改动运行相关 Python 测试，并在对应系统实际启动；Windows CI 位于 `.github/workflows/windows-terrain-runtime.yml`，未完成的 CI 不能记为通过。
+纯文档改动运行差异与文档检查即可，不需要重复完整游戏测试。启动器或导出工具改动运行相关 Python 测试，并在对应系统实际启动；仓库不再配置 GitHub Actions，Windows 构建、导入与审计需在 Windows 实机运行，没有运行记录的不能记为通过。
 
 编译边界或大批量源码改动还需 `dotnet build --nologo -c ExportRelease -p:EnableDiagnostics=false`。原生 UI、渲染与平台分发不能仅凭无头检查宣称通过。真实模型服务、钥匙串、公证与上传具有外部依赖，按任务范围选用，不把缺少环境记成通过。
 
