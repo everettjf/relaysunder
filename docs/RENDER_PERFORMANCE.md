@@ -736,3 +736,9 @@ so a focused mixed repeat is still owed before the gate is called met under focu
 drew 14% more frames with a wider tail. `--self-test` TESTS_OK 6169, focus-map skirmish output
 byte-identical to main, ground hashes under revision 32 unchanged, the 141 native captures byte-identical
 across the plateau cache. Raw result: `playtests/native-long-run-2026-10-19-mixed-5.json`.
+
+A repeat of the same run (`playtests/native-long-run-2026-10-19-mixed-6.json`, also unfocused) measured mean
+20.77 ms, P95 27.97 ms, P99 33.21 ms, 1.0% of frames over 33.3 ms and a worst frame of 100 ms, so the
+previous row is reproducible. Both repeats lost focus for the whole run; the focused mixed sample is still
+owed, and on the evidence of the earlier focused runs (14% more frames, a wider tail) it should be expected to
+land a few milliseconds above these figures.

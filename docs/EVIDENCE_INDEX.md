@@ -66,6 +66,7 @@ The reports below are historical; their pass counts do not certify the current c
 - `docs/playtests/native-long-run-2026-10-19-mixed-4.json`: the mixed run with primitive contact shadows and the window focused for 88% of frames (mean 25.5 ms, focused P95 36.7 ms; the gate is not met under focus).
 - `docs/playtests/native-long-run-2026-10-19-ground-3.json`: the ground fixture with the window focused for 70% of frames (mean 15.6 ms, focused P95 20.4 ms, 0.1% over 33.3 ms: the ground gate is met).
 - `docs/playtests/native-long-run-2026-10-19-mixed-5.json`: the mixed run after the plateau geometry cache and the indexed shipyard probe (mean 21.1 ms, P95 28.4 ms, 1.2% over 33.3 ms, unfocused): the mixed fixture meets the gate in this sample.
+- `docs/playtests/native-long-run-2026-10-19-mixed-6.json`: repeat of the previous mixed run (mean 20.8 ms, P95 28.0 ms, 1.0% over 33.3 ms, unfocused).
 - `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
 - `docs/playtests/replay-file.log`
 - `docs/playtests/windows-package-refresh.log`
