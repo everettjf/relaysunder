@@ -543,7 +543,7 @@
 | [Scripts/Simulation/ExpansionRecovery.cs](../../Scripts/Simulation/ExpansionRecovery.cs) | 通过正常建造与实际回收款恢复失去收入的扩张经济 | TryRecoverMiningExpansion |
 | [Scripts/Simulation/FactionTechnology.cs](../../Scripts/Simulation/FactionTechnology.cs) | 按阵营能力规划电脑科技与超级武器设施 | ComputerPlan、PlannedFactionSuperweapon |
 | [Scripts/Simulation/ForcedFire.cs](../../Scripts/Simulation/ForcedFire.cs) | revision 30：玩家显式攻击专一追击、Ctrl/Cmd 向己方或盟友开火、攻城单位炮击地面点 | FocusedPlayerAttack、CanAttackGround、TickGroundAttack |
-| [Scripts/Simulation/StructureFootprints.cs](../../Scripts/Simulation/StructureFootprints.cs) | revision 31：建筑按 Content.Footprint 阻挡整片格子，出口、交货与工程师到达从占地边缘起算 | Occupies、StructureCells、CollectStructureCells、StructureReach |
+| [Scripts/Simulation/StructureFootprints.cs](../../Scripts/Simulation/StructureFootprints.cs) | revision 31：建筑按 Content.Footprint 阻挡整片格子，出口、交货与工程师到达从占地边缘起算 | Occupies、StructureCells、CollectStructureCells、CurrentStructureCells、StructureReach |
 | [Scripts/Simulation/VehicleMotion.cs](../../Scripts/Simulation/VehicleMotion.cs) | revision 31：地面车辆按种类转向速率转动车体，急转先原地调头，再沿短加速斜坡提速 | TurnsLikeVehicle、TurnRate、TurnHull |
 | [Scripts/Simulation/Factions.cs](../../Scripts/Simulation/Factions.cs) | 定义阵营身份、说明和技能选择映射 | Description、CastSupport、TickSupport |
 | [Scripts/Simulation/GroundRecovery.cs](../../Scripts/Simulation/GroundRecovery.cs) | 结束地面单位撤退休整并恢复战斗任务 | FinishGroundRecovery |
@@ -598,7 +598,7 @@
 | [Scripts/Simulation/Superweapons.cs](../../Scripts/Simulation/Superweapons.cs) | 推进风暴装置的充能、施放预告和区域打击 | TickStormCharge、CastStorm、TickStorms、StrikeStorm |
 | [Scripts/Simulation/TankTactics.cs](../../Scripts/Simulation/TankTactics.cs) | 按固定单位身份选择坦克绕射和保持射程的移动 | UnitRoleDescription、UnitAbilities、TryOrbitFireStep、TrySkirmishStep |
 | [Scripts/Simulation/Transport.cs](../../Scripts/Simulation/Transport.cs) | 处理步兵登机、离机、降落位置和电脑运输任务 | LoadTransport、UnloadTransport、LandingSpot、TickComputerTransport |
-| [Scripts/Simulation/UnitCollection.cs](../../Scripts/Simulation/UnitCollection.cs) | 提供成员只读且支持值类型枚举的单位视图，元素仍是实时单位 | UnitCollection |
+| [Scripts/Simulation/UnitCollection.cs](../../Scripts/Simulation/UnitCollection.cs) | 持有实时单位名册（列表加 ID 索引）并提供成员只读、支持值类型枚举的单位视图，元素仍是实时单位 | UnitRoster、UnitCollection |
 | [Scripts/Simulation/UnitModels.cs](../../Scripts/Simulation/UnitModels.cs) | 定义单位、生产队列和排队指令的可变运行态 | Kind、RetreatPolicy、Unit、Production |
 | [Scripts/Simulation/Veterancy.cs](../../Scripts/Simulation/Veterancy.cs) | 单位军衔：击杀计价晋升，老兵与精英的伤害、受伤倍率和精英自修 | Rank、CreditKill、RankDamage、RankArmor |
 | [Scripts/Simulation/Vision.cs](../../Scripts/Simulation/Vision.cs) | 维护探索、当前视野与武器视线，区分空中和地面阻挡 | ClearShot、RefreshVision |

@@ -25,7 +25,7 @@ public sealed partial class Simulation
     public bool SellBuilding(Unit b,out string message)
     {
         if(Finished||!b.Ready||!b.Building||b.Kind==Kind.Base){message="Select a completed non-core building to salvage.";return false;}
-        int refund=SalvageValue(b);Teams[b.Team].Credits+=refund;b.Queue.Clear();b.Hp=0;message=$"Structure salvaged: ${refund}. Production stopped.";return true;
+        int refund=SalvageValue(b);Teams[b.Team].Credits+=refund;b.Queue.Clear();b.Hp=0;InvalidateStructureCells();message=$"Structure salvaged: ${refund}. Production stopped.";return true;
     }
     private bool PotentialMiningIncome(int team)=>Ores.Any(ore=>!IsExplored(team,ore.Position)||KnownOreAmount(team,ore)!=0);
     private bool NeedsOreDelivery(int team)=>Units.Any(u=>u.Team==team&&u.Alive&&u.Kind==Kind.Harvester&&u.Cargo>0);

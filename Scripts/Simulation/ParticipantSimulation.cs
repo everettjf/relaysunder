@@ -96,7 +96,7 @@ public sealed partial class Simulation
     private bool SurrenderParticipant(int owner)
     {
         if(Lifecycle==null||Finished||!Lifecycle.IsActive(owner))return false;
-        Base(owner).Hp=0;
+        Base(owner).Hp=0;InvalidateStructureCells();
         ResolveParticipantEliminations();
         return true;
     }
@@ -110,6 +110,7 @@ public sealed partial class Simulation
         foreach(var unit in Units.Where(u=>losses.Contains(u.Team)))
         {
             unit.Hp=0;unit.Revision++;unit.Queue.Clear();unit.Orders.Clear();unit.Path.Clear();unit.Passengers.Clear();
+            if(unit.Building)InvalidateStructureCells();
         }
         ResolveOfficeEliminations();
         if(RadialBuildSites&&Lifecycle.Outcome==MatchOutcome.Ongoing)

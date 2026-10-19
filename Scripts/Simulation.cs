@@ -53,9 +53,10 @@ public sealed partial class Simulation
         return Compact(first) && Compact(second) ? 2.5f : DiagnosticBuildingClearance;
     }
 
-    private readonly List<Unit> units = new();
+    // The roster owns the list and its id index; Units is the read-only view over the same list.
+    private readonly UnitRoster units = new();
     public UnitCollection Units { get; }
-    internal List<Unit> MutableUnits => units;
+    internal UnitRoster MutableUnits => units;
     public readonly List<Shot> Shots = new();
     // Direct fire inside one tick is collected and applied after every unit has had its turn.
     // Applying it inside the loop made the result depend on unit list order: the unit processed
@@ -107,7 +108,7 @@ public sealed partial class Simulation
 
     public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14, CustomMap? customMap = null)
     {
-        Units = new UnitCollection(units);
+        Units = new UnitCollection(units.Items);
         if (startingCredits is < 0 or > 100000)
             throw new ArgumentOutOfRangeException(nameof(startingCredits));
         if (mapIndex < 0 || mapIndex >= Maps.All.Length || !expandedMap && mapIndex >= Maps.LegacyCount)
@@ -226,7 +227,8 @@ public sealed partial class Simulation
         return u;
     }
 
-    public Unit? Get(int id) => Units.FirstOrDefault(u => u.Id == id && u.Alive);
+    // Index lookup; the alive test keeps the old scan's contract that a dead roster entry is not found.
+    public Unit? Get(int id) => units.Find(id) is { Alive: true } unit ? unit : null;
     public Unit Base(int team) => Units.First(u => u.Team == team && u.Kind == Kind.Base);
     // Direct fire is queued during the unit pass and applied once every unit has had its turn, so a
     // unit destroyed in this tick still returns fire. Resolving each shot inside the loop gave
@@ -297,10 +299,11 @@ public sealed partial class Simulation
     // An intact bridge deck (revision 29) is land laid over water; ships still pass beneath it.
     public bool Terrain(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && !Rocks.Contains(p) && (!Water.Contains(p) || bridgeDeck.Contains(p));
     public bool Walkable(Vector2I p) => Walkable(p,null);
-    // A caller may supply a phase-local building snapshot only while buildings cannot
-    // move, spawn or die. Ordinary path and command queries always inspect live units.
+    // A caller may supply its own structure-cell set; otherwise the tick's shared snapshot answers while a
+    // tick is running (CurrentStructureCells, invalidated on every structure change), and outside a tick
+    // ordinary path and command queries inspect live units.
     private bool Walkable(Vector2I p,IReadOnlySet<Vector2I>? buildingCells) =>
-        Terrain(p) && !(buildingCells?.Contains(p) ?? Units.Any(u => u.Alive && u.Building && Occupies(u, p)));
+        Terrain(p) && !((buildingCells ?? CurrentStructureCells())?.Contains(p) ?? Units.Any(u => u.Alive && u.Building && Occupies(u, p)));
     public int ElevationAt(Vector2I p) => p.X < 0 || p.Y < 0 || p.X >= Width || p.Y >= Height ? 0 : Elevation[p.Y * Width + p.X];
     public bool IsRamp(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && RampCell[p.Y * Width + p.X];
     // High ground is walkable terrain: a unit may step between equal heights freely, and between heights
@@ -769,12 +772,20 @@ public sealed partial class Simulation
     /// <summary>推进一个模拟步；先更新世界系统，再遍历单位，最后统一结算直射伤害。阶段顺序影响回放哈希，不可随意交换。</summary>
     public void Tick(float dt)
     {
-#if DIAGNOSTICS
-        long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
-#endif
         trafficMovers.Clear();
         if (Finished)
             return;
+        // The structure-cell snapshot is shared only for the duration of one tick (StructureFootprints.cs).
+        BeginTickStructureCells();
+        try { TickBody(dt); }
+        finally { EndTickStructureCells(); }
+    }
+
+    private void TickBody(float dt)
+    {
+#if DIAGNOSTICS
+        long phaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         TickWorldSystems(dt);
 #if DIAGNOSTICS
         MeasureStepPhase("worldSystems",ref phaseStarted);
@@ -795,12 +806,14 @@ public sealed partial class Simulation
         }
 #if DIAGNOSTICS
         MeasureStepPhase("units",ref phaseStarted);
+        VerifyStructureCells("units");
 #endif
         TickGarrisonWeapons(dt);
         ResolvePendingDirectDamage();
         ResolveOfficeDamage();
 #if DIAGNOSTICS
         MeasureStepPhase("volleyResolution",ref phaseStarted);
+        VerifyStructureCells("volleyResolution");
 #endif
         ResolveCrowding(dt);
 #if DIAGNOSTICS

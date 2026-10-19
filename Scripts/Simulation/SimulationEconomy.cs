@@ -69,7 +69,7 @@ public sealed partial class Simulation
     public bool CancelBuilding(Unit b,out string message)
     {
         if(Finished||!b.Alive||b.Construction<=0){message=GameText.T("Only unfinished buildings can be cancelled.");return false;}
-        Teams[b.Team].Credits+=Content.Get(b.Kind).Cost*.75f;b.Hp=0;message=GameText.T("Construction cancelled. 75% refunded.");return true;
+        Teams[b.Team].Credits+=Content.Get(b.Kind).Cost*.75f;b.Hp=0;InvalidateStructureCells();message=GameText.T("Construction cancelled. 75% refunded.");return true;
     }
     public string RecruitmentRequirement(int team,Kind kind,int producerId)
     {

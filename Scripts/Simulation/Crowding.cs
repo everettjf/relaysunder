@@ -187,14 +187,13 @@ public sealed partial class Simulation
         }
     }
     private readonly HashSet<int> trafficMovers=new();
+    // Scratch for the rare call outside a tick; inside one the shared snapshot is used instead.
     private readonly HashSet<Vector2I> crowdBuildingCells=new();
     private void ResolveCrowding(float dt)
     {
-        // Buildings are stationary throughout this phase. Rebuild after damage
-        // resolution every tick, including newly built and newly destroyed sites;
-        // never reuse this snapshot for ordinary movement or the next tick.
-        crowdBuildingCells.Clear();
-        CollectStructureCells(crowdBuildingCells);
+        // Buildings are stationary throughout this phase. The tick's shared structure snapshot was dropped
+        // by any structure destroyed in damage resolution, so this rebuilds it once for the whole pass.
+        var structureSnapshot=StructureCellsOrCollect(crowdBuildingCells);
         var mobile=Units.Where(u=>u.Ready&&!u.Building).OrderBy(u=>u.Id).ToArray();
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
@@ -229,8 +228,8 @@ public sealed partial class Simulation
                 if(headingA.Dot(headingB)<-.5f)
                 {
                     var side=new Vector2(-direction.Y,direction.X)*Math.Min(.04f,dt*.9f);
-                    if(!CanMoveTo(a,a.Position+side,crowdBuildingCells)||!CanMoveTo(b,b.Position-side,crowdBuildingCells))side=-side;
-                    if(CanMoveTo(a,a.Position+side,crowdBuildingCells)&&CanMoveTo(b,b.Position-side,crowdBuildingCells))
+                    if(!CanMoveTo(a,a.Position+side,structureSnapshot)||!CanMoveTo(b,b.Position-side,structureSnapshot))side=-side;
+                    if(CanMoveTo(a,a.Position+side,structureSnapshot)&&CanMoveTo(b,b.Position-side,structureSnapshot))
                     {Displace(a,side);Displace(b,-side);}
                 }
             }
@@ -239,7 +238,7 @@ public sealed partial class Simulation
         }
         void Displace(Unit unit,Vector2 correction)
         {
-            var next=unit.Position+correction;if(!CanMoveTo(unit,next,crowdBuildingCells))return;
+            var next=unit.Position+correction;if(!CanMoveTo(unit,next,structureSnapshot))return;
             if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.Deployed=0;
             if(StationaryArmorEnabled&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.BraceTimer=0;
             unit.Position=next;

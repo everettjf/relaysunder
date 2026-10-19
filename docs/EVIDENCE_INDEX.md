@@ -57,6 +57,7 @@ The reports below are historical; their pass counts do not certify the current c
 - `docs/playtests/release-asset-gates.log`: sprite and asset-inventory gates after the drone bay corner alpha was cleared, with the macOS preflight output.
 - `docs/playtests/native-match-rules-slow-frames.log`, `docs/playtests/native-match-hybrid-qwen25-7b.log`: 4K native full matches with per-frame attribution — the only rules-only frame over budget is the first one (41.39 ms, no collection), and the hybrid tail is explained by local inference in flight.
 - `docs/playtests/routing-flat-at-cap.log`, `docs/playtests/routing-hierarchical-fixed.log`, `docs/playtests/routing-burst-smoothed-at-cap.log`, `docs/playtests/routing-repeat.log`: pathfinding at the 64-unit cap, the corrected hierarchical measurement and the burst smoothing.
+- `docs/playtests/unit-index-structure-cells.log`: six-owner headless simulation cost before and after the unit id index and the per-tick structure-cell snapshot, with identical world hashes and byte-identical focus-map skirmish output.
 - `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
 - `docs/playtests/replay-file.log`
 - `docs/playtests/windows-package-refresh.log`

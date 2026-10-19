@@ -46,8 +46,10 @@ public sealed partial class Simulation
         int dx=Math.Abs(from.X-to.X),dy=Math.Abs(from.Y-to.Y);
         return dx+dy+(DiagonalCost-2f)*Math.Min(dx,dy);
     }
-    // Building cells for the straightening pass, rebuilt once per path rather than probed per sample.
+    // Building cells for the straightening pass: the tick's shared snapshot while a tick runs, otherwise this
+    // scratch set rebuilt once per path rather than probed per sample. pathCells is whichever is in use.
     private readonly System.Collections.Generic.HashSet<Vector2I> pathBuildingCells=new();
+    private System.Collections.Generic.IReadOnlySet<Vector2I> pathCells=new System.Collections.Generic.HashSet<Vector2I>();
     // Reused A* scratch, indexed by y*Width+x. One FindPath call owns these for its whole
     // duration: nothing reachable from the search calls FindPath again, so no dictionary or
     // hash-set needs to be allocated per path. A whole-army order previously allocated about
@@ -142,9 +144,15 @@ public sealed partial class Simulation
             if(!blockedBuilt)
             {
                 blockedBuilt=true;int stamp=++pathBlockedVisit;
-                foreach(var u in Units)if(u.Alive&&u.Building)
-                    foreach(var c in StructureCells(u.Kind,u.Position))
+                if(CurrentStructureCells() is { } shared)
+                {
+                    foreach(var c in shared)
                         if(c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height)pathBlockedStamp[c.Y*Width+c.X]=stamp;
+                }
+                else
+                    foreach(var u in Units)if(u.Alive&&u.Building)
+                        foreach(var c in StructureCells(u.Kind,u.Position))
+                            if(c.X>=0&&c.Y>=0&&c.X<Width&&c.Y<Height)pathBlockedStamp[c.Y*Width+c.X]=stamp;
             }
             return pathBlockedStamp[p.Y*Width+p.X]==pathBlockedVisit;
         }
@@ -237,8 +245,7 @@ public sealed partial class Simulation
     private void SmoothPath(System.Collections.Generic.List<Vector2> points,bool sea,System.Func<Vector2I,bool>? clear=null)
     {
         if(points.Count<3)return;
-        pathBuildingCells.Clear();
-        CollectStructureCells(pathBuildingCells);
+        pathCells=StructureCellsOrCollect(pathBuildingCells);
         int anchor=0,write=1;
         while(anchor<points.Count-1)
         {
@@ -262,8 +269,7 @@ public sealed partial class Simulation
     // waypoints is joined by a straight line that stays clear, rather than by a chain of single-tile hops.
     public bool PathStepClear(Vector2 from,Vector2 to,bool sea=false)
     {
-        pathBuildingCells.Clear();
-        CollectStructureCells(pathBuildingCells);
+        pathCells=StructureCellsOrCollect(pathBuildingCells);
         return PathLineClear(from,to,sea);
     }
     private bool PathPassable(Vector2I cell,bool sea,System.Func<Vector2I,bool>? clear=null)
@@ -271,7 +277,7 @@ public sealed partial class Simulation
         if(cell.X<0||cell.Y<0||cell.X>=Width||cell.Y>=Height)return false;
         if(clear!=null&&!clear(cell))return false;
         if(sea)return SeaWalkable(cell);
-        return Terrain(cell)&&!pathBuildingCells.Contains(cell);
+        return Terrain(cell)&&!pathCells.Contains(cell);
     }
     // Half-cell sampling: fine enough that a segment cannot step over a blocked tile it clips.
     private bool PathLineClear(Vector2 from,Vector2 to,bool sea,System.Func<Vector2I,bool>? clear=null)

@@ -360,3 +360,51 @@ and the relay caption - after the audit was given a capture order: the relay lin
 and is only submitted while a selected unit is capturing or the relay is contested, so waiting for one would have
 left that colour unmeasured. What is still outside the check is named in `docs/ART_DIRECTION.md`: labels that
 need a storm, a blackout or a Resonance focus to appear.
+
+## Unit id index and one structure-cell snapshot per tick
+
+Two scans that were invisible at the 64-unit cap grew into the bulk of the simulation phase in a six-owner
+match. `Simulation.Get` was a `FirstOrDefault` over every unit, and `TickUnit` calls it once per unit per
+tick to resolve its target (a unit with no target scanned the whole list): 147k predicate calls a tick at 384
+units. And every ground step's `CanMoveTo` asked `Walkable`, which scanned every unit for a blocking structure
+and tested its footprint - two or three times per moving unit, up to seven more inside `TrafficStep` - while
+the planner's straightening pass and the crowding pass each rebuilt their own structure-cell set on top.
+
+The roster now carries an id index (`UnitRoster`, the only way the live list is mutated), so `Get` is a
+dictionary lookup with the same alive contract. Structure cells are collected once per tick into a shared set
+(`CurrentStructureCells`) that movement, route straightening, the planner's blocked stamps and crowd separation
+all read. Its validity is exact rather than assumed: the set exists only while `Tick` runs, so commands and
+tests that write health or the roster between ticks still see live units; inside a tick it is dropped by every
+roster change (the roster's version counter) and by every structure death (`ApplyDamage`, salvage, cancelled
+construction, elimination). Structures never move, change kind or revive, so nothing else can change the set.
+Diagnostics builds rebuild the set from live units after the unit phase and after volley resolution on every
+tick and throw on any difference, so a future way for a structure to appear or die that forgets to invalidate
+fails the self-test instead of desynchronising a replay.
+
+Measured with `--participant-stress-audit` (six owners, 192 and 384 protected mobile units advancing on the
+relay, 1800 measured ticks, headless Debug assemblies, Apple M3 Pro), baseline and branch alternating, two
+rounds each:
+
+| Run | Mobile units | Mean simulation ms per tick | P95 ms | P99 ms | Ticks over 33.3 ms | Allocated over the run |
+|---|---:|---:|---:|---:|---:|---:|
+| main, round 1 | 192 | 5.33 | 8.36 | 10.34 | 0% | 596 MB |
+| branch, round 1 | 192 | **2.69** | 5.33 | 6.21 | 0% | 410 MB |
+| main, round 2 | 192 | 5.20 | 8.43 | 9.79 | 0% | 596 MB |
+| branch, round 2 | 192 | **2.70** | 5.36 | 6.62 | 0% | 410 MB |
+| main, round 1 | 384 | 23.86 | 57.91 | 101.67 | 22.7% | 1091 MB |
+| branch, round 1 | 384 | **11.41** | 27.19 | 47.69 | 2.6% | 727 MB |
+| main, round 2 | 384 | 14.13 | 20.20 | 26.19 | 0.2% | 1091 MB |
+| branch, round 2 | 384 | **6.70** | 11.57 | 13.45 | 0% | 727 MB |
+
+The first round at 384 units ran markedly slower on both builds than the second, so the two rounds are not
+pooled; within each round the branch halves the mean simulation step (192 units: 5.3 to 2.7 ms; 384 units:
+14.1 to 6.7 ms in the cleaner round) and cuts allocation by a third. Hybrid-AI time is reported separately by
+the audit and is unchanged within noise. The **world hash is identical** between builds at both sizes, and
+`--skirmish-benchmark --focus-maps` prints the same 38 sample and result lines byte for byte - final unit
+positions, health, orders and routes included - so the change is a pure cost reduction with no rule or replay
+effect. `--self-test` passes (TESTS_OK 6163) with the snapshot verification active.
+
+This is a headless CPU sample of the simulation phase alone; it says nothing about drawing, which the
+twenty-minute six-way run above attributes most of its frame to. The 384-unit path-budget saturation recorded
+in `playtests/participant-native-long-run-review.md` is untouched. Evidence:
+`playtests/unit-index-structure-cells.log`.

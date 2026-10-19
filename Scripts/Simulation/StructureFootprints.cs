@@ -1,10 +1,11 @@
 // StructureFootprints.cs — 规则 revision 31 的建筑占地：建筑按 Content.Footprint 阻挡整片格子，出口、交货与工程师到达距离从占地边缘起算。
 // 学习顺序：Scripts/Core/Content.cs（Footprint、FootprintReach）→ Scripts/Simulation/RuleCapabilities.cs → 当前文件 → Scripts/Simulation/SimulationPathfinding.cs。
 // 使用方式：Walkable、FindPath、路线拉直、人群分离与放置检查都经这里询问某格是否被建筑占用；旧规则世界只阻挡中心格，保持历史回放。
-// 阅读入口：Occupies、StructureCells、CollectStructureCells、StructureReach。
+// 阅读入口：Occupies、StructureCells、CollectStructureCells、CurrentStructureCells、StructureReach。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
+using System;
 using System.Collections.Generic;
 
 namespace SignalFront;
@@ -43,6 +44,58 @@ public sealed partial class Simulation
             if(unit.Alive&&unit.Building)
                 foreach(var cell in StructureCells(unit.Kind,unit.Position))cells.Add(cell);
     }
+    // One structure-cell snapshot per tick, shared by movement (Walkable/CanMoveTo), route straightening and
+    // crowd separation. Before this each moving unit's CanMoveTo scanned every unit for a blocking structure
+    // several times a tick, and the planner and the crowding pass each rebuilt their own set; at a six-way
+    // match's 384 units that scan was the second-largest cost of the unit phase.
+    //
+    // Validity is exact, not approximate. The snapshot exists only while Tick runs (outside a tick every query
+    // scans live units, so tests and commands that write Hp or the roster directly between ticks see the
+    // truth), and inside a tick it is dropped whenever the roster changes (Spawn, restore, transport, office
+    // and engineer transfers all go through UnitRoster.Version) or a structure dies (ApplyDamage, salvage,
+    // cancelled construction, elimination call InvalidateStructureCells). Structures never move or change
+    // kind, and nothing revives one, so those are the only events that change the set. Diagnostics builds
+    // rebuild the set from live units at phase boundaries and throw on any difference (VerifyStructureCells).
+    private readonly HashSet<Vector2I> structureCells=new();
+    private bool tickStructureCells,structureCellsValid;
+    private int structureCellsVersion;
+    private void BeginTickStructureCells(){tickStructureCells=true;structureCellsValid=false;}
+    private void EndTickStructureCells(){tickStructureCells=false;structureCellsValid=false;}
+    internal void InvalidateStructureCells()=>structureCellsValid=false;
+    /// <summary>The blocked cells of every live structure, shared for the rest of the tick; null outside a tick, when
+    /// callers must scan live units. Rebuilt lazily after an invalidation.</summary>
+    internal IReadOnlySet<Vector2I>? CurrentStructureCells()
+    {
+        if(!tickStructureCells)return null;
+        if(!structureCellsValid||structureCellsVersion!=units.Version)
+        {
+            structureCells.Clear();
+            CollectStructureCells(structureCells);
+            structureCellsValid=true;structureCellsVersion=units.Version;
+        }
+        return structureCells;
+    }
+    /// <summary>The snapshot when a tick is running, otherwise a fresh collection into <paramref name="scratch"/>.</summary>
+    internal IReadOnlySet<Vector2I> StructureCellsOrCollect(HashSet<Vector2I> scratch)
+    {
+        if(CurrentStructureCells() is { } shared)return shared;
+        scratch.Clear();
+        CollectStructureCells(scratch);
+        return scratch;
+    }
+#if DIAGNOSTICS
+    // Every self-test and audit tick checks that the shared snapshot equals what live units say, so a new way
+    // for a structure to appear or die that forgets to invalidate fails loudly instead of desynchronising replays.
+    private readonly HashSet<Vector2I> verifyStructureCells=new();
+    private void VerifyStructureCells(string phase)
+    {
+        if(CurrentStructureCells() is not { } shared)return;
+        verifyStructureCells.Clear();
+        CollectStructureCells(verifyStructureCells);
+        if(verifyStructureCells.SetEquals(shared))return;
+        throw new InvalidOperationException($"Structure-cell snapshot is stale after the {phase} phase at tick {TickIndex}: {shared.Count} cached, {verifyStructureCells.Count} live.");
+    }
+#endif
     /// <summary>How far the structure's edge lies from its centre along an axis: 0 under archived rules.</summary>
     internal float StructureReach(Kind kind)=>Rules.StructureFootprints?Content.FootprintReach(kind):0;
     internal float StructureReach(Unit building)=>StructureReach(building.Kind);
