@@ -37,7 +37,7 @@ internal static class MovementFeelTests
         check(current.Rules.VehicleTurning&&current.Rules.StraightRoutes&&current.Rules.EuclideanSpeed&&current.Rules.StructureFootprints,"motion: revision 31 enables the movement rules");
         check(new Simulation(0,Faction.Bastion,Faction.Veil){ModernControls=true}.Rules.VehicleTurning&&!new Simulation(0,Faction.Bastion,Faction.Veil).Rules.StructureFootprints,
             "motion: a quick skirmish with current controls gets the rules; a legacy world does not");
-        check(new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true).ParticipantRulesRevision==31,"motion: a new custom battle starts at revision 31");
+        check(new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true).ParticipantRulesRevision>=31,"motion: a new custom battle starts at revision 31 or later");
 
         // 1. Rate of turn and the ramp.
         var oldTurn=Turn(30);var newTurn=Turn(31);

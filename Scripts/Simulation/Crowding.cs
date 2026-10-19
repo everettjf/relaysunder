@@ -187,6 +187,7 @@ public sealed partial class Simulation
         }
     }
     private readonly HashSet<int> trafficMovers=new();
+    private readonly List<Unit> crowdMobile=new();
     // Scratch for the rare call outside a tick; inside one the shared snapshot is used instead.
     private readonly HashSet<Vector2I> crowdBuildingCells=new();
     private void ResolveCrowding(float dt)
@@ -194,11 +195,14 @@ public sealed partial class Simulation
         // Buildings are stationary throughout this phase. The tick's shared structure snapshot was dropped
         // by any structure destroyed in damage resolution, so this rebuilds it once for the whole pass.
         var structureSnapshot=StructureCellsOrCollect(crowdBuildingCells);
-        var mobile=Units.Where(u=>u.Ready&&!u.Building).OrderBy(u=>u.Id).ToArray();
+        // Reused buffer, sorted by id (ids are unique, so this is the stable OrderBy it replaces).
+        var mobile=crowdMobile;mobile.Clear();
+        foreach(var u in Units)if(u.Ready&&!u.Building)mobile.Add(u);
+        mobile.Sort(static (left,right)=>left.Id.CompareTo(right.Id));
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
         if(VehicleFootprints)RebuildCrowdBuckets();
-        for(int i=0;i<mobile.Length;i++)
+        for(int i=0;i<mobile.Count;i++)
         {
         var a=mobile[i];
         // Later passes only separate pairs of solid vehicles. A non-solid unit
@@ -206,7 +210,7 @@ public sealed partial class Simulation
         // neighbors. Keep the order and all four passes for eligible pairs.
         if(pass>0&&!SolidVehicle(a))continue;
         if(VehicleFootprints){FindTrafficNeighbors(a,2);nearbyTraffic.Sort((left,right)=>left.Id.CompareTo(right.Id));}
-        else {nearbyTraffic.Clear();nearbyTraffic.AddRange(mobile.Skip(i+1));}
+        else {nearbyTraffic.Clear();for(int k=i+1;k<mobile.Count;k++)nearbyTraffic.Add(mobile[k]);}
         for(int j=0;j<nearbyTraffic.Count;j++)
         {
             var b=nearbyTraffic[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;float spacing=solid?BodyRadius(a)+BodyRadius(b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();

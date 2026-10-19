@@ -408,3 +408,77 @@ This is a headless CPU sample of the simulation phase alone; it says nothing abo
 twenty-minute six-way run above attributes most of its frame to. The 384-unit path-budget saturation recorded
 in `playtests/participant-native-long-run-review.md` is untouched. Evidence:
 `playtests/unit-index-structure-cells.log`.
+
+## Hot-path allocations, cached sight and structure culling
+
+Three further cost reductions, each checked for exactness the same way as the index above: `--self-test`
+passes (TESTS_OK 6169), `--skirmish-benchmark --focus-maps` prints the same 38 sample and result lines byte for
+byte as main, and the six-owner stress audit's world hashes are unchanged at both sizes.
+
+**Per-tick LINQ.** The unit pass, crowd separation, local counterattacks and the economy pass each took a
+`Where(...).ToArray()` snapshot of the units every tick, the counterattack, drone-service and office-garrison
+passes sorted a filtered copy of the units for every alerted unit, service bay or garrisoned soldier, and
+`Supply`, `Demand`, `Efficiency`, `Has` and `MobileCount` - called for every structure shot and every bay - were
+LINQ chains. These are now reused buffers and single passes that pick the same element by the same keys
+(current target first, then nearest, then lowest id, and so on). Ids are unique, so the `Sort` by id that
+replaces the stable `OrderBy` orders identically.
+
+**Cached sight.** `RefreshVision` traced a ray to every cell in every unit's sight radius four times a second.
+What a unit sees depends only on its exact position, its radius, whether it flies and the rock layout, so each
+unit now keeps the cell list from its last refresh with that key. `Simulation.Rocks` became a `CellSet` that
+counts its mutations, which is what makes the cache exact rather than assumed. A unit that has just moved is
+evaluated the old way and not cached, so a marching column pays nothing extra; it is cached on the first
+refresh it stands still for, which covers structures and parked armies.
+
+**Structure culling.** Mobile units were already skipped off screen; every structure was drawn wherever the
+camera was. A structure now registers its label obstacle as before and is drawn only when its sprite bounds,
+grown by a margin for the shadow, selection ring and charge arcs, intersect the viewport. Native 4K captures are
+**byte-identical** before and after: the three `--camera-render-audit --native-resolution` frames and all 138
+`--expanded-map-render` frames (46 maps at opening, developed-base and overview zoom, where the opening view has
+the far bases off screen). No draw-time sample is claimed for it: the dense fixture is a compact map with every
+structure on screen, so it would show nothing, and the twenty-minute six-way run has not been repeated.
+
+Measured with `--participant-stress-audit` after these three changes, quiet machine, two rounds (the index
+section's figures are the same fixture before them):
+
+| Run | Mobile units | Mean simulation ms per tick | P95 ms | Allocated over the run |
+|---|---:|---:|---:|---:|
+| main | 192 | 5.20 - 5.33 | 8.4 | 596 MB |
+| id index and structure snapshot | 192 | 2.69 - 2.70 | 5.3 | 410 MB |
+| plus these three | 192 | **2.21 - 2.47** | 4.1 - 5.3 | **390 MB** |
+| main | 384 | 14.13 - 23.86 | 20 - 58 | 1091 MB |
+| id index and structure snapshot | 384 | 6.70 - 11.41 | 11.6 - 27 | 727 MB |
+| plus these three | 384 | 7.83 - 8.74 | 21 - 27 | **699 MB** |
+
+At 192 units the mean step falls a further 10-15% and allocation 5%. At 384 units the two rounds sit inside the
+spread the earlier rounds already showed (this fixture keeps every unit moving, so the sight cache rarely hits,
+and its 384-unit rounds vary by a factor of two between runs on the same build), so **no gain is claimed there
+beyond the allocation drop**; the point of these changes is the per-tick allocation and the refresh spike in a
+match where most units stand still, which this fixture does not model.
+
+## Path budget that grows with the queue (revision 32)
+
+The fixed eight path computations per tick were measured too small for a six-way match
+(`playtests/participant-native-long-run-review.md`): at 384 units the queue stayed saturated and a deferred
+request waited about 1.5 s at the 95th percentile. Under revision 32 (`RuleCapabilities.ScaledRepathBudget`,
+also on for a quick skirmish with current controls) the tick's budget is eight plus one for every sixteen
+requests waiting, capped at twenty-four. The count of waiting requests is world state - saved, restored and
+reproduced by replays - so the budget is deterministic; archived worlds keep the fixed eight, and
+`PathBurstTests` checks both. This is a rule change, not a pure optimisation: a replay recorded under revision
+31 reproduces under 31, but a new match plays differently where a large group re-plans.
+
+`--participant-stress-audit` with `--stress-rules` set to a revision runs the same fixture under that revision and now
+reports the deferred-request wait distribution; two alternating rounds each, quiet machine:
+
+| Revision | Mobile units | Mean simulation ms | Ticks over 33.3 ms | Path computations | Wait P50 | Wait P95 | Wait max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 31 | 192 | 1.96 - 2.01 | 0% | 1242 | 0.43 s | 0.80 s | 0.80 s |
+| 32 | 192 | 1.96 | 0% | 1012 | **0.23 s** | **0.50 s** | 0.50 s |
+| 31 | 384 | 5.45 - 5.63 | 0% | 1416 | 0.77 s | 1.47 s | 1.57 s |
+| 32 | 384 | 5.38 - 5.43 | 0% | 1878 | **0.30 s** | **0.73 s** | 0.77 s |
+
+The wait halves at both sizes and the tick cost does not move: the extra searches are paid in ticks that had
+room, and no tick crossed 33.3 ms in any round. Hashes are identical between rounds of the same revision and
+differ between revisions, as a rule change must. This fixture issues a steady stream of advance orders; a
+natural match's queue is lighter, so the gain there is smaller and the frame target of the twenty-minute run
+is not addressed by this. Evidence: `playtests/simulation-hot-paths.log`.

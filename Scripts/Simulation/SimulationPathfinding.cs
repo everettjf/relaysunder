@@ -69,6 +69,15 @@ public sealed partial class Simulation
     // unit's current goal before it is applied. A single order is unaffected: while nothing is queued and
     // the budget is free it is still resolved immediately, which is what every existing caller expects.
     public const int MaxRepathsPerTick=8;
+    // Revision 32 (ScaledRepathBudget): the fixed eight was measured too small for a six-way match - at 384 units
+    // the queue stayed saturated and a deferred request waited 1.5 s at the 95th percentile - so the budget grows
+    // by one path for every sixteen requests waiting, up to MaxScaledRepaths. A small order is unchanged (fewer than
+    // sixteen waiting still gets eight); a whole-army order drains in a quarter of the ticks. The count of waiting
+    // requests is world state (saved, restored and reproduced by replays), so the budget is deterministic.
+    public const int MaxScaledRepaths=24,ScaledRepathStep=16;
+    private int TickRepathBudget()=>Rules.ScaledRepathBudget
+        ?Math.Min(MaxScaledRepaths,MaxRepathsPerTick+pendingRepathOrder.Count/ScaledRepathStep)
+        :MaxRepathsPerTick;
     // One queue of waiting units plus the latest goal for each of them: a unit that is re-ordered while
     // waiting keeps its place in the queue but the goal is overwritten, so the drain always serves the
     // newest plan and a superseded request can never leave a unit marked as waiting.
@@ -437,7 +446,7 @@ public sealed partial class Simulation
     private void DrainRepaths()
     {
         RepathTicks++;
-        repathBudget=MaxRepathsPerTick;
+        repathBudget=TickRepathBudget();
         while(pendingRepathOrder.Count>0&&repathBudget>0)
         {
             repathBudget--;

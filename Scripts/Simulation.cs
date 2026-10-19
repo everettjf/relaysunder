@@ -55,6 +55,7 @@ public sealed partial class Simulation
 
     // The roster owns the list and its id index; Units is the read-only view over the same list.
     private readonly UnitRoster units = new();
+    private readonly List<Unit> tickUnits = new();
     public UnitCollection Units { get; }
     internal UnitRoster MutableUnits => units;
     public readonly List<Shot> Shots = new();
@@ -64,7 +65,8 @@ public sealed partial class Simulation
     // owner spawned first a first-strike advantage and decided mirror matches by spawn slot
     // instead of by play, so an identical army on identical ground could not draw or be reversed.
     private readonly List<(Unit Target, float Amount, int Owner, bool DirectFire, bool Fragment, Unit? Source)> pendingDirectDamage = new();
-    public readonly HashSet<Vector2I> Rocks = new();
+    // Versioned so the vision pass can reuse line-of-sight results exactly (CellSet.Version, Vision.cs).
+    public readonly CellSet Rocks = new();
     // Ground elevation per cell (0 = plain, 1..MaxElevation = high ground) and the cells that join two
     // heights. Built from map data; the diagnostic fixtures set cells directly through SetElevation.
     public const int MaxElevation = 3;
@@ -126,7 +128,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 31;
+            ParticipantRulesRevision = 32;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -291,11 +293,44 @@ public sealed partial class Simulation
         return team == 0 ? Vector2.Right : Vector2.Left;
     }
 
-    public bool Has(int team, Kind k) => Units.Any(u => u.Team == team && u.Kind == k && u.Ready);
-    public int Supply(int team) => Units.Where(u => u.Team == team && u.Ready && u.DisabledUntil <= Time).Sum(u => Math.Max(0, Content.Get(u.Kind).Power));
-    public int Demand(int team) => Units.Where(u => u.Team == team && u.Ready).Sum(u => Math.Max(0, -Content.Get(u.Kind).Power));
-    public float Efficiency(int team) => Demand(team) <= Supply(team) ? 1f : .35f;
-    public int MobileCount(int team) => Units.Count(u => u.Team == team && u.Alive && !u.Building)+GarrisonCount(team);
+    // Plain loops: these are asked many times a tick (every structure shot and every service bay call
+    // Efficiency), and the LINQ forms allocated an iterator and a closure per call. Same sums, same order.
+    public bool Has(int team, Kind k)
+    {
+        foreach (var u in Units) if (u.Team == team && u.Kind == k && u.Ready) return true;
+        return false;
+    }
+    public int Supply(int team)
+    {
+        int total = 0;
+        foreach (var u in Units) if (u.Team == team && u.Ready && u.DisabledUntil <= Time) total += Math.Max(0, Content.Get(u.Kind).Power);
+        return total;
+    }
+    public int Demand(int team)
+    {
+        int total = 0;
+        foreach (var u in Units) if (u.Team == team && u.Ready) total += Math.Max(0, -Content.Get(u.Kind).Power);
+        return total;
+    }
+    // One pass over the units for both sums; a powered-down structure counts toward demand but not supply.
+    public float Efficiency(int team)
+    {
+        int supply = 0, demand = 0;
+        foreach (var u in Units)
+        {
+            if (u.Team != team || !u.Ready) continue;
+            int power = Content.Get(u.Kind).Power;
+            if (power < 0) demand -= power;
+            else if (u.DisabledUntil <= Time) supply += power;
+        }
+        return demand <= supply ? 1f : .35f;
+    }
+    public int MobileCount(int team)
+    {
+        int count = 0;
+        foreach (var u in Units) if (u.Team == team && u.Alive && !u.Building) count++;
+        return count + GarrisonCount(team);
+    }
     // An intact bridge deck (revision 29) is land laid over water; ships still pass beneath it.
     public bool Terrain(Vector2I p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height && !Rocks.Contains(p) && (!Water.Contains(p) || bridgeDeck.Contains(p));
     public bool Walkable(Vector2I p) => Walkable(p,null);
@@ -797,7 +832,11 @@ public sealed partial class Simulation
         if (VehicleFootprints)
             RebuildCrowdBuckets();
         RebuildWeaponTargetBuckets();
-        foreach (var u in Units.Where(u => u.Alive).ToArray())
+        // Snapshot of this tick's live units in a reused buffer (the array it replaces was allocated every
+        // tick): a unit that boards a transport mid-pass is still visited, one dropped mid-pass is not.
+        tickUnits.Clear();
+        foreach (var u in Units) if (u.Alive) tickUnits.Add(u);
+        foreach (var u in tickUnits)
         {
             var previousBucket=WeaponTargetBucket(u.Position);
             TickUnit(u, dt);
@@ -847,8 +886,9 @@ public sealed partial class Simulation
         TickNukeCharge(dt);
         TickRadiation(dt);
         if (StationaryArmorEnabled)
-            foreach (var tank in Units.Where(u => u.Alive && u.Kind == Kind.Tank && u.Faction == Faction.Bastion))
+            foreach (var tank in Units)
             {
+                if (!(tank.Alive && tank.Kind == Kind.Tank && tank.Faction == Faction.Bastion)) continue;
                 bool still = ActualStationaryArmor ? tank.Position.DistanceSquaredTo(tank.BracePosition) < .00000001f : tank.Path.Count == 0 && !PathPending(tank);
                 tank.BraceTimer = still ? MathF.Min(1.5f, tank.BraceTimer + dt) : 0;
                 if (ActualStationaryArmor)
@@ -864,7 +904,7 @@ public sealed partial class Simulation
             RefreshVision();
         Shots.RemoveAll(s => Time - s.At > .24f);
         Destructions.RemoveAll(e => Time - e.At > DestructionDuration);
-        foreach (var owner in Enumerable.Range(0, Teams.Length))
+        for (int owner = 0; owner < Teams.Length; owner++)
             RememberMissileThreat(owner);
         TickMissileDefense();
         ResolveShells();

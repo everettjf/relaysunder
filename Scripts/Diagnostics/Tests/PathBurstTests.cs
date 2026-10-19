@@ -103,6 +103,32 @@ public static class PathBurstTests
         }
         check(Build().WorldHash()==Build().WorldHash(),"path burst: an identical burst produces an identical world");
 
+        // Revision 32 scales the per-tick budget with the queue; revision 31 keeps the fixed eight. Both drain the
+        // same order deterministically, and the scaled world finishes in fewer ticks.
+        Simulation Scaled(int revision)
+        {
+            var world=new Simulation(participants:MatchParticipants.FreeForAll(2,true),adaptiveParticipantLayout:true){ComputerEnabled=false,ParticipantRulesRevision=revision};
+            world.MutableUnits.RemoveAll(u=>!u.Building);
+            var home=world.Base(0).Position;
+            for(int i=0;i<48;i++)world.Spawn(0,Kind.Tank,home+new Vector2(3+i%8,-3+i/8)).Construction=0;
+            world.RefreshVision();
+            foreach(var tank in world.Units.Where(u=>u.Team==0&&!u.Building).ToArray())world.Order(tank,"move",-1,home+new Vector2(20,6),"Scaled burst",true);
+            return world;
+        }
+        var fixedBudget=Scaled(31);var scaledBudget=Scaled(32);
+        check(!fixedBudget.Rules.ScaledRepathBudget&&scaledBudget.Rules.ScaledRepathBudget,"path budget: revision 32 enables the scaled budget and 31 does not");
+        check(fixedBudget.PendingRepaths==scaledBudget.PendingRepaths&&scaledBudget.PendingRepaths>=Simulation.ScaledRepathStep*2,"path budget: the order itself is served the same way under both revisions");
+        long fixedBefore=fixedBudget.RepathComputations,scaledBefore=scaledBudget.RepathComputations;
+        fixedBudget.Tick(1f/30);scaledBudget.Tick(1f/30);
+        long fixedDrained=fixedBudget.RepathComputations-fixedBefore,scaledDrained=scaledBudget.RepathComputations-scaledBefore;
+        check(fixedDrained==Simulation.MaxRepathsPerTick,$"path budget: revision 31 drains exactly {Simulation.MaxRepathsPerTick} per tick (drained {fixedDrained})");
+        check(scaledDrained>Simulation.MaxRepathsPerTick&&scaledDrained<=Simulation.MaxScaledRepaths,$"path budget: revision 32 drains more than {Simulation.MaxRepathsPerTick} while the queue is long (drained {scaledDrained})");
+        int fixedTicks=0,scaledTicks=0;
+        while(fixedBudget.PendingRepaths>0&&fixedTicks<120){fixedBudget.Tick(1f/30);fixedTicks++;}
+        while(scaledBudget.PendingRepaths>0&&scaledTicks<120){scaledBudget.Tick(1f/30);scaledTicks++;}
+        check(scaledTicks<fixedTicks,$"path budget: the scaled budget drains the queue sooner ({scaledTicks} ticks against {fixedTicks})");
+        check(Scaled(32).WorldHash()==Scaled(32).WorldHash(),"path budget: the scaled budget is deterministic");
+
         // A save taken while requests are still waiting must not strand the restored units.
         var pending=new Simulation(expandedMap:false){ComputerEnabled=false};
         pending.Rocks.Clear();pending.Water.Clear();pending.MutableUnits.RemoveAll(u=>!u.Building);

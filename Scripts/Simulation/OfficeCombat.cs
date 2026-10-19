@@ -93,11 +93,16 @@ public sealed partial class Simulation
         {
             soldier.Cooldown-=dt*(OfficeSignalEnabled?WeaponRecoveryRate(soldier,office.Plot.Position+((Vector2)office.Plot.Footprint-Vector2.One)*.5f,false):WeaponRecoveryRate(soldier));
             if(!soldier.Ready||soldier.DisabledUntil>Time||soldier.Cooldown>0||OfficeEmpEnabled&&office.DisabledUntil>Time)continue;
-            var target=Units.Where(u=>u.Alive&&u.Kind!=Kind.Wall&&AreHostile(soldier.Team,u.Team)&&Combat.CanTarget(soldier,u)&&CanSee(soldier.Team,u))
-                .Select(u=>(Unit:u,Window:OfficeWindow(office,u.Position)))
-                .Where(t=>t.Window.DistanceTo(t.Unit.Position)<=soldier.Range+1&&t.Window.DistanceTo(t.Unit.Position)>=soldier.MinRange&&
-                    (t.Unit.Airborne||OfficeWeaponLine(office,t.Window,t.Unit.Position)))
-                .OrderBy(t=>t.Window.DistanceSquaredTo(t.Unit.Position)).ThenBy(t=>t.Unit.Id).FirstOrDefault();
+            // Nearest to its firing window, then lowest id: one pass instead of a projected, sorted copy per soldier.
+            (Unit? Unit,Vector2 Window) target=(null,default);float targetDistance=0;
+            foreach(var u in Units)
+            {
+                if(!(u.Alive&&u.Kind!=Kind.Wall&&AreHostile(soldier.Team,u.Team)&&Combat.CanTarget(soldier,u)&&CanSee(soldier.Team,u)))continue;
+                var window=OfficeWindow(office,u.Position);
+                if(!(window.DistanceTo(u.Position)<=soldier.Range+1&&window.DistanceTo(u.Position)>=soldier.MinRange&&(u.Airborne||OfficeWeaponLine(office,window,u.Position))))continue;
+                float distance=window.DistanceSquaredTo(u.Position);
+                if(target.Unit==null||distance<targetDistance||distance==targetDistance&&u.Id<target.Unit.Id){target=(u,window);targetDistance=distance;}
+            }
             if(target.Unit==null)continue;
             soldier.Facing=(target.Unit.Position-target.Window).Normalized();soldier.LastVisualShotAt=Time;
             QueueDirectDamage(target.Unit,DirectFireDamage(soldier,target.Unit)*1.25f,soldier.Team,source:soldier);

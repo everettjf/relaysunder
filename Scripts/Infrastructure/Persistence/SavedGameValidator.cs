@@ -22,7 +22,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 31)
+        if (s.ParticipantRulesRevision is < 0 or > 32)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");

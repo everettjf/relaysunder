@@ -28,6 +28,15 @@ public static class ParticipantStressAudit
                 var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4)}));
                 var sim=new Simulation(participants:config)
                 {LinearWeaponTargetsForAudit=OS.GetCmdlineUserArgs().Contains("--stress-linear-targets")};
+                // --stress-rules=<revision> runs the fixture under that participant rule revision (the plain
+                // constructor leaves it at its archived default), so two revisions of a rule can be compared on
+                // the same armies, orders and tick count; the result records which one was used.
+                const string rulesFlag="--stress-rules";
+                if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(rulesFlag+"=")) is {} rulesArg)
+                {
+                    if(!int.TryParse(rulesArg[(rulesFlag.Length+1)..],out int revision)||revision<0||revision>32)throw new Exception(rulesFlag+" must name a participant rule revision between 0 and 32");
+                    sim.ParticipantRulesRevision=revision;
+                }
                 sim.MutableUnits.RemoveAll(u=>!u.Building);
                 Kind[] kinds={Kind.Infantry,Kind.Tank,Kind.Rocket,Kind.Artillery};
                 for(int owner=0;owner<6;owner++)
@@ -65,7 +74,12 @@ public static class ParticipantStressAudit
                 double Quantile(double q)=>ms[Math.Clamp((int)Math.Ceiling(q*ms.Length)-1,0,ms.Length-1)];
                 var result=new{capacity,owners=6,linearTargets=sim.LinearWeaponTargetsForAudit,measuredTicks=ms.Length,warmupTicks=120,minimumMobile,maximumMobile,
                     meanMs=ms.Average(),meanAiMs=aiMs.Average(),meanSimulationMs=ms.Average()-aiMs.Average(),p95Ms=Quantile(.95),p99Ms=Quantile(.99),maxMs=ms[^1],over33msPercent=100.0*ms.Count(value=>value>1000.0/30)/ms.Length,
-                    allocatedBytes=GC.GetTotalAllocatedBytes()-allocatedBefore,memory=samples,damage=sim.CombatDamage.Values.Sum(),hash=sim.WorldHash()};
+                    allocatedBytes=GC.GetTotalAllocatedBytes()-allocatedBefore,memory=samples,damage=sim.CombatDamage.Values.Sum(),
+                    // Deferred-request wait distribution in simulated seconds (see SimulationPathfinding.RecordPathWait), so
+                    // a budget change is judged on how long an army actually waits for routes, not only on tick cost.
+                    pathWait=new{rulesRevision=sim.ParticipantRulesRevision,computations=sim.RepathComputations,samples=sim.PathWaitSamples,
+                        p50Seconds=sim.PathWaitQuantile(.5),p95Seconds=sim.PathWaitQuantile(.95),p99Seconds=sim.PathWaitQuantile(.99),maxSeconds=sim.PathWaitMaxSeconds},
+                    hash=sim.WorldHash()};
                 results.Add(result);GD.Print(JsonSerializer.Serialize(result));
                 if(minimumMobile<capacity*6)throw new Exception("Stress fixture lost required mobile population");
             }

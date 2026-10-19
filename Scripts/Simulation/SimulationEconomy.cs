@@ -148,11 +148,15 @@ public sealed partial class Simulation
             if(ProductionExitReaches(born.Kind,born.Position,point))return point;
         return born.Position; // No legal space: settle at the exit instead of forcing an overlap.
     }
+    private readonly List<Unit> economyStructures=new();
     private void EconomyTick(float dt)
     {
         AdvanceStructureLanes(dt);
         RegrowOre();
-        foreach(var b in Units.Where(u=>u.Alive&&u.Building).ToArray())
+        // Reused snapshot: a structure finished this pass may spawn a unit, which must not be visited here.
+        economyStructures.Clear();
+        foreach(var u in Units)if(u.Alive&&u.Building)economyStructures.Add(u);
+        foreach(var b in economyStructures)
         {
             if(b.Construction>0)
             {float step=MathF.Min(b.Construction,FastProduction&&b.Team==LocalHumanOwner?b.Construction:dt);b.Construction-=step;b.Hp=MathF.Min(b.MaxHp,b.Hp+b.MaxHp*.7f*step/Content.Get(b.Kind).Seconds);if(b.Construction<=0&&b.Team==LocalHumanOwner)Notice=b.Name+" ready.";continue;}

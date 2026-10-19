@@ -67,6 +67,7 @@
 | [Scripts/Core/ParticipantProfileTransaction.cs](../../Scripts/Core/ParticipantProfileTransaction.cs) | 协调凭据与配置文件提交，失败时恢复先前凭据 | Commit |
 | [Scripts/Core/Replay/ReplayEntry.cs](../../Scripts/Core/Replay/ReplayEntry.cs) | 定义带 tick、单位、动作与目标的外部输入记录 | ReplayEntry |
 | [Scripts/Core/Replay/ReplayLog.cs](../../Scripts/Core/Replay/ReplayLog.cs) | 定义回放文件的起始配置、输入流、哈希与结束信息 | ReplayLog |
+| [Scripts/Core/CellSet.cs](../../Scripts/Core/CellSet.cs) | 带版本号的格子集合，Simulation.Rocks 的容器，让依赖岩石布局的视线缓存精确失效 | CellSet、Version |
 | [Scripts/Core/Selection.cs](../../Scripts/Core/Selection.cs) | 按可见锚点距离及绘制顺序解决点击选择 | Pick |
 | [Scripts/Core/Snapshots/EconomySnapshot.cs](../../Scripts/Core/Snapshots/EconomySnapshot.cs) | 在经济运行态和独立存档值之间复制资源与生产状态 | Capture、Restore |
 | [Scripts/Core/Snapshots/SavedGame.cs](../../Scripts/Core/Snapshots/SavedGame.cs) | 定义版本化存档及寻路、矿石记忆等配套数据 | SavedGame、SavedPathRequest、OreMemory |

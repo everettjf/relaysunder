@@ -19,10 +19,17 @@ public sealed partial class Simulation
     {
         // One service slot per powered facility; air 8 HP/s, naval 12 HP/s, $1/HP.
         servicedUnits.Clear();
-        foreach(var bay in Units.Where(b=>(b.Kind is Kind.DroneBay or Kind.Shipyard)&&b.Ready&&BuildingEfficiency(b)>0))
+        foreach(var bay in Units)
         {
-            var drone=Units.Where(u=>u.Ready&&(bay.Kind==Kind.Shipyard?u.Seaborne:u.Airborne)&&u.Team==bay.Team&&u.Hp<u.MaxHp&&!servicedUnits.Contains(u.Id)&&u.Position.DistanceTo(bay.Position)<=1.5f)
-                .OrderBy(u=>u.Hp/u.MaxHp).ThenBy(u=>u.Id).FirstOrDefault();
+            if(!((bay.Kind is Kind.DroneBay or Kind.Shipyard)&&bay.Ready&&BuildingEfficiency(bay)>0))continue;
+            // Most damaged first, then lowest id: one pass instead of a sorted copy per bay per tick.
+            Unit? drone=null;float droneHealth=0;
+            foreach(var u in Units)
+            {
+                if(!(u.Ready&&(bay.Kind==Kind.Shipyard?u.Seaborne:u.Airborne)&&u.Team==bay.Team&&u.Hp<u.MaxHp&&!servicedUnits.Contains(u.Id)&&u.Position.DistanceTo(bay.Position)<=1.5f))continue;
+                float health=u.Hp/u.MaxHp;
+                if(drone==null||health<droneHealth||health==droneHealth&&u.Id<drone.Id){drone=u;droneHealth=health;}
+            }
             if(drone==null)continue;
             float amount=Math.Min(Math.Min((bay.Kind==Kind.Shipyard?12:8)*dt*BuildingEfficiency(bay),drone.MaxHp-drone.Hp),Teams[bay.Team].Credits);
             if(amount<=0)continue;

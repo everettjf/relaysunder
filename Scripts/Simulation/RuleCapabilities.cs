@@ -75,6 +75,10 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // Structures block every cell of their footprint (Content.Footprint) rather than their centre cell only; exits,
     // deliveries and placement are measured from the footprint's edge.
     public bool StructureFootprints => Revision >= 31 || ModernControls;
+    // Revision 32: the per-tick path budget grows with the queue (SimulationPathfinding.TickRepathBudget), so a
+    // large army re-planning on the move is served in a few ticks instead of waiting up to a second and a half
+    // behind a fixed eight. The budget is a function of world state alone, so replays stay deterministic.
+    public bool ScaledRepathBudget => Revision >= 32 || ModernControls;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

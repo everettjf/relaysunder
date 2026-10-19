@@ -57,6 +57,7 @@ public sealed partial class Simulation
     }
     // Runs at the start of the unit phase: the preceding volley and world-system damage are known.
     // Defensive reactions apply to every owner and both AI levels, but never invent a weapon.
+    private readonly List<Unit> alertUnits=new();
     private void TickLocalCounterattacks()
     {
         if(!Rules.LocalCounterattack)return;
@@ -67,7 +68,9 @@ public sealed partial class Simulation
                 if(Units.Any(e=>e.Ready&&e.Kind!=Kind.Wall&&AreHostile(guard.Team,e.Team)&&Combat.CanTarget(guard,e)&&CanSee(guard.Team,e)&&
                     e.Position.DistanceTo(guard.GuardOrigin)<=guard.Range+CounterattackRadius))
                 {guard.AlertOrigin=guard.GuardOrigin;guard.AlertUntil=Time+CounterattackSeconds;}
-        foreach(var unit in Units.Where(u=>u.Alive&&u.AlertUntil>0).ToArray())
+        alertUnits.Clear();
+        foreach(var u in Units)if(u.Alive&&u.AlertUntil>0)alertUnits.Add(u);
+        foreach(var unit in alertUnits)
         {
             if(!CanReactLocally(unit))
             {
@@ -77,10 +80,17 @@ public sealed partial class Simulation
                 continue;
             }
             if(unit.AlertReturning||Time>=unit.AlertUntil){FinishLocalAlert(unit);continue;}
-            var enemies=Units.Where(enemy=>enemy.Ready&&enemy.Kind!=Kind.Wall&&AreHostile(unit.Team,enemy.Team)&&Combat.CanTarget(unit,enemy)&&CanSee(unit.Team,enemy)&&
-                enemy.Position.DistanceTo(unit.AlertOrigin)<=unit.Range+CounterattackRadius)
-                .OrderBy(enemy=>enemy.Id==unit.Target?0:1).ThenBy(enemy=>unit.Position.DistanceSquaredTo(enemy.Position)).ThenBy(enemy=>enemy.Id).ToArray();
-            var enemy=enemies.FirstOrDefault();
+            // Single pass for the first of the former Where/OrderBy/ThenBy/ThenBy query: the current target
+            // first, then the nearest, then the lowest id. Same choice, no sorted copy per alerted unit per tick.
+            Unit? enemy=null;int enemyRank=0;float enemyDistance=0;
+            foreach(var candidate in Units)
+            {
+                if(!(candidate.Ready&&candidate.Kind!=Kind.Wall&&AreHostile(unit.Team,candidate.Team)&&Combat.CanTarget(unit,candidate)&&CanSee(unit.Team,candidate)&&
+                    candidate.Position.DistanceTo(unit.AlertOrigin)<=unit.Range+CounterattackRadius))continue;
+                int rank=candidate.Id==unit.Target?0:1;float separation=unit.Position.DistanceSquaredTo(candidate.Position);
+                if(enemy==null||rank<enemyRank||rank==enemyRank&&(separation<enemyDistance||separation==enemyDistance&&candidate.Id<enemy.Id))
+                {enemy=candidate;enemyRank=rank;enemyDistance=separation;}
+            }
             if(enemy==null){FinishLocalAlert(unit);continue;}
             if(unit.Source=="Alert"&&unit.Target==enemy.Id&&Time<unit.RepathAt&&unit.Path.Count>0)continue;
             float distance=unit.Position.DistanceTo(enemy.Position);
