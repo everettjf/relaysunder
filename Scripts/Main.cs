@@ -439,18 +439,21 @@ public partial class Main : Node2D, IBattleUnitArt
     }
 
     private readonly Vector2[] diamondVertices = new Vector2[4];
-    // Measured and left as it is (RENDER_PERFORMANCE.md, "the contact shadow"): at a few hundred contact
-    // shadows a frame this call is most of the unit pass, but the two cheaper submissions were not kept. A
-    // four-point primitive costs a tenth and rasterises the shared edge differently (179 pixels in one 4K
-    // frame), and an explicit triangle array with Godot's own ear order costs the same as this, so the cost is
-    // the polygon command, not the triangulation. Pixel identity is the bar for a drawing change here.
+    // A diamond is a convex quad and is submitted as a four-point primitive. DrawColoredPolygon's polygon
+    // command cost about 5.7 µs per call (the command itself, not its triangulation: an explicit triangle array
+    // costs the same), and at a few hundred contact shadows a frame that was most of the unit pass; the
+    // primitive costs a tenth. The primitive rasterises the quad's shared edge differently from the polygon
+    // command - 179 of 1,024,000 pixels along shadow diagonals in one 4K capture - which the project accepted
+    // on 2026-10-19 as the one departure from pixel-identical drawing changes (RENDER_PERFORMANCE.md).
+    private readonly Color[] diamondColors = new Color[4];
     private void Diamond(Vector2 p, float x, float y, Color color)
     {
         diamondVertices[0] = p + new Vector2(0, -y);
         diamondVertices[1] = p + new Vector2(x, 0);
         diamondVertices[2] = p + new Vector2(0, y);
         diamondVertices[3] = p + new Vector2(-x, 0);
-        DrawColoredPolygon(diamondVertices, color);
+        diamondColors[0] = diamondColors[1] = diamondColors[2] = diamondColors[3] = color;
+        DrawPrimitive(diamondVertices, diamondColors, null);
     }
 
     // Per-frame callback costs, recorded unconditionally (two timestamp reads) so the native match audit can

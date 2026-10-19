@@ -624,7 +624,7 @@ effects phase and the unit pass by group (`FrameMetrics.effectDrawTotals`, repor
 | Group | ms per frame | What it is |
 |---|---:|---|
 | unit pass: plateau bodies flushed between units | 2.53 | map 27 has 9,681 merged plateau runs and the whole map is on screen at the fixture's zoom |
-| unit pass: contact shadows | 2.20 | one diamond per unit, two per structure (0.26 as a primitive, not kept) |
+| unit pass: contact shadows | **2.20 → 0.26** | one diamond per unit, two per structure; primitive accepted (see below) |
 | weapon feedback | 1.61 | every live tracer; the fixture keeps 384 protected units firing |
 | fog and minimap | 0.85 | 384 minimap markers each frame |
 | sites and powers | 0.45 | |
@@ -633,13 +633,33 @@ effects phase and the unit pass by group (`FrameMetrics.effectDrawTotals`, repor
 
 The per-kind figures earlier in this file (a tank at 7-9 µs) were measured from before the shadow to after
 the body, so most of what they counted was the shadow: one `DrawColoredPolygon` per unit at about 5.7 µs.
-Two cheaper submissions were measured and **neither was kept**. A four-point primitive (`DrawPrimitive`)
-costs 0.7 µs and took the ninety-second sample from 27.2 to 22.2 ms mean and 32.9 to 28.9 ms P95 with 0.6%
-of frames over 33.3 ms - but it rasterises the quad's shared edge differently: 179 of 1,024,000 pixels
-differ in one expanded-map capture, and the project's bar for a drawing change is pixel identity. An explicit
-triangle array with the two triangles Godot's ear clipping returns for a diamond (3-0-1 and 1-2-3, the same
-for every non-degenerate size and position) goes through the polygon command `DrawColoredPolygon` ends in and
-costs exactly the same, so the cost is the polygon command itself, not the triangulation. The shadow stays as
-it was; the primitive form is the one thing that would close the mixed gap, and it is a visual decision
-rather than an optimisation. The plateau flush is terrain cost that happens to be interleaved with units; the
-next exact step there would be caching the projected run vertices while the camera is still.
+Two cheaper submissions were measured. An explicit triangle array with the two triangles Godot's ear clipping
+returns for a diamond (3-0-1 and 1-2-3, the same for every non-degenerate size and position) goes through the
+polygon command `DrawColoredPolygon` ends in and costs exactly the same, so the cost is the polygon command
+itself, not the triangulation. A four-point primitive (`DrawPrimitive`) costs 0.7 µs, but it rasterises the
+quad's shared edge differently: 179 of 1,024,000 pixels along shadow diagonals differ in one expanded-map
+capture (the three camera frames and the other 137 expanded frames differ in the same way, by edge pixels
+only). That is a departure from the pixel-identical bar every other drawing change in this file met, and it
+was **accepted as such on 2026-10-19**: the diamond is now a primitive, and the before/after captures are kept
+as the record of what changed rather than as proof that nothing did. The plateau flush is terrain cost that
+happens to be interleaved with units; the next exact step there would be caching the projected run vertices
+while the camera is still.
+
+### Mixed run with primitive shadows, and the first mostly focused sample
+
+The mixed twenty-minute run was repeated with the primitive shadow, and for the first time the window kept
+focus for most of it (88% of frames; the audit's own sampling):
+
+| Mixed, 384 units | Frames in 1205 s | Mean frame ms | P95 ms | P99 ms | Frames over 33.3 ms | Unit pass ms | Shadows ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| polygon shadows, unfocused | 41,170 | 29.15 | 34.50 | 47.68 | 7.9% | 5.4 | 2.2 |
+| primitive shadows, 88% focused | 46,989 | **25.54** | 36.38 | 55.83 | 7.8% | **3.7** | **0.27** |
+| of which focused frames | 41,355 | | 36.70 | 55.75 | 8.1% | | |
+| of which unfocused frames | 5,620 | | 33.83 | 51.37 | 5.7% | | |
+
+The mean frame improves by the shadow saving, but the focused tail is wider than the unfocused one: with the
+window in front the fixture draws 14% more frames and its 95th percentile sits at 36.7 ms, so **the mixed
+fixture does not meet the 30 FPS gate under focus** either. Its unfocused frames in the same run (33.8 ms)
+match the earlier unfocused runs. Simulation is 7.5 ms per step; of the 12 ms of drawing, the plateau flush
+(2.65 ms, 9,681 runs) and tracers (1.7 ms) are the next largest groups. Raw result:
+`playtests/native-long-run-2026-10-19-mixed-4.json`.

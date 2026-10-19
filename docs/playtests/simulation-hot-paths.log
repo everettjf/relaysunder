@@ -75,3 +75,6 @@ native mixed map27 after director: wallSeconds=1205.0 frames=41170 meanFrameMs=2
 DrawColoredPolygon shadows: frames=3307 meanFrame=27.23 p95=32.93 unitsPass=5.46 unitsMesa=2.53 unitsShadow=2.20 unitsBody=0.35 weaponFeedback=1.61 fogAndMinimap=0.85 sitesAndPowers=0.45
 DrawPrimitive shadows (not kept, 179 differing pixels in expanded-9-overview): frames=4053 meanFrame=22.21 p95=28.91 over33=0.6% unitsPass=3.47 unitsShadow=0.26
 explicit triangle array shadows (not kept, no gain): frames=3292 meanFrame=27.35 p95=33.13 unitsPass=5.48 unitsShadow=2.19
+# --participant-native-stress=1200 --stress-map=27 --stress-mixed with primitive shadows (88% focused):
+native mixed map27 primitive shadows: wallSeconds=1205.0 frames=46989 meanFrameMs=25.54 p95Ms=36.38 p99Ms=55.83 maxMs=420.87 over33msPercent=7.8 focusedPercent=88.02 mobile=384-384 simulation=7.528 crowding=2.965 unitsPass=3.68 unitsShadow=0.27 unitsMesa=2.65 weaponFeedback=1.71 hash=11158696798862757176
+focused frames: p95=36.70 p99=55.75 max=420.87 over33=8.06% (41355 frames); unfocused frames: p95=33.83 p99=51.37 max=173.47 over33=5.68% (5620 frames)
