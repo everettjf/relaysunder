@@ -12,7 +12,13 @@ public sealed partial class Simulation
 {
     public readonly System.Collections.Generic.HashSet<Vector2I> Water=new();
     public bool SeaWalkable(Vector2I point)=>Water.Contains(point)&&!Rocks.Contains(point);
-    public bool Shoreline(Vector2I point)=>Terrain(point)&&new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right}.Any(d=>SeaWalkable(point+d));
+    private static readonly Vector2I[] ShorelineDirections={Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right};
+    public bool Shoreline(Vector2I point)
+    {
+        if(!Terrain(point))return false;
+        foreach(var d in ShorelineDirections)if(SeaWalkable(point+d))return true;
+        return false;
+    }
     public bool CanMoveTo(Unit unit,Vector2 point)
         =>CanMoveTo(unit,point,null);
     // ResolveCrowding supplies its game-thread phase snapshot; layer/height rules

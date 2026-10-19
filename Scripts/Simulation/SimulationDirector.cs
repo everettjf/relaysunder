@@ -64,10 +64,25 @@ public sealed partial class Simulation
         var pressure=Difficulties.Get(DifficultyFor(team));
         pressure=pressure with {RecruitAt=Math.Max(10,pressure.RecruitAt+RulesFor(team).RecruitShift)};
         TryRuleExpansion(team);
-        if(FundRelayRecovery(team))return;
-        if(TryRecoverMiningExpansion(team))return;
+#if DIAGNOSTICS
+        MeasureStepPhase("directorRuleExpansion",ref directorPhaseStarted);
+#endif
+        if(FundRelayRecovery(team)){
+#if DIAGNOSTICS
+            MeasureStepPhase("directorRelayRecovery",ref directorPhaseStarted);
+#endif
+            return;}
+        if(TryRecoverMiningExpansion(team)){
+#if DIAGNOSTICS
+            MeasureStepPhase("directorMiningRecovery",ref directorPhaseStarted);
+#endif
+            return;}
         bool recovering=ReserveRecoveryFunds(team);
-        if(!recovering&&RecruitRecoveryMedic(team,pressure.ArmyTarget,pressure.QueueDepth))return;
+        if(!recovering&&RecruitRecoveryMedic(team,pressure.ArmyTarget,pressure.QueueDepth)){
+#if DIAGNOSTICS
+            MeasureStepPhase("directorRecoveryMedic",ref directorPhaseStarted);
+#endif
+            return;}
 #if DIAGNOSTICS
         MeasureStepPhase("directorRecovery",ref directorPhaseStarted);
 #endif
@@ -75,15 +90,30 @@ public sealed partial class Simulation
         Kind? need=plan.Where(k=>k!=Kind.Refinery||PotentialMiningIncome(team)||NeedsOreDelivery(team)).Where(k=>!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==k)).Select(k=>(Kind?)k).FirstOrDefault();
         if(need==null&&Supply(team)<Demand(team)+20&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.PowerPlant&&!u.Ready))need=Kind.PowerPlant;
         if(need==null&&!recovering&&Has(team,Kind.Barracks)&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.Sentinel)&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Airborne&&CanSee(team,u)))need=Kind.Sentinel;
+#if DIAGNOSTICS
+        MeasureStepPhase("needsBase",ref directorPhaseStarted);
+#endif
         if(need==null&&!recovering)need=PlannedMissileDefense(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("needsMissile",ref directorPhaseStarted);
+#endif
         bool airEconomy=!recovering&&Has(team,Kind.Factory)&&CountWithQueues(team,Kind.Harvester)>=2;
         int scoutTarget=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
         if(need==null&&airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay))need=Kind.DroneBay;
         if(need==null&&!recovering)need=PlannedShipyard(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("needsShipyard",ref directorPhaseStarted);
+#endif
         // Ground defense follows the strategic investment: a coastal economy still answers its
         // shipyard first, while a land map has no shipyard plan and reaches the turret at once.
         if(need==null&&!recovering)need=PlannedGroundDefense(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("needsGround",ref directorPhaseStarted);
+#endif
         if(need==null&&!recovering)need=PlannedPhotonDefense(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("needsPhoton",ref directorPhaseStarted);
+#endif
         // A faction-specific priority list avoids reserving construction for foreign technology.
         if(need==null&&!recovering)need=PlannedFactionSuperweapon(team);
         int airDefenseReserve=0;
@@ -151,13 +181,22 @@ public sealed partial class Simulation
         int supportReserve=ComputerSupportReserve(team,supportTarget);
         if(supportTarget!=null&&Teams[team].Credits>=SupportCastBudget(team,supportTarget)&&
             CastSupport(team,supportTarget.Position,out _))supportReserve=0;
+#if DIAGNOSTICS
+        MeasureStepPhase("directorSupport",ref directorPhaseStarted);
+#endif
         TickComputerStorm(team);
         TickComputerSignalStorm(team);
         TickComputerWarhead(team);
         TickComputerChronoField(team);
         TickComputerTransport(team);
+#if DIAGNOSTICS
+        MeasureStepPhase("directorPowers",ref directorPhaseStarted);
+#endif
         if(!recovering&&ComputerTechnologyReserve(team)==0&&supportReserve==0)ExpandComputer(team);
         if(!recovering)RecruitComputerNavy(team,pressure.ArmyTarget,pressure.QueueDepth);
+#if DIAGNOSTICS
+        MeasureStepPhase("directorExpansion",ref directorPhaseStarted);
+#endif
         int nonNavalLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0);
         bool missilePlan=airEconomy&&Time>=240&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u));
         if(missilePlan&&CountWithQueues(team,Kind.Atlas)<1&&Teams[team].Credits>=Content.Get(Kind.Atlas).Cost+350&&ReservedMobileCount(team)<nonNavalLimit)
@@ -212,5 +251,8 @@ public sealed partial class Simulation
             if(Rules.CounterVehicleProduction)vehicle=ComputerVehicleChoice(team);
             if(!recovering&&(DifficultyFor(team)==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+technologyReserve)Enqueue(team,vehicle,b.Id,out _);
         }
+#if DIAGNOSTICS
+        MeasureStepPhase("directorRecruit",ref directorPhaseStarted);
+#endif
     }
 }

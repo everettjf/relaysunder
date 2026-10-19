@@ -22,11 +22,16 @@ public partial class Main
         TickParticipantExternalDrivers();
         long processCallbackStarted=System.Diagnostics.Stopwatch.GetTimestamp();
         long allocMark=metrics.profileAllocations?GC.GetAllocatedBytesForCurrentThread():0;
+        // Grouped timing of this callback (FrameMetrics.effectDrawTotals, "process*") while draw submission is
+        // being measured, so a long frame can be laid to the simulation, the model drivers or the interface.
+        long processGroupStarted=metrics.measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
+        if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processDrivers",ref processGroupStarted);
         if(running&&!BattleSuspended&&(!sim.Finished||replayUi.Session!=null))
         {
             battle.AddFrameTime(delta);
             if(replayUi.Session!=null){ProcessReplayFrame();unitPoses.BeginFrame(sim,replayUi.Paused?1:accumulator/BattleSession.StepSeconds,(float)delta);return;}
             AdvanceSimulation();
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processSimulation",ref processGroupStarted);
             UpdateSiegeDrill();
             UpdateTutorial();
             UpdateNavalTraining();
@@ -34,6 +39,7 @@ public partial class Main
             CancelObsoleteRequest();
             ApplyCompletedDecision();
             ScheduleDecision();
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processModels",ref processGroupStarted);
         }
         if(running&&sim.Finished&&!result.Visible)
         {
@@ -53,13 +59,16 @@ public partial class Main
         UpdateAnnouncer();
         UpdateAudio();
         UpdateMusic(delta);
+        if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processAudio",ref processGroupStarted);
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAudio+=allocNow-allocMark;allocMark=allocNow;}
         unitPoses.BeginFrame(sim,battle.Accumulator/BattleSession.StepSeconds,(float)delta);
         UpdateCoreAlert();
         TrackLastEvent();
+        if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processPoses",ref processGroupStarted);
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiAlert+=allocNow-allocMark;allocMark=allocNow;}
         UpdateEconomyUI();
         UpdateMissionView();
+        if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("processInterface",ref processGroupStarted);
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocUiEconomy+=allocNow-allocMark;allocMark=allocNow;}
         if(running&&drillMode){hud.Text=Loc.T("ARTILLERY DRILL / Destroy the training battery");economyHint.Text=Loc.T("Dodge rings / close within 2.5 tiles");feed.Text=Loc.T("Right-click to move. Approach the battery to exploit its minimum range.");}
         UpdateSupportUI();

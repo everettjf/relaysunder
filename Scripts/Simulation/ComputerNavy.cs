@@ -21,8 +21,16 @@ public sealed partial class Simulation
         // Technology/funds are site-independent. Only current construction regions can
         // contain a legal yard; probing every atlas cell repeated these checks per owner.
         if(BuildRequirement(team,Kind.Shipyard)!="")return null;
-        bool site=ComputerBuildCandidates(team,Base(team).Position)
-            .Any(position=>BuildSiteRequirement(team,Kind.Shipyard,position)=="");
+        // The same placement index the construction scan uses: nothing moves, spawns or dies while the
+        // candidates are probed, and this probe ran every director turn at 14 ms per owner on a coastal map.
+        bool site;
+        BeginPlacementScan();
+        try
+        {
+            site=ComputerBuildCandidates(team,Base(team).Position)
+                .Any(position=>BuildSiteRequirement(team,Kind.Shipyard,position)=="");
+        }
+        finally{EndPlacementScan();}
         if(!site)return null;
         int committed=Units.Where(u=>u.Alive&&u.Team==team).Sum(u=>Math.Max(0,-Content.Get(u.Kind).Power));
         if(Supply(team)<committed+25)return Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.PowerPlant&&!u.Ready)?null:Kind.PowerPlant;

@@ -42,6 +42,14 @@ internal sealed class OrderedQuadBatch
             uvs[first+i]=(world[i]+Vector2.One*.5f)/repeatScale;
         }
     }
+    /// <summary>与 AddTextured 相同，但 UV 已由调用者按同一公式预先算好（静态地形每帧重复使用）。</summary>
+    public void AddTexturedPrepared(CanvasItem canvas,Vector2[] quad,Vector2[] uv,Color[] tint,Texture2D material)
+    {
+        if(texture!=material||count==Capacity)Flush(canvas);
+        texture=material;
+        int first=count++*4;
+        for(int i=0;i<4;i++){vertices[first+i]=quad[i];colors[first+i]=tint[i];uvs[first+i]=uv[i];}
+    }
     /// <summary>提交当前有序面片并清空批次；调用者必须在遮挡层切换前刷新。</summary>
     public void Flush(CanvasItem canvas)
     {

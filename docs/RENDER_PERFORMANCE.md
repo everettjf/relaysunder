@@ -683,3 +683,56 @@ they coincide with the window transitions the audit logs and are not a per-frame
 `playtests/native-long-run-2026-10-19-ground-3.json`. The mixed fixture remains the open case (P95 36.7 ms
 focused), with the plateau flush and tracers as the next drawing costs and crowding and the unit phase as the
 next simulation costs.
+
+## Plateau bodies: project the runs once per world
+
+The textured plateau body of an atlas map is static. Its projected corners (`Project` is camera-free; the
+camera is the canvas transform), its surface heights, its texture coordinates and the silhouette bounds the
+cull test uses depend only on the map, the elevation field and the coast smoothing, yet all of it was
+recomputed for every run on every frame: 9,681 runs on map 27, 2.5 ms a frame interleaved with the unit pass.
+They are now computed once per world by the same expressions (`EnsureMesaScreen`, keyed on the world, the run
+array and whether the coast vertices are prepared) and the batch takes the prepared corners and texture
+coordinates, so the submitted vertices are the same values. Ninety-second mixed sample, 100% focused:
+plateau flush 2.5 to 1.1 ms a frame, unit pass 3.5 to 2.2 ms; the remaining 1.1 ms is the per-run cull test
+and the batch copy for nine thousand runs. The twenty-minute run and the capture comparison are recorded
+below.
+
+## The director spike: six owners in one tick, and the shipyard probe
+
+The twenty-minute mixed run with the plateau cache (100% focused) still measured P95 40.1 ms, and the
+once-a-second trace said why: draw submission was steady at 9-12 ms, but the process callback reached
+135-334 ms for minutes at a time. Grouping the callback (`process*` in `effectDrawingIncludingWarmup`) put all
+of it in the simulation, and the step phases put it in the computer director: `computerDirector` reached
+294 ms in one tick while no sub-phase of a single owner's turn exceeded 27 ms. All six computer owners share
+the same director interval from the same start, so their turns land in the same tick, and the tick costs six
+turns at once. Timing each planning step inside a turn found the cost: `PlannedShipyard` probed every
+candidate site in the owner's construction areas with the un-indexed site check on every turn, 14 ms per owner
+on a coastal map. It now runs inside the same placement index as the construction scan, and `Shoreline` no
+longer allocates a direction array per call. Hashes are identical (headless mixed fixture at both sizes).
+
+Five-minute mixed samples, 4K, process callback from the once-a-second trace:
+
+| | Simulation step max | Director tick max | Shipyard probe per owner | Trace frames with process over 80 ms | Frame P95 |
+|---|---:|---:|---:|---:|---:|
+| before | 150-174 ms | 144-166 ms | 14.1 ms | 43 of 296 | 27.7-28.8 ms |
+| after | **26.9 ms** | **21.1 ms** | **0.7 ms** | **0** | 27.7 ms |
+
+The six synchronised turns still cost up to 21 ms in one tick; staggering them by owner would spread that,
+but it changes when each computer acts and so belongs behind a rule revision, which this does not do. A
+caveat on the allocation report: the first phase measured inside a tick absorbs whatever the frame allocated
+between ticks (drawing and interface), so `alloc:hybridStandby` is a frame figure, not that phase's own.
+
+### Mixed run after the plateau cache and the shipyard probe
+
+| Mixed, 384 units | Frames in 1205 s | Mean frame ms | P95 ms | P99 ms | Max ms | Frames over 33.3 ms | Simulation step mean / max | Director tick max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| primitive shadows, 88% focused | 46,989 | 25.54 | 36.38 | 55.83 | 420.9 | 7.8% | 7.5 / - | - |
+| plateau cache, 100% focused | 45,927 | 26.13 | 40.10 | 60.88 | 361.6 | 11.1% | 8.0 / 305 | 294 |
+| plus the shipyard probe, unfocused | 56,900 | **21.09** | **28.38** | 33.99 | 96.9 | **1.2%** | 6.7 / **32.6** | **23.0** |
+
+With the director spike gone the mixed fixture meets the 30 FPS line in this sample: P95 28.4 ms, 1.2% of
+frames over 33.3 ms, worst frame 97 ms (from 362-421). This run lost focus throughout, like the early ones,
+so a focused mixed repeat is still owed before the gate is called met under focus; its focused predecessors
+drew 14% more frames with a wider tail. `--self-test` TESTS_OK 6169, focus-map skirmish output
+byte-identical to main, ground hashes under revision 32 unchanged, the 141 native captures byte-identical
+across the plateau cache. Raw result: `playtests/native-long-run-2026-10-19-mixed-5.json`.

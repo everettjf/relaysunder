@@ -333,10 +333,55 @@ public partial class Main
             else DrawColoredPolygon(TerrainQuad,pass==0?new Color(0,0,0,.10f):new Color(0,0,0,.16f));
         }
     }
+    // The textured plateau body of an atlas map is static: its projected corners (Project is camera-free; the
+    // camera is the canvas transform), its heights, its texture coordinates and the silhouette bounds the cull
+    // test uses depend only on the map, the elevation field and the coast smoothing. They were recomputed for
+    // every run on every frame - 9,681 runs on the largest refinery map, 2.5 ms a frame - and are now computed
+    // once per world by the same expressions and reused, so the submitted vertices are the same values.
+    private Vector2[][] mesaScreen=Array.Empty<Vector2[]>(),mesaScreenUv=Array.Empty<Vector2[]>();
+    private float[] mesaScreenMinX=Array.Empty<float>(),mesaScreenMaxX=Array.Empty<float>(),mesaScreenMinY=Array.Empty<float>(),mesaScreenMaxY=Array.Empty<float>();
+    private Simulation? mesaScreenOwner;private Vector2[][]? mesaScreenRuns;private bool mesaScreenCoast;
+    private void EnsureMesaScreen()
+    {
+        bool coast=waterWorldOwner==sim;
+        if(mesaScreenOwner==sim&&mesaScreenRuns==terrainGeometry.mesaRuns&&mesaScreenCoast==coast)return;
+        var runs=terrainGeometry.mesaRuns;int n=runs.Length;
+        mesaScreen=new Vector2[n][];mesaScreenUv=new Vector2[n][];
+        mesaScreenMinX=new float[n];mesaScreenMaxX=new float[n];mesaScreenMinY=new float[n];mesaScreenMaxY=new float[n];
+        var top=new Vector2[4];
+        for(int index=0;index<n;index++)
+        {
+            float height=terrainGeometry.mesaRunHeight[index];
+            // Silhouette bounds exactly as ProjectRun computes them.
+            for(int i=0;i<4;i++)top[i]=Project(runs[index][i])-new Vector2(0,height);
+            mesaScreenMinX[index]=MathF.Min(MathF.Min(top[0].X,top[1].X),MathF.Min(top[2].X,top[3].X));
+            mesaScreenMaxX[index]=MathF.Max(MathF.Max(top[0].X,top[1].X),MathF.Max(top[2].X,top[3].X));
+            mesaScreenMinY[index]=MathF.Min(MathF.Min(top[0].Y,top[1].Y),MathF.Min(top[2].Y,top[3].Y));
+            mesaScreenMaxY[index]=MathF.Max(MathF.Max(top[0].Y,top[1].Y),MathF.Max(top[2].Y,top[3].Y));
+            var screen=new Vector2[4];var uv=new Vector2[4];
+            for(int i=0;i<4;i++)
+            {
+                screen[i]=Project(CoastSurfaceVertex(runs[index][i]))-new Vector2(0,AtlasSurfaceHeight(runs[index][i]));
+                uv[i]=(runs[index][i]+Vector2.One*.5f)/12;
+            }
+            mesaScreen[index]=screen;mesaScreenUv[index]=uv;
+        }
+        mesaScreenOwner=sim;mesaScreenRuns=runs;mesaScreenCoast=coast;
+    }
+    private bool PreparedRunInView(int index,float height)=>
+        mesaScreenMaxX[index]+MesaShadowStep.X>=terrainView.Position.X&&mesaScreenMinX[index]-MesaShadowStep.X<=terrainView.End.X
+        &&mesaScreenMaxY[index]+MesaShadowStep.Y>=terrainView.Position.Y&&mesaScreenMinY[index]-MesaShadowStep.Y-height<=terrainView.End.Y;
     private void DrawMesaBody(int index)
     {
         if(!legacyEnvironment&&environmentRockRuns[index])return;
         float height=terrainGeometry.mesaRunHeight[index];
+        if(sim.Map.LayoutRevision>0&&!legacyEnvironment&&terrainDayMaterial!=null)
+        {
+            EnsureMesaScreen();
+            if(!PreparedRunInView(index,height))return;
+            terrainSolidBatch.AddTexturedPrepared(this,mesaScreen[index],mesaScreenUv[index],raisedSurfaceColors[index],NightEnvironmentActive?terrainNightMaterial!:terrainDayMaterial);
+            return;
+        }
         if(!ProjectRun(terrainGeometry.mesaRuns[index],height))return;
         var first=Simulation.Cell(terrainGeometry.mesaRuns[index][0]+Vector2.One*.5f);
         if(sim.Map.LayoutRevision>0)

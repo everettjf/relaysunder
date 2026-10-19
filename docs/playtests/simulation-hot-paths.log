@@ -82,3 +82,10 @@ focused frames: p95=36.70 p99=55.75 max=420.87 over33=8.06% (41355 frames); unfo
 native ground primitive shadows: wallSeconds=1205.0 frames=76718 meanFrameMs=15.64 p95Ms=19.99 p99Ms=25.21 maxMs=1208.70 over33msPercent=0.1 focusedPercent=69.58 mobile=384-384 simulation=5.601 unitsPass=1.15 unitsShadow=0.06 hash=103164187762719333
 focused frames: {'frames': 53365, 'p95Ms': 20.43, 'p99Ms': 25.53, 'maxMs': 1208.7, 'over33msPercent': 0.12}
 unfocused frames: {'frames': 23317, 'p95Ms': 18.63, 'p99Ms': 23.21, 'maxMs': 1200.6, 'over33msPercent': 0.09}
+# plateau geometry cache: 141 native captures byte-identical (3 camera frames + 138 expanded-map frames); shipyard probe fix: headless mixed hashes identical
+# --participant-native-stress=300 --stress-map=27 --stress-mixed before/after the shipyard probe (focused): simulation max 150-174 -> 26.9 ms, director tick max 144-166 -> 21.1 ms, trace frames with process over 80 ms 43 -> 0
+# --participant-native-stress=1200 --stress-map=27 --stress-mixed after both (unfocused):
+ground rev32: capacity=32 meanSimulationMs=1.774 hash=5922947316896194814 expected=5922947316896194814
+ground rev32: capacity=64 meanSimulationMs=4.684 hash=12396724373393288700 expected=12396724373393288700
+native mixed map27 shipyard probe + plateau cache: frames=56900 meanFrameMs=21.09 p95Ms=28.38 p99Ms=33.99 maxMs=96.93 over33msPercent=1.2 focusedPercent=0.00 simulationMean=6.654 simulationMax=32.6 directorMax=23.0 unitsPass=2.09 processSimulation=4.93 hash=9611539954874464226
+unfocused frames: {'frames': 56900, 'p95Ms': 28.38, 'p99Ms': 33.99, 'maxMs': 96.93, 'over33msPercent': 1.19}
