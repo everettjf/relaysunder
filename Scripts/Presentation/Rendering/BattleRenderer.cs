@@ -67,6 +67,11 @@ internal sealed class BattleRenderer
     {
         // Keep a generous body/shadow/selection margin. Buildings still register label obstacles.
         var mobileDrawViewport=new Rect2(Vector2.Zero,screenSize).Grow(256*camera.Zoom);
+        // A structure is culled by its sprite bounds rather than its anchor, since its art reaches well above
+        // the anchor, with room for the contact shadow, selection ring and charge arcs that sit around the art.
+        // Every structure used to be drawn wherever the camera was: on a large map most of them are off screen.
+        var buildingDrawViewport=new Rect2(Vector2.Zero,screenSize);
+        const float BuildingDrawMargin=96;
         // Sorted into a reused buffer instead of a fresh LINQ query every frame. The order is
         // identical (aircraft last, then back-to-front by depth), but the previous form allocated a
         // sorted copy and its iterators on every draw: the 90-unit native sample spends about a third
@@ -81,13 +86,21 @@ internal sealed class BattleRenderer
             if(!art.CanView(u))continue;
             var p=art.UnitScreen(u);
             if(!u.Building&&!mobileDrawViewport.HasPoint(camera.Transform(p)))continue;
+            if(u.Building)
+            {
+                // Label routing needs every standing structure's bounds whether or not it is drawn this frame.
+                var labelBounds=art.BuildingLabelBounds(u.Kind);
+                var screenBounds=labelBounds.HasArea()
+                    ?new Rect2(camera.Transform(p+labelBounds.Position),labelBounds.Size*camera.Zoom)
+                    :new Rect2(camera.Transform(p),Vector2.Zero);
+                if(u.Alive&&labelBounds.HasArea())buildingLabelObstacles.Add(screenBounds);
+                if(!buildingDrawViewport.Intersects(screenBounds.Grow((labelBounds.HasArea()?BuildingDrawMargin:256)*camera.Zoom)))continue;
+            }
             var color=art.ParticipantColor(u.Team);
             if(!u.Alive&&art.DrawInfantryCorpse(u,p))continue;
             if(!u.Alive){art.DrawWreck(p);canvas.DrawLine(p-new Vector2(4,3),p+new Vector2(5,2),new Color("596164"),2);continue;}
             long unitStarted=metrics.profileUnitDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
             long unitAllocatedBefore=metrics.profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
-            if(u.Building&&art.BuildingLabelBounds(u.Kind) is var labelBounds&&labelBounds.HasArea())
-                buildingLabelObstacles.Add(new Rect2(camera.Transform(p+labelBounds.Position),labelBounds.Size*camera.Zoom));
             if(selected.Contains(u.Id))art.DrawSelectionMarker(u,p);
             art.DrawContactShadow(u);
             // Rendered bodies are tried first for every kind that has an atlas, so the procedural
