@@ -9,6 +9,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using System.Text.Json;
 
 namespace SignalFront;
@@ -23,9 +24,19 @@ public static class ParticipantStressAudit
             if(OS.GetCmdlineUserArgs().Contains("--stress-offices"))
             {VerifyStressOffices();tree.Quit();return;}
             var results=new System.Collections.Generic.List<object>();
+            // --stress-map=<atlas index> plays the fixture on that atlas map, and --stress-mixed gives each owner the
+            // native audit's mixed army (40 ground, 16 air, 8 sea at capacity 64) placed on land and water nearest
+            // the relay, so the headless step cost of the sea/land/air workload can be measured and compared.
+            var mapArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--stress-map="));
+            int mapIndex=mapArg==null?-1:int.Parse(mapArg["--stress-map=".Length..]);
+            if(mapIndex!=-1&&(mapIndex<WorldAtlas.FirstIndex||mapIndex>=Maps.All.Length))throw new Exception("Stress map must be an atlas map");
+            bool mixed=OS.GetCmdlineUserArgs().Contains("--stress-mixed");
+            if(mixed&&mapIndex<0)throw new Exception("Mixed stress requires an atlas map with water");
             foreach(int capacity in new[]{32,64})
             {
-                var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4)}));
+                int seats=mapIndex<0?6:Maps.All[mapIndex].Players;
+                var config=new MatchParticipants(MatchParticipants.FreeForAll(seats,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4)}),
+                    battlefield:mapIndex<0?ParticipantMap.Convergence:(ParticipantMap)(mapIndex-WorldAtlas.FirstIndex+5));
                 // --stress-idle leaves the armies standing where they spawn instead of advancing on the relay: the
                 // sight cache only pays for units that stand still, and --stress-no-sight-cache is its paired control.
                 bool idle=OS.GetCmdlineUserArgs().Contains("--stress-idle");
@@ -43,19 +54,32 @@ public static class ParticipantStressAudit
                 }
                 sim.MutableUnits.RemoveAll(u=>!u.Building);
                 Kind[] kinds={Kind.Infantry,Kind.Tank,Kind.Rocket,Kind.Artillery};
-                for(int owner=0;owner<6;owner++)
+                var anchor=sim.RelayPosition;
+                var ground=mapIndex<0?Array.Empty<Vector2>():(from x in Enumerable.Range(1,sim.Width-2) from y in Enumerable.Range(1,sim.Height-2)
+                    let cell=new Vector2I(x,y) where sim.Terrain(cell)&&sim.ElevationAt(cell)==0
+                    orderby ((Vector2)cell).DistanceSquaredTo(anchor),x,y select (Vector2)cell).Take(seats*capacity*2).ToArray();
+                var water=sim.Water.OrderBy(cell=>((Vector2)cell).DistanceSquaredTo(anchor)).ThenBy(c=>c.X).ThenBy(c=>c.Y).Select(cell=>(Vector2)cell).ToArray();
+                if(mapIndex>=0&&(ground.Length<seats*capacity||mixed&&water.Length<seats*8))throw new Exception("Stress fixture lacks legal ground/water capacity");
+                int groundSlot=0,seaSlot=0;
+                for(int owner=0;owner<seats;owner++)
                 {
                     var home=sim.Base(owner).Position;
                     for(int i=0;i<capacity;i++)
                     {
-                        var unit=sim.Spawn(owner,i<2?Kind.Harvester:kinds[i%kinds.Length],home+new Vector2(i%8-4,i/8-4));
+                        var kind=mixed&&i>=capacity-8?Kind.Tidebreaker:mixed&&i>=capacity-24?(i%2==0?Kind.Hornet:Kind.Wisp):i<2?Kind.Harvester:kinds[i%kinds.Length];
+                        bool sea=kind==Kind.Tidebreaker,air=kind is Kind.Wisp or Kind.Hornet;
+                        var position=mapIndex<0?home+new Vector2(i%8-4,i/8-4):sea?water[seaSlot++]:air?anchor+new Vector2((i-(capacity-24))%4*2-3,owner*2-seats):ground[groundSlot++];
+                        var unit=sim.Spawn(owner,kind,position);
                         unit.Construction=0;
-                        if(unit.Kind!=Kind.Harvester&&!idle)sim.Order(unit,"advance",-1,sim.RelayPosition,"Stress fixture",false);
+                        var target=mapIndex<0?sim.RelayPosition:sea?water[(seaSlot+seats*8)%water.Length]:ground[(owner*17+capacity)%ground.Length];
+                        if(unit.Kind!=Kind.Harvester&&!idle)sim.Order(unit,"advance",-1,target,"Stress fixture",false);
                     }
                 }
                 var ms=new double[1800];var aiMs=new double[1800];var samples=new System.Collections.Generic.List<object>();
                 int minimumMobile=int.MaxValue,maximumMobile=0;
                 using var process=Process.GetCurrentProcess();
+                var stepPhases=new System.Collections.Generic.Dictionary<string,(double Total,double Max,int Calls)>();
+                sim.StepMeasured=(phase,elapsedMs)=>{var value=stepPhases.GetValueOrDefault(phase);stepPhases[phase]=(value.Total+elapsedMs,Math.Max(value.Max,elapsedMs),value.Calls+1);};
                 long allocatedBefore=GC.GetTotalAllocatedBytes();
                 for(int tick=0;tick<ms.Length+120;tick++)
                 {
@@ -76,16 +100,18 @@ public static class ParticipantStressAudit
                 }
                 Array.Sort(ms);
                 double Quantile(double q)=>ms[Math.Clamp((int)Math.Ceiling(q*ms.Length)-1,0,ms.Length-1)];
-                var result=new{capacity,owners=6,linearTargets=sim.LinearWeaponTargetsForAudit,idle,sightCache=sim.SightCacheForAudit,measuredTicks=ms.Length,warmupTicks=120,minimumMobile,maximumMobile,
+                var result=new{capacity,owners=seats,mapIndex,mixed,initialAir=sim.Units.Count(u=>u.Alive&&u.Airborne),initialSea=sim.Units.Count(u=>u.Alive&&u.Seaborne),
+                    linearTargets=sim.LinearWeaponTargetsForAudit,idle,sightCache=sim.SightCacheForAudit,measuredTicks=ms.Length,warmupTicks=120,minimumMobile,maximumMobile,
                     meanMs=ms.Average(),meanAiMs=aiMs.Average(),meanSimulationMs=ms.Average()-aiMs.Average(),p95Ms=Quantile(.95),p99Ms=Quantile(.99),maxMs=ms[^1],over33msPercent=100.0*ms.Count(value=>value>1000.0/30)/ms.Length,
                     allocatedBytes=GC.GetTotalAllocatedBytes()-allocatedBefore,memory=samples,damage=sim.CombatDamage.Values.Sum(),
                     // Deferred-request wait distribution in simulated seconds (see SimulationPathfinding.RecordPathWait), so
                     // a budget change is judged on how long an army actually waits for routes, not only on tick cost.
                     pathWait=new{rulesRevision=sim.ParticipantRulesRevision,computations=sim.RepathComputations,samples=sim.PathWaitSamples,
                         p50Seconds=sim.PathWaitQuantile(.5),p95Seconds=sim.PathWaitQuantile(.95),p99Seconds=sim.PathWaitQuantile(.99),maxSeconds=sim.PathWaitMaxSeconds},
+                    stepPhasesIncludingWarmup=stepPhases.OrderByDescending(p=>p.Value.Total).Select(p=>new{phase=p.Key,totalMs=p.Value.Total,maxMs=p.Value.Max,calls=p.Value.Calls,meanMs=p.Value.Total/p.Value.Calls}),
                     hash=sim.WorldHash()};
                 results.Add(result);GD.Print(JsonSerializer.Serialize(result));
-                if(minimumMobile<capacity*6)throw new Exception("Stress fixture lost required mobile population");
+                if(minimumMobile<capacity*seats)throw new Exception("Stress fixture lost required mobile population");
             }
             Directory.CreateDirectory(".build-cache");
             File.WriteAllText(".build-cache/participant-stress-results.json",JsonSerializer.Serialize(new{scope="Headless six-owner CPU baseline; protected mixed ground armies, no models or rendering",results},new JsonSerializerOptions{WriteIndented=true}));

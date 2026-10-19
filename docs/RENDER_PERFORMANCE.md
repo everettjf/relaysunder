@@ -541,3 +541,39 @@ fixture does not: a quarter of its frames exceed 33.3 ms, its simulation step is
 and the computer director (1.20 ms) are the phases that grew. Per-unit draw submission is unchanged at 6-7 µs
 for every mobile kind, so the mixed shortfall is simulation cost, with crowding the first thing to measure
 next. Raw results: `playtests/native-long-run-2026-10-19-ground-2.json` and `-mixed.json`.
+
+## Crowd separation: one sorted neighbourhood per bucket
+
+The mixed run above left crowd separation as the largest simulation phase, so `--participant-stress-audit`
+gained the native audit's mixed fixture (`--stress-map=27` with `--stress-mixed`: 96 air, 48 sea, 240 ground
+units advancing on land and water nearest the relay) and a split of the crowding phase into neighbour gathering
+and the pair loop. It reproduces the native breakdown: 4.7 ms of crowding per step, half of it gathering.
+
+The separation pass visits units in id order and, for each, every unit within two buckets of its current
+position, in id order; it gathered those twenty-five buckets into a list and sorted it again for every unit.
+Every unit standing in the same bucket sees the same twenty-five buckets, so the gathered, sorted list is now
+kept per bucket key until the buckets are rebuilt, the pair loop starts at the first higher id by binary search
+instead of skipping lower ids one by one, and the three later passes - which only ever move pairs of solid
+vehicles - build their buckets from solid vehicles alone, which drops only pairs those passes skipped. The
+visiting order and every pair considered are unchanged, and the world hash is identical (two rounds each,
+`--stress-rules=32`, quiet machine):
+
+| Crowding pass | Mobile units | Mean simulation ms | P95 ms | Crowding ms | of which gather | of which pairs |
+|---|---:|---:|---:|---:|---:|---:|
+| before | 240 ground + 96 air + 48 sea (capacity 32) | 2.71 - 2.72 | 2.89 - 2.90 | 1.33 | 0.64 | 0.64 |
+| after | same | **2.26 - 2.28** | 2.40 - 2.42 | **0.86 - 0.89** | 0.26 | 0.54 - 0.57 |
+| before | 384 (capacity 64) | 9.41 - 9.47 | 10.59 - 10.64 | 4.72 - 4.75 | 2.25 - 2.29 | 2.36 |
+| after | same | **7.41 - 7.50** | 8.53 - 8.69 | **2.64 - 2.77** | 0.79 | 1.74 - 1.87 |
+
+Crowding costs 44% less at 384 units and the whole step 21% less. The pair loop is now the larger half; a
+tighter gather radius would shrink it further but is not provably exact (units drift inside a pass while the
+buckets stand), so it is left alone. The mixed fixture also allocates about four times what the ground one does
+(2.8 GB against 0.7 GB over 1920 ticks), which this change does not touch and which is the next thing to profile.
+
+The mixed twenty-minute native run was then repeated with this change (same conditions as the first, still
+unfocused): mean frame **33.11 to 29.63 ms**, P95 **39.35 to 34.46 ms**, frames over 33.3 ms **25.2% to 7.9%**,
+simulation step 9.69 to 7.67 ms with crowding 4.85 to 2.84 ms; the ground fixture's hashes at both sizes are
+unchanged under revision 32, `--self-test` is TESTS_OK 6169 and the focus-map skirmish output is still
+byte-identical to main. The mixed fixture now misses the 33.3 ms line by about a millisecond at the 95th
+percentile; the unit phase (3.15 ms), world systems (1.65 ms) and the fixture's four-fold allocation rate are
+what is left. Raw result: `playtests/native-long-run-2026-10-19-mixed-2.json`.

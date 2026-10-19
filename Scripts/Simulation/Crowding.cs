@@ -1,7 +1,7 @@
 // Crowding.cs — 构建空间邻域、编队槽位与局部避让，减少单位拥堵。
 // 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
 // 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
-// 阅读入口：FormationSlots、RebuildCrowdBuckets、FindTrafficNeighbors、TrafficStep。
+// 阅读入口：FormationSlots、RebuildCrowdBuckets、SortedNeighborhood、FindTrafficNeighbors、TrafficStep。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -107,16 +107,43 @@ public sealed partial class Simulation
     private readonly Dictionary<Vector2I,List<Unit>> crowdBuckets=new();
     private readonly List<Unit> nearbyTraffic=new();
     private static Vector2I CrowdBucket(Vector2 point)=>new((int)MathF.Floor(point.X/2),(int)MathF.Floor(point.Y/2));
-    private void RebuildCrowdBuckets()
+    // solidOnly builds the buckets for a separation pass after the first, which only ever moves pairs of solid
+    // vehicles: leaving out everything else drops only pairs the pass would skip, so the result is unchanged.
+    private void RebuildCrowdBuckets(bool solidOnly=false)
     {
         foreach(var bucket in crowdBuckets.Values)bucket.Clear();
+        foreach(var neighborhood in crowdNeighborhoods.Values){neighborhood.Clear();crowdNeighborhoodPool.Push(neighborhood);}
+        crowdNeighborhoods.Clear();
         foreach(var unit in Units)
         {
-            if(!unit.Ready||unit.Building)continue;
+            if(!unit.Ready||unit.Building||solidOnly&&!SolidVehicle(unit))continue;
             var key=CrowdBucket(unit.Position);
             if(!crowdBuckets.TryGetValue(key,out var bucket))crowdBuckets[key]=bucket=new();
             bucket.Add(unit);
         }
+    }
+    // The separation pass visits units in id order and, for each, the units within two buckets of its current
+    // position in id order. Every unit standing in the same bucket sees the same twenty-five buckets, so the
+    // gathered and sorted list is kept per bucket key until the buckets are rebuilt, instead of being gathered
+    // and sorted again for every unit: at 384 units in a few dozen occupied buckets that was most of the pass.
+    private readonly Dictionary<Vector2I,List<Unit>> crowdNeighborhoods=new();
+    private readonly Stack<List<Unit>> crowdNeighborhoodPool=new();
+    private List<Unit> SortedNeighborhood(Vector2I key)
+    {
+        if(crowdNeighborhoods.TryGetValue(key,out var neighborhood))return neighborhood;
+        neighborhood=crowdNeighborhoodPool.Count>0?crowdNeighborhoodPool.Pop():new List<Unit>();
+        for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)
+            if(crowdBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))neighborhood.AddRange(bucket);
+        neighborhood.Sort(static (left,right)=>left.Id.CompareTo(right.Id));
+        crowdNeighborhoods[key]=neighborhood;
+        return neighborhood;
+    }
+    // First index whose id exceeds the given one in an id-sorted list: the pair loop only looks at higher ids.
+    private static int FirstAbove(List<Unit> sorted,int id)
+    {
+        int low=0,high=sorted.Count;
+        while(low<high){int mid=(low+high)>>1;if(sorted[mid].Id<=id)low=mid+1;else high=mid;}
+        return low;
     }
     private void FindTrafficNeighbors(Unit unit,int radius=1)
     {
@@ -199,9 +226,12 @@ public sealed partial class Simulation
         var mobile=crowdMobile;mobile.Clear();
         foreach(var u in Units)if(u.Ready&&!u.Building)mobile.Add(u);
         mobile.Sort(static (left,right)=>left.Id.CompareTo(right.Id));
+#if DIAGNOSTICS
+        double gatherMs=0,pairMs=0;long crowdStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
-        if(VehicleFootprints)RebuildCrowdBuckets();
+        if(VehicleFootprints)RebuildCrowdBuckets(solidOnly:pass>0);
         for(int i=0;i<mobile.Count;i++)
         {
         var a=mobile[i];
@@ -209,11 +239,15 @@ public sealed partial class Simulation
         // cannot produce a correction in these passes, so do not gather/sort its
         // neighbors. Keep the order and all four passes for eligible pairs.
         if(pass>0&&!SolidVehicle(a))continue;
-        if(VehicleFootprints){FindTrafficNeighbors(a,2);nearbyTraffic.Sort((left,right)=>left.Id.CompareTo(right.Id));}
-        else {nearbyTraffic.Clear();for(int k=i+1;k<mobile.Count;k++)nearbyTraffic.Add(mobile[k]);}
-        for(int j=0;j<nearbyTraffic.Count;j++)
+        List<Unit> candidates;int first;
+        if(VehicleFootprints){candidates=SortedNeighborhood(CrowdBucket(a.Position));first=FirstAbove(candidates,a.Id);}
+        else {candidates=mobile;first=i+1;}
+#if DIAGNOSTICS
+        if(StepMeasured!=null){long now=System.Diagnostics.Stopwatch.GetTimestamp();gatherMs+=System.Diagnostics.Stopwatch.GetElapsedTime(crowdStarted,now).TotalMilliseconds;crowdStarted=now;}
+#endif
+        for(int j=first;j<candidates.Count;j++)
         {
-            var b=nearbyTraffic[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;float spacing=solid?BodyRadius(a)+BodyRadius(b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
+            var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;float spacing=solid?BodyRadius(a)+BodyRadius(b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
             if(distance>=spacing)continue;
             // Stable symmetry breaking handles exactly coincident spawn/path endpoints.
             var direction=distance>.001f?offset/distance:Vector2.FromAngle(((a.Id*31+b.Id*17)&7)*MathF.PI/4);
@@ -238,8 +272,16 @@ public sealed partial class Simulation
                 }
             }
         }
+#if DIAGNOSTICS
+        if(StepMeasured!=null){long now=System.Diagnostics.Stopwatch.GetTimestamp();pairMs+=System.Diagnostics.Stopwatch.GetElapsedTime(crowdStarted,now).TotalMilliseconds;crowdStarted=now;}
+#endif
         }
         }
+#if DIAGNOSTICS
+        // Timing only: neighbour gathering and sorting against the pair loop, so a crowding change is judged on
+        // the half it touches. Reported per tick like the other step phases.
+        if(StepMeasured!=null){StepMeasured("crowdGather",gatherMs);StepMeasured("crowdPairs",pairMs);}
+#endif
         void Displace(Unit unit,Vector2 correction)
         {
             var next=unit.Position+correction;if(!CanMoveTo(unit,next,structureSnapshot))return;
