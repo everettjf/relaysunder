@@ -32,3 +32,12 @@ before: wallSeconds=1205.0 frames=28258 meanFrameMs=42.47 p95Ms=58.49 p99Ms=62.3
 after: wallSeconds=1205.0 frames=49659 meanFrameMs=24.17 p95Ms=30.47 p99Ms=44.50 maxMs=188.92 over33msPercent=3.6 focusedPercent=0.06 mobile=384-384 pathWaitP50=0.30s pathWaitP95=0.73s pathComputations=18187 hash=16882134174161774125
   step phases (ms per call, calls): simulation=6.210x36143 crowding=2.851x36143 units=2.751x36143 weaponTargetSubset=0.003x14421974 hybridRules=1.101x36143 hybridUnitReactions=0.753x36143 worldSystems=0.571x36143 hybridShellEvasion=0.001x13878912
   unit draw (us per draw): Tank=7.48 Rocket=6.16 Turret=64.94 Infantry=6.17 Artillery=6.76 Refinery=41.53
+# --participant-native-stress=1200 on cb9b39e with a foreground-keeper loop (audit focus sampling still under 1%):
+focused ground: wallSeconds=1205.0 frames=51803 meanFrameMs=23.17 p95Ms=27.37 p99Ms=38.07 maxMs=156.58 over33msPercent=1.6 focusedPercent=0.46 mobile=384-384 initialAir=0 initialSea=0 initialGround=384 pathWaitP50=0.30s pathWaitP95=0.73s hash=15559977306298214733
+  step phases (ms per call): simulation=6.010 crowding=2.747 units=2.673 weaponTargetSubset=0.003 hybridRules=1.084 hybridUnitReactions=0.742
+  unit draw (us per draw): Tank=7.11 Rocket=5.79 Turret=61.02 Infantry=5.79 Artillery=6.38 Refinery=39.21
+  focusBreakdown: {"classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed", "focused": {"frames": 112, "p95Ms": 36.2972, "p99Ms": 38.9053, "maxMs": 41.2812, "over33msPercent": 23.214285714285715}, "unfocused": {"frames": 51437, "p95Ms": 27.2433
+focused mixed map27: wallSeconds=1205.0 frames=36248 meanFrameMs=33.11 p95Ms=39.35 p99Ms=82.98 maxMs=404.20 over33msPercent=25.2 focusedPercent=0.64 mobile=384-384 initialAir=96 initialSea=48 initialGround=240 pathWaitP50=0.27s pathWaitP95=0.60s hash=5379037135596802968
+  step phases (ms per call): simulation=9.685 crowding=4.847 units=3.147 weaponTargetSubset=0.006 worldSystems=1.659 computerDirector=1.203
+  unit draw (us per draw): Tank=7.30 Artillery=6.47 Rocket=5.83 Infantry=5.88 Hornet=6.47 Tidebreaker=6.06
+  focusBreakdown: {"classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed", "focused": {"frames": 118, "p95Ms": 55.779, "p99Ms": 88.688, "maxMs": 103.4022, "over33msPercent": 99.15254237288136}, "unfocused": {"frames": 35904, "p95Ms": 38.6179,

@@ -521,3 +521,23 @@ stand: the run was unfocused, so a focused repeat (`TODO.md` PERF-01) is still o
 passed, and the maximum frame (189 ms) is unchanged, so the worst single frame has another cause. Raw results:
 `playtests/native-long-run-2026-10-19-before.json` and `-after.json`; summary in
 `playtests/simulation-hot-paths.log`.
+
+### Second ground run and the mixed sea/land/air fixture
+
+Two more twenty-minute runs on the same build, the same evening, with a script re-activating the window every
+three seconds. The audit's own focus sampling still recorded the window as focused for under 1% of frames in
+both (the desktop session that drives these runs takes focus back), so **a focused sample remains owed** and the
+rows below are unfocused like the pair above; what they add is a repeat of the ground fixture and the first
+measurement of the mixed fixture (`--stress-map=27 --stress-mixed`: 96 air, 48 sea and 240 ground units).
+
+| Fixture | Frames in 1205 s | Mean frame ms | P95 ms | P99 ms | Max ms | Frames over 33.3 ms | Simulation step ms | Crowding ms | Unit phase ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ground, 384 units (repeat) | 51,803 | 23.17 | **27.37** | 38.07 | 156.6 | **1.6%** | 6.01 | 2.75 | 2.67 |
+| mixed map 27, 384 units | 36,248 | 33.11 | **39.35** | 82.98 | 404.2 | **25.2%** | 9.69 | 4.85 | 3.15 |
+
+The ground repeat lands where the first run did (P95 27.4 against 30.5 ms, under the 33.3 ms line). The mixed
+fixture does not: a quarter of its frames exceed 33.3 ms, its simulation step is 9.7 ms, and crowd separation
+(4.85 ms, nearly double the ground figure - ships and aircraft add their own passes), world systems (1.66 ms)
+and the computer director (1.20 ms) are the phases that grew. Per-unit draw submission is unchanged at 6-7 µs
+for every mobile kind, so the mixed shortfall is simulation cost, with crowding the first thing to measure
+next. Raw results: `playtests/native-long-run-2026-10-19-ground-2.json` and `-mixed.json`.
