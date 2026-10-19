@@ -26,8 +26,12 @@ public static class ParticipantStressAudit
             foreach(int capacity in new[]{32,64})
             {
                 var config=new MatchParticipants(MatchParticipants.FreeForAll(6,false).Players.Select(p=>p with{RuleSet=(RuleSet)(p.Id%4)}));
+                // --stress-idle leaves the armies standing where they spawn instead of advancing on the relay: the
+                // sight cache only pays for units that stand still, and --stress-no-sight-cache is its paired control.
+                bool idle=OS.GetCmdlineUserArgs().Contains("--stress-idle");
                 var sim=new Simulation(participants:config)
-                {LinearWeaponTargetsForAudit=OS.GetCmdlineUserArgs().Contains("--stress-linear-targets")};
+                {LinearWeaponTargetsForAudit=OS.GetCmdlineUserArgs().Contains("--stress-linear-targets"),
+                 SightCacheForAudit=!OS.GetCmdlineUserArgs().Contains("--stress-no-sight-cache")};
                 // --stress-rules=<revision> runs the fixture under that participant rule revision (the plain
                 // constructor leaves it at its archived default), so two revisions of a rule can be compared on
                 // the same armies, orders and tick count; the result records which one was used.
@@ -46,7 +50,7 @@ public static class ParticipantStressAudit
                     {
                         var unit=sim.Spawn(owner,i<2?Kind.Harvester:kinds[i%kinds.Length],home+new Vector2(i%8-4,i/8-4));
                         unit.Construction=0;
-                        if(unit.Kind!=Kind.Harvester)sim.Order(unit,"advance",-1,sim.RelayPosition,"Stress fixture",false);
+                        if(unit.Kind!=Kind.Harvester&&!idle)sim.Order(unit,"advance",-1,sim.RelayPosition,"Stress fixture",false);
                     }
                 }
                 var ms=new double[1800];var aiMs=new double[1800];var samples=new System.Collections.Generic.List<object>();
@@ -72,7 +76,7 @@ public static class ParticipantStressAudit
                 }
                 Array.Sort(ms);
                 double Quantile(double q)=>ms[Math.Clamp((int)Math.Ceiling(q*ms.Length)-1,0,ms.Length-1)];
-                var result=new{capacity,owners=6,linearTargets=sim.LinearWeaponTargetsForAudit,measuredTicks=ms.Length,warmupTicks=120,minimumMobile,maximumMobile,
+                var result=new{capacity,owners=6,linearTargets=sim.LinearWeaponTargetsForAudit,idle,sightCache=sim.SightCacheForAudit,measuredTicks=ms.Length,warmupTicks=120,minimumMobile,maximumMobile,
                     meanMs=ms.Average(),meanAiMs=aiMs.Average(),meanSimulationMs=ms.Average()-aiMs.Average(),p95Ms=Quantile(.95),p99Ms=Quantile(.99),maxMs=ms[^1],over33msPercent=100.0*ms.Count(value=>value>1000.0/30)/ms.Length,
                     allocatedBytes=GC.GetTotalAllocatedBytes()-allocatedBefore,memory=samples,damage=sim.CombatDamage.Values.Sum(),
                     // Deferred-request wait distribution in simulated seconds (see SimulationPathfinding.RecordPathWait), so

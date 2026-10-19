@@ -16,3 +16,19 @@ stress-rev32-1 capacity=32 mobile=192-226 meanSimulationMs=1.956 p95Ms=2.88 p99M
 stress-rev32-1 capacity=64 mobile=384-384 meanSimulationMs=5.427 p95Ms=7.44 p99Ms=11.34 maxMs=25.05 over33msPercent=0.0 rulesRevision=32 pathComputations=1878 deferredWaits=391 waitP50=0.30s waitP95=0.73s waitP99=0.80s waitMax=0.77s hash=12396724373393288700
 stress-rev32-2 capacity=32 mobile=192-226 meanSimulationMs=1.956 p95Ms=2.89 p99Ms=3.89 maxMs=12.75 over33msPercent=0.0 rulesRevision=32 pathComputations=1012 deferredWaits=190 waitP50=0.23s waitP95=0.50s waitP99=0.53s waitMax=0.50s hash=5922947316896194814
 stress-rev32-2 capacity=64 mobile=384-384 meanSimulationMs=5.378 p95Ms=7.33 p99Ms=9.30 maxMs=23.55 over33msPercent=0.0 rulesRevision=32 pathComputations=1878 deferredWaits=391 waitP50=0.30s waitP95=0.73s waitP99=0.80s waitMax=0.77s hash=12396724373393288700
+# --participant-stress-audit --stress-idle, with and without --stress-no-sight-cache, alternating rounds (sight cache A/B on standing armies):
+stress-idle-cache-1    capacity=32 idle=True sightCache=True mobile=192-221 meanSimulationMs=1.530 p95Ms=1.99 p99Ms=2.58 maxMs=5.66 allocatedMB=249 hash=3778871139664407493
+stress-idle-cache-1    capacity=64 idle=True sightCache=True mobile=384-384 meanSimulationMs=4.122 p95Ms=4.85 p99Ms=6.77 maxMs=10.34 allocatedMB=440 hash=11708485939556860177
+stress-idle-cache-2    capacity=32 idle=True sightCache=True mobile=192-221 meanSimulationMs=1.540 p95Ms=2.00 p99Ms=2.49 maxMs=5.69 allocatedMB=249 hash=3778871139664407493
+stress-idle-cache-2    capacity=64 idle=True sightCache=True mobile=384-384 meanSimulationMs=4.152 p95Ms=4.87 p99Ms=6.70 maxMs=10.11 allocatedMB=440 hash=11708485939556860177
+stress-idle-nocache-1  capacity=32 idle=True sightCache=False mobile=192-221 meanSimulationMs=1.624 p95Ms=2.62 p99Ms=2.93 maxMs=4.96 allocatedMB=249 hash=3778871139664407493
+stress-idle-nocache-1  capacity=64 idle=True sightCache=False mobile=384-384 meanSimulationMs=4.234 p95Ms=5.73 p99Ms=6.69 maxMs=11.01 allocatedMB=440 hash=11708485939556860177
+stress-idle-nocache-2  capacity=32 idle=True sightCache=False mobile=192-221 meanSimulationMs=1.608 p95Ms=2.59 p99Ms=3.07 maxMs=5.00 allocatedMB=249 hash=3778871139664407493
+stress-idle-nocache-2  capacity=64 idle=True sightCache=False mobile=384-384 meanSimulationMs=4.172 p95Ms=5.67 p99Ms=6.08 maxMs=10.95 allocatedMB=440 hash=11708485939556860177
+# --participant-native-stress=1200 on 4ab811d (before) and 9fe9546 (after), same machine, back to back, both unfocused:
+before: wallSeconds=1205.0 frames=28258 meanFrameMs=42.47 p95Ms=58.49 p99Ms=62.38 maxMs=187.00 over33msPercent=87.9 focusedPercent=0.06 mobile=384-384 pathWaitP50=0.77s pathWaitP95=1.47s pathComputations=27862 hash=14074371258642326549
+  step phases (ms per call, calls): simulation=15.133x36134 units=11.712x36134 crowding=2.648x36134 hybridRules=1.152x36134 weaponTargetSubset=0.003x14456338 hybridUnitReactions=0.823x36134 worldSystems=0.767x36134 hybridShellEvasion=0.001x13875456
+  unit draw (us per draw): Turret=64.42 Tank=9.06 Rocket=6.17 Infantry=6.19 Artillery=6.74 PowerPlant=11.85
+after: wallSeconds=1205.0 frames=49659 meanFrameMs=24.17 p95Ms=30.47 p99Ms=44.50 maxMs=188.92 over33msPercent=3.6 focusedPercent=0.06 mobile=384-384 pathWaitP50=0.30s pathWaitP95=0.73s pathComputations=18187 hash=16882134174161774125
+  step phases (ms per call, calls): simulation=6.210x36143 crowding=2.851x36143 units=2.751x36143 weaponTargetSubset=0.003x14421974 hybridRules=1.101x36143 hybridUnitReactions=0.753x36143 worldSystems=0.571x36143 hybridShellEvasion=0.001x13878912
+  unit draw (us per draw): Tank=7.48 Rocket=6.16 Turret=64.94 Infantry=6.17 Artillery=6.76 Refinery=41.53

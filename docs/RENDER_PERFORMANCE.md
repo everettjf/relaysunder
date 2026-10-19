@@ -430,6 +430,20 @@ counts its mutations, which is what makes the cache exact rather than assumed. A
 evaluated the old way and not cached, so a marching column pays nothing extra; it is cached on the first
 refresh it stands still for, which covers structures and parked armies.
 
+Measured on a fixture where it can pay: `--participant-stress-audit` with `--stress-idle` leaves the six armies
+standing where they spawn, and `--stress-no-sight-cache` is the paired control in the same build (two
+alternating rounds each, quiet machine, hashes identical between the pair):
+
+| Sight cache | Mobile units | Mean simulation ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|
+| off | 192 | 1.61 - 1.62 | 2.59 - 2.62 | 2.93 - 3.07 |
+| on | 192 | **1.53 - 1.54** | **1.99 - 2.00** | 2.49 - 2.58 |
+| off | 384 | 4.17 - 4.23 | 5.67 - 5.73 | 6.08 - 6.69 |
+| on | 384 | **4.12 - 4.15** | **4.85 - 4.87** | 6.70 - 6.77 |
+
+The mean moves little because the refresh runs on one tick in eight; the P95, which is where that tick lands,
+drops by a quarter at 192 units and by a seventh at 384. A modest, exact saving, no more.
+
 **Structure culling.** Mobile units were already skipped off screen; every structure was drawn wherever the
 camera was. A structure now registers its label obstacle as before and is drawn only when its sprite bounds,
 grown by a margin for the shadow, selection ring and charge arcs, intersect the viewport. Native 4K captures are
@@ -482,3 +496,28 @@ room, and no tick crossed 33.3 ms in any round. Hashes are identical between rou
 differ between revisions, as a rule change must. This fixture issues a steady stream of advance orders; a
 natural match's queue is lighter, so the gain there is smaller and the frame target of the twenty-minute run
 is not addressed by this. Evidence: `playtests/simulation-hot-paths.log`.
+
+## The twenty-minute six-way native run, repeated
+
+`--participant-native-stress=1200` (384 protected ground units, six owners, 3840×2160 fullscreen, VSync, rules
+only) was run back to back on the build before any of this work (`4ab811d`) and on the current one
+(`9fe9546` plus the audit switches), on the same machine, the same afternoon. Both runs lost window focus
+almost at once (focused 0.06% of the time in each), so they are comparable with each other but not with the
+focused 94% run in `playtests/participant-native-long-run-review.md`, which was also on other hardware. World
+hashes differ between the two because the fixture runs in real time (the tick counts differ) and the new build
+plays under revision 32.
+
+| Build | Frames in 1205 s | Mean frame ms | P95 ms | P99 ms | Frames over 33.3 ms | Simulation step ms | Unit phase ms | Crowding ms | Route wait P95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| before, 4ab811d | 28,258 | 42.47 | 58.49 | 62.38 | 87.9% | 15.13 | 11.71 | 2.65 | 1.47 s |
+| after, 9fe9546 | 49,659 | **24.17** | **30.47** | 44.50 | **3.6%** | **6.21** | **2.75** | 2.85 | **0.73 s** |
+
+The frame time halves and the 30 FPS target (P95 under 33.3 ms) that the earlier review recorded as failed is
+**met in this unfocused sample**, with 3.6% of frames over the line against 87.9%. The whole of the gain is in the
+simulation step, almost all of it in the unit phase - the target lookup and the structure scan the index and
+snapshot sections describe - while per-unit draw submission is unchanged (tank 9.1 to 7.5 µs, soldier 6.2 µs
+either way) and crowd separation is now the largest remaining simulation phase at 2.85 ms. Two sample limits
+stand: the run was unfocused, so a focused repeat (`TODO.md` PERF-01) is still owed before the gate is called
+passed, and the maximum frame (189 ms) is unchanged, so the worst single frame has another cause. Raw results:
+`playtests/native-long-run-2026-10-19-before.json` and `-after.json`; summary in
+`playtests/simulation-hot-paths.log`.

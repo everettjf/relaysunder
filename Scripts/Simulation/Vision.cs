@@ -48,6 +48,10 @@ public sealed partial class Simulation
     private readonly Dictionary<int,Sight> sight=new();
     private readonly List<int> sightExpired=new();
     private int sightStamp;
+#if DIAGNOSTICS
+    // Paired A/B measurement only (ParticipantStressAudit --stress-no-sight-cache); absent from production.
+    internal bool SightCacheForAudit=true;
+#endif
     public void RefreshVision()
     {
         // Capture changes seen during the previous interval before a scout leaves or dies.
@@ -63,6 +67,9 @@ public sealed partial class Simulation
             if(!sight.TryGetValue(u.Id,out var seen)){seen=new Sight();sight.Add(u.Id,seen);}
             seen.Stamp=stamp;
             bool unmoved=seen.Position==u.Position&&seen.Radius==radius&&seen.Airborne==u.Airborne&&seen.RocksVersion==Rocks.Version;
+#if DIAGNOSTICS
+            if(!SightCacheForAudit)unmoved=false;
+#endif
             if(unmoved&&seen.Cached)
             {
                 foreach(int packed in seen.Cells){int x=packed/Height,y=packed%Height;Visible[u.Team,x,y]=true;Explored[u.Team,x,y]=true;}
