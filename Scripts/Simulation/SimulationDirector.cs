@@ -115,18 +115,30 @@ public sealed partial class Simulation
 #if DIAGNOSTICS
             long sitePhaseStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
+            // The owner-level requirement is fixed for the whole scan (nothing in it changes until a build
+            // succeeds, which ends the scan). When it is unmet - only a Sentinel reaches here that way - no site can
+            // be built and the scan's only effect is the air-defence reservation at the first legal site, so it
+            // stops there; otherwise each site is tested for the site requirement alone. Same sites, same order,
+            // same first build as calling Build on every site.
+            bool ownerReady=BuildRequirement(team,need.Value)=="";
+            BeginPlacementScan();
+            try
+            {
             foreach(var site in sites)
             {
 #if DIAGNOSTICS
                 MeasureStepPhase("directorSiteEnumeration",ref sitePhaseStarted);
 #endif
                 if(need==Kind.Sentinel&&BuildSiteRequirement(team,need.Value,site)=="")airDefenseReserve=Content.Get(Kind.Sentinel).Cost;
-                bool built=Build(team,need.Value,site,out _);
+                bool built=ownerReady&&BuildAtCheckedSite(team,need.Value,site);
 #if DIAGNOSTICS
                 MeasureStepPhase("directorBuildCall",ref sitePhaseStarted);
 #endif
                 if(built){airDefenseReserve=0;break;}
+                if(!ownerReady&&airDefenseReserve>0)break;
             }
+            }
+            finally{EndPlacementScan();}
 #if DIAGNOSTICS
             // Empty enumerations still do their filtering/ranking work before returning false.
             MeasureStepPhase("directorSiteEnumeration",ref sitePhaseStarted);

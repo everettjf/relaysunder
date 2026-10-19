@@ -519,7 +519,7 @@ snapshot sections describe - while per-unit draw submission is unchanged (tank 9
 either way) and crowd separation is now the largest remaining simulation phase at 2.85 ms. Two sample limits
 stand: the run was unfocused, so a focused repeat (`TODO.md` PERF-01) is still owed before the gate is called
 passed, and the maximum frame (189 ms) is unchanged, so the worst single frame has another cause. Raw results:
-`playtests/native-long-run-2026-10-19-before.json` and `-after.json`; summary in
+`playtests/native-long-run-2026-10-19-before.json` and `playtests/native-long-run-2026-10-19-after.json`; summary in
 `playtests/simulation-hot-paths.log`.
 
 ### Second ground run and the mixed sea/land/air fixture
@@ -540,7 +540,7 @@ fixture does not: a quarter of its frames exceed 33.3 ms, its simulation step is
 (4.85 ms, nearly double the ground figure - ships and aircraft add their own passes), world systems (1.66 ms)
 and the computer director (1.20 ms) are the phases that grew. Per-unit draw submission is unchanged at 6-7 µs
 for every mobile kind, so the mixed shortfall is simulation cost, with crowding the first thing to measure
-next. Raw results: `playtests/native-long-run-2026-10-19-ground-2.json` and `-mixed.json`.
+next. Raw results: `playtests/native-long-run-2026-10-19-ground-2.json` and `playtests/native-long-run-2026-10-19-mixed.json`.
 
 ## Crowd separation: one sorted neighbourhood per bucket
 
@@ -577,3 +577,40 @@ unchanged under revision 32, `--self-test` is TESTS_OK 6169 and the focus-map sk
 byte-identical to main. The mixed fixture now misses the 33.3 ms line by about a millisecond at the 95th
 percentile; the unit phase (3.15 ms), world systems (1.65 ms) and the fixture's four-fold allocation rate are
 what is left. Raw result: `playtests/native-long-run-2026-10-19-mixed-2.json`.
+
+## The computer director's site scan
+
+With crowding halved, the per-phase allocation report that `MeasureStepPhase` now emits (`alloc:<phase>`, in
+kilobytes) pointed at the next cost in the mixed fixture: it allocated four times what the ground fixture did,
+almost all of it in the director's construction scan, which also ran 17.9 ms per call - a spike every few
+ticks that set the fixture's worst tick (112 ms) and its P99. The scan walks every cell inside the owner's
+construction areas in distance order and asks `Build` at each until one succeeds. Each ask repeated the
+owner-level requirement (credits, prerequisite, core: a pass over the units) and then, for the footprint test,
+re-enumerated the footprint for every unit, and for the spacing test scanned every unit again.
+
+Three exact changes. The owner requirement is established once per scan - it cannot change until a build
+succeeds, which ends the scan - and when it is unmet (only a Sentinel reaches the scan that way) the scan stops
+at the first legal site, since that reservation was its only remaining effect. The footprint is listed once per
+site. And for the duration of the scan the live units are indexed by four-cell bucket with their roster index
+and standing ground units by exact cell; every separation threshold is below four cells, so the nine buckets
+around a site hold every unit that can block it, and the earliest roster index among them is the unit the
+roster scan would have found, which keeps the player-facing message identical. The index exists only inside
+the scan, during which nothing moves, spawns or dies; the player's placement preview still scans the roster.
+
+| Mixed fixture, 384 units | Mean simulation ms | P99 ms | Max ms | Director ms per tick | Construction scan ms per call | Allocated over the run |
+|---|---:|---:|---:|---:|---:|---:|
+| after the crowding change | 7.41 | 11.25 | 181.7 | 1.29 | 17.93 | 2835 MB |
+| plus owner requirement once per scan | 6.98 | 11.12 | 111.8 | 0.82 | 11.10 | 810 MB |
+| plus the placement index | **6.17** | **11.05** | **26.8** | **0.16** | **1.48** | 811 MB |
+
+World hashes are identical at both sizes through all three rows. The ground fixture under revision 32 now
+runs 4.6 ms per step (from 5.4 before the crowding change).
+
+The mixed twenty-minute native run after the director change (unfocused, as before): mean frame 29.63 to
+29.15 ms, P95 34.46 to 34.50 ms, 7.9% of frames over 33.3 ms either way, worst frame 389 to 171 ms, simulation
+step 7.67 to 7.13 ms. The frame P95 did not move because the simulation is no longer what fills the frame:
+the once-a-second trace puts process (simulation and UI) at a median 8.5 ms, draw submission at 12.6 ms (units
+5.7, effects and fog 3.1, terrain 2.0, economy panel 1.0, minimap 1.1) and the engine's render CPU at 2.0 ms,
+with vsync on top. What is left of the mixed shortfall is drawing. `--self-test` TESTS_OK 6169, focus-map
+skirmish output byte-identical to main, ground hashes under revision 32 unchanged. Raw result:
+`playtests/native-long-run-2026-10-19-mixed-3.json`.

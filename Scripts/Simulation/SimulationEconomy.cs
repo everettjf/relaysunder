@@ -41,30 +41,103 @@ public sealed partial class Simulation
         // nothing may be standing on it.
         if(Rules.StructureFootprints)
         {
+            // The footprint is listed once per site; the old query re-enumerated it for every unit, which at a
+            // computer owner's turn on a large map (thousands of candidate sites, hundreds of units) was most of
+            // the director's cost and allocation.
+            siteCells.Clear();
             foreach(var cell in StructureCells(kind,p))
+            {
                 if(!(Terrain(cell)||kind==Kind.Shipyard&&Water.Contains(cell)&&!Rocks.Contains(cell))||bridgeDeck.Contains(cell))return "Invalid terrain.";
-            var standing=Units.FirstOrDefault(u=>u.Alive&&!u.Building&&!u.Airborne&&!u.Seaborne&&StructureCells(kind,p).Contains(Cell(u.Position)));
-            if(standing!=null)return "Area occupied.";
+                siteCells.Add(cell);
+            }
+            if(placementIndexValid)
+            {
+                foreach(var cell in siteCells)
+                    if(placementCells.TryGetValue(cell,out var standing)&&standing.Count>0)return "Area occupied.";
+            }
+            else
+                foreach(var u in Units)
+                    if(u.Alive&&!u.Building&&!u.Airborne&&!u.Seaborne&&siteCells.Contains(Cell(u.Position)))return "Area occupied.";
         }
         if(kind==Kind.Shipyard&&!Shoreline(Cell(p)))return "Shipyard requires a shoreline.";
         if(!InBuildArea(team,p))return "Build near a completed friendly structure or capture the relay.";
         if(p.DistanceTo(Base(team).Position)>6.5f&&!IsVisible(team,p))return "Scout the forward construction site first.";
         if(p.DistanceTo(RelayPosition)<2)return "Keep the relay approach clear.";
-        var blocker=Units.FirstOrDefault(u=>u.Alive&&!u.Airborne&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f));
-        if(blocker!=null)return blocker.Building?"Leave more space between buildings.":"Area occupied.";
+        // First match in roster order, as the query it replaces: the message depends on what blocks first.
+        if(placementIndexValid)
+        {
+            // Every separation threshold is below the four-cell bucket, so the nine buckets around the site hold
+            // every unit that can block it; the earliest roster index among them is the unit the scan would find.
+            Unit? blocker=null;int blockerIndex=int.MaxValue;var key=PlacementBucket(p);
+            for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)
+                if(placementBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))
+                    foreach(var (u,index) in bucket)
+                        if(index<blockerIndex&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f)){blocker=u;blockerIndex=index;}
+            if(blocker!=null)return blocker.Building?"Leave more space between buildings.":"Area occupied.";
+        }
+        else
+            foreach(var u in Units)
+                if(u.Alive&&!u.Airborne&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f))
+                    return u.Building?"Leave more space between buildings.":"Area occupied.";
         if(Ores.Any(o=>o.Position.DistanceTo(p)<Math.Max(1.8f,o.FieldRadius+.3f)))return "Too close to ore.";
         return "";
     }
+    private readonly List<Vector2I> siteCells=new();
+    // Placement index for the director's site scan: alive non-airborne units by four-cell bucket with their
+    // roster index, and standing ground units by exact cell. It exists only between BeginPlacementScan and
+    // EndPlacementScan, during which nothing moves, spawns or dies (the scan stops at its first successful
+    // build), so each site is answered from a few buckets instead of a pass over every unit. Every other
+    // caller - the player's placement preview included - still scans the live roster.
+    private readonly Dictionary<Vector2I,List<(Unit Unit,int Index)>> placementBuckets=new();
+    private readonly Dictionary<Vector2I,List<Unit>> placementCells=new();
+    private bool placementIndexValid;
+    private static Vector2I PlacementBucket(Vector2 point)=>new((int)MathF.Floor(point.X/4),(int)MathF.Floor(point.Y/4));
+    private void BeginPlacementScan()
+    {
+        foreach(var bucket in placementBuckets.Values)bucket.Clear();
+        foreach(var cell in placementCells.Values)cell.Clear();
+        int index=0;
+        foreach(var u in Units)
+        {
+            if(u.Alive&&!u.Airborne)
+            {
+                var key=PlacementBucket(u.Position);
+                if(!placementBuckets.TryGetValue(key,out var bucket))placementBuckets[key]=bucket=new();
+                bucket.Add((u,index));
+                if(!u.Building&&!u.Seaborne)
+                {
+                    var cell=Cell(u.Position);
+                    if(!placementCells.TryGetValue(cell,out var standing))placementCells[cell]=standing=new();
+                    standing.Add(u);
+                }
+            }
+            index++;
+        }
+        placementIndexValid=true;
+    }
+    private void EndPlacementScan()=>placementIndexValid=false;
     public bool Build(int team,Kind kind,Vector2 p,out string message,bool external=false)
     {
         p=Cell(p);message=CanBuild(team,kind,p);if(message!="")return false;
+        PlaceStructure(team,kind,p,external);
+        message=GameText.F("Constructing {0}.",Content.Get(kind).Name);return true;
+    }
+    // The director's site loop has already established the owner-level requirement (credits, prerequisite,
+    // core) and it cannot change until a build succeeds, so each candidate site is checked for the site
+    // requirement alone - the same test Build makes, without repeating the owner scan per site.
+    private bool BuildAtCheckedSite(int team,Kind kind,Vector2 p)
+    {
+        p=Cell(p);if(BuildSiteRequirement(team,kind,p)!="")return false;
+        PlaceStructure(team,kind,p,external:false);return true;
+    }
+    private void PlaceStructure(int team,Kind kind,Vector2 p,bool external)
+    {
         // Construction started by a scripted or model player is an external input; the rules AI builds
         // inside Tick and is re-derived on replay.
         if(external&&Recording)Replay.Add(new ReplayEntry(TickIndex,team,$"build:{(int)kind}",0,p.X,p.Y,"Build",false));
         var def=Content.Get(kind);Teams[team].Credits-=def.Cost;Teams[team].Spent+=def.Cost;
         var b=Spawn(team,kind,p);b.Construction=def.Seconds;b.Hp=def.Health*.3f;
         RepathAroundStructures(StructureCells(kind,p).Select(c=>(Vector2)c));
-        message=GameText.F("Constructing {0}.",def.Name);return true;
     }
     public bool CancelBuilding(Unit b,out string message)
     {

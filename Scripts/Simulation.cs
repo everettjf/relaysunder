@@ -16,11 +16,17 @@ public sealed partial class Simulation
 #if DIAGNOSTICS
     // Nested timing observations only; excluded from production and world snapshots.
     internal Action<string,double>? StepMeasured;
+    // Each phase also reports what it allocated on this thread, as "alloc:<phase>" in kilobytes, so an
+    // allocation-heavy fixture can be traced to a phase without a profiler.
+    private long measuredAllocated;
     private void MeasureStepPhase(string phase,ref long started)
     {
         if(StepMeasured==null)return;
         long now=System.Diagnostics.Stopwatch.GetTimestamp();
         StepMeasured(phase,System.Diagnostics.Stopwatch.GetElapsedTime(started,now).TotalMilliseconds);
+        long allocated=GC.GetAllocatedBytesForCurrentThread();
+        if(measuredAllocated!=0)StepMeasured("alloc:"+phase,(allocated-measuredAllocated)/1024.0);
+        measuredAllocated=allocated;
         started=System.Diagnostics.Stopwatch.GetTimestamp();
     }
 #endif

@@ -54,3 +54,16 @@ stress-mixed-after-2   capacity=64 air=96 sea=48 meanSimulationMs=7.495 p95Ms=8.
 ground rev32 after crowding: capacity=32 meanSimulationMs=1.716 p95Ms=2.59 hash=5922947316896194814
 ground rev32 after crowding: capacity=64 meanSimulationMs=4.598 p95Ms=6.48 hash=12396724373393288700
 native mixed map27 after crowding: wallSeconds=1205.0 frames=40505 meanFrameMs=29.63 p95Ms=34.46 p99Ms=48.42 maxMs=389.01 over33msPercent=7.9 focusedPercent=0.08 mobile=384-384 simulation=7.667 crowding=2.839 units=3.152 worldSystems=1.645 pathWaitP95=0.60s hash=4267527364974374914
+# --participant-stress-audit --stress-map=27 --stress-mixed --stress-rules=32: director site-scan changes (single rounds):
+crowding-only              capacity=32 meanSimulationMs=2.261 p95Ms=2.42 p99Ms=3.71 maxMs=65.68 computerDirectorMs=0.508 directorConstructionMsPerCall=7.05 siteEnumerationAllocKBPerCall=0.0 allocatedMB=809 hash=2308118935302098047
+crowding-only              capacity=64 meanSimulationMs=7.413 p95Ms=8.53 p99Ms=11.25 maxMs=181.67 computerDirectorMs=1.291 directorConstructionMsPerCall=17.88 siteEnumerationAllocKBPerCall=0.0 allocatedMB=2835 hash=1010934400132246509
+director-no-owner-recheck  capacity=32 meanSimulationMs=2.137 p95Ms=2.38 p99Ms=3.64 maxMs=51.79 computerDirectorMs=0.390 directorConstructionMsPerCall=5.34 siteEnumerationAllocKBPerCall=86.0 allocatedMB=414 hash=2308118935302098047
+director-no-owner-recheck  capacity=64 meanSimulationMs=6.979 p95Ms=8.60 p99Ms=11.12 maxMs=111.84 computerDirectorMs=0.824 directorConstructionMsPerCall=11.10 siteEnumerationAllocKBPerCall=86.0 allocatedMB=810 hash=1010934400132246509
+director-placement-index   capacity=32 meanSimulationMs=1.799 p95Ms=2.35 p99Ms=3.34 maxMs=13.11 computerDirectorMs=0.092 directorConstructionMsPerCall=1.01 siteEnumerationAllocKBPerCall=86.1 allocatedMB=414 hash=2308118935302098047
+director-placement-index   capacity=64 meanSimulationMs=6.172 p95Ms=8.54 p99Ms=11.05 maxMs=26.76 computerDirectorMs=0.160 directorConstructionMsPerCall=1.48 siteEnumerationAllocKBPerCall=86.1 allocatedMB=811 hash=1010934400132246509
+# After the director site-scan changes (self-test TESTS_OK 6169, skirmish identical to main):
+ground rev32 after director: capacity=32 meanSimulationMs=1.721 p95Ms=2.62 maxMs=8.00 hash=5922947316896194814 (expected 5922947316896194814)
+ground rev32 after director: capacity=64 meanSimulationMs=4.581 p95Ms=6.51 maxMs=14.70 hash=12396724373393288700 (expected 12396724373393288700)
+mixed rev32 after director round 3: capacity=32 meanSimulationMs=1.812 p95Ms=2.39 maxMs=13.13 hash=2308118935302098047
+mixed rev32 after director round 3: capacity=64 meanSimulationMs=6.216 p95Ms=8.58 maxMs=34.36 hash=1010934400132246509
+native mixed map27 after director: wallSeconds=1205.0 frames=41170 meanFrameMs=29.15 p95Ms=34.50 p99Ms=47.68 maxMs=170.53 over33msPercent=7.9 focusedPercent=0.04 mobile=384-384 simulation=7.131 crowding=2.965 units=3.045 computerDirector=0.650 worldSystems=1.089 hash=15087649057930019783
