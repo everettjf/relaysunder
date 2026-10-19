@@ -742,3 +742,10 @@ A repeat of the same run (`playtests/native-long-run-2026-10-19-mixed-6.json`, a
 previous row is reproducible. Both repeats lost focus for the whole run; the focused mixed sample is still
 owed, and on the evidence of the earlier focused runs (14% more frames, a wider tail) it should be expected to
 land a few milliseconds above these figures.
+
+A third run, with a script re-activating the Godot window every two seconds, measured mean 21.23 ms, P95
+28.49 ms and 1.2% of frames over 33.3 ms, again at 0% focus: another application on this desktop (System
+Events names `ScreenAstrologer` as the frontmost process) takes focus back within a second of Godot being
+brought to the front, so the focused mixed sample cannot be taken by this automated session and has to be run
+by hand with that application quit. That run also recorded one 300 ms simulation step and an 887 ms frame,
+single events that the two previous repeats (maximum 97-100 ms) did not show; they are noted, not explained.
