@@ -64,6 +64,7 @@ The reports below are historical; their pass counts do not certify the current c
 - `docs/playtests/native-long-run-2026-10-19-mixed-2.json`: the mixed sea/land/air run repeated after the shared-neighbourhood crowding pass (P95 39.4 to 34.5 ms, frames over 33.3 ms 25.2% to 7.9%, unfocused).
 - `docs/playtests/native-long-run-2026-10-19-mixed-3.json`: the mixed run after the director site-scan changes (P95 34.5 ms, worst frame 389 to 171 ms; draw submission now the larger share).
 - `docs/playtests/native-long-run-2026-10-19-mixed-4.json`: the mixed run with primitive contact shadows and the window focused for 88% of frames (mean 25.5 ms, focused P95 36.7 ms; the gate is not met under focus).
+- `docs/playtests/native-long-run-2026-10-19-ground-3.json`: the ground fixture with the window focused for 70% of frames (mean 15.6 ms, focused P95 20.4 ms, 0.1% over 33.3 ms: the ground gate is met).
 - `docs/playtests/determinism-after-terrain-rule.log`, `docs/playtests/determinism-after-hierarchical-fixes.log`, `docs/playtests/determinism-burst-smoothed.log`, `docs/playtests/skirmish-baseline-burst-smoothed.log`: the determinism gate and the recorded scripted-match baseline.
 - `docs/playtests/replay-file.log`
 - `docs/playtests/windows-package-refresh.log`

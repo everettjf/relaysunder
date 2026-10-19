@@ -78,3 +78,7 @@ explicit triangle array shadows (not kept, no gain): frames=3292 meanFrame=27.35
 # --participant-native-stress=1200 --stress-map=27 --stress-mixed with primitive shadows (88% focused):
 native mixed map27 primitive shadows: wallSeconds=1205.0 frames=46989 meanFrameMs=25.54 p95Ms=36.38 p99Ms=55.83 maxMs=420.87 over33msPercent=7.8 focusedPercent=88.02 mobile=384-384 simulation=7.528 crowding=2.965 unitsPass=3.68 unitsShadow=0.27 unitsMesa=2.65 weaponFeedback=1.71 hash=11158696798862757176
 focused frames: p95=36.70 p99=55.75 max=420.87 over33=8.06% (41355 frames); unfocused frames: p95=33.83 p99=51.37 max=173.47 over33=5.68% (5620 frames)
+# --participant-native-stress=1200 ground fixture with primitive shadows (70% focused):
+native ground primitive shadows: wallSeconds=1205.0 frames=76718 meanFrameMs=15.64 p95Ms=19.99 p99Ms=25.21 maxMs=1208.70 over33msPercent=0.1 focusedPercent=69.58 mobile=384-384 simulation=5.601 unitsPass=1.15 unitsShadow=0.06 hash=103164187762719333
+focused frames: {'frames': 53365, 'p95Ms': 20.43, 'p99Ms': 25.53, 'maxMs': 1208.7, 'over33msPercent': 0.12}
+unfocused frames: {'frames': 23317, 'p95Ms': 18.63, 'p99Ms': 23.21, 'maxMs': 1200.6, 'over33msPercent': 0.09}

@@ -663,3 +663,23 @@ fixture does not meet the 30 FPS gate under focus** either. Its unfocused frames
 match the earlier unfocused runs. Simulation is 7.5 ms per step; of the 12 ms of drawing, the plateau flush
 (2.65 ms, 9,681 runs) and tracers (1.7 ms) are the next largest groups. Raw result:
 `playtests/native-long-run-2026-10-19-mixed-4.json`.
+
+### Ground run with primitive shadows, 70% focused
+
+The ground fixture (384 units, the twenty-minute run the earlier review failed at P95 66.6 ms) was repeated
+on the same build with the window focused for 70% of its frames:
+
+| Ground, 384 units | Frames in 1205 s | Mean frame ms | P95 ms | P99 ms | Frames over 33.3 ms | Simulation step ms | Unit pass ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| before all of this work, unfocused (4ab811d) | 28,258 | 42.47 | 58.49 | 62.38 | 87.9% | 15.13 | - |
+| primitive shadows, 70% focused (c229f02) | 76,718 | **15.64** | **19.99** | 25.21 | **0.1%** | 5.60 | 1.15 |
+| of which focused frames | 53,365 | | 20.43 | 25.53 | 0.12% | | |
+| of which unfocused frames | 23,317 | | 18.63 | 23.21 | 0.09% | | |
+
+Focused or not, the ground fixture now sits well inside the 33.3 ms line: P95 20.4 ms on its focused frames
+against the 66.6 ms the review recorded (on other hardware) and 58.5 ms on this machine before the work. Two
+frames of about 1.2 s (one in each focus state) are the run's maximum and are the only frames over 100 ms;
+they coincide with the window transitions the audit logs and are not a per-frame cost. Raw result:
+`playtests/native-long-run-2026-10-19-ground-3.json`. The mixed fixture remains the open case (P95 36.7 ms
+focused), with the plateau flush and tracers as the next drawing costs and crowding and the unit phase as the
+next simulation costs.
