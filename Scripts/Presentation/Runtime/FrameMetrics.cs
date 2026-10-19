@@ -23,6 +23,16 @@ internal sealed class FrameMetrics
     public Vector4 drawPhaseMilliseconds;
     public bool profileUnitDrawing;
     public readonly System.Collections.Generic.Dictionary<Kind,(double Milliseconds,int Draws)> unitDrawTotals=new();
+    // Submission time of each group inside the effects-and-fog draw phase, accumulated while measureDrawSubmission
+    // is on, so a stress run can say which group fills that phase rather than reporting it as one number.
+    public readonly System.Collections.Generic.Dictionary<string,double> effectDrawTotals=new();
+    public void RecordEffectDraw(string group,ref long started)
+    {
+        long now=System.Diagnostics.Stopwatch.GetTimestamp();
+        effectDrawTotals.TryGetValue(group,out double total);
+        effectDrawTotals[group]=total+System.Diagnostics.Stopwatch.GetElapsedTime(started,now).TotalMilliseconds;
+        started=now;
+    }
     public readonly System.Collections.Generic.Dictionary<Kind,long> unitAllocTotals=new();
     public bool nativeMatchAudit;
     public int nativeSupportDecisions,nativeSupportApplied;

@@ -67,3 +67,11 @@ ground rev32 after director: capacity=64 meanSimulationMs=4.581 p95Ms=6.51 maxMs
 mixed rev32 after director round 3: capacity=32 meanSimulationMs=1.812 p95Ms=2.39 maxMs=13.13 hash=2308118935302098047
 mixed rev32 after director round 3: capacity=64 meanSimulationMs=6.216 p95Ms=8.58 maxMs=34.36 hash=1010934400132246509
 native mixed map27 after director: wallSeconds=1205.0 frames=41170 meanFrameMs=29.15 p95Ms=34.50 p99Ms=47.68 maxMs=170.53 over33msPercent=7.9 focusedPercent=0.04 mobile=384-384 simulation=7.131 crowding=2.965 units=3.045 computerDirector=0.650 worldSystems=1.089 hash=15087649057930019783
+# --participant-native-stress=90 --stress-map=27 --stress-mixed (unfocused, 4K): draw groups per frame, from the instrumented unit pass and effects phase
+## short-mixed-units2 (DrawColoredPolygon shadows)
+## short-mixed-diamond (DrawPrimitive shadows, not kept)
+## short-mixed-tri (explicit triangle array shadows, not kept)
+## summary of the three ninety-second samples (mean ms per frame)
+DrawColoredPolygon shadows: frames=3307 meanFrame=27.23 p95=32.93 unitsPass=5.46 unitsMesa=2.53 unitsShadow=2.20 unitsBody=0.35 weaponFeedback=1.61 fogAndMinimap=0.85 sitesAndPowers=0.45
+DrawPrimitive shadows (not kept, 179 differing pixels in expanded-9-overview): frames=4053 meanFrame=22.21 p95=28.91 over33=0.6% unitsPass=3.47 unitsShadow=0.26
+explicit triangle array shadows (not kept, no gain): frames=3292 meanFrame=27.35 p95=33.13 unitsPass=5.48 unitsShadow=2.19

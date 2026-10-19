@@ -614,3 +614,32 @@ the once-a-second trace puts process (simulation and UI) at a median 8.5 ms, dra
 with vsync on top. What is left of the mixed shortfall is drawing. `--self-test` TESTS_OK 6169, focus-map
 skirmish output byte-identical to main, ground hashes under revision 32 unchanged. Raw result:
 `playtests/native-long-run-2026-10-19-mixed-3.json`.
+
+## Where the mixed frame goes, and the contact shadow
+
+With the simulation at 7 ms the mixed frame is drawing-bound, so the native stress audit now splits the
+effects phase and the unit pass by group (`FrameMetrics.effectDrawTotals`, reported as
+`effectDrawingIncludingWarmup`). Ninety-second mixed samples at 4K, unfocused, per frame:
+
+| Group | ms per frame | What it is |
+|---|---:|---|
+| unit pass: plateau bodies flushed between units | 2.53 | map 27 has 9,681 merged plateau runs and the whole map is on screen at the fixture's zoom |
+| unit pass: contact shadows | 2.20 | one diamond per unit, two per structure (0.26 as a primitive, not kept) |
+| weapon feedback | 1.61 | every live tracer; the fixture keeps 384 protected units firing |
+| fog and minimap | 0.85 | 384 minimap markers each frame |
+| sites and powers | 0.45 | |
+| unit pass: bodies | 0.35 | the drawn units themselves |
+| everything else in the unit pass and effects | < 0.3 | |
+
+The per-kind figures earlier in this file (a tank at 7-9 µs) were measured from before the shadow to after
+the body, so most of what they counted was the shadow: one `DrawColoredPolygon` per unit at about 5.7 µs.
+Two cheaper submissions were measured and **neither was kept**. A four-point primitive (`DrawPrimitive`)
+costs 0.7 µs and took the ninety-second sample from 27.2 to 22.2 ms mean and 32.9 to 28.9 ms P95 with 0.6%
+of frames over 33.3 ms - but it rasterises the quad's shared edge differently: 179 of 1,024,000 pixels
+differ in one expanded-map capture, and the project's bar for a drawing change is pixel identity. An explicit
+triangle array with the two triangles Godot's ear clipping returns for a diamond (3-0-1 and 1-2-3, the same
+for every non-degenerate size and position) goes through the polygon command `DrawColoredPolygon` ends in and
+costs exactly the same, so the cost is the polygon command itself, not the triangulation. The shadow stays as
+it was; the primitive form is the one thing that would close the mixed gap, and it is a visual decision
+rather than an optimisation. The plateau flush is terrain cost that happens to be interleaved with units; the
+next exact step there would be caching the projected run vertices while the camera is still.

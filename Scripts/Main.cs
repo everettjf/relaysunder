@@ -439,6 +439,11 @@ public partial class Main : Node2D, IBattleUnitArt
     }
 
     private readonly Vector2[] diamondVertices = new Vector2[4];
+    // Measured and left as it is (RENDER_PERFORMANCE.md, "the contact shadow"): at a few hundred contact
+    // shadows a frame this call is most of the unit pass, but the two cheaper submissions were not kept. A
+    // four-point primitive costs a tenth and rasterises the shared edge differently (179 pixels in one 4K
+    // frame), and an explicit triangle array with Godot's own ear order costs the same as this, so the cost is
+    // the polygon command, not the triangulation. Pixel identity is the bar for a drawing change here.
     private void Diamond(Vector2 p, float x, float y, Color color)
     {
         diamondVertices[0] = p + new Vector2(0, -y);
@@ -542,13 +547,17 @@ public partial class Main : Node2D, IBattleUnitArt
         if (metrics.measureDrawSubmission)
             phaseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         long allocUnitsBefore = metrics.measureDrawSubmission ? GC.GetAllocatedBytesForCurrentThread() : 0;
+        long unitsStarted = metrics.measureDrawSubmission ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         PrepareSecondaryParticles();
         PrepareBuildingVisualStates();
         PrepareLandscapeFocus();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("unitsPrepare", ref unitsStarted);
         battleRenderer.DrawUnits(sim.Units, this, camera, ScreenSize, selected, LocalOwner, this, metrics, buildingLabelObstacles, healthOverlays, hoveredUnitId);
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("unitsPass", ref unitsStarted);
         RecordDrawPhase("units", phaseStart);
         DrawMesaBodiesBehind(int.MaxValue);
         DrawLandscapeFocusMarkers();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("unitsMesaAndFocus", ref unitsStarted);
         if (metrics.measureDrawSubmission)
         {
             metrics.drawPhaseMilliseconds.Y = (float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;
@@ -556,17 +565,26 @@ public partial class Main : Node2D, IBattleUnitArt
             metrics.allocDrawUnits += GC.GetAllocatedBytesForCurrentThread() - allocUnitsBefore;
         }
 
+        // Measured in groups (FrameMetrics.effectDrawTotals) only while draw submission is being measured.
+        long effectStarted = metrics.measureDrawSubmission ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         DrawWeaponFeedback();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("weaponFeedback", ref effectStarted);
         DrawDestructions();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("destructions", ref effectStarted);
         DrawEnvironmentAtmosphere();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("atmosphere", ref effectStarted);
         long allocFogBefore = metrics.measureDrawSubmission ? GC.GetAllocatedBytesForCurrentThread() : 0;
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawFogAndMinimap();
         RecordDrawPhase("fogAndMinimap", phaseStart);
         if (metrics.measureDrawSubmission)
+        {
             metrics.allocDrawFog += GC.GetAllocatedBytesForCurrentThread() - allocFogBefore;
+            metrics.RecordEffectDraw("fogAndMinimap", ref effectStarted);
+        }
         DrawSelectedOrderPaths();
         DrawCommandFeedback();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("ordersAndFeedback", ref effectStarted);
         DrawTechSites();
         DrawCrates();
         DrawRelay();
@@ -576,7 +594,9 @@ public partial class Main : Node2D, IBattleUnitArt
         DrawStorms();
         DrawWarheads();
         DrawChronoField();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("sitesAndPowers", ref effectStarted);
         DrawHealthOverlays();
+        if (metrics.measureDrawSubmission) metrics.RecordEffectDraw("healthOverlays", ref effectStarted);
         if (metrics.measureDrawSubmission)
         {
             metrics.drawPhaseMilliseconds.Z = (float)System.Diagnostics.Stopwatch.GetElapsedTime(phaseStarted).TotalMilliseconds;

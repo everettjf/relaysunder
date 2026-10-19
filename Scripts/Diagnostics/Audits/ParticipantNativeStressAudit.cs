@@ -203,7 +203,8 @@ public partial class Main
                     p50Seconds=sim.PathWaitQuantile(.5),p95Seconds=sim.PathWaitQuantile(.95),p99Seconds=sim.PathWaitQuantile(.99),maxSeconds=sim.PathWaitMaxSeconds,
                     drainSuperseded=sim.DrainSuperseded,drainGone=sim.DrainGone,drainAlready=sim.DrainAlready,drainGoalChanged=sim.DrainGoalChanged},
                 samples,stepPhasesIncludingWarmup=stepPhases.Select(pair=>new{phase=pair.Key,totalMs=pair.Value.Total,maxMs=pair.Value.Max,calls=pair.Value.Calls,meanMs=pair.Value.Total/pair.Value.Calls}).ToArray(),
-                unitDrawingIncludingWarmup=metrics.unitDrawTotals.Select(pair=>new{kind=pair.Key.ToString(),totalMs=pair.Value.Milliseconds,draws=pair.Value.Draws}).ToArray(),hash=sim.WorldHash()};
+                unitDrawingIncludingWarmup=metrics.unitDrawTotals.Select(pair=>new{kind=pair.Key.ToString(),totalMs=pair.Value.Milliseconds,draws=pair.Value.Draws}).ToArray(),
+                effectDrawingIncludingWarmup=metrics.effectDrawTotals.OrderByDescending(pair=>pair.Value).Select(pair=>new{group=pair.Key,totalMs=pair.Value,meanMs=pair.Value/Math.Max(1,frameIndex)}).ToArray(),hash=sim.WorldHash()};
             Directory.CreateDirectory(".build-cache");File.WriteAllText($".build-cache/participant-native-stress-{seconds}.json",JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
             if(minimum<requiredMobile)throw new Exception("Native stress lost required unit population");
             if(officeStress&&stressOffices.Any(o=>!o.Alive||o.Occupants.Count!=o.Plot.Capacity||officeShotCounts.GetValueOrDefault(o.Plot.Id)==0))

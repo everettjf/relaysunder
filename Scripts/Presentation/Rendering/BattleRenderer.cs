@@ -76,15 +76,19 @@ internal sealed class BattleRenderer
         // identical (aircraft last, then back-to-front by depth), but the previous form allocated a
         // sorted copy and its iterators on every draw: the 90-unit native sample spends about a third
         // of its 3.3 ms draw submission in this pass alone.
+        long stepStarted=metrics.measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         OrderUnits(units);
+        if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsOrder",ref stepStarted);
         foreach(var u in ordered)
         {
             // Plateaus shallower than this unit are already on the canvas, so a plateau behind the
             // unit is drawn while one beside or in front of it still hides what stands behind it.
             var depthCell=Simulation.Cell(u.Position);
             art.DrawMesaBodiesBehind(u.Airborne?int.MaxValue:depthCell.X+depthCell.Y);
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsMesa",ref stepStarted);
             if(!art.CanView(u))continue;
             var p=art.UnitScreen(u);
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsScreen",ref stepStarted);
             if(!u.Building&&!mobileDrawViewport.HasPoint(camera.Transform(p)))continue;
             if(u.Building)
             {
@@ -103,6 +107,7 @@ internal sealed class BattleRenderer
             long unitAllocatedBefore=metrics.profileUnitDrawing?GC.GetAllocatedBytesForCurrentThread():0;
             if(selected.Contains(u.Id))art.DrawSelectionMarker(u,p);
             art.DrawContactShadow(u);
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsShadow",ref stepStarted);
             // Rendered bodies are tried first for every kind that has an atlas, so the procedural
             // drawing below is the fallback rather than a second code path that can drift.
             if(u.Kind==Kind.Tidebreaker&&art.DrawRenderedBody(u,p,color)){ }
@@ -125,6 +130,7 @@ internal sealed class BattleRenderer
             else if(u.Building)art.DrawStructure(u,p,color);
             else if(Content.IsInfantry(u.Kind)){if(!art.DrawRenderedBody(u,p,color))art.DrawInfantry(u,p,color);}
             else metrics.missingBodyRenderers?.Add(u.Kind);
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsBody",ref stepStarted);
 
             if(u.Building&&u.Kind!=Kind.Wall)art.DrawBuildingActivity(u,p);
             // Damaged, hovered, or selected (every building, mobile units while the selection stays small).
@@ -132,6 +138,7 @@ internal sealed class BattleRenderer
             bool damaged=u.Kind==Kind.Wall?u.Ready&&u.Hp<u.MaxHp-1:u.Hp<u.MaxHp;
             if(damaged||u.Id==hovered||selected.Contains(u.Id)&&(u.Building||selected.Count<=8))
                 healthOverlays.Add((u,p,color));
+            if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsPost",ref stepStarted);
             if(metrics.profileUnitDrawing)
             {
                 double elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(unitStarted).TotalMilliseconds;
