@@ -80,6 +80,9 @@
 
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
+| [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
+| [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
+| [Scripts/Diagnostics/Audits/InputFeelAudit.cs](../../Scripts/Diagnostics/Audits/InputFeelAudit.cs) | 原生视口手感六类夹具、选择重复和反馈计时；区分内容缩放与系统 DPI | AuditInputFeel |
 | [Scripts/Diagnostics/Audits/MacStoreAudit.cs](../../Scripts/Diagnostics/Audits/MacStoreAudit.cs) | 验证真实沙盒、原生文件授权与模型网络访问 | AuditMacStore |
 | [Scripts/Diagnostics/Tests/MapAiTests.cs](../../Scripts/Diagnostics/Tests/MapAiTests.cs) | AI 地图提案隔离、版本拒绝、取消及双协议传输回归 | Run |
 | [Scripts/Diagnostics/Audits/MapEditorAudit.cs](../../Scripts/Diagnostics/Audits/MapEditorAudit.cs) | 原生编辑手势、试玩返回与双语截图审计 | AuditMapEditor |
@@ -88,7 +91,7 @@
 | [Scripts/Diagnostics/Audits/AiRecoveryAudit.cs](../../Scripts/Diagnostics/Audits/AiRecoveryAudit.cs) | 审计 AI 单位能否从受阻或失效任务中恢复 | AuditAiRecovery |
 | [Scripts/Diagnostics/Audits/AirControlsFixture.cs](../../Scripts/Diagnostics/Audits/AirControlsFixture.cs) | 构造可重复的空军控制操作场景 | StartAirControlsFixture |
 | [Scripts/Diagnostics/Audits/AircraftPerformanceAudit.cs](../../Scripts/Diagnostics/Audits/AircraftPerformanceAudit.cs) | 采样飞行器场景的帧成本与模型任务表现 | AuditAircraftPerformance |
-| [Scripts/Diagnostics/Audits/AudioPriorityAudit.cs](../../Scripts/Diagnostics/Audits/AudioPriorityAudit.cs) | 检查高优先级音效是否挤占低优先级声音 | AuditAudioPriority |
+| [Scripts/Diagnostics/Audits/AudioPriorityAudit.cs](../../Scripts/Diagnostics/Audits/AudioPriorityAudit.cs) | 检查音效变体、冷却与优先级，并可导出合成试听 | AuditCombatAudioVariations、AuditAudioPriority |
 | [Scripts/Diagnostics/Audits/AudioVisibilityAudit.cs](../../Scripts/Diagnostics/Audits/AudioVisibilityAudit.cs) | 检查炮击预警音是否遵守观看者可见性 | AuditShellWarningVisibility |
 | [Scripts/Diagnostics/Audits/BattleMenuAudit.cs](../../Scripts/Diagnostics/Audits/BattleMenuAudit.cs) | 检查战斗菜单与暂停交互 | AuditBattleMenu |
 | [Scripts/Diagnostics/Audits/BrandDataMigrationAudit.cs](../../Scripts/Diagnostics/Audits/BrandDataMigrationAudit.cs) | 验证旧品牌用户数据迁移的保留与幂等行为 | Audit |
@@ -455,10 +458,10 @@
 | [Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs](../../Scripts/Presentation/Rendering/SiegeProjectileDrawing.cs) | 绘制攻城弹道中的飞行炮弹 | DrawSiegeProjectiles |
 | [Scripts/Presentation/Rendering/TacticalBackdrop.cs](../../Scripts/Presentation/Rendering/TacticalBackdrop.cs) | 绘制菜单插画缺失时的中性背景 | DrawTacticalBackdrop |
 | [Scripts/Presentation/Rendering/TankPoseCache.cs](../../Scripts/Presentation/Rendering/TankPoseCache.cs) | 烘焙并复用坦克姿态，退出时释放缓存纹理 | DrawCachedTank、BakeTankPose、DisposeTankPoses |
-| [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 在 30 Hz 模拟步之间插值单位绘制位置并平滑朝向 | CaptureBeforeTick、BeginFrame、Position、Heading |
+| [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 插值绘制位置与朝向，并按实际位移累计履带距离 | CaptureBeforeTick、BeginFrame、TravelDistance、Heading |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |
-| [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 从射击事件生成枪口、命中与直射弹道反馈 | ShotMuzzle、DrawMuzzleFlash、DrawImpact、DrawDirectShot |
+| [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 保留射击尾迹并绘制枪口、直射弹道与受限亮度的命中 | CaptureWeaponFeedback、ShotMuzzle、DrawImpact、DrawDirectShot |
 | [Scripts/Presentation/Rendering/WorldLabelRenderer.cs](../../Scripts/Presentation/Rendering/WorldLabelRenderer.cs) | 为世界标签安排位置和引线，避免碰撞与交叉 | LeaderEnd、LeadersCross、LeaderCrossesBox、Draw |
 | [Scripts/Presentation/Rendering/WorldLabels.cs](../../Scripts/Presentation/Rendering/WorldLabels.cs) | 从当前战场收集建筑标签并与 HUD 遮挡区域协调 | HoveredBuildingLabel、WorldLabel |
 | [Scripts/Presentation/Replay/ReplayBrowser.cs](../../Scripts/Presentation/Replay/ReplayBrowser.cs) | 列出录制并提供选择、播放和管理入口 | SetupReplayBrowser、ShowReplayBrowser、UpdateReplaySelection、SelectReplayRow |

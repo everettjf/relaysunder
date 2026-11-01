@@ -12,16 +12,30 @@ public partial class Main
 {
     private Vector2 commandFeedbackPosition;
     private bool commandFeedbackAttack;
-    private float commandFeedbackUntil=-1;
+    // Presentation time is independent of the 30 Hz world clock, pause and replay speed.
+    private static double CommandFeedbackNow=>Time.GetTicksMsec()/1000.0;
+    private double commandFeedbackUntil=-1;
+    private string commandAcceptance="";
+    private bool commandPartiallyAccepted;
     private string commandRejection="";
     private Vector2 commandRejectionPosition;
-    private float commandRejectionUntil=-1;
+    private double commandRejectionUntil=-1;
+    /// <summary>游戏线程的成功反馈；统一清理上一条拒绝和混合结果，时间不写入世界或回放。</summary>
+    private void ShowCommandAcceptance(Vector2 point,bool attack,int accepted=0,bool partial=false)
+    {
+        commandFeedbackPosition=point;commandFeedbackAttack=attack;
+        commandFeedbackUntil=CommandFeedbackNow+1;commandRejectionUntil=-1;
+        commandPartiallyAccepted=partial;
+        commandAcceptance=partial?Loc.F("Orders sent to {0} units. Q restores AI control.",accepted):"";
+        QueueRedraw();
+    }
     private void ShowCommandRejection(string message,Vector2 screenPosition)
     {
         PlayUnitAcknowledgement("reject");
         commandRejection=Loc.T(message);
         commandRejectionPosition=screenPosition;
-        commandRejectionUntil=sim.Time+1.5f;
+        commandRejectionUntil=CommandFeedbackNow+1.5;
+        QueueRedraw();
     }
     private void DrawAttackMoveCursor()
     {
@@ -47,18 +61,25 @@ public partial class Main
             DrawLine(point-new Vector2(30,0),point-new Vector2(18,0),red,2,true);
             DrawLine(point+new Vector2(18,0),point+new Vector2(30,0),red,2,true);
         }
-        if(sim.Time<commandFeedbackUntil)
+        if(CommandFeedbackNow<commandFeedbackUntil)
         {
-            float remaining=Mathf.Clamp(commandFeedbackUntil-sim.Time,0,1);
+            float remaining=Mathf.Clamp((float)(commandFeedbackUntil-CommandFeedbackNow),0,1);
             var center=Project(commandFeedbackPosition);
-            var color=commandFeedbackAttack?red:cyan;color.A=remaining*.85f;
+            var color=commandPartiallyAccepted?new Color(UiPalette.Warning):commandFeedbackAttack?red:cyan;color.A=remaining*.85f;
             DrawArc(center,8+(1-remaining)*14,0,Mathf.Tau,28,color,1.5f,true);
             DrawMultiline(new[]{center+new Vector2(-7,0),center+new Vector2(-2,0),center+new Vector2(2,0),center+new Vector2(7,0),center+new Vector2(0,-7),center+new Vector2(0,-2),center+new Vector2(0,2),center+new Vector2(0,7)},color,1.5f,true);
+            if(commandPartiallyAccepted)
+            {
+                float width=Mathf.Min(330,font.GetStringSize(commandAcceptance,HorizontalAlignment.Left,-1,13).X+12);
+                var at=new Vector2(Mathf.Clamp(center.X-width/2,8,BattleRight-width-8),Mathf.Clamp(center.Y+32,28,BattleBottom-28));
+                DrawRect(new Rect2(at-new Vector2(4,16),new Vector2(width+8,23)),UiPalette.Panel);
+                DrawString(font,at,commandAcceptance,HorizontalAlignment.Left,width,13,new Color(UiPalette.Warning));
+            }
         }
     }
     private void DrawCommandRejection()
     {
-        if(!running||sim.Time>=commandRejectionUntil||commandRejection.Length==0)return;
+        if(!running||CommandFeedbackNow>=commandRejectionUntil||commandRejection.Length==0)return;
         float width=Mathf.Clamp(font.GetStringSize(commandRejection,HorizontalAlignment.Left,-1,13).X+12,150,350);
         var position=new Vector2(Mathf.Clamp(commandRejectionPosition.X+14,8,BattleRight-width-8),
             Mathf.Clamp(commandRejectionPosition.Y-12,24,BattleBottom-12));

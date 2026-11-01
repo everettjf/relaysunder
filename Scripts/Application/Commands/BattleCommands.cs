@@ -98,7 +98,7 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
             case EnterOfficeCommand office:
                 return world.EnterOffice(unit,office.OfficeId,out message);
             case RecordedUnitOrder recorded:
-                return world.Order(unit, recorded.Action, recorded.Target, recorded.Goal, recorded.Reason, true, recorded.Queued);
+                return world.Order(unit, recorded.Action, recorded.Target, recorded.Goal, recorded.Reason, true, recorded.Queued, formationAnchor:recorded.FormationAnchor);
             case RecordedGuardReaction:
                 world.EnableGuardReaction(unit);
                 message = "";
@@ -106,10 +106,10 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
             case ModelUnitOrder model when Enum.IsDefined(model.Action):
                 return world.Apply(unit.Id, model.Revision, WireAction(model.Action), model.Target, model.Reason, model.Tactical, out message);
             case PlayerUnitOrder order:
-                if (unit.Building || !Enum.IsDefined(order.Action) || !order.Goal.IsFinite())
+                if (unit.Building || !Enum.IsDefined(order.Action) || !order.Goal.IsFinite() || order.FormationAnchor is {} anchor && (!anchor.IsFinite()||anchor.X<0||anchor.Y<0||anchor.X>=world.Width||anchor.Y>=world.Height))
                     return false;
                 message = "Order queue full (8)";
-                bool accepted = world.Order(unit, WireAction(order.Action), order.Target, order.Goal, order.Reason, true, order.Queued);
+                bool accepted = world.Order(unit, WireAction(order.Action), order.Target, order.Goal, order.Reason, true, order.Queued, formationAnchor:order.FormationAnchor);
                 if (accepted)
                     message = "";
                 return accepted;

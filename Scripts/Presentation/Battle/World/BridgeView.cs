@@ -89,7 +89,7 @@ public partial class Main
             if(battle.Commands.Execute(new AttackBridgeCommand(LocalOwner,unit.Id,bridge.Id),out _))accepted++;
         if(accepted==0)return false;
         lastEvent=Loc.F("{0} units firing on the bridge.",accepted);
-        commandFeedbackPosition=bridge.Center;commandFeedbackAttack=true;commandFeedbackUntil=sim.Time+1;
+        ShowCommandAcceptance(bridge.Center,true,accepted);
         PlayUnitAcknowledgement("attack");
         return true;
     }

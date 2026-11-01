@@ -139,8 +139,12 @@ public partial class Main
         // established nearest-anchor priority inside their small click radius.
         // Distance is measured to the middle of the drawn body, not to the feet: a soldier stands about two dozen
         // pixels tall, so a click on one man's helmet used to land nearer the feet of the man behind him.
-        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,u=>UnitScreen(u)+PickCenterOffset(u)*camera.Zoom,camera.Zoom);
-        troop??=candidates.Where(u=>FactionTankHit(u,point)||FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point)).OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).FirstOrDefault();
+        // Keep a 14-logical-pixel target when zoomed out. Godot has already mapped
+        // physical/DPI coordinates into this viewport; do not multiply DPI twice.
+        var troop=Selection.Pick(candidates.Where(u=>!u.Building),point,u=>UnitScreen(u)+PickCenterOffset(u)*camera.Zoom,Mathf.Max(camera.Zoom,14f/22));
+        troop??=candidates.Where(u=>FactionTankHit(u,point)||FactionAircraftHit(u,point)||FactionArtilleryHit(u,point)||FactionRepairHit(u,point)||FactionHarvesterHit(u,point))
+            .OrderBy(u=>UnitScreen(u).DistanceSquaredTo(point)).ThenByDescending(u=>u.Airborne)
+            .ThenByDescending(u=>u.Position.X+u.Position.Y).ThenByDescending(u=>u.Id).FirstOrDefault();
         return troop??candidates.Where(u=>u.Building&&BattleHit(u,point))
             .OrderByDescending(u=>u.Airborne)
             .ThenByDescending(u=>u.Position.X+u.Position.Y)

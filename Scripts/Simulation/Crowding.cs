@@ -20,10 +20,25 @@ public sealed partial class Simulation
         var remaining=units.Where(u=>u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToList();
         var slots=new Dictionary<int,Vector2>();
         var movingIds=units.Select(u=>u.Id).ToHashSet();
+        // Stable command-local views: assigning slots never mutates world units.
+        // Excluding the selected army once avoids scanning it for every candidate.
+        var parked=Units.Where(u=>u.Ready&&!u.Building&&!movingIds.Contains(u.Id)&&u.Path.Count==0).ToArray();
+        var producers=Units.Where(u=>u.Ready&&u.Kind is Kind.Factory or Kind.Barracks or Kind.Shipyard).ToArray();
+        var reachability=new Dictionary<(Vector2I From,Vector2I To),bool>();
+        bool Reachable(Unit unit,Vector2 point)
+        {
+            var key=(Cell(unit.Position),Cell(point));
+            if(key.Item1==key.Item2)return true;
+            if(reachability.TryGetValue(key,out bool found))return found;
+            // A statically clear segment proves reachability without allocating
+            // an A* route. Corner and height checks are shared with route smoothing.
+            // Historical worlds retain their exact search/fallback policy.
+            return reachability[key]=Rules.SurfaceRecovery&&PathStepClear(key.Item1,key.Item2)||FindPath(unit.Position,point).Count>0;
+        }
         bool ParkingClear(Unit unit,Vector2 point)=>!Rules.BattleUsability||
-            !Units.Any(other=>other.Ready&&!other.Building&&!movingIds.Contains(other.Id)&&(other.Team==unit.Team||CanSee(unit.Team,other))&&other.Airborne==unit.Airborne&&
-                other.Seaborne==unit.Seaborne&&other.Path.Count==0&&point.DistanceTo(other.Position)<BodyRadius(unit)+BodyRadius(other)+.15f)&&
-            !Units.Any(other=>other.Ready&&other.Team==unit.Team&&other.Kind is Kind.Factory or Kind.Barracks or Kind.Shipyard&&
+            !parked.Any(other=>(other.Team==unit.Team||CanSee(unit.Team,other))&&other.Airborne==unit.Airborne&&
+                other.Seaborne==unit.Seaborne&&point.DistanceTo(other.Position)<BodyRadius(unit)+BodyRadius(other)+.15f)&&
+            !producers.Any(other=>other.Team==unit.Team&&
                 point.DistanceTo(other.Position)<2.5f);
         var flyers=units.Where(u=>u.Ready&&u.Airborne).DistinctBy(u=>u.Id).ToList();
         if(flyers.Count>0&&InAirBounds(center))
@@ -60,17 +75,46 @@ public sealed partial class Simulation
             slots[ship.Id]=candidate;ships.Remove(ship);if(ships.Count==0)break;
         }
         if(remaining.Count==0)return slots;
+        // The destination is an area on the clicked side of a wall or cliff.
+        // A wide formation must not allocate its near rows back through a choke:
+        // those units would legitimately park there and block the following column.
+        var centreFrom=remaining.Aggregate(Vector2.Zero,(sum,u)=>sum+u.Position)/remaining.Count;
+        var parkingOrigin=Rules.SurfaceRecovery&&!Walkable(Cell(center))?Approach(center,centreFrom):center;
+        var forward=center-centreFrom;
+        bool bendingApproach=Rules.SurfaceRecovery&&forward.LengthSquared()>1;
+        if(forward.LengthSquared()>0)forward=forward.Normalized();
         float formationRadius=VehicleFootprints?Math.Max(6,MathF.Sqrt(remaining.Count)*remaining.Max(BodyRadius)*2):6;
-        var candidates=Enumerable.Range(0,Width).SelectMany(x=>Enumerable.Range(0,Height).Select(y=>new Vector2(x,y)))
-            .Where(p=>p.DistanceSquaredTo(center)<=formationRadius*formationRadius&&Walkable(Cell(p))).OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
+        bendingApproach=bendingApproach&&(Rocks.Any(p=>((Vector2)p).DistanceSquaredTo(center)<formationRadius*formationRadius)||
+            Water.Any(p=>((Vector2)p).DistanceSquaredTo(center)<formationRadius*formationRadius)||
+            Units.Any(u=>u.Alive&&u.Building&&u.Position.DistanceSquaredTo(center)<formationRadius*formationRadius));
+        int minX=Math.Max(0,(int)MathF.Ceiling(center.X-formationRadius)),maxX=Math.Min(Width-1,(int)MathF.Floor(center.X+formationRadius));
+        int minY=Math.Max(0,(int)MathF.Ceiling(center.Y-formationRadius)),maxY=Math.Min(Height-1,(int)MathF.Floor(center.Y+formationRadius));
+        var candidates=Enumerable.Range(minX,Math.Max(0,maxX-minX+1)).SelectMany(x=>Enumerable.Range(minY,Math.Max(0,maxY-minY+1)).Select(y=>new Vector2(x,y)))
+            .Where(p=>p.DistanceSquaredTo(center)<=formationRadius*formationRadius&&Walkable(Cell(p))&&
+                (!Rules.SurfaceRecovery||PathStepClear(parkingOrigin,p,false))&&
+                (!bendingApproach||(p-parkingOrigin).Dot(forward)>=0))
+            .OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
         foreach(var candidate in candidates)
         {
+            // Slot overlap depends on the candidate and hull radius, not its id.
+            // Compute clearance once before sorting the remaining army.
+            bool infantryClear=true,vehicleClear=true;
+            if(VehicleFootprints)
+                foreach(var slot in slots)
+                    if(Get(slot.Key) is {} other&&!other.Airborne&&!other.Seaborne)
+                    {
+                        float distance=slot.Value.DistanceTo(candidate);
+                        if(distance<.35f+BodyRadius(other)+.05f)infantryClear=false;
+                        if(distance<.85f+BodyRadius(other)+.05f)vehicleClear=false;
+                    }
+            bool Fits(Unit u)=>!VehicleFootprints||(Content.IsInfantry(u.Kind)?infantryClear:vehicleClear);
+            if(remaining.All(u=>!Fits(u)))continue;
             var unit=remaining.OrderBy(u=>u.Position.DistanceSquaredTo(candidate)).ThenBy(u=>u.Id)
-                .FirstOrDefault(u=>ParkingClear(u,candidate)&&(!VehicleFootprints||!slots.Any(slot=>Get(slot.Key) is { } other&&!other.Airborne&&!other.Seaborne&&slot.Value.DistanceTo(candidate)<BodyRadius(u)+BodyRadius(other)+.05f))&&(Cell(u.Position)==Cell(candidate)||FindPath(u.Position,candidate).Count>0));
+                .FirstOrDefault(u=>Fits(u)&&ParkingClear(u,candidate)&&Reachable(u,candidate));
             if(unit==null)continue;
             slots[unit.Id]=candidate;remaining.Remove(unit);if(remaining.Count==0)break;
         }
-        if(Rules.ResponsiveMovement)FillFormationFromFarSide(units,center,slots);
+        if(Rules.ResponsiveMovement)FillFormationFromFarSide(units,center,slots,Reachable);
         return slots;
     }
     // Revision 24. The nearest unit used to take the slot nearest the click, so the front of the column parked in
@@ -79,7 +123,7 @@ public sealed partial class Simulation
     // left fourteen circling after fifty seconds. The same set of slots is now handed out so that the first to
     // arrive take the far rows and later arrivals fill in behind, matched left-to-right within each row so paths
     // do not cross. Any pairing the terrain cannot route falls back to the original assignment.
-    private void FillFormationFromFarSide(Unit[] units,Vector2 center,Dictionary<int,Vector2> slots)
+    private void FillFormationFromFarSide(Unit[] units,Vector2 center,Dictionary<int,Vector2> slots,Func<Unit,Vector2,bool> reachable)
     {
         var ground=units.Where(u=>slots.ContainsKey(u.Id)&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToArray();
         if(ground.Length<2)return;
@@ -99,7 +143,7 @@ public sealed partial class Simulation
             for(int i=0;i<count;i++)proposal[rowUnits[i].Id]=rowPlaces[i];
         }
         foreach(var unit in ground)
-            if(Cell(unit.Position)!=Cell(proposal[unit.Id])&&FindPath(unit.Position,proposal[unit.Id]).Count==0)return;
+            if(!reachable(unit,proposal[unit.Id]))return;
         foreach(var (id,place) in proposal)slots[id]=place;
     }
     internal bool BodyAwareRoute(Unit unit)=>Rules.ProductionSpacing&&unit.Source=="Rally"||
@@ -163,6 +207,8 @@ public sealed partial class Simulation
             foreach(var other in nearbyTraffic)
             {
                 if(other==unit||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=unit.Seaborne)continue;
+                if(Rules.SurfaceRecovery&&other.Team==unit.Team&&other.Path.Count>0&&unit.Path.Count>0&&
+                    (unit.Goal-unit.Position).Normalized().Dot((other.Goal-other.Position).Normalized())>.5f)continue;
                 float radius=BodyRadius(unit)+BodyRadius(other);
                 float before=unit.Position.DistanceSquaredTo(other.Position),after=point.DistanceSquaredTo(other.Position);
                 // Already overlapping spawns may move outward but never deeper through a neighbor.
@@ -171,6 +217,11 @@ public sealed partial class Simulation
             return true;
         }
         if(Clear(desired))return desired;
+        // Recovery v1: ask the actual parked blocker to make room before trying
+        // tangential steering. Otherwise a barely legal sideways step can repeat
+        // forever and the idle hull never receives a yield request.
+        if(Rules.SurfaceRecovery){YieldTo(unit,step);if(Clear(desired))return desired;}
+
         foreach(float angle in TrafficAngles)
         {
             var candidate=unit.Position+step.Rotated(angle);
@@ -207,11 +258,52 @@ public sealed partial class Simulation
             float side=heading.Cross(offset)>=0?1:-1;
             var aside=new Vector2(-heading.Y,heading.X)*side;
             float amount=Math.Max(step.Length(),.03f);
+            if(Rules.SurfaceRecovery)
+            {
+                int budget=18;
+                if(TryYieldChain(other,mover,heading,amount,0,ref budget))return;
+                continue;
+            }
             var next=other.Position+(aside*.8f+heading*.2f).Normalized()*amount;
             if(!CanMoveTo(other,next)){next=other.Position-aside*amount;if(!CanMoveTo(other,next))continue;}
             other.Position=next;
             return;
         }
+    }
+    // Per-call scratch only: positions are the sole durable result. No new
+    // timer/queue state is needed in snapshots, and recursion never crosses threads.
+    private readonly int[] yieldChain=new int[7];
+    private bool TryYieldChain(Unit subject,Unit pusher,Vector2 heading,float amount,int depth,ref int budget)
+    {
+        if(depth>=yieldChain.Length||budget--<=0||subject.Team!=pusher.Team||subject.Path.Count>0||PathPending(subject)||
+            subject.Target>=0||subject.Deployed>0||subject.Guarding||subject.CurrentAction!=UnitAction.Hold)return false;
+        for(int i=0;i<depth;i++)if(yieldChain[i]==subject.Id)return false;
+        yieldChain[depth]=subject.Id;
+        var offset=subject.Position-pusher.Position;
+        var aside=heading.Orthogonal()*(heading.Cross(offset)>=0?-1:1);
+        var neighbours=SortedNeighborhood(CrowdBucket(subject.Position));
+        for(int choice=0;choice<3;choice++)
+        {
+            var direction=choice==0?(aside*.8f+heading*.2f).Normalized():choice==1?-aside:heading;
+            var candidate=subject.Position+direction*amount;
+            if(!CanMoveTo(subject,candidate))continue;
+            bool clear=false;
+            for(int attempt=0;attempt<3;attempt++)
+            {
+                Unit? blocker=null;
+                foreach(var neighbour in neighbours)
+                {
+                    if(neighbour==subject||!neighbour.Ready||neighbour.Building||!SolidVehicle(neighbour)||neighbour.Seaborne!=subject.Seaborne)continue;
+                    float radius=BodyRadius(subject)+BodyRadius(neighbour);
+                    float before=subject.Position.DistanceSquaredTo(neighbour.Position),after=candidate.DistanceSquaredTo(neighbour.Position);
+                    if(after<radius*radius-.0001f&&after<before+.000001f){blocker=neighbour;break;}
+                }
+                if(blocker==null){clear=true;break;}
+                if(!TryYieldChain(blocker,subject,direction,amount,depth+1,ref budget))break;
+            }
+            if(clear){subject.Position=candidate;return true;}
+        }
+        return false;
     }
     private readonly HashSet<int> trafficMovers=new();
     private readonly List<Unit> crowdMobile=new();

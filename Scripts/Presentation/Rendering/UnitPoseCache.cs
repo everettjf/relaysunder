@@ -1,4 +1,4 @@
-// UnitPoseCache.cs — 在 30 Hz 模拟步之间插值单位的绘制位置，并按转向速率平滑绘制朝向。
+// UnitPoseCache.cs — 插值单位位置和朝向，并累计实际位移驱动履带；缓存不进入模拟或存档。
 // 学习顺序：Scripts/Presentation/Runtime/MainRuntime.cs → Scripts/Presentation/Rendering/BattleRenderer.cs → 当前文件。
 // 使用方式：每个模拟步之前调用 CaptureBeforeTick，每帧推进后调用 BeginFrame；绘制与命中测试经 Main.RenderPosition/RenderHeading 读取。
 // 阅读入口：CaptureBeforeTick、BeginFrame、Position、Heading。
@@ -23,6 +23,9 @@ internal sealed class UnitPoseCache
     // A step longer than this is a teleport (chrono, transport unload, replay seek): snap instead of sliding.
     private const float TeleportDistance=1.5f;
     private readonly Dictionary<int,Vector2> previous=new();
+    private readonly Dictionary<int,float> travelDistance=new();
+    private readonly List<int> staleDistance=new();
+    private int distanceTick=-1;
     private readonly Dictionary<(int Id,int Channel),(Vector2 Heading,ulong Frame)> headings=new();
     private readonly List<(int Id,int Channel)> stale=new();
     private Simulation? world;
@@ -36,6 +39,7 @@ internal sealed class UnitPoseCache
     public void CaptureBeforeTick(Simulation current)
     {
         if(!ReferenceEquals(world,current)){Reset(current);}
+        AccumulateTravel(current);
         previous.Clear();
         foreach(var unit in current.Units)
             if(!unit.Building)previous[unit.Id]=unit.Position;
@@ -46,12 +50,16 @@ internal sealed class UnitPoseCache
     public void BeginFrame(Simulation current,float stepFraction,float delta)
     {
         if(!ReferenceEquals(world,current))Reset(current);
+        AccumulateTravel(current);
         alpha=Math.Clamp(stepFraction,0,1);
         frameDelta=Math.Clamp(delta,0,.1f);
         frame++;
         // Drop headings of units that were not drawn for a second, so removed units do not accumulate.
         if(frame%60==0)
         {
+            staleDistance.Clear();
+            foreach(var id in travelDistance.Keys)if(current.Get(id)==null)staleDistance.Add(id);
+            foreach(var id in staleDistance)travelDistance.Remove(id);
             stale.Clear();
             foreach(var (key,value) in headings)if(frame-value.Frame>60)stale.Add(key);
             foreach(var key in stale)headings.Remove(key);
@@ -60,7 +68,27 @@ internal sealed class UnitPoseCache
 
     private void Reset(Simulation current)
     {
-        world=current;previous.Clear();headings.Clear();capturedTick=-1;alpha=1;
+        world=current;previous.Clear();headings.Clear();travelDistance.Clear();distanceTick=-1;capturedTick=-1;alpha=1;
+    }
+
+    // Consume each fixed step once, including frames that run several simulation
+    // steps. Distance belongs only to this presentation cache; teleports add zero.
+    private void AccumulateTravel(Simulation current)
+    {
+        if(distanceTick==current.TickIndex||current.TickIndex!=capturedTick+1)return;
+        foreach(var unit in current.Units)
+        {
+            if(!previous.TryGetValue(unit.Id,out var before))continue;
+            float distance=before.DistanceTo(unit.Position);
+            if(distance<=TeleportDistance)travelDistance[unit.Id]=travelDistance.GetValueOrDefault(unit.Id)+distance;
+        }
+        distanceTick=current.TickIndex;
+    }
+    public float TravelDistance(Unit unit)
+    {
+        float distance=travelDistance.GetValueOrDefault(unit.Id);
+        if(IsDisplacing(unit))distance-=(1-alpha)*previous[unit.Id].DistanceTo(unit.Position);
+        return Math.Max(0,distance);
     }
 
     /// <summary>Interpolated world position; falls back to the rule position when no valid sample exists.</summary>
@@ -70,6 +98,14 @@ internal sealed class UnitPoseCache
             return unit.Position;
         if(before.DistanceSquaredTo(unit.Position)>TeleportDistance*TeleportDistance)return unit.Position;
         return before.Lerp(unit.Position,alpha);
+    }
+
+    /// <summary>是否有连续的真实步位移；堵车、原地等待、传送或失效快照不冒充行驶。不写模拟状态。</summary>
+    public bool IsDisplacing(Unit unit)
+    {
+        if(world==null||capturedTick<0||world.TickIndex!=capturedTick+1||!previous.TryGetValue(unit.Id,out var before))return false;
+        float distance=before.DistanceSquaredTo(unit.Position);
+        return distance>0.000001f&&distance<=TeleportDistance*TeleportDistance;
     }
 
     /// <summary>

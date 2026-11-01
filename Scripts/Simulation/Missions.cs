@@ -90,7 +90,7 @@ public sealed partial class Simulation
         {
             int index=Array.FindIndex(Maps.All,m=>m.Name==definition.MapName);
             if(index<0)throw new ArgumentException("Unknown mission map: "+definition.MapName);
-            world=new Simulation(index,player,enemy,startingCredits:definition.StartingCredits,wideOreFields:true,officeGarrisons:true){ModernControls=true};
+            world=new Simulation(index,player,enemy,startingCredits:definition.StartingCredits,wideOreFields:true,officeGarrisons:true){ModernControls=true,SurfaceMovementRecovery=true};
         }
         world.StartMission(definition);
         return world;

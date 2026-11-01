@@ -11,7 +11,9 @@ namespace SignalFront;
 /// <summary>定义玩家、模型与历史回放可提交的类型化命令契约。</summary>
 public abstract record BattleCommand(int Owner,int UnitId);
 /// <summary>玩家对单位发出的动作、目标和排队意图，执行时重新校验单位归属。</summary>
-public sealed record PlayerUnitOrder(int Owner,int UnitId,UnitAction Action,int Target,Vector2 Goal,string Reason,bool Queued=false):BattleCommand(Owner,UnitId);
+// FormationAnchor is the original world-space click for an unqueued group Move;
+// the optional value is validated, recorded and restored with the order.
+public sealed record PlayerUnitOrder(int Owner,int UnitId,UnitAction Action,int Target,Vector2 Goal,string Reason,bool Queued=false,Vector2? FormationAnchor=null):BattleCommand(Owner,UnitId);
 /// <summary>玩家对本地自主行为的控制方式。</summary>
 public enum PlayerControl { Guard, Scatter, Autonomy }
 /// <summary>停止手动锁定或设置守卫、散开等控制意图。</summary>
@@ -72,7 +74,7 @@ public sealed record StrategyCommand(int Owner,int Enemy,string Production,bool 
 public sealed record ModelUsageCommand(ParticipantModelUsage Usage):BattleCommand(Usage.Owner,-1);
 // Replay compatibility commands are internal: historical wire actions and split guard entries
 // must retain their original semantics instead of being reinterpreted as fresh player intent.
-internal sealed record RecordedUnitOrder(int Owner,int UnitId,string Action,int Target,Vector2 Goal,string Reason,bool Queued):BattleCommand(Owner,UnitId);
+internal sealed record RecordedUnitOrder(int Owner,int UnitId,string Action,int Target,Vector2 Goal,string Reason,bool Queued,Vector2? FormationAnchor=null):BattleCommand(Owner,UnitId);
 /// <summary>恢复历史守卫反应语义的内部回放命令。</summary>
 internal sealed record RecordedGuardReaction(int Owner,int UnitId):BattleCommand(Owner,UnitId);
 /// <summary>外部意图进入模拟的执行接口；结果包含成功状态与拒绝信息。</summary>

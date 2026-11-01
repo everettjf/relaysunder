@@ -31,6 +31,8 @@ public sealed class UnitSnapshot
     public float LastDecisionAt=-1;
     public Vector2 Position;
     public Vector2 Goal;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Vector2? FormationAnchor;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float FormationWait;
     public Vector2 Rally;
     public Vector2 Facing = Vector2.Right;
     public float Deployed;
@@ -95,6 +97,8 @@ public sealed class UnitSnapshot
         LastDecisionAt=unit.LastDecisionAt,
         Position=unit.Position,
         Goal=unit.Goal,
+        FormationAnchor=unit.FormationAnchor,
+        FormationWait=unit.FormationWait,
         Rally=unit.Rally,
         Facing=unit.Facing,
         Deployed=unit.Deployed,
@@ -150,6 +154,8 @@ public sealed class UnitSnapshot
         LastDecisionAt=LastDecisionAt,
         Position=Position,
         Goal=Goal,
+        FormationAnchor=FormationAnchor,
+        FormationWait=FormationWait,
         Rally=Rally,
         Facing=Facing,
         Deployed=Deployed,

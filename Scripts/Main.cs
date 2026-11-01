@@ -79,7 +79,7 @@ public partial class Main : Node2D, IBattleUnitArt
     public override void _Ready()
     {
         pauseAfterTick = PauseAfterDestruction;
-        battle.BeforeStep = unitPoses.CaptureBeforeTick;
+        battle.BeforeStep = world=>{unitPoses.CaptureBeforeTick(world);CaptureWeaponFeedback(world);};
         // Display interpolation and turn smoothing are on by default; the flag restores tick-exact drawing
         // for pixel comparisons against older captures.
         unitPoses.Enabled = !OS.GetCmdlineUserArgs().Contains("--no-motion-smoothing");
@@ -336,7 +336,8 @@ public partial class Main : Node2D, IBattleUnitArt
         var world = new Simulation(mapChoice.Selected, Factions.FromChoice(factionChoice.Selected), Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)), startingCredits: startingFunds, wideOreFields: true, officeGarrisons: true)
         {
             Difficulty = (OpponentDifficulty)difficultyChoice.Selected,
-            ModernControls = modernControls
+            ModernControls = modernControls,
+            SurfaceMovementRecovery = modernControls
         };
         StartBattleWorld(world);
     }

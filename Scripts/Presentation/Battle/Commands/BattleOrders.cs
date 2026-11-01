@@ -50,13 +50,16 @@ public partial class Main
         int i=issued.Accepted;bool miningCommand=issued.Mining,queueFull=issued.QueueFull;
         bool attackOrder=target!=null||attackMove||forceFire&&!miningCommand&&!relayClicked;
         if(miningCommand)lastEvent=issued.MiningMessage;
-        if(i>0){commandFeedbackPosition=target?.Position??p;commandFeedbackAttack=attackOrder;commandFeedbackUntil=sim.Time+1;if(!queueFull)commandRejectionUntil=-1;}
+        bool refused=queueFull||issued.Unreachable>0||issued.GroundFireRefused>0||i==0;
+        if(i>0)ShowCommandAcceptance(target?.Position??p,attackOrder,i,refused);
         if(queueFull)ShowCommandRejection("Order queue full (8)",b.Position);
         else if(issued.Unreachable>0)ShowCommandRejection(Loc.F("{0} units cannot reach this destination",issued.Unreachable),b.Position);
         else if(issued.GroundFireRefused>0)ShowCommandRejection(sim.Rules.FocusedAttack?Loc.F("{0} units cannot fire at the ground (siege units only)",issued.GroundFireRefused):Loc.T("Ground fire is not part of these rules"),b.Position);
         else if(i==0&&miningCommand)ShowCommandRejection(lastEvent,b.Position);
-        if(i>0&&!queueFull)PlayUnitAcknowledgement(attackOrder?"attack":"move");
-        else if(i==0&&!miningCommand&&!queueFull)PlayUnitAcknowledgement("reject");
+        else if(i==0)PlayUnitAcknowledgement("reject");
+        // A partial result has one refusal acknowledgement, rather than conflicting
+        // rejection and movement voices. The amber marker still confirms accepted orders.
+        if(!refused)PlayUnitAcknowledgement(attackOrder?"attack":"move");
         attackMove=false;
         if(queueFull&&i==0)lastEvent=Loc.T("Order queue full (8)");
         else if(!miningCommand&&i>0)lastEvent=queue?Loc.F("{0} orders queued. They run in order as each finishes.",i):Loc.F("Orders sent to {0} units. Q restores AI control.",i);

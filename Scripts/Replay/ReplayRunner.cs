@@ -209,7 +209,7 @@ public static class ReplayRunner
         var unit=sim.Get(entry.UnitId);
         if(unit==null||!unit.Alive)return;
         if(entry.Owner>=0&&unit.Team!=entry.Owner)throw new InvalidDataException("Recorded order has the wrong owner.");
-        commands.Execute(new RecordedUnitOrder(unit.Team,unit.Id,entry.Action,entry.Target,new(entry.GoalX,entry.GoalY),entry.Reason,entry.Queued),out _);
+        commands.Execute(new RecordedUnitOrder(unit.Team,unit.Id,entry.Action,entry.Target,new(entry.GoalX,entry.GoalY),entry.Reason,entry.Queued,entry.FormationAnchor),out _);
     }
     // Runs a match while recording, then replays it and reports the first divergent tick.
     public static (ReplayLog Log,string Report) RecordAndVerify(string name,Func<Simulation> create,int ticks,Action<Simulation,int> script,Action<Simulation> perTick,bool hybridRuleLayer=true)

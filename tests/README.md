@@ -20,6 +20,8 @@ ArchitectureChecks uses the Roslyn assemblies bundled with the active SDK and ta
 
 ## How to read and extend a test
 
+The [2026-10-29 combat/audio record](../docs/playtests/combat-audio-polish-windows-2026-10-29.md) compares formation command costs and parking times, and records native sound/effect/input checks. `--formation-command-audit` measures 64/128/256-unit orders; `--audio-feedback-audit --sound-preview-dir=<directory>` exports original synthesized WAV previews. See the [polish guide](../docs/development/MOVEMENT_AND_COMBAT_POLISH.md) for state ownership and compatibility.
+
 Start with the source file header, then read fixture construction, the action under test and its assertions. Godot rule suites are registered by `Scripts/Diagnostics/Tests/Tests.cs`; add a new suite to that dispatcher so it actually runs. PureRules links a deliberately small set of source files in its project file. ArchitectureChecks first exercises violation fixtures, then resolves the project under Debug and Production symbols.
 
 Keep a regression focused on observable behavior and its boundary cases. Use existing seeded worlds or explicit fixtures where possible. For replay changes, include the relevant protocol version and check that deliberate divergence is detected. Network-independent tests use mock services; real providers, system credentials and native UI audits have separate environment requirements.
@@ -31,3 +33,9 @@ See the [contribution guide](../CONTRIBUTING.md) for the verification matrix and
 ## Windows text encoding
 
 The repository no longer carries a GitHub Actions workflow; the former Windows job (build, import, launcher, self-test, terrain-route, replay and UI audits, production build) must be run on a Windows machine by hand, because a macOS pass cannot establish Windows runtime behavior. The Python checks read and write repository text explicitly as UTF-8. The tool regression suite (`tools/test_ci_text_encoding.py`) includes a simulated Windows-1252 default to catch decoding failures and corrupted Chinese flag descriptions without requiring a Windows machine.
+
+## Input feel baseline
+
+Native `--input-feel-audit` exercises six fixed scenarios, scaled viewport input, repeated selection and commands, partial acceptance and feedback expiration. `--input-feel-demo` provides a fixed recording sequence. See [the baseline guide](../docs/development/INPUT_FEEL_BASELINE.md) for metrics, screenshots and the distinction between synthetic input/content scaling and Windows hardware/DPI acceptance.
+
+The [movement and combat polish guide](../docs/development/MOVEMENT_AND_COMBAT_POLISH.md) describes `--movement-recovery-audit`, `--combat-polish-audit` and the manual `--movement-controls-fixture`, including the limits of body-spacing sampling, native input and rendering evidence.

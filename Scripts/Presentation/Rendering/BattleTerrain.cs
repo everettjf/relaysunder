@@ -49,6 +49,7 @@ public partial class Main
     private readonly OrderedQuadBatch terrainSolidBatch=new();
     private Color[][] raisedSurfaceColors=Array.Empty<Color[]>();
     private ImageTexture? terrainDayMaterial,terrainNightMaterial;
+    private bool refinedSurfaceDetails=true;
     private static readonly Color NightGroundOverlay=new(.025f,.055f,.12f,.52f);
     private readonly List<(Vector2 A,Vector2 B,Vector2[] Shoulder,Vector2[] Surface)> pavedRoadSegments=new();
     private readonly List<(Vector2 A,Vector2 B)> pavedRoadStripes=new();
@@ -89,6 +90,10 @@ public partial class Main
         using var day=source.GetImage();
         if(day.IsCompressed()&&day.Decompress()!=Error.Ok)return;
         day.ClearMipmaps();
+        // Read relief from an untouched copy: lighting must not depend on scan
+        // order. Wrapped neighbours and mipmaps keep texture seams and distant shimmer out.
+        using var relief=source.GetImage();
+        if(relief.IsCompressed()&&relief.Decompress()!=Error.Ok)return;
         using var night=Image.CreateEmpty(day.GetWidth(),day.GetHeight(),false,Image.Format.Rgba8);
         var tint=EnvironmentMaterialTint;
         for(int y=0;y<day.GetHeight();y++)for(int x=0;x<day.GetWidth();x++)
@@ -96,6 +101,14 @@ public partial class Main
             var pixel=day.GetPixel(x,y);
             var colored=new Color(pixel.R*tint.R,pixel.G*tint.G,pixel.B*tint.B,1);
             var composite=terrainGeometry.terrainBase.Lerp(colored,pixel.A*tint.A);
+            if(refinedSurfaceDetails)
+            {
+                var right=relief.GetPixel((x+1)%day.GetWidth(),y);
+                var down=relief.GetPixel(x,(y+1)%day.GetHeight());
+                float slope=(pixel.R+pixel.G+pixel.B-(right.R+right.G+right.B+down.R+down.G+down.B)*.5f)/3;
+                float strength=sim.Map.Style==TerrainStyle.Snow?.16f:sim.Map.Style==TerrainStyle.Desert?.24f:.32f;
+                composite=new Color(composite.R*(1+slope*strength),composite.G*(1+slope*strength),composite.B*(1+slope*strength),1);
+            }
             composite.A=1;
             day.SetPixel(x,y,composite);
             var dark=composite.Lerp(new Color(NightGroundOverlay,1),NightGroundOverlay.A);
@@ -219,6 +232,15 @@ public partial class Main
         var ground=SurfacePoint(RenderPosition(unit));
         float width=unit.Kind==Kind.Wall?13:unit.Kind==Kind.Base?38:unit.Building?24:unit.Airborne?10:Content.IsInfantry(unit.Kind)?6:14;
         float depth=unit.Kind==Kind.Wall?7:unit.Kind==Kind.Base?21:unit.Building?13:unit.Airborne?5:Content.IsInfantry(unit.Kind)?3:7;
+        if(refinedSurfaceDetails&&environmentMask!=null&&unit.Kind!=Kind.Wall)
+        {
+            var center=ground+(Content.IsInfantry(unit.Kind)?new Vector2(0,1):new Vector2(2,4));
+            // Reuse the existing feathered mask instead of a hard diamond under
+            // every model. Keep contact anchored to terrain, including aircraft altitude.
+            var size=new Vector2(width*2.5f,depth*2.5f);
+            DrawTextureRect(environmentMask,new Rect2(center-size*.5f,size),false,new Color(0,0,0,unit.Airborne?.2f:.48f));
+            return;
+        }
         if(unit.Building&&unit.Kind!=Kind.Wall)Diamond(ground+new Vector2(1,4),width*1.2f,depth*1.5f,new Color(0,0,0,.12f));
         Diamond(ground+(Content.IsInfantry(unit.Kind)?new Vector2(0,1):new Vector2(2,5)),width,depth,new Color(0,0,0,unit.Airborne?.12f:.3f));
     }

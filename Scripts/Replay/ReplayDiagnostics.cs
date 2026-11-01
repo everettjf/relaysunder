@@ -55,8 +55,8 @@ public static class ReplayDiagnostics
             expectedHash=session.ExpectedHash.ToString("x16"),
             actualHash=session.ActualHash.ToString("x16"),
             divergenceContext=session.DivergenceContext.Trim(),
-            precedingOrders=preceding.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
-            followingOrders=following.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.Queued}).ToArray(),
+            precedingOrders=preceding.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.FormationAnchor,entry.Queued}).ToArray(),
+            followingOrders=following.Select(entry=>new{entry.Tick,entry.UnitId,entry.Owner,entry.ModelOrder,entry.Strategy,entry.Usage,entry.Action,entry.Target,entry.GoalX,entry.GoalY,entry.FormationAnchor,entry.Queued}).ToArray(),
             teams=Enumerable.Range(0,sim.Teams.Length).Select(team=>new
             {
                 team,

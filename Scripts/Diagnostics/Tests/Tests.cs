@@ -27,6 +27,7 @@ public static class Tests
             VeterancyTests.Run(Check);
             FocusedOrderTests.Run(Check);
             MovementFeelTests.Run(Check);
+            MovementRecoveryTests.Run(Check);
             VoiceSynthesisTests.Run(Check);
             RadarAndOreTests.Run(Check);
             EngineerTests.Run(Check);

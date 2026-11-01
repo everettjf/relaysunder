@@ -30,7 +30,7 @@ public partial class Main
                 {sim.Visible[seat,10,10]=true;sim.Visible[seat,12,10]=true;}
                 UpdateAudio();
             }
-            bool Playing(string cue)=>voices.Any(voice=>voice.Playing&&voice.Stream==cues[cue]);
+            bool Playing(string cue)=>voices.Any(voice=>voice.Playing&&MatchesCue(voice.Stream,cue));
             for(int owner=0;owner<6;owner++)
             {
                 Start(owner);

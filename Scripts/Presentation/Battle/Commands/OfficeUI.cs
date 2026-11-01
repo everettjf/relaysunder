@@ -83,9 +83,9 @@ public partial class Main
             if(battle.Commands.Execute(command,out var failure))accepted++;else error=failure;
         }
         attackMove=false;
-        if(accepted==0){lastEvent=error;ShowCommandRejection(lastEvent,button.Position);PlayUnitAcknowledgement("reject");return;}
+        if(accepted==0){lastEvent=error;ShowCommandRejection(lastEvent,button.Position);return;}
         lastEvent=Loc.F(attack?"Office attack orders: {0}":"Office entry orders: {0}",accepted);
-        commandFeedbackPosition=office.Plot.Entrance;commandFeedbackAttack=attack;commandFeedbackUntil=sim.Time+1;commandRejectionUntil=-1;
+        ShowCommandAcceptance(office.Plot.Entrance,attack,accepted);
         PlayUnitAcknowledgement(attack?"attack":"move");
     }
     private void DrawOfficeMarker(OfficeView office)

@@ -11,6 +11,56 @@ namespace SignalFront;
 // 本分文件负责：检查高优先级音效是否挤占低优先级声音；与同名 partial 类型共享状态。
 public partial class Main
 {
+    // Original PCM previews are optional local artifacts, never loaded as a new
+    // simulation dependency. The normal audio audit also verifies variant routing.
+    private void AuditCombatAudioVariations()
+    {
+        bool oldMute=mutedAudio;float oldVolume=effectsVolume;
+        try
+        {
+            ResetBattleAudio();mutedAudio=false;effectsVolume=.001f;
+            foreach(string cue in SoundSynthesis.CombatCues)
+            {
+                for(int variant=0;variant<SoundSynthesis.CombatVariants;variant++)
+                {
+                    foreach(var voice in voices)voice.Stop();cueNextAt.Remove(cue);
+                    if(!PlayCue(cue)||!voices.Any(v=>v.Playing&&v.Stream==cues[variant==0?cue:$"{cue}_v{variant}"]))
+                        throw new Exception("Combat variant did not rotate: "+cue+variant);
+                    int next=combatVariantNext[cue];
+                    if(PlayCue(cue)||combatVariantNext[cue]!=next)throw new Exception("Variant bypassed shared cue cooldown");
+                }
+            }
+            const string previewFlag="--sound-preview-dir";
+            var preview=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith(previewFlag+"=",StringComparison.Ordinal));
+            if(preview!=null)
+            {
+                string folder=ProjectSettings.GlobalizePath(preview[(previewFlag.Length+1)..]);
+                System.IO.Directory.CreateDirectory(folder);
+                void Wave(string name,byte[] pcm)
+                {
+                    using var file=System.IO.File.Create(System.IO.Path.Combine(folder,name+".wav"));
+                    using var writer=new System.IO.BinaryWriter(file);
+                    writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));writer.Write(36+pcm.Length);
+                    writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));writer.Write(16);writer.Write((short)1);writer.Write((short)1);
+                    writer.Write(22050);writer.Write(44100);writer.Write((short)2);writer.Write((short)16);
+                    writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));writer.Write(pcm.Length);writer.Write(pcm);
+                }
+                foreach(string cue in SoundSynthesis.CombatCues)
+                    for(int variant=0;variant<SoundSynthesis.CombatVariants;variant++)Wave($"{cue}-{variant}",SoundSynthesis.Pcm(cue,variant));
+                using var montage=new System.IO.MemoryStream();
+                foreach(string cue in new[]{"cannon","rifle","rocket","impact_metal","impact_earth","impact_energy","ricochet","air_burst","building_collapse"})
+                    for(int variant=0;variant<2;variant++)
+                    {
+                        var pcm=SoundSynthesis.Pcm(cue,variant);montage.Write(pcm);
+                        montage.Write(new byte[(int)(22050*.22)*2]);
+                    }
+                Wave("combat-sound-preview",montage.ToArray());
+                GD.Print($"COMBAT_AUDIO_PREVIEWS cues={SoundSynthesis.CombatCues.Length} variants={SoundSynthesis.CombatVariants} folder={folder}");
+            }
+            GD.Print("COMBAT_AUDIO_VARIANTS_OK rotation and shared cooldown for every combat family");
+        }
+        finally{ResetBattleAudio();mutedAudio=oldMute;effectsVolume=oldVolume;}
+    }
     // Native routing fixture: no OS input or listening claim. Commands use the
     // same world-coordinate entry point as battlefield/minimap interaction.
     private void AuditUnitAcknowledgements()
@@ -29,13 +79,15 @@ public partial class Main
                 foreach(string action in new[]{"select","move","attack","order","reject"})
                 {
                     ResetBattleAudio();PlayUnitAcknowledgement(action);
-                    if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&v.Stream==cues[$"ack_{fixture.Item2}_{action}_0"]))
+                    if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,$"ack_{fixture.Item2}_{action}_0")))
                         throw new Exception("Missing unit acknowledgement: "+fixture+action);
                     PlayUnitAcknowledgement(action);
-                    if(voices.Count(v=>v.Playing)!=1)throw new Exception("Repeated acknowledgement bypassed cooldown");
+                    if(voices.Count(v=>v.Playing&&v.Stream!=cues["click"])!=1||voices.Count(v=>v.Playing&&MatchesCue(v.Stream,"click"))!=1)throw new Exception("Rapid acknowledgement must retain one voice and one short confirmation");
+                    PlayUnitAcknowledgement(action);
+                    if(voices.Count(v=>v.Playing)!=2)throw new Exception("Rapid confirmation bypassed click cooldown");
                     foreach(var voice in voices)voice.Stop();acknowledgementNextAt=0;
                     PlayUnitAcknowledgement(action);
-                    if(!voices.Any(v=>v.Playing&&v.Stream==cues[$"ack_{fixture.Item2}_{action}_1"]))
+                    if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,$"ack_{fixture.Item2}_{action}_1")))
                         throw new Exception("Acknowledgement variant did not alternate");
                 }
             }
@@ -48,31 +100,31 @@ public partial class Main
             if(voices.Any(v=>v.Playing))throw new Exception("Paused acknowledgement played");
             paused=false;for(int i=0;i<voices.Count;i++)PlayCue("warning");
             PlayUnitAcknowledgement("attack");
-            if(voices.Count(v=>v.Playing&&v.Stream==cues["warning"])!=voices.Count||acknowledgementNextAt!=0)
+            if(voices.Count(v=>v.Playing&&MatchesCue(v.Stream,"warning"))!=voices.Count||acknowledgementNextAt!=0)
                 throw new Exception("Unit acknowledgement displaced critical warning or consumed denied playback cooldown");
             ResetBattleAudio();selected.Clear();
             using var button=new InputEventMouseButton{Position=new Vector2(10,10)};
             IssueBattleOrder(new Vector2(10,10),button,true);
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["ack_armor_reject_0"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"ack_armor_reject_0")))
                 throw new Exception("Empty selection command lacks rejection audio");
             ResetBattleAudio();var air=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Wisp);selected.Add(air.Id);
             IssueBattleOrder(new Vector2(13,13),button,true);
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["ack_air_move_0"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"ack_air_move_0")))
                 throw new Exception("Accepted movement command lacks acknowledgement");
             ResetBattleAudio();selected.Clear();var tank=sim.Units.First(u=>u.Team==0&&u.Kind==Kind.Tank);selected.Add(tank.Id);
             var enemy=sim.Spawn(1,Kind.Tank,new Vector2(16,16));sim.Visible[0,16,16]=true;
             IssueBattleOrder(enemy.Position,button,true);
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["ack_armor_attack_0"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"ack_armor_attack_0")))
                 throw new Exception("Accepted hostile-target command lacks attack acknowledgement");
             button.ShiftPressed=true;
             for(int i=0;i<8;i++)IssueBattleOrder(enemy.Position,button,true);
             ResetBattleAudio();IssueBattleOrder(enemy.Position,button,true);
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["ack_armor_reject_0"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"ack_armor_reject_0")))
                 throw new Exception("Full command queue incorrectly acknowledged success");
             void ExpectAction(Action action,string cue)
             {
                 ResetBattleAudio();UpdateAudio();action();UpdateAudio();
-                if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&v.Stream==cues[cue]))
+                if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,cue)))
                     throw new Exception("Incorrect shortcut/transport acknowledgement: "+cue+" playing="+string.Join(",",voices.Where(v=>v.Playing).Select(v=>cues.FirstOrDefault(pair=>pair.Value==v.Stream).Key)));
             }
             selected.Clear();selected.Add(tank.Id);
@@ -116,7 +168,7 @@ public partial class Main
         try
         {
             running=true;paused=false;mutedAudio=false;effectsVolume=.001f;
-            bool Playing()=>voices.Any(v=>v.Playing&&v.Stream==cues["power_low"]);
+            bool Playing()=>voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"power_low"));
             void Quiet(){foreach(var voice in voices)voice.Stop();}
             for(int owner=0;owner<6;owner++)
             {
@@ -168,52 +220,53 @@ public partial class Main
         var previousCueTimes=cueNextAt.ToArray();cueNextAt.Clear();
         try
         {
+            combatVariantNext.Clear();
             foreach(var voice in voices)voice.Stop();
             mutedAudio=false;effectsVolume=.001f;
             foreach(string cue in new[]{"photon","repair","airshot"})PlayCue(cue,0);
             foreach(string cue in new[]{"photon","repair","airshot"})
-                if(!voices.Any(v=>v.Playing&&v.Stream==cues[cue]))throw new Exception("Role-specific audio stream did not start: "+cue);
+                if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,cue)))throw new Exception("Role-specific audio stream did not start: "+cue);
             foreach(var voice in voices)voice.Stop();
             GD.Print("ROLE_AUDIO_OK photon, repair and airborne streams play");
             foreach(string cue in new[]{"incoming","missile","naval","explosion","explosion_big"})
             {
-                foreach(var channel in voices)channel.Stop();cueNextAt.Clear();
+                foreach(var channel in voices)channel.Stop();cueNextAt.Clear();combatVariantNext.Clear();
                 for(int i=0;i<20;i++)PlayCue(cue);
-                if(voices.Count(v=>v.Playing&&v.Stream==cues[cue])!=1)
+                if(voices.Count(v=>v.Playing&&MatchesCue(v.Stream,cue))!=1)
                     throw new Exception("Simultaneous repeated audio was not coalesced: "+cue);
             }
             cueNextAt.Clear();
             GD.Print("AUDIO_BURST_LIMIT_OK incoming, missile, naval and explosion bursts each use one voice");
-            for(int i=0;i<voices.Count;i++)PlayCue("shot");
+            for(int i=0;i<voices.Count;i++){cueNextAt.Remove("shot");PlayCue("shot");}
             if(voices.Any(v=>!v.Playing))throw new Exception("Audio pressure fixture did not fill channels");
             PlayCue("warning");
-            if(voices.Count(v=>v.Stream==cues["warning"])!=1)throw new Exception("Combat suppressed warning");
+            if(voices.Count(v=>MatchesCue(v.Stream,"warning"))!=1)throw new Exception("Combat suppressed warning");
             PlayCue("ready");
-            if(voices.Count(v=>v.Stream==cues["ready"])!=1)throw new Exception("Combat suppressed production notice");
+            if(voices.Count(v=>MatchesCue(v.Stream,"ready"))!=1)throw new Exception("Combat suppressed production notice");
             for(int i=0;i<20;i++)PlayCue("impact");
-            if(voices.Count(v=>v.Stream==cues["warning"])!=1||voices.Count(v=>v.Stream==cues["ready"])!=1)
+            if(voices.Count(v=>MatchesCue(v.Stream,"warning"))!=1||voices.Count(v=>MatchesCue(v.Stream,"ready"))!=1)
                 throw new Exception("Combat replaced a higher-priority cue");
             for(int i=0;i<voices.Count;i++)PlayCue("warning");
             PlayCue("victory");
-            if(!voices.Any(v=>v.Stream==cues["victory"]))throw new Exception("Warnings suppressed result");
+            if(!voices.Any(v=>MatchesCue(v.Stream,"victory")))throw new Exception("Warnings suppressed result");
             foreach(var voice in voices)voice.Stop();
             // Force full high-priority combat pressure independently of the burst
             // limiter, which is tested above. Inspect playback, not stale Stream fields.
             for(int i=0;i<voices.Count;i++)
             {cueNextAt.Remove("explosion_big");PlayCue("explosion_big");}
-            if(voices.Count(v=>v.Playing&&v.Stream==cues["explosion_big"])!=voices.Count)
+            if(voices.Count(v=>v.Playing&&MatchesCue(v.Stream,"explosion_big"))!=voices.Count)
                 throw new Exception("Heavy-combat priority fixture did not fill all voices");
             PlayCue("warning");
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["warning"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"warning")))
                 throw new Exception("Heavy explosions suppressed critical warning");
             for(int i=0;i<voices.Count;i++)
             {cueNextAt.Remove("explosion_big");PlayCue("explosion_big");}
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["warning"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"warning")))
                 throw new Exception("Heavy explosions displaced critical warning");
             foreach(var voice in voices)voice.Stop();
             for(int i=0;i<voices.Count;i++)PlayCue("warning");
             PlayCue("defeat");
-            if(!voices.Any(v=>v.Playing&&v.Stream==cues["defeat"]))
+            if(!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"defeat")))
                 throw new Exception("Critical warnings suppressed defeat result");
             GD.Print("AUDIO_CRITICAL_PRESSURE_OK warning preempts heavy combat; combat cannot replace warning; result preempts warnings");
             foreach(var voice in voices)voice.Stop();
@@ -226,7 +279,7 @@ public partial class Main
                 UpdateAudio();PlayCue("shot");PlayCue("warning");
                 sim.Notice="Production finished";sim.Finished=true;sim.Winner=0;
                 UpdateAudio();
-                if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&v.Stream==cues["victory"]))
+                if(voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"victory")))
                     throw new Exception("Result retained combat or production audio");
                 foreach(var voice in voices)voice.Stop();
                 UpdateAudio();
@@ -242,12 +295,12 @@ public partial class Main
                         if(expected=="ready"||expected=="victory"&&player.AllianceId==0||expected=="defeat"&&player.AllianceId==1)
                             sim.Base(player.Id).Hp=0;
                     sim.Tick(1f/30);UpdateAudio();
-                    if(!sim.Finished||voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&v.Stream==cues[expected]))
+                    if(!sim.Finished||voices.Count(v=>v.Playing)!=1||!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,expected)))
                         throw new Exception("Nonzero local seat's alliance result cue is wrong: "+expected);
                 }
                 sim=new Simulation(participants:MatchParticipants.FreeForAll(2,false)){ComputerEnabled=false};
                 sim.Base(0).Hp=0;sim.Tick(1f/30);UpdateAudio();
-                if(!sim.Finished||!voices.Any(v=>v.Playing&&v.Stream==cues["ready"]))
+                if(!sim.Finished||!voices.Any(v=>v.Playing&&MatchesCue(v.Stream,"ready")))
                     throw new Exception("Full observer received a partisan result cue");
                 GD.Print("AUDIO_ALLIANCE_RESULT_OK local seat 4, allied victory, defeat, simultaneous draw and neutral observer completion");
             }

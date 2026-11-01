@@ -133,6 +133,7 @@ public sealed partial class Simulation
         AtlasLayoutRevision=customMap != null ? 3 : (participants==null?WorldAtlas.Contains(mapIndex):(int)participants.Battlefield>=5)?atlasLayoutRevision:1;
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
+        SurfaceMovementRecovery = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
             ParticipantRulesRevision = 32;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
@@ -398,7 +399,7 @@ public sealed partial class Simulation
     {
         if (!Recording)
             return;
-        Replay.Add(new ReplayEntry(TickIndex, u.Id, action, target, goal.X, goal.Y, reason.Length > 70 ? reason[..70] : reason, queued) { Owner = Participants == null ? -1 : u.Team, ModelOrder = Participants != null && modelOrder, Revision = Participants != null && modelOrder ? u.Revision : -1 });
+        Replay.Add(new ReplayEntry(TickIndex, u.Id, action, target, goal.X, goal.Y, reason.Length > 70 ? reason[..70] : reason, queued) { FormationAnchor = action=="move"&&!queued?u.FormationAnchor:null, Owner = Participants == null ? -1 : u.Team, ModelOrder = Participants != null && modelOrder, Revision = Participants != null && modelOrder ? u.Revision : -1 });
     }
 
     // A stable hash of everything a replay must reproduce. Scheduling bookkeeping (revisions, request
@@ -434,6 +435,8 @@ public sealed partial class Simulation
             MixText("adaptive-participant-layout-v1");
         if (ModernControls)
             MixText("modern-controls-v1");
+        if (SurfaceMovementRecovery)
+            MixText("surface-movement-recovery-v1");
         if (FastProduction)
         {
             MixText("player-fast-production");
@@ -572,6 +575,8 @@ public sealed partial class Simulation
             Mix((long)MathF.Round(unit.Position.Y * 1000));
             Mix((long)MathF.Round(unit.Goal.X * 1000));
             Mix((long)MathF.Round(unit.Goal.Y * 1000));
+            if(Rules.SurfaceRecovery&&unit.FormationAnchor is {} anchor)
+            { Mix(0x61726561);Mix((long)MathF.Round(anchor.X*1000));Mix((long)MathF.Round(anchor.Y*1000));Mix((long)MathF.Round(unit.FormationWait*1000)); }
             Mix((long)MathF.Round(unit.Hp * 100));
             Mix((long)MathF.Round(unit.Construction * 100));
             Mix((long)MathF.Round(unit.Cooldown * 100));
@@ -627,8 +632,9 @@ public sealed partial class Simulation
         return hash;
     }
 
-    public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false, bool record = true)
+    public bool Order(Unit u, string action, int target, Vector2 goal, string reason, bool manual = false, bool queue = false, bool record = true, Vector2? formationAnchor = null)
     {
+        if(formationAnchor is {} area && (!area.IsFinite()||area.X<0||area.Y<0||area.X>=Width||area.Y>=Height))return false;
         // A ground attack is refused outright for a unit without a siege weapon, so neither a live order nor a
         // replayed one can leave a tank parked in an action it cannot perform.
         if(action=="attack-ground"&&!CanAttackGround(u,goal))return false;
@@ -661,6 +667,7 @@ public sealed partial class Simulation
             return true;
         }
 
+        if(!queue){u.FormationAnchor=Rules.SurfaceRecovery&&manual&&action=="move"?formationAnchor:null;u.FormationWait=0;}
         if (manual&&record)
             RecordReplay(u, action, target, goal, reason, false);
         u.ResumeGroundAdvance = false;
@@ -694,6 +701,7 @@ public sealed partial class Simulation
         if (u.Orders.Count == 0)
             return false;
         var next = u.Orders[0];
+        u.FormationAnchor=null;u.FormationWait=0;
         u.Orders.RemoveAt(0);
         u.Revision++;
         u.Action = next.Action;
@@ -1220,10 +1228,13 @@ public sealed partial class Simulation
             (Time >= u.RepathAt || Rules.ResponsiveMovement && !PathPending(u) && target.Position.DistanceSquaredTo(u.Goal) > 2.25f && u.Position.DistanceSquaredTo(target.Position) > u.Range * u.Range))
             Destination(u, target.Position);
         // Revision 24: a player move that ends pressed against a friendly hull within about a tile of its slot has
-        // arrived. Formation neighbours park two tiles apart, so without this the last units nudge each other
+        // arrived. Recovery also accepts one hull diameter when touching another
+        // hull: dense arrivals can mutually block before either becomes idle.
+        // Formation neighbours park two tiles apart, so without this the last units nudge each other
         // around their slots indefinitely and never report the order complete.
         if (Rules.ResponsiveMovement && VehicleFootprints && SolidVehicle(u) && u.Source == "Player" && u.CurrentAction == UnitAction.Move &&
-            u.Orders.Count == 0 && (u.Path.Count > 0 || PathPending(u)) && u.Position.DistanceTo(u.Goal) < 1.1f &&
+            u.Orders.Count == 0 && (u.Path.Count > 0 || PathPending(u)) && u.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)*2:1.1f) &&
+            (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) &&
             Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && SolidVehicle(other) &&
                 other.Position.DistanceTo(u.Position) < BodyRadius(u) + BodyRadius(other) + .25f))
         {
@@ -1232,6 +1243,22 @@ public sealed partial class Simulation
             pendingRepathGoals.Remove(u.Id);
             retainedRouteRefresh.Remove(u.Id);
         }
+        // A group order targets an area, while its individual slots remain useful
+        // until the area fills. A hull blocked beside a settled member of that
+        // same order for 1.2 seconds may finish close to the player's actual click, rather than
+        // circle through the parked group to insist on its exact slot. The anchor
+        // travels through commands, snapshots and replay; old inputs carry null.
+        if(Rules.SurfaceRecovery&&u.FormationAnchor is {} areaGoal&&u.Source=="Player"&&SolidVehicle(u)&&
+            !u.Airborne&&!u.Seaborne&&u.CurrentAction==UnitAction.Move&&u.Orders.Count==0&&
+            (u.Path.Count>0||PathPending(u))&&u.Position.DistanceSquaredTo(areaGoal)<=9&&
+            PathStepClear(u.Position,areaGoal)&&Units.Any(other=>other!=u&&other.Ready&&other.Team==u.Team&&
+                other.FormationAnchor==u.FormationAnchor&&other.CurrentAction==UnitAction.Hold&&other.Path.Count==0&&!PathPending(other)&&
+                SolidVehicle(other)&&other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.15f))
+        {
+            u.FormationWait+=dt;
+            if(u.FormationWait>=1.2f){u.Goal=u.Position;u.Path.Clear();pendingRepathGoals.Remove(u.Id);retainedRouteRefresh.Remove(u.Id);}
+        }
+        else u.FormationWait=0;
         // A movement order with no path is either still waiting for its turn or has lost its route,
         // for example across a save and restore. Both cases re-request rather than completing.
         // Only a unit that is genuinely away from its goal re-requests: a unit that has effectively
@@ -1316,7 +1343,7 @@ public sealed partial class Simulation
             // Surface steering may pass an intermediate node within its cell,
             // instead of forcing opposing vehicles through the exact same point.
             // Final destinations and aircraft retain their precise arrival tolerance.
-            float waypointTolerance = BodyAwareRoute(u) && SolidVehicle(u) ? .08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
+            float waypointTolerance = BodyAwareRoute(u) && SolidVehicle(u) ? Rules.SurfaceRecovery&&u.Path.Count>1?.6f:.08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
             if (u.Position.DistanceTo(u.Path[0]) < waypointTolerance && (!VehicleFootprints || u.Path.Count == 1 || PathStepClear(u.Position, u.Path[1], u.Seaborne)))
                 u.Path.RemoveAt(0);
             // A building can appear on the following segment after this route was planned.
@@ -1335,7 +1362,9 @@ public sealed partial class Simulation
         // formation slot is treated the same way once a nudged neighbour has come to rest on it.
         // An office door is an exact transfer point, not an area rally. Settling beside a
         // parked ally would discard the door goal but leave an entry reservation forever.
-        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && (u.Source is "Rules" or "Rally" || Rules.ResponsiveMovement && u.Source == "Player" && SolidVehicle(u) && u.Orders.Count == 0) && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 && other.Position.DistanceTo(u.Goal) < 1.5f))
+        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && (u.Source is "Rules" or "Rally" || Rules.ResponsiveMovement && u.Source == "Player" && SolidVehicle(u) && u.Orders.Count == 0) && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 &&
+            other.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)+BodyRadius(other)+.15f:1.5f) &&
+            (!Rules.SurfaceRecovery||other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.25f)))
         {
             u.Goal = u.Position;
             u.Path.Clear();

@@ -29,6 +29,9 @@ public sealed class SavedGame
     public bool? EightWayRoutes;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ModernControls;
+    // Opt-in movement recovery; older saves omit it and retain their exact routes.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SurfaceMovementRecovery;
     // Revision 26 tech sites; absent in older records, which never place any.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedTechSite>? TechSites;

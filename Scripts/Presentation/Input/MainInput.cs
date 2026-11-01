@@ -119,7 +119,8 @@ public partial class Main
         }
         if(paused)return;
         if(e is InputEventMouseMotion mm){mouse=mm.Position;}
-        if(e is InputEventMouseButton b&&b.Position.X<BattleRight)
+        if(e is InputEventMouseButton b&&new Rect2(Vector2.Zero,new Vector2(BattleRight,BattleBottom)).HasPoint(b.Position)
+            &&!MinimapPanel.HasPoint(b.Position)&&!TopHudContains(b.Position))
         {
             if(b.ButtonIndex==MouseButton.Left)
             {

@@ -155,7 +155,7 @@ public partial class Main
             _UnhandledInput(new InputEventMouseButton{Position=groundPoint,ButtonIndex=MouseButton.Right,Pressed=true,CtrlPressed=true});
             _UnhandledInput(new InputEventMouseButton{Position=groundPoint,ButtonIndex=MouseButton.Right,Pressed=false,CtrlPressed=true});
             if(gunner.Action!="attack-ground"||escort.Action!="attack")throw new Exception($"Ctrl + right click on the ground did not order ground fire for the crawler alone: crawler={gunner.Action} tank={escort.Action}");
-            if(commandRejectionUntil<=sim.Time||commandRejection!=Loc.F("{0} units cannot fire at the ground (siege units only)",1))throw new Exception("The tank's refusal of ground fire was not shown: "+commandRejection);
+            if(commandRejectionUntil<=CommandFeedbackNow||commandRejection!=Loc.F("{0} units cannot fire at the ground (siege units only)",1))throw new Exception("The tank's refusal of ground fire was not shown: "+commandRejection);
             // The cursor reads the live Ctrl key; a synthetic press only counts where the engine registers it.
             string forceCursors="force-fire cursors skipped (synthetic Ctrl not registered)";
             Input.ParseInputEvent(new InputEventKey{Keycode=Key.Ctrl,PhysicalKeycode=Key.Ctrl,Pressed=true});Input.FlushBufferedEvents();

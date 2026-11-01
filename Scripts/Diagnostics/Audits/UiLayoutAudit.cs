@@ -548,9 +548,9 @@ public partial class Main
             var rulesSave=SaveGame.Decode(SaveGame.Encode(sim.Snapshot(model,tactical,decisionInterval)));
             mapChoice.Select(1);level.Select(1);interval.Value=4;
             camera.Zoom=2;camera.Offset=new(50,30);selected.Add(sim.Base(0).Id);
-            commandFeedbackUntil=rulesSave.Time+300;commandFeedbackPosition=new Vector2(10,10);
+            commandFeedbackUntil=CommandFeedbackNow+300;commandFeedbackPosition=new Vector2(10,10);
             ApplyLoadedGame(rulesSave);
-            if(commandFeedbackUntil>=sim.Time)throw new Exception("Loading earlier save retained previous-world command feedback");
+            if(commandFeedbackUntil>=CommandFeedbackNow)throw new Exception("Loading earlier save retained previous-world command feedback");
             GD.Print("LOAD_COMMAND_FEEDBACK_OK previous-world marker cleared");
             if(mapChoice.Selected!=rulesSave.MapIndex||level.Selected!=(rulesSave.Tactical?0:1)||interval.Value!=rulesSave.Gap||ModelChoiceName(models.Selected)!=RulesOnlyModel)
                 throw new Exception("Loaded match settings were not synchronized for rematch");

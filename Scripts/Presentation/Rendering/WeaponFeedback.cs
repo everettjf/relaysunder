@@ -1,4 +1,4 @@
-// WeaponFeedback.cs — 从射击事件生成枪口、命中与直射弹道反馈。
+// WeaponFeedback.cs — 缓存短射击事件，生成枪口、直射弹道、完整命中尾迹和受限的齐射亮度。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：ShotMuzzle、DrawMuzzleFlash、DrawImpact、DrawDirectShot。
@@ -6,6 +6,7 @@
 
 using Godot;
 using System;
+using System.Collections.Generic;
 namespace SignalFront;
 // Direct-fire feedback: what a shot looks like between the muzzle and the target. Delayed ordnance (artillery
 // shells, cruise missiles, the warhead) travels in `sim.Shells` with its own flight time and is drawn by
@@ -20,6 +21,36 @@ namespace SignalFront;
 public partial class Main
 {
     public const float ShotLife=.24f;
+    // Game-thread presentation history outlives the simulation's short shot list.
+    // Snapshots, hashes and damage timing never depend on this bounded cache.
+    private Simulation? weaponFeedbackWorld;
+    private float weaponFeedbackTime=-1;
+    private readonly Queue<Shot> visualShots=new();
+    private readonly HashSet<Shot> retainedVisualShots=new();
+    private readonly Dictionary<Vector2I,int> impactDensity=new();
+    private float impactIntensity=1;
+    internal static float DirectShotTravel(Shot shot)=>ShotLife/(shot.SourceKind switch
+    {
+        Kind.Infantry=>3f,Kind.Tank or Kind.Turret or Kind.Base=>2.6f,Kind.Hornet=>2.8f,
+        Kind.Kestrel=>1.8f,Kind.Rocket=>1.7f,_=>2.2f
+    });
+    internal static bool HasTravellingImpact(Shot shot)=>!shot.Heal&&!shot.Photon&&!shot.PhotonLink&&shot.From!=shot.To&&
+        shot.SourceKind is not (Kind.PrismTank or Kind.StormConduit)&&!(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil);
+    internal static float VisualShotLifetime(Shot shot)=>ShotLife+(HasTravellingImpact(shot)?shot.SourceKind==Kind.Skyhammer?.12f:DirectShotTravel(shot):0);
+    private void CaptureWeaponFeedback(Simulation world)
+    {
+        if(weaponFeedbackWorld!=world||world.Time<weaponFeedbackTime)
+        {visualShots.Clear();retainedVisualShots.Clear();weaponFeedbackWorld=world;}
+        weaponFeedbackTime=world.Time;
+        while(visualShots.TryPeek(out var oldest)&&world.Time-oldest.At>=VisualShotLifetime(oldest))
+            retainedVisualShots.Remove(visualShots.Dequeue());
+        foreach(var shot in world.Shots)
+        {
+            if(world.Time-shot.At>=VisualShotLifetime(shot)||!retainedVisualShots.Add(shot))continue;
+            visualShots.Enqueue(shot);
+            if(visualShots.Count>256)retainedVisualShots.Remove(visualShots.Dequeue());
+        }
+    }
     private Vector2 ShotMuzzle(Shot shot)
     {
         if(TryOfficeMuzzle(shot,out var officeMuzzle,out _,out _))return officeMuzzle;
@@ -78,17 +109,28 @@ public partial class Main
     }
     // Impact: sparks thrown back along the surface plus a brief hot flash. The spread is derived from the hit
     // position rather than a random source, so a replay and a capture show the same burst.
-    private void DrawImpact(Vector2 at,Color color,float age,float scale,Vector2 incoming)
+    // World launch facts seed the burst, independent of viewport origin and
+    // dimensions; repeated shots at one point can still have distinct spall.
+    private static int ImpactSeed(Shot shot)=>TileHash((int)MathF.Round(shot.To.X*16),(int)MathF.Round(shot.To.Y*16),
+        (int)MathF.Round(shot.At*30)+(int)(shot.SourceKind??Kind.Tank)*31)^TileHash(
+            (int)MathF.Round(shot.From.X*16),(int)MathF.Round(shot.From.Y*16),(int)shot.SourceFaction*17+shot.SourceOfficeSlot);
+    private void DrawImpact(Vector2 at,Color color,float age,float scale,Vector2 incoming,int seed)
     {
         if(age<0)return;
-        float fade=1-age/ShotLife;
+        float fade=(1-age/ShotLife)*impactIntensity;
         if(fade<=0)return;
         bool directional=incoming.LengthSquared()>.001f;
         // Sparks are thrown back along the surface the round came in on, with lengths that differ spark by
         // spark. A burst with no direction (fragmentation, a shell landing) keeps the even star instead.
         var back=directional?-incoming.Normalized():Vector2.Left;
         var side=new Vector2(-back.Y,back.X);
-        int seed=(int)(at.X*3.7f+at.Y*7.1f);
+        // A compact hot bloom decays before the longer spall. Reuse the existing
+        // soft mask and particle budget; the readable core survives budget pressure.
+        if(environmentMask!=null&&age<.07f&&TrySpendSecondaryParticle())
+        {
+            float flash=1-age/.07f;var size=new Vector2(23,14)*scale*(1+age*3);
+            DrawTextureRect(environmentMask,new Rect2(at-size*.5f,size),false,new Color(color,flash*.32f*impactIntensity));
+        }
         for(int spark=0;spark<6;spark++)
         {
             var dir=directional?(back*1.2f+side*EffectArt.Noise(seed+spark,7)*.9f).Normalized()
@@ -105,11 +147,6 @@ public partial class Main
         var kind=shot.SourceKind;
         // Speed is how much of the shot's short life the projectile needs to cross the gap; the rest is the
         // impact. Anything at 1.0 or below would arrive after the simulation has already dropped the shot.
-        float speed=kind switch
-        {
-            Kind.Infantry=>3f,Kind.Tank=>2.6f,Kind.Turret=>2.6f,Kind.Base=>2.6f,
-            Kind.Hornet=>2.8f,Kind.Marauder=>2.2f,Kind.Sentinel=>2.2f,Kind.Kestrel=>1.8f,Kind.Rocket=>1.7f,_=>2.2f
-        };
         var glow=kind switch
         {
             Kind.Infantry=>new Color("ffe9a8"),Kind.Tank=>new Color("ffb659"),Kind.Turret=>new Color("ffb659"),
@@ -117,8 +154,8 @@ public partial class Main
             Kind.Kestrel=>new Color("bfe0ff"),Kind.Rocket=>new Color("ff9a4a"),Kind.Sentinel=>new Color("cfd6dd"),
             _=>new Color("ffe3a0")
         };
-        float travel=Mathf.Min(1,age/ShotLife*speed);
-        float hitAge=age-ShotLife/speed;
+        float travel=Mathf.Min(1,age/DirectShotTravel(shot));
+        float hitAge=age-DirectShotTravel(shot);
         var head=a.Lerp(b,travel);
         // Flak answers where the aircraft is: the shell climbs most of the way and bursts short of the target.
         bool flak=kind==Kind.Sentinel;
@@ -142,8 +179,8 @@ public partial class Main
                 }
                 DrawCircle(burstAt,3*(1-burst),new Color(1,.95f,.8f,(1-burst)*.6f));
             }
-            DrawImpact(b,glow,hitAge,1f,b-a);
-            DrawMuzzleFlash(a,b-a,glow,age,1f);
+            DrawImpact(b,glow,hitAge,1f,b-a,ImpactSeed(shot));
+            if(muzzleVisible)DrawMuzzleFlash(a,b-a,glow,age,1f);
             return;
         }
         // Trail, head, then the mark it leaves behind.
@@ -160,16 +197,21 @@ public partial class Main
                     DrawCircle(at,3.2f+dot*.9f,new Color(.72f,.74f,.76f,.16f*(1-travel)));
                 }
         }
-        DrawCircle(head,kind is Kind.Rocket or Kind.Marauder?3f:2.2f,new Color(glow,.85f));
-        DrawCircle(head,1.2f,new Color(1,1,.94f,.95f));
+        // Once the round hits, the impact owns the light. A permanently bright
+        // projectile head at the endpoint used to flatten the burst's decay.
+        if(travel<1)
+        {
+            DrawCircle(head,kind is Kind.Rocket or Kind.Marauder?3f:2.2f,new Color(glow,.85f));
+            DrawCircle(head,1.2f,new Color(1,1,.94f,.95f));
+        }
         if(muzzleVisible)DrawMuzzleFlash(a,b-a,glow,age,kind==Kind.Rocket?1.2f:1f);
-        DrawImpact(b,glow,hitAge,kind is Kind.Rocket or Kind.Marauder?1.35f:1f,b-a);
+        DrawImpact(b,glow,hitAge,kind is Kind.Rocket or Kind.Marauder?1.35f:kind==Kind.Tank?1.18f:1f,b-a,ImpactSeed(shot));
         // A drone's chin gun and the gunship hit in bursts, so a second and third small strike land with it.
         if((kind is Kind.Hornet or Kind.Marauder)&&hitAge>0)
             for(int extra=0;extra<2;extra++)
             {
                 float offset=(extra==0?1:-1)*5.5f;
-                DrawImpact(b+new Vector2(offset,offset*.4f),glow,hitAge-.03f*extra,.7f,b-a);
+                DrawImpact(b+new Vector2(offset,offset*.4f),glow,hitAge-.03f*extra,.7f,b-a,ImpactSeed(shot)+extra);
             }
     }
     // Strike runs share instant simulation damage, but their authored payloads have
@@ -183,7 +225,7 @@ public partial class Main
             DrawLine(from,to,new Color(beamColor,.25f*fade),7,true);
             DrawLine(from,to,new Color(.9f,.85f,1,fade),2,true);
             DrawMuzzleFlash(from,to-from,beamColor,age,1.4f);
-            DrawImpact(to,beamColor,age,1.8f,to-from);
+            DrawImpact(to,beamColor,age,1.8f,to-from,ImpactSeed(shot));
             return;
         }
         float travel=Mathf.Clamp(age/.12f,0,1);
@@ -196,17 +238,28 @@ public partial class Main
                 DrawLine(At(Mathf.Max(0,travel-.2f)),head,new Color(color,.6f),3,true);
             DrawLine(head-direction*4,head+direction*4,new Color("ded9c9"),4,true);
         }
-        DrawImpact(to,color,age-.12f,2,to-from);
+        DrawImpact(to,color,age-.12f,2,to-from,ImpactSeed(shot));
     }
     private void DrawWeaponFeedback()
     {
-        foreach(var shot in sim.Shots)
+        CaptureWeaponFeedback(sim);impactDensity.Clear();
+        foreach(var shot in visualShots)
+        {
+            if(!ViewerVisible(shot.From)||!ViewerVisible(shot.To)||sim.Time-shot.At<DirectShotTravel(shot))continue;
+            var key=new Vector2I(Mathf.FloorToInt(shot.To.X*2),Mathf.FloorToInt(shot.To.Y*2));
+            impactDensity[key]=impactDensity.GetValueOrDefault(key)+1;
+        }
+        foreach(var shot in visualShots)
         {
             // The storm draws its own bolts from the strike record, so its bookkeeping shot is not a tracer.
             if(shot.SourceKind==Kind.StormConduit)continue;
             if(!ViewerVisible(shot.From)||!ViewerVisible(shot.To))continue;
             float age=sim.Time-shot.At;
-            if(age<0||age>=ShotLife)continue;
+            if(age<0||age>=VisualShotLifetime(shot))continue;
+            var key=new Vector2I(Mathf.FloorToInt(shot.To.X*2),Mathf.FloorToInt(shot.To.Y*2));
+            // Bound the aggregate brightness at one landing point, even for a
+            // very large salvo; individual muzzle reports and trails stay readable.
+            impactIntensity=Math.Min(1,2f/Math.Max(1,impactDensity.GetValueOrDefault(key)));
             var a=ShotMuzzle(shot);
             var b=ShotImpact(shot);
             if(TryOfficeMuzzle(shot,out _,out bool front,out var officeItem)&&!front)
@@ -272,7 +325,7 @@ public partial class Main
                         DrawLine(b+direction*(3+age*12),b+direction*(7+age*24),new Color(1,.7f,.25f,fade),1.3f,true);
                     }
                 }
-                DrawImpact(b,new Color("fff0b0"),age,1f,Vector2.Zero);
+                DrawImpact(b,new Color("fff0b0"),age,1f,Vector2.Zero,ImpactSeed(shot));
                 continue;
             }
             if(shot.SourceKind==Kind.Skyhammer)DrawStrikeShot(shot,a,b,age);

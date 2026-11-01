@@ -19,6 +19,9 @@ public partial class Main
         {
             var options=new RenderAuditOptions(OS.GetCmdlineUserArgs());
             StartAirControlsFixture();SetProcess(false);pauseWhenUnfocused=false;
+            // Terrain captures freeze through SetProcess, not the visible pause
+            // overlay; both old/new surface samples must expose the same battlefield.
+            if(options.TerrainMap>=0){paused=false;terrainComparisonCapture=true;}
             var (photon,cruise,pointDefense,naval)=PrepareCameraAuditFixtures(options);
             bool nativeResolution=options.NativeResolution,performance=options.Performance;
             // macOS may finish the launch fullscreen transition after _Ready.
@@ -1333,29 +1336,29 @@ public partial class Main
         var goal=new Vector2(8,8);
         _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=false});
-        if(commandFeedbackUntil<=sim.Time||commandFeedbackAttack||commandFeedbackPosition.DistanceTo(goal)>.01f||tank.Action!="move")throw new Exception("Move input did not confirm destination");
+        if(commandFeedbackUntil<=CommandFeedbackNow||commandFeedbackAttack||commandFeedbackPosition.DistanceTo(goal)>.01f||tank.Action!="move")throw new Exception("Move input did not confirm destination");
         sim.Time+=.25f;await Capture("command-move");
         var enemy=sim.Spawn(1,Kind.Infantry,new Vector2(9,10));sim.RefreshVision();
         _UnhandledInput(new InputEventMouseButton{Position=UnitScreen(enemy),ButtonIndex=MouseButton.Right,Pressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=UnitScreen(enemy),ButtonIndex=MouseButton.Right,Pressed=false});
         if(!commandFeedbackAttack||commandFeedbackPosition!=enemy.Position||tank.Target!=enemy.Id)throw new Exception("Attack input did not confirm target");
         sim.Time+=.25f;await Capture("command-attack");
-        float expiry=commandFeedbackUntil;selected.Clear();
+        double expiry=commandFeedbackUntil;selected.Clear();
         _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=Project(goal),ButtonIndex=MouseButton.Right,Pressed=false});
-        if(commandFeedbackUntil!=expiry||commandRejection!=Loc.T("Select units first")||commandRejectionUntil<=sim.Time)
+        if(commandFeedbackUntil!=expiry||commandRejection!=Loc.T("Select units first")||commandRejectionUntil<=CommandFeedbackNow)
             throw new Exception("Empty selection did not show local rejection");
-        sim.Time=expiry+.1f;await Capture("command-expired");
+        await ToSignal(GetTree().CreateTimer(1.6),SceneTreeTimer.SignalName.Timeout);await Capture("command-expired");
         var emptyOre=sim.Ores[0];emptyOre.Amount=0;
         var miner=sim.Spawn(0,Kind.Harvester,emptyOre.Position+Vector2.Right);sim.RefreshVision();selected.Add(miner.Id);
         camera.Offset+=battleCenter-Project(emptyOre.Position);
         _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=Project(emptyOre.Position),ButtonIndex=MouseButton.Right,Pressed=false});
-        if(commandFeedbackUntil!=expiry||miner.Action!="hold"||commandRejectionUntil<=sim.Time)
+        if(commandFeedbackUntil!=expiry||miner.Action!="hold"||commandRejectionUntil<=CommandFeedbackNow)
             throw new Exception("Rejected mining order did not show local rejection");
         selected.Clear();selected.Add(tank.Id);sim.Order(tank,"move",-1,new Vector2(13,10),"Queue audit leg",true);
         for(int n=0;n<Simulation.MaxQueuedOrders;n++)sim.Order(tank,"move",-1,new Vector2(11+n%2,10),"Queue audit",true,true);
-        var queuedGoal=new Vector2(10,10);float beforeFull=commandFeedbackUntil;
+        var queuedGoal=new Vector2(10,10);double beforeFull=commandFeedbackUntil;
         _UnhandledInput(new InputEventMouseButton{Position=Project(queuedGoal),ButtonIndex=MouseButton.Right,Pressed=true,ShiftPressed=true});
         _UnhandledInput(new InputEventMouseButton{Position=Project(queuedGoal),ButtonIndex=MouseButton.Right,Pressed=false,ShiftPressed=true});
         if(tank.Orders.Count!=Simulation.MaxQueuedOrders||commandFeedbackUntil!=beforeFull||commandRejection!=Loc.T("Order queue full (8)"))

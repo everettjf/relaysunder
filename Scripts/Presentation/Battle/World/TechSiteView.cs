@@ -122,7 +122,7 @@ public partial class Main
         if(accepted>0)
         {
             lastEvent=Loc.F(target.Repair?"{0} engineers sent to repair.":"{0} engineers sent to capture.",accepted);
-            commandFeedbackPosition=target.Goal;commandFeedbackAttack=false;commandFeedbackUntil=sim.Time+1;
+            ShowCommandAcceptance(target.Goal,false,accepted);
             PlayUnitAcknowledgement("order");
         }
         return remaining;

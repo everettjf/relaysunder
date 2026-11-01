@@ -17,6 +17,11 @@ public partial class Main
     }
     private void OnFocusLost()
     {
+        // Clear held gestures immediately, including native popup transfers. A release
+        // delivered to another window must never complete a stale order on return.
+        dragging=false;panningBattle=false;CancelRightButtonGesture();
+        minimapDragging=minimapRightHeld=swallowRightRelease=false;
+        lastLeftClickUnit=-1;lastLeftClickAt=0;keyScrollHeld=0;
         if(openingQuitDialog)return;
         Callable.From(CheckBattleMenuFocus).CallDeferred();
     }

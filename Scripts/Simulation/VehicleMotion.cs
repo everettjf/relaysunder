@@ -1,4 +1,4 @@
-// VehicleMotion.cs — 规则 revision 31 的车辆运动学：地面车辆按种类转向速率转动车体，急转先原地调头，再沿短加速斜坡提速。
+// VehicleMotion.cs — 独立拥堵恢复选项和规则 revision 31 的车辆运动学：地面车辆按种类转向速率转动车体，急转先原地调头，再沿短加速斜坡提速。
 // 学习顺序：Scripts/Simulation.cs（TickUnitMovement）→ Scripts/Simulation/RuleCapabilities.cs → 当前文件。
 // 使用方式：TickUnitMovement 在每个移动步调用 TurnHull；Throttle 保存在 Unit 并随 VehicleTurning 参与哈希。步兵、飞机与舰船不经过这里。
 // 阅读入口：TurnsLikeVehicle、TurnRate、TurnHull。
@@ -15,6 +15,8 @@ namespace SignalFront;
 // does the vehicle drive off. The ramp is short: it reads as mass, not as sluggishness.
 public sealed partial class Simulation
 {
+    /// <summary>新对局的地面拥堵恢复版本；旧存档缺省 false，恢复时不能自动启用。游戏线程持有，随快照和哈希保存。</summary>
+    public bool SurfaceMovementRecovery { get; set; }
     // Sharper than this, a vehicle pivots in place before driving; gentler turns are steered through.
     internal const float TurnInPlaceAngle=MathF.PI/4;
     // Seconds from standstill to full speed.

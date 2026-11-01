@@ -57,8 +57,11 @@ public static class ReplayIO
         }
         payload.Append(log.InitialSnapshot).Append('|').Append(log.MapIndex).Append('|').Append(log.HybridRuleLayer).Append('|');
         foreach(var entry in log.Entries)
+        {
             payload.Append(entry.Tick).Append(',').Append(entry.UnitId).Append(',').Append(entry.Action).Append(',')
                    .Append(entry.Target).Append(',').Append(entry.GoalX.ToString("R")).Append(',').Append(entry.GoalY.ToString("R")).Append(';');
+            if(entry.FormationAnchor is {} anchor)payload.Append("area:").Append(anchor.X.ToString("R")).Append(',').Append(anchor.Y.ToString("R")).Append(';');
+        }
         payload.Append('|');
         foreach(var sample in log.Hashes)payload.Append(sample.Tick).Append(':').Append(sample.Hash.ToString("x16")).Append(';');
         using var sha=System.Security.Cryptography.SHA256.Create();

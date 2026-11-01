@@ -430,7 +430,10 @@ public sealed partial class Simulation
             {
                 var near=FindPath(u.Position,u.Goal,partial:true,traffic:u);
                 var end=near.Count>0?near[^1]:u.Position;
-                if(end.DistanceTo(u.Goal)<=SettleDistance){u.Path=near;u.Goal=end;}
+                if(end.DistanceTo(u.Goal)<=SettleDistance&&(!Rules.SurfaceRecovery||PathStepClear(end,u.Goal,u.Seaborne)))
+                {
+                    u.Path=near;u.Goal=end;
+                }
             }
         }
         else u.Path=u.Seaborne?FindPath(u.Position,u.Goal,true):u.Airborne?(InAirBounds(u.Goal)?new(){u.Goal}:new()):

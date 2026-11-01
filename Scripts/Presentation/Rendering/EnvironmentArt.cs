@@ -36,6 +36,9 @@ public partial class Main
     private bool RainWeatherActive=>rainEnvironment&&!legacyEnvironment&&CoastalCityAtmosphere;
     private void LoadEnvironmentArt()
     {
+#if DIAGNOSTICS
+        refinedSurfaceDetails=!OS.GetCmdlineUserArgs().Contains("--legacy-surface-detail");
+#endif
         LoadLandscapeArt();
         environmentAtlas=GD.Load<Texture2D>("res://Assets/Terrain/Environment/modules.png");
         environmentMask=GD.Load<Texture2D>("res://Assets/Terrain/Environment/blend-mask.png");

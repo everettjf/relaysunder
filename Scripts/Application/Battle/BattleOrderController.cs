@@ -73,7 +73,7 @@ internal sealed class BattleOrderController(Simulation world,IBattleCommands com
             if(target==null&&!formation.ContainsKey(unit.Id)){unreachable++;continue;}
             var goal=target!=null?point:formation[unit.Id];
             if(commands.Execute(new PlayerUnitOrder(owner,unit.Id,target!=null&&unit.Armed?UnitAction.Attack:attackMove?UnitAction.Advance:UnitAction.Move,
-                target?.Id??-1,target?.Position??goal,queued?"Queued player order":"Player objective / Q returns AI control",queued),out _))accepted++;
+                target?.Id??-1,target?.Position??goal,queued?"Queued player order":"Player objective / Q returns AI control",queued,world.SurfaceMovementRecovery&&movers.Length>1&&target==null&&!queued&&!attackMove?point:null),out _))accepted++;
             else if(queued&&unit.Orders.Count>=Simulation.MaxQueuedOrders)queueFull=true;
             else unreachable++;
         }

@@ -19,6 +19,18 @@ public partial class Main
     // Run before resources and UI exist. Keep flag precedence stable for existing scripts.
     private bool TryRunPreloadDiagnostics()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--formation-command-audit"))
+        {
+            SetProcess(false);
+            try{MovementRecoveryTests.CommandBenchmark();GetTree().Quit();}
+            catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}return true;
+        }
+        if(OS.GetCmdlineUserArgs().Contains("--movement-recovery-audit"))
+        {
+            SetProcess(false);
+            try{MovementRecoveryTests.Run((ok,name)=>{if(!ok)throw new Exception(name);GD.Print("PASS "+name);});GD.Print("MOVEMENT_RECOVERY_OK");GetTree().Quit();}
+            catch(Exception error){GD.PrintErr(error);GetTree().Quit(1);}return true;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--brand-data-audit"))
         {
             SetProcess(false);
@@ -91,6 +103,9 @@ public partial class Main
     // These fixtures need the initialized UI and renderer.
     private bool TryRunLoadedDiagnostics()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--combat-polish-audit")){SetProcess(false);_=AuditCombatPolish();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--movement-controls-fixture")){_=StartMovementControlsFixture();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--input-feel-audit")||OS.GetCmdlineUserArgs().Contains("--input-feel-demo")){SetProcess(false);_=AuditInputFeel();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--office-controls-fixture")){_=StartOfficeControlsFixture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--resource-review")){SetProcess(false);_=ReviewResources();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--jev-live-audit")||OS.GetCmdlineUserArgs().Contains("--jev-ui-audit")){SetProcess(false);_=AuditJev(OS.GetCmdlineUserArgs().Contains("--jev-live-audit"));return true;}
@@ -151,7 +166,7 @@ public partial class Main
             try
             {
                 models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);StartMatch();
-                AuditShellWarningVisibility();AuditParticipantCoreAlerts();AuditPowerAudio();AuditUnitAcknowledgements();AuditViewerAudio();AuditAudioPriority();QuitWithAudio();
+                AuditShellWarningVisibility();AuditParticipantCoreAlerts();AuditPowerAudio();AuditUnitAcknowledgements();AuditViewerAudio();AuditCombatAudioVariations();AuditAudioPriority();QuitWithAudio();
             }
             catch(Exception error){GD.PrintErr("AUDIO_FEEDBACK_FAILED "+error);QuitWithAudio(1);}
             return true;

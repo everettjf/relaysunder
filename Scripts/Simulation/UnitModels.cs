@@ -35,6 +35,10 @@ public sealed class Unit
     [System.Text.Json.Serialization.JsonIgnore] public float LastVisualDeliveryAt=float.NegativeInfinity;
     [System.Text.Json.Serialization.JsonIgnore] public float SchedulingStartedAt;
     public Vector2 Position, Goal, Rally, Facing = Vector2.Right;
+    // Original player area goal, separate from the assigned slot. Null for old/queued/AI orders.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Vector2? FormationAnchor;
+    // Continuous blocked seconds near the area goal; reset by replacement orders, saved and hashed.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public float FormationWait;
     public float Deployed, PhotonCharge;
     // -1 means no target; office revision 7 reserves -(office ID + 1) for scenery charge targets.
     public int PrismTarget=-1;

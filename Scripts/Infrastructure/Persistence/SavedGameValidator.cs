@@ -235,6 +235,8 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
                     || u.RetreatUntil < 0
                     || !Point(u.Position)
                     || !Point(u.Goal)
+                    || u.FormationAnchor is {} anchor && !Point(anchor)
+                    || !Fin(u.FormationWait) || u.FormationWait<0
                     || !Point(u.Rally)
                     || !Point(u.Facing)
                     || !Fin(u.Hp)

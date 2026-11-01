@@ -1,4 +1,4 @@
-// AudioFeedback.cs — 把可见战斗事件与玩家操作转成音效，并处理离局与退出前的录制保存。
+// AudioFeedback.cs — 合成并轮换战斗音效、调度命中层与玩家反馈，按族群冷却和优先级混音。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
 // 阅读入口：ShotCue、Voice、Pcm、HandleSystemQuit。
@@ -12,6 +12,13 @@ namespace SignalFront;
 /// <summary>生成战斗反馈所需的 PCM 音频采样。</summary>
 public static class SoundSynthesis
 {
+    public const int CombatVariants=4;
+    public static readonly string[] CombatCues={"shot","impact","photon","airshot","cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big",
+        "impact_metal","impact_earth","impact_energy","ricochet","air_burst","building_collapse"};
+    // Distinct landing layers are presentation events, never a second damage event.
+    public static string? ImpactCue(Shot shot)=>shot.Heal||shot.PhotonLink||shot.From==shot.To||shot.SourceKind==Kind.StormConduit?null:
+        shot.Photon||shot.SourceKind==Kind.PrismTank?"impact_energy":shot.ToAir?"air_burst":
+        shot.SourceKind==Kind.Rocket?"impact_earth":shot.SourceKind is Kind.Infantry or Kind.Hornet?"ricochet":"impact_metal";
     // Weapon fire is separated by the shooter's kind so a rifle crack, a tank cannon, a rocket
     // launch, a siege report, an anti-air burst and a point-defence tick all sound different.
     public static string? ShotCue(Shot shot)
@@ -57,6 +64,12 @@ public static class SoundSynthesis
         "impact"=>(.25f,90f,-.2f,.6f,.001f,2.6f),
         "explosion"=>(.40f,70f,-.3f,.75f,.001f,2.2f),
         "explosion_big"=>(.85f,48f,-.35f,.8f,.002f,1.8f),
+        "impact_metal"=>(.30f,460f,-.65f,.68f,.001f,3.4f),
+        "impact_earth"=>(.42f,82f,-.4f,.83f,.002f,2.3f),
+        "impact_energy"=>(.29f,1350f,-.7f,.16f,.002f,2.1f),
+        "ricochet"=>(.16f,2100f,-.8f,.44f,.001f,3.1f),
+        "air_burst"=>(.26f,190f,-.5f,.88f,.001f,2.5f),
+        "building_collapse"=>(1.10f,58f,-.55f,.86f,.008f,1.9f),
         "photon"=>(.24f,980f,.05f,.04f,.003f,2f),
         "repair"=>(.16f,600f,.2f,.02f,.004f,1.8f),
         "airshot"=>(.09f,210f,-.2f,.8f,.002f,2.4f),
@@ -65,8 +78,9 @@ public static class SoundSynthesis
         "defeat"=>(.65f,190f,-.5f,.04f,.01f,1.4f),
         _=>(.12f,300f,0f,.3f,.004f,2f)
     };
-    public static byte[] Pcm(string cue)
+    public static byte[] Pcm(string cue,int variant=0)
     {
+        if(variant<0||variant>=CombatVariants)throw new ArgumentOutOfRangeException(nameof(variant));
         const int rate=22050;
         var voice=Voice(cue);
         // Original nonverbal acknowledgement motifs: two pitch variants per role/action.
@@ -78,7 +92,8 @@ public static class SoundSynthesis
             float sweep=parts[2] switch{"select"=>.08f,"move"=>.35f,"attack"=>-.15f,"order"=>0f,_=>-.55f};
             voice=(.19f,frequency*(parts[3]=="1"?1.12f:1),sweep,.035f,.008f,1.7f);
         }
-        int count=(int)(rate*voice.Duration);var bytes=new byte[count*2];var random=new Random(41);
+        if(variant>0)voice=(voice.Duration,voice.Frequency*(variant switch{1=>.91f,2=>1.06f,_=>1.14f}),voice.Sweep*(1+variant*.08f),Math.Min(.95f,voice.Noise+variant*.025f),voice.Attack,voice.Decay+variant*.12f);
+        int count=(int)(rate*voice.Duration);var bytes=new byte[count*2];var random=new Random(41+variant*7919);
         for(int i=0;i<count;i++)
         {
             float t=(float)i/rate,progress=t/voice.Duration;
@@ -89,6 +104,11 @@ public static class SoundSynthesis
             if(cue=="photon")wave=wave*.65f+MathF.Sin(Mathf.Tau*pitch*2.01f*t)*.2f;
             if(cue=="repair")wave=(wave+MathF.Sin(Mathf.Tau*pitch*1.5f*t))*.22f;
             if(voice.Noise>0)wave=wave*(1-voice.Noise)+((float)random.NextDouble()*2-1)*voice.Noise;
+            // Original metallic rings, earth rumble and falling debris layers.
+            // Fixed seeds provide auditionable variants without simulation RNG.
+            if(cue is "impact_metal" or "ricochet")wave=wave*.65f+MathF.Sin(Mathf.Tau*(voice.Frequency*2.73f)*t)*MathF.Exp(-t*28)*.28f;
+            if(cue is "impact_earth" or "building_collapse")wave=wave*.75f+MathF.Sin(Mathf.Tau*43*t)*.22f+MathF.Sin(Mathf.Tau*113*t)*MathF.Exp(-t*5)*.12f;
+            if(cue=="impact_energy")wave=wave*.7f+MathF.Sin(Mathf.Tau*voice.Frequency*1.51f*t)*.23f;
             float envelope=MathF.Min(1,t/voice.Attack)*MathF.Pow(1-progress,voice.Decay);
             short sample=(short)(wave*envelope*8500);bytes[i*2]=(byte)(sample&255);bytes[i*2+1]=(byte)((sample>>8)&255);
         }
@@ -99,6 +119,8 @@ public static class SoundSynthesis
 public partial class Main
 {
     private readonly Dictionary<string,AudioStream> cues=new();
+    private readonly Dictionary<string,int> combatVariantNext=new();
+    private readonly List<Shot> pendingImpactAudio=new();
     private readonly List<AudioStreamPlayer> voices=new();
     private readonly Dictionary<AudioStreamPlayer,int> voicePriorities=new();
     private const int CriticalAudioPriority=3,ResultAudioPriority=4;
@@ -225,6 +247,9 @@ public partial class Main
         foreach(string cue in new[]{"click","ready","warning","power_low","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
             cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+        foreach(string cue in SoundSynthesis.CombatCues)
+            for(int variant=0;variant<SoundSynthesis.CombatVariants;variant++)
+                if(variant>0||!cues.ContainsKey(cue))cues[variant==0?cue:$"{cue}_v{variant}"]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue,variant)};
         // Unit voices: radio chatter per family, action and variant; announcer phrases per event. A recorded file
         // under Assets/Audio/Voice/ with the same cue name takes precedence over the synthesized line.
         foreach(string family in VoiceSynthesis.Families)
@@ -252,12 +277,13 @@ public partial class Main
         double now=Time.GetTicksMsec()/1000.0;
         double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,
             "photon"=>.08,"repair"=>.12,"rocket"=>.09,"naval"=>.09,"arty"=>.1,
-            "incoming"=>.25,"missile"=>.3,"explosion"=>.08,"explosion_big"=>.18,_=>0};
+            "incoming"=>.25,"missile"=>.3,"shot"=>.06,"impact"=>.08,"explosion"=>.08,"explosion_big" or "building_collapse"=>.18,"click"=>.06,
+            "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst"=>.09,_=>0};
         if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return false;
         // Critical system alerts must preempt even heavy combat. Results remain
         // above those alerts; callers can still lower ordinary event priority.
         int priority=priorityOverride??(cue switch{"victory" or "defeat"=>ResultAudioPriority,"warning" or "power_low"=>CriticalAudioPriority,
-            "incoming" or "explosion_big"=>2,"click" or "ready" or "explosion"=>1,_=>0});
+            "incoming" or "explosion_big" or "building_collapse"=>2,"click" or "ready" or "explosion"=>1,_=>0});
         var voice=voices.FirstOrDefault(v=>!v.Playing);
         if(voice==null)
         {
@@ -267,11 +293,26 @@ public partial class Main
             voice.Stop();
         }
         voicePriorities[voice]=priority;
-        voice.Stream=stream;voice.VolumeDb=Mathf.LinearToDb(effectsVolume);voice.Play();
+        if(Array.IndexOf(SoundSynthesis.CombatCues,cue)>=0)
+        {
+            int variant=combatVariantNext.GetValueOrDefault(cue)%SoundSynthesis.CombatVariants;
+            stream=cues[variant==0?cue:$"{cue}_v{variant}"];combatVariantNext[cue]=variant+1;
+        }
+        float gain=cue is "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst"?.55f:1;
+        voice.Stream=stream;voice.VolumeDb=Mathf.LinearToDb(effectsVolume*gain);voice.Play();
         // Only accepted playback starts the interval. A saturated low-priority
         // attempt must not silence the next audible opportunity.
         if(spacing>0)cueNextAt[cue]=now+spacing;
         return true;
+    }
+    // Routing audits compare cue families, since successful playback rotates
+    // variants while priority and cooldown still belong to the canonical cue.
+    private bool MatchesCue(AudioStream? stream,string cue)
+    {
+        if(cues.TryGetValue(cue,out var primary)&&stream==primary)return true;
+        for(int variant=1;variant<SoundSynthesis.CombatVariants;variant++)
+            if(cues.TryGetValue($"{cue}_v{variant}",out var alternate)&&stream==alternate)return true;
+        return false;
     }
     // Game-thread lifecycle reset: old-world/old-view sounds and cooldowns cannot
     // survive a menu transition or suppress feedback in the next session.
@@ -279,6 +320,7 @@ public partial class Main
     {
         foreach(var voice in voices)voice.Stop();
         voicePriorities.Clear();cueNextAt.Clear();
+        combatVariantNext.Clear();pendingImpactAudio.Clear();
         acknowledgementNextAt=0;acknowledgementVariant=0;
         observedPowerLow=null;powerAlertPending=false;nextPowerAlertAt=0;
         heardShots.Clear();heardShells.Clear();previousShells.Clear();impactScratch.Clear();heardDestructions.Clear();
@@ -291,7 +333,8 @@ public partial class Main
     {
         if(!running||sim.Finished||BattleSuspended||IsParticipantSpectator||replayUi.Session!=null)return;
         double now=Time.GetTicksMsec()/1000.0;
-        if(now<acknowledgementNextAt)return;
+        // Rapid orders retain a short confirmation without layering spoken lines.
+        if(now<acknowledgementNextAt){PlayCue("click",1);return;}
         var members=battle.Queries.SelectedUnits(LocalOwner,selected,mobileOnly:true);
         if(members.Length==0&&action!="reject")return;
         var kind=members.OrderBy(u=>u.Id).FirstOrDefault().Kind;
@@ -355,7 +398,21 @@ public partial class Main
         UpdatePowerAudio();
         // The announcer already spoke for this change (unit ready, construction complete): no second chime.
         if(sim.Notice!=heardNotice){heardNotice=sim.Notice;if(Time.GetTicksMsec()/1000.0-announcementPlayedAt>.5)PlayCue("ready");}
-        foreach(var shot in sim.Shots)if(heardShots.Add(shot)&&ViewerVisible(shot.From)&&ViewerVisible(shot.To)&&SoundSynthesis.ShotCue(shot) is { } cue)PlayCue(cue,0);
+        foreach(var shot in sim.Shots)
+            if(heardShots.Add(shot)&&ViewerVisible(shot.From)&&ViewerVisible(shot.To))
+            {
+                if(SoundSynthesis.ShotCue(shot) is {} cue)PlayCue(cue,0);
+                if(!mutedAudio&&effectsVolume>0&&SoundSynthesis.ImpactCue(shot)!=null&&pendingImpactAudio.Count<128)pendingImpactAudio.Add(shot);
+            }
+        for(int i=pendingImpactAudio.Count-1;i>=0;i--)
+        {
+            var shot=pendingImpactAudio[i];
+            float delay=HasTravellingImpact(shot)?shot.SourceKind==Kind.Skyhammer?.12f:DirectShotTravel(shot):0;
+            if(sim.Time<shot.At+delay)continue;
+            pendingImpactAudio.RemoveAt(i);
+            // Muted/hidden/late events are consumed; they never replay as a backlog.
+            if(sim.Time-shot.At<.5f&&ViewerVisible(shot.To)&&SoundSynthesis.ImpactCue(shot) is {} cue)PlayCue(cue,0);
+        }
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself
         // is reported when the tracked shell leaves the world.
@@ -376,7 +433,7 @@ public partial class Main
             previousShells.Remove(shell);
             if(sim.Time>=shell.Impact-.1f&&ViewerVisible(shell.To))PlayCue(shell.CruiseMissile?"explosion_big":"explosion",shell.CruiseMissile?2:1);
         }
-        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&ViewerWitnessed(effect))PlayCue(effect.Building&&effect.Kind!=Kind.Wall?"explosion_big":"explosion",effect.Building&&effect.Kind!=Kind.Wall?2:1);
+        foreach(var effect in sim.Destructions)if(heardDestructions.Add(effect)&&ViewerWitnessed(effect))PlayCue(effect.Building&&effect.Kind!=Kind.Wall?"building_collapse":"explosion",effect.Building&&effect.Kind!=Kind.Wall?2:1);
         heardDestructions.IntersectWith(sim.Destructions);
         heardShots.IntersectWith(sim.Shots);heardShells.IntersectWith(sim.Shells);
     }

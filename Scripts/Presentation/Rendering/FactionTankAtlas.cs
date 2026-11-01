@@ -87,13 +87,19 @@ public partial class Main
         turretFacing=Vector2.FromAngle(TankDirectionIndex(turretFacing,atlas.Directions)*Mathf.Tau/atlas.Directions);
         return (hullFacing,turretFacing);
     }
+    // Fast kick followed by a softer return; drawing and hit testing share it.
+    private static float TankRecoil(float age)
+    {
+        float remaining=1-Mathf.Clamp(age/.20f,0,1);
+        return 1.8f*remaining*remaining;
+    }
     private bool FactionTankHit(Unit unit,Vector2 point)
     {
         if(unit.Kind!=Kind.Tank||!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         var (hull,turret)=TankHeadings(unit,atlas);
         var local=(point-UnitScreen(unit))/camera.Zoom;
         float hover=TankHover(unit.Faction,unit.Position,sim.Time);
-        float recoil=Mathf.Clamp(1-(sim.Time-unit.LastVisualShotAt)/.16f,0,1)*1.5f;
+        float recoil=TankRecoil(sim.Time-unit.LastVisualShotAt);
         return TankLayerHit(atlas,atlas.Hull,hull,local-new Vector2(0,-hover))||
             TankLayerHit(atlas,atlas.Turret,turret,local+TankArtPoint(turret,recoil,0)-new Vector2(0,-hover));
     }
@@ -138,7 +144,9 @@ public partial class Main
     {
         if(!factionTankAtlasEnabled||!factionTankAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         tankArtDrawCount++;
-        bool moving=unit.Path.Count>0;
+        // A queued route is not physical motion: blocked tanks must not spin
+        // their decorative tread highlights while their hull remains stationary.
+        bool moving=unitPoses.IsDisplacing(unit);
         var (hullFacing,turretFacing)=TankHeadings(unit,atlas);
         void Layer(Texture2D texture,Vector2 heading,Vector2 offset)
         {
@@ -154,11 +162,11 @@ public partial class Main
             DrawLine(position+TankArtPoint(hullFacing,-10,side*10,7+hover),position+TankArtPoint(hullFacing,-3,side*10,7+hover),owner,1.7f,true);
             if(moving&&unit.Faction!=Faction.Resonance)
             {
-                float tread=(sim.Time*unit.Speed*10)%5;
+                float tread=(unitPoses.TravelDistance(unit)*10)%5;
                 DrawLine(position+TankArtPoint(hullFacing,-9+tread,side*12,2),position+TankArtPoint(hullFacing,-7+tread,side*12,2),new Color("b8b9b5"),1,true);
             }
         }
-        float recoil=Mathf.Clamp(1-(sim.Time-unit.LastVisualShotAt)/.16f,0,1)*1.5f;
+        float recoil=TankRecoil(sim.Time-unit.LastVisualShotAt);
         Layer(atlas.Turret,turretFacing,-TankArtPoint(turretFacing,recoil,0)+new Vector2(0,-hover));
         DrawLine(position+TankArtPoint(turretFacing,-4,-3,12+hover),position+TankArtPoint(turretFacing,-4,3,12+hover),owner,2,true);
         return true;
