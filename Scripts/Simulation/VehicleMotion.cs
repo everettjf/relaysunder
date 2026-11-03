@@ -17,6 +17,8 @@ public sealed partial class Simulation
 {
     /// <summary>新对局的地面拥堵恢复版本；旧存档缺省 false，恢复时不能自动启用。游戏线程持有，随快照和哈希保存。</summary>
     public bool SurfaceMovementRecovery { get; set; }
+    /// <summary>新对局的软体间距：步兵、矿车和医疗车与其他地面单位只允许适度重叠。旧存档缺省 false；游戏线程持有，随快照和哈希保存。</summary>
+    public bool SoftBodySpacing { get; set; }
     // Sharper than this, a vehicle pivots in place before driving; gentler turns are steered through.
     internal const float TurnInPlaceAngle=MathF.PI/4;
     // Seconds from standstill to full speed.

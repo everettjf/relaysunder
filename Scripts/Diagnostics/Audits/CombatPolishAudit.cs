@@ -20,8 +20,12 @@ public partial class Main
             sim.Spawn(0,Kind.Base,new(8,8));sim.Spawn(1,Kind.Base,new(30,30));
             var shooter=sim.Spawn(0,Kind.Tank,new(16,20));var victim=sim.Spawn(1,Kind.Tank,new(20,20));
             victim.Cooldown=1000;sim.RefreshVision();selected.Clear();selected.Add(shooter.Id);
-            GetWindow().Mode=Window.ModeEnum.Windowed;GetWindow().ContentScaleSize=new(1280,800);GetWindow().ContentScaleFactor=1;GetWindow().Size=new(1280,800);
-            await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);
+            // macOS starts this project fullscreen and finishes that transition after _Ready; a plain mode
+            // assignment was overtaken by it and the crops were taken from a 3840x2160 frame. Wait for the
+            // settled windowed mode, then require the frame size the crop coordinates assume.
+            await WaitForWindowMode(Window.ModeEnum.Windowed);
+            GetWindow().ContentScaleSize=new(1280,800);GetWindow().ContentScaleFactor=1;
+            await SettleWindowSize(new(1280,800));
             camera.Zoom=2;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(new(19,20));
             string folder=ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--capture-dir="))?["--capture-dir=".Length..]??"res://.build-cache/combat-polish");
             Directory.CreateDirectory(folder);
@@ -68,8 +72,8 @@ public partial class Main
             a.SavePng(Path.Combine(folder,"impact-pan-before.png"));b.SavePng(Path.Combine(folder,"impact-pan-after.png"));
             GD.Print($"COMBAT_PAN changed={changed} pixels={crop.Size.X*crop.Size.Y}");
             if(changed>crop.Size.X*crop.Size.Y*.03f)throw new Exception("Impact changes shape when camera pans");
-            GetWindow().ContentScaleSize=new(1600,900);GetWindow().Size=new(1600,900);
-            await ToSignal(GetTree().CreateTimer(.5),SceneTreeTimer.SignalName.Timeout);
+            GetWindow().ContentScaleSize=new(1600,900);
+            await SettleWindowSize(new(1600,900));
             camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(new(19,20));await Frame();await Frame();
             using var resized=GetViewport().GetTexture().GetImage();
             var resizedAt=(Vector2I)ShotImpact(stableShot);using var c=resized.GetRegion(new Rect2I(resizedAt-new Vector2I(48,40),crop.Size));
@@ -86,5 +90,19 @@ public partial class Main
             GD.Print("COMBAT_POLISH_OK five weapon families, seven phases, retired-shot tails, stable camera-pan impact and recoil settle");QuitWithAudio();
         }
         catch(Exception error){GD.PrintErr(error);QuitWithAudio(1);}
+    }
+    // Requests a window size until the frame the audit reads back has exactly that size; captures are
+    // compared by pixel offset, so any stretch between canvas and frame would invalidate the comparison.
+    private async Task SettleWindowSize(Vector2I size)
+    {
+        for(int attempt=0;attempt<20;attempt++)
+        {
+            GetWindow().Size=size;
+            await ToSignal(GetTree().CreateTimer(.25),SceneTreeTimer.SignalName.Timeout);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            using var frame=GetViewport().GetTexture().GetImage();
+            if(GetWindow().Mode==Window.ModeEnum.Windowed&&frame.GetSize()==size)return;
+        }
+        throw new Exception($"Combat polish audit could not settle a {size} frame: window {GetWindow().Size}, mode {GetWindow().Mode}");
     }
 }

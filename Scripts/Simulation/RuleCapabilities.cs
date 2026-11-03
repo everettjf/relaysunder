@@ -11,10 +11,12 @@ namespace SignalFront;
 // since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks, vehicle
 // turning and structure footprints); the computer's AI,
 // economy-planning and technology revisions keep the world's own number.
-internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false)
+internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false,bool SoftBodySpacing=false)
 {
     // An independently persisted opt-in keeps pre-existing ModernControls replays unchanged.
     public bool SurfaceRecovery => SurfaceMovementRecovery;
+    // Infantry, harvesters and medics keep most of their body clear of vehicles (see Crowding.SoftSpacing).
+    public bool BodySpacing => SoftBodySpacing;
     public bool RadialConstruction => Revision >= 1;
     public bool ParticipantDirector => Revision >= 2;
     public bool SignalTechnology => Revision >= 3;
@@ -86,7 +88,7 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
-    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery);
+    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery,SoftBodySpacing);
     /// <summary>Quick skirmishes started from this version use the current control and movement rules
     /// (production spacing through revision 24) without adopting the participant AI revisions. Saved and replayed.</summary>
     public bool ModernControls { get; set; }

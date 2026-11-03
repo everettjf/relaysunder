@@ -128,6 +128,12 @@ public sealed partial class Simulation
         System.Array.Clear(pathWaitHistogram);PathWaitSamples=0;PathWaitMaxSeconds=0;
     }
     public long PathSearches,PathExpansions;
+    // Per-search index of the hulls a traffic-aware route avoids (see FindPath). Game thread only; rebuilt by
+    // each search that needs it, never read across searches.
+    private const int TrafficIndexMinimum=24;
+    private readonly System.Collections.Generic.Dictionary<Vector2I,System.Collections.Generic.List<Unit>> trafficIndex=new();
+    private readonly System.Collections.Generic.Stack<System.Collections.Generic.List<Unit>> trafficIndexPool=new();
+    private static Vector2I TrafficBucket(Vector2 point)=>new((int)MathF.Floor(point.X/2),(int)MathF.Floor(point.Y/2));
     public List<Vector2> FindPath(Vector2 from,Vector2 to,bool sea=false,Vector2I? excluded=null,bool partial=false,Unit? traffic=null,bool throughIdleFriends=false)
     {
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
@@ -147,6 +153,23 @@ public sealed partial class Simulation
             // Idle friendly hulls are planned around when there is a way around; only when there is none (an inner
             // formation slot) does the route pass through them, and they make way on contact (Crowding.YieldTo).
             !(Rules.ResponsiveMovement&&other.Team==traffic.Team&&(throughIdleFriends||other.Path.Count>0||PathPending(other)))).ToArray();
+        // A large order plans around every idle friendly hull (up to a few hundred) and TrafficClear ran over all
+        // of them for every cell the search touched: most of a 256-tank order's first, synchronous routes. They
+        // are indexed by two-cell bucket for this search instead. Any hull that can block a cell lies within
+        // TrafficReach of it, and TrafficClear only answers yes or no, so the answer is the same.
+        bool indexed=parked.Length>=TrafficIndexMinimum;
+        if(indexed)
+        {
+            foreach(var list in trafficIndex.Values){list.Clear();trafficIndexPool.Push(list);}
+            trafficIndex.Clear();
+            foreach(var other in parked)
+            {
+                var key=TrafficBucket(other.Position);
+                if(!trafficIndex.TryGetValue(key,out var list))trafficIndex[key]=list=trafficIndexPool.Count>0?trafficIndexPool.Pop():new();
+                list.Add(other);
+            }
+        }
+        float trafficReach=traffic==null?0:BodyRadius(traffic)+.85f+.15f;
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -167,6 +190,16 @@ public sealed partial class Simulation
         }
         bool TrafficClear(Vector2I p)
         {
+            if(indexed)
+            {
+                var low=TrafficBucket((Vector2)p-new Vector2(trafficReach,trafficReach));
+                var high=TrafficBucket((Vector2)p+new Vector2(trafficReach,trafficReach));
+                for(int y=low.Y;y<=high.Y;y++)for(int x=low.X;x<=high.X;x++)
+                    if(trafficIndex.TryGetValue(new(x,y),out var bucket))
+                        foreach(var other in bucket)
+                            if(((Vector2)p).DistanceTo(other.Position)<BodyRadius(traffic!)+BodyRadius(other)+.15f)return false;
+                return true;
+            }
             foreach(var other in parked)
                 if(((Vector2)p).DistanceTo(other.Position)<BodyRadius(traffic!)+BodyRadius(other)+.15f)return false;
             return true;

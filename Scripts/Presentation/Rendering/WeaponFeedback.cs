@@ -187,8 +187,14 @@ public partial class Main
         if(travel<1)
         {
             var tail=a.Lerp(b,Mathf.Max(0,travel-.3f));
+            // Heavy rounds carry a faint wide halo and a hot head, so a tank shell reads at a glance against
+            // a busy ground at 4K, where the bare 1.8-unit trail was a hairline; rifle fire stays thin, which
+            // keeps the weight of a weapon visible in its trace.
+            bool heavy=kind is Kind.Tank or Kind.Turret or Kind.Base or Kind.Rocket or Kind.Marauder;
+            if(heavy)DrawLine(tail,head,new Color(glow,.16f),5.5f,true);
             DrawLine(tail,head,new Color(glow,.45f),kind==Kind.Rocket?2.6f:1.8f,true);
             DrawLine(a.Lerp(b,Mathf.Max(0,travel-.12f)),head,new Color(Colors.White,.7f),1,true);
+            DrawCircle(head,heavy?2.2f:1.4f,new Color(1,.97f,.88f,.95f));
             // A rocket and an air-to-air missile leave smoke behind them, so the trail outlives the head.
             if(kind is Kind.Rocket or Kind.Kestrel)
                 for(int dot=1;dot<=3;dot++)

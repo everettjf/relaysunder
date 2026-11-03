@@ -1,0 +1,229 @@
+[
+  {
+    "fixture": "natural-4",
+    "gameSeconds": 246,
+    "peakMobile": 100,
+    "earnedPerMinute": [
+      3840,
+      9600,
+      16340,
+      21940
+    ],
+    "earnedByOwner": [
+      4820,
+      6080,
+      6080,
+      5440
+    ],
+    "surfaceRecovery": true,
+    "softBodySpacing": true,
+    "categories": {
+      "friendly:infantry-infantry": {
+        "samples": 441,
+        "overlappingPairs": 6911,
+        "over25PerSample": 0.061224489795918366,
+        "over50PerSample": 0,
+        "max": 0.469
+      },
+      "friendly:infantry-service": {
+        "samples": 441,
+        "overlappingPairs": 105,
+        "over25PerSample": 0.03854875283446712,
+        "over50PerSample": 0,
+        "max": 0.354
+      },
+      "friendly:infantry-vehicle": {
+        "samples": 441,
+        "overlappingPairs": 2988,
+        "over25PerSample": 1.0204081632653061,
+        "over50PerSample": 0,
+        "max": 0.38
+      },
+      "friendly:service-service": {
+        "samples": 441,
+        "overlappingPairs": 1236,
+        "over25PerSample": 0.9795918367346939,
+        "over50PerSample": 0.4671201814058957,
+        "max": 0.733
+      },
+      "friendly:service-vehicle": {
+        "samples": 441,
+        "overlappingPairs": 198,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.24
+      },
+      "friendly:vehicle-vehicle": {
+        "samples": 441,
+        "overlappingPairs": 462,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.209
+      },
+      "hostile:infantry-infantry": {
+        "samples": 441,
+        "overlappingPairs": 1,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.021
+      },
+      "hostile:infantry-service": {
+        "samples": 441,
+        "overlappingPairs": 2,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.203
+      }
+    },
+    "hash": 1211583679408528132
+  },
+  {
+    "fixture": "natural-6",
+    "gameSeconds": 480,
+    "peakMobile": 156,
+    "earnedPerMinute": [
+      6080,
+      14880,
+      24827,
+      33967,
+      41187,
+      46879,
+      52487,
+      56045
+    ],
+    "earnedByOwner": [
+      9836,
+      6560,
+      9120,
+      14493,
+      6240,
+      9796
+    ],
+    "surfaceRecovery": true,
+    "softBodySpacing": true,
+    "categories": {
+      "friendly:infantry-infantry": {
+        "samples": 911,
+        "overlappingPairs": 12980,
+        "over25PerSample": 0.17233809001097694,
+        "over50PerSample": 0.0021953896816684962,
+        "max": 0.558
+      },
+      "friendly:infantry-service": {
+        "samples": 911,
+        "overlappingPairs": 1267,
+        "over25PerSample": 0.5433589462129528,
+        "over50PerSample": 0.0010976948408342481,
+        "max": 0.514
+      },
+      "friendly:infantry-vehicle": {
+        "samples": 911,
+        "overlappingPairs": 11164,
+        "over25PerSample": 1.7628979143798025,
+        "over50PerSample": 0,
+        "max": 0.432
+      },
+      "friendly:service-service": {
+        "samples": 911,
+        "overlappingPairs": 3105,
+        "over25PerSample": 1.1997804610318332,
+        "over50PerSample": 0.5784851811196488,
+        "max": 0.754
+      },
+      "friendly:service-vehicle": {
+        "samples": 911,
+        "overlappingPairs": 2266,
+        "over25PerSample": 0.4313940724478595,
+        "over50PerSample": 0.005488474204171241,
+        "max": 0.515
+      },
+      "friendly:vehicle-vehicle": {
+        "samples": 911,
+        "overlappingPairs": 1379,
+        "over25PerSample": 0.0021953896816684962,
+        "over50PerSample": 0,
+        "max": 0.478
+      },
+      "hostile:infantry-infantry": {
+        "samples": 911,
+        "overlappingPairs": 2,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.136
+      },
+      "hostile:infantry-vehicle": {
+        "samples": 911,
+        "overlappingPairs": 2,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.135
+      },
+      "hostile:service-vehicle": {
+        "samples": 911,
+        "overlappingPairs": 2,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.05
+      }
+    },
+    "hash": 8080213710088744634
+  },
+  {
+    "fixture": "brawl-6x48",
+    "gameSeconds": 90,
+    "surfaceRecovery": true,
+    "softBodySpacing": true,
+    "categories": {
+      "friendly:infantry-infantry": {
+        "samples": 120,
+        "overlappingPairs": 4882,
+        "over25PerSample": 0.05,
+        "over50PerSample": 0,
+        "max": 0.331
+      },
+      "friendly:infantry-service": {
+        "samples": 120,
+        "overlappingPairs": 118,
+        "over25PerSample": 0.09166666666666666,
+        "over50PerSample": 0,
+        "max": 0.317
+      },
+      "friendly:infantry-vehicle": {
+        "samples": 120,
+        "overlappingPairs": 13463,
+        "over25PerSample": 7.85,
+        "over50PerSample": 0,
+        "max": 0.316
+      },
+      "friendly:service-service": {
+        "samples": 120,
+        "overlappingPairs": 340,
+        "over25PerSample": 0.7666666666666667,
+        "over50PerSample": 0.43333333333333335,
+        "max": 0.733
+      },
+      "friendly:vehicle-vehicle": {
+        "samples": 120,
+        "overlappingPairs": 5295,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.006
+      },
+      "hostile:infantry-vehicle": {
+        "samples": 120,
+        "overlappingPairs": 1023,
+        "over25PerSample": 0.9583333333333334,
+        "over50PerSample": 0,
+        "max": 0.267
+      },
+      "hostile:vehicle-vehicle": {
+        "samples": 120,
+        "overlappingPairs": 272,
+        "over25PerSample": 0,
+        "over50PerSample": 0,
+        "max": 0.002
+      }
+    },
+    "hash": 8432933180717029616
+  }
+]

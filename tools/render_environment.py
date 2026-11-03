@@ -3,7 +3,8 @@
 # 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
 
 """Original deterministic environment kit. Run with Blender --background --python tools/render_environment.py.
-Produces editable scene, dimetric rocks/snow/vegetation atlas and seamless surface materials.
+Produces editable scene, dimetric rocks/snow/vegetation atlas and the feathered blend mask.
+Ground surface materials come from tools/render_terrain_surfaces.py.
 """
 import bpy, math, random, json
 import numpy as np
@@ -94,16 +95,11 @@ def noise(freq):
  grid=rng.random((freq,freq));xx=x*freq;yy=y*freq;ix=xx.astype(int);iy=yy.astype(int);fx=xx-ix;fy=yy-iy
  fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy)
  return (grid[iy%freq,ix%freq]*(1-fx)+grid[iy%freq,(ix+1)%freq]*fx)*(1-fy)+(grid[(iy+1)%freq,ix%freq]*(1-fx)+grid[(iy+1)%freq,(ix+1)%freq]*fx)*fy
-macro=noise(4);medium=noise(18);grain=noise(90)
-for name,base in [('grass',(.37,.47,.24)),('snow',(.81,.87,.89)),('soil',(.51,.40,.27)),('gravel',(.39,.42,.41))]:
- texture=np.zeros((n,n,4),np.float32);variation=(macro-.5)*.025+(medium-.5)*.035+(grain-.5)*.025
- if name=='grass':variation+=(np.sin(x*math.tau*86+y*math.tau*21)*.012)*(medium>.48)
- if name=='snow':variation+=(np.sin(x*math.tau*5+y*math.tau*13+macro*3)*.012)
- if name=='gravel':variation+=(grain>.66)*.07
- texture[:,:,:3]=np.clip(np.array(base)[None,None,:]+variation[:,:,None],0,1);texture[:,:,3]=1
- im=bpy.data.images.new(name,width=n,height=n,alpha=True);im.pixels.foreach_set(texture.ravel());im.filepath_raw=str(out/(name+'.png'));im.file_format='PNG';im.save()
+macro=noise(4)
+# The four ground surfaces (grass, snow, soil, gravel) are written by tools/render_terrain_surfaces.py
+# since 2026-11; this script keeps only the modules, the blend mask and the editable source.
 # Organic feathered patch for transitions and contact shadows.
 a=np.zeros((n,n,4),np.float32);r=np.sqrt(((x-.5)*2)**2+((y-.5)*2)**2)
 a[:,:,:3]=1;a[:,:,3]=np.clip((1-r+(macro-.5)*.20)*3,0,1)*np.clip((.95-r)*8,0,1)
 im=bpy.data.images.new('Blend mask',width=n,height=n,alpha=True);im.pixels.foreach_set(a.ravel());im.filepath_raw=str(out/'blend-mask.png');im.file_format='PNG';im.save()
-print('ENVIRONMENT_KIT_OK',len(kit),'modules, 4 periodic surfaces, blend mask')
+print('ENVIRONMENT_KIT_OK',len(kit),'modules, blend mask')

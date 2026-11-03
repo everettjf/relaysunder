@@ -1,0 +1,5597 @@
+{
+  "frameTracePath": ".build-cache/participant-native-stress-300-frames.json",
+  "sparseTrace": true,
+  "combat": {
+    "observedShots": 74249,
+    "observedShells": 1911,
+    "longestQuietSeconds": 0.3642579999999995,
+    "classification": "Observed unique live shot/shell records; frame sampling may miss events between frames; protected-HP fixture, not a natural match"
+  },
+  "scope": "Native protected participant fixture; max 64 mobile units per owner; cadence and layers recorded separately",
+  "viewOwner": -1,
+  "smoothFog": true,
+  "artilleryAtlasEnabled": true,
+  "tankAtlasEnabled": true,
+  "factions": [
+    "Bastion",
+    "Veil",
+    "Bastion",
+    "Veil",
+    "Bastion",
+    "Veil"
+  ],
+  "tankCache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "bakes": 0,
+    "evictions": 0,
+    "entries": 0,
+    "failedPoses": 0
+  },
+  "environment": {
+    "mapIndex": 27,
+    "seats": 6,
+    "mixed": true,
+    "officeStress": false,
+    "fixedFrames": 0,
+    "cadence": "Realtime",
+    "window": "(3840, 2160)",
+    "vsync": "Enabled",
+    "maxFps": 0,
+    "refreshHz": 60
+  },
+  "requestedSeconds": 300,
+  "wallSeconds": 305.0238602,
+  "fixtureHash": "3D636D9C8FBF3ECC",
+  "initialAir": 96,
+  "initialSea": 48,
+  "initialGround": 240,
+  "observedOfficeShots": 0,
+  "gameSeconds": 305.34702,
+  "frames": 13637,
+  "meanMs": 22.00184926303434,
+  "minimum": 384,
+  "maximum": 384,
+  "p95Ms": 29.08,
+  "p99Ms": 32.3565,
+  "maxMs": 50.1198,
+  "over33msPercent": 0.7113001393268314,
+  "focusedPercent": 100,
+  "focusBreakdown": {
+    "classification": "Focus sampled at interval endpoints; transitions reported separately; changes between endpoints may be missed",
+    "focused": {
+      "frames": 13637,
+      "p95Ms": 29.08,
+      "p99Ms": 32.3565,
+      "maxMs": 50.1198,
+      "over33msPercent": 0.7113001393268314
+    },
+    "unfocused": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    },
+    "transition": {
+      "frames": 0,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null,
+      "over33msPercent": null
+    }
+  },
+  "pathWait": {
+    "classification": "Simulated seconds from a deferred request being queued to its path being computed; immediate requests never waited and superseded drop-outs are excluded, so samples are the queue latency that pendingPaths snapshots could only guess at",
+    "samples": 274,
+    "computed": 2458,
+    "deferredShare": 0.1114727420667209,
+    "p50Seconds": 0.26666666666666666,
+    "p95Seconds": 0.6,
+    "p99Seconds": 0.6666666666666666,
+    "maxSeconds": 0.6333334445953369,
+    "drainSuperseded": 0,
+    "drainGone": 0,
+    "drainAlready": 0,
+    "drainGoalChanged": 0
+  },
+  "samples": [
+    {
+      "frame": 0,
+      "wall": 0.0534812,
+      "game": 0.33333334,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 1,
+        "observedShells": 0,
+        "shotsSinceSample": 1,
+        "shellsSinceSample": 0,
+        "lastCombatAgeSeconds": 0.00015019999999999617,
+        "longestQuietSeconds": 0
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 1,
+        "heardShells": 0
+      },
+      "managedBytes": 83016280,
+      "residentBytes": 869695488,
+      "textureBytes": 432870272,
+      "focused": true,
+      "processMs": 32.9823,
+      "drawMs": 10.1263,
+      "engineRenderCpuMs": 2.809000015258789,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 3460,
+      "primitives": 197769,
+      "phases": {
+        "waterMs": 0.5194,
+        "unitsMs": 2.1522,
+        "effectsFogMs": 4.6895,
+        "labelsMs": 0.0783,
+        "waterPrepareMs": 0.188,
+        "waterSubmitMs": 0.0138,
+        "waterCoastMs": 0.2615,
+        "waterRipplesMs": 0.014
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 0.24659999999999999,
+          "maxMs": 0.1093,
+          "calls": 3
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 0.025300000000000003,
+          "maxMs": 0.01,
+          "calls": 3
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 0.6476,
+          "maxMs": 0.2402,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 12.75,
+          "maxMs": 4.25,
+          "calls": 3
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 0.003,
+          "maxMs": 0.0015,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 1.5,
+          "maxMs": 0.5,
+          "calls": 3
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 0.0002,
+          "maxMs": 0.0001,
+          "calls": 1152
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 0.5390625,
+          "maxMs": 0.1796875,
+          "calls": 1152
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 0.7367,
+          "maxMs": 0.2565,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 3
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 1.5756,
+          "maxMs": 0.6687,
+          "calls": 3
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 0.023,
+          "maxMs": 0.0084,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 71.5546875,
+          "maxMs": 44.546875,
+          "calls": 3
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 0.0013,
+          "maxMs": 0.0007,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 0.09375,
+          "maxMs": 0.03125,
+          "calls": 3
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 7.1475,
+          "maxMs": 5.8414,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 3
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 10.09069999999999,
+          "maxMs": 0.0295,
+          "calls": 990
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 12.5234375,
+          "maxMs": 1.9921875,
+          "calls": 990
+        },
+        {
+          "phase": "units",
+          "totalMs": 10.950999999999999,
+          "maxMs": 3.7657,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 3
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 0.0433,
+          "maxMs": 0.0168,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 3.84375,
+          "maxMs": 1.28125,
+          "calls": 3
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 3.775799999999985,
+          "maxMs": 1.2737999999999952,
+          "calls": 3
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 7.1714000000000055,
+          "maxMs": 2.4508000000000045,
+          "calls": 3
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 11.2684,
+          "maxMs": 3.8065,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 174.984375,
+          "maxMs": 59.890625,
+          "calls": 3
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 0.007599999999999999,
+          "maxMs": 0.0039,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 1.359375,
+          "maxMs": 0.453125,
+          "calls": 3
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 29.433799999999998,
+          "maxMs": 13.376,
+          "calls": 3
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.0005,
+          "maxMs": 0.0003,
+          "calls": 3
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 2.671875,
+          "maxMs": 1.3359375,
+          "calls": 2
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 40
+        },
+        {
+          "owner": 5,
+          "count": 46
+        }
+      ],
+      "PathSearches": 196,
+      "PathExpansions": 4955
+    },
+    {
+      "frame": 1428,
+      "wall": 30.0122152,
+      "game": 30.333214,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 7270,
+        "observedShells": 195,
+        "shotsSinceSample": 7269,
+        "shellsSinceSample": 195,
+        "lastCombatAgeSeconds": 0.043526400000001075,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 54,
+        "heardShells": 7
+      },
+      "managedBytes": 55825968,
+      "residentBytes": 882081792,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.0504,
+      "drawMs": 9.1491,
+      "engineRenderCpuMs": 2.2060000896453857,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3433,
+      "primitives": 192337,
+      "phases": {
+        "waterMs": 0.4605,
+        "unitsMs": 2.0015,
+        "effectsFogMs": 4.0244,
+        "labelsMs": 0.1734,
+        "waterPrepareMs": 0.1464,
+        "waterSubmitMs": 0.0113,
+        "waterCoastMs": 0.2493,
+        "waterRipplesMs": 0.0133
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 14.45149999999998,
+          "maxMs": 0.1093,
+          "calls": 903
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 7.605900000000041,
+          "maxMs": 0.0165,
+          "calls": 903
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 150.03780000000012,
+          "maxMs": 0.2402,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 3837.75,
+          "maxMs": 4.25,
+          "calls": 903
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 2.0361999999999654,
+          "maxMs": 1.168,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 451.5,
+          "maxMs": 0.5,
+          "calls": 903
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 163.9374000002538,
+          "maxMs": 0.951,
+          "calls": 346752
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 6710.484375,
+          "maxMs": 25.2421875,
+          "calls": 346752
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 546.6940999999995,
+          "maxMs": 1.3375,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 903
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 707.8186000000014,
+          "maxMs": 2.1444,
+          "calls": 903
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 7.849300000000027,
+          "maxMs": 0.0369,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 7855.515625,
+          "maxMs": 44.546875,
+          "calls": 903
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 75.20410000000061,
+          "maxMs": 20.9268,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 27.90625,
+          "maxMs": 0.03125,
+          "calls": 903
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 504.4414999999998,
+          "maxMs": 21.0965,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 903
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 2028.2088999998127,
+          "maxMs": 0.044,
+          "calls": 297990
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 13408.3515625,
+          "maxMs": 5.8515625,
+          "calls": 297990
+        },
+        {
+          "phase": "units",
+          "totalMs": 2677.5430000000038,
+          "maxMs": 4.4155,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 293.75,
+          "maxMs": 0.6875,
+          "calls": 903
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 18.017899999999994,
+          "maxMs": 1.2904,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 3062.328125,
+          "maxMs": 23.03125,
+          "calls": 903
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 803.2887999999966,
+          "maxMs": 1.9498999999999949,
+          "calls": 903
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 1909.9863999999986,
+          "maxMs": 4.096400000000003,
+          "calls": 903
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 2815.4924999999994,
+          "maxMs": 5.0997,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 25671.5078125,
+          "maxMs": 59.890625,
+          "calls": 903
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 2.2417999999999902,
+          "maxMs": 1.0006,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 409.171875,
+          "maxMs": 0.453125,
+          "calls": 903
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 6021.243000000002,
+          "maxMs": 27.2676,
+          "calls": 903
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.08960000000000068,
+          "maxMs": 0.0008,
+          "calls": 903
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 106567.265625,
+          "maxMs": 521.5234375,
+          "calls": 902
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 0.9989000000000003,
+          "maxMs": 0.0372,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 174.7421875,
+          "maxMs": 3.078125,
+          "calls": 60
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 0.015699999999999995,
+          "maxMs": 0.0009,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 22.03125,
+          "maxMs": 0.3671875,
+          "calls": 60
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 1.3278000000000005,
+          "maxMs": 0.2659,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 114.8671875,
+          "maxMs": 2.1484375,
+          "calls": 60
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 0.8121999999999998,
+          "maxMs": 0.1777,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 71.15625,
+          "maxMs": 1.4453125,
+          "calls": 60
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 0.31920000000000004,
+          "maxMs": 0.2971,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 0.421875,
+          "maxMs": 0.0234375,
+          "calls": 60
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 0.2537,
+          "maxMs": 0.1722,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 0.5625,
+          "maxMs": 0.03125,
+          "calls": 60
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 0.18409999999999999,
+          "maxMs": 0.1839,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 0.421875,
+          "maxMs": 0.0234375,
+          "calls": 60
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.112,
+          "maxMs": 0.1115,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 0.421875,
+          "maxMs": 0.0234375,
+          "calls": 60
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 0.3642999999999999,
+          "maxMs": 0.3234,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 7.703125,
+          "maxMs": 0.53125,
+          "calls": 60
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 14.276500000000002,
+          "maxMs": 2.6175,
+          "calls": 674
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 5517.1875,
+          "maxMs": 803.125,
+          "calls": 674
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 5.752199999999994,
+          "maxMs": 0.2536,
+          "calls": 650
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 486.421875,
+          "maxMs": 4.640625,
+          "calls": 650
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 21.6783,
+          "maxMs": 3.9367,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 60
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.4053999999999995,
+          "maxMs": 0.3879,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 20.15625,
+          "maxMs": 0.3359375,
+          "calls": 60
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 0.18700000000000006,
+          "maxMs": 0.0084,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 18.046875,
+          "maxMs": 0.3046875,
+          "calls": 60
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 0.42889999999999984,
+          "maxMs": 0.4164,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 5.625,
+          "maxMs": 0.09375,
+          "calls": 60
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 47.72240000000001,
+          "maxMs": 1.2487,
+          "calls": 60
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 8012.84375,
+          "maxMs": 156.21875,
+          "calls": 60
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1000,
+      "PathExpansions": 9208
+    },
+    {
+      "frame": 2846,
+      "wall": 60.0086651,
+      "game": 60.332756,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 14562,
+        "observedShells": 402,
+        "shotsSinceSample": 7292,
+        "shellsSinceSample": 207,
+        "lastCombatAgeSeconds": 2.0199999994474638E-05,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 59,
+        "heardShells": 13
+      },
+      "managedBytes": 58048912,
+      "residentBytes": 882409472,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.3288,
+      "drawMs": 9.586,
+      "engineRenderCpuMs": 2.2690000534057617,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3526,
+      "primitives": 194198,
+      "phases": {
+        "waterMs": 0.4467,
+        "unitsMs": 1.8862,
+        "effectsFogMs": 4.3304,
+        "labelsMs": 0.2295,
+        "waterPrepareMs": 0.1405,
+        "waterSubmitMs": 0.0122,
+        "waterCoastMs": 0.2414,
+        "waterRipplesMs": 0.0136
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 28.516500000000025,
+          "maxMs": 0.1093,
+          "calls": 1803
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 15.398000000000032,
+          "maxMs": 0.0165,
+          "calls": 1803
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 302.1592999999998,
+          "maxMs": 0.2402,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 7662.75,
+          "maxMs": 4.25,
+          "calls": 1803
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 2.8823999999999717,
+          "maxMs": 1.168,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 901.5,
+          "maxMs": 0.5,
+          "calls": 1803
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 292.61810000022115,
+          "maxMs": 0.951,
+          "calls": 692352
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 10739.4921875,
+          "maxMs": 25.2421875,
+          "calls": 692352
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 1203.1685000000004,
+          "maxMs": 1.4625,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 1803
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 1526.309300000001,
+          "maxMs": 2.1444,
+          "calls": 1803
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 15.688600000000024,
+          "maxMs": 0.0369,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 16276.203125,
+          "maxMs": 44.546875,
+          "calls": 1803
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 138.63440000000426,
+          "maxMs": 20.9268,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 55.75,
+          "maxMs": 0.03125,
+          "calls": 1803
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 963.0160999999983,
+          "maxMs": 21.0965,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 1803
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 3997.4878000043173,
+          "maxMs": 0.044,
+          "calls": 599886
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 31796.5234375,
+          "maxMs": 5.8515625,
+          "calls": 599886
+        },
+        {
+          "phase": "units",
+          "totalMs": 5482.365999999999,
+          "maxMs": 4.4155,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 456.75,
+          "maxMs": 0.6875,
+          "calls": 1803
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 36.16499999999998,
+          "maxMs": 1.2904,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 7311.265625,
+          "maxMs": 23.6875,
+          "calls": 1803
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 1594.0368999999919,
+          "maxMs": 1.9498999999999949,
+          "calls": 1803
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 3764.303599999995,
+          "maxMs": 4.096400000000003,
+          "calls": 1803
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 5563.104400000001,
+          "maxMs": 5.0997,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 52092.703125,
+          "maxMs": 59.890625,
+          "calls": 1803
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 3.343499999999964,
+          "maxMs": 1.0006,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 816.984375,
+          "maxMs": 0.453125,
+          "calls": 1803
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 12054.797099999992,
+          "maxMs": 27.2676,
+          "calls": 1803
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.1688,
+          "maxMs": 0.0008,
+          "calls": 1803
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 216241.0703125,
+          "maxMs": 521.5234375,
+          "calls": 1802
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 1.8111000000000004,
+          "maxMs": 0.0393,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 331.1796875,
+          "maxMs": 3.078125,
+          "calls": 114
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 0.028899999999999978,
+          "maxMs": 0.001,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 41.859375,
+          "maxMs": 0.3671875,
+          "calls": 114
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 2.2149000000000014,
+          "maxMs": 0.2659,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 219.5078125,
+          "maxMs": 2.1484375,
+          "calls": 114
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 1.7332000000000014,
+          "maxMs": 0.1777,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 143.953125,
+          "maxMs": 1.4453125,
+          "calls": 114
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 1.2374999999999998,
+          "maxMs": 0.2971,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 30.09375,
+          "maxMs": 0.703125,
+          "calls": 114
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 0.4340000000000006,
+          "maxMs": 0.1722,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 18.1875,
+          "maxMs": 0.3671875,
+          "calls": 114
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 0.18569999999999998,
+          "maxMs": 0.1839,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 1.546875,
+          "maxMs": 0.0234375,
+          "calls": 114
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.11380000000000004,
+          "maxMs": 0.1115,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 1.546875,
+          "maxMs": 0.0234375,
+          "calls": 114
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 0.5617999999999996,
+          "maxMs": 0.3234,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 27.953125,
+          "maxMs": 0.53125,
+          "calls": 114
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 15.0179,
+          "maxMs": 2.6175,
+          "calls": 1300
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 6070.7265625,
+          "maxMs": 803.125,
+          "calls": 1300
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 7.500999999999983,
+          "maxMs": 0.2536,
+          "calls": 1270
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 885.515625,
+          "maxMs": 4.640625,
+          "calls": 1270
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 24.334799999999998,
+          "maxMs": 3.9367,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 114
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.4202999999999992,
+          "maxMs": 0.3879,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 38.296875,
+          "maxMs": 0.3359375,
+          "calls": 114
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 0.35510000000000014,
+          "maxMs": 0.0084,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 34.2890625,
+          "maxMs": 0.3046875,
+          "calls": 114
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 0.43799999999999967,
+          "maxMs": 0.4164,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 10.6875,
+          "maxMs": 0.09375,
+          "calls": 114
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 104.00849999999998,
+          "maxMs": 1.2487,
+          "calls": 114
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 16354.0546875,
+          "maxMs": 163.0625,
+          "calls": 114
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1211,
+      "PathExpansions": 9476
+    },
+    {
+      "frame": 4262,
+      "wall": 90.0102947,
+      "game": 90.3323,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 21998,
+        "observedShells": 584,
+        "shotsSinceSample": 7436,
+        "shellsSinceSample": 182,
+        "lastCombatAgeSeconds": 2.0300000002748675E-05,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 105,
+        "heardShells": 5
+      },
+      "managedBytes": 62230464,
+      "residentBytes": 882851840,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.3922,
+      "drawMs": 10.7285,
+      "engineRenderCpuMs": 2.2920000553131104,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3762,
+      "primitives": 205803,
+      "phases": {
+        "waterMs": 0.4613,
+        "unitsMs": 1.914,
+        "effectsFogMs": 5.5116,
+        "labelsMs": 0.1525,
+        "waterPrepareMs": 0.1475,
+        "waterSubmitMs": 0.0127,
+        "waterCoastMs": 0.2475,
+        "waterRipplesMs": 0.0134
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 42.77339999999998,
+          "maxMs": 0.1093,
+          "calls": 2703
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 23.220200000000315,
+          "maxMs": 0.0172,
+          "calls": 2703
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 455.3081999999999,
+          "maxMs": 0.2402,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 11487.75,
+          "maxMs": 4.25,
+          "calls": 2703
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 4.522799999999986,
+          "maxMs": 1.168,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 1366.171875,
+          "maxMs": 2.296875,
+          "calls": 2703
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 396.30219999970603,
+          "maxMs": 0.951,
+          "calls": 1037952
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 13472.921875,
+          "maxMs": 25.2421875,
+          "calls": 1037952
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 1823.6891000000026,
+          "maxMs": 1.4625,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 2703
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 2310.7836999999995,
+          "maxMs": 2.1444,
+          "calls": 2703
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 28.76220000000039,
+          "maxMs": 0.1886,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 24860.265625,
+          "maxMs": 44.546875,
+          "calls": 2703
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 214.2580000000093,
+          "maxMs": 20.9268,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 83.5625,
+          "maxMs": 0.03125,
+          "calls": 2703
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 1433.7846000000036,
+          "maxMs": 21.0965,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 2703
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 5974.706900009229,
+          "maxMs": 0.044,
+          "calls": 902286
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 50929.8203125,
+          "maxMs": 5.8515625,
+          "calls": 902286
+        },
+        {
+          "phase": "units",
+          "totalMs": 8311.718699999989,
+          "maxMs": 4.4155,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 671.8125,
+          "maxMs": 0.6875,
+          "calls": 2703
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 54.221000000000025,
+          "maxMs": 1.2904,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 11856.359375,
+          "maxMs": 28.65625,
+          "calls": 2703
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 2378.7271999999875,
+          "maxMs": 1.9498999999999949,
+          "calls": 2703
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 5610.837199999996,
+          "maxMs": 4.096400000000003,
+          "calls": 2703
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 8298.274899999993,
+          "maxMs": 5.0997,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 77825.890625,
+          "maxMs": 59.890625,
+          "calls": 2703
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 4.4886999999999455,
+          "maxMs": 1.0006,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 1224.796875,
+          "maxMs": 0.453125,
+          "calls": 2703
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 18112.637800000033,
+          "maxMs": 27.2676,
+          "calls": 2703
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.25329999999999747,
+          "maxMs": 0.0008,
+          "calls": 2703
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 326636.078125,
+          "maxMs": 521.5234375,
+          "calls": 2702
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 2.732300000000001,
+          "maxMs": 0.0847,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 503.3671875,
+          "maxMs": 3.078125,
+          "calls": 174
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 0.9255999999999998,
+          "maxMs": 0.2392,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 836.3203125,
+          "maxMs": 41.296875,
+          "calls": 174
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 3.1877000000000013,
+          "maxMs": 0.2659,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 335.875,
+          "maxMs": 2.1484375,
+          "calls": 174
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 2.5965000000000003,
+          "maxMs": 0.1777,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 223.171875,
+          "maxMs": 1.4453125,
+          "calls": 174
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 2.3772000000000006,
+          "maxMs": 0.2971,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 72.28125,
+          "maxMs": 0.703125,
+          "calls": 174
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 0.7975999999999994,
+          "maxMs": 0.1722,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 42.84375,
+          "maxMs": 0.4921875,
+          "calls": 174
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 0.1871999999999999,
+          "maxMs": 0.1839,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 2.859375,
+          "maxMs": 0.0234375,
+          "calls": 174
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.11590000000000007,
+          "maxMs": 0.1115,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 2.859375,
+          "maxMs": 0.0234375,
+          "calls": 174
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 0.6914999999999989,
+          "maxMs": 0.3234,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 51.578125,
+          "maxMs": 0.53125,
+          "calls": 174
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 15.5326,
+          "maxMs": 2.6175,
+          "calls": 1767
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 6445.2890625,
+          "maxMs": 803.125,
+          "calls": 1767
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 8.847899999999965,
+          "maxMs": 0.2536,
+          "calls": 1733
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 1183.375,
+          "maxMs": 4.640625,
+          "calls": 1733
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 26.319899999999997,
+          "maxMs": 3.9367,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 174
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.4342999999999986,
+          "maxMs": 0.3879,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 58.453125,
+          "maxMs": 0.3359375,
+          "calls": 174
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 0.5409000000000002,
+          "maxMs": 0.0084,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 52.3359375,
+          "maxMs": 0.3046875,
+          "calls": 174
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 0.4455999999999995,
+          "maxMs": 0.4164,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 16.3125,
+          "maxMs": 0.09375,
+          "calls": 174
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 171.76059999999993,
+          "maxMs": 1.9773,
+          "calls": 174
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 25978.0625,
+          "maxMs": 165.5078125,
+          "calls": 174
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1281,
+      "PathExpansions": 9564
+    },
+    {
+      "frame": 5628,
+      "wall": 120.0017882,
+      "game": 120.33184,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 29204,
+        "observedShells": 768,
+        "shotsSinceSample": 7206,
+        "shellsSinceSample": 184,
+        "lastCombatAgeSeconds": 0.042566299999990065,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 1,
+        "heardShells": 7
+      },
+      "managedBytes": 56920952,
+      "residentBytes": 879722496,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.5329,
+      "drawMs": 8.7346,
+      "engineRenderCpuMs": 2.0880000591278076,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3250,
+      "primitives": 177457,
+      "phases": {
+        "waterMs": 0.4382,
+        "unitsMs": 2.1107,
+        "effectsFogMs": 3.4463,
+        "labelsMs": 0.14,
+        "waterPrepareMs": 0.1373,
+        "waterSubmitMs": 0.0114,
+        "waterCoastMs": 0.2398,
+        "waterRipplesMs": 0.0126
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 57.156000000000006,
+          "maxMs": 0.1093,
+          "calls": 3603
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 31.36690000000072,
+          "maxMs": 0.0215,
+          "calls": 3603
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 614.9477999999982,
+          "maxMs": 0.246,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 15312.75,
+          "maxMs": 4.25,
+          "calls": 3603
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 26.930600000000002,
+          "maxMs": 1.168,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 3264.609375,
+          "maxMs": 2.296875,
+          "calls": 3603
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 497.378899998959,
+          "maxMs": 0.951,
+          "calls": 1383552
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 16116.171875,
+          "maxMs": 27.8125,
+          "calls": 1383552
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 2439.5495000000074,
+          "maxMs": 1.4625,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 3603
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 3118.2139999999977,
+          "maxMs": 2.1444,
+          "calls": 3603
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 72.56380000000033,
+          "maxMs": 0.1886,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 34817.1171875,
+          "maxMs": 44.546875,
+          "calls": 3603
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 365.52780000001036,
+          "maxMs": 20.9268,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 111.375,
+          "maxMs": 0.03125,
+          "calls": 3603
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 2022.3885000000048,
+          "maxMs": 21.0965,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 3603
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 7955.120300014778,
+          "maxMs": 0.044,
+          "calls": 1211688
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 76137.1484375,
+          "maxMs": 8.1328125,
+          "calls": 1211688
+        },
+        {
+          "phase": "units",
+          "totalMs": 11209.237999999987,
+          "maxMs": 4.4155,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 1097.203125,
+          "maxMs": 0.6875,
+          "calls": 3603
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 75.83840000000009,
+          "maxMs": 1.2904,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 18383.796875,
+          "maxMs": 28.65625,
+          "calls": 3603
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 3164.4503999999847,
+          "maxMs": 1.9498999999999949,
+          "calls": 3603
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 7445.063700000005,
+          "maxMs": 4.096400000000003,
+          "calls": 3603
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 11025.969300000008,
+          "maxMs": 5.0997,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 105477.203125,
+          "maxMs": 59.890625,
+          "calls": 3603
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 5.650299999999936,
+          "maxMs": 1.0006,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 1632.609375,
+          "maxMs": 0.453125,
+          "calls": 3603
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 24352.612700000012,
+          "maxMs": 27.2676,
+          "calls": 3603
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.34589999999999066,
+          "maxMs": 0.0008,
+          "calls": 3603
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 445851.125,
+          "maxMs": 521.5234375,
+          "calls": 3602
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 3.711800000000001,
+          "maxMs": 0.0847,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 673.8046875,
+          "maxMs": 3.078125,
+          "calls": 234
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 2.3218000000000005,
+          "maxMs": 0.2392,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 2400.5390625,
+          "maxMs": 41.296875,
+          "calls": 234
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 4.215100000000001,
+          "maxMs": 0.2659,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 452.3515625,
+          "maxMs": 2.15625,
+          "calls": 234
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 3.5051000000000005,
+          "maxMs": 0.1777,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 302.390625,
+          "maxMs": 1.4453125,
+          "calls": 234
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 3.550900000000001,
+          "maxMs": 0.2971,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 114.46875,
+          "maxMs": 0.703125,
+          "calls": 234
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 52.99770000000001,
+          "maxMs": 1.5967,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 14131.1953125,
+          "maxMs": 280.1171875,
+          "calls": 234
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 1.0282999999999995,
+          "maxMs": 0.1839,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 52.296875,
+          "maxMs": 1.0625,
+          "calls": 234
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.11700000000000008,
+          "maxMs": 0.1115,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 3.515625,
+          "maxMs": 0.0234375,
+          "calls": 234
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 0.7640999999999982,
+          "maxMs": 0.3234,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 63.390625,
+          "maxMs": 0.53125,
+          "calls": 234
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 19.7719,
+          "maxMs": 2.6175,
+          "calls": 5039
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 9720.3203125,
+          "maxMs": 803.125,
+          "calls": 5039
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 17.129499999999556,
+          "maxMs": 0.2536,
+          "calls": 4973
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 3298.1796875,
+          "maxMs": 29.1484375,
+          "calls": 4973
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 39.706399999999995,
+          "maxMs": 3.9367,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 234
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.45189999999999814,
+          "maxMs": 0.3879,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 78.609375,
+          "maxMs": 0.3359375,
+          "calls": 234
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 0.7519999999999996,
+          "maxMs": 0.0084,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 70.3828125,
+          "maxMs": 0.3046875,
+          "calls": 234
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 1.4180999999999988,
+          "maxMs": 0.4164,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 114.75,
+          "maxMs": 1.640625,
+          "calls": 234
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 249.42569999999992,
+          "maxMs": 2.9912,
+          "calls": 234
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 36054.765625,
+          "maxMs": 176.09375,
+          "calls": 234
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1366,
+      "PathExpansions": 9673
+    },
+    {
+      "frame": 6986,
+      "wall": 150.0024609,
+      "game": 150.33649,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 36452,
+        "observedShells": 956,
+        "shotsSinceSample": 7248,
+        "shellsSinceSample": 188,
+        "lastCombatAgeSeconds": 2.0500000005085894E-05,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 2,
+        "heardShells": 13
+      },
+      "managedBytes": 55317864,
+      "residentBytes": 879394816,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.7392,
+      "drawMs": 9.1721,
+      "engineRenderCpuMs": 2.1059999465942383,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3327,
+      "primitives": 180750,
+      "phases": {
+        "waterMs": 0.4402,
+        "unitsMs": 2.0946,
+        "effectsFogMs": 3.5831,
+        "labelsMs": 0.5369,
+        "waterPrepareMs": 0.1308,
+        "waterSubmitMs": 0.0125,
+        "waterCoastMs": 0.2463,
+        "waterRipplesMs": 0.013
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 71.66839999999989,
+          "maxMs": 0.1093,
+          "calls": 4503
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 39.63590000000035,
+          "maxMs": 0.0215,
+          "calls": 4503
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 777.6950999999967,
+          "maxMs": 0.246,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 19137.75,
+          "maxMs": 4.25,
+          "calls": 4503
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 49.815900000000205,
+          "maxMs": 1.168,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 5179.140625,
+          "maxMs": 3.71875,
+          "calls": 4503
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 658.5276999966887,
+          "maxMs": 1.4013,
+          "calls": 1729152
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 24109.8359375,
+          "maxMs": 31.46875,
+          "calls": 1729152
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 3125.2854000000107,
+          "maxMs": 2.1488,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 4503
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 3999.2230000000045,
+          "maxMs": 2.3607,
+          "calls": 4503
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 129.31020000000035,
+          "maxMs": 0.1886,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 45385.6875,
+          "maxMs": 44.546875,
+          "calls": 4503
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 516.8249000000095,
+          "maxMs": 20.9268,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 139.1875,
+          "maxMs": 0.03125,
+          "calls": 4503
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 2623.8613000000064,
+          "maxMs": 21.0965,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 4503
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 9944.605300002157,
+          "maxMs": 0.044,
+          "calls": 1535580
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 109657.46875,
+          "maxMs": 8.2265625,
+          "calls": 1535580
+        },
+        {
+          "phase": "units",
+          "totalMs": 14144.466600000022,
+          "maxMs": 4.4155,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 1546.328125,
+          "maxMs": 0.6875,
+          "calls": 4503
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 101.23850000000007,
+          "maxMs": 1.2904,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 25841.421875,
+          "maxMs": 28.65625,
+          "calls": 4503
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 3951.630199999986,
+          "maxMs": 1.9498999999999949,
+          "calls": 4503
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 9278.29700000001,
+          "maxMs": 4.096400000000003,
+          "calls": 4503
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 13755.550100000019,
+          "maxMs": 5.0997,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 133833.484375,
+          "maxMs": 59.890625,
+          "calls": 4503
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 6.797099999999929,
+          "maxMs": 1.0006,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 2040.421875,
+          "maxMs": 0.453125,
+          "calls": 4503
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 30648.818399999996,
+          "maxMs": 27.2676,
+          "calls": 4503
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.4505999999999835,
+          "maxMs": 0.0055,
+          "calls": 4503
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 565755.390625,
+          "maxMs": 521.5234375,
+          "calls": 4502
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 4.7008,
+          "maxMs": 0.0847,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 844.1171875,
+          "maxMs": 3.078125,
+          "calls": 294
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 4.8625000000000025,
+          "maxMs": 1.0957,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 3978.7890625,
+          "maxMs": 55.515625,
+          "calls": 294
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 5.2749000000000015,
+          "maxMs": 0.2659,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 568.8359375,
+          "maxMs": 2.15625,
+          "calls": 294
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 4.435800000000002,
+          "maxMs": 0.1777,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 381.609375,
+          "maxMs": 1.4453125,
+          "calls": 294
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 4.7676,
+          "maxMs": 0.2971,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 156.65625,
+          "maxMs": 0.703125,
+          "calls": 294
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 115.47740000000003,
+          "maxMs": 1.9482,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 30725.1484375,
+          "maxMs": 291.0078125,
+          "calls": 294
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 1.457699999999997,
+          "maxMs": 0.1839,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 81.359375,
+          "maxMs": 1.0625,
+          "calls": 294
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.11880000000000013,
+          "maxMs": 0.1115,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 4.921875,
+          "maxMs": 0.0234375,
+          "calls": 294
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 0.9207999999999975,
+          "maxMs": 0.3234,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 88.703125,
+          "maxMs": 0.53125,
+          "calls": 294
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 19.7719,
+          "maxMs": 2.6175,
+          "calls": 5039
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 9720.3203125,
+          "maxMs": 803.125,
+          "calls": 5039
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 17.129499999999556,
+          "maxMs": 0.2536,
+          "calls": 4973
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 3298.1796875,
+          "maxMs": 29.1484375,
+          "calls": 4973
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 39.70680000000001,
+          "maxMs": 3.9367,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 294
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.47429999999999756,
+          "maxMs": 0.3879,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 98.765625,
+          "maxMs": 0.3359375,
+          "calls": 294
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 0.9672999999999989,
+          "maxMs": 0.0084,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 88.4296875,
+          "maxMs": 0.3046875,
+          "calls": 294
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 2.4202999999999992,
+          "maxMs": 0.4164,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 213.1875,
+          "maxMs": 1.640625,
+          "calls": 294
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 329.2505999999998,
+          "maxMs": 2.9912,
+          "calls": 294
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 46363.96875,
+          "maxMs": 179.46875,
+          "calls": 294
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 1918,
+      "PathExpansions": 10214
+    },
+    {
+      "frame": 8333,
+      "wall": 180.0090568,
+      "game": 180.3429,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 43827,
+        "observedShells": 1141,
+        "shotsSinceSample": 7375,
+        "shellsSinceSample": 185,
+        "lastCombatAgeSeconds": 2.0199999994474638E-05,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 6,
+        "heardShells": 9
+      },
+      "managedBytes": 55883336,
+      "residentBytes": 879755264,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 8.7367,
+      "drawMs": 8.7943,
+      "engineRenderCpuMs": 2.303999900817871,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.008,
+      "drawCalls": 3302,
+      "primitives": 179927,
+      "phases": {
+        "waterMs": 0.4475,
+        "unitsMs": 2.1022,
+        "effectsFogMs": 3.4844,
+        "labelsMs": 0.1452,
+        "waterPrepareMs": 0.1423,
+        "waterSubmitMs": 0.0122,
+        "waterCoastMs": 0.2421,
+        "waterRipplesMs": 0.0129
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 86.34259999999973,
+          "maxMs": 0.1093,
+          "calls": 5403
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 47.8667999999998,
+          "maxMs": 0.0215,
+          "calls": 5403
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 940.2477999999945,
+          "maxMs": 0.246,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 22962.75,
+          "maxMs": 4.25,
+          "calls": 5403
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 91.58660000000023,
+          "maxMs": 1.168,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 8534.765625,
+          "maxMs": 4.59375,
+          "calls": 5403
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 827.9296999941654,
+          "maxMs": 1.4013,
+          "calls": 2074752
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 32878.3203125,
+          "maxMs": 31.46875,
+          "calls": 2074752
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 3818.797600000014,
+          "maxMs": 2.1488,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 5403
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 4906.664400000013,
+          "maxMs": 2.3607,
+          "calls": 5403
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 185.91370000000092,
+          "maxMs": 0.1886,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 55969.671875,
+          "maxMs": 44.546875,
+          "calls": 5403
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 668.1893999999938,
+          "maxMs": 20.9268,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 167,
+          "maxMs": 0.03125,
+          "calls": 5403
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 3224.455600000009,
+          "maxMs": 21.0965,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 5403
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 11929.41539998554,
+          "maxMs": 0.044,
+          "calls": 1859580
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 143013.390625,
+          "maxMs": 8.2265625,
+          "calls": 1859580
+        },
+        {
+          "phase": "units",
+          "totalMs": 17061.947599999996,
+          "maxMs": 4.4155,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 2010.390625,
+          "maxMs": 0.6875,
+          "calls": 5403
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 124.45960000000005,
+          "maxMs": 1.2904,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 33321.359375,
+          "maxMs": 31.75,
+          "calls": 5403
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 4738.948799999968,
+          "maxMs": 1.9498999999999949,
+          "calls": 5403
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 11123.180199999997,
+          "maxMs": 4.096400000000003,
+          "calls": 5403
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 16496.907099999993,
+          "maxMs": 5.0997,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 163462.6015625,
+          "maxMs": 59.890625,
+          "calls": 5403
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 7.949699999999909,
+          "maxMs": 1.0006,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 2448.234375,
+          "maxMs": 0.453125,
+          "calls": 5403
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 36935.9725,
+          "maxMs": 27.2676,
+          "calls": 5403
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.5491999999999746,
+          "maxMs": 0.0055,
+          "calls": 5403
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 685244.0859375,
+          "maxMs": 521.5234375,
+          "calls": 5402
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 5.677199999999999,
+          "maxMs": 0.0847,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 1014.4296875,
+          "maxMs": 3.078125,
+          "calls": 354
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 7.164400000000005,
+          "maxMs": 1.0957,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 5542.921875,
+          "maxMs": 55.515625,
+          "calls": 354
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 6.334299999999999,
+          "maxMs": 0.2659,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 685.3203125,
+          "maxMs": 2.15625,
+          "calls": 354
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 5.361900000000001,
+          "maxMs": 0.1777,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 460.828125,
+          "maxMs": 1.4453125,
+          "calls": 354
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 5.989200000000002,
+          "maxMs": 0.2971,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 198.84375,
+          "maxMs": 0.703125,
+          "calls": 354
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 176.42940000000013,
+          "maxMs": 1.9482,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 47375.3046875,
+          "maxMs": 291.0078125,
+          "calls": 354
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 1.884399999999996,
+          "maxMs": 0.1839,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 110.421875,
+          "maxMs": 1.0625,
+          "calls": 354
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.12050000000000016,
+          "maxMs": 0.1115,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 6.328125,
+          "maxMs": 0.0234375,
+          "calls": 354
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 1.0770999999999953,
+          "maxMs": 0.3234,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 114.015625,
+          "maxMs": 0.53125,
+          "calls": 354
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 19.7719,
+          "maxMs": 2.6175,
+          "calls": 5039
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 9720.3203125,
+          "maxMs": 803.125,
+          "calls": 5039
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 17.129499999999556,
+          "maxMs": 0.2536,
+          "calls": 4973
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 3298.1796875,
+          "maxMs": 29.1484375,
+          "calls": 4973
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 39.70740000000003,
+          "maxMs": 3.9367,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 354
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 0.4945999999999971,
+          "maxMs": 0.3879,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 118.921875,
+          "maxMs": 0.3359375,
+          "calls": 354
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 1.1811000000000007,
+          "maxMs": 0.0084,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 106.4765625,
+          "maxMs": 0.3046875,
+          "calls": 354
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 3.4327000000000027,
+          "maxMs": 0.4164,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 311.625,
+          "maxMs": 1.640625,
+          "calls": 354
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 410.90499999999963,
+          "maxMs": 2.9912,
+          "calls": 354
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 56684.8984375,
+          "maxMs": 179.46875,
+          "calls": 354
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 2558,
+      "PathExpansions": 10823
+    },
+    {
+      "frame": 9666,
+      "wall": 210.005442,
+      "game": 210.31596,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 51130,
+        "observedShells": 1323,
+        "shotsSinceSample": 7303,
+        "shellsSinceSample": 182,
+        "lastCombatAgeSeconds": 0.10276890000000094,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 51,
+        "heardShells": 3
+      },
+      "managedBytes": 61474800,
+      "residentBytes": 879706112,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 1.0511,
+      "drawMs": 9.8987,
+      "engineRenderCpuMs": 2.4170000553131104,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3753,
+      "primitives": 205234,
+      "phases": {
+        "waterMs": 0.456,
+        "unitsMs": 2.1288,
+        "effectsFogMs": 4.7332,
+        "labelsMs": 0.0481,
+        "waterPrepareMs": 0.1458,
+        "waterSubmitMs": 0.0118,
+        "waterCoastMs": 0.2468,
+        "waterRipplesMs": 0.0132
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 101.09239999999956,
+          "maxMs": 0.1093,
+          "calls": 6302
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 56.23089999999954,
+          "maxMs": 0.0215,
+          "calls": 6302
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1105.3908999999937,
+          "maxMs": 0.246,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 26783.5,
+          "maxMs": 4.25,
+          "calls": 6302
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 143.1699000000003,
+          "maxMs": 1.168,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 12672.421875,
+          "maxMs": 5.46875,
+          "calls": 6302
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 957.5204999916302,
+          "maxMs": 1.4013,
+          "calls": 2419968
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 38195.7734375,
+          "maxMs": 35.1015625,
+          "calls": 2419968
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 4474.218200000007,
+          "maxMs": 2.1488,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 6302
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 5788.540300000014,
+          "maxMs": 2.3607,
+          "calls": 6302
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 244.66360000000077,
+          "maxMs": 0.9081,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 67045.4609375,
+          "maxMs": 44.546875,
+          "calls": 6302
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 832.0796999999752,
+          "maxMs": 20.9268,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 194.78125,
+          "maxMs": 0.03125,
+          "calls": 6302
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 3845.4547000000093,
+          "maxMs": 21.8893,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 6302
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 13910.459499964958,
+          "maxMs": 0.044,
+          "calls": 2183220
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 177078.3203125,
+          "maxMs": 9.4453125,
+          "calls": 2183220
+        },
+        {
+          "phase": "units",
+          "totalMs": 20044.500400000015,
+          "maxMs": 4.6229,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 4244.28125,
+          "maxMs": 6.796875,
+          "calls": 6302
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 150.79540000000028,
+          "maxMs": 1.2904,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 41527.890625,
+          "maxMs": 31.75,
+          "calls": 6302
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 5526.588999999968,
+          "maxMs": 1.9498999999999949,
+          "calls": 6302
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 12959.081599999978,
+          "maxMs": 4.096400000000003,
+          "calls": 6302
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 19231.013399999993,
+          "maxMs": 5.0997,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 193700.6328125,
+          "maxMs": 59.890625,
+          "calls": 6302
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 9.072899999999953,
+          "maxMs": 1.0006,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 2855.59375,
+          "maxMs": 0.453125,
+          "calls": 6302
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 43304.432600000044,
+          "maxMs": 28.1985,
+          "calls": 6302
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.6573999999999633,
+          "maxMs": 0.0055,
+          "calls": 6302
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 804782.78125,
+          "maxMs": 521.5234375,
+          "calls": 6301
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 6.667199999999997,
+          "maxMs": 0.0847,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 1184.7421875,
+          "maxMs": 3.078125,
+          "calls": 414
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 9.462600000000002,
+          "maxMs": 1.0957,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 7122.671875,
+          "maxMs": 55.515625,
+          "calls": 414
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 7.415099999999998,
+          "maxMs": 0.2659,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 801.8046875,
+          "maxMs": 2.15625,
+          "calls": 414
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 6.306000000000001,
+          "maxMs": 0.1777,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 541.296875,
+          "maxMs": 1.4453125,
+          "calls": 414
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 7.121100000000005,
+          "maxMs": 0.2971,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 237.515625,
+          "maxMs": 0.703125,
+          "calls": 414
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 236.31340000000023,
+          "maxMs": 2.1854,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 63033.953125,
+          "maxMs": 327.6015625,
+          "calls": 414
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 2.2811999999999966,
+          "maxMs": 0.1839,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 137.0625,
+          "maxMs": 1.0625,
+          "calls": 414
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 0.7667000000000002,
+          "maxMs": 0.194,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 35.0234375,
+          "maxMs": 0.7890625,
+          "calls": 414
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 1.2035999999999933,
+          "maxMs": 0.3234,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 134.265625,
+          "maxMs": 0.53125,
+          "calls": 414
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 21.761699999999994,
+          "maxMs": 2.6175,
+          "calls": 6992
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 11176.265625,
+          "maxMs": 803.125,
+          "calls": 6992
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 22.37780000000171,
+          "maxMs": 0.9643,
+          "calls": 6914
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 4536.3828125,
+          "maxMs": 29.1484375,
+          "calls": 6914
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 47.43660000000003,
+          "maxMs": 3.9367,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 414
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 2.220399999999997,
+          "maxMs": 0.3879,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 204.828125,
+          "maxMs": 1.5546875,
+          "calls": 414
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 1.3979000000000033,
+          "maxMs": 0.0084,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 124.5234375,
+          "maxMs": 0.3046875,
+          "calls": 414
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 4.436600000000006,
+          "maxMs": 0.4164,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 410.0625,
+          "maxMs": 1.640625,
+          "calls": 414
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 496.1914999999998,
+          "maxMs": 2.9912,
+          "calls": 414
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 67547.8671875,
+          "maxMs": 209.015625,
+          "calls": 414
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 2888,
+      "PathExpansions": 11129
+    },
+    {
+      "frame": 10995,
+      "wall": 240.025531,
+      "game": 240.35571,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 58486,
+        "observedShells": 1509,
+        "shotsSinceSample": 7356,
+        "shellsSinceSample": 186,
+        "lastCombatAgeSeconds": 2.3599999991574805E-05,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 163,
+        "heardShells": 6
+      },
+      "managedBytes": 53811320,
+      "residentBytes": 879034368,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 9.8383,
+      "drawMs": 12.099,
+      "engineRenderCpuMs": 2.437000036239624,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.009,
+      "drawCalls": 4242,
+      "primitives": 233096,
+      "phases": {
+        "waterMs": 0.4556,
+        "unitsMs": 2.1334,
+        "effectsFogMs": 6.7161,
+        "labelsMs": 0.1468,
+        "waterPrepareMs": 0.1492,
+        "waterSubmitMs": 0.0125,
+        "waterCoastMs": 0.2429,
+        "waterRipplesMs": 0.0128
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 115.8480999999993,
+          "maxMs": 0.1093,
+          "calls": 7203
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 64.65609999999941,
+          "maxMs": 0.0294,
+          "calls": 7203
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1271.334999999992,
+          "maxMs": 0.246,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 30612.75,
+          "maxMs": 4.25,
+          "calls": 7203
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 204.3149000000001,
+          "maxMs": 1.168,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 17599.765625,
+          "maxMs": 5.46875,
+          "calls": 7203
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 1097.2396999894095,
+          "maxMs": 1.4013,
+          "calls": 2765952
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 44510.1953125,
+          "maxMs": 35.125,
+          "calls": 2765952
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 5140.698100000006,
+          "maxMs": 2.1488,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 7203
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 6691.890500000005,
+          "maxMs": 2.3607,
+          "calls": 7203
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 303.0513000000019,
+          "maxMs": 0.9081,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 78370.4453125,
+          "maxMs": 44.546875,
+          "calls": 7203
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 1001.8510999999571,
+          "maxMs": 20.9268,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 222.625,
+          "maxMs": 0.03125,
+          "calls": 7203
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 4473.816100000016,
+          "maxMs": 21.8893,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 7203
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 15894.806799944232,
+          "maxMs": 0.044,
+          "calls": 2507580
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 211604.0390625,
+          "maxMs": 9.4453125,
+          "calls": 2507580
+        },
+        {
+          "phase": "units",
+          "totalMs": 23178.963700000026,
+          "maxMs": 4.6229,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 10392.671875,
+          "maxMs": 6.828125,
+          "calls": 7203
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 176.31820000000064,
+          "maxMs": 1.2904,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 50112.265625,
+          "maxMs": 32.96875,
+          "calls": 7203
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 6315.376299999974,
+          "maxMs": 1.9498999999999949,
+          "calls": 7203
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 14792.75429999998,
+          "maxMs": 4.096400000000003,
+          "calls": 7203
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 21964.748599999944,
+          "maxMs": 5.0997,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 223427.9140625,
+          "maxMs": 59.890625,
+          "calls": 7203
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 10.183899999999975,
+          "maxMs": 1.0006,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 3263.859375,
+          "maxMs": 0.453125,
+          "calls": 7203
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 49830.91630000002,
+          "maxMs": 28.1985,
+          "calls": 7203
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.7566999999999527,
+          "maxMs": 0.0055,
+          "calls": 7203
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 924794.4296875,
+          "maxMs": 521.5234375,
+          "calls": 7202
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 7.667199999999995,
+          "maxMs": 0.0847,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 1355.0546875,
+          "maxMs": 3.078125,
+          "calls": 474
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 10.999599999999996,
+          "maxMs": 1.0957,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 8687.90625,
+          "maxMs": 55.515625,
+          "calls": 474
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 8.494999999999996,
+          "maxMs": 0.2659,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 918.2890625,
+          "maxMs": 2.15625,
+          "calls": 474
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 7.2188,
+          "maxMs": 0.1777,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 620.515625,
+          "maxMs": 1.4453125,
+          "calls": 474
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 8.374100000000004,
+          "maxMs": 0.2971,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 279.703125,
+          "maxMs": 0.703125,
+          "calls": 474
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 303.2474000000001,
+          "maxMs": 2.1854,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 81165.953125,
+          "maxMs": 327.6015625,
+          "calls": 474
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 2.7167999999999974,
+          "maxMs": 0.1839,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 166.125,
+          "maxMs": 1.0625,
+          "calls": 474
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 1.194799999999999,
+          "maxMs": 0.194,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 64.0859375,
+          "maxMs": 0.7890625,
+          "calls": 474
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 1.3629999999999907,
+          "maxMs": 0.3234,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 159.578125,
+          "maxMs": 0.53125,
+          "calls": 474
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 21.761699999999994,
+          "maxMs": 2.6175,
+          "calls": 6992
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 11176.265625,
+          "maxMs": 803.125,
+          "calls": 6992
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 22.37780000000171,
+          "maxMs": 0.9643,
+          "calls": 6914
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 4536.3828125,
+          "maxMs": 29.1484375,
+          "calls": 6914
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 47.436800000000034,
+          "maxMs": 3.9367,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 474
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 3.897699999999998,
+          "maxMs": 0.3879,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 290.609375,
+          "maxMs": 1.5546875,
+          "calls": 474
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 1.6185000000000054,
+          "maxMs": 0.0084,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 142.5703125,
+          "maxMs": 0.3046875,
+          "calls": 474
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 5.4424000000000055,
+          "maxMs": 0.4164,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 508.5,
+          "maxMs": 1.640625,
+          "calls": 474
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 588.9009999999997,
+          "maxMs": 2.9912,
+          "calls": 474
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 78990.8828125,
+          "maxMs": 209.015625,
+          "calls": 474
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 3287,
+      "PathExpansions": 11499
+    },
+    {
+      "frame": 12325,
+      "wall": 270.0212619,
+      "game": 270.35556,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 65739,
+        "observedShells": 1699,
+        "shotsSinceSample": 7253,
+        "shellsSinceSample": 190,
+        "lastCombatAgeSeconds": 0.057170599999949445,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 59,
+        "heardShells": 11
+      },
+      "managedBytes": 53389648,
+      "residentBytes": 878346240,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 9.0873,
+      "drawMs": 9.9938,
+      "engineRenderCpuMs": 2.2850000858306885,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3656,
+      "primitives": 196679,
+      "phases": {
+        "waterMs": 0.4502,
+        "unitsMs": 2.1082,
+        "effectsFogMs": 4.481,
+        "labelsMs": 0.302,
+        "waterPrepareMs": 0.1427,
+        "waterSubmitMs": 0.0126,
+        "waterCoastMs": 0.2443,
+        "waterRipplesMs": 0.0132
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 130.48919999999893,
+          "maxMs": 0.1093,
+          "calls": 8103
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 73.10539999999996,
+          "maxMs": 0.0294,
+          "calls": 8103
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1436.9273999999866,
+          "maxMs": 0.2566,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 34437.75,
+          "maxMs": 4.25,
+          "calls": 8103
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 265.6664000000006,
+          "maxMs": 1.168,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 22521.640625,
+          "maxMs": 5.46875,
+          "calls": 8103
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 1226.4325999882572,
+          "maxMs": 1.4013,
+          "calls": 3111552
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 49551.3828125,
+          "maxMs": 35.125,
+          "calls": 3111552
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 5795.325399999995,
+          "maxMs": 2.1488,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 8103
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 7583.257500000002,
+          "maxMs": 2.3607,
+          "calls": 8103
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 361.36900000000315,
+          "maxMs": 0.9081,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 89700.5234375,
+          "maxMs": 44.546875,
+          "calls": 8103
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 1174.881599999923,
+          "maxMs": 20.9268,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 250.4375,
+          "maxMs": 0.03125,
+          "calls": 8103
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 5108.884099999981,
+          "maxMs": 21.8893,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 8103
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 17877.734499932143,
+          "maxMs": 0.044,
+          "calls": 2831580
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 246061.640625,
+          "maxMs": 9.4453125,
+          "calls": 2831580
+        },
+        {
+          "phase": "units",
+          "totalMs": 26307.48510000005,
+          "maxMs": 4.6229,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 16537.984375,
+          "maxMs": 6.828125,
+          "calls": 8103
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 203.00940000000085,
+          "maxMs": 1.2904,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 58678.015625,
+          "maxMs": 32.96875,
+          "calls": 8103
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 7102.957399999967,
+          "maxMs": 1.9498999999999949,
+          "calls": 8103
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 16622.8658,
+          "maxMs": 4.096400000000003,
+          "calls": 8103
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 24693.4566999999,
+          "maxMs": 5.0997,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 253135.8515625,
+          "maxMs": 59.890625,
+          "calls": 8103
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 11.299699999999985,
+          "maxMs": 1.0006,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 3671.671875,
+          "maxMs": 0.453125,
+          "calls": 8103
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 56354.33010000008,
+          "maxMs": 28.1985,
+          "calls": 8103
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.8669999999999416,
+          "maxMs": 0.0055,
+          "calls": 8103
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 1043896.296875,
+          "maxMs": 521.5234375,
+          "calls": 8102
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 8.654899999999996,
+          "maxMs": 0.0847,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 1525.3671875,
+          "maxMs": 3.078125,
+          "calls": 534
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 13.35679999999999,
+          "maxMs": 1.0957,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 10253.140625,
+          "maxMs": 55.515625,
+          "calls": 534
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 9.5778,
+          "maxMs": 0.2659,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 1034.7734375,
+          "maxMs": 2.15625,
+          "calls": 534
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 8.155000000000005,
+          "maxMs": 0.1777,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 699.734375,
+          "maxMs": 1.4453125,
+          "calls": 534
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 9.62620000000001,
+          "maxMs": 0.2971,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 321.890625,
+          "maxMs": 0.703125,
+          "calls": 534
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 370.1979000000002,
+          "maxMs": 2.1854,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 99303.0625,
+          "maxMs": 327.6015625,
+          "calls": 534
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 3.1475999999999984,
+          "maxMs": 0.1839,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 195.1875,
+          "maxMs": 1.0625,
+          "calls": 534
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 1.6159999999999972,
+          "maxMs": 0.194,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 93.1484375,
+          "maxMs": 0.7890625,
+          "calls": 534
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 1.5283999999999882,
+          "maxMs": 0.3234,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 184.890625,
+          "maxMs": 0.53125,
+          "calls": 534
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 21.761699999999994,
+          "maxMs": 2.6175,
+          "calls": 6992
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 11176.265625,
+          "maxMs": 803.125,
+          "calls": 6992
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 22.37780000000171,
+          "maxMs": 0.9643,
+          "calls": 6914
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 4536.3828125,
+          "maxMs": 29.1484375,
+          "calls": 6914
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 47.43700000000004,
+          "maxMs": 3.9367,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 534
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 5.5815,
+          "maxMs": 0.3879,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 376.390625,
+          "maxMs": 1.5546875,
+          "calls": 534
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 1.835300000000008,
+          "maxMs": 0.0084,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 160.6171875,
+          "maxMs": 0.3046875,
+          "calls": 534
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 6.4502000000000095,
+          "maxMs": 0.4164,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 606.9375,
+          "maxMs": 1.640625,
+          "calls": 534
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 684.0055999999997,
+          "maxMs": 2.9912,
+          "calls": 534
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 90490.3359375,
+          "maxMs": 209.015625,
+          "calls": 534
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 3582,
+      "PathExpansions": 11774
+    },
+    {
+      "frame": 13658,
+      "wall": 300.0015192,
+      "game": 300.3149,
+      "mobile": 384,
+      "fieldMobile": 384,
+      "garrisoned": 0,
+      "observedOfficeShots": 0,
+      "officeStates": [],
+      "combat": {
+        "observedShots": 72943,
+        "observedShells": 1881,
+        "shotsSinceSample": 7204,
+        "shellsSinceSample": 182,
+        "lastCombatAgeSeconds": 0.017895300000020598,
+        "longestQuietSeconds": 0.3642579999999995
+      },
+      "presentation": {
+        "tankTextures": 0,
+        "heardShots": 7,
+        "heardShells": 6
+      },
+      "managedBytes": 53315520,
+      "residentBytes": 877625344,
+      "textureBytes": 432247680,
+      "focused": true,
+      "processMs": 1.1439,
+      "drawMs": 8.98,
+      "engineRenderCpuMs": 2.1589999198913574,
+      "engineRenderGpuMs": 0,
+      "engineSetupCpuMs": 0.007,
+      "drawCalls": 3305,
+      "primitives": 178841,
+      "phases": {
+        "waterMs": 0.5484,
+        "unitsMs": 2.1143,
+        "effectsFogMs": 3.4537,
+        "labelsMs": 0.1397,
+        "waterPrepareMs": 0.165,
+        "waterSubmitMs": 0.0169,
+        "waterCoastMs": 0.3013,
+        "waterRipplesMs": 0.0152
+      },
+      "stepPhasesIncludingWarmup": [
+        {
+          "phase": "replayBefore",
+          "totalMs": 144.98709999999912,
+          "maxMs": 0.1093,
+          "calls": 9002
+        },
+        {
+          "phase": "hybridStandby",
+          "totalMs": 81.46260000000058,
+          "maxMs": 0.0294,
+          "calls": 9002
+        },
+        {
+          "phase": "hybridBaseDefense",
+          "totalMs": 1602.7004999999824,
+          "maxMs": 0.9722,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:hybridBaseDefense",
+          "totalMs": 38258.5,
+          "maxMs": 4.25,
+          "calls": 9002
+        },
+        {
+          "phase": "hybridGroundOrders",
+          "totalMs": 325.68940000000055,
+          "maxMs": 1.168,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:hybridGroundOrders",
+          "totalMs": 27434.671875,
+          "maxMs": 5.46875,
+          "calls": 9002
+        },
+        {
+          "phase": "hybridShellEvasion",
+          "totalMs": 1378.5764999876872,
+          "maxMs": 1.4013,
+          "calls": 3456768
+        },
+        {
+          "phase": "alloc:hybridShellEvasion",
+          "totalMs": 56675.1640625,
+          "maxMs": 35.140625,
+          "calls": 3456768
+        },
+        {
+          "phase": "hybridUnitReactions",
+          "totalMs": 6473.528899999984,
+          "maxMs": 2.1488,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:hybridUnitReactions",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 9002
+        },
+        {
+          "phase": "hybridRules",
+          "totalMs": 8496.957300000016,
+          "maxMs": 2.3607,
+          "calls": 9002
+        },
+        {
+          "phase": "worldEconomy",
+          "totalMs": 420.1132000000039,
+          "maxMs": 0.9081,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:worldEconomy",
+          "totalMs": 101013.484375,
+          "maxMs": 44.546875,
+          "calls": 9002
+        },
+        {
+          "phase": "computerDirector",
+          "totalMs": 1346.834399999883,
+          "maxMs": 20.9268,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:computerDirector",
+          "totalMs": 278.21875,
+          "maxMs": 0.03125,
+          "calls": 9002
+        },
+        {
+          "phase": "worldSystems",
+          "totalMs": 5749.405599999962,
+          "maxMs": 21.8893,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:worldSystems",
+          "totalMs": 0,
+          "maxMs": 0,
+          "calls": 9002
+        },
+        {
+          "phase": "weaponTargetSubset",
+          "totalMs": 19858.00599992345,
+          "maxMs": 0.044,
+          "calls": 3155220
+        },
+        {
+          "phase": "alloc:weaponTargetSubset",
+          "totalMs": 280481.609375,
+          "maxMs": 9.4453125,
+          "calls": 3155220
+        },
+        {
+          "phase": "units",
+          "totalMs": 29432.670500000007,
+          "maxMs": 4.6229,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:units",
+          "totalMs": 22676.46875,
+          "maxMs": 6.828125,
+          "calls": 9002
+        },
+        {
+          "phase": "volleyResolution",
+          "totalMs": 227.37280000000132,
+          "maxMs": 1.2904,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:volleyResolution",
+          "totalMs": 67230.203125,
+          "maxMs": 32.96875,
+          "calls": 9002
+        },
+        {
+          "phase": "crowdGather",
+          "totalMs": 7889.490099999972,
+          "maxMs": 1.9498999999999949,
+          "calls": 9002
+        },
+        {
+          "phase": "crowdPairs",
+          "totalMs": 18450.339399999975,
+          "maxMs": 4.096400000000003,
+          "calls": 9002
+        },
+        {
+          "phase": "crowding",
+          "totalMs": 27418.789299999935,
+          "maxMs": 5.0997,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:crowding",
+          "totalMs": 282858.1328125,
+          "maxMs": 59.890625,
+          "calls": 9002
+        },
+        {
+          "phase": "officeEntries",
+          "totalMs": 12.378999999999987,
+          "maxMs": 1.0006,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:officeEntries",
+          "totalMs": 4079.03125,
+          "maxMs": 0.453125,
+          "calls": 9002
+        },
+        {
+          "phase": "simulation",
+          "totalMs": 62874.01530000007,
+          "maxMs": 28.1985,
+          "calls": 9002
+        },
+        {
+          "phase": "replayAfter",
+          "totalMs": 0.966299999999931,
+          "maxMs": 0.0055,
+          "calls": 9002
+        },
+        {
+          "phase": "alloc:hybridStandby",
+          "totalMs": 1161825.125,
+          "maxMs": 521.5234375,
+          "calls": 9001
+        },
+        {
+          "phase": "directorOffices",
+          "totalMs": 9.648499999999997,
+          "maxMs": 0.0847,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorOffices",
+          "totalMs": 1695.6796875,
+          "maxMs": 3.078125,
+          "calls": 594
+        },
+        {
+          "phase": "directorRuleExpansion",
+          "totalMs": 14.885499999999979,
+          "maxMs": 1.0957,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorRuleExpansion",
+          "totalMs": 11818.96875,
+          "maxMs": 55.515625,
+          "calls": 594
+        },
+        {
+          "phase": "directorRecovery",
+          "totalMs": 10.658299999999993,
+          "maxMs": 0.2659,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorRecovery",
+          "totalMs": 1151.2578125,
+          "maxMs": 2.15625,
+          "calls": 594
+        },
+        {
+          "phase": "needsBase",
+          "totalMs": 9.078800000000003,
+          "maxMs": 0.1777,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:needsBase",
+          "totalMs": 778.953125,
+          "maxMs": 1.4453125,
+          "calls": 594
+        },
+        {
+          "phase": "needsMissile",
+          "totalMs": 10.871400000000014,
+          "maxMs": 0.2971,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:needsMissile",
+          "totalMs": 364.078125,
+          "maxMs": 0.703125,
+          "calls": 594
+        },
+        {
+          "phase": "needsShipyard",
+          "totalMs": 437.17070000000007,
+          "maxMs": 2.1854,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:needsShipyard",
+          "totalMs": 117440.171875,
+          "maxMs": 327.6015625,
+          "calls": 594
+        },
+        {
+          "phase": "needsGround",
+          "totalMs": 3.582999999999997,
+          "maxMs": 0.1839,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:needsGround",
+          "totalMs": 224.25,
+          "maxMs": 1.0625,
+          "calls": 594
+        },
+        {
+          "phase": "needsPhoton",
+          "totalMs": 2.0392999999999963,
+          "maxMs": 0.194,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:needsPhoton",
+          "totalMs": 122.2109375,
+          "maxMs": 0.7890625,
+          "calls": 594
+        },
+        {
+          "phase": "directorNeeds",
+          "totalMs": 1.6882999999999857,
+          "maxMs": 0.3234,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorNeeds",
+          "totalMs": 210.203125,
+          "maxMs": 0.53125,
+          "calls": 594
+        },
+        {
+          "phase": "directorSiteEnumeration",
+          "totalMs": 21.761699999999994,
+          "maxMs": 2.6175,
+          "calls": 6992
+        },
+        {
+          "phase": "alloc:directorSiteEnumeration",
+          "totalMs": 11176.265625,
+          "maxMs": 803.125,
+          "calls": 6992
+        },
+        {
+          "phase": "directorBuildCall",
+          "totalMs": 22.37780000000171,
+          "maxMs": 0.9643,
+          "calls": 6914
+        },
+        {
+          "phase": "alloc:directorBuildCall",
+          "totalMs": 4536.3828125,
+          "maxMs": 29.1484375,
+          "calls": 6914
+        },
+        {
+          "phase": "directorConstruction",
+          "totalMs": 47.43760000000006,
+          "maxMs": 3.9367,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorConstruction",
+          "totalMs": 4.78125,
+          "maxMs": 0.265625,
+          "calls": 594
+        },
+        {
+          "phase": "directorSupport",
+          "totalMs": 7.254799999999997,
+          "maxMs": 0.3879,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorSupport",
+          "totalMs": 462.171875,
+          "maxMs": 1.5546875,
+          "calls": 594
+        },
+        {
+          "phase": "directorPowers",
+          "totalMs": 2.054700000000009,
+          "maxMs": 0.0084,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorPowers",
+          "totalMs": 178.6640625,
+          "maxMs": 0.3046875,
+          "calls": 594
+        },
+        {
+          "phase": "directorExpansion",
+          "totalMs": 7.453700000000013,
+          "maxMs": 0.4164,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorExpansion",
+          "totalMs": 705.375,
+          "maxMs": 1.640625,
+          "calls": 594
+        },
+        {
+          "phase": "directorRecruit",
+          "totalMs": 778.8676000000002,
+          "maxMs": 2.9912,
+          "calls": 594
+        },
+        {
+          "phase": "alloc:directorRecruit",
+          "totalMs": 101990.3828125,
+          "maxMs": 209.015625,
+          "calls": 594
+        }
+      ],
+      "pendingPaths": [
+        {
+          "owner": 0,
+          "count": 0
+        },
+        {
+          "owner": 1,
+          "count": 0
+        },
+        {
+          "owner": 2,
+          "count": 0
+        },
+        {
+          "owner": 3,
+          "count": 0
+        },
+        {
+          "owner": 4,
+          "count": 0
+        },
+        {
+          "owner": 5,
+          "count": 0
+        }
+      ],
+      "PathSearches": 4036,
+      "PathExpansions": 12196
+    }
+  ],
+  "stepPhasesIncludingWarmup": [
+    {
+      "phase": "replayBefore",
+      "totalMs": 147.43079999999884,
+      "maxMs": 0.1093,
+      "calls": 9153,
+      "meanMs": 0.01610737463126831
+    },
+    {
+      "phase": "hybridStandby",
+      "totalMs": 82.8546000000007,
+      "maxMs": 0.0294,
+      "calls": 9153,
+      "meanMs": 0.009052179613241637
+    },
+    {
+      "phase": "hybridBaseDefense",
+      "totalMs": 1630.3686999999816,
+      "maxMs": 0.9722,
+      "calls": 9153,
+      "meanMs": 0.1781239702829653
+    },
+    {
+      "phase": "alloc:hybridBaseDefense",
+      "totalMs": 38900.25,
+      "maxMs": 4.25,
+      "calls": 9153,
+      "meanMs": 4.25
+    },
+    {
+      "phase": "hybridGroundOrders",
+      "totalMs": 335.65700000000055,
+      "maxMs": 1.168,
+      "calls": 9153,
+      "meanMs": 0.03667180159510549
+    },
+    {
+      "phase": "alloc:hybridGroundOrders",
+      "totalMs": 28203.828125,
+      "maxMs": 5.46875,
+      "calls": 9153,
+      "meanMs": 3.0813753004479407
+    },
+    {
+      "phase": "hybridShellEvasion",
+      "totalMs": 1392.3856999870732,
+      "maxMs": 1.4013,
+      "calls": 3514752,
+      "meanMs": 0.00039615475003274003
+    },
+    {
+      "phase": "alloc:hybridShellEvasion",
+      "totalMs": 57010.3203125,
+      "maxMs": 35.140625,
+      "calls": 3514752,
+      "meanMs": 0.016220296712968655
+    },
+    {
+      "phase": "hybridUnitReactions",
+      "totalMs": 6576.749599999986,
+      "maxMs": 2.1488,
+      "calls": 9153,
+      "meanMs": 0.7185348628864837
+    },
+    {
+      "phase": "alloc:hybridUnitReactions",
+      "totalMs": 0,
+      "maxMs": 0,
+      "calls": 9153,
+      "meanMs": 0
+    },
+    {
+      "phase": "hybridRules",
+      "totalMs": 8639.434000000021,
+      "maxMs": 2.3607,
+      "calls": 9153,
+      "meanMs": 0.9438909647110261
+    },
+    {
+      "phase": "worldEconomy",
+      "totalMs": 429.90690000000393,
+      "maxMs": 0.9081,
+      "calls": 9153,
+      "meanMs": 0.046968960996395054
+    },
+    {
+      "phase": "alloc:worldEconomy",
+      "totalMs": 102908.8515625,
+      "maxMs": 44.546875,
+      "calls": 9153,
+      "meanMs": 11.243182733803124
+    },
+    {
+      "phase": "computerDirector",
+      "totalMs": 1380.864899999876,
+      "maxMs": 20.9268,
+      "calls": 9153,
+      "meanMs": 0.15086473287445382
+    },
+    {
+      "phase": "alloc:computerDirector",
+      "totalMs": 282.875,
+      "maxMs": 0.03125,
+      "calls": 9153,
+      "meanMs": 0.030905167704577734
+    },
+    {
+      "phase": "worldSystems",
+      "totalMs": 5859.517199999956,
+      "maxMs": 21.8893,
+      "calls": 9153,
+      "meanMs": 0.6401745001638759
+    },
+    {
+      "phase": "alloc:worldSystems",
+      "totalMs": 0,
+      "maxMs": 0,
+      "calls": 9153,
+      "meanMs": 0
+    },
+    {
+      "phase": "weaponTargetSubset",
+      "totalMs": 20190.229099921587,
+      "maxMs": 0.044,
+      "calls": 3209580,
+      "meanMs": 0.006290614067859841
+    },
+    {
+      "phase": "alloc:weaponTargetSubset",
+      "totalMs": 286271.7421875,
+      "maxMs": 9.4453125,
+      "calls": 3209580,
+      "meanMs": 0.0891928981946236
+    },
+    {
+      "phase": "units",
+      "totalMs": 29956.924300000017,
+      "maxMs": 4.6229,
+      "calls": 9153,
+      "meanMs": 3.2729077133180398
+    },
+    {
+      "phase": "alloc:units",
+      "totalMs": 23707.515625,
+      "maxMs": 6.828125,
+      "calls": 9153,
+      "meanMs": 2.5901360892603518
+    },
+    {
+      "phase": "volleyResolution",
+      "totalMs": 231.4654000000013,
+      "maxMs": 1.2904,
+      "calls": 9153,
+      "meanMs": 0.025288473724462066
+    },
+    {
+      "phase": "alloc:volleyResolution",
+      "totalMs": 68676.078125,
+      "maxMs": 32.96875,
+      "calls": 9153,
+      "meanMs": 7.503122268655086
+    },
+    {
+      "phase": "crowdGather",
+      "totalMs": 8021.528999999967,
+      "maxMs": 1.9498999999999949,
+      "calls": 9153,
+      "meanMs": 0.876382497541786
+    },
+    {
+      "phase": "crowdPairs",
+      "totalMs": 18757.574399999965,
+      "maxMs": 4.096400000000003,
+      "calls": 9153,
+      "meanMs": 2.049336217633559
+    },
+    {
+      "phase": "crowding",
+      "totalMs": 27877.318199999925,
+      "maxMs": 5.0997,
+      "calls": 9153,
+      "meanMs": 3.0457028515240823
+    },
+    {
+      "phase": "alloc:crowding",
+      "totalMs": 287817.5390625,
+      "maxMs": 59.890625,
+      "calls": 9153,
+      "meanMs": 31.445158861848576
+    },
+    {
+      "phase": "officeEntries",
+      "totalMs": 12.566999999999986,
+      "maxMs": 1.0006,
+      "calls": 9153,
+      "meanMs": 0.0013729924614880352
+    },
+    {
+      "phase": "alloc:officeEntries",
+      "totalMs": 4147.453125,
+      "maxMs": 0.453125,
+      "calls": 9153,
+      "meanMs": 0.453125
+    },
+    {
+      "phase": "simulation",
+      "totalMs": 63971.741800000076,
+      "maxMs": 28.1985,
+      "calls": 9153,
+      "meanMs": 6.989155664809361
+    },
+    {
+      "phase": "replayAfter",
+      "totalMs": 0.9822999999999292,
+      "maxMs": 0.0055,
+      "calls": 9153,
+      "meanMs": 0.00010732000437014413
+    },
+    {
+      "phase": "alloc:hybridStandby",
+      "totalMs": 1181440.34375,
+      "maxMs": 521.5234375,
+      "calls": 9152,
+      "meanMs": 129.09094665100525
+    },
+    {
+      "phase": "directorOffices",
+      "totalMs": 9.845799999999995,
+      "maxMs": 0.0847,
+      "calls": 606,
+      "meanMs": 0.01624719471947194
+    },
+    {
+      "phase": "alloc:directorOffices",
+      "totalMs": 1729.7421875,
+      "maxMs": 3.078125,
+      "calls": 606,
+      "meanMs": 2.854360045379538
+    },
+    {
+      "phase": "directorRuleExpansion",
+      "totalMs": 15.197899999999976,
+      "maxMs": 1.0957,
+      "calls": 606,
+      "meanMs": 0.02507904290429039
+    },
+    {
+      "phase": "alloc:directorRuleExpansion",
+      "totalMs": 12132.3125,
+      "maxMs": 55.515625,
+      "calls": 606,
+      "meanMs": 20.020317656765677
+    },
+    {
+      "phase": "directorRecovery",
+      "totalMs": 10.874499999999992,
+      "maxMs": 0.2659,
+      "calls": 606,
+      "meanMs": 0.01794471947194718
+    },
+    {
+      "phase": "alloc:directorRecovery",
+      "totalMs": 1174.5546875,
+      "maxMs": 2.15625,
+      "calls": 606,
+      "meanMs": 1.938209055280528
+    },
+    {
+      "phase": "needsBase",
+      "totalMs": 9.266300000000003,
+      "maxMs": 0.1777,
+      "calls": 606,
+      "meanMs": 0.015290924092409246
+    },
+    {
+      "phase": "alloc:needsBase",
+      "totalMs": 794.796875,
+      "maxMs": 1.4453125,
+      "calls": 606,
+      "meanMs": 1.311545998349835
+    },
+    {
+      "phase": "needsMissile",
+      "totalMs": 11.124200000000018,
+      "maxMs": 0.2971,
+      "calls": 606,
+      "meanMs": 0.018356765676567688
+    },
+    {
+      "phase": "alloc:needsMissile",
+      "totalMs": 372.515625,
+      "maxMs": 0.703125,
+      "calls": 606,
+      "meanMs": 0.6147122524752475
+    },
+    {
+      "phase": "needsShipyard",
+      "totalMs": 450.4951000000001,
+      "maxMs": 2.1854,
+      "calls": 606,
+      "meanMs": 0.7433912541254127
+    },
+    {
+      "phase": "alloc:needsShipyard",
+      "totalMs": 121067.59375,
+      "maxMs": 327.6015625,
+      "calls": 606,
+      "meanMs": 199.78150783828383
+    },
+    {
+      "phase": "needsGround",
+      "totalMs": 3.6687999999999974,
+      "maxMs": 0.1839,
+      "calls": 606,
+      "meanMs": 0.00605412541254125
+    },
+    {
+      "phase": "alloc:needsGround",
+      "totalMs": 230.0625,
+      "maxMs": 1.0625,
+      "calls": 606,
+      "meanMs": 0.37964108910891087
+    },
+    {
+      "phase": "needsPhoton",
+      "totalMs": 2.1271999999999966,
+      "maxMs": 0.194,
+      "calls": 606,
+      "meanMs": 0.0035102310231023047
+    },
+    {
+      "phase": "alloc:needsPhoton",
+      "totalMs": 128.0234375,
+      "maxMs": 0.7890625,
+      "calls": 606,
+      "meanMs": 0.2112597978547855
+    },
+    {
+      "phase": "directorNeeds",
+      "totalMs": 1.720299999999985,
+      "maxMs": 0.3234,
+      "calls": 606,
+      "meanMs": 0.002838778877887764
+    },
+    {
+      "phase": "alloc:directorNeeds",
+      "totalMs": 215.265625,
+      "maxMs": 0.53125,
+      "calls": 606,
+      "meanMs": 0.35522380363036304
+    },
+    {
+      "phase": "directorSiteEnumeration",
+      "totalMs": 21.761699999999994,
+      "maxMs": 2.6175,
+      "calls": 6992,
+      "meanMs": 0.00311237128146453
+    },
+    {
+      "phase": "alloc:directorSiteEnumeration",
+      "totalMs": 11176.265625,
+      "maxMs": 803.125,
+      "calls": 6992,
+      "meanMs": 1.5984361591819223
+    },
+    {
+      "phase": "directorBuildCall",
+      "totalMs": 22.37780000000171,
+      "maxMs": 0.9643,
+      "calls": 6914,
+      "meanMs": 0.003236592421174676
+    },
+    {
+      "phase": "alloc:directorBuildCall",
+      "totalMs": 4536.3828125,
+      "maxMs": 29.1484375,
+      "calls": 6914,
+      "meanMs": 0.6561155355076657
+    },
+    {
+      "phase": "directorConstruction",
+      "totalMs": 47.43760000000006,
+      "maxMs": 3.9367,
+      "calls": 606,
+      "meanMs": 0.07827986798679878
+    },
+    {
+      "phase": "alloc:directorConstruction",
+      "totalMs": 4.78125,
+      "maxMs": 0.265625,
+      "calls": 606,
+      "meanMs": 0.007889851485148515
+    },
+    {
+      "phase": "directorSupport",
+      "totalMs": 7.589299999999996,
+      "maxMs": 0.3879,
+      "calls": 606,
+      "meanMs": 0.012523597359735968
+    },
+    {
+      "phase": "alloc:directorSupport",
+      "totalMs": 479.328125,
+      "maxMs": 1.5546875,
+      "calls": 606,
+      "meanMs": 0.79097050330033
+    },
+    {
+      "phase": "directorPowers",
+      "totalMs": 2.098700000000008,
+      "maxMs": 0.0084,
+      "calls": 606,
+      "meanMs": 0.0034632013201320263
+    },
+    {
+      "phase": "alloc:directorPowers",
+      "totalMs": 182.2734375,
+      "maxMs": 0.3046875,
+      "calls": 606,
+      "meanMs": 0.30078125
+    },
+    {
+      "phase": "directorExpansion",
+      "totalMs": 7.653800000000013,
+      "maxMs": 0.4164,
+      "calls": 606,
+      "meanMs": 0.012630033003300352
+    },
+    {
+      "phase": "alloc:directorExpansion",
+      "totalMs": 725.0625,
+      "maxMs": 1.640625,
+      "calls": 606,
+      "meanMs": 1.1964727722772277
+    },
+    {
+      "phase": "directorRecruit",
+      "totalMs": 797.5522000000002,
+      "maxMs": 2.9912,
+      "calls": 606,
+      "meanMs": 1.3160927392739277
+    },
+    {
+      "phase": "alloc:directorRecruit",
+      "totalMs": 104290.5703125,
+      "maxMs": 209.015625,
+      "calls": 606,
+      "meanMs": 172.09665068069307
+    }
+  ],
+  "unitDrawingIncludingWarmup": [
+    {
+      "kind": "Rocket",
+      "totalMs": 812.5456999963459,
+      "draws": 833100
+    },
+    {
+      "kind": "Infantry",
+      "totalMs": 726.5194999958422,
+      "draws": 749790
+    },
+    {
+      "kind": "Artillery",
+      "totalMs": 1270.0940000082373,
+      "draws": 833100
+    },
+    {
+      "kind": "Tank",
+      "totalMs": 1457.733500005006,
+      "draws": 749790
+    },
+    {
+      "kind": "Harvester",
+      "totalMs": 202.79960000025537,
+      "draws": 166620
+    },
+    {
+      "kind": "Tidebreaker",
+      "totalMs": 741.6662999939209,
+      "draws": 666480
+    },
+    {
+      "kind": "Base",
+      "totalMs": 25.863500000007356,
+      "draws": 13885
+    },
+    {
+      "kind": "Hornet",
+      "totalMs": 1007.0926000083608,
+      "draws": 666480
+    },
+    {
+      "kind": "Wisp",
+      "totalMs": 713.9885999928821,
+      "draws": 666480
+    },
+    {
+      "kind": "Refinery",
+      "totalMs": 391.59389999999945,
+      "draws": 13884
+    },
+    {
+      "kind": "PowerPlant",
+      "totalMs": 108.07200000000893,
+      "draws": 39779
+    },
+    {
+      "kind": "Barracks",
+      "totalMs": 170.06160000000364,
+      "draws": 13603
+    },
+    {
+      "kind": "Factory",
+      "totalMs": 37.84730000000066,
+      "draws": 13022
+    },
+    {
+      "kind": "Sentinel",
+      "totalMs": 30.73899999999979,
+      "draws": 12880
+    },
+    {
+      "kind": "DroneBay",
+      "totalMs": 481.4851000000022,
+      "draws": 9587
+    },
+    {
+      "kind": "Turret",
+      "totalMs": 977.7047000000069,
+      "draws": 18755
+    },
+    {
+      "kind": "PhotonArray",
+      "totalMs": 25.925500000003627,
+      "draws": 5501
+    }
+  ],
+  "effectDrawingIncludingWarmup": [
+    {
+      "group": "processSimulation",
+      "totalMs": 72918.60349999834,
+      "meanMs": 5.253880214712756
+    },
+    {
+      "group": "unitsPass",
+      "totalMs": 27259.44379999997,
+      "meanMs": 1.9640783774047101
+    },
+    {
+      "group": "weaponFeedback",
+      "totalMs": 23909.13929999999,
+      "meanMs": 1.7226845810216869
+    },
+    {
+      "group": "unitsMesa",
+      "totalMs": 13425.816899724181,
+      "meanMs": 0.9673475682487341
+    },
+    {
+      "group": "fogAndMinimap",
+      "totalMs": 11619.441400000022,
+      "meanMs": 0.8371958642553513
+    },
+    {
+      "group": "processInterface",
+      "totalMs": 9813.115799999998,
+      "meanMs": 0.7070477556019884
+    },
+    {
+      "group": "sitesAndPowers",
+      "totalMs": 5931.736300000005,
+      "meanMs": 0.4273893147921324
+    },
+    {
+      "group": "unitsBody",
+      "totalMs": 4977.194200065635,
+      "meanMs": 0.35861331508506633
+    },
+    {
+      "group": "unitsShadow",
+      "totalMs": 2816.552000299612,
+      "meanMs": 0.20293623462062194
+    },
+    {
+      "group": "unitsScreen",
+      "totalMs": 1824.7002998377243,
+      "meanMs": 0.13147202967344365
+    },
+    {
+      "group": "unitsOrder",
+      "totalMs": 1588.9516999999944,
+      "meanMs": 0.11448603645795766
+    },
+    {
+      "group": "unitsPost",
+      "totalMs": 1108.172199998568,
+      "meanMs": 0.07984524821662713
+    },
+    {
+      "group": "unitsPrepare",
+      "totalMs": 1107.3865000000033,
+      "meanMs": 0.07978863750990729
+    },
+    {
+      "group": "processAudio",
+      "totalMs": 464.803599999999,
+      "meanMs": 0.033489703869154765
+    },
+    {
+      "group": "ordersAndFeedback",
+      "totalMs": 301.61839999999967,
+      "meanMs": 0.02173199798256356
+    },
+    {
+      "group": "unitsMesaAndFocus",
+      "totalMs": 286.22760000000113,
+      "meanMs": 0.0206230708264285
+    },
+    {
+      "group": "healthOverlays",
+      "totalMs": 164.48850000000155,
+      "meanMs": 0.011851610346566867
+    },
+    {
+      "group": "processPoses",
+      "totalMs": 139.46219999999843,
+      "meanMs": 0.010048432884213447
+    },
+    {
+      "group": "processModels",
+      "totalMs": 88.62900000000147,
+      "meanMs": 0.0063858347143166995
+    },
+    {
+      "group": "destructions",
+      "totalMs": 7.356500000001326,
+      "meanMs": 0.0005300453923194269
+    },
+    {
+      "group": "atmosphere",
+      "totalMs": 1.1819999999998954,
+      "meanMs": 8.516463722169432E-05
+    },
+    {
+      "group": "processDrivers",
+      "totalMs": 0.1440000000000008,
+      "meanMs": 1.0375387275740385E-05
+    }
+  ],
+  "hash": 17917199952358664490
+}

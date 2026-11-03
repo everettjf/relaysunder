@@ -20,11 +20,20 @@ public sealed partial class Simulation
         return TryEvadeShellCore(unit);
 #endif
     }
+    // Every unit asks this every tick, and almost always no shell is about to land on it. The test runs as a
+    // plain loop so that common case allocates nothing; the closures, threat array and destination query
+    // below are only built once a hostile, visible shell is landing within .85 of the unit.
     private bool TryEvadeShellCore(Unit unit)
     {
         if(Shells.Count==0||unit.AiLevel==0||unit.Airborne)return false;
+        bool landing=false;
+        foreach(var s in Shells)
+            if(AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)&&unit.Position.DistanceTo(s.To)<=.85f){landing=true;break;}
+        return landing&&EvadeLandingShell(unit);
+    }
+    private bool EvadeLandingShell(Unit unit)
+    {
         var threats=Shells.Where(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)).ToArray();
-        if(!threats.Any(s=>unit.Position.DistanceTo(s.To)<=.85f))return false;
         if(RuleRetreatInProgress(unit))return true;
         var destinations=from x in Enumerable.Range(-2,5)
                          from y in Enumerable.Range(-2,5)
@@ -39,6 +48,15 @@ public sealed partial class Simulation
             RuleOrder(unit,"retreat",destination,"Emergency: evade incoming artillery");
             unit.ResumeGroundAdvance=resume;return true;
         }
+        return false;
+    }
+    // Allocation-free: is a live, visible hostile shell landing strictly within `radius` of the unit? Same
+    // predicate, order and short-circuit as the Shells.Any lambdas it replaces in the per-unit rules, which
+    // allocated a closure on every call.
+    private bool HostileShellWithin(Unit unit,float radius)
+    {
+        foreach(var s in Shells)
+            if(AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)&&unit.Position.DistanceTo(s.To)<radius)return true;
         return false;
     }
 }

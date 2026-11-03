@@ -66,6 +66,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--grid-movement"))Simulation.EightWayMovement=false;
         if(OS.GetCmdlineUserArgs().Contains("--participant-provider-live")){SetProcess(false);_=ParticipantProviderLiveAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--overlap-audit")){SetProcess(false);OverlapAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--playtest-suite")){SetProcess(false);PlaytestSuite.Run(GetTree());return true;}

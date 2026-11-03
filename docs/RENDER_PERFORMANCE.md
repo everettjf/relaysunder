@@ -749,3 +749,68 @@ Events names `ScreenAstrologer` as the frontmost process) takes focus back withi
 brought to the front, so the focused mixed sample cannot be taken by this automated session and has to be run
 by hand with that application quit. That run also recorded one 300 ms simulation step and an 887 ms frame,
 single events that the two previous repeats (maximum 97-100 ms) did not show; they are noted, not explained.
+
+## Per-unit allocation in the simulation step
+
+The mixed fixture allocated 813 MB over its 1,920 ticks at 384 units, against 75 MB for the ground fixture.
+`MeasureStepPhase` attributes to a phase everything allocated since the previous measurement, so the
+`alloc:hybridShellEvasion` line (451 MB) was really the rest of the per-unit AI loop. Temporary probes between
+the loop's steps found two causes:
+
+- **Closures allocated on entry.** `TickInterceptorStandingOrder`, `TickMissileStandingOrder`,
+  `TickNavalStandingOrder`, `TickScoutStandingOrder`, `TickRepairStandingOrder`, `NearbyAirFocusTarget`,
+  `TickOfficeAttack` and `TickUnitMovement` each captured their unit (or a local) in a lambda. C# allocates
+  that capture when the method is entered, so every unit paid for it on every tick even when the method
+  returned at its first check because the unit was the wrong kind. The capturing part of each is now a
+  separate method called after the cheap checks, or the lambda became a loop (`HostileShellWithin`,
+  `OfficeByPlot`, `TouchingFriendlyHull`, `TouchingSettledFormationMate`, `ParkedFriendBesideGoal`).
+- **Allocating queries for a rare case.** `TryEvadeShell` built the array of visible hostile shells for every
+  unit on every tick to learn that none was landing on it; `BattleObservation.HasIncomingThreat` and
+  `HasTargetInRange` boxed an enumerator per call. Each is now a loop with the same predicate order and
+  short-circuit, and the array is only built when a shell is actually landing within 0.85.
+
+The timer itself was also concatenating its `alloc:` label on every call (about 70 bytes, charged to the next
+phase); the label is now cached. That only affects diagnostic builds.
+
+| Mixed fixture, rules 32 | Allocated, 32 per owner | Allocated, 64 per owner | of which timer labels (diagnostic only) |
+|---|---:|---:|---:|
+| before | 416 MB | 813 MB | ~95 MB |
+| after | **189 MB** | **274 MB** | 0 |
+
+The world hashes of both fixtures at both sizes are unchanged (ground 5922947316896194814 /
+12396724373393288700, mixed 2308118935302098047 / 1010934400132246509), the six-map replay benchmark matches,
+and `--self-test` is TESTS_OK 6365. What remains is per tick rather than per unit: the director's site
+enumeration (88 KB a call), world economy (25 KB a tick) and crowding (21 KB a tick).
+
+`--stress-body-spacing` runs `--participant-stress-audit` with the soft body spacing new matches use (see
+`docs/development/MOVEMENT_AND_COMBAT_POLISH.md`); on the 384-unit mixed fixture it costs 0.24 ms of crowding
+and 0.35 ms of the whole step (6.27 to 6.62 ms, two rounds each).
+
+## 2D MSAA, measured and left off
+
+`rendering/anti_aliasing/quality/msaa_2d` was measured on the mixed 384-unit native fixture at 4K
+(`--participant-native-stress=90 --stress-map=27 --stress-mixed`, alternating off/2x/off/2x, every sample 100%
+focused): mean 21.21 / 21.40 / 21.38 / 21.25 ms, P95 28.09 / 28.74 / 28.49 / 28.41 ms. On this M3 Pro (Metal,
+Mobile renderer) 2x costs nothing measurable, and all four focused 90-second samples sit inside the 30 FPS gate.
+It also changes little: units, buildings and terrain modules are pre-rendered sprites and the drawn lines
+already request antialiasing, so only a few polygon edges (health bars, plateau and shadow edges) soften. With
+that small a benefit and no Windows Compatibility-renderer measurement, the setting stays off.
+
+The same samples include the heavier tracer halo (MOVEMENT_AND_COMBAT_POLISH.md): weapon feedback 1.61 to
+1.74 ms a frame at 384 units.
+
+## Focused mixed sample, and a director stagger that was rejected
+
+Five-minute mixed sample with this session's changes, the window focused for 100% of frames
+(`--participant-native-stress=300 --stress-map=27 --stress-mixed`, 4K, 60 Hz): 13,637 frames, mean 22.0 ms,
+P95 29.1 ms, P99 32.4 ms, worst frame 50.1 ms, 0.71% of frames over 33.3 ms; simulation step mean 7.0 ms, worst
+28.2 ms; worst director tick 20.9 ms. This is the first fully focused mixed sample and it is inside the 30 FPS
+gate, but it is five minutes, not the twenty-minute run that is still owed. Raw result:
+`playtests/native-mixed-300-2026-11-03.json`.
+
+The director tick is still the largest single spike: all computer owners start their clocks at zero, so in a
+six-way match their turns share a tick. Starting owner *k* at *k*/*owners* of its interval was tried and cut the
+worst director tick to 5.0 ms and the worst step to 13.3 ms, but it was reverted: delaying the first decision
+changed the openings, and owners 2 and 3 of a four-way match earned 25-40% more over the first two minutes
+(2,560 / 2,240 to 3,200 / 3,040) while owner 0 did not move. A spread tied to seat number is a balance change,
+so any stagger has to come with a fairness measurement behind a rule revision.

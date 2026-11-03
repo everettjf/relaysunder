@@ -17,6 +17,12 @@ public sealed partial class Simulation
         bool idle=scout.Action=="hold"&&scout.Source is "Pending" or "Rules";
         bool rallied=scout.Source=="Rally"&&scout.Action=="move"&&scout.Path.Count==0;
         if(!idle&&!rallied&&!localMission)return;
+        AssignScoutSector(scout,localMission,rallied);
+    }
+    // Split from the per-tick checks above so they allocate nothing: Reachable and the queries capture the
+    // scout, and C# allocates that capture on entry to the method that declares it.
+    private void AssignScoutSector(Unit scout,bool localMission,bool rallied)
+    {
         if(localMission&&scout.Path.Count>0)
         {
             if(scout.AiLevel>=1&&Time>=scout.RepathAt)

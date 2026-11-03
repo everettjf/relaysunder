@@ -18,6 +18,12 @@ public sealed partial class Simulation
         bool positioning=carrier.Source=="Rules"&&carrier.Action=="move";
         if(positioning&&carrier.Path.Count>0)return;
         if(!firing&&!idle&&!rallied&&!positioning)return;
+        AimMissileBattery(carrier,firing,rallied,positioning);
+    }
+    // Split from the per-tick checks above so they allocate nothing: Valid and the query capture the carrier,
+    // and C# allocates that capture on entry to the method that declares it.
+    private void AimMissileBattery(Unit carrier,bool firing,bool rallied,bool positioning)
+    {
         bool Valid(Unit? target)=>target!=null&&target.Ready&&AreHostile(target.Team,carrier.Team)&&Combat.CanTarget(carrier,target)&&
             CanSee(carrier.Team,target)&&carrier.Position.DistanceTo(target.Position)>=carrier.MinRange&&carrier.Position.DistanceTo(target.Position)<=carrier.Range;
         var current=Get(carrier.Target);

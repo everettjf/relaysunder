@@ -17,6 +17,12 @@ public sealed partial class Simulation
         if(!Rules.AirFormation||aircraft.Kind!=Kind.Hornet||aircraft.Faction!=Faction.Resonance||
             aircraft.Source!="Rules"||aircraft.Action!="advance"||aircraft.Target>=0||aircraft.ServiceBay>=0||
             aircraft.Hp<aircraft.MaxHp*.5f||aircraft.DisabledUntil>Time)return null;
+        return SafeAirFocusTarget(aircraft);
+    }
+    // Split from the guard above, which every unit passes through every tick: the query captures the aircraft,
+    // and C# allocates that capture on entry to the method that declares it.
+    private Unit? SafeAirFocusTarget(Unit aircraft)
+    {
         foreach(var target in Units.Where(t=>t.Alive&&t.Position.DistanceSquaredTo(aircraft.Position)<=Mathf.Pow(aircraft.Range+1.2f,2)&&
             CanSee(aircraft.Team,t)&&ResonanceFocusActive(aircraft,t)&&ClearWeaponLine(aircraft,t))
             .OrderBy(t=>t.Position.DistanceSquaredTo(aircraft.Position)).ThenBy(t=>t.Id))

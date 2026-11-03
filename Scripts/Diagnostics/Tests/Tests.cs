@@ -28,6 +28,7 @@ public static class Tests
             FocusedOrderTests.Run(Check);
             MovementFeelTests.Run(Check);
             MovementRecoveryTests.Run(Check);
+            BodySpacingTests.Run(Check);
             VoiceSynthesisTests.Run(Check);
             RadarAndOreTests.Run(Check);
             EngineerTests.Run(Check);

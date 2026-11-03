@@ -42,7 +42,9 @@ public static class ParticipantStressAudit
                 bool idle=OS.GetCmdlineUserArgs().Contains("--stress-idle");
                 var sim=new Simulation(participants:config)
                 {LinearWeaponTargetsForAudit=OS.GetCmdlineUserArgs().Contains("--stress-linear-targets"),
-                 SightCacheForAudit=!OS.GetCmdlineUserArgs().Contains("--stress-no-sight-cache")};
+                 SightCacheForAudit=!OS.GetCmdlineUserArgs().Contains("--stress-no-sight-cache"),
+                 // --stress-body-spacing measures the soft body spacing new matches use (OverlapAudit), on the same armies.
+                 SoftBodySpacing=OS.GetCmdlineUserArgs().Contains("--stress-body-spacing")};
                 // --stress-rules=<revision> runs the fixture under that participant rule revision (the plain
                 // constructor leaves it at its archived default), so two revisions of a rule can be compared on
                 // the same armies, orders and tick count; the result records which one was used.

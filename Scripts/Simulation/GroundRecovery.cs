@@ -21,7 +21,7 @@ public sealed partial class Simulation
         if(unit.Building||unit.Airborne||unit.Seaborne||unit.Kind==Kind.Harvester||unit.Source!="Rules"&&!expiredModel||
             unit.Action!="retreat"||unit.ResumeGroundAdvance||
             BattleObservation.HasIncomingThreat(this,unit)||
-            Shells.Any(s=>AreHostile(s.Team,unit.Team)&&s.Impact>Time&&IsVisible(unit.Team,s.To)&&unit.Position.DistanceTo(s.To)<2.5f))return;
+            HostileShellWithin(unit,2.5f))return;
         // Repair rovers can finish healing before a crowded home waypoint is reached.
         // A fully healed local-rule unit already safe in its living home area should
         // release that route. Partial healing, distant retreats, fresh model intent,

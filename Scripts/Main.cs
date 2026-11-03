@@ -337,7 +337,8 @@ public partial class Main : Node2D, IBattleUnitArt
         {
             Difficulty = (OpponentDifficulty)difficultyChoice.Selected,
             ModernControls = modernControls,
-            SurfaceMovementRecovery = modernControls
+            SurfaceMovementRecovery = modernControls,
+            SoftBodySpacing = modernControls
         };
         StartBattleWorld(world);
     }

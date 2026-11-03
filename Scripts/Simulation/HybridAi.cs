@@ -95,7 +95,7 @@ public sealed partial class Simulation
             TickMissileStandingOrder(u,critical);
             TickNavalStandingOrder(u,critical);
             if(IsComputer(u.Team)&&u.ResumeGroundAdvance&&u.Source=="Rules"&&u.Action=="retreat"&&
-               u.Path.Count==0&&!critical&&!Shells.Any(s=>AreHostile(s.Team,u.Team)&&s.Impact>Time&&IsVisible(u.Team,s.To)&&u.Position.DistanceTo(s.To)<2.5f))
+               u.Path.Count==0&&!critical&&!HostileShellWithin(u,2.5f))
                 RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Resume ground strike after artillery evasion");
             FinishGroundRecovery(u);
             // Computer strike aircraft need an offline mission after production too.

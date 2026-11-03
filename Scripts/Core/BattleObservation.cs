@@ -15,10 +15,21 @@ public static class BattleObservation
     // Game-thread queries: existence checks short-circuit, while observation facts
     // still count every match. Both use identical visibility and combat predicates.
     public static int TargetsInRange(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsTargetInRange(sim,unit,enemy));
-    public static bool HasTargetInRange(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsTargetInRange(sim,unit,enemy));
+    // Loop form for the same reason as HasIncomingThreat below.
+    public static bool HasTargetInRange(Simulation sim,Unit unit)
+    {
+        foreach(var enemy in sim.Units)if(IsTargetInRange(sim,unit,enemy))return true;
+        return false;
+    }
     private static bool IsTargetInRange(Simulation sim,Unit unit,Unit enemy)=>enemy.Alive&&enemy.Kind!=Kind.Wall&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&Combat.CanTarget(unit,enemy)&&unit.Position.DistanceTo(enemy.Position)>=unit.MinRange&&unit.Position.DistanceTo(enemy.Position)<=unit.Range&&sim.ClearWeaponLine(unit,enemy);
     public static int IncomingThreats(Simulation sim,Unit unit)=>sim.Units.Count(enemy=>IsIncomingThreat(sim,unit,enemy));
-    public static bool HasIncomingThreat(Simulation sim,Unit unit)=>sim.Units.Any(enemy=>IsIncomingThreat(sim,unit,enemy));
+    // A loop over the struct enumerator rather than Units.Any: per-unit rules ask this every tick, and the
+    // lambda's capture and boxed enumerator were allocated on every call. Same order and short-circuit.
+    public static bool HasIncomingThreat(Simulation sim,Unit unit)
+    {
+        foreach(var enemy in sim.Units)if(IsIncomingThreat(sim,unit,enemy))return true;
+        return false;
+    }
     private static bool IsIncomingThreat(Simulation sim,Unit unit,Unit enemy)=>
         enemy.Ready&&(!enemy.Building||enemy.DisabledUntil<=sim.Time)&&enemy.Armed&&Combat.CanTarget(enemy,unit)&&sim.AreHostile(enemy.Team,unit.Team)&&sim.CanSee(unit.Team,enemy)&&
         (enemy.Kind!=Kind.PhotonArray||sim.Supply(enemy.Team)>=sim.Demand(enemy.Team))&&

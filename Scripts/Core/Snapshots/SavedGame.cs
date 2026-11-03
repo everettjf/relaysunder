@@ -32,6 +32,9 @@ public sealed class SavedGame
     // Opt-in movement recovery; older saves omit it and retain their exact routes.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SurfaceMovementRecovery;
+    // Opt-in body spacing for infantry/harvesters/medics; older saves omit it and keep the 0.7 cell rule.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SoftBodySpacing;
     // Revision 26 tech sites; absent in older records, which never place any.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedTechSite>? TechSites;

@@ -18,6 +18,12 @@ public sealed partial class Simulation
         bool recovered=ship.Source=="Rules"&&ship.Action=="retreat"&&ship.Path.Count==0;
         bool patrol=ship.Source=="Rules"&&ship.Action=="move";
         if(!firing&&!idle&&!rallied&&!recovered&&!patrol)return;
+        GuardCoast(ship,firing,rallied,recovered,patrol);
+    }
+    // Split from the per-tick checks above so they allocate nothing: Valid and the query capture the ship, and
+    // C# allocates that capture on entry to the method that declares it.
+    private void GuardCoast(Unit ship,bool firing,bool rallied,bool recovered,bool patrol)
+    {
         bool Valid(Unit? enemy)=>enemy!=null&&enemy.Ready&&AreHostile(enemy.Team,ship.Team)&&Combat.CanTarget(ship,enemy)&&
             CanSee(ship.Team,enemy)&&ClearWeaponLine(ship,enemy)&&ship.Position.DistanceTo(enemy.Position)<=ship.Range;
         if(firing&&Valid(Get(ship.Target)))return;

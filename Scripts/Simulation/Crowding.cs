@@ -15,6 +15,7 @@ public sealed partial class Simulation
     public bool VehicleFootprints=true;
     private static bool SolidVehicle(Unit unit)=>!unit.Airborne&&!Content.IsInfantry(unit.Kind)&&unit.Kind is not (Kind.Harvester or Kind.Medic);
     public static float BodyRadius(Unit unit)=>Content.IsInfantry(unit.Kind)?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
+    private readonly HashSet<Vector2I> formationStructureCells=new();
     public Dictionary<int,Vector2> FormationSlots(Unit[] units,Vector2 center)
     {
         var remaining=units.Where(u=>u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).DistinctBy(u=>u.Id).ToList();
@@ -25,6 +26,11 @@ public sealed partial class Simulation
         var parked=Units.Where(u=>u.Ready&&!u.Building&&!movingIds.Contains(u.Id)&&u.Path.Count==0).ToArray();
         var producers=Units.Where(u=>u.Ready&&u.Kind is Kind.Factory or Kind.Barracks or Kind.Shipyard).ToArray();
         var reachability=new Dictionary<(Vector2I From,Vector2I To),bool>();
+        // A command arrives between ticks, where PathStepClear has no shared structure snapshot and collected every
+        // structure cell again on each call: thousands of times for a large order's candidate cells. Nothing moves
+        // while the slots are assigned, so the cells are collected once here.
+        var structures=StructureCellsOrCollect(formationStructureCells);
+        bool StepClear(Vector2 from,Vector2 to){pathCells=structures;return PathLineClear(from,to,false);}
         bool Reachable(Unit unit,Vector2 point)
         {
             var key=(Cell(unit.Position),Cell(point));
@@ -33,7 +39,7 @@ public sealed partial class Simulation
             // A statically clear segment proves reachability without allocating
             // an A* route. Corner and height checks are shared with route smoothing.
             // Historical worlds retain their exact search/fallback policy.
-            return reachability[key]=Rules.SurfaceRecovery&&PathStepClear(key.Item1,key.Item2)||FindPath(unit.Position,point).Count>0;
+            return reachability[key]=Rules.SurfaceRecovery&&StepClear(key.Item1,key.Item2)||FindPath(unit.Position,point).Count>0;
         }
         bool ParkingClear(Unit unit,Vector2 point)=>!Rules.BattleUsability||
             !parked.Any(other=>(other.Team==unit.Team||CanSee(unit.Team,other))&&other.Airborne==unit.Airborne&&
@@ -89,30 +95,61 @@ public sealed partial class Simulation
             Units.Any(u=>u.Alive&&u.Building&&u.Position.DistanceSquaredTo(center)<formationRadius*formationRadius));
         int minX=Math.Max(0,(int)MathF.Ceiling(center.X-formationRadius)),maxX=Math.Min(Width-1,(int)MathF.Floor(center.X+formationRadius));
         int minY=Math.Max(0,(int)MathF.Ceiling(center.Y-formationRadius)),maxY=Math.Min(Height-1,(int)MathF.Floor(center.Y+formationRadius));
+        // Only parked units within formationRadius+2 of the click can stand closer to a candidate than the
+        // largest clearance ParkingClear tests (two 0.85 hulls plus 0.15), so the rest of the map is left out
+        // of the per-candidate scans. The result is the same; a 256-tank order checked every parked unit on the
+        // map for every pairing it tried.
+        float parkedReach=formationRadius+2;
+        parked=parked.Where(u=>u.Position.DistanceSquaredTo(center)<=parkedReach*parkedReach).ToArray();
+        // Ground slots already given out, as (position, hull radius): the overlap test below read every slot
+        // back through Get() for every candidate cell.
+        var groundSlots=new List<(Vector2 Position,float Radius)>();
+        foreach(var slot in slots)if(Get(slot.Key) is {} other&&!other.Airborne&&!other.Seaborne)groundSlots.Add((slot.Value,BodyRadius(other)));
+        var order=new List<(float Distance,int Id,Unit Unit)>(remaining.Count);
         var candidates=Enumerable.Range(minX,Math.Max(0,maxX-minX+1)).SelectMany(x=>Enumerable.Range(minY,Math.Max(0,maxY-minY+1)).Select(y=>new Vector2(x,y)))
             .Where(p=>p.DistanceSquaredTo(center)<=formationRadius*formationRadius&&Walkable(Cell(p))&&
-                (!Rules.SurfaceRecovery||PathStepClear(parkingOrigin,p,false))&&
                 (!bendingApproach||(p-parkingOrigin).Dot(forward)>=0))
-            .OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y);
+            .OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y)
+            // The line test is the costly filter, so it runs after the sort and only on cells the loop reaches:
+            // the sort is stable and its keys are distinct per cell, so the cells yielded are the same, in the
+            // same order, as filtering every cell first (a 256-tank order stops well before its 2,300 cells).
+            .Where(p=>!Rules.SurfaceRecovery||StepClear(parkingOrigin,p));
         foreach(var candidate in candidates)
         {
             // Slot overlap depends on the candidate and hull radius, not its id.
             // Compute clearance once before sorting the remaining army.
             bool infantryClear=true,vehicleClear=true;
             if(VehicleFootprints)
-                foreach(var slot in slots)
-                    if(Get(slot.Key) is {} other&&!other.Airborne&&!other.Seaborne)
-                    {
-                        float distance=slot.Value.DistanceTo(candidate);
-                        if(distance<.35f+BodyRadius(other)+.05f)infantryClear=false;
-                        if(distance<.85f+BodyRadius(other)+.05f)vehicleClear=false;
-                    }
+                foreach(var (position,radius) in groundSlots)
+                {
+                    float distance=position.DistanceTo(candidate);
+                    if(distance<.35f+radius+.05f)infantryClear=false;
+                    if(distance<.85f+radius+.05f)vehicleClear=false;
+                }
             bool Fits(Unit u)=>!VehicleFootprints||(Content.IsInfantry(u.Kind)?infantryClear:vehicleClear);
-            if(remaining.All(u=>!Fits(u)))continue;
-            var unit=remaining.OrderBy(u=>u.Position.DistanceSquaredTo(candidate)).ThenBy(u=>u.Id)
-                .FirstOrDefault(u=>Fits(u)&&ParkingClear(u,candidate)&&Reachable(u,candidate));
+            bool anyFits=false;
+            foreach(var u in remaining)if(Fits(u)){anyFits=true;break;}
+            if(!anyFits)continue;
+            // The first unit, by distance to the candidate then id, that fits, has room and can get there. This
+            // tests units in exactly that order, as sorting the army and taking the first match did, but takes
+            // each next-nearest unit by selection: almost always the first or second one tested succeeds, so the
+            // full sort per candidate cell was most of a large order's cost.
+            order.Clear();
+            foreach(var u in remaining)order.Add((u.Position.DistanceSquaredTo(candidate),u.Id,u));
+            Unit? unit=null;
+            for(int tested=0;tested<order.Count&&unit==null;tested++)
+            {
+                int best=tested;
+                for(int i=tested+1;i<order.Count;i++)
+                    if(order[i].Distance<order[best].Distance||order[i].Distance==order[best].Distance&&order[i].Id<order[best].Id)best=i;
+                (order[tested],order[best])=(order[best],order[tested]);
+                var next=order[tested].Unit;
+                if(Fits(next)&&ParkingClear(next,candidate)&&Reachable(next,candidate))unit=next;
+            }
             if(unit==null)continue;
-            slots[unit.Id]=candidate;remaining.Remove(unit);if(remaining.Count==0)break;
+            slots[unit.Id]=candidate;remaining.Remove(unit);
+            if(!unit.Airborne&&!unit.Seaborne)groundSlots.Add((candidate,BodyRadius(unit)));
+            if(remaining.Count==0)break;
         }
         if(Rules.ResponsiveMovement)FillFormationFromFarSide(units,center,slots,Reachable);
         return slots;
@@ -321,6 +358,7 @@ public sealed partial class Simulation
 #if DIAGNOSTICS
         double gatherMs=0,pairMs=0;long crowdStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
+        bool bodySpacing=VehicleFootprints&&Rules.BodySpacing;
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
         if(VehicleFootprints)RebuildCrowdBuckets(solidOnly:pass>0);
@@ -339,14 +377,23 @@ public sealed partial class Simulation
 #endif
         for(int j=first;j<candidates.Count;j++)
         {
-            var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;float spacing=solid?BodyRadius(a)+BodyRadius(b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
+            var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;
+            bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0));
+            float spacing=solid?BodyRadius(a)+BodyRadius(b):soft?SoftSpacing(a,b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
             if(distance>=spacing)continue;
             // Stable symmetry breaking handles exactly coincident spawn/path endpoints.
             var direction=distance>.001f?offset/distance:Vector2.FromAngle(((a.Id*31+b.Id*17)&7)*MathF.PI/4);
-            var correction=direction*(spacing-distance)*(solid?.5f:Math.Min(.5f,dt*3));
+            var correction=direction*(spacing-distance)*(solid?.5f:soft?Math.Min(.5f,dt*SoftSpacingRate):Math.Min(.5f,dt*3));
             // Aircraft may pass settled player aircraft without moving their formation slots.
             // Treating these as ground traffic blocks slower mixed-speed arrivals.
             if(a.Airborne&&b.Airborne&&(a.Path.Count==0&&a.Source=="Player"&&b.Path.Count>0||b.Path.Count==0&&b.Source=="Player"&&a.Path.Count>0))continue;
+            // Soft spacing: a soldier or service vehicle steps out of a combat vehicle's way rather than
+            // shoving the hull; only when it cannot (terrain, structure) are both moved by half.
+            if(soft&&SoftYieldOrder(a)!=SoftYieldOrder(b))
+            {
+                var (mover,sign)=SoftYieldOrder(a)>SoftYieldOrder(b)?(b,-1f):(a,1f);
+                if(Displace(mover,correction*(2*sign)))continue;
+            }
             Displace(a,correction);Displace(b,-correction);
             // Opposing surface traffic otherwise reaches a stable nose-to-nose balance:
             // path motion and separation cancel indefinitely. Pass on opposite sides
@@ -374,12 +421,25 @@ public sealed partial class Simulation
         // the half it touches. Reported per tick like the other step phases.
         if(StepMeasured!=null){StepMeasured("crowdGather",gatherMs);StepMeasured("crowdPairs",pairMs);}
 #endif
-        void Displace(Unit unit,Vector2 correction)
+        bool Displace(Unit unit,Vector2 correction)
         {
-            var next=unit.Position+correction;if(!CanMoveTo(unit,next,structureSnapshot))return;
+            var next=unit.Position+correction;if(!CanMoveTo(unit,next,structureSnapshot))return false;
             if(unit.Kind is Kind.Artillery or Kind.Atlas&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.Deployed=0;
             if(StationaryArmorEnabled&&correction.LengthSquared()>(VehicleFootprints?.000004f:.00000001f))unit.BraceTimer=0;
             unit.Position=next;
+            return true;
         }
     }
+    // Soft body spacing. Before it, any pair involving a soldier, harvester or medic only kept 0.7 cells apart, so
+    // a harvester could sit three quarters inside a tank and infantry stood inside hulls (OverlapAudit: depths up
+    // to 0.76 of the combined body radius). They now keep the bodies at most a fifth overlapped: some overlap
+    // remains, as in a crowd it should, but no unit is drawn inside another. The push is gentler than the solid
+    // pass (a fifth of the gap per tick), so harvesters still filter through traffic instead of blocking it.
+    internal const float SoftOverlapAllowance=.2f,SoftSpacingRate=6;
+    internal static float SoftSpacing(Unit a,Unit b)=>Math.Max(.7f,(BodyRadius(a)+BodyRadius(b))*(1-SoftOverlapAllowance));
+    // Who steps aside in a soft pair: the lower order moves alone (soldiers and medics for harvesters, harvesters
+    // for combat hulls). Two harvesters keep the old 0.7 cell rule while either is driving and are only spaced
+    // once both stand (unloading, mining): spacing them on the move too cost a sixth of a six-player economy
+    // at four minutes, because they queue through the same ore cells and refinery dock.
+    private static int SoftYieldOrder(Unit unit)=>SolidVehicle(unit)?2:unit.Kind==Kind.Harvester?1:0;
 }

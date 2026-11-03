@@ -37,6 +37,7 @@
 | [render_cursors.py](render_cursors.py) | 使用 Blender 生成战场上下文鼠标光标图集 | Blender 后台运行；写入 `Assets/UI/Cursors/` 的图集、热点元数据与可编辑源场景 |
 | [render_effects.py](render_effects.py) | 使用 Blender 生成爆炸火球到烟尘的逐帧图集 | Blender 后台运行；写入 `Assets/Effects/` 的图集、帧元数据与可编辑源场景 |
 | [render_environment.py](render_environment.py) | 使用 Blender 生成确定性的环境模型与图集 | 先读材质和场景构造；在 Blender 后台执行，会写入素材和可编辑源场景 |
+| [render_terrain_surfaces.py](render_terrain_surfaces.py) | 生成四种可平铺的地表材质（草地、雪地、土地、碎石） | 纯 Python 标准库；`python3 tools/render_terrain_surfaces.py` 覆盖 Assets/Terrain/Environment 下四张 PNG，之后需重新导入并更新素材清单 |
 | [render_landscape_trees.py](render_landscape_trees.py) | 生成针叶、阔叶、棕榈及积雪变体 | Blender 后台运行；写入景观图集、脚点元数据与可编辑模型 |
 | [render_landscape_buildings.py](render_landscape_buildings.py) | 生成八类城市建筑、双轮廓变体与地块内设施 | Blender 后台运行；四种占地、干燥/积雪共 128 帧，写入图集、投影元数据与可编辑模型 |
 | [verify_landscape_assets.py](verify_landscape_assets.py) | 检查景观图集运行时契约 | Python/Pillow 只读验证帧布局、透明边距、积雪脚点、导入设置与两平台导出的元数据筛选 |

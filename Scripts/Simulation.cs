@@ -19,13 +19,21 @@ public sealed partial class Simulation
     // Each phase also reports what it allocated on this thread, as "alloc:<phase>" in kilobytes, so an
     // allocation-heavy fixture can be traced to a phase without a profiler.
     private long measuredAllocated;
+    private static readonly Dictionary<string,string> allocationLabels=new();
     private void MeasureStepPhase(string phase,ref long started)
     {
         if(StepMeasured==null)return;
         long now=System.Diagnostics.Stopwatch.GetTimestamp();
         StepMeasured(phase,System.Diagnostics.Stopwatch.GetElapsedTime(started,now).TotalMilliseconds);
         long allocated=GC.GetAllocatedBytesForCurrentThread();
-        if(measuredAllocated!=0)StepMeasured("alloc:"+phase,(allocated-measuredAllocated)/1024.0);
+        // The label is cached: concatenating it on every call allocated ~70 bytes per measurement, which the
+        // next phase then reported as its own (per-unit phases were inflated by that much a call).
+        if(measuredAllocated!=0)
+        {
+            if(!allocationLabels.TryGetValue(phase,out var label))allocationLabels[phase]=label="alloc:"+phase;
+            StepMeasured(label,(allocated-measuredAllocated)/1024.0);
+            allocated=GC.GetAllocatedBytesForCurrentThread();
+        }
         measuredAllocated=allocated;
         started=System.Diagnostics.Stopwatch.GetTimestamp();
     }
@@ -134,6 +142,7 @@ public sealed partial class Simulation
         Participants = participants;
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         SurfaceMovementRecovery = AdaptiveParticipantLayout;
+        SoftBodySpacing = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
             ParticipantRulesRevision = 32;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
@@ -437,6 +446,8 @@ public sealed partial class Simulation
             MixText("modern-controls-v1");
         if (SurfaceMovementRecovery)
             MixText("surface-movement-recovery-v1");
+        if (SoftBodySpacing)
+            MixText("soft-body-spacing-v1");
         if (FastProduction)
         {
             MixText("player-fast-production");
@@ -1189,6 +1200,31 @@ public sealed partial class Simulation
         return best;
     }
 
+    // Loop forms of three Units.Any lambdas in TickUnitMovement, same predicates and short-circuit. Each lambda
+    // captured the unit, so C# allocated that capture on entry to TickUnitMovement for every unit every tick.
+    private bool TouchingFriendlyHull(Unit u)
+    {
+        foreach(var other in Units)
+            if(other != u && other.Ready && !other.Building && other.Team == u.Team && SolidVehicle(other) &&
+                other.Position.DistanceTo(u.Position) < BodyRadius(u) + BodyRadius(other) + .25f)return true;
+        return false;
+    }
+    private bool TouchingSettledFormationMate(Unit u)
+    {
+        foreach(var other in Units)
+            if(other!=u&&other.Ready&&other.Team==u.Team&&
+                other.FormationAnchor==u.FormationAnchor&&other.CurrentAction==UnitAction.Hold&&other.Path.Count==0&&!PathPending(other)&&
+                SolidVehicle(other)&&other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.15f)return true;
+        return false;
+    }
+    private bool ParkedFriendBesideGoal(Unit u)
+    {
+        foreach(var other in Units)
+            if(other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 &&
+            other.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)+BodyRadius(other)+.15f:1.5f) &&
+            (!Rules.SurfaceRecovery||other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.25f))return true;
+        return false;
+    }
     /// <summary>在当前命令与目标约束下推进移动；与寻路预算和局部避让共同工作。</summary>
     private void TickUnitMovement(Unit u, Unit? target, float dt)
     {
@@ -1235,8 +1271,7 @@ public sealed partial class Simulation
         if (Rules.ResponsiveMovement && VehicleFootprints && SolidVehicle(u) && u.Source == "Player" && u.CurrentAction == UnitAction.Move &&
             u.Orders.Count == 0 && (u.Path.Count > 0 || PathPending(u)) && u.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)*2:1.1f) &&
             (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) &&
-            Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && SolidVehicle(other) &&
-                other.Position.DistanceTo(u.Position) < BodyRadius(u) + BodyRadius(other) + .25f))
+            TouchingFriendlyHull(u))
         {
             u.Goal = u.Position;
             u.Path.Clear();
@@ -1251,9 +1286,7 @@ public sealed partial class Simulation
         if(Rules.SurfaceRecovery&&u.FormationAnchor is {} areaGoal&&u.Source=="Player"&&SolidVehicle(u)&&
             !u.Airborne&&!u.Seaborne&&u.CurrentAction==UnitAction.Move&&u.Orders.Count==0&&
             (u.Path.Count>0||PathPending(u))&&u.Position.DistanceSquaredTo(areaGoal)<=9&&
-            PathStepClear(u.Position,areaGoal)&&Units.Any(other=>other!=u&&other.Ready&&other.Team==u.Team&&
-                other.FormationAnchor==u.FormationAnchor&&other.CurrentAction==UnitAction.Hold&&other.Path.Count==0&&!PathPending(other)&&
-                SolidVehicle(other)&&other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.15f))
+            PathStepClear(u.Position,areaGoal)&&TouchingSettledFormationMate(u))
         {
             u.FormationWait+=dt;
             if(u.FormationWait>=1.2f){u.Goal=u.Position;u.Path.Clear();pendingRepathGoals.Remove(u.Id);retainedRouteRefresh.Remove(u.Id);}
@@ -1362,9 +1395,7 @@ public sealed partial class Simulation
         // formation slot is treated the same way once a nudged neighbour has come to rest on it.
         // An office door is an exact transfer point, not an area rally. Settling beside a
         // parked ally would discard the door goal but leave an entry reservation forever.
-        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && (u.Source is "Rules" or "Rally" || Rules.ResponsiveMovement && u.Source == "Player" && SolidVehicle(u) && u.Orders.Count == 0) && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) && Units.Any(other => other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 &&
-            other.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)+BodyRadius(other)+.15f:1.5f) &&
-            (!Rules.SurfaceRecovery||other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.25f)))
+        if (VehicleFootprints && (!OfficePreciseEntryEnabled || !officeEntries.ContainsKey(u.Id)) && !u.Airborne && (u.Source is "Rules" or "Rally" || Rules.ResponsiveMovement && u.Source == "Player" && SolidVehicle(u) && u.Orders.Count == 0) && u.CurrentAction is UnitAction.Move or UnitAction.Retreat && u.Path.Count > 0 && u.Position.DistanceTo(u.Goal) < 2.5f && (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) && ParkedFriendBesideGoal(u))
         {
             u.Goal = u.Position;
             u.Path.Clear();

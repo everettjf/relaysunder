@@ -82,6 +82,8 @@
 | --- | --- | --- |
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
+| [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
+| [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Audits/InputFeelAudit.cs](../../Scripts/Diagnostics/Audits/InputFeelAudit.cs) | 原生视口手感六类夹具、选择重复和反馈计时；区分内容缩放与系统 DPI | AuditInputFeel |
 | [Scripts/Diagnostics/Audits/MacStoreAudit.cs](../../Scripts/Diagnostics/Audits/MacStoreAudit.cs) | 验证真实沙盒、原生文件授权与模型网络访问 | AuditMacStore |
 | [Scripts/Diagnostics/Tests/MapAiTests.cs](../../Scripts/Diagnostics/Tests/MapAiTests.cs) | AI 地图提案隔离、版本拒绝、取消及双协议传输回归 | Run |

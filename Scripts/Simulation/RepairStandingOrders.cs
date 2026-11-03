@@ -21,8 +21,14 @@ public sealed partial class Simulation
         // its own health to recover first deadlocks a lone rover that cannot self-repair.
         bool safeRetreat=rover.Source=="Rules"&&rover.Action=="retreat"&&rover.Path.Count==0&&
             !BattleObservation.HasIncomingThreat(this,rover)&&
-            !Shells.Any(s=>AreHostile(s.Team,rover.Team)&&s.Impact>Time&&IsVisible(rover.Team,s.To)&&rover.Position.DistanceTo(s.To)<2.5f);
+            !HostileShellWithin(rover,2.5f);
         if(!available&&!localRepair&&!safeRetreat)return;
+        RepairNearbyAlly(rover,localRepair,safeRetreat);
+    }
+    // Split from the checks above, which run for every unit every tick: the lambdas here capture the rover, and
+    // C# allocates that capture on entry to the method that declares it, whether or not a lambda runs.
+    private void RepairNearbyAlly(Unit rover,bool localRepair,bool safeRetreat)
+    {
         bool Valid(Unit? u)=>u!=null&&u.Ready&&u.Team==rover.Team&&u.Id!=rover.Id&&!u.Airborne&&u.Kind!=Kind.Wall&&(u.Hp<u.MaxHp||NeedsEngineeringReset(rover,u))&&rover.Position.DistanceTo(u.Position)<=6;
         bool Reachable(Unit u)=>u.Position.DistanceTo(rover.Position)<=rover.Range&&ClearShot(rover.Position,u.Position)||FindPath(rover.Position,Approach(u.Position,rover.Position)).Count>0;
         var current=Get(rover.Target);

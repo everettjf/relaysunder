@@ -157,12 +157,19 @@ public sealed partial class Simulation
         }
         unit.Cooldown=Combat.Reload(unit)/(OfficeDefenseEnabled&&unit.Building?Efficiency(unit.Team):1);
     }
+    // First office on the plot, as offices.FirstOrDefault(o=>o.Plot.Id==id) found it. That lambda captured the
+    // out variable of TickOfficeAttack, so every unit allocated the capture on every tick even with no order.
+    private OfficeGarrison? OfficeByPlot(int id)
+    {
+        foreach(var office in offices)if(office.Plot.Id==id)return office;
+        return null;
+    }
     private bool TickOfficeAttack(Unit unit,float dt)
     {
         if(!OfficeCombatEnabled||!officeAttacks.TryGetValue(unit.Id,out int id))return false;
         if(OfficeAirEnabled&&unit.Kind==Kind.Skyhammer&&unit.PassUntil>Time)
         {TickUnitMovement(unit,null,dt);return true;}
-        var office=offices.FirstOrDefault(o=>o.Plot.Id==id);
+        var office=OfficeByPlot(id);
         if(office!=null&&OfficeMemoryEnabled&&!OfficeRevealed(office,unit.Team))
         {ResetOfficePrism(unit);TickUnitMovement(unit,null,dt);return true;}
         if(office==null||!office.Alive||office.Owner>=0&&AreAllied(unit.Team,office.Owner))

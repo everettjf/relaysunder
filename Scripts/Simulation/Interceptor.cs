@@ -19,6 +19,12 @@ public sealed partial class Simulation
         if(!intercept&&!idle&&!rallied)return;
         var current=Get(unit.Target);
         if(intercept&&current!=null&&AreHostile(current.Team,unit.Team)&&current.Airborne&&CanSee(unit.Team,current)&&unit.Position.DistanceTo(current.Position)<=6)return;
+        InterceptVisibleAircraft(unit,intercept,rallied);
+    }
+    // Split from the per-tick checks above so they allocate nothing: the query's lambdas capture the unit, and
+    // C# allocates that capture on entry to the method that declares it.
+    private void InterceptVisibleAircraft(Unit unit,bool intercept,bool rallied)
+    {
         var target=Units.Where(enemy=>enemy.Ready&&AreHostile(enemy.Team,unit.Team)&&enemy.Airborne&&CanSee(unit.Team,enemy)&&unit.Position.DistanceTo(enemy.Position)<=6)
             .OrderByDescending(enemy=>enemy.Kind==Kind.Hornet).ThenBy(enemy=>unit.Position.DistanceSquaredTo(enemy.Position)).ThenBy(enemy=>enemy.Id).FirstOrDefault();
         if(target!=null)
