@@ -1,6 +1,6 @@
 # Remaining work — Orbiraze / RA7
 
-**2026-11-04 Steam first-release direction:** single-player first, no online multiplayer at launch. Feel, ten curated maps (grassland, city, snow, volcanic, desert, naval and more), AI personalities and lobby handicaps, Windows as a first-class platform, then Steamworks and a Next Fest demo. Scope, map list and phase order: [Steam roadmap](docs/STEAM_ROADMAP.md). It is a plan; the open items below remain the acceptance record.
+**2026-11-04 Steam first-release direction:** single-player first, no online multiplayer at launch. Feel, ten curated maps (grassland, city, snow, volcanic, desert, naval and more), AI personalities and lobby handicaps, then Windows, Steamworks and a Next Fest demo. Scope, map list and phase order: [Steam roadmap](docs/STEAM_ROADMAP.md). It is a plan; the open items below remain the acceptance record. 2026-11-05: macOS first, Windows and Steam after the local experience; per-unit, weapon and scenario plan in [local experience plan](docs/LOCAL_EXPERIENCE_PLAN.md).
 
 **0.9.0 release candidate (2026-10-01):** version, release notes, player readme, asset inventory and map previews are current; the package, its full release sweep and what remains before publishing are recorded in [the release gate](docs/RELEASE.md#release-candidate-090--2026-10-01). The open items below that need a person or another machine (INPUT-01, PERF-01 judgement, PLAY-01, MOVE-01, PRESENT-01, SESSION-01, MAC-01) and Developer ID signing/notarization are what stands between this candidate and a public release.
 

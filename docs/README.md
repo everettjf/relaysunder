@@ -30,6 +30,7 @@ Start with the guide for the task at hand. Historical playtest evidence remains 
 - [Evidence index](EVIDENCE_INDEX.md)
 - [Release process](RELEASE.md)
 - [Steam first-release roadmap (single-player first)](STEAM_ROADMAP.md)
+- [Local experience plan: units, weapons and scenarios (macOS first)](LOCAL_EXPERIENCE_PLAN.md)
 - [Current playtest candidate](PLAYTEST_CANDIDATE.md)
 - [Source license review](SOURCE_LICENSE_REVIEW.md)
 - [Asset policy and provenance](ASSET_POLICY.md)
