@@ -1,5 +1,7 @@
 # Remaining work — Orbiraze / RA7
 
+**2026-11-04 Steam first-release direction:** single-player first, no online multiplayer at launch. Feel, ten curated maps (grassland, city, snow, volcanic, desert, naval and more), AI personalities and lobby handicaps, Windows as a first-class platform, then Steamworks and a Next Fest demo. Scope, map list and phase order: [Steam roadmap](docs/STEAM_ROADMAP.md). It is a plan; the open items below remain the acceptance record.
+
 **0.9.0 release candidate (2026-10-01):** version, release notes, player readme, asset inventory and map previews are current; the package, its full release sweep and what remains before publishing are recorded in [the release gate](docs/RELEASE.md#release-candidate-090--2026-10-01). The open items below that need a person or another machine (INPUT-01, PERF-01 judgement, PLAY-01, MOVE-01, PRESENT-01, SESSION-01, MAC-01) and Developer ID signing/notarization are what stands between this candidate and a public release.
 
 2026-09-25 reference-driven implementation: [battlefield quality plan](docs/BATTLEFIELD_QUALITY_PLAN.md) defines city/terrain/vehicle samples, combat feedback, audio, weather, 33-map rollout and acceptance gates. Initial trees/city atlases, textured highlands, roads, urban paving and quay presentation are connected; [implementation evidence](docs/playtests/battlefield-quality/README.md) records native coverage and remaining scope. Full-plan acceptance is still open.

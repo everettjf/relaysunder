@@ -1,5 +1,7 @@
 # Orbiraze roadmap
 
+2026-11-04: the Steam first-release plan — single-player only at launch, ten curated maps, AI opponents and modes, Windows and Steamworks — is in [STEAM_ROADMAP.md](STEAM_ROADMAP.md). The development order below predates it; where they differ, follow the Steam roadmap's phases.
+
 Development has resumed toward full macOS release acceptance from the playable 0.1.0 checkpoint. The authoritative remaining plan is [TODO.md](../TODO.md) and [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md); [RELEASE.md](RELEASE.md) retains release gates and historical evidence. This checkpoint is not a public release.
 
 The current local test package includes 2–6 seat custom battles with per-seat Human, Jev, Laya and Rules controls. See the [current candidate](PLAYTEST_CANDIDATE.md) and [custom battle guide](CUSTOM_BATTLE_CONTROLLERS.md). The implementation and test counts below describe earlier checkpoints.
