@@ -8,12 +8,13 @@ Version 0.10.0 is a macOS preview for hands-on testing, not a public release ([r
 [manual test checklist](PREVIEW_MANUAL_TEST.md)). What changed and the measurements behind it are recorded in
 [the local experience plan](LOCAL_EXPERIENCE_PLAN.md#2026-11-05-预览版进展).
 
-**Package.** `./export-macos.command` produced `dist/Orbiraze.app` and `dist/Orbiraze-macOS-local.zip`, version
-0.10.0, ad-hoc signed, zip SHA-256 `965a6e03c3ebbfb482f079bafb830c04a5df1107865a0453852a50349ef9ae15`; the packaged
-self-test passed `TESTS_OK 6409`. It was built from an uncommitted working tree on top of `830c2ec` (`BUILD.json`
-records `dirty=true` and source files SHA-256
-`86e52de1efa45152c9e3b39cc1a85d0156b23883d9fb94d20844005577d5e3cf`), so it identifies these sources, not a commit;
-re-export after committing for a package that names its revision.
+**Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
+`dist/Orbiraze-macOS-local.zip`, version 0.10.0, ad-hoc signed, zip SHA-256
+`0b5191090c34e19bcf70bc43337ab7993b9486fbb78057faeaf8e8e2ee32bd7b`; the packaged self-test passed `TESTS_OK 6409`.
+`BUILD.json` records revision `c3e27d1` with `dirty=false` and source files SHA-256
+`537f2b91dfb00afd1e9af8e95b736b796d65a39637424b68bb6a6c3e193ba83c`. The sweep below ran against the earlier
+uncommitted export of the same code (zip `965a6e03…`), whose sources differed from `c3e27d1` only in this release
+record and the test records the sweep itself saved.
 
 **Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Apple silicon, Godot 4.7.2 .NET, windowed):
 `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (all finished, 0 errors, spawn-slot 0 win share
