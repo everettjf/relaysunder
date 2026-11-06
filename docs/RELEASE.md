@@ -10,11 +10,13 @@ Version 0.10.0 is a macOS preview for hands-on testing, not a public release ([r
 
 **Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
 `dist/Orbiraze-macOS-local.zip`, version 0.10.0, ad-hoc signed, zip SHA-256
-`0b5191090c34e19bcf70bc43337ab7993b9486fbb78057faeaf8e8e2ee32bd7b`; the packaged self-test passed `TESTS_OK 6409`.
-`BUILD.json` records revision `c3e27d1` with `dirty=false` and source files SHA-256
-`537f2b91dfb00afd1e9af8e95b736b796d65a39637424b68bb6a6c3e193ba83c`. The sweep below ran against the earlier
-uncommitted export of the same code (zip `965a6e03…`), whose sources differed from `c3e27d1` only in this release
-record and the test records the sweep itself saved.
+`fba54fa245322e2e7f7a9fcd83da7963a97e101e44fdd8c34c8896c90955f255`; the packaged self-test passed `TESTS_OK 6409`
+and `tools/verify_macos_archive.py --native` printed `ARCHIVE_OK` with its rotation and map-picker native checks.
+`BUILD.json` records revision `cb39151` with `dirty=false` and source files SHA-256
+`198e0fd7aac59b392e9d709980d37b414c9608ca60ecfffccdf2379716e51f1c`. This package's `READ_ME.md` is the player guide
+[PLAYER_README.md](PLAYER_README.md) (install, the System Settings "Open Anyway" first launch, F6 replays, where
+saves and logs live). The sweep below ran against an earlier uncommitted export of the same game code (zip
+`965a6e03…`); since then only documentation and the archive's `READ_ME.md` changed.
 
 **Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Apple silicon, Godot 4.7.2 .NET, windowed):
 `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (all finished, 0 errors, spawn-slot 0 win share
