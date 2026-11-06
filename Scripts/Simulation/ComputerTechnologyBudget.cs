@@ -39,11 +39,26 @@ public sealed partial class Simulation
         {
             var yard=Units.FirstOrDefault(u=>u.Team==team&&u.Alive&&u.Kind==Kind.Shipyard);
             if(yard!=null)return Content.Get(Kind.Tidebreaker).Cost+350;
-            bool site=Enumerable.Range(0,Width).Any(x=>Enumerable.Range(0,Height).Any(y=>BuildSiteRequirement(team,Kind.Shipyard,new Vector2(x,y))==""));
-            if(site)return Content.Get(Kind.Shipyard).Cost+350;
+            if(ShipyardSiteAvailable(team))return Content.Get(Kind.Shipyard).Cost+350;
         }
         if(Time>=240&&CountWithQueues(team,Kind.Atlas)==0&&Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u)))
             return Content.Get(Kind.Atlas).Cost+350;
         return 0;
+    }
+    // Whether any cell can take a shipyard right now (site rules only; funds and technology are not part of it).
+    // This used to test every cell of the map for each computer owner on every director turn: 76,800 probes on a
+    // 320 x 240 atlas, never stopping early while no shore lay inside the owner's construction reach, which is
+    // most of the opening on river and island maps. In the 2026-11 preview matches it made the director cost
+    // 47-78 ms a step on Five Rivers Republic and Crown of Islands (over 200 ms in minutes three and four).
+    // A site must pass InBuildArea, the same predicate ComputerBuildCandidates uses to bound its cells, so the
+    // candidates hold every cell the whole-map scan could accept and the answer is unchanged; the placement
+    // index (as in PlannedShipyard) only accelerates the occupancy tests.
+    internal bool ShipyardSiteAvailable(int team)
+    {
+        if(!BuildAreas(team).Any())return false;
+        bool nested=placementIndexValid;
+        if(!nested)BeginPlacementScan();
+        try{return ComputerBuildCandidates(team,Base(team).Position).Any(position=>BuildSiteRequirement(team,Kind.Shipyard,position)=="");}
+        finally{if(!nested)EndPlacementScan();}
     }
 }

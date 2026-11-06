@@ -42,18 +42,19 @@ public partial class Main
         LoadLandscapeArt();
         environmentAtlas=GD.Load<Texture2D>("res://Assets/Terrain/Environment/modules.png");
         environmentMask=GD.Load<Texture2D>("res://Assets/Terrain/Environment/blend-mask.png");
-        foreach(var name in new[]{"grass","snow","soil","gravel"})
+        foreach(var name in new[]{"grass","snow","soil","gravel","sand","ash"})
             environmentSurfaces[name]=GD.Load<Texture2D>($"res://Assets/Terrain/Environment/{name}.png");
     }
     private string EnvironmentSurface=>sim.Map.Style switch
     {
         TerrainStyle.Basin or TerrainStyle.Coast or TerrainStyle.Highland or TerrainStyle.Marsh=>"grass",
-        TerrainStyle.Snow=>"snow",TerrainStyle.Desert=>"soil",_=>"gravel"
+        // Desert and volcanic maps borrowed soil and tinted gravel until the 2026-11 preview gave them their own tiles.
+        TerrainStyle.Snow=>"snow",TerrainStyle.Desert=>"sand",TerrainStyle.Volcanic=>"ash",_=>"gravel"
     };
     private Color EnvironmentMaterialTint=>sim.Map.Style switch
     {
         TerrainStyle.Oil=>new Color(.68f,.78f,.85f,.82f),
-        TerrainStyle.Volcanic=>new Color(.52f,.56f,.66f,.82f),
+        TerrainStyle.Volcanic=>new Color(.92f,.9f,.94f,.82f),
         TerrainStyle.Highland=>new Color(.92f,.94f,.86f,.82f),
         TerrainStyle.Marsh=>new Color(.69f,.87f,.78f,.8f),
         _=>new Color(1,1,1,.82f)

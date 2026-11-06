@@ -131,6 +131,15 @@ def main():
             captures = root / ".build-cache" / ("release-" + name.replace(" ", "-"))
             results[name] = gate(name, [args.godot, "--path", ".", "--", "--camera-render-audit",
                                        "--native-resolution", *flags, f"--capture-dir={captures}"], 600, False, root)
+    # The unit range fires every armed unit at each class of target and checks fire, damage and impact material
+    # from a real native frame; the quick variant (grass, one faction, 23 cases) keeps the sweep under a minute.
+    if args.no_display:
+        print("GATE SKIP unit range (--no-display: impact captures need a window)")
+        skipped.append("unit range")
+    else:
+        results["unit range"] = gate("unit range", [args.godot, "--path", ".", "--", "--unit-range-audit", "--unit-range-quick",
+                                                    "--capture-dir=" + str(root / ".build-cache" / "release-unit-range")], 900, False, root,
+                                     required_markers=("UNIT_RANGE_OK",))
     # The automated playtest loop is a gate, not only a command someone remembers to run: it asserts the
     # defect-class properties (every match ends, spawn-slot fairness, coastal and alliance coverage) and
     # reports the duration measurement separately, because that target is provisional by its own wording.

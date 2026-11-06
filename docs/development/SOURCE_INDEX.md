@@ -84,6 +84,10 @@
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
+| [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
+| [Scripts/Diagnostics/Tests/ImpactMaterialTests.cs](../../Scripts/Diagnostics/Tests/ImpactMaterialTests.cs) | 命中材质分类、材质音效映射与炮弹落地记录 | Run |
+| [Scripts/Diagnostics/Audits/UnitRangeAudit.cs](../../Scripts/Diagnostics/Audits/UnitRangeAudit.cs) | 兵种靶场：各作战单位对各类目标在四种地表开火，截取命中三相与阵容图 | AuditUnitRange、RunRangeCase、CaptureRoster |
+| [Scripts/Diagnostics/Audits/PreviewMapsAudit.cs](../../Scripts/Diagnostics/Audits/PreviewMapsAudit.cs) | 预览版精选战场的完整电脑对局：混战、一对多与团队战 | Run、Matches、Play |
 | [Scripts/Diagnostics/Audits/InputFeelAudit.cs](../../Scripts/Diagnostics/Audits/InputFeelAudit.cs) | 原生视口手感六类夹具、选择重复和反馈计时；区分内容缩放与系统 DPI | AuditInputFeel |
 | [Scripts/Diagnostics/Audits/MacStoreAudit.cs](../../Scripts/Diagnostics/Audits/MacStoreAudit.cs) | 验证真实沙盒、原生文件授权与模型网络访问 | AuditMacStore |
 | [Scripts/Diagnostics/Tests/MapAiTests.cs](../../Scripts/Diagnostics/Tests/MapAiTests.cs) | AI 地图提案隔离、版本拒绝、取消及双协议传输回归 | Run |
@@ -463,6 +467,7 @@
 | [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 插值绘制位置与朝向，并按实际位移累计履带距离 | CaptureBeforeTick、BeginFrame、TravelDistance、Heading |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |
+| [Scripts/Presentation/Rendering/ImpactMaterials.cs](../../Scripts/Presentation/Rendering/ImpactMaterials.cs) | 按命中对象与地表区分命中效果、炮弹落地火球与地面焦痕 | ClassifyImpact、DrawMaterialImpact、DrawScorches |
 | [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 保留射击尾迹并绘制枪口、直射弹道与受限亮度的命中 | CaptureWeaponFeedback、ShotMuzzle、DrawImpact、DrawDirectShot |
 | [Scripts/Presentation/Rendering/WorldLabelRenderer.cs](../../Scripts/Presentation/Rendering/WorldLabelRenderer.cs) | 为世界标签安排位置和引线，避免碰撞与交叉 | LeaderEnd、LeadersCross、LeaderCrossesBox、Draw |
 | [Scripts/Presentation/Rendering/WorldLabels.cs](../../Scripts/Presentation/Rendering/WorldLabels.cs) | 从当前战场收集建筑标签并与 HUD 遮挡区域协调 | HoveredBuildingLabel、WorldLabel |

@@ -14,11 +14,21 @@ public static class SoundSynthesis
 {
     public const int CombatVariants=4;
     public static readonly string[] CombatCues={"shot","impact","photon","airshot","cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big",
-        "impact_metal","impact_earth","impact_energy","ricochet","air_burst","building_collapse"};
+        "impact_metal","impact_earth","impact_energy","ricochet","air_burst","building_collapse","impact_water"};
     // Distinct landing layers are presentation events, never a second damage event.
     public static string? ImpactCue(Shot shot)=>shot.Heal||shot.PhotonLink||shot.From==shot.To||shot.SourceKind==Kind.StormConduit?null:
         shot.Photon||shot.SourceKind==Kind.PrismTank?"impact_energy":shot.ToAir?"air_burst":
         shot.SourceKind==Kind.Rocket?"impact_earth":shot.SourceKind is Kind.Infantry or Kind.Hornet?"ricochet":"impact_metal";
+    // The landing layer follows what the round struck (Main.ClassifyImpact): a tank shell into a lake splashes
+    // instead of ringing on armour, and a bullet into sand or concrete thuds instead of ricocheting. Energy and
+    // air bursts keep their own voices.
+    internal static string? MaterialImpactCue(string? cue,ImpactMaterial? material)=>cue is null or "impact_energy" or "air_burst"?cue:material switch
+    {
+        ImpactMaterial.Water=>"impact_water",
+        ImpactMaterial.Ground or ImpactMaterial.Structure when cue is "impact_metal" or "ricochet"=>"impact_earth",
+        ImpactMaterial.Infantry when cue=="impact_metal"=>"impact_earth",
+        _=>cue
+    };
     // Weapon fire is separated by the shooter's kind so a rifle crack, a tank cannon, a rocket
     // launch, a siege report, an anti-air burst and a point-defence tick all sound different.
     public static string? ShotCue(Shot shot)
@@ -69,6 +79,7 @@ public static class SoundSynthesis
         "impact_energy"=>(.29f,1350f,-.7f,.16f,.002f,2.1f),
         "ricochet"=>(.16f,2100f,-.8f,.44f,.001f,3.1f),
         "air_burst"=>(.26f,190f,-.5f,.88f,.001f,2.5f),
+        "impact_water"=>(.38f,140f,-.55f,.86f,.003f,1.9f),
         "building_collapse"=>(1.10f,58f,-.55f,.86f,.008f,1.9f),
         "photon"=>(.24f,980f,.05f,.04f,.003f,2f),
         "repair"=>(.16f,600f,.2f,.02f,.004f,1.8f),
@@ -109,6 +120,8 @@ public static class SoundSynthesis
             if(cue is "impact_metal" or "ricochet")wave=wave*.65f+MathF.Sin(Mathf.Tau*(voice.Frequency*2.73f)*t)*MathF.Exp(-t*28)*.28f;
             if(cue is "impact_earth" or "building_collapse")wave=wave*.75f+MathF.Sin(Mathf.Tau*43*t)*.22f+MathF.Sin(Mathf.Tau*113*t)*MathF.Exp(-t*5)*.12f;
             if(cue=="impact_energy")wave=wave*.7f+MathF.Sin(Mathf.Tau*voice.Frequency*1.51f*t)*.23f;
+            // Splash: a low body under the noise burst, then bright bubbling droplets that fall back.
+            if(cue=="impact_water")wave=wave*.7f+MathF.Sin(Mathf.Tau*(380+260*MathF.Sin(t*55))*t)*MathF.Exp(-t*9)*.18f+MathF.Sin(Mathf.Tau*58*t)*.16f;
             float envelope=MathF.Min(1,t/voice.Attack)*MathF.Pow(1-progress,voice.Decay);
             short sample=(short)(wave*envelope*8500);bytes[i*2]=(byte)(sample&255);bytes[i*2+1]=(byte)((sample>>8)&255);
         }
@@ -278,7 +291,7 @@ public partial class Main
         double spacing=cue switch{"rifle"=>.055,"cannon"=>.07,"drone_gun"=>.05,"aa"=>.05,"pd"=>.04,"airshot"=>.05,
             "photon"=>.08,"repair"=>.12,"rocket"=>.09,"naval"=>.09,"arty"=>.1,
             "incoming"=>.25,"missile"=>.3,"shot"=>.06,"impact"=>.08,"explosion"=>.08,"explosion_big" or "building_collapse"=>.18,"click"=>.06,
-            "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst"=>.09,_=>0};
+            "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst" or "impact_water"=>.09,_=>0};
         if(spacing>0&&cueNextAt.TryGetValue(cue,out var nextAllowed)&&now<nextAllowed)return false;
         // Critical system alerts must preempt even heavy combat. Results remain
         // above those alerts; callers can still lower ordinary event priority.
@@ -298,7 +311,7 @@ public partial class Main
             int variant=combatVariantNext.GetValueOrDefault(cue)%SoundSynthesis.CombatVariants;
             stream=cues[variant==0?cue:$"{cue}_v{variant}"];combatVariantNext[cue]=variant+1;
         }
-        float gain=cue is "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst"?.55f:1;
+        float gain=cue is "impact_metal" or "impact_earth" or "impact_energy" or "ricochet" or "air_burst" or "impact_water"?.55f:1;
         voice.Stream=stream;voice.VolumeDb=Mathf.LinearToDb(effectsVolume*gain);voice.Play();
         // Only accepted playback starts the interval. A saturated low-priority
         // attempt must not silence the next audible opportunity.
@@ -411,7 +424,8 @@ public partial class Main
             if(sim.Time<shot.At+delay)continue;
             pendingImpactAudio.RemoveAt(i);
             // Muted/hidden/late events are consumed; they never replay as a backlog.
-            if(sim.Time-shot.At<.5f&&ViewerVisible(shot.To)&&SoundSynthesis.ImpactCue(shot) is {} cue)PlayCue(cue,0);
+            if(sim.Time-shot.At<.5f&&ViewerVisible(shot.To)&&
+                SoundSynthesis.MaterialImpactCue(SoundSynthesis.ImpactCue(shot),impactMaterials.TryGetValue(shot,out var material)?material:null) is {} cue)PlayCue(cue,0);
         }
         // Shells get a distinct treatment from instant shots: the launch report is heard when the
         // battery is in view, the whistle is heard when the impact point is, and the landing itself

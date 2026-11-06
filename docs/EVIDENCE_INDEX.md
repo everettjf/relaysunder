@@ -59,6 +59,8 @@ The reports below are historical; their pass counts do not certify the current c
 
 ## Latest release-work evidence
 
+- `docs/playtests/preview-maps-2026-11-05.json`: complete computer matches on the ten featured battlefields of the 0.10.0 preview (free-for-all at full seats plus 1v2, 2v2, 1v3 and 3v3), with per-seat production, losses and duration; summary table in [the local experience plan](LOCAL_EXPERIENCE_PLAN.md#2026-11-05-预览版进展).
+- `docs/playtests/unit-range-2026-11-05.log`: the unit range across grass, snow, desert and volcanic ground (136 cases: every armed unit fired, damaged or repaired, and classified its impact correctly); the captures themselves stay in `.build-cache/unit-range/`.
 - `docs/playtests/macos-archive-verification.log`: the freshly exported package verified from inside its own archive — `TESTS_OK 1007`, UI/music/quit audits, all twenty training cases, the naval training lifecycle and `ARCHIVE_OK`, plus the four documented signing gates the preflight still reports.
 - `docs/playtests/release-asset-gates.log`: sprite and asset-inventory gates after the drone bay corner alpha was cleared, with the macOS preflight output.
 - `docs/playtests/native-match-rules-slow-frames.log`, `docs/playtests/native-match-hybrid-qwen25-7b.log`: 4K native full matches with per-frame attribution — the only rules-only frame over budget is the first one (41.39 ms, no collection), and the hybrid tail is explained by local inference in flight.

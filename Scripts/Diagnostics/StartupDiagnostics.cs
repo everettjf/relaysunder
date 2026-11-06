@@ -67,6 +67,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--participant-provider-live")){SetProcess(false);_=ParticipantProviderLiveAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--overlap-audit")){SetProcess(false);OverlapAudit.Run(GetTree());return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--preview-maps-audit")){SetProcess(false);PreviewMapsAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--playtest-suite")){SetProcess(false);PlaytestSuite.Run(GetTree());return true;}
@@ -105,6 +106,7 @@ public partial class Main
     private bool TryRunLoadedDiagnostics()
     {
         if(OS.GetCmdlineUserArgs().Contains("--combat-polish-audit")){SetProcess(false);_=AuditCombatPolish();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--unit-range-audit")){SetProcess(false);_=AuditUnitRange();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--movement-controls-fixture")){_=StartMovementControlsFixture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--input-feel-audit")||OS.GetCmdlineUserArgs().Contains("--input-feel-demo")){SetProcess(false);_=AuditInputFeel();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--office-controls-fixture")){_=StartOfficeControlsFixture();return true;}

@@ -87,6 +87,47 @@
 6. **单机内容**：战役打磨、挑战关、战后统计。
 7. **Mac 发布品质**：签名与公证、干净机器测试、长时间性能测试。之后才进入 Windows 与 Steam。
 
+## 2026-11-05 预览版进展
+
+在 macOS 上落地了第 1 阶段的工具、第 3–4 阶段的命中效果与地表，以及第 4–5 阶段的精选战场与电脑对局验证。版本号升为 0.10.0，作为手工测试用的预览候选（[发布说明](RELEASE_NOTES_0.10.0.md)、[手工测试清单](PREVIEW_MANUAL_TEST.md)）。
+
+**兵种靶场。** `Scripts/Diagnostics/Audits/UnitRangeAudit.cs`：`--unit-range-audit` 在原生窗口中让每个作战单位对步兵、装甲、建筑、空中目标与空地实际开火，地表为草地、雪地、沙漠、火山；草地上三个阵营都跑，其余地表跑 Bastion。每个案例截取首发后 0.05 / 0.22 / 0.55 秒三帧，并检查确实开火、确实造成伤害（维修车检查回血）、命中材质分类正确。输出每个地表与阵营一张阵容图和一张"案例 × 三相"拼图，行序写在同目录 index.md。`--unit-range-quick` 只跑草地与 Bastion（23 个案例），供日常改动后快速复查，也是发布扫描中的 unit range 门禁。没有武器的单位（工程师、矿车、侦察机、运输机）只出现在阵容图里；Aegis 拦截导弹，由超武与导弹审计覆盖。结果：136 个案例全部开火、伤害或回血并分类正确。
+
+**命中材质。** `Scripts/Presentation/Rendering/ImpactMaterials.cs`：射击进入表现缓存时读一次世界，分为地面、装甲、步兵、建筑、水面、空中，叠加在原有命中闪光上：地面按地图风格扬起对应颜色的尘土，重型弹药甩出土块；水面有水柱、水滴和波纹；装甲有由白转橙的灼热碎片；建筑有灰色碎块和水泥尘；空中是黑色烟团。攻城炮弹与巡航导弹落地使用已有的 Blender 爆炸逐帧（缩小并在烟雾阶段淡出，避免炮击遮住单位）；落地记录原来没有武器种类，现在记录 Artillery / Atlas（射击记录只供表现层，不参与哈希、存档与回放）。重型弹药落在空地留下 40 秒的焦痕，最多 160 处；残骸焦痕沿用已有的 battle scars。命中音效按同一分类选择，新增合成的入水声。由此发现并修正：此前最重的炮弹落地反而只有 0.24 秒的闪光，比坦克炮还不显眼。
+
+**新地表。** 沙漠地图改用新的沙地（低频风纹），火山地图改用新的火山灰（煤渣斑点与暖色裂缝），不再借用土地和染色碎石。两张 512 px 可平铺贴图由 `tools/render_terrain_surfaces.py` 生成，来源记录与资产清单已更新，138 张地图预览已重新生成并记录。
+
+**十张精选战场。** `Maps.Featured`：Split Basin Reforged、Tidal Reach Reforged、Frostwatch Lakes、Amber Dunes（2 人），Caldera Crown（3 人），Ironwood Frontier、Sunken Megalopolis（4 人），Five Rivers Republic（5 人），Boreal Federation、Crown of Islands（6 人）。选图页先列这十张，其余 23 张在"显示全部战场"中；选中非精选地图会自动展开列表。默认地图改为 Split Basin Reforged。地图编号不变，存档、回放和任务不受影响。
+
+**电脑完整对局。** `Scripts/Diagnostics/Audits/PreviewMapsAudit.cs`：`--preview-maps-audit` 用大厅相同的构造（自适应布局、5000 初始资金、宽矿区、楼宇驻军）让规则电脑控制全部席位，在每张精选战场打一局满员自由混战，另加 Caldera Crown 1v2、Ironwood Frontier 2v2、Sunken Megalopolis 1v3、Crown of Islands 3v3；`--preview-match=<序号>` 只跑一局，`--preview-maps-minutes=<分钟>` 设上限（默认 40）。任何席位六分钟内没有建造和生产、全局阵亡少于 20 个单位、或到上限仍未分胜负即失败。结果见下表与 `.build-cache/preview-maps/`。
+
+| # | 战场 | 模式 | 结果 | 时长（分钟） | 各席位生产 | 各席位损失 | 每步耗时（ms，并行无头） |
+|---|---|---|---|---|---|---|---|
+| 0 | Split Basin Reforged | ffa | 联盟 1 获胜 | 12.1 | 88, 97 | 106, 71 | 1.34 |
+| 1 | Tidal Reach Reforged | ffa | 联盟 0 获胜 | 13.6 | 94, 75 | 55, 94 | 1.43 |
+| 2 | Frostwatch Lakes | ffa | 联盟 1 获胜 | 21.2 | 98, 126 | 121, 121 | 1.09 |
+| 3 | Amber Dunes | ffa | 联盟 1 获胜 | 18.1 | 94, 105 | 111, 89 | 1 |
+| 4 | Caldera Crown | ffa | 联盟 0 获胜 | 13.2 | 99, 49, 69 | 61, 69, 73 | 4.97 |
+| 5 | Ironwood Frontier | ffa | 联盟 3 获胜 | 8.6 | 45, 46, 48, 64 | 64, 68, 54, 45 | 5.2 |
+| 6 | Sunken Megalopolis | ffa | 联盟 3 获胜 | 7.3 | 35, 36, 44, 51 | 33, 57, 65, 33 | 3.87 |
+| 7 | Five Rivers Republic | ffa | 联盟 1 获胜 | 20.7 | 48, 103, 41, 137, 93 | 70, 100, 66, 96, 126 | 6.05 |
+| 8 | Boreal Federation | ffa | 联盟 2 获胜 | 15.7 | 45, 51, 87, 46, 70, 88 | 67, 92, 52, 73, 102, 100 | 9.55 |
+| 9 | Crown of Islands | ffa | 联盟 5 获胜 | 26.7 | 44, 79, 81, 43, 71, 100 | 71, 106, 90, 63, 95, 119 | 4.68 |
+| 10 | Caldera Crown | 1v2 | 联盟 1 获胜 | 6.5 | 44, 46, 55 | 47, 14, 9 | 2.84 |
+| 11 | Ironwood Frontier | 2v2 | 联盟 1 获胜 | 8.6 | 45, 46, 48, 64 | 64, 68, 54, 45 | 5.4 |
+| 12 | Sunken Megalopolis | 1v3 | 联盟 1 获胜 | 5.4 | 35, 39, 55, 46 | 41, 15, 10, 16 | 3.09 |
+| 13 | Crown of Islands | 3v3 | 联盟 1 获胜 | 9.9 | 44, 73, 71, 42, 71, 80 | 70, 53, 67, 65, 95, 44 | 7.56 |
+
+14 局全部通过：每个席位在 25 秒内开始建造与生产，全部分出胜负（5.4–26.7 分钟）。每步耗时是六局并行的无头测量，只用于相对比较。第一轮测量时 Five Rivers Republic 与 Crown of Islands 3v3 每步 57–61 ms，超过 30 Hz 的 33 ms 预算，查出电脑指挥与单位反应里三处全图扫描（船厂选址、导弹阵位、舰队巡逻的必败寻路），改为等价的有界探测后降到上表的 1–10 ms，14 局的世界哈希与修改前逐局相同（详见[渲染与模拟性能](RENDER_PERFORMANCE.md#the-second-shipyard-probe-the-technology-reserves-whole-map-scan)）；Ironwood Frontier 的混战与 2v2 结果完全相同，是因为两种设置下每个席位都只和相邻敌人交战，确定性模拟走出同一条轨迹。完整数据：`docs/playtests/preview-maps-2026-11-05.json`。
+
+规则电脑之间的结果不能代替真人平衡验收。观察到的一点：四人混战结束得较快（7–9 分钟，双人局的设计目标是 12–18 分钟），是否过快需要手工对局判断，本次没有调整平衡。
+
+**性能。** 原生 4K 混合压力（5 分钟、全程聚焦）：命中材质层最初让平均帧从 22.0 ms 升到 29.2 ms，改为只给已过闪光的射击画材质层、屏幕外剔除、受粒子预算约束、小粒子画成方块后为平均 22.4 ms、P95 29.7 ms、超过 33 ms 的帧 1.6%（基线 0.71%），仍在 30 FPS 门槛内；详见[渲染与模拟性能](RENDER_PERFORMANCE.md#the-cost-of-material-impacts-0100-preview)。
+
+**回归。** 完整自检 TESTS_OK 6409（新增命中材质与指挥探测等价测试）；修复后 14 局电脑对局的世界哈希与修复前逐局相同；6 张地图回放 REPLAY_MATCH_OK；COMBAT_POLISH_OK（命中材质延续后保留期改为按武器计算）；INPUT_FEEL_OK；MAP_PICKER_OK 46 张地图；PureRules 15；架构检查 Debug 562 / Production 345；ExportRelease 构建 0 错误；文档、参数索引、本地化（严格）、资产清单与地图预览检查通过。
+
+**仍需人工。** 实际手感与打击感、音效听感、四人混战节奏、长时间游玩的性能感受，见[手工测试清单](PREVIEW_MANUAL_TEST.md)。录音音效与真人配音、新增海军单位、阵营差异和 AI 性格仍是后续工作。
+
 ## 约束
 
 - 保持 30 Hz 步长、阶段顺序、历史规则 revision、枚举值与回放采样边界；表现层改动不改变世界哈希。

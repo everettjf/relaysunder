@@ -1746,8 +1746,8 @@
   },
   {
    "path": "Assets/Previews/map-07-center.png",
-   "sha256": "953fa82b0696389d038ca1125b15324acff505da454d2a8e15273fae001d31d8",
-   "bytes": 380082,
+   "sha256": "642fe82f9d81517cb9383c4bf3951d6ee8fc708462a2b3f6aef3e12d08a7e9ce",
+   "bytes": 372853,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -1758,8 +1758,8 @@
   },
   {
    "path": "Assets/Previews/map-07-landmark.png",
-   "sha256": "84b9894dd3d54783e2b384dd044e90e373fb81cc6bfcfc340e11329932a919a8",
-   "bytes": 358121,
+   "sha256": "0b23b5c4445a8fd4b3a94aa759e26f714f8dda31f27bb80a8271d55bd5dc50e9",
+   "bytes": 343151,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -1770,8 +1770,8 @@
   },
   {
    "path": "Assets/Previews/map-07-spawn.png",
-   "sha256": "de302dab4029150409ba54e081930250432b436c928a0c58686f12a01bf56c25",
-   "bytes": 306821,
+   "sha256": "7dd8e2de077481bdf70c83a4a927d69207f6c8224e8fb0aacd7bcfb8652a54e0",
+   "bytes": 286886,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -1818,8 +1818,8 @@
   },
   {
    "path": "Assets/Previews/map-09-center.png",
-   "sha256": "042028d4d4282ff7f9d6d3c7746b9a5a7d0d3b238ffdef7381b7fba22a43f18e",
-   "bytes": 317668,
+   "sha256": "805ec52926b3923d782992af4e09a201087f5d571014bfe2246cee97ffa98184",
+   "bytes": 339037,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -1830,8 +1830,8 @@
   },
   {
    "path": "Assets/Previews/map-09-landmark.png",
-   "sha256": "3e9f4a5a69595667e2654b8396afb948d05408e746c4ee222e222bc9047590d0",
-   "bytes": 307816,
+   "sha256": "4aa9c72688f40fb48b585f1dfe7b63284ed5ef745d6e073e07cce3bbf2f6bd80",
+   "bytes": 333603,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -1842,8 +1842,8 @@
   },
   {
    "path": "Assets/Previews/map-09-spawn.png",
-   "sha256": "013952f6ceb0fe41cdadd9b2283101716836f42e79944aee08d23a493c5a0cb1",
-   "bytes": 261449,
+   "sha256": "7fd8a36fc45ffc986dbf8ed6badc8400db8ab7e2795a9b12db6677d7c2805d62",
+   "bytes": 291885,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2106,8 +2106,8 @@
   },
   {
    "path": "Assets/Previews/map-17-center.png",
-   "sha256": "8a2ac054151920ac50941505bb640babacee036f4db2bb70e30ab2582d4fe8b8",
-   "bytes": 390846,
+   "sha256": "0b1f71260eb2d85a5b55a54b1225be9a3a414f3de78b2315324a38434e9e3f78",
+   "bytes": 416684,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2118,8 +2118,8 @@
   },
   {
    "path": "Assets/Previews/map-17-landmark.png",
-   "sha256": "0d3edbf94086cb55b9c40fa6646223db6f94ca1b64ef0e4bcbb4052515f03514",
-   "bytes": 454177,
+   "sha256": "d8dbf39c5f3995d67f942ee2aeec579663699f751ad9373f4c27ac3e373b7884",
+   "bytes": 477518,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2130,8 +2130,8 @@
   },
   {
    "path": "Assets/Previews/map-17-spawn.png",
-   "sha256": "b042dc5f1d92d267dbc86e6d56f0bec0b4c562b77170c6fe3e67adb08853f993",
-   "bytes": 364455,
+   "sha256": "47c78269cbdd724d0ce0efc27c3e2ffaf73a3e1cb75acd5adffafa8ce802daeb",
+   "bytes": 387690,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2286,8 +2286,8 @@
   },
   {
    "path": "Assets/Previews/map-22-center.png",
-   "sha256": "11fef85abcec52a3099793129f06403f5642142573d14d128dbd065e15b93943",
-   "bytes": 355281,
+   "sha256": "0abdbf851f0bc0ea138442679ad5baf430bc95aa845c12df7e82c12f7e3f2306",
+   "bytes": 353572,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2298,8 +2298,8 @@
   },
   {
    "path": "Assets/Previews/map-22-landmark.png",
-   "sha256": "091cf32404307f59931780b5683b96478aa37a0e598fbd211d45054ff50c1ffb",
-   "bytes": 491248,
+   "sha256": "2f965bb9d7724a2b226aae987809ae6aaa8a8f22e00652357720bd8235c935cd",
+   "bytes": 497048,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2310,8 +2310,8 @@
   },
   {
    "path": "Assets/Previews/map-22-spawn.png",
-   "sha256": "3afa36cb0c7485fc6b4886c01056a930c01df4adb40799aad2a18b97848b80cd",
-   "bytes": 366263,
+   "sha256": "e67b43139ddd059496330dc028edc019d8a25374a59e5e59523818c6ad748c27",
+   "bytes": 355461,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2574,8 +2574,8 @@
   },
   {
    "path": "Assets/Previews/map-30-center.png",
-   "sha256": "035e2475bb716de5742d934a2ba5f12df6233a41bd5066e0f08222488f018fdc",
-   "bytes": 319535,
+   "sha256": "90042e220784b836acf8f7a1ae5a80885d3c7203227d3a06e832781b3410be2c",
+   "bytes": 309595,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2586,8 +2586,8 @@
   },
   {
    "path": "Assets/Previews/map-30-landmark.png",
-   "sha256": "4acf66e5ebc47714b8319c945acb56662828e6df231dbf65db888d7791ffd4c6",
-   "bytes": 454452,
+   "sha256": "92dc8e79f93584c4ac62145b3dd0463112e26a1202511f6126eaa5cbce2b3903",
+   "bytes": 455827,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2598,8 +2598,8 @@
   },
   {
    "path": "Assets/Previews/map-30-spawn.png",
-   "sha256": "7657491341939e96c5f30509fdd90b332679ba0a7805f5b58a53ee269e1dd354",
-   "bytes": 380919,
+   "sha256": "ecb1700e298751eb34dc369075a4ccea4d659bcff4badae1f6433b823233ea60",
+   "bytes": 371136,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2934,8 +2934,8 @@
   },
   {
    "path": "Assets/Previews/map-40-center.png",
-   "sha256": "c8d04bc00889d8242774e9c8474f3d131fd1bb64f911e64957e7373bb54662ba",
-   "bytes": 452735,
+   "sha256": "e59c30038265b63e514e1d96df1eec243eae0649aa4d3cba9ab81ce7702774c5",
+   "bytes": 459309,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2946,8 +2946,8 @@
   },
   {
    "path": "Assets/Previews/map-40-landmark.png",
-   "sha256": "01b17d2222bd8bb6161c93b3cf2f74ce6d4a6d61f2957b3cc2850ef68be7eacd",
-   "bytes": 503847,
+   "sha256": "9f2a6fdd65f10a661d428d8adce9f254eb5b968f1719fb990df12668b53a1912",
+   "bytes": 506152,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2958,8 +2958,8 @@
   },
   {
    "path": "Assets/Previews/map-40-spawn.png",
-   "sha256": "91a60ec573c5e5a49b7332538299e91ee474b7224fcd794ace47a204eaedfa20",
-   "bytes": 378818,
+   "sha256": "6ac233de28af1b55220261596d281a4e9bd99be2fa1c50a6e0d063986d2674e7",
+   "bytes": 364025,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3006,8 +3006,8 @@
   },
   {
    "path": "Assets/Previews/map-42-center.png",
-   "sha256": "81268234e0a14efb19d09c55dce456fc201974f00ccacb26ff7aef8508416bd8",
-   "bytes": 260954,
+   "sha256": "559118f9ec1779c2010a0920d4f75d13e7b472a5ac6e2fc37c671a6ffeefdb2b",
+   "bytes": 268359,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3018,8 +3018,8 @@
   },
   {
    "path": "Assets/Previews/map-42-landmark.png",
-   "sha256": "f9e702dcbe8a60f2b2ccfa91cb7915f141d3c24d12e762d3bb6f937c01405c49",
-   "bytes": 454381,
+   "sha256": "8209306da746383f1964382f2b4ebfb245f6f89589bacfda893a8cfe9bc4b934",
+   "bytes": 467823,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3030,8 +3030,8 @@
   },
   {
    "path": "Assets/Previews/map-42-spawn.png",
-   "sha256": "8088eb777f79b3e01705a20018b5ce7bcfad0a769dd732052ff0206f3c4f39fe",
-   "bytes": 339799,
+   "sha256": "373802f410e94679eb262ae1cde1d89f23d9671e9a6c29690f17aa42fa9f8c6b",
+   "bytes": 362994,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3185,6 +3185,16 @@
    ]
   },
   {
+   "path": "Assets/Terrain/Environment/ash.png",
+   "bytes": 248521,
+   "sha256": "26c21a8c41d1b64e749fbfe4ca789325ed8e263fd70a9ba75b63834ed60311f2",
+   "origin": "original-procedural",
+   "evidence": [
+    "Assets/Terrain/Environment/PROVENANCE.md",
+    "tools/render_terrain_surfaces.py"
+   ]
+  },
+  {
    "path": "Assets/Terrain/Environment/blend-mask.png",
    "bytes": 16389,
    "sha256": "6aed969da4c043d138deca85485208e9dd240ce4cae40981ba165078fa583cd4",
@@ -3224,6 +3234,16 @@
     "Assets/Terrain/Environment/PROVENANCE.md",
     "tools/render_environment.py",
     "Assets/Terrain/Environment/Source/environment-source.blend"
+   ]
+  },
+  {
+   "path": "Assets/Terrain/Environment/sand.png",
+   "bytes": 189301,
+   "sha256": "1a0f0bd2a27326664d309d89edec8a705f352dfb03e5681bb172218a3d415833",
+   "origin": "original-procedural",
+   "evidence": [
+    "Assets/Terrain/Environment/PROVENANCE.md",
+    "tools/render_terrain_surfaces.py"
    ]
   },
   {

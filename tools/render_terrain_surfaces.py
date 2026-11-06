@@ -1,5 +1,5 @@
-# render_terrain_surfaces.py — 生成四种可平铺的地表材质（草地、雪地、土地、碎石）。
-# 学习与使用：纯 Python 标准库，无第三方依赖；python3 tools/render_terrain_surfaces.py 直接覆盖 Assets/Terrain/Environment 下四张 PNG。
+# render_terrain_surfaces.py — 生成六种可平铺的地表材质（草地、雪地、土地、碎石、沙地、火山灰）。
+# 学习与使用：纯 Python 标准库，无第三方依赖；python3 tools/render_terrain_surfaces.py 直接覆盖 Assets/Terrain/Environment 下六张 PNG。
 # 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
 
 """Original deterministic ground surfaces for the battlefield.
@@ -9,6 +9,10 @@ render_environment.py) was 256 px and built gravel from a hard threshold on fine
 became blocky, camouflage-like squares at 4K. These are 512 px, periodic in both axes, and use
 only smooth multi-octave value noise: large warm/cool patches, medium mottling and soft-edged
 grain, with no hard thresholds. Seeds are fixed, so a rerun writes identical files.
+
+Sand (desert maps) and ash (volcanic maps) were added for the 2026-11 preview: desert maps had borrowed the
+brown soil tile and volcanic maps a tinted gravel, so neither biome read as itself. Sand carries low wind
+ripples; ash carries dark cinder flecks and faint warm seams.
 """
 import math, random, struct, zlib
 from pathlib import Path
@@ -66,6 +70,8 @@ SURFACES = {
     'snow': ((.81, .87, .89), (.84, .88, .89), (.77, .84, .89), (.020, .016, .010, .006, .0)),
     'soil': ((.51, .40, .27), (.54, .42, .28), (.47, .38, .27), (.030, .030, .020, .012, .022)),
     'gravel': ((.39, .42, .41), (.41, .42, .40), (.37, .41, .42), (.020, .022, .016, .012, .040)),
+    'sand': ((.80, .69, .49), (.83, .71, .49), (.76, .66, .49), (.026, .022, .012, .010, .0)),
+    'ash': ((.27, .26, .26), (.30, .27, .25), (.24, .24, .26), (.030, .026, .020, .014, .030)),
 }
 
 
@@ -90,6 +96,15 @@ def render(name):
                 shade += stone * a_pebble - max(0.0, under - stone) * a_pebble * .8
             if name == 'grass':
                 shade += math.sin((u * 86 + v * 21) * math.tau) * .008 * smoothstep(.45, .6, medium.at(u, v))
+            if name == 'sand':
+                # Wind ripples: long low waves bent by the medium octave, strongest away from the patches.
+                ripple = math.sin((u * 31 + v * 9 + medium.at(u, v) * 1.4) * math.tau)
+                shade += ripple * .014 * (1 - .5 * t)
+            if name == 'ash':
+                # Cinder flecks darken; faint warm seams follow the patch boundary like cooled vents.
+                shade -= smoothstep(.70, .82, grain.at(u, v) * .7 + fine.at(u, v) * .3) * .05
+                seam = 1 - min(1.0, abs(patch.at(u, v) - .5) * 28)
+                colour = [colour[0] + seam * .05, colour[1] + seam * .018, colour[2]]
             if name == 'snow':
                 shade += math.sin((u * 5 + v * 13) * math.tau + macro.at(u, v) * 3) * .010
             for i in range(3):

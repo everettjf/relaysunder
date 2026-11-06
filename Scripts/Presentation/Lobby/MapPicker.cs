@@ -37,20 +37,33 @@ public partial class Main
         MenuLabel(pickerBox,"MAP",new(28,86),new(PickerListWidth,18),11,muted);
         var list=new ScrollContainer{Position=new(28,106),Size=new(PickerListWidth,480),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};pickerBox.AddChild(list);
         var rows=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};list.AddChild(rows);
-        for(int index=0;index<Maps.All.Length;index++)
+        // Curated preview battlefields first; the rest of the atlas sits behind one toggle so the list opens on a
+        // short, deliberate choice. Archived pre-atlas maps keep their rows (saves and audits address them by
+        // index) but stay hidden, as before.
+        var heading=new Label{CustomMinimumSize=new(PickerListWidth-18,22)};heading.AddThemeFontSizeOverride("font_size",11);
+        heading.AddThemeColorOverride("font_color",cyan);Loc.BindRender(heading,()=>Loc.T("PREVIEW BATTLEFIELDS"));rows.AddChild(heading);
+        Button Row(int index)
         {
-            int captured=index;
-            var row=new Button{CustomMinimumSize=new(PickerListWidth-18,PickerListRow-4),ClipText=true};rows.AddChild(row);
-            row.Pressed+=()=>MapPickerSelect(captured);
-            row.Visible=index>=WorldAtlas.FirstIndex;
+            var row=new Button{CustomMinimumSize=new(PickerListWidth-18,PickerListRow-4),ClipText=true};
+            row.Pressed+=()=>MapPickerSelect(index);
             row.Disabled=false;
-            Loc.BindRender(row,()=>$"{Maps.DisplayName(captured)}  /  {Maps.All[captured].Width} x {Maps.All[captured].Height}");
+            Loc.BindRender(row,()=>$"{Maps.DisplayName(index)}  /  {Maps.All[index].Players}P  /  {Maps.All[index].Width} x {Maps.All[index].Height}");
             row.ToggleMode=true;row.Alignment=HorizontalAlignment.Left;
             row.AddThemeFontSizeOverride("font_size",12);
             row.TooltipText=Maps.DisplayDescription(index);
-            mapPickerRows[index]=row;
             if(Maps.All[index].Players!=2)row.TooltipText+=" / "+Maps.All[index].Players+" players — Custom battle";
+            mapPickerRows[index]=row;return row;
         }
+        foreach(int index in Maps.Featured)rows.AddChild(Row(index));
+        pickerShowAllButton=new Button{CustomMinimumSize=new(PickerListWidth-18,PickerListRow-4),ToggleMode=true,Alignment=HorizontalAlignment.Left};
+        pickerShowAllButton.AddThemeFontSizeOverride("font_size",11);
+        Loc.BindRender(pickerShowAllButton,()=>Loc.F(pickerShowAll?"Hide other battlefields ({0})":"Show all battlefields ({0})",
+            Maps.All.Length-WorldAtlas.FirstIndex-Maps.Featured.Length));
+        pickerShowAllButton.Toggled+=on=>SetPickerShowAll(on);
+        rows.AddChild(pickerShowAllButton);
+        for(int index=WorldAtlas.FirstIndex;index<Maps.All.Length;index++)if(Array.IndexOf(Maps.Featured,index)<0)rows.AddChild(Row(index));
+        for(int index=0;index<WorldAtlas.FirstIndex;index++){var row=Row(index);row.Visible=false;rows.AddChild(row);}
+        SetPickerShowAll(false);
         pickerSize=MenuLabel(pickerBox,"",new(352,86),new(800,18),11,muted);
         pickerPreview=new BattlefieldPreview{Position=new(352,106),Size=new(800,456),MouseFilter=Control.MouseFilterEnum.Ignore};
         pickerBox.AddChild(pickerPreview);
@@ -89,6 +102,19 @@ public partial class Main
         ButtonAt(pickerBox,"DEPLOY ON THIS MAP  →",new(942,690),new(210,30),MapPickerConfirm)
             .TooltipText=Loc.T("Use this battlefield, then press START SKIRMISH on the home page.");
     }
+    private bool pickerShowAll;
+    private Button pickerShowAllButton=null!;
+    private static bool FeaturedMap(int index)=>Array.IndexOf(Maps.Featured,index)>=0;
+    /// <summary>Shows or hides the non-featured atlas maps. Selecting one of them (a saved choice, an audit)
+    /// opens the full list so the highlighted row is never hidden.</summary>
+    private void SetPickerShowAll(bool show)
+    {
+        pickerShowAll=show;
+        pickerShowAllButton.SetPressedNoSignal(show);
+        Loc.Refresh(pickerShowAllButton);
+        for(int index=WorldAtlas.FirstIndex;index<Maps.All.Length;index++)
+            if(!FeaturedMap(index))mapPickerRows[index].Visible=show;
+    }
     private void ShowMapPicker()
     {
         if(!menu.Visible||running)return;
@@ -100,6 +126,7 @@ public partial class Main
     {
         if(index<0||index>=Maps.All.Length)return;
         pickerPending=index;
+        if(index>=WorldAtlas.FirstIndex&&!FeaturedMap(index)&&!pickerShowAll)SetPickerShowAll(true);
         var map=Maps.All[index];
         for(int i=0;i<mapPickerRows.Length;i++)mapPickerRows[i].ButtonPressed=i==index;
         pickerPreview.Map=map;pickerPreview.QueueRedraw();

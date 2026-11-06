@@ -814,3 +814,79 @@ worst director tick to 5.0 ms and the worst step to 13.3 ms, but it was reverted
 changed the openings, and owners 2 and 3 of a four-way match earned 25-40% more over the first two minutes
 (2,560 / 2,240 to 3,200 / 3,040) while owner 0 did not move. A spread tied to seat number is a balance change,
 so any stagger has to come with a fairness measurement behind a rule revision.
+
+## The second shipyard probe: the technology reserve's whole-map scan
+
+The 2026-11-05 preview matches (`--preview-maps-audit`, ten featured atlas battlefields with every seat run by
+the rules computer) were correct but slow on the river and island maps: Five Rivers Republic averaged 57 ms a
+step and Crown of Islands 3v3 61 ms, headless, against a 33 ms step budget. `--preview-profile` put almost all
+of it in `computerDirector` (47-78 ms a step on average, 200-234 ms in minutes three and four), split between
+the expansion and recruitment phases; finer markers placed both halves on `ComputerTechnologyReserve`, which
+both phases call. While an owner has no shipyard and its navy is due, that function asked whether any cell of
+the map could take one by calling the site check on every cell: 76,800 probes on a 320 x 240 atlas per owner
+per director turn, and with no shore inside the owner's construction reach (most of the opening on these maps)
+it never stopped early. This is the same question `PlannedShipyard` already answered cheaply (see the previous
+section); the reserve kept its own copy.
+
+It now asks `ShipyardSiteAvailable`: the candidates from `ComputerBuildCandidates`, which are bounded by the
+same build-area predicate `InBuildArea` applies inside the site check, under the placement index. Site rules
+only, as before (funds and technology are not part of the answer), so the result is unchanged; the world hashes
+after six minutes match exactly (`6537dab38bd09c77` on Crown of Islands 3v3, `00d87cfce0782a99` on Five Rivers).
+
+| Six minutes, headless, alone | Step mean before | Step mean after | Director before | Director after | Minute 4 before / after |
+|---|---:|---:|---:|---:|---:|
+| Crown of Islands 3v3 | 40.9 ms | **4.8 ms** | 40.3 ms | **0.2 ms** | 74.2 / 8.3 ms |
+| Five Rivers Republic, five-way | 36.4 ms | **3.4 ms** | 36 ms | **0.2 ms** | 67.5 / 5.1 ms |
+
+The other large maps carried the same cost at a smaller scale (Ironwood Frontier and Boreal Federation measured
+23-26 ms a step in the parallel run before the fix). Duel maps were never affected: their owners build a
+shipyard early, which ends the probe.
+
+With the director fixed, the next cost on the six-way maps was the computer units' own reactions
+(`hybridUnitReactions`, 7.7 ms a step on Boreal Federation and over 40 ms a step on average through minute
+seven). Markers around each standing order inside that loop found two more whole-map scans:
+
+- **Missile batteries.** `TryPositionMissile` looked for a better firing position by visiting every cell of
+  the map and keeping those within four cells of the carrier, every three seconds per carrier (3.6 ms a step).
+  It now visits only the box around the carrier, in the same x-then-y order, so the stable sort returns the
+  same candidates in the same order.
+- **Computer navy patrol.** `TryPatrolComputerNavy` tried a sea route to each unexplored coast cell, nearest
+  first, until one succeeded. Coast in another lake or sea cannot be reached, and each of those failed searches
+  flooded the ship's whole water body (2.2 ms a step). `MarkShipWaters` marks the four-connected water around
+  the ship once; with no traffic and nothing excluded a sea route can end on exactly those cells (a diagonal is
+  offered only when both orthogonal neighbours can be entered), so only the searches that must fail are
+  skipped and the chosen target is the same.
+
+The rule suite compares both new probes with what they replaced on Crown of Islands and Five Rivers Republic:
+the shipyard probe against the whole-map scan for every owner, and the marked waters against an actual sea route
+for samples from every water body with ships in three of them (`DirectorProbeTests`).
+
+| Boreal Federation, eight minutes, headless, alone | `hybridAi` per step | Step mean | World hash |
+|---|---:|---:|---|
+| director fixed | 10.15 ms | 19.9 ms | `fcded3588cd58ad8` |
+| plus missile box and marked ship waters | **2.51 ms** | **11.1 ms** | `fcded3588cd58ad8` |
+
+## The cost of material impacts (0.10.0 preview)
+
+The material layer (`ImpactMaterials.cs`: dust, splashes, fragments, chunks, shell fireballs, scorch marks)
+keeps each shot in the visual cache for up to 0.45 s after its flash (0.95 s for a landing shell). The first
+focused five-minute mixed sample after it landed (`--participant-native-stress=300 --stress-map=27 --stress-mixed`,
+4K, 60 Hz) regressed from the 2026-11-03 baseline: mean 29.2 ms, P95 39.0 ms, 19.5% of frames over 33.3 ms,
+`weaponFeedback` 4.27 ms against 1.72 ms. About 170 shots linger at once in that fixture, and every one of
+them still ran the full muzzle, trail and beam path each frame although nothing of it was visible at that age.
+
+Three changes brought it back inside the gate: a shot past its flash draws only its material layer; the layer
+is culled off screen and every puff, fragment group and chunk group spends the frame's secondary particle
+budget (dense fighting thins the dust, not the frame rate; the shared flash and projectile are never budgeted);
+particles under two pixels are drawn as quads. Scorch-mark rims are jittered once when the mark is made.
+
+| Focused five-minute mixed sample | Frames | Mean ms | P95 ms | P99 ms | Max ms | Over 33.3 ms | `weaponFeedback` ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-11-03 baseline | 13,637 | 22.0 | 29.1 | 32.4 | 50.1 | 0.71% | 1.72 |
+| material layer, first cut | 10,260 | 29.2 | 39.0 | 48.7 | 73.8 | 19.5% | 4.27 |
+| lingering shots draw only their material | 12,402 | 24.2 | 31.8 | 41.3 | 71.4 | 2.8% | 2.65 |
+| culled, budgeted, quads | 13,379 | **22.4** | **29.7** | 37.7 | 69.1 | **1.6%** | **2.19** |
+
+The fixture hash is unchanged in every row. The remaining half-millisecond is what the new impacts cost; the
+tail (P99, maximum) is wider than the baseline and is worth watching in the hand-played sessions. Raw result:
+`playtests/native-mixed-300-2026-11-05.json`.

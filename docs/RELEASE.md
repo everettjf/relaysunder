@@ -2,6 +2,30 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.10.0 — 2026-11-05
+
+Version 0.10.0 is a macOS preview for hands-on testing, not a public release ([release notes](RELEASE_NOTES_0.10.0.md),
+[manual test checklist](PREVIEW_MANUAL_TEST.md)). What changed and the measurements behind it are recorded in
+[the local experience plan](LOCAL_EXPERIENCE_PLAN.md#2026-11-05-预览版进展).
+
+**Package.** `./export-macos.command` produced `dist/Orbiraze.app` and `dist/Orbiraze-macOS-local.zip`, version
+0.10.0, ad-hoc signed, zip SHA-256 `965a6e03c3ebbfb482f079bafb830c04a5df1107865a0453852a50349ef9ae15`; the packaged
+self-test passed `TESTS_OK 6409`. It was built from an uncommitted working tree on top of `830c2ec` (`BUILD.json`
+records `dirty=true` and source files SHA-256
+`86e52de1efa45152c9e3b39cc1a85d0156b23883d9fb94d20844005577d5e3cf`), so it identifies these sources, not a commit;
+re-export after committing for a package that names its revision.
+
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Apple silicon, Godot 4.7.2 .NET, windowed):
+`RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (all finished, 0 errors, spawn-slot 0 win share
+44%), the tutorial flow across 138 map/faction cases, the new unit-range gate, the packaged archive with its
+standalone checks, and 571 scripted benchmark lines byte-identical across two runs. Out of scope as before: Developer
+ID signing, notarisation, a clean second Mac, Intel, Windows and Steam. Gate lines:
+[release-sweep-0.10.0-2026-11-05.txt](playtests/release-sweep-0.10.0-2026-11-05.txt).
+
+**Before a public release:** the human checks in the manual checklist and the open items in [TODO](../TODO.md);
+another clean Mac and real Intel hardware; Developer ID signing and notarization ([signing runbook](SIGNING.md)).
+Windows and Steam follow the macOS work ([Steam roadmap](STEAM_ROADMAP.md)).
+
 ## Release candidate 0.9.0 — 2026-10-01
 
 Version 0.9.0 is the first public-release candidate: classic controls and systems (radar, engineers and tech sites,

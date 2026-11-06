@@ -21,7 +21,7 @@ for module in meta['modules']:
 for i in range(0,16,2):
     assert bounds[i]==bounds[i+1], 'Snow variant changed footprint/pivot'
 seams={}
-for name in ['grass','snow','soil','gravel']:
+for name in ['grass','snow','soil','gravel','sand','ash']:
     image=Image.open(kit/(name+'.png')).convert('RGB');w,h=image.size
     differences=[abs(a-b) for y in range(h) for a,b in zip(image.getpixel((0,y)),image.getpixel((w-1,y)))]
     differences += [abs(a-b) for x in range(w) for a,b in zip(image.getpixel((x,0)),image.getpixel((x,h-1)))]

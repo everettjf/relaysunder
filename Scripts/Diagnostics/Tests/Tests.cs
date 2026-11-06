@@ -29,6 +29,8 @@ public static class Tests
             MovementFeelTests.Run(Check);
             MovementRecoveryTests.Run(Check);
             BodySpacingTests.Run(Check);
+            ImpactMaterialTests.Run(Check);
+            DirectorProbeTests.Run(Check);
             VoiceSynthesisTests.Run(Check);
             RadarAndOreTests.Run(Check);
             EngineerTests.Run(Check);

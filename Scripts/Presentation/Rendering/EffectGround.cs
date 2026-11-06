@@ -28,6 +28,7 @@ public partial class Main
     private void DrawEffectGround()
     {
         if(!running)return;
+        DrawScorches();
         float time=sim.Time;
         foreach(var storm in sim.Storms)
         {

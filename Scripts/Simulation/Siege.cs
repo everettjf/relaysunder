@@ -29,7 +29,9 @@ public sealed partial class Simulation
             }
             QueueOfficeShellDamage(shell);
             DamageBridgesAt(shell.To,.85f,FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery).Weapon.StructureDamage,shell.Team);
-            Shots.Add(new(shell.To,shell.To,false,Time));Shells.Remove(shell);
+            // The landing flash names its weapon so the presentation can size dust and scorch for a siege shell or a
+            // cruise missile. Shots are presentation records: no hash, save, replay or rule reads them.
+            Shots.Add(new(shell.To,shell.To,false,Time,SourceKind:shell.CruiseMissile?Kind.Atlas:Kind.Artillery,SourceFaction:shell.SourceFaction??Faction.Legacy));Shells.Remove(shell);
         }
         if(OfficeSiegeEnabled)ResolveOfficeDamage();
     }

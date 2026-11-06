@@ -1489,5 +1489,8 @@
   "Music: {0}": "音乐：{0}",
   "Now playing: {0}": "正在播放：{0}",
   "Next track": "下一首",
-  "Skip to the next theme or soundtrack file.": "切换到下一个主题或原声曲目。"
+  "Skip to the next theme or soundtrack file.": "切换到下一个主题或原声曲目。",
+  "PREVIEW BATTLEFIELDS": "预览版精选战场",
+  "Show all battlefields ({0})": "显示全部战场（另外 {0} 张）",
+  "Hide other battlefields ({0})": "收起其他战场（{0} 张）"
 }

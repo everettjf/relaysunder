@@ -36,19 +36,20 @@ public partial class Main
     });
     internal static bool HasTravellingImpact(Shot shot)=>!shot.Heal&&!shot.Photon&&!shot.PhotonLink&&shot.From!=shot.To&&
         shot.SourceKind is not (Kind.PrismTank or Kind.StormConduit)&&!(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil);
-    internal static float VisualShotLifetime(Shot shot)=>ShotLife+(HasTravellingImpact(shot)?shot.SourceKind==Kind.Skyhammer?.12f:DirectShotTravel(shot):0);
+    // Material dust and splashes (ImpactMaterials.cs) keep a shot in the visual cache a little past its flash.
+    internal static float VisualShotLifetime(Shot shot)=>ShotLife+ImpactLingerFor(shot)+(HasTravellingImpact(shot)?shot.SourceKind==Kind.Skyhammer?.12f:DirectShotTravel(shot):0);
     private void CaptureWeaponFeedback(Simulation world)
     {
         if(weaponFeedbackWorld!=world||world.Time<weaponFeedbackTime)
-        {visualShots.Clear();retainedVisualShots.Clear();weaponFeedbackWorld=world;}
+        {visualShots.Clear();retainedVisualShots.Clear();impactMaterials.Clear();weaponFeedbackWorld=world;}
         weaponFeedbackTime=world.Time;
         while(visualShots.TryPeek(out var oldest)&&world.Time-oldest.At>=VisualShotLifetime(oldest))
-            retainedVisualShots.Remove(visualShots.Dequeue());
+        {var expired=visualShots.Dequeue();retainedVisualShots.Remove(expired);ForgetImpact(expired);}
         foreach(var shot in world.Shots)
         {
             if(world.Time-shot.At>=VisualShotLifetime(shot)||!retainedVisualShots.Add(shot))continue;
-            visualShots.Enqueue(shot);
-            if(visualShots.Count>256)retainedVisualShots.Remove(visualShots.Dequeue());
+            visualShots.Enqueue(shot);RememberImpact(world,shot);
+            if(visualShots.Count>256){var dropped=visualShots.Dequeue();retainedVisualShots.Remove(dropped);ForgetImpact(dropped);}
         }
     }
     private Vector2 ShotMuzzle(Shot shot)
@@ -268,6 +269,10 @@ public partial class Main
             impactIntensity=Math.Min(1,2f/Math.Max(1,impactDensity.GetValueOrDefault(key)));
             var a=ShotMuzzle(shot);
             var b=ShotImpact(shot);
+            DrawMaterialImpact(shot,b,age);
+            // Past its flash a shot is only dust or a splash: skip the muzzle, trail and beam work, which drew
+            // nothing at that age but still ran for every lingering shot (2.5 ms a frame in the mixed fixture).
+            if(age>=VisualShotLifetime(shot)-ImpactLingerFor(shot))continue;
             if(TryOfficeMuzzle(shot,out _,out bool front,out var officeItem)&&!front)
             {
                 // A rear window is hidden by the opaque facade. Start its visible
@@ -289,7 +294,7 @@ public partial class Main
                 DrawLine(a,b,repairColor,1.5f,true);DrawCircle(b,4*(1-age/ShotLife),repairColor);
                 continue;
             }
-            if(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil)
+            if(shot.SourceKind==Kind.Artillery&&shot.SourceFaction==Faction.Veil&&shot.From!=shot.To)
             {
                 // Veil's rail shot is an instant beam, not a projectile: it stays as it was.
                 var railFrom=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
