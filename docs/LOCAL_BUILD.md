@@ -74,7 +74,7 @@ Open Orbiraze.app; no model or account is needed. **GUIDED TRAINING / start here
 
 For a regular match, choose a battlefield, faction and opponent, then **START SKIRMISH**. **Custom battle** supports 2–6 seats with at most one human; zero humans starts a spectator match. Each map has a fixed seat count. Destroy enemy command cores while protecting your own core and ore income.
 
-There are 33 selectable battlefields: twenty new worlds and thirteen Reforged maps, from 240 × 180 to 320 × 240 tiles. **Orbital Freightlands** is the default. The map picker offers three real battle-camera views plus tactical routes and relative heights. English and Simplified Chinese are available in Settings (F10).
+There are 33 selectable battlefields: twenty new worlds and thirteen Reforged maps, from 240 × 180 to 320 × 240 tiles. **Split Basin Reforged** is the default, and the list opens on ten featured preview battlefields. The map picker offers three real battle-camera views plus tactical routes and relative heights. English and Simplified Chinese are available in Settings (F10).
 
 Starting credits are 1,200, 5,000 (default), or 10,000, applied equally to all seats. Each seat selects its faction, controller and spawn position. Rules controllers support Normal, Hard and Brutal difficulty.
 

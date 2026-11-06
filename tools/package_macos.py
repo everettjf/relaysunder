@@ -29,7 +29,9 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     stage.mkdir()
     subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
     verified_identity(stage / app.name)
-    shutil.copy(root / 'docs/LOCAL_BUILD.md', stage / 'READ_ME.md')
+    # Players read READ_ME.md first: install, the first-launch Gatekeeper step and how to report a problem. The
+    # developer build guide (docs/LOCAL_BUILD.md) stays in the repository.
+    shutil.copy(root / 'docs/PLAYER_README.md', stage / 'READ_ME.md')
     # The experimental local opponent downloads its own Python runtime and
     # checkpoint on first use; ship only the small launcher and bridge code.
     shutil.copy(root / 'run-laya-macos.command', stage / 'run-laya-macos.command')

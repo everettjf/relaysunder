@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
                  'Licenses/PROJECT_ASSETS.md', 'Licenses/ASSET_INVENTORY.json'):
         if not (stage / name).is_file():
             raise SystemExit(f'Missing distribution file: {name}')
-    if (stage / 'READ_ME.md').read_bytes() != (root / 'docs/LOCAL_BUILD.md').read_bytes():
+    if (stage / 'READ_ME.md').read_bytes() != (root / 'docs/PLAYER_README.md').read_bytes():
         raise SystemExit('Archive contains stale player/build instructions')
     for name in ('PROJECT_ASSETS.md', 'ASSET_INVENTORY.json'):
         if (stage / 'Licenses' / name).read_bytes() != (root / 'docs/licenses' / name).read_bytes():

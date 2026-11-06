@@ -7,6 +7,7 @@ Start with the guide for the task at hand. Historical playtest evidence remains 
 ## Play and design
 
 - [Player guide](PLAYER_GUIDE.md)
+- [Playtest archive READ_ME](PLAYER_README.md) (install, first launch, feedback; shipped in the macOS zip)
 - [Custom battle controllers](CUSTOM_BATTLE_CONTROLLERS.md)
 - [Map editor](MAP_EDITOR.md)
 - [Campaign and missions](CAMPAIGN.md)

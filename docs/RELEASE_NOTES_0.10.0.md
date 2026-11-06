@@ -33,6 +33,7 @@ rules).
 - Only one warship type; naval maps play, but naval variety is thin.
 - The computer opponent is rule-based. It completes matches on every featured map in automated runs, which is not a
   substitute for human balance testing.
-- macOS only, ad-hoc signed, not notarised: open it with right-click → Open the first time.
+- macOS only, ad-hoc signed, not notarised: macOS blocks the first launch; allow it once under System Settings →
+  Privacy & Security → Open Anyway (step by step in the archive's `READ_ME.md`).
 
 See [the manual test checklist](PREVIEW_MANUAL_TEST.md) for what to try and how to report a problem.

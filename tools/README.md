@@ -27,7 +27,7 @@
 | [faction_visual_style.py](faction_visual_style.py) | 为离线美术管线提供统一阵营配色 | 先读 load_style 和 linear_rgb；Blender 的线性颜色与运行时 sRGB 不可直接混用 |
 | [jev_client.py](jev_client.py) | 通过外部代理接口控制运行中的席位 | 先读 request 再读 main；需要游戏中的代理服务，候选由服务端提供 |
 | [laya_server.py](laya_server.py) | 提供本地 Laya MLX 到 Jev 协议的桥接 | 先读 compact_state、select_options 和 make_handler；依赖及启动步骤见 docs/LAYA_LOCAL.md |
-| [package_macos.py](package_macos.py) | 打包已经验证的本地 macOS 导出和声明文件 | 先读参数和构建身份检查；会生成归档，导出、签名和发布各有独立入口 |
+| [package_macos.py](package_macos.py) | 打包已经验证的本地 macOS 导出和声明文件（包内 READ_ME.md 复制自 docs/PLAYER_README.md） | 先读参数和构建身份检查；会生成归档，导出、签名和发布各有独立入口 |
 | [package_windows.py](package_windows.py) | 打包 Windows 交叉导出的文件 | 先读参数和文件清单；结构检查不能代替 Windows 机器上的运行验证 |
 | [package_windows_store.ps1](package_windows_store.ps1) | 将 Windows 生产导出封装为 MSIX 候选包 | 需 Windows SDK 与 Partner Center 身份；独立解包核对全部文件，详见 [商店指南](../docs/WINDOWS_STORE.md) |
 | [prepare_app_icon.py](prepare_app_icon.py) | 在 macOS 图标网格中合成应用图标并检查尺寸 | 先读 grid_problems、verify 和 compose；输入输出及依赖以命令参数为准 |
