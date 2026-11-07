@@ -2,6 +2,33 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.11.0 — 2026-11-07
+
+Version 0.11.0 is a macOS preview for hands-on testing, not a public release ([release notes](RELEASE_NOTES_0.11.0.md),
+[manual test checklist](PREVIEW_MANUAL_TEST.md#第二轮补充0110-的基地布局与画质)): shaped building footprints with lanes
+between structures, footprint-true Blender art for five building types, wider factory parking, a Graphics quality
+setting and mipmapped sprites, plus rule revision 33 (no core repairs during relay overtime). What changed and the
+measurements behind it: [the local experience plan](LOCAL_EXPERIENCE_PLAN.md#2026-11-07-0110-基地布局与画质).
+
+**Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
+`dist/Orbiraze-macOS-local.zip`, version 0.11.0, ad-hoc signed, zip SHA-256
+`2f453bc74a7a77c71aebc649c04655cb1bc0a84852a586c551fd8d56b6edcf60`. `BUILD.json` records revision `f0129ea` with
+`dirty=false` and source files SHA-256 `780ec8d239fb16e7f23f456320930768d5b4e563f8ec973185e70782d9e50ca6`. The
+packaged self-test passed `TESTS_OK 6473` and the archive gate printed `ARCHIVE_OK` with its standalone checks.
+
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Apple silicon, Godot 4.7.2 .NET, windowed),
+against that package: `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (87/87 finished, 0 errors,
+spawn-slot 0 win share 46%), the tutorial flow across 138 map/faction cases, the packaged archive and 571 scripted
+benchmark lines byte-identical across two runs. The first sweep of this preview (from `d22096b`) failed three gates:
+packaging refused map previews recorded before the last renderer edits, and one Relaxed playtest match reached the
+1800 s cap because core repairs outran the overtime bombardment. Both are fixed in `f0129ea` (previews regenerated;
+revision 33). Out of scope as before: Developer ID signing, notarisation, a clean second Mac, Intel, Windows and
+Steam. Gate lines: [release-sweep-0.11.0-2026-11-07.txt](playtests/release-sweep-0.11.0-2026-11-07.txt).
+
+**Before a public release:** the human checks in the manual checklist (building readability, lane width, High
+quality on older Macs, overtime ending) and the open items in [TODO](../TODO.md); another clean Mac and real Intel
+hardware; Developer ID signing and notarization ([signing runbook](SIGNING.md)).
+
 ## macOS preview 0.10.0 — 2026-11-05
 
 Version 0.10.0 is a macOS preview for hands-on testing, not a public release ([release notes](RELEASE_NOTES_0.10.0.md),
