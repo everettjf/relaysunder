@@ -51,7 +51,7 @@ public static class ParticipantStressAudit
                 const string rulesFlag="--stress-rules";
                 if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(rulesFlag+"=")) is {} rulesArg)
                 {
-                    if(!int.TryParse(rulesArg[(rulesFlag.Length+1)..],out int revision)||revision<0||revision>33)throw new Exception(rulesFlag+" must name a participant rule revision between 0 and 33");
+                    if(!int.TryParse(rulesArg[(rulesFlag.Length+1)..],out int revision)||revision<0||revision>34)throw new Exception(rulesFlag+" must name a participant rule revision between 0 and 34");
                     sim.ParticipantRulesRevision=revision;
                 }
                 sim.MutableUnits.RemoveAll(u=>!u.Building);

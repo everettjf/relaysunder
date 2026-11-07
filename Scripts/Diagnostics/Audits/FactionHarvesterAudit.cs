@@ -33,7 +33,7 @@ public partial class Main
             ulong hash=sim.WorldHash();
             foreach(var rover in sim.Units.Where(u=>u.Kind==Kind.Harvester))
             {
-                var atlas=factionHarvesterAtlases[rover.Faction];using var mask=atlas.Body.GetImage();
+                var atlas=factionHarvesterAtlases[rover.Faction];using var mask=ArtImages.AlphaMask(atlas.Body);
                 int frame=TankDirectionIndex(rover.Facing,atlas.Directions);
                 for(int y=4;y<atlas.Frame;y+=8)for(int x=4;x<atlas.Frame;x+=8)
                 {

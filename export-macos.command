@@ -37,7 +37,35 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 PY
 fi
 # Import may create source-side .uid files; settle them before capturing inputs.
+# The local playtest preset exports arm64 only, so the package carries one copy of each GPU-compressed texture.
+# The official template is universal; derive an arm64 template from it with lipo (same binaries, thinned).
+if [[ ! -f .build-cache/macos-arm64.zip || .build-cache/macos.zip -nt .build-cache/macos-arm64.zip ]]; then
+  python3 - <<'PY_ARM64'
+import pathlib, shutil, subprocess, tempfile, zipfile
+source = pathlib.Path('.build-cache/macos.zip')
+target = pathlib.Path('.build-cache/macos-arm64.zip')
+with tempfile.TemporaryDirectory(prefix='ra7-template-') as temporary:
+    root = pathlib.Path(temporary)
+    with zipfile.ZipFile(source) as archive:
+        archive.extractall(root)
+    macos = root / 'macos_template.app/Contents/MacOS'
+    for flavour in ('debug', 'release'):
+        universal = macos / f'godot_macos_{flavour}.universal'
+        subprocess.run(['/usr/bin/lipo', str(universal), '-thin', 'arm64', '-output', str(macos / f'godot_macos_{flavour}.arm64')], check=True)
+    partial = target.with_suffix('.partial')
+    with zipfile.ZipFile(partial, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(root.rglob('*')):
+            if path.is_file():
+                info = zipfile.ZipInfo.from_file(path, path.relative_to(root).as_posix())
+                info.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(info, path.read_bytes())
+    partial.replace(target)
+print('Derived arm64 export template from the universal template')
+PY_ARM64
+fi
 "$ra7_engine" --headless --path . --editor --import
+# Compressed atlases pick through shipped one-bit masks; refuse to export with missing or stale ones.
+python3 tools/build_pick_masks.py --check
 python3 tools/build_identity.py begin
 dotnet build --nologo
 "$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Orbiraze.app' > .build-cache/export.log 2>&1

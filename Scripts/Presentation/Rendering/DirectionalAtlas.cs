@@ -55,26 +55,59 @@ internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Colu
     }
 }
 
-/// <summary>CPU copies of art textures. Unit atlases are VRAM-compressed (BPTC on Apple silicon): GetImage returns
-/// compressed blocks that cannot be read per pixel, so copies are decompressed once on the game thread. Picking
-/// masks keep only luminance and alpha, which halves the memory of a cached 1536x3072 atlas.</summary>
+/// <summary>CPU copies of art textures. Unit atlases are VRAM-compressed: the exported arm64 build carries them as
+/// ASTC, which the runtime cannot decompress on the CPU, so picking reads the one-bit mask tools/build_pick_masks.py
+/// ships beside each compressed atlas (`<atlas>.png.pick`; a bit is set where alpha >= 0.15, the threshold every
+/// caller applies). Lossless art is read directly. Copies are made once on the game thread and cached by callers.</summary>
 internal static class ArtImages
 {
-    /// <summary>An uncompressed RGBA copy without mipmaps; null when the texture has no image.</summary>
+    private static ReadOnlySpan<byte> PickMagic => "RA7PICK1"u8;
+    /// <summary>An uncompressed RGBA copy without mipmaps; null when the texture has no image. Only for lossless art:
+    /// a VRAM-compressed texture that cannot be decompressed here comes back compressed.</summary>
     public static Image? Readable(Texture2D texture)
     {
         var image = texture.GetImage();
         if (image == null || image.IsEmpty()) return image;
         if (image.IsCompressed()) image.Decompress();
+        if (image.IsCompressed()) return image;
         if (image.HasMipmaps()) image.ClearMipmaps();
         if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
         return image;
     }
-    /// <summary>A picking mask: GetPixel(..).A is the texture's alpha. Callers cache it per texture.</summary>
+    /// <summary>A picking mask the size of the texture: GetPixel(..).A is at least 0.15 exactly where the art is.</summary>
     public static Image AlphaMask(Texture2D texture)
     {
+        if (PickMask(texture) is { } shipped) return shipped;
         var image = Readable(texture) ?? Image.CreateEmpty(1, 1, false, Image.Format.La8);
+        if (image.IsCompressed()) throw new InvalidOperationException($"No picking mask for compressed art: {texture.ResourcePath}");
         if (!image.IsEmpty()) image.Convert(Image.Format.La8);
         return image;
+    }
+    /// <summary>The shipped one-bit mask expanded to LA8, or null when the texture has none (lossless art).</summary>
+    private static Image? PickMask(Texture2D texture)
+    {
+        string path = texture.ResourcePath;
+        if (string.IsNullOrEmpty(path) || !FileAccess.FileExists(path + ".pick")) return null;
+        byte[] bytes = FileAccess.GetFileAsBytes(path + ".pick");
+        const int header = 8 + 9 + 32;
+        if (bytes.Length < header || !bytes.AsSpan(0, 8).SequenceEqual(PickMagic))
+            throw new InvalidOperationException($"Invalid picking mask: {path}");
+        int width = BitConverter.ToInt32(bytes, 8), height = BitConverter.ToInt32(bytes, 12);
+        if (new Vector2(width, height) != texture.GetSize())
+            throw new InvalidOperationException($"Picking mask does not match its atlas: {path}");
+        int stride = (width + 7) / 8;
+        var bits = new byte[stride * height];
+        using (var input = new System.IO.MemoryStream(bytes, header, bytes.Length - header))
+        using (var inflate = new System.IO.Compression.ZLibStream(input, System.IO.Compression.CompressionMode.Decompress))
+            inflate.ReadExactly(bits);
+        var data = new byte[width * height * 2];
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            int at = (y * width + x) * 2;
+            data[at] = 255;
+            data[at + 1] = (byte)(((bits[y * stride + (x >> 3)] >> (7 - (x & 7))) & 1) * 255);
+        }
+        return Image.CreateFromData(width, height, false, Image.Format.La8, data);
     }
 }

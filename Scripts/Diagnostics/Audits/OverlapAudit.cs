@@ -53,7 +53,7 @@ public static class OverlapAudit
                     foreach(var b in other)
                     {
                         if(b.Id<=a.Id||a.Seaborne!=b.Seaborne)continue;
-                        float limit=Simulation.BodyRadius(a)+Simulation.BodyRadius(b);
+                        float limit=sim.BodyRadius(a)+sim.BodyRadius(b);
                         float distance=a.Position.DistanceTo(b.Position);
                         if(distance>=limit)continue;
                         string category=Category(a,b);

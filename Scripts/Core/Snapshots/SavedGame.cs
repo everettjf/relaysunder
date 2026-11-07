@@ -38,6 +38,7 @@ public sealed class SavedGame
     // Opt-in shaped footprints with lanes between structures (0.11); older saves omit it and keep square footprints.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ShapedFootprints;
+    public bool WideVehicleSpacing;
     // Revision 26 tech sites; absent in older records, which never place any.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedTechSite>? TechSites;

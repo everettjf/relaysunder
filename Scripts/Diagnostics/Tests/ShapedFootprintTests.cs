@@ -1,5 +1,5 @@
 // ShapedFootprintTests.cs — 0.11.0 世界规则的回归：成形占地与建筑通道（形状、通道距离、出口、交货、快照、旧世界规则、渲染素材与占地一致），
-// 规则 revision 33 的中继加时核心禁修，以及核心、防御塔与超级武器的按占地素材（锚点与炮头图集）。
+// 规则 revision 33 的中继加时核心禁修，核心、防御塔与超级武器的按占地素材（锚点与炮头图集），以及压缩图集随包的点击遮罩。
 // 学习顺序：Scripts/Core/Content.cs（ShapedFootprint）→ StructureFootprints.cs → SimulationEconomy.cs（BlocksSite、出口）→ Relay.cs（OvertimeBlocksRepair）→ 当前测试。
 // 使用：完整自检；固定 30 Hz、游戏线程，不连接模型、不绘制。
 using Godot;
@@ -103,6 +103,16 @@ internal static class ShapedFootprintTests
             var s=World(true);var core=s.Base(0);core.RepairEnabled=true;core.Hp=core.MaxHp-500;s.Time=Simulation.OvertimeSeconds-1;
             float before=core.Hp;for(int tick=0;tick<15;tick++)s.Tick(1f/30);
             check(core.Hp>before,"cores still repair before the overtime threshold");
+        }
+
+        // Compressed atlases pick through their shipped one-bit masks (the exported build cannot read ASTC pixels).
+        foreach(var path in new[]{"res://Assets/Factions/Bastion/Tank/hull-atlas-v1.png","res://Assets/Factions/Resonance/Infantry/anim-atlas-v1.png","res://Assets/Factions/Veil/Turret/Head/body-atlas-v1.png"})
+        {
+            check(FileAccess.FileExists(path+".pick"),$"{path}: a picking mask ships beside the compressed atlas");
+            var texture=GD.Load<Texture2D>(path);var mask=ArtImages.AlphaMask(texture);
+            int frame=path.Contains("anim-")?192:texture.GetWidth()/(path.Contains("Head")?8:4),solid=0;
+            for(int y=0;y<frame;y+=2)for(int x=0;x<frame;x+=2)if(mask.GetPixel(x,y).A>=.15f)solid++;
+            check(mask.GetSize()==(Vector2I)texture.GetSize()&&solid>0&&solid<frame*frame/8,$"{path}: the mask matches the atlas and its first frame has art and margin");
         }
 
         // The rendered art stands on exactly the footprint the rules block: production halls in their new shapes, and

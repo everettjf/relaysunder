@@ -144,8 +144,9 @@ public sealed partial class Simulation
         SurfaceMovementRecovery = AdaptiveParticipantLayout;
         SoftBodySpacing = AdaptiveParticipantLayout;
         ShapedFootprints = AdaptiveParticipantLayout;
+        WideVehicleSpacing = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 33;
+            ParticipantRulesRevision = 34;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -451,6 +452,8 @@ public sealed partial class Simulation
             MixText("soft-body-spacing-v1");
         if (ShapedFootprints)
             MixText("shaped-footprints-v1");
+        if (WideVehicleSpacing)
+            MixText("wide-vehicle-spacing-v1");
         if (FastProduction)
         {
             MixText("player-fast-production");

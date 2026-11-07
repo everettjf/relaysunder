@@ -50,7 +50,7 @@ internal static class MovementRecoveryTests
             if(tanks.All(u=>u.Path.Count==0)) {if(allParkedAt<0)allParkedAt=tick+1;} else allParkedAt=-1;
             if(tick%30==0)
                 for(int i=0;i<tanks.Length;i++)for(int j=i+1;j<tanks.Length;j++)
-                    worstPenetration=Math.Max(worstPenetration,Simulation.BodyRadius(tanks[i])+Simulation.BodyRadius(tanks[j])-tanks[i].Position.DistanceTo(tanks[j].Position));
+                    worstPenetration=Math.Max(worstPenetration,s.BodyRadius(tanks[i])+s.BodyRadius(tanks[j])-tanks[i].Position.DistanceTo(tanks[j].Position));
         }
         int crossed=tanks.Count(u=>{int cell=horizontal?Simulation.Cell(u.Position).Y:Simulation.Cell(u.Position).X;return reverse?cell<26:cell>26;});
         int moving=tanks.Count(u=>u.Path.Count>0);

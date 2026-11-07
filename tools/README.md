@@ -45,6 +45,7 @@
 | [audit_landscape_compression.gd](audit_landscape_compression.gd) | 对比景观图集的 S3TC/BPTC 压缩数据量 | Godot 编辑器二进制以 `--headless --path . --script tools/audit_landscape_compression.gd` 运行；只向 `.build-cache/landscape-compression` 写报告和解码对照图，不修改导入设置；不代表 GPU 驻留或视觉验收 |
 | [bake_landscape_mask.gd](bake_landscape_mask.gd) | 从原始建筑 alpha 烘焙 CPU 遮挡掩码 | Godot 编辑器 `--headless --path . --script tools/bake_landscape_mask.gd`；写入 `buildings-mask.res/json` 并逐位验证；建筑图重建后必须重跑 |
 | [render_faction_buildings.py](render_faction_buildings.py) | 使用 Blender 按占地为三个阵营渲染建筑（生产建筑、核心基地、防御塔、雷达与超级武器），带投影阴影；炮塔另渲染 32 方向炮头图集 | 先读 FOOTPRINTS、ANCHORS 与 G() 坐标换算；占地必须与 Content.ShapedFootprint 一致（自检会核对），写入 Assets/Factions/<阵营>/<建筑>/shaped-v1.*（炮塔另有 Head/）；`--device GPU` 使用 Metal |
+| [build_pick_masks.py](build_pick_masks.py) | 为 VRAM 压缩的图集生成每像素 1 位的点击遮罩（`<图集>.png.pick`），导出的 arm64 包无法在 CPU 读取 ASTC 像素，点击判定与目录裁剪读取它 | 重渲或改导入设置后用 .build-cache/venv 的 Python 运行；`--check` 只读核对（导出脚本会运行），遮罩随包导出 |
 | [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集；`--animation` 为步兵生成行走、开火与倒地帧 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致；`--device GPU` 使用 Metal |
 | [render_nuke.py](render_nuke.py) | 使用 Blender 生成战术弹头蘑菇云逐帧图集 | Blender 后台运行；写入 `Assets/Effects/mushroom-v1.*` 与可编辑源场景 |
 | [render_ambient_effects.py](render_ambient_effects.py) | 使用 Blender 生成建筑火焰与蒸汽的无缝循环图集 | Blender 后台运行；写入 `Assets/Effects/flame-v1.*`、`steam-v1.*` 与可编辑源场景 |

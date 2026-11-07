@@ -339,7 +339,8 @@ public partial class Main : Node2D, IBattleUnitArt
             ModernControls = modernControls,
             SurfaceMovementRecovery = modernControls,
             SoftBodySpacing = modernControls,
-            ShapedFootprints = modernControls
+            ShapedFootprints = modernControls,
+            WideVehicleSpacing = modernControls
         };
         StartBattleWorld(world);
     }

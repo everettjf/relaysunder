@@ -10,7 +10,8 @@
   信号发射器 emitter、雷达 beacon、核心 core），单位为相对占地中心地面点的逻辑像素。
 - 炮塔的炮头会转向目标，单独渲染为 `Turret/Head/` 下 32 方向的方向图集（与单位图集同格式，带每方向炮口）。
 - 单位：载具、飞机与舰船 384 像素、32 方向；步兵静态图集 256 像素、步兵动画 192 像素，均 32 方向。重建命令见
-  `tools/render_visual_library.py` 文件头。单位图集与炮头导入为 VRAM 压缩（high quality：苹果芯片上为 BPTC），建筑精灵保持无损。
+  `tools/render_visual_library.py` 文件头。单位图集与炮头导入为 VRAM 压缩（high quality：编辑器为 BPTC，导出的 arm64 包为 ASTC），
+  建筑精灵保持无损。压缩图集旁的 `*.png.pick` 是 `tools/build_pick_masks.py` 生成的 1 位点击遮罩，重渲后需重新生成。
 - 下文 imagegen 绘制的核心基地、车辆工厂与超级武器图及 `sprite-v1` 静态渲染仍保留：旧世界的车辆工厂与雷达使用它们，
   其余仅作对照与缺素材时的回退。
 

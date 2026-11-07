@@ -18,8 +18,15 @@ with its own cast shadow, in the same style as the production halls from 0.11.0.
 32 rendered headings and fires from its own muzzle; charge glows, the storm electrode and the rising warhead are drawn
 at the points recorded with each render.
 
-These are art changes only: rules, footprints, saves and replays are unchanged, and older saves and replays show the
-new art too.
+These art changes apply to every match, including older saves and replays.
+
+**Vehicles keep their distance.** At the new resolution a tank's hull is about two cells across on screen, while two
+tanks were allowed to stand 1.7 cells apart, so a parked or fighting army read as one overlapping heap even though
+no two bodies met. Ground combat vehicles (tanks, artillery, prism tanks and the like) that have stopped (parked,
+holding or firing in place) now keep 2.1 cells between centres (rule revision 34). On the move they still pass at
+1.7 cells, so convoys file through ramps and the lanes between buildings as before and match pacing is unchanged.
+Harvesters, repair vehicles, ships, infantry and aircraft keep their spacing. Matches started before 0.12.0 keep
+1.7 cells.
 
 ## Known limits
 

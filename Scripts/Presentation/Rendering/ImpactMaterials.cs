@@ -61,7 +61,7 @@ public partial class Main
                 }
                 continue;
             }
-            float distance=unit.Position.DistanceSquaredTo(shot.To),reach=Simulation.BodyRadius(unit)+.3f;
+            float distance=unit.Position.DistanceSquaredTo(shot.To),reach=Simulation.BaseBodyRadius(unit)+.3f;
             if(distance<=reach*reach&&distance<best){best=distance;hit=unit;}
         }
         if(hit!=null)return Content.IsInfantry(hit.Kind)?ImpactMaterial.Infantry:ImpactMaterial.Armor;

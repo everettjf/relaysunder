@@ -11,7 +11,7 @@ namespace SignalFront;
 // since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks, vehicle
 // turning and structure footprints); the computer's AI,
 // economy-planning and technology revisions keep the world's own number.
-internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false,bool SoftBodySpacing=false,bool ShapedFootprintLanes=false)
+internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false,bool SoftBodySpacing=false,bool ShapedFootprintLanes=false,bool WideVehicleSpacingOptIn=false)
 {
     // Rectangular and L-shaped footprints with a lane between structures (StructureFootprints.cs); an opt-in persisted
     // with the world like SoftBodySpacing, and only meaningful on top of StructureFootprints.
@@ -91,12 +91,16 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // Quick skirmishes carry no participant revision; the shaped-footprint opt-in marks worlds started from the same
     // release (0.11.0), so it doubles as their era marker and earlier saves and replays keep repairing.
     public bool OvertimeRepairLock => Revision >= 33 || ShapedFootprintLanes;
+    // Revision 34: stopped ground combat vehicles keep 2.1 cells between centres (Crowding.BodyRadius). Quick skirmishes and
+    // campaign missions carry no participant revision, so the world's own persisted opt-in marks them, as with
+    // ShapedFootprints; saves and replays from before 0.12.0 load without it and keep 1.7 cells.
+    public bool WideVehicleSpacing => Revision >= 34 || WideVehicleSpacingOptIn;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
-    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery,SoftBodySpacing,ShapedFootprints);
+    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery,SoftBodySpacing,ShapedFootprints,WideVehicleSpacing);
     /// <summary>Quick skirmishes started from this version use the current control and movement rules
     /// (production spacing through revision 24) without adopting the participant AI revisions. Saved and replayed.</summary>
     public bool ModernControls { get; set; }

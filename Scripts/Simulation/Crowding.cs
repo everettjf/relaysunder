@@ -1,7 +1,7 @@
 // Crowding.cs — 构建空间邻域、编队槽位与局部避让，减少单位拥堵。
 // 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
 // 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
-// 阅读入口：FormationSlots、RebuildCrowdBuckets、SortedNeighborhood、FindTrafficNeighbors、TrafficStep。
+// 阅读入口：BodyRadius（revision 34 车辆间距）、FormationSlots、RebuildCrowdBuckets、SortedNeighborhood、FindTrafficNeighbors、TrafficStep。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -13,8 +13,24 @@ namespace SignalFront;
 public sealed partial class Simulation
 {
     public bool VehicleFootprints=true;
+    /// <summary>Opt-in persisted with the world (saves, replays, hash): stopped ground combat vehicles keep 2.1 cells
+    /// between centres instead of 1.7. Set for matches started from 0.12.0 (rule revision 34); see BodyRadius.</summary>
+    public bool WideVehicleSpacing { get; set; }
     private static bool SolidVehicle(Unit unit)=>!unit.Airborne&&!Content.IsInfantry(unit.Kind)&&unit.Kind is not (Kind.Harvester or Kind.Medic);
-    public static float BodyRadius(Unit unit)=>Content.IsInfantry(unit.Kind)?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
+    /// <summary>The body radius of every world before revision 34, in cells. Presentation uses it for effects that
+    /// only need a unit's rough size.</summary>
+    public static float BaseBodyRadius(Unit unit)=>Content.IsInfantry(unit.Kind)?.35f:unit.Airborne?.35f:unit.Seaborne?.75f:.85f;
+    // Revision 34: at 0.85 cells two tanks could stand 1.7 cells apart, while the rendered hull is about 52 by 35
+    // logical pixels (2.2 by 1.5 cells on screen): armies read as one overlapping heap even though no bodies met.
+    // Stopped ground combat vehicles now keep 2.1 cells; moving ones keep 1.7 (RestingBodyRadius), because spacing
+    // convoys too slowed ramps and narrow passes enough to stall attacks (docs/playtests/vehicle-spacing-2026-11-07.md).
+    // Harvesters and medics keep 0.85 so refinery docks and ore queues are unchanged; ships keep 0.75 for narrow water;
+    // infantry and aircraft are unchanged.
+    internal const float WideVehicleRadius=1.05f;
+    /// <summary>The body radius in this world, in cells, for where units stop: formation and parking slots, production
+    /// exits, arrival and the separation of stopped pairs. Moving traffic (TrafficStep, YieldTo, route clearance)
+    /// keeps BaseBodyRadius, so wider spacing never narrows a ramp or lane for a driving vehicle.</summary>
+    public float BodyRadius(Unit unit)=>Rules.WideVehicleSpacing&&SolidVehicle(unit)&&!unit.Seaborne?WideVehicleRadius:BaseBodyRadius(unit);
     private readonly HashSet<Vector2I> formationStructureCells=new();
     public Dictionary<int,Vector2> FormationSlots(Unit[] units,Vector2 center)
     {
@@ -246,7 +262,7 @@ public sealed partial class Simulation
                 if(other==unit||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=unit.Seaborne)continue;
                 if(Rules.SurfaceRecovery&&other.Team==unit.Team&&other.Path.Count>0&&unit.Path.Count>0&&
                     (unit.Goal-unit.Position).Normalized().Dot((other.Goal-other.Position).Normalized())>.5f)continue;
-                float radius=BodyRadius(unit)+BodyRadius(other);
+                float radius=BaseBodyRadius(unit)+BaseBodyRadius(other);
                 float before=unit.Position.DistanceSquaredTo(other.Position),after=point.DistanceSquaredTo(other.Position);
                 // Already overlapping spawns may move outward but never deeper through a neighbor.
                 if(after<radius*radius-.0001f&&after<before+.000001f)return false;
@@ -281,7 +297,7 @@ public sealed partial class Simulation
         foreach(var other in nearbyTraffic)
         {
             if(other==mover||!other.Ready||other.Building||!SolidVehicle(other)||other.Seaborne!=mover.Seaborne)continue;
-            float radius=BodyRadius(mover)+BodyRadius(other);
+            float radius=BaseBodyRadius(mover)+BaseBodyRadius(other);
             float before=mover.Position.DistanceSquaredTo(other.Position),after=desired.DistanceSquaredTo(other.Position);
             if(after>=radius*radius-.0001f||after>=before+.000001f)continue;
             float ahead=(other.Position-mover.Position).Normalized().Dot(heading);
@@ -331,7 +347,7 @@ public sealed partial class Simulation
                 foreach(var neighbour in neighbours)
                 {
                     if(neighbour==subject||!neighbour.Ready||neighbour.Building||!SolidVehicle(neighbour)||neighbour.Seaborne!=subject.Seaborne)continue;
-                    float radius=BodyRadius(subject)+BodyRadius(neighbour);
+                    float radius=BaseBodyRadius(subject)+BaseBodyRadius(neighbour);
                     float before=subject.Position.DistanceSquaredTo(neighbour.Position),after=candidate.DistanceSquaredTo(neighbour.Position);
                     if(after<radius*radius-.0001f&&after<before+.000001f){blocker=neighbour;break;}
                 }
@@ -379,7 +395,9 @@ public sealed partial class Simulation
         {
             var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;
             bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0));
-            float spacing=solid?BodyRadius(a)+BodyRadius(b):soft?SoftSpacing(a,b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
+            // Revision 34 spreads vehicles only once both have stopped (parked, holding or firing in place): units on
+            // the move keep the base spacing, so convoys still file through ramps and two-cell lanes as before.
+            float spacing=solid?RestingBodyRadius(a,b)+RestingBodyRadius(b,a):soft?SoftSpacing(a,b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
             if(distance>=spacing)continue;
             // Stable symmetry breaking handles exactly coincident spawn/path endpoints.
             var direction=distance>.001f?offset/distance:Vector2.FromAngle(((a.Id*31+b.Id*17)&7)*MathF.PI/4);
@@ -436,7 +454,10 @@ public sealed partial class Simulation
     // remains, as in a crowd it should, but no unit is drawn inside another. The push is gentler than the solid
     // pass (a fifth of the gap per tick), so harvesters still filter through traffic instead of blocking it.
     internal const float SoftOverlapAllowance=.2f,SoftSpacingRate=6;
-    internal static float SoftSpacing(Unit a,Unit b)=>Math.Max(.7f,(BodyRadius(a)+BodyRadius(b))*(1-SoftOverlapAllowance));
+    internal float SoftSpacing(Unit a,Unit b)=>Math.Max(.7f,(RestingBodyRadius(a,b)+RestingBodyRadius(b,a))*(1-SoftOverlapAllowance));
+    /// <summary>A unit's radius against a neighbour in the separation pass: the world radius once both have no route,
+    /// the base radius while either is driving (revision 34 spreads stopped vehicles, not moving traffic).</summary>
+    private float RestingBodyRadius(Unit unit,Unit other)=>unit.Path.Count==0&&other.Path.Count==0?BodyRadius(unit):BaseBodyRadius(unit);
     // Who steps aside in a soft pair: the lower order moves alone (soldiers and medics for harvesters, harvesters
     // for combat hulls). Two harvesters keep the old 0.7 cell rule while either is driving and are only spaced
     // once both stand (unloading, mining): spacing them on the move too cost a sixth of a six-player economy

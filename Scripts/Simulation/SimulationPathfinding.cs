@@ -169,7 +169,7 @@ public sealed partial class Simulation
                 list.Add(other);
             }
         }
-        float trafficReach=traffic==null?0:BodyRadius(traffic)+.85f+.15f;
+        float trafficReach=traffic==null?0:BaseBodyRadius(traffic)+.85f+.15f;
         bool blockedBuilt=false;
         bool Occupied(Vector2I p)
         {
@@ -197,11 +197,11 @@ public sealed partial class Simulation
                 for(int y=low.Y;y<=high.Y;y++)for(int x=low.X;x<=high.X;x++)
                     if(trafficIndex.TryGetValue(new(x,y),out var bucket))
                         foreach(var other in bucket)
-                            if(((Vector2)p).DistanceTo(other.Position)<BodyRadius(traffic!)+BodyRadius(other)+.15f)return false;
+                            if(((Vector2)p).DistanceTo(other.Position)<BaseBodyRadius(traffic!)+BaseBodyRadius(other)+.15f)return false;
                 return true;
             }
             foreach(var other in parked)
-                if(((Vector2)p).DistanceTo(other.Position)<BodyRadius(traffic!)+BodyRadius(other)+.15f)return false;
+                if(((Vector2)p).DistanceTo(other.Position)<BaseBodyRadius(traffic!)+BaseBodyRadius(other)+.15f)return false;
             return true;
         }
         bool CanEnter(Vector2I p)=>p!=excluded&&TrafficClear(p)&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));

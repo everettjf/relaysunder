@@ -82,7 +82,7 @@
 | --- | --- | --- |
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
-| [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
+| [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则；revision 34 车辆间距 2.1 格（存档、哈希、回放） | Run |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
 | [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则、渲染素材与占地一致（含核心、防御塔与超级武器的锚点和炮头图集），以及 revision 33 加时核心禁修 | Run |
@@ -544,7 +544,7 @@
 | [Scripts/Simulation/ComputerNavy.cs](../../Scripts/Simulation/ComputerNavy.cs) | 判断海军经济条件并规划船厂与舰队生产 | PlannedShipyard、RecruitComputerNavy |
 | [Scripts/Simulation/ComputerSupport.cs](../../Scripts/Simulation/ComputerSupport.cs) | 为电脑支援技能选择可见目标并计算施放预算 | DefensiveSuppression、ComputerSupportTarget、ComputerSupportReserve |
 | [Scripts/Simulation/ComputerTechnologyBudget.cs](../../Scripts/Simulation/ComputerTechnologyBudget.cs) | 按存活及排队兵种决定车辆补充与科技储备 | ComputerVehicleChoice、ComputerTechnologyReserve |
-| [Scripts/Simulation/Crowding.cs](../../Scripts/Simulation/Crowding.cs) | 构建空间邻域、编队槽位与局部避让，减少单位拥堵 | FormationSlots、RebuildCrowdBuckets、FindTrafficNeighbors、TrafficStep |
+| [Scripts/Simulation/Crowding.cs](../../Scripts/Simulation/Crowding.cs) | 构建空间邻域、编队槽位与局部避让，减少单位拥堵；按世界规则给出单位碰撞半径（revision 34 车辆 1.05 格） | BodyRadius、FormationSlots、RebuildCrowdBuckets、FindTrafficNeighbors、TrafficStep |
 | [Scripts/Simulation/DefenseCoverage.cs](../../Scripts/Simulation/DefenseCoverage.cs) | 从已探索地形估计防御覆盖，避免读取隐藏敌情 | DefenseCoverage |
 | [Scripts/Simulation/LocalCounterattack.cs](../../Scripts/Simulation/LocalCounterattack.cs) | 记录受击警觉并在固定半径内自动反击、回位 | NoticeLocalAttack、TickLocalCounterattacks |
 | [Scripts/Simulation/DestructionFeedback.cs](../../Scripts/Simulation/DestructionFeedback.cs) | 执行伤害并记录摧毁反馈，区分领域结果与观测计数 | ApplyDamage |
