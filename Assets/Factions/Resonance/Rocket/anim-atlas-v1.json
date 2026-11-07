@@ -2,9 +2,9 @@
   "version": 1,
   "faction": "Resonance",
   "unit": "Rocket",
-  "directions": 16,
+  "directions": 32,
   "framesPerDirection": 12,
-  "framePixels": 128,
+  "framePixels": 192,
   "logicalFrameSize": 70,
   "pivot": [
     0.5,
@@ -29,6 +29,6 @@
   },
   "layout": "one row per direction, one column per frame",
   "source": "tools/render_faction_tanks.py --animation",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 16
 }

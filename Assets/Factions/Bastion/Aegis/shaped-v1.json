@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Aegis",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    81.0,
+    81.0
+  ],
+  "groundPivot": [
+    40.50001907348633,
+    46.812992095947266
+  ],
+  "bodyRect": [
+    24.0,
+    21.0,
+    33.0,
+    36.75
+  ],
+  "anchors": {
+    "weapon": [
+      -0.0,
+      -21.04
+    ]
+  }
+}

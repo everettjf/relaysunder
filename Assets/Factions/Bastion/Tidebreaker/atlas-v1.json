@@ -4,7 +4,7 @@
   "directions": 32,
   "columns": 4,
   "rows": 8,
-  "framePixels": 192,
+  "framePixels": 384,
   "logicalFrameSize": 132,
   "pivot": [
     0.5,
@@ -14,16 +14,16 @@
   "rotation": "positive world XY",
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 48,
   "unit": "Tidebreaker",
   "layers": [
     "body-atlas-v1.png"
   ],
   "muzzleModel": [
-    3.15,
-    0,
-    1.05
+    3.1500000953674316,
+    0.0,
+    1.0499999523162842
   ],
   "muzzleOffsets": [
     [

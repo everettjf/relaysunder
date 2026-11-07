@@ -44,14 +44,14 @@
 | [verify_landscape_pack.gd](verify_landscape_pack.gd) | 验证实际导出包中的景观 | 在仅含空白 project.godot 的目录运行 Godot，使用 `--headless --path <空项目> --script <本脚本绝对路径> -- <PCK绝对路径>`；拒绝源码回退，读取 JSON、纹理和遮挡掩码。可先用现有预设的 `--export-pack` 生成本地 PCK；不签名或发布应用 |
 | [audit_landscape_compression.gd](audit_landscape_compression.gd) | 对比景观图集的 S3TC/BPTC 压缩数据量 | Godot 编辑器二进制以 `--headless --path . --script tools/audit_landscape_compression.gd` 运行；只向 `.build-cache/landscape-compression` 写报告和解码对照图，不修改导入设置；不代表 GPU 驻留或视觉验收 |
 | [bake_landscape_mask.gd](bake_landscape_mask.gd) | 从原始建筑 alpha 烘焙 CPU 遮挡掩码 | Godot 编辑器 `--headless --path . --script tools/bake_landscape_mask.gd`；写入 `buildings-mask.res/json` 并逐位验证；建筑图重建后必须重跑 |
-| [render_faction_buildings.py](render_faction_buildings.py) | 使用 Blender 按成形占地为三个阵营渲染车辆工厂、兵营、矿厂、电厂与无人机坪，带投影阴影 | 先读 FOOTPRINTS 与 G() 坐标换算；占地必须与 Content.ShapedFootprint 一致（自检会核对），写入 Assets/Factions/<阵营>/<建筑>/shaped-v1.* |
-| [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集；`--animation` 为步兵生成行走、开火与倒地帧 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致 |
+| [render_faction_buildings.py](render_faction_buildings.py) | 使用 Blender 按占地为三个阵营渲染建筑（生产建筑、核心基地、防御塔、雷达与超级武器），带投影阴影；炮塔另渲染 32 方向炮头图集 | 先读 FOOTPRINTS、ANCHORS 与 G() 坐标换算；占地必须与 Content.ShapedFootprint 一致（自检会核对），写入 Assets/Factions/<阵营>/<建筑>/shaped-v1.*（炮塔另有 Head/）；`--device GPU` 使用 Metal |
+| [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集；`--animation` 为步兵生成行走、开火与倒地帧 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致；`--device GPU` 使用 Metal |
 | [render_nuke.py](render_nuke.py) | 使用 Blender 生成战术弹头蘑菇云逐帧图集 | Blender 后台运行；写入 `Assets/Effects/mushroom-v1.*` 与可编辑源场景 |
 | [render_ambient_effects.py](render_ambient_effects.py) | 使用 Blender 生成建筑火焰与蒸汽的无缝循环图集 | Blender 后台运行；写入 `Assets/Effects/flame-v1.*`、`steam-v1.*` 与可编辑源场景 |
 | [voice_script.py](voice_script.py) | 从源码生成配音录制脚本并检查录音文件 | 只读源码；`--write` 写入 `docs/audio/VOICE_SCRIPT.md`；`--check` 检查 `Assets/Audio/Voice`、`Assets/Audio/Music` 的命名、格式、时长与来源说明 |
 | [compose_soundtrack.py](compose_soundtrack.py) | 用 numpy 合成四首原创战斗原声并导出 OGG Vorbis | Blender 后台运行（借其 numpy 与 audaspace 编码）；写入 `Assets/Audio/Music/*.ogg`；`-- --preview` 只把 30 秒片段写到 `.build-cache/` |
 | [render_tech_sites.py](render_tech_sites.py) | 使用 Blender 生成中立地图物件：科技设施（油井、野战医院）与奖励箱精灵 | Blender 后台运行；写入 `Assets/TechSites/` 的精灵、地面锚点元数据与可编辑源场景；`-- crate` 等键名只重绘对应精灵 |
-| [render_visual_library.py](render_visual_library.py) | 按保留元数据重建选定的阵营素材 | 先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验 |
+| [render_visual_library.py](render_visual_library.py) | 按保留元数据重建选定的阵营素材；可提高帧尺寸与方向数（0.12.0 单位库：384 像素、32 方向） | 先读作业列表和 render；调用 Blender 并更新输出，完成后运行相关素材校验 |
 | [screen_openra_source.py](screen_openra_source.py) | 对源码做启发式相似性筛查 | 先读 lines 和比较阈值；无匹配只表示未命中筛查，不能作为来源许可结论 |
 | [sign_and_notarize_macos.py](sign_and_notarize_macos.py) | 执行 macOS 签名、公证及后续验证 | 先读 main 与 signable_files；需要真实凭据并会修改应用和调用外部公证服务 |
 | [test_ci_text_encoding.py](test_ci_text_encoding.py) | 回归检查 Windows 默认编码下的仓库文本读取 | 模拟 Windows-1252，运行架构扫描和中文文档索引生成、校验往返 |

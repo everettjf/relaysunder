@@ -4,7 +4,7 @@
   "directions": 32,
   "columns": 4,
   "rows": 8,
-  "framePixels": 192,
+  "framePixels": 384,
   "logicalFrameSize": 112,
   "pivot": [
     0.5,
@@ -14,16 +14,16 @@
   "rotation": "positive world XY",
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 48,
   "unit": "Skyhammer",
   "layers": [
     "body-atlas-v1.png"
   ],
   "muzzleModel": [
-    0.88,
-    0,
-    -0.24
+    0.8799999952316284,
+    0.0,
+    -0.23999999463558197
   ],
   "muzzleOffsets": [
     [

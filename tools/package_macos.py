@@ -44,8 +44,12 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     shutil.copytree(root / 'docs/licenses', notices)
     shutil.copy(root / 'THIRD_PARTY.md', stage / 'THIRD_PARTY.md')
     versions = {}
+    # The local playtest build is Apple silicon only (arm64, one copy of each compressed texture); a universal
+    # export also carries x86_64, and each bundled runtime ships its own notices.
     for architecture in ('arm64', 'x86_64'):
         runtime = app / f'Contents/Resources/data_RA7_macos_{architecture}/RA7.runtimeconfig.json'
+        if architecture != 'arm64' and not runtime.exists():
+            continue
         data = json.loads(runtime.read_text())
         version = next(f['version'] for f in data['runtimeOptions']['includedFrameworks'] if f['name'] == 'Microsoft.NETCore.App')
         versions[architecture] = version

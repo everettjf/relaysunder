@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Sentinel",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    103.0,
+    103.0
+  ],
+  "groundPivot": [
+    51.37501907348633,
+    64.190185546875
+  ],
+  "bodyRect": [
+    35.0,
+    17.5,
+    33.0,
+    58.5
+  ],
+  "anchors": {
+    "weapon": [
+      -0.0,
+      -41.98
+    ]
+  }
+}

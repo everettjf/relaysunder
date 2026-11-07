@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Turret",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    79.0,
+    79.0
+  ],
+  "groundPivot": [
+    39.375,
+    45.05329513549805
+  ],
+  "bodyRect": [
+    22.75,
+    28.0,
+    33.25,
+    27.25
+  ],
+  "anchors": {
+    "head": [
+      0.0,
+      -10.75
+    ],
+    "muzzle": [
+      25.64,
+      0.21
+    ]
+  }
+}

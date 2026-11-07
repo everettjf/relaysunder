@@ -27,6 +27,8 @@ parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','H
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
+parser.add_argument('--device', choices=['CPU','GPU'], default='CPU',
+    help='GPU renders with Metal on Apple silicon; frames match the CPU render within denoiser noise')
 parser.add_argument('--output-root', type=Path, help='stage candidate Factions assets outside the live asset tree')
 parser.add_argument('--static', action='store_true',
     help='render one unrotated dimetric frame and crop it to a structure sprite')
@@ -1142,6 +1144,12 @@ refine_models(globals())
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
+if args.device=='GPU':
+    cycles_prefs=bpy.context.preferences.addons['cycles'].preferences
+    cycles_prefs.compute_device_type='METAL';cycles_prefs.get_devices()
+    for device in cycles_prefs.devices:device.use=device.type=='METAL'
+    if not any(d.use for d in cycles_prefs.devices):raise RuntimeError('No Metal device for --device GPU')
+    scene.cycles.device='GPU'
 scene.cycles.samples=args.samples
 scene.cycles.use_denoising=True
 scene.render.film_transparent=True
@@ -1220,7 +1228,7 @@ if args.static:
     weapon=world_to_camera_view(scene,camera,Vector(weapon_points.get(args.unit,{}).get(args.faction,(0,0,0))))
     ground=world_to_camera_view(scene,camera,Vector((0,0,0)))
     (output/'sprite-v1.json').write_text(json.dumps({'version':1,'faction':args.faction,'unit':args.unit,
-        'width':wide,'height':high,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles CPU','samples':args.samples,
+        'width':wide,'height':high,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles '+args.device,'samples':args.samples,
         'projectionYRatio':.57,'cameraOrthoSize':6.8,
         # Preserve the model ground origin through alpha cropping (PNG coordinates are top-down).
         'groundPivot':[(width*ground.x-x0)/wide,1-(height*ground.y-y0)/high],
@@ -1304,7 +1312,7 @@ if args.animation:
         'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY','projectionYRatio':.57,
         'clips':{'walk':[0,6],'fire':[6,2],'death':[8,4]},
         'layout':'one row per direction, one column per frame',
-        'source':'tools/render_faction_tanks.py --animation','renderer':'Blender Cycles CPU','samples':args.samples},indent=2)+'\n')
+        'source':'tools/render_faction_tanks.py --animation','renderer':'Blender Cycles '+args.device,'samples':args.samples},indent=2)+'\n')
     print('INFANTRY_ANIMATION_OK '+args.faction+' '+args.unit,flush=True)
     sys.exit(0)
 
@@ -1314,28 +1322,27 @@ columns=4;rows=math.ceil(args.directions/columns)
 for name in render_layers:
     for obj in bpy.data.objects:
         if obj.type=='MESH':obj.hide_render=obj.parent!=parents[name]
+    import numpy as np
     atlas=bpy.data.images.new(name+' atlas',width=args.size*columns,height=args.size*rows,alpha=True)
     atlas.alpha_mode='STRAIGHT'
-    pixels=[0.0]*(args.size*columns*args.size*rows*4)
+    pixels=np.zeros((args.size*rows,args.size*columns,4),dtype=np.float32)
     for direction in range(args.directions):
         parents[name].rotation_euler[2]=math.pi/2-direction*math.tau/args.directions
         scene.render.filepath=str(scratch/f'{name}-{direction:02}.png')
         bpy.ops.render.render(write_still=True)
         frame=bpy.data.images.load(scene.render.filepath,check_existing=False)
-        rgba=list(frame.pixels[:])
+        rgba=np.array(frame.pixels[:],dtype=np.float32).reshape(args.size,args.size,4)
         # Blender pixel arrays are bottom-up; atlas row zero is the top row in Godot.
         col=direction%columns;row=rows-1-direction//columns
-        for y in range(args.size):
-            dest=((row*args.size+y)*args.size*columns+col*args.size)*4
-            pixels[dest:dest+args.size*4]=rgba[y*args.size*4:(y+1)*args.size*4]
+        pixels[row*args.size:(row+1)*args.size,col*args.size:(col+1)*args.size]=rgba
         bpy.data.images.remove(frame)
         print(f'TANK_RENDER_FRAME {args.faction} {name} {direction}',flush=True)
-    atlas.pixels[:]=pixels
+    atlas.pixels[:]=pixels.ravel()
     atlas.filepath_raw=str(output/f'{name}-atlas-v1.png');atlas.file_format='PNG';atlas.save()
     bpy.data.images.remove(atlas)
 metadata={'version':1,'faction':args.faction,'directions':args.directions,'columns':columns,'rows':rows,
     'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket','Engineer'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
-    'projectionYRatio':.57,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles CPU','samples':args.samples,
+    'projectionYRatio':.57,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles '+args.device,'samples':args.samples,
     'unit':args.unit,'layers':[name+'-atlas-v1.png' for name in render_layers]}
 if args.unit=='Artillery':
     metadata['muzzleModel']={'Bastion':[3.174,0,1.4],'Veil':[3.11,0,1.35],'Resonance':[3.19,0,1.4]}[args.faction]

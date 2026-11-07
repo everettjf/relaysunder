@@ -523,7 +523,7 @@ public partial class Main
             if(u.Ready&&sim.RadarOnline(u.Team))
             {
                 float sweep=sim.Time*2.4f;
-                DrawArc(p+new Vector2(0,-62),9,sweep,sweep+1.2f,10,new Color(.55f,1,.7f,.8f),2,true);
+                DrawArc(p+(ShapedAnchor(u.Kind,u.Faction,"beacon")??new Vector2(0,-62)),9,sweep,sweep+1.2f,10,new Color(.55f,1,.7f,.8f),2,true);
             }
             DrawLine(p+new Vector2(-13,16),p+new Vector2(13,16),color,2);
         }

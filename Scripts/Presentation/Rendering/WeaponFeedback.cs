@@ -66,7 +66,7 @@ public partial class Main
             a=SurfacePoint(shot.From)+NavalMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
         if(shot.SourceKind==Kind.Artillery)a=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
         if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+FactionTankMuzzle(shot);
-        if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzleOffset(shot.To-shot.From);
+        if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzle(shot.SourceFaction,shot.To-shot.From);
         if(shot.SourceKind is Kind.Infantry or Kind.Rocket)a=SurfacePoint(shot.From)+InfantryMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From);
         if(shot.SourceKind==Kind.Sentinel)
             a=SurfacePoint(shot.From)+BuildingWeaponOffset(Kind.Sentinel,shot.SourceFaction,new Vector2(0,-8));

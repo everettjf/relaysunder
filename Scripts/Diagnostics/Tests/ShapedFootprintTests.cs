@@ -1,5 +1,5 @@
 // ShapedFootprintTests.cs — 0.11.0 世界规则的回归：成形占地与建筑通道（形状、通道距离、出口、交货、快照、旧世界规则、渲染素材与占地一致），
-// 以及规则 revision 33 的中继加时核心禁修。
+// 规则 revision 33 的中继加时核心禁修，以及核心、防御塔与超级武器的按占地素材（锚点与炮头图集）。
 // 学习顺序：Scripts/Core/Content.cs（ShapedFootprint）→ StructureFootprints.cs → SimulationEconomy.cs（BlocksSite、出口）→ Relay.cs（OvertimeBlocksRepair）→ 当前测试。
 // 使用：完整自检；固定 30 Hz、游戏线程，不连接模型、不绘制。
 using Godot;
@@ -105,10 +105,15 @@ internal static class ShapedFootprintTests
             check(core.Hp>before,"cores still repair before the overtime threshold");
         }
 
-        // The rendered art stands on exactly the footprint the rules block.
+        // The rendered art stands on exactly the footprint the rules block: production halls in their new shapes, and
+        // the core, defences and superweapons (unchanged footprints) for every faction that can build them.
+        var anchored=new System.Collections.Generic.Dictionary<Kind,string>{[Kind.Turret]="head",[Kind.Sentinel]="weapon",[Kind.Aegis]="weapon",
+            [Kind.PhotonArray]="weapon",[Kind.Radar]="beacon",[Kind.StormConduit]="electrode",[Kind.MissileSilo]="well",[Kind.SignalSpire]="emitter",
+            [Kind.Base]="core",[Kind.ChronoChamber]="core",[Kind.FieldEmitter]="core"};
         foreach(var faction in Factions.Playable)
-        foreach(var kind in new[]{Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay})
+        foreach(var kind in new[]{Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay}.Concat(anchored.Keys))
         {
+            if(!FactionRoster.Get(faction,kind).Available)continue;
             string path=$"res://Assets/Factions/{faction}/{kind}/shaped-v1.json";
             if(!FileAccess.FileExists(path)){check(false,$"{faction} {kind}: shaped building art metadata exists");continue;}
             using var metadata=JsonDocument.Parse(FileAccess.GetFileAsString(path));
@@ -118,6 +123,27 @@ internal static class ShapedFootprintTests
             var sprite=new Rect2(0,0,size[0].GetSingle(),size[1].GetSingle());
             var opaque=new Rect2(body[0].GetSingle(),body[1].GetSingle(),body[2].GetSingle(),body[3].GetSingle());
             check(opaque.HasArea()&&sprite.Encloses(opaque),$"{faction} {kind}: the opaque body lies inside the sprite");
+            if(!anchored.TryGetValue(kind,out var anchorName))continue;
+            // Live state is drawn at the recorded point, which must sit over the sprite rather than at a stale offset.
+            var pivot=metadata.RootElement.GetProperty("groundPivot");
+            bool hasAnchor=metadata.RootElement.TryGetProperty("anchors",out var anchors)&&anchors.TryGetProperty(anchorName,out _);
+            check(hasAnchor,$"{faction} {kind}: the render records its {anchorName} point");
+            if(hasAnchor)
+            {
+                var point=anchors.GetProperty(anchorName);
+                var local=new Vector2(pivot[0].GetSingle()+point[0].GetSingle(),pivot[1].GetSingle()+point[1].GetSingle());
+                check(sprite.HasPoint(local)&&point[1].GetSingle()<=0,$"{faction} {kind}: the {anchorName} point lies on the sprite, at or above the ground");
+            }
+            if(kind!=Kind.Turret)continue;
+            string head=$"res://Assets/Factions/{faction}/Turret/Head/atlas-v1.json";
+            if(!FileAccess.FileExists(head)){check(false,$"{faction}: the turret has a rendered head atlas");continue;}
+            using var headMetadata=JsonDocument.Parse(FileAccess.GetFileAsString(head));
+            int directions=headMetadata.RootElement.GetProperty("directions").GetInt32();
+            var muzzles=headMetadata.RootElement.GetProperty("muzzleOffsets");
+            check(directions>=32&&muzzles.GetArrayLength()==directions,$"{faction}: the turret head turns through {directions} headings, each with its muzzle");
+            // Heading 0 is world +X (screen down-right), a quarter turn is world +Y (screen down-left).
+            check(muzzles[0][0].GetSingle()>0&&muzzles[0][1].GetSingle()>0&&muzzles[directions/4][0].GetSingle()<0&&muzzles[directions/4][1].GetSingle()>0,
+                $"{faction}: the turret head's muzzles follow the game heading");
         }
     }
 }

@@ -1,7 +1,7 @@
 # Orbiraze 0.9.0 — macOS release candidate
 
-Open **Orbiraze.app** to play; it bundles its own runtime (Apple Silicon and Intel binaries plus .NET), so nothing else
-needs installing. What is new is in `RELEASE_NOTES.md`. This candidate is ad-hoc signed and not notarized: macOS blocks
+Open **Orbiraze.app** to play; it bundles its own runtime (.NET; the 0.9.0 candidate carried Apple Silicon and Intel binaries,
+the local playtest export is Apple silicon only since 0.12.0), so nothing else needs installing. What is new is in `RELEASE_NOTES.md`. This candidate is ad-hoc signed and not notarized: macOS blocks
 the first launch, and System Settings → Privacy & Security → *Open Anyway* allows it once. Do not disable system
 security settings. Native testing has covered Apple Silicon; Intel and other clean machines are not yet verified. This
 archive contains no Steam or Windows installer.

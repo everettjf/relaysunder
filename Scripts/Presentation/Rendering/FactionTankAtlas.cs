@@ -107,7 +107,7 @@ public partial class Main
     {
         var sample=local+Vector2.One*atlas.LogicalSize*.5f;
         if(sample.X<0||sample.Y<0||sample.X>=atlas.LogicalSize||sample.Y>=atlas.LogicalSize)return false;
-        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=texture.GetImage();
+        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=ArtImages.AlphaMask(texture);
         int frame=TankDirectionIndex(heading,atlas.Directions);
         var pixel=sample/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
         return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
@@ -117,7 +117,7 @@ public partial class Main
     {
         int frame=TankDirectionIndex(heading,atlas.Directions);
         if(tankSelectionBounds.TryGetValue((texture,frame),out var bounds))return bounds;
-        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=texture.GetImage();
+        if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=ArtImages.AlphaMask(texture);
         int minX=atlas.Frame,minY=atlas.Frame,maxX=-1,maxY=-1;
         for(int y=0;y<atlas.Frame;y++)for(int x=0;x<atlas.Frame;x++)
             if(mask.GetPixel(frame%atlas.Columns*atlas.Frame+x,frame/atlas.Columns*atlas.Frame+y).A>=.15f)

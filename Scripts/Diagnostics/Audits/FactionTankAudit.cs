@@ -117,7 +117,9 @@ public partial class Main
                         // pose. Launch coordinates stay fixed after later movement.
                         var launch=new Shot(tank.Position,tank.Position+Vector2.FromAngle(direction*Mathf.Tau/16+.05f)*2,
                             false,sim.Time,SourceKind:Kind.Tank,SourceFaction:tank.Faction);
-                        var expected=SurfacePoint(launch.From)+factionTankMuzzles[tank.Faction][direction]+
+                        // The atlas may carry more headings than this sixteen-step sweep (32 since 0.12.0).
+                        var muzzles=factionTankMuzzles[tank.Faction];
+                        var expected=SurfacePoint(launch.From)+muzzles[TankDirectionIndex(launch.To-launch.From,muzzles.Length)]+
                             new Vector2(0,-TankHover(tank.Faction,launch.From,launch.At));
                         if(ShotMuzzle(launch).DistanceTo(expected)>.001f)throw new Exception("Tank muzzle differs from baked direction anchor");
                         var position=tank.Position;var facing=tank.Facing;float at=sim.Time;

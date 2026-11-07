@@ -52,7 +52,10 @@ for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonan
                     # Resonance strike aperture is a 0.02-model-unit disc; side-on
                     # antialiasing peaks at 85/255 in the retained 192px frame.
                     minimum=64 if unit=='Skyhammer' and faction=='Resonance' else 128
-                    assert alpha.crop((px-2,py-2,px+3,py+3)).getextrema()[1]>=minimum,(faction,index,'muzzle misses barrel pixels')
+                    # The neighbourhood is two pixels of the original 192 px frame; it scales with the frame so the
+                    # tolerance stays the same in logical (on-screen) units at 384 px.
+                    reach=max(2,round(2*size/192))
+                    assert alpha.crop((px-reach,py-reach,px+reach+1,py+reach+1)).getextrema()[1]>=minimum,(faction,index,'muzzle misses barrel pixels')
                 distinct.add(hashlib.sha256(frame.tobytes()).hexdigest());frames+=1
             assert len(distinct)==count, (faction,layer,'duplicate direction frames')
     print('PASS',faction,unit,'complete layers with transparent gutters and unique headings')

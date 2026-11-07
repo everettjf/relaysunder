@@ -62,7 +62,7 @@ public partial class Main
         {
             var sample=local-offset;
             if(sample.X<0||sample.Y<0||sample.X>=atlas.LogicalSize||sample.Y>=atlas.LogicalSize)return false;
-            if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=texture.GetImage();
+            if(!buildingHitImages.TryGetValue(texture,out var mask))buildingHitImages[texture]=mask=ArtImages.AlphaMask(texture);
             int frame=TankDirectionIndex(heading,atlas.Directions);
             var pixel=sample/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
             return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;

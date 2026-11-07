@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "kind": "Radar",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    -0.5,
+    -0.5
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    133.0,
+    133.0
+  ],
+  "groundPivot": [
+    66.5,
+    81.17017364501953
+  ],
+  "bodyRect": [
+    29.0,
+    40.25,
+    75.0,
+    61.75
+  ],
+  "anchors": {
+    "beacon": [
+      -5.26,
+      -30.58
+    ]
+  }
+}

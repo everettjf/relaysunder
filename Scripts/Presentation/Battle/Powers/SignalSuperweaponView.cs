@@ -18,7 +18,7 @@ public partial class Main
             DrawBuildingBody(unit,p,Colors.White);
             float amount=unit.SignalCharge/Simulation.SignalChargeSeconds;
             bool powered=unit.Ready&&unit.DisabledUntil<=sim.Time&&sim.Efficiency(unit.Team)>=1;
-            var energy=new Color("a0d9f4");var emitter=p+new Vector2(0,-68);
+            var energy=new Color("a0d9f4");var emitter=p+(ShapedAnchor(unit.Kind,unit.Faction,"emitter")??new Vector2(0,-68));
             if(powered)
             {
                 DrawCircle(emitter,3,new Color(energy,.25f+.65f*amount));

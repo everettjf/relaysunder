@@ -1,7 +1,7 @@
-// DefenseTurretDrawing.cs — 绘制防御炮塔、炮口与点击轮廓。
+// DefenseTurretDrawing.cs — 绘制防御炮塔、炮口与点击轮廓：渲染底座加 32 方向炮头，旧世界与缺素材时用程序绘制。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：TurretMuzzleOffset、TurretGunHit、DrawDefenseTurretArt。
+// 阅读入口：TurretMuzzle、TurretHit、DrawDefenseTurret、DrawDefenseTurretArt（程序绘制回退）。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -21,8 +21,43 @@ public partial class Main
         var pivot=new Vector2(0,-37);
         return point.DistanceSquaredTo(pivot)<225||point.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(point,pivot,TurretMuzzleOffset(facing)))<=25;
     }
+    /// <summary>The rendered head for this turret's faction and the pad point it turns about, when the world draws it.</summary>
+    private bool TryTurretHead(Faction faction,out DirectionalAtlas head,out Vector2 pivot)
+    {
+        pivot=default;
+        if(!turretHeads.TryGetValue(faction,out head!)||ShapedAnchor(Kind.Turret,faction,"head") is not {} point)return false;
+        pivot=point;return true;
+    }
+    /// <summary>Where a turret's shot leaves, relative to its drawn ground point: the projected muzzle of the
+    /// rendered head frame for this heading, or the procedural barrel's tip.</summary>
+    private Vector2 TurretMuzzle(Faction faction,Vector2 facing)
+    {
+        if(!TryTurretHead(faction,out var head,out var pivot))return TurretMuzzleOffset(facing);
+        return pivot+head.MuzzleOffsets![TankDirectionIndex(facing,head.Directions)];
+    }
+    /// <summary>Picking on the turning gun, in local drawing coordinates; the pad is picked through its sprite.</summary>
+    private bool TurretHit(Unit unit,Vector2 local)
+    {
+        if(!TryTurretHead(unit.Faction,out var head,out var pivot))return TurretGunHit(VisualFacing(unit),local);
+        return head.Hit(local-pivot,TankDirectionIndex(VisualFacing(unit),head.Directions),buildingHitImages);
+    }
     private void DrawDefenseTurret(Unit unit,Vector2 origin,Color team,Color tint)
-        =>DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint*NightUnitLight,VisualFacing(unit));
+    {
+        if(!TryTurretHead(unit.Faction,out var head,out var pivot))
+        {DrawDefenseTurretArt(this,turretPlatformTexture,unit,origin,team,tint*NightUnitLight,VisualFacing(unit));return;}
+        DrawBuildingBody(unit,origin,tint);
+        DrawLine(origin+new Vector2(-10,12),origin+new Vector2(10,12),team,2);
+        // The gun goes on once the pad is assembled; damage and power shading match the pad.
+        float shade=1;
+        if(buildingVisualStates.TryGetValue(unit.Id,out var state))
+        {
+            if(state.Completion<1)return;
+            shade=1-state.Damage*.24f;if(state.Offline)shade*=.62f;
+        }
+        int frame=TankDirectionIndex(VisualFacing(unit),head.Directions);
+        DrawTextureRectRegion(head.Body,new Rect2(origin+pivot-Vector2.One*head.LogicalSize*.5f,Vector2.One*head.LogicalSize),
+            head.Region(frame),tint*new Color(shade,shade,shade)*NightUnitLight);
+    }
     internal static void DrawDefenseTurretArt(CanvasItem canvas,Texture2D platform,Unit unit,Vector2 origin,Color team,Color tint,Vector2? drawnFacing=null)
     {
         canvas.DrawTextureRect(platform,new Rect2(origin+new Vector2(-42,-62),new Vector2(84,84)),false,tint);

@@ -1,7 +1,7 @@
-// DirectionalAtlas.cs — 加载并校验方向图集，提供帧区域与 alpha 命中查询。
+// DirectionalAtlas.cs — 加载并校验方向图集，提供帧区域与 alpha 命中查询；ArtImages 为点击与缩略图提供可逐像素读取的 CPU 副本。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：Load、Hit。
+// 阅读入口：Load、Hit、ArtImages.AlphaMask。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -49,8 +49,32 @@ internal sealed record DirectionalAtlas(Texture2D Body, int Directions, int Colu
         if (local.X < 0 || local.Y < 0 || local.X >= LogicalSize || local.Y >= LogicalSize)
             return false;
         if (!masks.TryGetValue(Body, out var mask))
-            masks[Body] = mask = Body.GetImage();
+            masks[Body] = mask = ArtImages.AlphaMask(Body);
         var pixel = local / LogicalSize * Frame + Region(frame).Position;
         return mask.GetPixel((int)pixel.X, (int)pixel.Y).A >= .15f;
+    }
+}
+
+/// <summary>CPU copies of art textures. Unit atlases are VRAM-compressed (BPTC on Apple silicon): GetImage returns
+/// compressed blocks that cannot be read per pixel, so copies are decompressed once on the game thread. Picking
+/// masks keep only luminance and alpha, which halves the memory of a cached 1536x3072 atlas.</summary>
+internal static class ArtImages
+{
+    /// <summary>An uncompressed RGBA copy without mipmaps; null when the texture has no image.</summary>
+    public static Image? Readable(Texture2D texture)
+    {
+        var image = texture.GetImage();
+        if (image == null || image.IsEmpty()) return image;
+        if (image.IsCompressed()) image.Decompress();
+        if (image.HasMipmaps()) image.ClearMipmaps();
+        if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
+        return image;
+    }
+    /// <summary>A picking mask: GetPixel(..).A is the texture's alpha. Callers cache it per texture.</summary>
+    public static Image AlphaMask(Texture2D texture)
+    {
+        var image = Readable(texture) ?? Image.CreateEmpty(1, 1, false, Image.Format.La8);
+        if (!image.IsEmpty()) image.Convert(Image.Format.La8);
+        return image;
     }
 }

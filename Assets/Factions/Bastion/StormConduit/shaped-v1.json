@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "StormConduit",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    175.0,
+    175.0
+  ],
+  "groundPivot": [
+    87.375,
+    107.31460571289062
+  ],
+  "bodyRect": [
+    28.75,
+    47.5,
+    117.5,
+    92.75
+  ],
+  "anchors": {
+    "electrode": [
+      -2.1,
+      -56.34
+    ]
+  }
+}

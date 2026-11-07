@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qf71e7kkm62x"
-path="res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.ctex"
+path.bptc="res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.bptc.ctex"
+path.astc="res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Factions/Resonance/Tank/hull-atlas-v1.png"
-dest_files=["res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.ctex"]
+dest_files=["res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.bptc.ctex", "res://.godot/imported/hull-atlas-v1.png-40af51ec0066115c0639d9cdafdb5b79.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -37,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

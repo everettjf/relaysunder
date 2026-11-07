@@ -1,5 +1,9 @@
 # 坦克离线图集实验
 
+> 0.12.0 起全部单位图集以 384 像素（步兵静态 256、步兵动画 192）、32 方向重渲（`render_visual_library.py --frame-pixels 384
+> --infantry-pixels 256 --animation-pixels 192 --min-directions 32 --animations --device GPU`），导入为 VRAM 压缩；下文的
+> 16 方向、192 像素是历史记录。帧契约仍由每个 `atlas-v1.json` 声明，运行时与校验脚本按元数据读取。
+
 当前正在执行全资源彩色升级：材质由 `Assets/Factions/visual-style-v2.json` 统一定义，经 `tools/faction_visual_style.py` 转换 sRGB 到 Blender 线性颜色；红金、蓝白、紫绿涂装替代下文历史记录中的统一暖灰。`tools/refine_visual_models.py` 增补可编辑机械结构，`tools/render_visual_library.py` 按已有元数据批量渲染，保持方向数、枢轴和逻辑显示尺寸。候选资源可通过 `--output-root` 暂存，通过结构与实机检查后接入。当前状态和未完成项见 `docs/playtests/colorful-overhaul/README.md`。
 
 可编辑源模型由 `tools/render_faction_tanks.py` 创建；不使用下载的模型、运行时烘焙或 AI 图片编辑。当前三方各 16 朝向，底盘和炮塔分层，共 96 帧。

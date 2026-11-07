@@ -219,8 +219,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Artillery/hull-atlas-v1.png",
-   "sha256": "0605431d2327a2a4e64dd941a03ea4d6a3fe8ba34ab665e696cd3e0cb5c19dae",
-   "bytes": 404032,
+   "sha256": "3e977bf69a783bca19cca7bd563be02ed52a19a5a3905c02a027ab228bcdce4c",
+   "bytes": 2737113,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -234,8 +234,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Artillery/turret-atlas-v1.png",
-   "sha256": "5739b53327984fa3a6819925064bd32287bf5bc30f96736226d688e7a16ec35d",
-   "bytes": 256871,
+   "sha256": "4c87da257de98acb70b5c4b2c8ab7b6dcacbb2c68d42b4a25404455cf99e637d",
+   "bytes": 1757052,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -249,8 +249,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Atlas/body-atlas-v1.png",
-   "sha256": "2a10dc26eb9c94360b5b6811c6064ff262d48ebcdc2258db18a1146178de94b9",
-   "bytes": 866357,
+   "sha256": "009481cbc0b140612ed73b623cf9eeb745c19cfff1ee28a10e4c0273085d96a2",
+   "bytes": 2892831,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -265,8 +265,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Engineer/anim-atlas-v1.png",
-   "sha256": "b2d8dfb144da27f87ef91cc756d146c8d000b72f72bd0650223e36b2f0d0de20",
-   "bytes": 1218472,
+   "sha256": "87c2f8c11e0679a38807d632be104cf616ea41b6c736d34f8e635ffd43480c6f",
+   "bytes": 5220524,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Engineer/PROVENANCE.md",
@@ -278,8 +278,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Engineer/body-atlas-v1.png",
-   "sha256": "7f8f79a285a8c2dec67dd1e23ed85a8dfb69e384cfdd0c45b14ca36669faaa8a",
-   "bytes": 243178,
+   "sha256": "a3a31254c29530bb296cbcdc9bf3784ee56278c39870c8424479f2900054ffba",
+   "bytes": 813456,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Engineer/PROVENANCE.md",
@@ -307,8 +307,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Harvester/body-atlas-v1.png",
-   "sha256": "b4881c41e1fb4bd151e121ae472a52950bf6e7936928998e51b7916ca5211812",
-   "bytes": 408295,
+   "sha256": "f5687c469294b5b16c11eed4551469057da3bfe66b2377312fa71eaceb0a7450",
+   "bytes": 2752634,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -322,8 +322,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Hornet/body-atlas-v1.png",
-   "sha256": "3529336348c4051efd125883b8e2cbff50b8e3f1b64060358245f84376f041f8",
-   "bytes": 708172,
+   "sha256": "4f1e36ae09815c80bc7365515f6019af4dd9385e3cfc14f595c24e21ee74d95d",
+   "bytes": 2455166,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -337,8 +337,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Infantry/anim-atlas-v1.png",
-   "sha256": "e947ebee4b68220fee99a6c19a6eed8beeac9707b9000bb264a43f5465bc9d2d",
-   "bytes": 1223703,
+   "sha256": "72b3847c4ceafe35bc203fc6b513ced4fdd5f173bd67b5b696fc7a8924fbd687",
+   "bytes": 5273961,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Infantry/PROVENANCE.md",
@@ -350,8 +350,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Infantry/body-atlas-v1.png",
-   "sha256": "32bf843b0d79082b79dcddff04b596b498b84be1a751228bc21f14e52e527b6f",
-   "bytes": 243487,
+   "sha256": "9df509ce85a0e825840ee92980c207d085bcb37c527eed8fc04b27f47a2dc289",
+   "bytes": 814210,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Infantry/PROVENANCE.md",
@@ -361,8 +361,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Kestrel/body-atlas-v1.png",
-   "sha256": "80ea4b08f9fb78b7cae91745505d0eeba971667aa0c8de6ee7abde44895e2d85",
-   "bytes": 626560,
+   "sha256": "0589e05f73ea61edbfb55c29df9ef61a390c3bd9f8b869c17b5d3e603aef08d6",
+   "bytes": 2164003,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -377,8 +377,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Lifter/body-atlas-v1.png",
-   "sha256": "e4135c28617d31cddae9b10650fdfee88968f759f18e0b51510c63b9871e5547",
-   "bytes": 937282,
+   "sha256": "51889f6693f2a6212a4a92a9ed822080cb57d8f8b6e971e3a78311633c66dca1",
+   "bytes": 3144490,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -393,8 +393,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Marauder/body-atlas-v1.png",
-   "sha256": "d3f50c9958bb4c4c6ed42db65e42a8a64d95337dfaeba4890a868c334bca2f84",
-   "bytes": 774452,
+   "sha256": "5ea53243cd7a2d03f8e7638efd7623e808d4d50589cbb8130fd0a9b8be3e6719",
+   "bytes": 2638908,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -409,8 +409,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Medic/body-atlas-v1.png",
-   "sha256": "e377d6ef2a6c857b429ed3cd10b5a612a87376c7ecfc3a8501bec977628cd1fb",
-   "bytes": 375119,
+   "sha256": "d6253dae8b0033722bf8a5d58e8c6c40416d8447ab62583f3bf1d11d72d67975",
+   "bytes": 2537816,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -440,8 +440,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/PrismTank/body-atlas-v1.png",
-   "sha256": "1719abebf75d3778efa2cc21c0b0e7e7cf1721034e8f2205e14bdbbceb8fcda3",
-   "bytes": 352092,
+   "sha256": "0b5af4123fb69caaaefa400c595e32a30b394dddebaadf086f25bda6d0a5ec09",
+   "bytes": 2405854,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/PrismTank/PROVENANCE.md",
@@ -463,8 +463,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Rocket/anim-atlas-v1.png",
-   "sha256": "231cccde9aba3341bede3e4f2b2daaaeeac74b3b3ecc3f1a30d6735f72b65a0c",
-   "bytes": 1258979,
+   "sha256": "36368cfb8da2a86897ca8b7ce5e1d0b30ff2869f8a37d00d8e5c68dc6fb2d5a3",
+   "bytes": 5391363,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Rocket/PROVENANCE.md",
@@ -476,8 +476,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Rocket/body-atlas-v1.png",
-   "sha256": "7488b3c9f9aae26c05a1a6f0d2ca86436de9506b79082698992d7b62dd052bc2",
-   "bytes": 248657,
+   "sha256": "aed7a4428373c1934e6473710a766b59cfe5875d35be198e34838cc023115dce",
+   "bytes": 831840,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Bastion/Rocket/PROVENANCE.md",
@@ -519,8 +519,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Skyhammer/body-atlas-v1.png",
-   "sha256": "210fb5e6a293ec32cd82bcf6027ee7b63c9c131e1716f9b894474a41ed95035f",
-   "bytes": 661858,
+   "sha256": "e2632373dfc4ac631fbc9e3434244947930ae7ec119d36bf9749bc9244c5d0f2",
+   "bytes": 2248852,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -535,8 +535,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Tank/hull-atlas-v1.png",
-   "sha256": "3a1614263d33b0b930fdd82946d409886b32e3c39b08f3db58ea232f9688f539",
-   "bytes": 414191,
+   "sha256": "f83130aadfd900004213a3ed0e1f6e6f9e3a2e522db8b0cdcc2a80d3488830cc",
+   "bytes": 2846186,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -551,8 +551,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Tank/turret-atlas-v1.png",
-   "sha256": "c2d7c43d92ed9b6247f9e2deb03ca691d7c21496dedb109a7348e76c7a35ec4d",
-   "bytes": 261803,
+   "sha256": "37a8aa55e4c9c4a3d81721536747f84e97b7b8587c19e565856a454b58e4b785",
+   "bytes": 1815854,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -567,8 +567,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Tidebreaker/body-atlas-v1.png",
-   "sha256": "81d80e0281f218dd05540c68d1bba18ec1f518c299d0867c753a8541328e29ac",
-   "bytes": 789243,
+   "sha256": "29ee8a732f634448c9aa3a084a4b3798a619a1630255b8996d7db2d65867c0bc",
+   "bytes": 2656896,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -583,8 +583,8 @@
   },
   {
    "path": "Assets/Factions/Bastion/Wisp/body-atlas-v1.png",
-   "sha256": "46a7e36143dd75c3f395b1011c55b07f9c7b47b45dd031f6308ba759515de580",
-   "bytes": 546739,
+   "sha256": "f393cc556f2fdec4cf9673697b026f57b0102fcb39176728a5846b80d56b0b59",
+   "bytes": 1919076,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -653,8 +653,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Artillery/hull-atlas-v1.png",
-   "sha256": "93bea65e92e3d1e8c551118856ffd5eac09f4fcccde396d3f7f43c29b0027a34",
-   "bytes": 318368,
+   "sha256": "8b1c351175221f94b12e4d7f31acb3dae7cac268d73dc9a985ff214eb35bcbb2",
+   "bytes": 2142265,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -668,8 +668,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Artillery/turret-atlas-v1.png",
-   "sha256": "a516685bdab22c8ef74dcbe5717c560b0bbbde8ff7dda1c1a7b0d55073905b82",
-   "bytes": 287443,
+   "sha256": "d8aab299d5d5149ab4f0103c028d3e056e836ae29a3378f3889079f74f4902ee",
+   "bytes": 1993038,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -683,8 +683,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Atlas/body-atlas-v1.png",
-   "sha256": "dfceb5898f82846b44cf99f260ec7adbe1a292b610054786721fec79769f0459",
-   "bytes": 760978,
+   "sha256": "34aac58149a15d12484f2ebb59f8855261e8006ba30fb113b0992a89a6209085",
+   "bytes": 2544814,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -699,8 +699,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Engineer/anim-atlas-v1.png",
-   "sha256": "05f72329be8a9762748b0803d0e16a6ae990f18bcd5f102deccd19079fae8d8a",
-   "bytes": 1201919,
+   "sha256": "e0529417d1851ddd0cba8b00e7bebe96bab0c532fdad1f43b6e96b9ca13d7b2f",
+   "bytes": 5192962,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Engineer/PROVENANCE.md",
@@ -712,8 +712,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Engineer/body-atlas-v1.png",
-   "sha256": "5b9aa5943070ab07b2024bedbaa4309687db374283940e927dccbb1d37a6b906",
-   "bytes": 240720,
+   "sha256": "d33311f647543ee6969b98963083ca3b56a185cd5d894fc0294b66866908e433",
+   "bytes": 806016,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Engineer/PROVENANCE.md",
@@ -725,8 +725,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Harvester/body-atlas-v1.png",
-   "sha256": "21f904a7c4edae8bc2b461cc00ad4cc524ac95c0828dd28b63eae9bfbb02494d",
-   "bytes": 364889,
+   "sha256": "c2b2e2f5e61d642d469309810ec71cefc7a0c294cb3bb02e972192aff19bb308",
+   "bytes": 2465997,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -740,8 +740,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Hornet/body-atlas-v1.png",
-   "sha256": "c21f9d4c324e615995400ef8b49d73303c809fad6543b0085cb047aa0c29f3ea",
-   "bytes": 574154,
+   "sha256": "09f106188f68551abd6e431ff88a0abbf8e9e527dd48fb76b0004edc82de96c9",
+   "bytes": 1996177,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -755,8 +755,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Infantry/anim-atlas-v1.png",
-   "sha256": "6547883f89ed5fdf3c8678928d3034c80fd414d622d53dc87208e5f1390b1aae",
-   "bytes": 1214323,
+   "sha256": "01da8d54785ea7f02a24cdf32789a798d8c47141fe381f4b5132326308b139b5",
+   "bytes": 5221983,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Infantry/PROVENANCE.md",
@@ -768,8 +768,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Infantry/body-atlas-v1.png",
-   "sha256": "8a2335675a167e89f1e678f56043d49379e45387ca329a52a36a117f8feaf2d9",
-   "bytes": 240344,
+   "sha256": "b740e62ac027493683775cb4a6f613b5f1deaec354a45e3707bdcff37c7da10c",
+   "bytes": 805618,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Infantry/PROVENANCE.md",
@@ -779,8 +779,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Kestrel/body-atlas-v1.png",
-   "sha256": "1b2135c0436cb3f5edc2b9a601c0fcefff6cee773f491ea431cf5d3e9eaa852b",
-   "bytes": 595527,
+   "sha256": "ee8e9c482485f12ab12235b1f956b3f2663d023831f253d91b6c8cdf8f0953ef",
+   "bytes": 2057841,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -795,8 +795,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Lifter/body-atlas-v1.png",
-   "sha256": "af270ffc6ebb200357a16fcceb361ab355af9ef3b2a259c2cc4f65147b633408",
-   "bytes": 731808,
+   "sha256": "62ef096fbe32bc34f3395538db119ce868abe8c26e7523609eeb17aabe144fcb",
+   "bytes": 2455654,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -811,8 +811,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Marauder/body-atlas-v1.png",
-   "sha256": "ead2ae0e27763287b806810b1fa7a348803422f4992695252fd971152349260c",
-   "bytes": 575916,
+   "sha256": "5ab4e489dbdd17bdfa7805d1a247fdc8612a81e40b86769d48ca7d0269d6d92e",
+   "bytes": 1990701,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -827,8 +827,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Medic/body-atlas-v1.png",
-   "sha256": "181d8c7cb2f8b252787a95629d2a752d4a31d4f6c88218b9f2d80a4a0d2dd159",
-   "bytes": 321806,
+   "sha256": "5d9387c91e72f1357230e6b18df2905f4d38a13b1789de9e221f4d7eb3f81515",
+   "bytes": 2184809,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -870,8 +870,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Rocket/anim-atlas-v1.png",
-   "sha256": "2934f4a19654e91c057757fbe67974f22d52bb58b7ef3e2e2a4f519a6f748e19",
-   "bytes": 1238003,
+   "sha256": "bc4204386a28d20ec663ad1183b4eedb6b1a959ccc521e30160a1a753c616e13",
+   "bytes": 5350634,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Rocket/PROVENANCE.md",
@@ -883,8 +883,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Rocket/body-atlas-v1.png",
-   "sha256": "f1016f5afa917e1667d0b2a1760eeec519b45f378bd41eb0399a51ec9c8d8a6f",
-   "bytes": 246259,
+   "sha256": "ebad92988fa4f3571f58bec5e63150ca51dd26bfe6c73f9268983b4d8944a408",
+   "bytes": 821755,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Resonance/Rocket/PROVENANCE.md",
@@ -926,8 +926,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Skyhammer/body-atlas-v1.png",
-   "sha256": "1fac4a0b8fcec6e8b34a053c8fd42261c8247e066e70b92616618701538956db",
-   "bytes": 640435,
+   "sha256": "93cda1ce8c12e8895641cafd640f17d04b2ab63e38c35c4e790443f356f2e279",
+   "bytes": 2189251,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -942,8 +942,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Tank/hull-atlas-v1.png",
-   "sha256": "f810ad39b3ddd8d75596d05a247bfdda4da0813a2eb78320963c599f2d82376f",
-   "bytes": 340996,
+   "sha256": "24249c46e7ae36fed9a7fdf1605fc7c625b3e91e224d192fda5102c739c4e999",
+   "bytes": 2372872,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -958,8 +958,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Tank/turret-atlas-v1.png",
-   "sha256": "5881d8f385a01037de76ada6717c1df813059760077a033f96592abe33609860",
-   "bytes": 223349,
+   "sha256": "fedc04c6e8e934f74475636f84a87bfac9a842d546ddd4db02497570bf9580df",
+   "bytes": 1599493,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -974,8 +974,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Tidebreaker/body-atlas-v1.png",
-   "sha256": "26b66631346459abf70eb6cf1f328e1ced3545bfcb5ede141af705fcd09f58e4",
-   "bytes": 812838,
+   "sha256": "8889c2dd3cdc4558a089bc0605dbc101aab2be2220ad0faa75322d68c4ecb0b7",
+   "bytes": 2758219,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -990,8 +990,8 @@
   },
   {
    "path": "Assets/Factions/Resonance/Wisp/body-atlas-v1.png",
-   "sha256": "a93c1ee1fc211248763df4a869ab7cd5ef06e99dd62adbf1a49ae601b401c654",
-   "bytes": 545323,
+   "sha256": "89e1109f4e875b68d7602f951bb4a65fc92fe93305482c8d39df05a6c226efcd",
+   "bytes": 1933066,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1058,8 +1058,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Artillery/hull-atlas-v1.png",
-   "sha256": "2c9621cbd38d724a93188aca3495297e5e6960fe5a481df8037a56ba62c27cfe",
-   "bytes": 363357,
+   "sha256": "f802a831db5999d57319c780efb4cb90068f0704ac5f3dec8359149e0958ae04",
+   "bytes": 2452125,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1073,8 +1073,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Artillery/turret-atlas-v1.png",
-   "sha256": "82c6336ee6ba6513c8d976f3eeeebe1e3d889b9b559a281b85c511f86b8725d4",
-   "bytes": 265087,
+   "sha256": "82f816623e14fafc834099283e0d215ae63ae77a87de97973cfd823d10dc31eb",
+   "bytes": 1824156,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1088,8 +1088,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Atlas/body-atlas-v1.png",
-   "sha256": "c7d49bd7c14a68a99d6484d4bc2e4a088de81dae3daaba5810576182fec82335",
-   "bytes": 781572,
+   "sha256": "4cb3d8fc350e7ed8c02d4f7100f1fa526bdaee4a18bfe8f1f3cde31376fd971c",
+   "bytes": 2636291,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1120,8 +1120,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Engineer/anim-atlas-v1.png",
-   "sha256": "1b536d56d3f952be91953ec518ac397967ba750cd9c0af21406b95cdb5215918",
-   "bytes": 1198291,
+   "sha256": "366f1f8a24b86f0dab13f11b3a648122fd7a6cd1b3cc509a305ac8a5b9057a94",
+   "bytes": 5177785,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Engineer/PROVENANCE.md",
@@ -1133,8 +1133,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Engineer/body-atlas-v1.png",
-   "sha256": "8220a4286fb6447641dd1067c08877d90861d61fd8715d2a9fa93bd6c9bfac71",
-   "bytes": 240486,
+   "sha256": "ac4cf71f08f9358c42ad2ea557a9e5b724c056540cdddcbcff5acb229c288476",
+   "bytes": 805948,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Engineer/PROVENANCE.md",
@@ -1146,8 +1146,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Harvester/body-atlas-v1.png",
-   "sha256": "e574baae1dcc7d381070217b742774a7bde34e8cabe48f9692f62b6f00379138",
-   "bytes": 379153,
+   "sha256": "3c37e2dd7e2d91e469148ac6244b007be0fa73804662dd9265b9af569fd9b782",
+   "bytes": 2561449,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1161,8 +1161,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Hornet/body-atlas-v1.png",
-   "sha256": "da15e6d742c0e54b8ea93312350ecd06c77371e7055725f3f767daca4040e15d",
-   "bytes": 597311,
+   "sha256": "0728e644ec3fcee9f088d250814dc6ceea27491e1869eb8ac6dca1f34c7f9b60",
+   "bytes": 2059603,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1176,8 +1176,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Infantry/anim-atlas-v1.png",
-   "sha256": "8f22f8fbaeaef3b1aa4d7b19586e99de1c7e3fbc962d6f8e53bb741314d79457",
-   "bytes": 1214656,
+   "sha256": "ce10f17c7f5da20502af996795ac2d34eb77b5f426f6c486c04a3c642b4fbf3a",
+   "bytes": 5204641,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Infantry/PROVENANCE.md",
@@ -1189,8 +1189,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Infantry/body-atlas-v1.png",
-   "sha256": "45d9d4c31e9c65981e2f99a4bdec8ed117280703592f9b756981baeeb5ff5ad9",
-   "bytes": 239947,
+   "sha256": "deb47eb4d5f0e77cbbab47921c96c6b144ea1f5a6bbb0fa911bb153ec0d230f8",
+   "bytes": 805811,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Infantry/PROVENANCE.md",
@@ -1200,8 +1200,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Kestrel/body-atlas-v1.png",
-   "sha256": "3215bda435bd8b36ed0cc36f676bfa49f9570bb2e3248cda82812e6427282ce3",
-   "bytes": 630994,
+   "sha256": "99058e2f5512f91094f89c33311a7e9ab5302e669405683e4405f6dffe1e28c0",
+   "bytes": 2155516,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1216,8 +1216,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Lifter/body-atlas-v1.png",
-   "sha256": "213f4739603de65c0befe7023d44b20db52df38c31395745c93a3d781eafb3c9",
-   "bytes": 897608,
+   "sha256": "27dea1afc5e5639da3cb2d3ca076fe46cbd74e3cb5c7750f4db8466e58aed177",
+   "bytes": 3020672,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1232,8 +1232,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Marauder/body-atlas-v1.png",
-   "sha256": "159bd41e976c8c74cb9dc27114950290cb50e21327704d45f291ced43c56368c",
-   "bytes": 651512,
+   "sha256": "1b4e8bc9bff4f52647a648cc36e2a54c0d0c01b0fa2683c9015f9b6bb58608ab",
+   "bytes": 2233067,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1248,8 +1248,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Medic/body-atlas-v1.png",
-   "sha256": "da468d36e810b8c99e68c8c31831ee987ef828a870fc25ba31cc3bdd0b2b3fb3",
-   "bytes": 337347,
+   "sha256": "6690645c049f59e3efeb6a2184b53201a05d34b2931a88586f287bfff61001eb",
+   "bytes": 2284959,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1291,8 +1291,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Rocket/anim-atlas-v1.png",
-   "sha256": "9a8f61958d28f01a746a624b27d8e02b51bec63cd9b26a9d647a6bbda082abbb",
-   "bytes": 1235825,
+   "sha256": "581fe3043083c6e208000e768c0f346009acc999cb902e36799d0ee0c137a43a",
+   "bytes": 5341400,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Rocket/PROVENANCE.md",
@@ -1304,8 +1304,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Rocket/body-atlas-v1.png",
-   "sha256": "72bf3eac2a70337777ec7583a87f6944e9c092a598709b5871a88d4bd879add0",
-   "bytes": 246250,
+   "sha256": "02123844ded13d814c44deabce446b6827b79785a0553cd9874a6b89559758ec",
+   "bytes": 822376,
    "type": "original Blender render",
    "evidence": [
     "Assets/Factions/Veil/Rocket/PROVENANCE.md",
@@ -1347,8 +1347,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Skyhammer/body-atlas-v1.png",
-   "sha256": "c6e20bd910d1f8b3aba4860be5ab309eeca8b1a9eb7cd8e888a3a49cdb825f39",
-   "bytes": 656732,
+   "sha256": "1d6c40ab8f47a7e869ec1ace3487bcf6b2f68dac8e25cb43ab0c60d86febd445",
+   "bytes": 2240417,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1363,8 +1363,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Tank/hull-atlas-v1.png",
-   "sha256": "487c5f0322fa19bf2600ee341d78f83a967165ea96cb964e091ddf38e821cfb4",
-   "bytes": 388821,
+   "sha256": "a9f8cf0105ed16eab21fe94b1d213c618bb14dcb318721d5886bc7012075b9f0",
+   "bytes": 2710382,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1379,8 +1379,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Tank/turret-atlas-v1.png",
-   "sha256": "09b4ecef9e449664c47cfec8ea0160f4f6abc94265e633cf8892c0f0b22c01c0",
-   "bytes": 235269,
+   "sha256": "78aab0dca62b877770bea7813000d9b0a17bff7968bc358c81c59a2db8ec59f3",
+   "bytes": 1641702,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1395,8 +1395,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Tidebreaker/body-atlas-v1.png",
-   "sha256": "71305bce5b52e16929faa91b6224c6e535316bb53caa287683d8f53c0d7b0eb4",
-   "bytes": 738276,
+   "sha256": "ef73a776647819482d0af270afeec4fa5e45d108063145a9eac02d6a7d019281",
+   "bytes": 2489064,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1411,8 +1411,8 @@
   },
   {
    "path": "Assets/Factions/Veil/Wisp/body-atlas-v1.png",
-   "sha256": "d813dbb47d1c93697eb58782ed81c9a54b56cb0bc0f97b2e42bcd5b809d9d26f",
-   "bytes": 555465,
+   "sha256": "8e06cf794097b51e25c924fd9418e62d0a7612fa833e0dd6e1eec47cd35297b0",
+   "bytes": 1941402,
    "type": "original mesh rendered offline with Blender",
    "evidence": [
     "tools/render_faction_tanks.py",
@@ -1986,8 +1986,8 @@
   },
   {
    "path": "Assets/Previews/map-13-spawn.png",
-   "sha256": "197eb39a9f8336854701e330b3c9a2e19ca25d56b877bf0971b750022e08cf4b",
-   "bytes": 376730,
+   "sha256": "1fcc69ae4f28dfcb2c47b7db708a55493eb54d07e2561cea4caf49efc60de731",
+   "bytes": 375987,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2022,8 +2022,8 @@
   },
   {
    "path": "Assets/Previews/map-14-spawn.png",
-   "sha256": "146df85f7eb86cbe8055149e483efd93ba9d7f878902e3ddfa3cd4cb196569d9",
-   "bytes": 343205,
+   "sha256": "9a492222e9e1f528750db53fcc96047e6cdb2467da383389f3a013ddb055fc48",
+   "bytes": 342636,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2058,8 +2058,8 @@
   },
   {
    "path": "Assets/Previews/map-15-spawn.png",
-   "sha256": "c14824f26b85369038aa619b1cb4f0a94442487f485f5d550cf0062fb346e186",
-   "bytes": 374424,
+   "sha256": "e4e2702b96ff46955f42e82ec11c4f6b4905e201316c61fd7b563ffa0eb5e36b",
+   "bytes": 373389,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2082,8 +2082,8 @@
   },
   {
    "path": "Assets/Previews/map-16-landmark.png",
-   "sha256": "088a7840bf8e1f70d2f7b0d3ba2504eb527a14ade7ef09a27b271d25e589fe9f",
-   "bytes": 498347,
+   "sha256": "a65216e078d1549c5708062dbbe5c332da932305a6b22abaf64acef4a2c84117",
+   "bytes": 498047,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2094,8 +2094,8 @@
   },
   {
    "path": "Assets/Previews/map-16-spawn.png",
-   "sha256": "9a4e9d175cd21289040efabeb5c0622c94dd4271f588cd72dcafb45d8bea61ce",
-   "bytes": 387453,
+   "sha256": "24f1e17753cc899c4033c291eae85139f518ad5aa5eb06569912cea104a2a95a",
+   "bytes": 386997,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2118,8 +2118,8 @@
   },
   {
    "path": "Assets/Previews/map-17-landmark.png",
-   "sha256": "d8dbf39c5f3995d67f942ee2aeec579663699f751ad9373f4c27ac3e373b7884",
-   "bytes": 477518,
+   "sha256": "def40af5fc3189ef83adc2714724a863e3bd1110e7cd0c4c230fd08a283d4ba8",
+   "bytes": 477534,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2130,8 +2130,8 @@
   },
   {
    "path": "Assets/Previews/map-17-spawn.png",
-   "sha256": "0c5e51ddcc52878d5b7637bbbb6f125af9e8189acfc0d2e933c6e6a6c83d1f4f",
-   "bytes": 387681,
+   "sha256": "550877236adfbe127d634de8ce2f712d64bc9434dce4a03381965c5acae7e75f",
+   "bytes": 387492,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2166,8 +2166,8 @@
   },
   {
    "path": "Assets/Previews/map-18-spawn.png",
-   "sha256": "c24b04f74ac6a7645c4416443d45cf3cee1c47f840549244fda6eee743aecf61",
-   "bytes": 356158,
+   "sha256": "8c4fe189b36b52910fef97d4ccfef48a294eea332336ccc874a95ecea3eceb2c",
+   "bytes": 355647,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2202,8 +2202,8 @@
   },
   {
    "path": "Assets/Previews/map-19-spawn.png",
-   "sha256": "600f003ee14e3b57e7d05c8957e2af42e3cdfd728fd32acde8585256642c7ec3",
-   "bytes": 369168,
+   "sha256": "7f87355dc12a1dfc76b1f747a0e812632446d8a3d5459e150b8170201bb22a72",
+   "bytes": 368449,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2238,8 +2238,8 @@
   },
   {
    "path": "Assets/Previews/map-20-spawn.png",
-   "sha256": "41ebd0bfb96d9fe8aa7261a0453b74faf7e07208a817d84be618122f6daed0ef",
-   "bytes": 289134,
+   "sha256": "b6076358da16e413556e8a2487694ec9d9e4b21376d84b736dfb5c4dd9669f0b",
+   "bytes": 289297,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2274,8 +2274,8 @@
   },
   {
    "path": "Assets/Previews/map-21-spawn.png",
-   "sha256": "3f7aaf1b7660c792481a53e6b81a0e2db13ea54bf6e319e90ffe1a5b27da0a7c",
-   "bytes": 329814,
+   "sha256": "2d36a29106e227f3437969a033177a932a043544d568eda1453942478dcfe4af",
+   "bytes": 329623,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2310,8 +2310,8 @@
   },
   {
    "path": "Assets/Previews/map-22-spawn.png",
-   "sha256": "62ec600851524313bda264f3bc3a26f006868cd4c88ea2bf402721bc790c25a0",
-   "bytes": 355504,
+   "sha256": "feeda6f0ec0512ef0c8bd3715b1fc2443bda4c3548170e3a1096b0e39d1d4ac1",
+   "bytes": 355345,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2334,8 +2334,8 @@
   },
   {
    "path": "Assets/Previews/map-23-landmark.png",
-   "sha256": "c3bc49ae1cd516fa1a212a4710b312ff436c17d2b2fa1723f51ad0ce30e824fc",
-   "bytes": 502921,
+   "sha256": "81c5c245b3e16f928dd0c4ea5e28958bc0c45c262f80a433fd6efb4929aed722",
+   "bytes": 502826,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2346,8 +2346,8 @@
   },
   {
    "path": "Assets/Previews/map-23-spawn.png",
-   "sha256": "6700d4d99908fb41c14b4a7ad3e39ffaa6f75a3b319f988ad3cfe24d1f41db04",
-   "bytes": 372458,
+   "sha256": "243ae429ef7efba9753cb28a6480ac6665fcd5a5c9425e5b6178abd778699dbd",
+   "bytes": 372068,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2382,8 +2382,8 @@
   },
   {
    "path": "Assets/Previews/map-24-spawn.png",
-   "sha256": "77a7ccac6a3f249e840fcdcee8f1e4747795ce53fdb061818975b44d350d8c7f",
-   "bytes": 331805,
+   "sha256": "d8956a8a6d0970458d29352157ae1892f23343171f266a7629092c8f8a6ab4f9",
+   "bytes": 331784,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2418,8 +2418,8 @@
   },
   {
    "path": "Assets/Previews/map-25-spawn.png",
-   "sha256": "1e536b0d3cbe30e28c83a1d3bdb958346605c48acb48d1590e1a246f854fa0ef",
-   "bytes": 345266,
+   "sha256": "80e873a27d84ab1816d98be1b2cd3402e606a67b5ffbd75264c4cd9f5bfa16cf",
+   "bytes": 345196,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2454,8 +2454,8 @@
   },
   {
    "path": "Assets/Previews/map-26-spawn.png",
-   "sha256": "9df1c9a9d32c7985b6862b4498bd872cf7de7bde34d57e57823aa38263330dbf",
-   "bytes": 330800,
+   "sha256": "e1579f3fcfd7e49e4ff8e999409a57c90498d1541a85918b23e6d376a8e23395",
+   "bytes": 330657,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2490,8 +2490,8 @@
   },
   {
    "path": "Assets/Previews/map-27-spawn.png",
-   "sha256": "d94b1387304a985cfb7db0072017e1372bbc941f7145d6bc1c338fd757833837",
-   "bytes": 306604,
+   "sha256": "33dbc75f00d83b8f545d4d1c95d6f4d755bf34bc7c14e3e02ce0900b64cd8d4a",
+   "bytes": 306002,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2526,8 +2526,8 @@
   },
   {
    "path": "Assets/Previews/map-28-spawn.png",
-   "sha256": "420fb5b0b03cbac421234d2d906178abc1608c0d9438d34c0f2e37f6734d8595",
-   "bytes": 368589,
+   "sha256": "7d94b0fa367264a956b34b05530d49f730b048b6f894b7d6d61368ad7e4eb81b",
+   "bytes": 368406,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2550,8 +2550,8 @@
   },
   {
    "path": "Assets/Previews/map-29-landmark.png",
-   "sha256": "2d68bec72d88ab306dbed43f93fef4813dc3577f71d6655d42d59390b618299a",
-   "bytes": 507448,
+   "sha256": "ca43d4fd1324001e6d26b3b6cd0f94b442607cd0f1173923c01998c79ff5e6ad",
+   "bytes": 507055,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2562,8 +2562,8 @@
   },
   {
    "path": "Assets/Previews/map-29-spawn.png",
-   "sha256": "746e0b22acce49849f8d81286eb73aedfb9efa03d50b14c74cde1bbdf94a9157",
-   "bytes": 328672,
+   "sha256": "7fddb341883dbec901a77099c7d0d261e26812505b9ed46bb06e0d45980c1ba9",
+   "bytes": 328409,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2586,8 +2586,8 @@
   },
   {
    "path": "Assets/Previews/map-30-landmark.png",
-   "sha256": "92dc8e79f93584c4ac62145b3dd0463112e26a1202511f6126eaa5cbce2b3903",
-   "bytes": 455827,
+   "sha256": "91ebd662359a5eb7470d5c2039866919479c70c210607037ebbf3453254db03f",
+   "bytes": 455902,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2598,8 +2598,8 @@
   },
   {
    "path": "Assets/Previews/map-30-spawn.png",
-   "sha256": "10f0387e294ecc284d2066017b46a7c67b496380b732fffe7a01d8c80b967586",
-   "bytes": 371080,
+   "sha256": "d4c1f4023e1a4681ab99f6db94a2332e95c7d964fd242fcae0461e7508f6ad85",
+   "bytes": 370842,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2622,8 +2622,8 @@
   },
   {
    "path": "Assets/Previews/map-31-landmark.png",
-   "sha256": "a2df91c98d70119a29010cfb52ee13ef2c039ceae2a5db9b294a19c7ec8f54e7",
-   "bytes": 461220,
+   "sha256": "4610ae89b9542e7880a925000c30b7b5a10baa90d07f5a6d11c72ee9f5eb8b64",
+   "bytes": 461290,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2634,8 +2634,8 @@
   },
   {
    "path": "Assets/Previews/map-31-spawn.png",
-   "sha256": "a1f05c9577682ba65857c6f003c6e61104ec93390754176d089baa29bc3d5b69",
-   "bytes": 384642,
+   "sha256": "33aa8be51faf086fe3479b2b956518146f7f8914d0bc6ad907f08a83497b1827",
+   "bytes": 384193,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2670,8 +2670,8 @@
   },
   {
    "path": "Assets/Previews/map-32-spawn.png",
-   "sha256": "0b371c3eed21f65f31081a01ac1d7cf033f0c0b46618348f50906097d0828c73",
-   "bytes": 313742,
+   "sha256": "dba6b3f137be2dbaf31f870dab363c901ea084142ebdc60423d315ca4b8e176a",
+   "bytes": 313014,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2682,8 +2682,8 @@
   },
   {
    "path": "Assets/Previews/map-33-center.png",
-   "sha256": "fb53551758fbb85ef16f6bd90f80503d47e917344b7b8a5eb1904e7b5f9cca6b",
-   "bytes": 461817,
+   "sha256": "bfad3adf88b32697a4b6c564ff77e43780c38a6ddd0bf35f48571575a62f706e",
+   "bytes": 461262,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2706,8 +2706,8 @@
   },
   {
    "path": "Assets/Previews/map-33-spawn.png",
-   "sha256": "222b80e338134e0a4c78e3cb333edd8f9ee556736c549606d4e1a29e1a12d03d",
-   "bytes": 393168,
+   "sha256": "2c458438cbe720c57478efd3c90a5c1af487a59817fa743a687923a7462e4f44",
+   "bytes": 392031,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2742,8 +2742,8 @@
   },
   {
    "path": "Assets/Previews/map-34-spawn.png",
-   "sha256": "c8a63a2b4cd2378c52731cffa1d2ded8c60d1596d2a3872b1f649379a6df18a7",
-   "bytes": 367275,
+   "sha256": "16e8e2daa6b4ec04b45132748c4e2d725b7b7aa4170e3bded78809a7b295f550",
+   "bytes": 366792,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2778,8 +2778,8 @@
   },
   {
    "path": "Assets/Previews/map-35-spawn.png",
-   "sha256": "595e4e84c695ca98999cfd78fd587ff92736aa3794c2d40e38d837ed49b1caef",
-   "bytes": 361132,
+   "sha256": "90fb10af629422dc377e61adc2b4d31fce399b26b5c71c73092ab0521a9375ba",
+   "bytes": 360939,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2814,8 +2814,8 @@
   },
   {
    "path": "Assets/Previews/map-36-spawn.png",
-   "sha256": "48997bbc326166480e3de1079aece2923c6b204f11aad11bcbdc7bdf0bc5901e",
-   "bytes": 413465,
+   "sha256": "981257f477403565077bea72d7fd5b52a1e7be26a7adeedf9e4a1608b2667457",
+   "bytes": 412395,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2850,8 +2850,8 @@
   },
   {
    "path": "Assets/Previews/map-37-spawn.png",
-   "sha256": "1619715952853d3487156ef10d05995c59de07a3751c6a56eb54e2963d544b63",
-   "bytes": 414391,
+   "sha256": "8e30d578821cf96e21a30879134a091016622136bb2ae85eeb9d7f1dde62dd82",
+   "bytes": 414010,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2886,8 +2886,8 @@
   },
   {
    "path": "Assets/Previews/map-38-spawn.png",
-   "sha256": "cb8386ea7c681ca5e2ff74095c0f4883e70ed7487b2a6771b3ffccac08aeea1a",
-   "bytes": 386761,
+   "sha256": "4b8a47f5af837165aba42650fd3d59e28518d6637d2dd97db53005ebf4650b1d",
+   "bytes": 386295,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2922,8 +2922,8 @@
   },
   {
    "path": "Assets/Previews/map-39-spawn.png",
-   "sha256": "6cdd4f3e32395730d85fd66f0523fc7c46f797fb9eef624c563ee67f2966d81b",
-   "bytes": 397820,
+   "sha256": "ceda610965b632518a5f11db33e0a3192102fbfee52f1d11394daf1eac0af9b3",
+   "bytes": 397171,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2958,8 +2958,8 @@
   },
   {
    "path": "Assets/Previews/map-40-spawn.png",
-   "sha256": "dd2dd6889d4c46d85fda369badcdc052e1099ba8d3d691a5d8302a475c8ee044",
-   "bytes": 363903,
+   "sha256": "54dbb58733226c457281dad96f1b31cfaeb851b16365bae5ad224b68b809f792",
+   "bytes": 364105,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -2994,8 +2994,8 @@
   },
   {
    "path": "Assets/Previews/map-41-spawn.png",
-   "sha256": "8918c6d42fdf0ff7cda743beaeb24fa28bdc71d8ef880f047fcaed42e8cf0314",
-   "bytes": 346393,
+   "sha256": "aaafbc81e8579f0bac488cfcd7aba005d5cef41b6ff7b9910bb7dbbe7ae38592",
+   "bytes": 345691,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3030,8 +3030,8 @@
   },
   {
    "path": "Assets/Previews/map-42-spawn.png",
-   "sha256": "9bfacdb4af0c7924bd066f9771cd02795fe45de7bffa50bd1f2aa275abfc859a",
-   "bytes": 362917,
+   "sha256": "44450d1265a871efb6e501d8c14639c9648d8e72b3ac7b9cd153d7ab8c1e46b0",
+   "bytes": 362689,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3054,8 +3054,8 @@
   },
   {
    "path": "Assets/Previews/map-43-landmark.png",
-   "sha256": "c436585924b20820ac16764f47f7ddae32063b77de046eff17007ae2142f6556",
-   "bytes": 539170,
+   "sha256": "51ec6ba3081919080dd063162d2a7c3a2dcc177d5be1db6e28c1a40e84f8081a",
+   "bytes": 539169,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3066,8 +3066,8 @@
   },
   {
    "path": "Assets/Previews/map-43-spawn.png",
-   "sha256": "35dfc37de259082c4626be449d7a64e45c4602861a8085a2aa8a6c6f63b8f20e",
-   "bytes": 386104,
+   "sha256": "aa05bf93f286540b77e76d8181c357c55d0095da317aec445430f0ad49b11979",
+   "bytes": 385789,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3078,8 +3078,8 @@
   },
   {
    "path": "Assets/Previews/map-44-center.png",
-   "sha256": "df3f36dbf31bbfd133930770ec9b8a219d8d007f0765ff5219253c85e617f1a9",
-   "bytes": 436032,
+   "sha256": "461c3106783617ed11015a523515aaeed061aeabc9acd31518d8fbbd7facbcf5",
+   "bytes": 435519,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3102,8 +3102,8 @@
   },
   {
    "path": "Assets/Previews/map-44-spawn.png",
-   "sha256": "5e3ea1d2eddb4c63b48481962e2a64e97815ffd133ef22068a815d63aeff9808",
-   "bytes": 369723,
+   "sha256": "90e5103bda1a5f05927f18b443cfed283400c5502e8f24ec29f05fa2e46b60e7",
+   "bytes": 369289,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3138,8 +3138,8 @@
   },
   {
    "path": "Assets/Previews/map-45-spawn.png",
-   "sha256": "be5e2f8850ffbe7d8baf497f0f0c38baa48215f3789d3c2e902c541081bedbf6",
-   "bytes": 372434,
+   "sha256": "ed7c7b35178170fb8b22a00b0ac70696532045a257911229db02b03820704bac",
+   "bytes": 371943,
    "type": "original in-engine battle capture",
    "evidence": [
     "Assets/Previews/PROVENANCE.md",
@@ -3496,6 +3496,318 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Resonance/DroneBay/shaped-v1.json",
     "Assets/Factions/Resonance/DroneBay/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Aegis/shaped-v1.png",
+   "sha256": "310db2bcf498acaca2412c829a6b9621ec959ab691b75f77f37170f866e73095",
+   "bytes": 69171,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Aegis/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Aegis/shaped-v1.json",
+    "Assets/Factions/Bastion/Aegis/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Base/shaped-v1.png",
+   "sha256": "8661fc9439fb89effdee367c341d49f120239c0515d07eb5d825b4c3c9b3458a",
+   "bytes": 402028,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Base/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Base/shaped-v1.json",
+    "Assets/Factions/Bastion/Base/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/FieldEmitter/shaped-v1.png",
+   "sha256": "270d528ef4fdbbc2095800ccadeb986b8e7f0c4cdfcc73ab6bbbc31408a5711a",
+   "bytes": 94076,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/FieldEmitter/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/FieldEmitter/shaped-v1.json",
+    "Assets/Factions/Bastion/FieldEmitter/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/PhotonArray/shaped-v1.png",
+   "sha256": "7655033edb59974169b72d83643d6fb8ffbae3fcfaa57518b1448d5d81aa6537",
+   "bytes": 221547,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/PhotonArray/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/PhotonArray/shaped-v1.json",
+    "Assets/Factions/Bastion/PhotonArray/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Radar/shaped-v1.png",
+   "sha256": "b5df5c59a2f4f735c474bf9737c0343aafca242960b651de755af222e7bd11d9",
+   "bytes": 189936,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Radar/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Radar/shaped-v1.json",
+    "Assets/Factions/Bastion/Radar/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Sentinel/shaped-v1.png",
+   "sha256": "13d4c723b5cdd365acafda35fe7635242219a3069a04b53ba2d33fc636de1d7c",
+   "bytes": 105854,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Sentinel/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Sentinel/shaped-v1.json",
+    "Assets/Factions/Bastion/Sentinel/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/StormConduit/shaped-v1.png",
+   "sha256": "21173d5eb4cd88b5721e4a2a374ed5eb54f44405719618a6340126f4f6849c70",
+   "bytes": 341122,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/StormConduit/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/StormConduit/shaped-v1.json",
+    "Assets/Factions/Bastion/StormConduit/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Turret/shaped-v1.png",
+   "sha256": "620ea776d0a9bbbeea7de8f72dfa1460913ff2410c6cbf78315a503fa1620fa2",
+   "bytes": 56041,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Turret/shaped-v1.json",
+    "Assets/Factions/Bastion/Turret/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Turret/Head/body-atlas-v1.png",
+   "sha256": "c17185dcde184bb6e89ee2263b95cf578caa5a967c0446f541a291dd16737b3a",
+   "bytes": 1030472,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Bastion/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Bastion/Turret/Head/atlas-v1.json",
+    "Assets/Factions/Bastion/Turret/Source/turret-head-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Aegis/shaped-v1.png",
+   "sha256": "cc262ef957cada33b0ef27f1e7dd61b5208557044d961ab263587488a2070cd8",
+   "bytes": 65793,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Aegis/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Aegis/shaped-v1.json",
+    "Assets/Factions/Resonance/Aegis/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Base/shaped-v1.png",
+   "sha256": "541bbaf14fe54e9e2b45d27c3a91d18e2ab8a9a4106bf1ca5e590a8a616d420a",
+   "bytes": 324107,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Base/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Base/shaped-v1.json",
+    "Assets/Factions/Resonance/Base/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/PhotonArray/shaped-v1.png",
+   "sha256": "542bfb3ea5226aa3476c62981a58124b70d384c9a6a3f0f15e7174a605d19cc4",
+   "bytes": 214183,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/PhotonArray/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/PhotonArray/shaped-v1.json",
+    "Assets/Factions/Resonance/PhotonArray/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Radar/shaped-v1.png",
+   "sha256": "54f32cb8f8bd7c85f54c8fd561fddfd7b99db98ac6c9398c31f1924aa07c8559",
+   "bytes": 184136,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Radar/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Radar/shaped-v1.json",
+    "Assets/Factions/Resonance/Radar/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Sentinel/shaped-v1.png",
+   "sha256": "7f3aed4dbb592a76cfdfa88f3e6927e104b422ba1fb71d6a013094f7420ac8b9",
+   "bytes": 100509,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Sentinel/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Sentinel/shaped-v1.json",
+    "Assets/Factions/Resonance/Sentinel/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/SignalSpire/shaped-v1.png",
+   "sha256": "bd5ae61ca82b3b039b3e8a1ac3fc8a7d7cc2ff8a5ab5019f670bc2c46b166c3e",
+   "bytes": 309810,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/SignalSpire/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/SignalSpire/shaped-v1.json",
+    "Assets/Factions/Resonance/SignalSpire/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Turret/shaped-v1.png",
+   "sha256": "2a4b7523e372168317498fab600e8fe9461e79f3406d0154e83815e6f0e1ed33",
+   "bytes": 56519,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Turret/shaped-v1.json",
+    "Assets/Factions/Resonance/Turret/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Turret/Head/body-atlas-v1.png",
+   "sha256": "cf47ab997d740b07075788e711fdd7cd3a130f630a1ba2920ba4edb698c2aaf8",
+   "bytes": 888810,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Resonance/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Resonance/Turret/Head/atlas-v1.json",
+    "Assets/Factions/Resonance/Turret/Source/turret-head-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Aegis/shaped-v1.png",
+   "sha256": "9671dff02085b6bcfa46517bb0d9de2443b37001587eb619c9ca3b982327ed68",
+   "bytes": 64507,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Aegis/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Aegis/shaped-v1.json",
+    "Assets/Factions/Veil/Aegis/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Base/shaped-v1.png",
+   "sha256": "db4f978c055103918f85e3a41d6fc60f36b004a914e662d6bac55e4b75403724",
+   "bytes": 320638,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Base/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Base/shaped-v1.json",
+    "Assets/Factions/Veil/Base/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/ChronoChamber/shaped-v1.png",
+   "sha256": "42c8b152c566951983baeda24a1065f18b9fd38a3cf214320f031fd2849fb356",
+   "bytes": 276485,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/ChronoChamber/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/ChronoChamber/shaped-v1.json",
+    "Assets/Factions/Veil/ChronoChamber/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/MissileSilo/shaped-v1.png",
+   "sha256": "7b5f439ab182f5eb4c636a025ed69bb6a0dd74486cb511987118d5565234cb3c",
+   "bytes": 287296,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/MissileSilo/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/MissileSilo/shaped-v1.json",
+    "Assets/Factions/Veil/MissileSilo/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/PhotonArray/shaped-v1.png",
+   "sha256": "8d82d87df2872a545ab7f94a95e45ef0aade60bec8705b0efbe9156d0420cd14",
+   "bytes": 214635,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/PhotonArray/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/PhotonArray/shaped-v1.json",
+    "Assets/Factions/Veil/PhotonArray/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Radar/shaped-v1.png",
+   "sha256": "e0bc8de1a6a6c3e173c8a6120301a4d7cc552f045b8657bde2bf086574934181",
+   "bytes": 178880,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Radar/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Radar/shaped-v1.json",
+    "Assets/Factions/Veil/Radar/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Sentinel/shaped-v1.png",
+   "sha256": "c65a1bead130c213fbb466572b8d90fd714ff3778763ff82c987d49aa587db44",
+   "bytes": 111274,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Sentinel/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Sentinel/shaped-v1.json",
+    "Assets/Factions/Veil/Sentinel/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Turret/shaped-v1.png",
+   "sha256": "f3977dfed24a6adb5bcc66d3d837c96631939b2c9d35a7e00f5674a1648d9ad2",
+   "bytes": 53461,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Turret/shaped-v1.json",
+    "Assets/Factions/Veil/Turret/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Turret/Head/body-atlas-v1.png",
+   "sha256": "89b454764115bb3a8a3448db73d5de22880d50f89ab2246d6f41f79849479e99",
+   "bytes": 960577,
+   "type": "original Blender render",
+   "evidence": [
+    "Assets/Factions/Veil/Turret/PROVENANCE.md",
+    "tools/render_faction_buildings.py",
+    "Assets/Factions/Veil/Turret/Head/atlas-v1.json",
+    "Assets/Factions/Veil/Turret/Source/turret-head-source-v1.blend"
    ]
   }
  ]

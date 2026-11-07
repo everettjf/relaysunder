@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Radar",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    -0.5,
+    -0.5
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    135.0,
+    135.0
+  ],
+  "groundPivot": [
+    67.5,
+    82.74522399902344
+  ],
+  "bodyRect": [
+    30.0,
+    38.25,
+    75.25,
+    65.5
+  ],
+  "anchors": {
+    "beacon": [
+      -5.26,
+      -30.61
+    ]
+  }
+}

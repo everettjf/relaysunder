@@ -58,7 +58,7 @@ public partial class Main
         {
             DrawBuildingBody(unit,p,Colors.White);
             float amount=Mathf.Clamp(sim.NukeCharge(unit.Team)/Simulation.NukeChargeSeconds,0,1);
-            var well=p+new Vector2(0,-21);float height=6+26*amount;
+            var well=p+(ShapedAnchor(unit.Kind,unit.Faction,"well")??new Vector2(0,-21));float height=6+26*amount;
             var body=new Color("b8c1cb");var energy=new Color("ffd27a");
             DrawRect(new Rect2(well+new Vector2(-4,-height),new(8,height)),body);
             DrawLine(well+new Vector2(2,-height),well+new Vector2(2,0),body.Darkened(.25f),2,true);

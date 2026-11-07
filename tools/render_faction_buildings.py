@@ -1,7 +1,8 @@
-# render_faction_buildings.py — 用 Blender 按成形占地为三个阵营渲染生产建筑（车辆工厂、兵营、矿厂、电厂）。
+# render_faction_buildings.py — 用 Blender 按占地为三个阵营渲染建筑：生产建筑、核心基地、防御塔与超级武器。
 # 学习与使用：先读 FOOTPRINTS（与 Scripts/Core/Content.cs 的 ShapedFootprint 一致）与 G() 坐标换算，再读各建筑的 build_*。
 # 运行：/Applications/Blender.app/Contents/MacOS/Blender --background --python tools/render_faction_buildings.py -- --faction Bastion --kind Factory
-# 输出：Assets/Factions/<阵营>/<建筑>/shaped-v1.png 与 shaped-v1.json（逻辑像素尺寸与占地中心落点）；源 .blend 存于同目录 Source/。
+# 输出：Assets/Factions/<阵营>/<建筑>/shaped-v1.png 与 shaped-v1.json（逻辑像素尺寸、占地中心落点与运行时锚点）；
+#       炮塔另有 Head/ 下 32 方向的炮头图集（DirectionalAtlas 格式）；源 .blend 存于同目录 Source/。
 # 工具导航、依赖与副作用分类：tools/README.md；参与开发：CONTRIBUTING.md。
 
 """Render footprint-true production buildings for every faction.
@@ -28,7 +29,11 @@ from faction_visual_style import load_style
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
-parser.add_argument('--kind', choices=['Factory', 'Barracks', 'Refinery', 'PowerPlant', 'DroneBay'], required=True)
+KINDS = ['Factory', 'Barracks', 'Refinery', 'PowerPlant', 'DroneBay', 'Base', 'Turret', 'Sentinel', 'Aegis', 'PhotonArray',
+         'Radar', 'StormConduit', 'MissileSilo', 'SignalSpire', 'ChronoChamber', 'FieldEmitter']
+parser.add_argument('--kind', choices=KINDS, required=True)
+parser.add_argument('--device', choices=['CPU', 'GPU'], default='CPU', help='GPU renders with Metal on Apple silicon')
+parser.add_argument('--head-directions', type=int, default=32, help='turret only: headings in the rotating head atlas')
 parser.add_argument('--scale', type=float, default=4, help='rendered pixels per logical game pixel')
 parser.add_argument('--samples', type=int, default=64)
 parser.add_argument('--output-root', type=Path, help='stage assets outside the live asset tree')
@@ -50,7 +55,23 @@ FOOTPRINTS = {
     'Refinery': rectangle(-1, -1, 3, 2) + [(-1, 1)],
     'PowerPlant': rectangle(-1, -1, 2, 2),
     'DroneBay': rectangle(-1, -1, 3, 3),
+    # Kinds whose footprint did not change shape: the art now stands on exactly the cells they always blocked.
+    'Base': rectangle(-1, -1, 3, 3),
+    'StormConduit': rectangle(-1, -1, 3, 3),
+    'MissileSilo': rectangle(-1, -1, 3, 3),
+    'SignalSpire': rectangle(-1, -1, 3, 3),
+    'PhotonArray': [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)],
+    'ChronoChamber': [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)],
+    'Radar': rectangle(-1, -1, 2, 2),
+    'Turret': [(0, 0)],
+    'Sentinel': [(0, 0)],
+    'Aegis': [(0, 0)],
+    'FieldEmitter': [(0, 0)],
 }
+# Points the game draws live state at (muzzles, charge glows, the rising warhead), in game cell coordinates with
+# height in cells. Each builder records its own; metadata stores them as logical pixels from the ground pivot.
+ANCHORS = {}
+HEAD_PARTS = []  # turret only: objects of the rotating head, rendered as a separate direction atlas
 cells = FOOTPRINTS[args.kind]
 min_x = min(c[0] for c in cells) - .5; max_x = max(c[0] for c in cells) + .5
 min_y = min(c[1] for c in cells) - .5; max_y = max(c[1] for c in cells) + .5
@@ -395,7 +416,409 @@ def build_drone_bay():
     cylinder('Sensor dome', .0, -.9, top, top + .18, .22, armor, 28, .015, top=.1)
     vent_bank(-.6, .4, -1.3, -1.1, top, 2)
 
-{'DroneBay': build_drone_bay, 'Factory': build_factory, 'Barracks': build_barracks, 'Refinery': build_refinery, 'PowerPlant': build_power_plant}[args.kind]()
+# ---- Core, defences and superweapons -------------------------------------------------------------------------
+# These kinds kept their footprints when production halls changed shape, so their art can now stand on exactly the
+# cells they always blocked. Weapons, charge glows and the warhead are live state drawn by the game at ANCHORS.
+
+def storey(name, x0, x1, y0, y1, z0, z1, mat=None):
+    """An upper volume in the faction's wall treatment standing on a lower roof; returns its roof height."""
+    mat = mat or armor
+    mid = z0 + (z1 - z0) * .55
+    if F == 'Veil':
+        tapered(name, x0, x1, y0, y1, z0, z1, .08, mat)
+        box(name + ' roof', x0 + .1, x1 - .1, y0 + .1, y1 - .1, z1 - .01, z1 + .01, roofing, .0)
+        box(name + ' light strip', x0 + .08, x1 - .08, y1 - .045, y1 - .02, mid, mid + .03, light, .0)
+        box(name + ' side light', x1 - .045, x1 - .02, y0 + .08, y1 - .08, mid, mid + .03, light, .0)
+        return z1 + .01
+    if F == 'Resonance':
+        r = .12
+        box(name + ' core', x0 + r, x1 - r, y0, y1, z0, z1, mat, .03)
+        box(name + ' cross', x0, x1, y0 + r, y1 - r, z0, z1, mat, .03)
+        for cx in (x0 + r, x1 - r):
+            for cy in (y0 + r, y1 - r):
+                cylinder(name + ' corner', cx, cy, z0, z1, r, mat, 20)
+        box(name + ' band', x0 + .02, x1 - .02, y1 - .02, y1 + .02, mid, mid + .05, trim, .01)
+        box(name + ' band side', x1 - .02, x1 + .02, y0 + .02, y1 - .02, mid, mid + .05, trim, .01)
+        box(name + ' cap', x0 + .04, x1 - .04, y0 + .04, y1 - .04, z1, z1 + .04, roofing, .015)
+        return z1 + .04
+    box(name, x0, x1, y0, y1, z0, z1, mat, .04)
+    box(name + ' cornice', x0 - .03, x1 + .03, y0 - .03, y1 + .03, z1 - .07, z1 + .03, trim, .015)
+    box(name + ' roof', x0 + .02, x1 - .02, y0 + .02, y1 - .02, z1 - .01, z1 + .035, roofing, .0)
+    return z1 + .035
+
+def window_band(x0, x1, y0, y1, z0, z1):
+    """Glazing on both visible faces of a volume."""
+    box('Window band', x0 + .08, x1 - .08, y1 - .01, y1 + .012, z0, z1, glass, .0)
+    box('Side window band', x1 - .01, x1 + .012, y0 + .08, y1 - .08, z0, z1, glass, .0)
+
+def pedestal(name, radius, z0, z1, sides=8):
+    """The faction's pad under a single-cell defence."""
+    if F == 'Veil':
+        return cylinder(name, 0, 0, z0, z1, radius, armor, sides, .02, top=radius * .82)
+    if F == 'Resonance':
+        cylinder(name, 0, 0, z0, z1, radius, armor, 40, .02)
+        ring(name + ' rim', 0, 0, z1 - .02, radius, .025, trim)
+        return
+    cylinder(name, 0, 0, z0, z1, radius, armor, sides, .025)
+    for a in range(4):
+        ang = math.pi / 4 + a * math.pi / 2
+        box('Armour skirt', math.cos(ang) * radius * .82 - .07, math.cos(ang) * radius * .82 + .07,
+            math.sin(ang) * radius * .82 - .07, math.sin(ang) * radius * .82 + .07, z0, z1 * .8, panel, .015)
+
+def dish(name, x, y, z, radius, tilt, mat):
+    """A parabolic bowl open towards the camera, with a feed on three struts."""
+    import bmesh
+    mesh = bpy.data.meshes.new(name); bm = bmesh.new(); rings, segments = 8, 40
+    grid = [[bm.verts.new((radius * r / rings * math.cos(a * math.tau / segments), radius * r / rings * math.sin(a * math.tau / segments),
+             .42 * radius * (r / rings) ** 2)) for a in range(segments)] for r in range(1, rings + 1)]
+    centre_vert = bm.verts.new((0, 0, 0))
+    for a in range(segments): bm.faces.new((centre_vert, grid[0][a], grid[0][(a + 1) % segments]))
+    for r in range(rings - 1):
+        for a in range(segments): bm.faces.new((grid[r][a], grid[r + 1][a], grid[r + 1][(a + 1) % segments], grid[r][(a + 1) % segments]))
+    bm.to_mesh(mesh); bm.free()
+    obj = bpy.data.objects.new(name, mesh); bpy.context.collection.objects.link(obj)
+    finish(obj, name, mat)
+    shell = obj.modifiers.new('Dish shell', 'SOLIDIFY'); shell.thickness = .03
+    obj.location = G(x, y, z)
+    # Face the camera (Blender +X +Y) and tip up.
+    obj.rotation_euler = (math.radians(-tilt), math.radians(tilt), 0)
+    horn = cylinder(name + ' feed', 0, 0, 0, .12, .04, dark, 12)
+    horn.parent = obj; horn.location = (0, 0, radius * .62)
+    return obj
+
+def build_base():
+    foundation()
+    top = hall('Command podium', -1.3, 1.3, -1.3, 1.3, .55)
+    if F == 'Bastion':
+        for cx, cy in ((-1.08, -1.08), (1.08, -1.08), (-1.08, 1.08), (1.08, 1.08)):
+            cylinder('Corner bastion', cx, cy, .1, top + .3, .25, armor, 8, .02)
+            cylinder('Bastion cap', cx, cy, top + .3, top + .37, .29, trim, 8, .015)
+            lamp(cx, cy, top + .37, amber)
+        kt = storey('Command keep', -1.0, .42, -1.0, .42, top, top + .78)
+        window_band(-1.0, .42, -1.0, .42, top + .45, top + .58)
+        bt = storey('Command bridge', -.82, .2, -.82, .2, kt, kt + .3, panel)
+        window_band(-.82, .2, -.82, .2, kt + .1, kt + .22)
+        # Main battery on the podium's front corner: the core fires its own heavy gun.
+        box('Gun casemate', .55, 1.05, .55, 1.05, top, top + .26, panel, .03)
+        horizontal_cylinder('Core gun', .9, 1.62, .8, top + .15, .065, steel, 'x')
+        box('Gun mantlet', .98, 1.1, .7, .9, top + .06, top + .25, trim, .015)
+        cylinder('Mast', -.6, -.6, bt, bt + .95, .035, steel, 12)
+        dish('Search dish', -.6, -.6, bt + .95, .28, 30, trim)
+        for x in (-.2, .05):
+            cylinder('Antenna', x, -.75, bt, bt + .55, .015, steel, 8)
+        lamp(-.2, -.75, bt + .55, amber)
+        vent_bank(.55, 1.1, -1.1, -.6, top, 2)
+        cylinder('Pad', -.55, .85, top, top + .03, .3, apron, 32, .01)
+        ring('Pad ring', -.55, .85, top + .03, .26, .018, hazard)
+        ANCHORS['core'] = (-.3, -.3, bt)
+    elif F == 'Veil':
+        tapered('Command spire base', -1.0, .45, -1.0, .45, top, top + .95, .16, armor)
+        box('Spire glazing', -.85, .3, .25, .29, top + .45, top + .62, glass, .0)
+        box('Spire side glazing', .25, .29, -.85, .3, top + .45, top + .62, glass, .0)
+        box('Spire light', -.86, .31, .2, .23, top + .3, top + .33, light, .0)
+        st = top + .95
+        tapered('Command crown', -.72, .17, -.72, .17, st, st + .32, .12, panel)
+        cylinder('Sensor needle', -.28, -.28, st + .32, st + 1.15, .05, steel, 12, .005, top=.012)
+        lamp(-.28, -.28, st + 1.15, light)
+        cylinder('Sensor drum', .82, -.8, top, top + .3, .2, panel, 24, .015)
+        ring('Drum light', .82, -.8, top + .2, .2, .02, light)
+        box('Gun cradle', .55, 1.05, .6, 1.0, top, top + .2, panel, .02)
+        for dy in (-.07, .07):
+            horizontal_cylinder('Rail', .85, 1.55, .8 + dy, top + .14, .028, steel, 'x')
+        cylinder('Pad', -.55, .85, top, top + .03, .32, apron, 32, .01)
+        ring('Pad light', -.55, .85, top + .035, .28, .015, light)
+        ANCHORS['core'] = (-.28, -.28, st + .32)
+    else:
+        cylinder('Resonance dome base', -.3, -.3, top, top + .32, .82, panel, 48, .02)
+        cylinder('Resonance dome', -.3, -.3, top + .32, top + .92, .78, armor, 48, .02, top=.32)
+        for i, z in enumerate((top + .42, top + .62, top + .8)):
+            ring('Dome ring', -.3, -.3, z, .74 - i * .17, .03, light if i == 1 else trim)
+        cylinder('Crown', -.3, -.3, top + .92, top + 1.15, .3, trim, 32, .015, top=.12)
+        cylinder('Crown core', -.3, -.3, top + 1.15, top + 1.3, .1, light, 24, .005)
+        for cx, cy in ((-1.08, 1.0), (1.0, -1.08), (1.02, 1.02)):
+            cylinder('Pylon', cx, cy, top, top + .62, .1, armor, 20)
+            cylinder('Pylon cap', cx, cy, top + .62, top + .7, .14, light, 20, .01)
+        box('Lens cradle', .55, 1.05, .45, .85, top, top + .18, trim, .02)
+        horizontal_cylinder('Lens emitter', .85, 1.45, .65, top + .14, .05, dark, 'x')
+        ring('Lens ring', 1.3, .65, top + .14, .08, .02, light)
+        ANCHORS['core'] = (-.3, -.3, top + 1.3)
+
+def turret_head():
+    """The rotating gun, modelled with its barrel along game +X about the pivot (0, 0, pivot z). A single-cell
+    defence would read as a pebble at its footprint's size, so the head overhangs the pad the way a gun does."""
+    z = ANCHORS['head'][2]
+    before = set(bpy.data.objects)
+    if F == 'Veil':
+        tapered('Head housing', -.34, .26, -.24, .24, z, z + .26, .07, armor)
+        box('Head cap', -.26, .18, -.16, .16, z + .26, z + .285, roofing, .0)
+        for dy in (-.1, .1):
+            horizontal_cylinder('Rail', .12, 1.12, dy, z + .14, .036, steel, 'x')
+            box('Rail shroud', .12, .62, dy - .045, dy + .045, z + .07, z + .21, panel, .012)
+        box('Sensor', -.16, .02, -.26, -.22, z + .13, z + .2, light, .0)
+        box('Team stripe', -.3, .2, .225, .245, z + .17, z + .2, trim, .0)
+        muzzle = (1.12, 0, z + .14)
+    elif F == 'Resonance':
+        cylinder('Head housing', 0, 0, z, z + .22, .35, armor, 48, .025)
+        cylinder('Head crown', 0, 0, z + .22, z + .27, .26, roofing, 40, .015)
+        ring('Housing ring', 0, 0, z + .2, .33, .03, light)
+        box('Lens arm', .2, .65, -.08, .08, z + .06, z + .18, trim, .012)
+        horizontal_cylinder('Lens barrel', .58, 1.05, 0, z + .13, .05, dark, 'x')
+        bpy.ops.mesh.primitive_torus_add(major_radius=.12, minor_radius=.032, major_segments=32, minor_segments=8, location=G(.66, 0, z + .13))
+        lens = finish(bpy.context.object, 'Lens ring', light); lens.rotation_euler[0] = math.pi / 2
+        muzzle = (1.05, 0, z + .13)
+    else:
+        box('Head housing', -.4, .26, -.29, .29, z, z + .28, armor, .04)
+        box('Head roof', -.35, .21, -.24, .24, z + .28, z + .315, roofing, .0)
+        box('Side armour', -.36, .2, .28, .33, z + .03, z + .22, panel, .015)
+        box('Mantlet', .2, .38, -.15, .15, z + .04, z + .25, trim, .025)
+        horizontal_cylinder('Barrel', .36, 1.22, 0, z + .15, .062, steel, 'x')
+        horizontal_cylinder('Muzzle brake', 1.08, 1.22, 0, z + .15, .085, dark, 'x')
+        for dy in (-.15, .0, .15):
+            box('Vent', -.32, -.14, dy - .04, dy + .04, z + .315, z + .335, dark, .0)
+        muzzle = (1.22, 0, z + .15)
+    HEAD_PARTS.extend(o for o in bpy.data.objects if o not in before)
+    ANCHORS['muzzle'] = muzzle
+
+def build_turret():
+    foundation()
+    pedestal('Gun pedestal', .46, .1, .4)
+    ring('Traverse ring', 0, 0, .41, .33, .035, dark)
+    if F == 'Bastion':
+        for a in range(4):
+            ang = a * math.pi / 2
+            box('Ammo locker', math.cos(ang) * .36 - .06, math.cos(ang) * .36 + .06, math.sin(ang) * .36 - .06, math.sin(ang) * .36 + .06, .4, .47, panel, .01)
+    elif F == 'Resonance':
+        for a in range(3):
+            ang = a * math.tau / 3
+            lamp(math.cos(ang) * .4, math.sin(ang) * .4, .4, light)
+    else:
+        ring('Pedestal light', 0, 0, .3, .43, .015, light)
+    ANCHORS['head'] = (0, 0, .44)
+    turret_head()
+
+def build_sentinel():
+    foundation()
+    pedestal('AA pedestal', .46, .1, .34)
+    cylinder('Traverse post', 0, 0, .3, .55, .18, dark, 24)
+    cylinder('Carriage', 0, 0, .55, .78, .33, armor, 32, .02)
+    if F == 'Bastion':
+        box('Gun yoke', -.25, .25, -.25, .25, .78, 1.0, panel, .025)
+        for dx in (-.14, .14):
+            for dy in (-.14, .14):
+                cylinder('Autocannon', dx, dy, 1.0, 1.75, .045, steel, 14)
+                cylinder('Barrel shroud', dx, dy, 1.0, 1.32, .075, dark, 16)
+        cylinder('Search radar mast', -.25, -.25, .78, 1.25, .02, steel, 8)
+        cylinder('Search radar', -.25, -.25, 1.25, 1.3, .16, dark, 24, .005)
+        ANCHORS['weapon'] = (0, 0, 1.72)
+    elif F == 'Veil':
+        tapered('Rail housing', -.26, .26, -.26, .26, .78, 1.08, .06, panel)
+        for a in range(4):
+            ang = a * math.pi / 2
+            cylinder('Rail gun', math.cos(ang) * .15, math.sin(ang) * .15, 1.08, 1.85, .045, steel, 12)
+        cylinder('Rail collar', 0, 0, 1.45, 1.52, .22, panel, 24, .01)
+        cylinder('Sensor drum', 0, 0, 1.85, 1.98, .16, dark, 24, .01)
+        ring('Drum light', 0, 0, 1.92, .12, .012, light)
+        ANCHORS['weapon'] = (0, 0, 1.9)
+    else:
+        ring('Focus ring', 0, 0, .85, .27, .05, armor)
+        cylinder('Signal column', 0, 0, .78, 1.55, .13, armor, 24)
+        for a in range(4):
+            ang = a * math.pi / 2 + math.pi / 4
+            cylinder('Beam emitter', math.cos(ang) * .23, math.sin(ang) * .23, .85, 1.6, .05, light, 14)
+        cylinder('Core cap', 0, 0, 1.55, 1.63, .2, trim, 24, .01)
+        ANCHORS['weapon'] = (0, 0, 1.65)
+
+def build_aegis():
+    foundation()
+    pedestal('Launcher pedestal', .46, .1, .34)
+    cylinder('Traverse ring', 0, 0, .3, .4, .3, dark, 32)
+    if F == 'Bastion':
+        box('Cell block', -.28, .28, -.28, .28, .4, .78, armor, .03)
+        for dx in (-.13, .13):
+            for dy in (-.13, .13):
+                box('Interceptor cell', dx - .1, dx + .1, dy - .1, dy + .1, .78, .84, trim, .01)
+                cylinder('Cell mouth', dx, dy, .84, .86, .065, dark, 16, .0)
+        box('Tracker head', .28, .4, -.1, .1, .5, .7, glass, .015)
+        ANCHORS['weapon'] = (0, 0, .86)
+    elif F == 'Veil':
+        tapered('Angled cell block', -.3, .3, -.27, .27, .4, .8, .06, armor)
+        for dx in (-.1, .1):
+            for dy in (-.1, .1):
+                cylinder('Launch tube', dx, dy, .8, .86, .07, steel, 16, .005)
+                cylinder('Tube mouth', dx, dy, .86, .87, .05, dark, 16, .0)
+        box('Phased array', .3, .36, -.15, .15, .5, .74, glass, .0)
+        ANCHORS['weapon'] = (0, 0, .87)
+    else:
+        ring('Emitter ring', 0, 0, .55, .3, .06, armor)
+        cylinder('Interceptor core', 0, 0, .4, .86, .13, light, 24)
+        for a in range(4):
+            ang = a * math.pi / 2
+            box('Launch vane', math.cos(ang) * .3 - .05, math.cos(ang) * .3 + .05, math.sin(ang) * .3 - .05, math.sin(ang) * .3 + .05, .4, .8, armor, .015)
+        ANCHORS['weapon'] = (0, 0, .86)
+
+def build_photon_array():
+    foundation()
+    # A low deck over the cross with the battery on the centre cell; the emitters face the battlefield (+X).
+    for (x0, x1, y0, y1) in ((-1.3, 1.3, -.34, .34), (-.34, .34, -1.3, 1.3)):
+        box('Battery deck', x0, x1, y0, y1, .1, .26, panel, .02)
+    for (x, y) in ((-1.05, 0), (1.05, 0), (0, -1.05), (0, 1.05)):
+        box('Capacitor', x - .18, x + .18, y - .18, y + .18, .26, .5, armor if F != 'Resonance' else trim, .02)
+        lamp(x, y, .5, light)
+    cylinder('Turntable', 0, 0, .26, .42, .44, dark, 40, .015)
+    if F == 'Bastion':
+        box('Emitter housing', -.36, .36, -.36, .36, .42, .92, armor, .04)
+        for dy in (-.18, .18):
+            horizontal_cylinder('Photon prong', .2, 1.05, dy, .78, .06, steel, 'x')
+            horizontal_cylinder('Prong aperture', 1.0, 1.08, dy, .78, .085, light, 'x')
+        box('Charge capacitor', -.34, -.06, -.3, .3, .92, 1.12, dark, .02)
+        ANCHORS['weapon'] = (1.08, 0, .78)
+    elif F == 'Veil':
+        tapered('Angled housing', -.38, .38, -.34, .34, .42, .95, .1, armor)
+        for dy in (-.12, .12):
+            box('Focus rail', .1, 1.05, dy - .04, dy + .04, .74, .82, trim, .01)
+            horizontal_cylinder('Emitter lens', 1.0, 1.08, dy, .78, .07, light, 'x')
+        box('Sight block', -.3, -.05, -.18, .18, .95, 1.08, glass, .01)
+        ANCHORS['weapon'] = (1.08, 0, .78)
+    else:
+        ring('Photon ring', 0, 0, .6, .38, .08, armor)
+        ring('Induction rail', 0, 0, .52, .3, .025, light)
+        for dy in (-.15, .15):
+            horizontal_cylinder('Photon lance', -.2, 1.05, dy, .75, .055, armor, 'x')
+            for x in (.2, .5, .8):
+                ring('Lance ring', x, dy, .75, .07, .015, trim)
+            horizontal_cylinder('Lance aperture', 1.0, 1.08, dy, .75, .045, light, 'x')
+        ANCHORS['weapon'] = (1.08, 0, .75)
+
+def build_chrono_chamber():
+    foundation()
+    for (x0, x1, y0, y1) in ((-1.3, 1.3, -.34, .34), (-.34, .34, -1.3, 1.3)):
+        tapered('Chamber deck', x0, x1, y0, y1, .1, .28, .05, panel)
+    for dy in (-1, 1):
+        box('Gate footing', -.25, .25, dy * 1.05 - .2, dy * 1.05 + .2, .28, .45, dark, .02)
+        tapered('Gate pylon', -.16, .16, dy * .95 - .14, dy * .95 + .14, .45, 1.85, .04, armor)
+        box('Pylon cap', -.2, .2, dy * .95 - .18, dy * .95 + .18, 1.85, 1.98, trim, .015)
+        cylinder('Field coil', 0, dy * .78, .9, 1.4, .07, light, 16)
+    box('Gate lintel', -.16, .16, -1.0, 1.0, 1.98, 2.12, armor, .02)
+    ring('Shift ring', 0, 0, 1.15, .5, .045, trim)
+    cylinder('Shift sphere', 0, 0, .85, 1.45, .28, dark, 40, .02, top=.28)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.24, location=G(0, 0, 1.15))
+    finish(bpy.context.object, 'Sphere core', light)
+    for (x, y) in ((-1.05, 0), (1.05, 0)):
+        box('Shift fin', x - .08, x + .08, y - .08, y + .08, .28, .7, trim, .01)
+        lamp(x, y, .7, light)
+    ANCHORS['core'] = (0, 0, 1.15)
+
+def build_field_emitter():
+    foundation()
+    pedestal('Emitter pedestal', .46, .1, .34)
+    for a in range(4):
+        ang = a * math.pi / 2 + math.pi / 4
+        box('Buttress', math.cos(ang) * .3 - .07, math.cos(ang) * .3 + .07, math.sin(ang) * .3 - .07, math.sin(ang) * .3 + .07, .32, .62, trim, .015)
+    cylinder('Projector post', 0, 0, .32, .7, .17, dark, 24)
+    cylinder('Crown', 0, 0, .7, .9, .3, armor, 8, .02, top=.24)
+    ring('Emitter ring', 0, 0, .92, .28, .04, armor)
+    cylinder('Emitter core', 0, 0, .9, 1.02, .15, light, 24, .005)
+    for a in range(4):
+        ang = a * math.pi / 2
+        box('Dome arm', math.cos(ang) * .24 - .04, math.cos(ang) * .24 + .04, math.sin(ang) * .24 - .04, math.sin(ang) * .24 + .04, .9, 1.3, trim, .01)
+    cylinder('Dome apex', 0, 0, 1.3, 1.4, .13, armor, 24, .01)
+    cylinder('Apex lens', 0, 0, 1.4, 1.45, .08, light, 24, .0)
+    ANCHORS['core'] = (0, 0, 1.45)
+
+def build_storm_conduit():
+    foundation()
+    top = hall('Capacitor hall', -1.3, 1.3, -1.3, -.45, .7)
+    for x in (-.9, -.3, .3, .9):
+        cylinder('Capacitor', x, -.85, top, top + .4, .16, panel, 24, .015)
+        ring('Capacitor band', x, -.85, top + .3, .16, .02, light)
+    # Lattice mast on the open front, coil rings stepping in towards the electrode the storm leaves from.
+    mx, my = .25, .35
+    for (dx, dy) in ((-.22, -.22), (.22, -.22), (-.22, .22), (.22, .22)):
+        cylinder('Mast leg', mx + dx, my + dy, .1, 2.35, .035, steel, 10)
+    for i in range(9):
+        z = .35 + i * .24
+        box('Mast rung', mx - .22, mx + .22, my + .21, my + .23, z, z + .02, steel, .0)
+        box('Mast side rung', mx + .21, mx + .23, my - .22, my + .22, z, z + .02, steel, .0)
+    box('Mast base', mx - .35, mx + .35, my - .35, my + .35, .1, .3, panel, .02)
+    for i, (z, r) in enumerate(((1.35, .42), (1.75, .34), (2.12, .26))):
+        ring('Storm coil', mx, my, z, r, .045, trim if i % 2 else light)
+    cylinder('Coil head', mx, my, 2.35, 2.5, .14, dark, 24, .01)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.12, location=G(mx, my, 2.6))
+    finish(bpy.context.object, 'Electrode', light)
+    for (x, y) in ((-1.0, 1.0), (1.0, 1.0), (1.0, -.1)):
+        cylinder('Insulator stack', x, y, .1, .7, .04, steel, 12)
+        for z in (.3, .42, .54): cylinder('Insulator disc', x, y, z, z + .03, .09, trim, 16)
+    box('Ground conduit', mx - .04, mx + .04, -.45, my - .35, .1, .14, light, .0)
+    ANCHORS['electrode'] = (mx, my, 2.6)
+
+def build_missile_silo():
+    foundation()
+    tapered('Silo pad', -1.3, 1.3, -1.3, 1.3, .1, .36, .1, armor)
+    cylinder('Silo well', 0, 0, .3, .37, .5, dark, 48, .0)
+    ring('Well rim', 0, 0, .37, .52, .04, hazard)
+    # Blast doors slid open to either side of the well.
+    for (y0, y1) in ((-1.02, -.56), (.56, 1.02)):
+        box('Blast door', -.48, .48, y0, y1, .36, .45, panel, .02)
+        for i in range(3):
+            box('Door stripe', -.4 + i * .3, -.28 + i * .3, y0 + .06, y1 - .06, .45, .455, hazard, .0)
+    box('Door rail', -.55, -.5, -1.0, 1.0, .36, .4, steel, .0)
+    box('Door rail', .5, .55, -1.0, 1.0, .36, .4, steel, .0)
+    # Launch gantry on the rear side and the operations block in the rear corner.
+    for y in (-.6, .6):
+        box('Gantry post', -.8, -.68, y - .06, y + .06, .36, 1.55, steel, .01)
+    box('Gantry beam', -.82, -.66, -.66, .66, 1.5, 1.6, hazard, .01)
+    box('Umbilical arm', -.74, -.2, -.04, .04, 1.2, 1.26, dark, .005)
+    ot = storey('Operations block', -1.28, -.75, -1.28, -.55, .36, 1.05, panel)
+    window_band(-1.28, -.75, -1.28, -.55, .78, .9)
+    cylinder('Uplink', -1.0, -.9, ot, ot + .5, .02, steel, 8)
+    lamp(-1.0, -.9, ot + .5, amber)
+    for (x, y) in ((1.05, 1.05), (1.05, -1.05), (-1.05, 1.05)):
+        lamp(x, y, .36, light)
+    ANCHORS['well'] = (0, 0, .37)
+
+def build_signal_spire():
+    foundation()
+    cylinder('Spire platform', 0, 0, .1, .34, 1.32, panel, 64, .03)
+    ring('Platform rim', 0, 0, .33, 1.3, .03, trim)
+    ring('Platform light', 0, 0, .35, 1.0, .02, light)
+    for a in range(6):
+        ang = a * math.tau / 6 + math.pi / 6
+        x, y = math.cos(ang) * 1.05, math.sin(ang) * 1.05
+        cylinder('Resonator pylon', x, y, .34, .95, .08, armor, 16)
+        cylinder('Pylon cap', x, y, .95, 1.02, .11, light, 16, .01)
+    cylinder('Spire root', 0, 0, .34, .7, .42, armor, 40, .02, top=.3)
+    cylinder('Spire', 0, 0, .7, 2.45, .3, armor, 40, .02, top=.09)
+    for i, (z, r) in enumerate(((1.05, .36), (1.5, .28), (1.92, .2), (2.25, .13))):
+        ring('Resonance ring', 0, 0, z, r, .035 - i * .004, light if i % 2 == 0 else trim)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.11, location=G(0, 0, 2.58))
+    finish(bpy.context.object, 'Emitter', light)
+    ANCHORS['emitter'] = (0, 0, 2.58)
+
+def build_radar():
+    foundation()
+    top = hall('Equipment block', -1.36, .36, -1.36, -.5, .62)
+    for x in (-1.0, -.4):
+        box('Cooling louvre', x - .18, x + .18, -.52, -.49, .25, .5, dark, .0)
+    mx, my = -.25, .0
+    box('Mast footing', mx - .2, mx + .2, my - .2, my + .2, .1, .26, panel, .02)
+    cylinder('Mast', mx, my, .26, 1.3, .06, dark, 16)
+    cylinder('Bearing', mx, my, 1.3, 1.4, .12, trim, 24, .01)
+    radius = .5 if F == 'Bastion' else .44 if F == 'Veil' else .48
+    dish('Search dish', mx, my, 1.42, radius, 32, trim if F != 'Veil' else armor)
+    if F == 'Veil':
+        for x in (-1.1, -.7):
+            box('Phased panel', x - .15, x + .15, -1.2, -.95, top, top + .35, glass, .01)
+    elif F == 'Resonance':
+        ring('Signal ring', -.8, -.95, top + .12, .25, .03, light)
+    else:
+        box('Antenna array', -1.25, -1.2, -1.25, -.7, top, top + .45, dark, .005)
+    lamp(-1.2, -.6, top, amber)
+    ANCHORS['beacon'] = (mx, my, 1.62)
+
+{'DroneBay': build_drone_bay, 'Factory': build_factory, 'Barracks': build_barracks, 'Refinery': build_refinery, 'PowerPlant': build_power_plant,
+ 'Base': build_base, 'Turret': build_turret, 'Sentinel': build_sentinel, 'Aegis': build_aegis, 'PhotonArray': build_photon_array,
+ 'Radar': build_radar, 'StormConduit': build_storm_conduit, 'MissileSilo': build_missile_silo, 'SignalSpire': build_signal_spire,
+ 'ChronoChamber': build_chrono_chamber, 'FieldEmitter': build_field_emitter}[args.kind]()
 
 # Shadow catcher: the transparent sprite keeps the building's cast and contact shadow.
 bpy.ops.mesh.primitive_plane_add(size=1, location=G(centre[0], centre[1], 0))
@@ -406,6 +829,12 @@ catcher.is_shadow_catcher = True
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
+if args.device == 'GPU':
+    cycles_prefs = bpy.context.preferences.addons['cycles'].preferences
+    cycles_prefs.compute_device_type = 'METAL'; cycles_prefs.get_devices()
+    for device in cycles_prefs.devices: device.use = device.type == 'METAL'
+    if not any(d.use for d in cycles_prefs.devices): raise RuntimeError('No Metal device for --device GPU')
+    scene.cycles.device = 'GPU'
 scene.cycles.samples = args.samples
 scene.cycles.use_denoising = True
 scene.render.film_transparent = True
@@ -450,6 +879,8 @@ bpy.ops.wm.save_as_mainfile(filepath=str(source_dir / 'shaped-source-v1.blend'))
 
 scratch = root / '.build-cache' / 'building-render' / args.faction / args.kind
 scratch.mkdir(parents=True, exist_ok=True)
+# The turret's head is live (it turns to its target), so the body sprite is rendered without it.
+for obj in HEAD_PARTS: obj.hide_render = True
 scene.render.filepath = str(scratch / 'full.png')
 bpy.ops.render.render(write_still=True)
 
@@ -478,7 +909,7 @@ ground = pixel(G(centre[0], centre[1], 0))
 body_y, body_x = np.nonzero(crop[:, :, 3] >= .6)
 (output / 'shaped-v1.json').write_text(json.dumps({
     'version': 1, 'faction': args.faction, 'kind': args.kind,
-    'source': 'tools/render_faction_buildings.py', 'renderer': 'Blender Cycles CPU', 'samples': args.samples,
+    'source': 'tools/render_faction_buildings.py', 'renderer': 'Blender Cycles ' + args.device, 'samples': args.samples,
     'footprint': cells, 'footprintCentre': list(centre),
     'pixelsPerLogical': args.scale,
     'logicalSize': [crop.shape[1] / args.scale, crop.shape[0] / args.scale],
@@ -486,5 +917,71 @@ body_y, body_x = np.nonzero(crop[:, :, 3] >= .6)
     'groundPivot': [(ground.x - x0) / args.scale, (ground.y - y0) / args.scale],
     'bodyRect': [round(float(body_x.min()) / args.scale, 2), round(float(body_y.min()) / args.scale, 2),
                  round(float(body_x.max() + 1 - body_x.min()) / args.scale, 2), round(float(body_y.max() + 1 - body_y.min()) / args.scale, 2)],
+    # Live-state points (muzzles, charge glows, the warhead well) in logical pixels from the ground pivot.
+    **({'anchors': {name: [round((pixel(G(*point)) - ground).x / args.scale, 2), round((pixel(G(*point)) - ground).y / args.scale, 2)]
+                    for name, point in sorted(ANCHORS.items())}} if ANCHORS else {}),
 }, indent=2) + '\n')
 print(f'BUILDING_RENDER_OK {args.faction} {args.kind} {crop.shape[1]}x{crop.shape[0]}', flush=True)
+
+if HEAD_PARTS:
+    # Rotating turret head: one frame per heading in the units' direction-atlas layout (DirectionalAtlas), centred
+    # on the head pivot, with the projected muzzle recorded for every heading. Game heading theta turns from +X
+    # towards +Y; game X/Y are Blender Y/X, so the same turn is -theta about Blender Z (asserted below).
+    from mathutils import Matrix
+    pivot = G(*ANCHORS['head'])
+    head_root = bpy.data.objects.new('Head pivot', None); scene.collection.objects.link(head_root)
+    head_root.location = pivot
+    bpy.context.view_layer.update()
+    for obj in HEAD_PARTS:
+        world = obj.matrix_world.copy(); obj.parent = head_root; obj.matrix_world = world
+    for obj in scene.objects:
+        if obj.type == 'MESH': obj.hide_render = obj not in HEAD_PARTS
+    frame_px = 64 * int(args.scale)
+    logical = frame_px / args.scale
+    head_data = bpy.data.cameras.new('Head camera'); head_data.type = 'ORTHO'; head_data.ortho_scale = logical / LOGICAL_PER_UNIT
+    head_camera = bpy.data.objects.new('Head camera', head_data); scene.collection.objects.link(head_camera)
+    head_camera.location = pivot + Vector((8, 8, math.sqrt(128) * math.tan(math.asin(.57))))
+    head_camera.rotation_euler = (pivot - head_camera.location).to_track_quat('-Z', 'Y').to_euler()
+    scene.camera = head_camera
+    scene.render.resolution_x = scene.render.resolution_y = frame_px
+    bpy.context.view_layer.update()
+    centre_view = world_to_camera_view(scene, head_camera, pivot)
+    if abs(centre_view.x - .5) > 1e-4 or abs(centre_view.y - .5) > 1e-4:
+        raise ValueError('head camera is not centred on the pivot')
+    mx, my, mz = (ANCHORS['muzzle'][i] - ANCHORS['head'][i] for i in range(3))
+    count = args.head_directions; columns = 8; rows = math.ceil(count / columns)
+    atlas = np.zeros((rows * frame_px, columns * frame_px, 4), dtype=np.float32)
+    muzzles = []
+    head_scratch = scratch / 'head'; head_scratch.mkdir(exist_ok=True)
+    for direction in range(count):
+        theta = direction * math.tau / count
+        head_root.rotation_euler[2] = -theta
+        bpy.context.view_layer.update()
+        tip = head_root.matrix_world @ (Matrix.Translation(-pivot) @ G(*ANCHORS['muzzle']))
+        expected = G(ANCHORS['head'][0] + mx * math.cos(theta) - my * math.sin(theta),
+                     ANCHORS['head'][1] + mx * math.sin(theta) + my * math.cos(theta), ANCHORS['head'][2] + mz)
+        if (tip - expected).length > 1e-4:
+            raise ValueError(f'head rotation does not follow the game heading at direction {direction}')
+        view = world_to_camera_view(scene, head_camera, tip)
+        muzzles.append([round((view.x - .5) * logical, 3), round((.5 - view.y) * logical, 3)])
+        scene.render.filepath = str(head_scratch / f'head-{direction:02}.png')
+        bpy.ops.render.render(write_still=True)
+        image = bpy.data.images.load(scene.render.filepath, check_existing=False)
+        rgba = np.array(image.pixels[:], dtype=np.float32).reshape(frame_px, frame_px, 4)
+        bpy.data.images.remove(image)
+        # Blender rows are bottom-up; atlas row zero (directions 0..columns-1) is the top of the PNG.
+        col = direction % columns; row = rows - 1 - direction // columns
+        atlas[row * frame_px:(row + 1) * frame_px, col * frame_px:(col + 1) * frame_px] = rgba
+    head_dir = output / 'Head'; head_dir.mkdir(exist_ok=True)
+    out = bpy.data.images.new('head atlas', width=columns * frame_px, height=rows * frame_px, alpha=True)
+    out.alpha_mode = 'STRAIGHT'; out.pixels[:] = atlas.ravel()
+    out.filepath_raw = str(head_dir / 'body-atlas-v1.png'); out.file_format = 'PNG'; out.save()
+    bpy.ops.wm.save_as_mainfile(filepath=str(source_dir / 'turret-head-source-v1.blend'))
+    (head_dir / 'atlas-v1.json').write_text(json.dumps({
+        'version': 1, 'faction': args.faction, 'unit': 'TurretHead', 'directions': count, 'columns': columns, 'rows': rows,
+        'framePixels': frame_px, 'logicalFrameSize': logical, 'pivot': [.5, .5],
+        'angleZero': 'world +X', 'rotation': 'positive world XY', 'projectionYRatio': .57,
+        'source': 'tools/render_faction_buildings.py', 'renderer': 'Blender Cycles ' + args.device, 'samples': args.samples,
+        'layers': ['body-atlas-v1.png'], 'muzzleModel': list(ANCHORS['muzzle']), 'muzzleOffsets': muzzles,
+    }, indent=2) + '\n')
+    print(f'TURRET_HEAD_OK {args.faction} {count}', flush=True)

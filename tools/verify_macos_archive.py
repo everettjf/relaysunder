@@ -46,10 +46,14 @@ with zipfile.ZipFile(archive) as package:
 with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
     subprocess.run(['/usr/bin/ditto', '-x', '-k', str(archive), temporary], check=True)
     stage = pathlib.Path(temporary) / 'OrbirazeLocal'
+    # Runtime notices follow the architectures the build actually bundles (arm64 only for the local playtest).
+    bundled = json.loads((stage / 'BUILD.json').read_text()).get('runtime_versions', {}) if (stage / 'BUILD.json').is_file() else {}
+    if 'arm64' not in bundled:
+        raise SystemExit('Archive does not bundle the arm64 runtime')
+    runtime_notices = tuple(f'Licenses/dotnet-{architecture}-{name}' for architecture in bundled
+                            for name in ('LICENSE.TXT', 'THIRD-PARTY-NOTICES.TXT'))
     for name in ('READ_ME.md', 'BUILD.json', 'THIRD_PARTY.md', 'Licenses/Godot-LICENSE.txt',
-                 'Licenses/Godot-COPYRIGHT.txt',
-                 'Licenses/dotnet-arm64-LICENSE.TXT', 'Licenses/dotnet-x86_64-LICENSE.TXT',
-                 'Licenses/dotnet-arm64-THIRD-PARTY-NOTICES.TXT', 'Licenses/dotnet-x86_64-THIRD-PARTY-NOTICES.TXT',
+                 'Licenses/Godot-COPYRIGHT.txt', *runtime_notices,
                  'Licenses/PROJECT_ASSETS.md', 'Licenses/ASSET_INVENTORY.json'):
         if not (stage / name).is_file():
             raise SystemExit(f'Missing distribution file: {name}')

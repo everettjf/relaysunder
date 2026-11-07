@@ -65,13 +65,18 @@ public partial class Main
                 foreach(var unit in sim.Units)
                 {
                     var sprite=BuildingSprite(unit.Kind,unit.Faction);
-                    using var mask=sprite.Texture!.GetImage();int solid=0,transparent=0;
+                    using var mask=ArtImages.AlphaMask(sprite.Texture!);int solid=0,transparent=0;
+                    // Footprint-true sprites carry their cast shadow, and only their opaque body picks (BattleHit).
+                    float threshold=shapedTextures.Contains(sprite.Texture!)?.6f:.15f;
                     for(int y=0;y<9;y++)for(int x=0;x<9;x++)
                     {
-                        var uv=new Vector2((x+.5f)/9,(y+.5f)/9);
-                        var pixel=uv*mask.GetSize();bool expected=mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+                        // Sample at a pixel centre: a grid point on a pixel boundary (e.g. row 350 of a 700 px sprite) can round
+                        // to either neighbour once it has been through the camera transform.
+                        var size=(Vector2)mask.GetSize();
+                        var uv=(((new Vector2((x+.5f)/9,(y+.5f)/9)*size).Floor())+Vector2.One*.5f)/size;
+                        var pixel=uv*size;bool expected=mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=threshold;
                         var point=UnitScreen(unit)+(sprite.Bounds.Position+uv*sprite.Bounds.Size)*camera.Zoom;
-                        if(BattleHit(unit,point)!=expected)throw new Exception($"Faction alpha picking failed: {unit.Faction}/{unit.Kind} zoom={zoom}");
+                        if(BattleHit(unit,point)!=expected)throw new Exception($"Faction alpha picking failed: {unit.Faction}/{unit.Kind} zoom={zoom} sample=({x},{y}) pixel={pixel}");
                         if(expected)solid++;else transparent++;hitChecks++;
                     }
                     if(solid==0||transparent==0)throw new Exception("Sprite lacks testable solid/transparent regions");
@@ -117,7 +122,9 @@ public partial class Main
                     // Same precedence as SetFactionGlyph: rendered infantry bodies come before the repair atlas.
                     Texture2D? expected=kind switch{Kind.Tank=>factionTankAtlases[faction].Hull,Kind.Artillery=>factionArtilleryAtlases[faction].Hull,Kind.Hornet=>factionAircraftAtlases[faction].Body,
                         _ when factionRenderedBodies.TryGetValue((faction,kind),out var rendered)=>rendered.Body,Kind.Medic=>factionRepairAtlases[faction].Body,_=>null};
-                    if(expected!=null&&(glyph.AtlasRegion.Size.X<=0||glyph.AtlasRegion.Size.Y<=0||glyph.AtlasRegion.Size.X>=192||glyph.AtlasRegion.Size.Y>=192))
+                    // Unit atlases pack four frames per row, so a usable crop is smaller than one frame (192 px before 0.12, 384 since).
+                    float atlasFrame=expected!=null?expected.GetWidth()/4f:0;
+                    if(expected!=null&&(glyph.AtlasRegion.Size.X<=0||glyph.AtlasRegion.Size.Y<=0||glyph.AtlasRegion.Size.X>=atlasFrame||glyph.AtlasRegion.Size.Y>=atlasFrame))
                         throw new Exception("Recruitment atlas has no usable crop");
                     if(glyph.AtlasBody!=expected)throw new Exception($"Recruitment atlas mismatch: {kind}/{faction}");
                     if(glyph.Faction!=faction||glyph.Kind!=kind)throw new Exception($"Recruitment glyph retained wrong faction: {kind}/{faction}");

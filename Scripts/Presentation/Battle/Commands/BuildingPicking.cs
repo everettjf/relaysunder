@@ -68,7 +68,7 @@ public partial class Main
         if(catalogThumbnails.TryGetValue(key,out var cached))return cached;
         var sprite=BuildingSprite(kind,faction);
         if(sprite.Texture is not { } source)return null;
-        using var image=source.GetImage();
+        using var image=ArtImages.Readable(source);
         if(image==null||image.IsEmpty())return null;
         var display=sprite.Bounds.Size;
         float fit=128/Mathf.Max(display.X,display.Y);
@@ -91,13 +91,13 @@ public partial class Main
         if(texture==null&&unit.Kind==Kind.Sentinel)return SentinelHit(local);
         if(texture==null&&unit.Kind==Kind.Aegis)return AegisHit(local);
         if(texture==null&&unit.Kind==Kind.Wall)return Mathf.Abs(local.X)<18&&local.Y>-36&&local.Y<10;
-        if(unit.Kind==Kind.Turret&&TurretGunHit(VisualFacing(unit),local))return true;
+        if(unit.Kind==Kind.Turret&&TurretHit(unit,local))return true;
         if(texture==null)return local.LengthSquared()<(unit.Building?900:484);
         if(!bounds.HasPoint(local))return false;
         if(!buildingHitImages.TryGetValue(texture,out var image))
         {
-            image=texture.GetImage();
-            if(image==null||image.IsEmpty())return false;
+            image=ArtImages.AlphaMask(texture);
+            if(image.IsEmpty())return false;
             buildingHitImages[texture]=image;
         }
         var pixel=(local-bounds.Position)/bounds.Size*image.GetSize();

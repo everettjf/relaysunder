@@ -89,7 +89,7 @@ public partial class Main
         {
             DrawBuildingBody(unit,p,Colors.White);
             float amount=Mathf.Clamp(sim.StormCharge(unit.Team)/Simulation.StormChargeSeconds,0,1);
-            var energy=new Color("9fe8ff");var electrode=p+new Vector2(0,-93);
+            var energy=new Color("9fe8ff");var electrode=p+(ShapedAnchor(unit.Kind,unit.Faction,"electrode")??new Vector2(0,-93));
             bool powered=unit.Ready&&unit.DisabledUntil<=sim.Time&&sim.Efficiency(unit.Team)>=1;
             if(powered)
             {

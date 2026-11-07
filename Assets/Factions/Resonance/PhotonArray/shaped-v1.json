@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "kind": "PhotonArray",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      0,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    162.0,
+    162.0
+  ],
+  "groundPivot": [
+    80.875,
+    86.77210998535156
+  ],
+  "bodyRect": [
+    43.25,
+    58.0,
+    75.25,
+    50.0
+  ],
+  "anchors": {
+    "weapon": [
+      22.7,
+      -5.38
+    ]
+  }
+}

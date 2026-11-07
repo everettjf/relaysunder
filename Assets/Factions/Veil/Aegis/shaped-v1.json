@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "kind": "Aegis",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    82.0,
+    82.0
+  ],
+  "groundPivot": [
+    40.62501907348633,
+    47.011634826660156
+  ],
+  "bodyRect": [
+    24.0,
+    22.5,
+    33.25,
+    35.25
+  ],
+  "anchors": {
+    "weapon": [
+      -0.0,
+      -21.29
+    ]
+  }
+}

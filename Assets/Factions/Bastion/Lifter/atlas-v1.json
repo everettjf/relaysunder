@@ -4,7 +4,7 @@
   "directions": 32,
   "columns": 4,
   "rows": 8,
-  "framePixels": 192,
+  "framePixels": 384,
   "logicalFrameSize": 118,
   "pivot": [
     0.5,
@@ -14,7 +14,7 @@
   "rotation": "positive world XY",
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 48,
   "unit": "Lifter",
   "layers": [

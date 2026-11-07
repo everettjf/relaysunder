@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Base",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    183.0,
+    183.0
+  ],
+  "groundPivot": [
+    91.2500228881836,
+    113.50328826904297
+  ],
+  "bodyRect": [
+    32.75,
+    24.75,
+    117.5,
+    121.75
+  ],
+  "anchors": {
+    "core": [
+      0.0,
+      -49.2
+    ]
+  }
+}

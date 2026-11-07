@@ -33,7 +33,7 @@ public partial class CatalogGlyph : Control
     {
         var key=(body,turret,frame);
         if(atlasRegions.TryGetValue(key,out var cached))return cached;
-        using var hull=body.GetImage();using var gun=turret?.GetImage();
+        using var hull=ArtImages.Readable(body)!;using var gun=turret!=null?ArtImages.Readable(turret):null;
         int left=frame,top=frame,right=-1,bottom=-1;
         for(int y=0;y<frame;y++)for(int x=0;x<frame;x++)
             if(hull.GetPixel(x,y).A>=.15f||(gun!=null&&gun.GetPixel(x,y).A>=.15f))

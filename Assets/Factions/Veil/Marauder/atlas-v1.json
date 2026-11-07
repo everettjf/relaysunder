@@ -4,7 +4,7 @@
   "directions": 32,
   "columns": 4,
   "rows": 8,
-  "framePixels": 192,
+  "framePixels": 384,
   "logicalFrameSize": 108,
   "pivot": [
     0.5,
@@ -14,16 +14,16 @@
   "rotation": "positive world XY",
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 48,
   "unit": "Marauder",
   "layers": [
     "body-atlas-v1.png"
   ],
   "muzzleModel": [
-    0.85,
-    0.95,
-    0.06
+    0.8500000238418579,
+    0.949999988079071,
+    0.05999999865889549
   ],
   "muzzleOffsets": [
     [

@@ -85,7 +85,7 @@
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
-| [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则、渲染素材与占地一致，以及 revision 33 加时核心禁修 | Run |
+| [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则、渲染素材与占地一致（含核心、防御塔与超级武器的锚点和炮头图集），以及 revision 33 加时核心禁修 | Run |
 | [Scripts/Diagnostics/Tests/ImpactMaterialTests.cs](../../Scripts/Diagnostics/Tests/ImpactMaterialTests.cs) | 命中材质分类、材质音效映射与炮弹落地记录 | Run |
 | [Scripts/Diagnostics/Audits/UnitRangeAudit.cs](../../Scripts/Diagnostics/Audits/UnitRangeAudit.cs) | 兵种靶场：各作战单位对各类目标在四种地表开火，截取命中三相与阵容图 | AuditUnitRange、RunRangeCase、CaptureRoster |
 | [Scripts/Diagnostics/Audits/PreviewMapsAudit.cs](../../Scripts/Diagnostics/Audits/PreviewMapsAudit.cs) | 预览版精选战场的完整电脑对局：混战、一对多与团队战 | Run、Matches、Play |
@@ -438,13 +438,13 @@
 | [Scripts/Presentation/Rendering/ConstructionDrawing.cs](../../Scripts/Presentation/Rendering/ConstructionDrawing.cs) | 缓存并绘制建筑施工、生产、供电、维修与受损状态 | PrepareBuildingVisualStates、DrawBuildingBody、DrawBuildingActivity、DrawConstructionSite |
 | [Scripts/Presentation/Rendering/BuildingAnimation.cs](../../Scripts/Presentation/Rendering/BuildingAnimation.cs) | 建筑环境动画：反应环与蒸汽、矿厂传送带与卸矿、兵营与无人机坞灯光、受损火焰、施工焊花 | DrawBuildingAmbience、DrawRefineryDelivery、DrawBuildingFlames、DrawConstructionSparks |
 | [Scripts/Presentation/Rendering/CruiseMissileDrawing.cs](../../Scripts/Presentation/Rendering/CruiseMissileDrawing.cs) | 绘制巡航导弹与对应载具表现 | DrawAtlas、DrawCruiseMissiles |
-| [Scripts/Presentation/Rendering/DefenseTurretDrawing.cs](../../Scripts/Presentation/Rendering/DefenseTurretDrawing.cs) | 绘制防御炮塔、炮口与点击轮廓 | TurretMuzzleOffset、TurretGunHit、DrawDefenseTurretArt |
-| [Scripts/Presentation/Rendering/DirectionalAtlas.cs](../../Scripts/Presentation/Rendering/DirectionalAtlas.cs) | 加载并校验方向图集，提供帧区域与 alpha 命中查询 | Load、Hit |
+| [Scripts/Presentation/Rendering/DefenseTurretDrawing.cs](../../Scripts/Presentation/Rendering/DefenseTurretDrawing.cs) | 绘制防御炮塔、炮口与点击轮廓：渲染底座加 32 方向炮头，缺素材时程序绘制 | TurretMuzzle、TurretHit、DrawDefenseTurret、DrawDefenseTurretArt |
+| [Scripts/Presentation/Rendering/DirectionalAtlas.cs](../../Scripts/Presentation/Rendering/DirectionalAtlas.cs) | 加载并校验方向图集，提供帧区域与 alpha 命中查询；ArtImages 为压缩纹理提供可读的 CPU 副本 | Load、Hit、ArtImages.AlphaMask |
 | [Scripts/Presentation/Rendering/DroneBodyCache.cs](../../Scripts/Presentation/Rendering/DroneBodyCache.cs) | 烘焙、复用并释放无人机机体图像缓存 | BakeDroneBodies、DrawCachedDrone、DrawDroneBody |
 | [Scripts/Presentation/Rendering/EffectGround.cs](../../Scripts/Presentation/Rendering/EffectGround.cs) | 绘制位于单位下方的区域效果地面层 | EffectBasis、DrawEffectGround |
 | [Scripts/Presentation/Rendering/EnvironmentArt.cs](../../Scripts/Presentation/Rendering/EnvironmentArt.cs) | 加载环境美术并构建地面、水域和气氛装饰 | LoadEnvironmentArt、BuildWaterSurround、DrawWaterSurround、BuildEnvironmentArt |
 | [Scripts/Presentation/Rendering/FactionAircraftAtlas.cs](../../Scripts/Presentation/Rendering/FactionAircraftAtlas.cs) | 加载各阵营飞行器图集并绘制方向帧 | AircraftLightTexture、LoadFactionAircraftAtlases、LoadBodyAtlas、DrawRenderedBody |
-| [Scripts/Presentation/Rendering/FactionArt.cs](../../Scripts/Presentation/Rendering/FactionArt.cs) | 加载阵营建筑素材并表现超级武器充能 | LoadFactionArt、DrawSuperweaponCharge |
+| [Scripts/Presentation/Rendering/FactionArt.cs](../../Scripts/Presentation/Rendering/FactionArt.cs) | 加载阵营建筑素材（含按占地渲染的建筑、锚点与炮头图集）并表现超级武器充能 | LoadFactionArt、LoadShapedBuildingArt、ShapedAnchor、DrawSuperweaponCharge |
 | [Scripts/Presentation/Rendering/FactionArtilleryAtlas.cs](../../Scripts/Presentation/Rendering/FactionArtilleryAtlas.cs) | 绘制阵营火炮图集、后坐与炮口 | LoadFactionArtilleryAtlases、FactionSiegeMuzzle、ArtilleryRecoil、FactionArtilleryHit |
 | [Scripts/Presentation/Rendering/FactionHarvesterAtlas.cs](../../Scripts/Presentation/Rendering/FactionHarvesterAtlas.cs) | 绘制阵营矿车方向图集并处理命中 | LoadFactionHarvesterAtlases、DrawFactionHarvester、FactionHarvesterHit |
 | [Scripts/Presentation/Rendering/FactionRepairAtlas.cs](../../Scripts/Presentation/Rendering/FactionRepairAtlas.cs) | 绘制阵营维修车方向图集并处理命中 | LoadFactionRepairAtlases、DrawFactionRepair、FactionRepairHit |

@@ -1,12 +1,13 @@
 // FactionArt.cs — 加载阵营建筑素材并表现超级武器充能。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：LoadFactionArt、DrawSuperweaponCharge。
+// 阅读入口：LoadFactionArt、LoadShapedBuildingArt、ShapedAnchor、DrawSuperweaponCharge。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
 using System.Collections.Generic;
 using System;
+using System.Linq;
 using System.Text.Json;
 namespace SignalFront;
 
@@ -17,20 +18,35 @@ public partial class Main
     private readonly Dictionary<string,Texture2D> factionBuildingArt=new();
     private readonly Dictionary<string,Vector2> factionBuildingGroundPivots=new();
     private readonly Dictionary<string,Vector2> factionBuildingWeaponPivots=new();
-    // Footprint-true production buildings (tools/render_faction_buildings.py), drawn only in worlds with shaped
-    // footprints; archived worlds keep the square art their footprints were made for. Bounds are logical pixels
-    // relative to the footprint centre's ground point, read from each sprite's metadata.
-    private static readonly Kind[] ShapedArtKinds={Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay};
+    // Footprint-true building art (tools/render_faction_buildings.py). Bounds are logical pixels relative to the
+    // footprint centre's ground point, read from each sprite's metadata. Production halls changed shape in 0.11, so
+    // their art is drawn only in worlds with shaped footprints and archived worlds keep the square art their
+    // footprints were made for. The core, defences and superweapons kept their footprints, so their art stands on
+    // the same cells in every world, including menus with no world.
+    private static readonly Kind[] ShapedArtKinds={Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay,
+        Kind.Base,Kind.Turret,Kind.Sentinel,Kind.Aegis,Kind.PhotonArray,Kind.Radar,Kind.StormConduit,Kind.MissileSilo,
+        Kind.SignalSpire,Kind.ChronoChamber,Kind.FieldEmitter};
+    private static readonly HashSet<Kind> FootprintKeptShape=ShapedArtKinds
+        .Where(kind=>Content.ShapedFootprint(kind).SequenceEqual(Content.Footprint(kind))).ToHashSet();
     private readonly Dictionary<(Kind,Faction),(Texture2D Texture,Rect2 Bounds)> shapedBuildingArt=new();
     private readonly HashSet<Texture2D> shapedTextures=new();
     // Opaque body of each footprint-true sprite in logical pixels from its top-left corner, without the cast shadow.
     private readonly Dictionary<Texture2D,Rect2> shapedBodies=new();
-    /// <summary>The footprint-true sprite for this kind and faction when the current world uses shaped footprints.</summary>
+    // Live-state points recorded with each render (muzzle, charge glow, warhead well), in logical pixels from the
+    // ground point the sprite is drawn at.
+    private readonly Dictionary<(Kind,Faction),Dictionary<string,Vector2>> shapedAnchors=new();
+    // The turret's rotating head: a direction atlas centred on the "head" anchor of its pad.
+    private readonly Dictionary<Faction,DirectionalAtlas> turretHeads=new();
+    /// <summary>The footprint-true sprite for this kind and faction when the current world draws it.</summary>
     private bool TryShapedBuildingArt(Kind kind,Faction faction,out (Texture2D Texture,Rect2 Bounds) art)
     {
-        art=default;
-        return sim!=null&&sim.Rules.ShapedFootprints&&shapedBuildingArt.TryGetValue((kind,faction),out art);
+        if(!shapedBuildingArt.TryGetValue((kind,faction),out art))return false;
+        return FootprintKeptShape.Contains(kind)||sim!=null&&sim.Rules.ShapedFootprints;
     }
+    /// <summary>A named live-state point of the footprint-true art, relative to the drawn ground point; null when this
+    /// world draws other art for the kind or the render recorded no such point.</summary>
+    private Vector2? ShapedAnchor(Kind kind,Faction faction,string name)=>
+        TryShapedBuildingArt(kind,faction,out _)&&shapedAnchors.TryGetValue((kind,faction),out var points)&&points.TryGetValue(name,out var point)?point:null;
     private void LoadShapedBuildingArt()
     {
         foreach(var faction in Factions.Playable)
@@ -46,6 +62,24 @@ public partial class Main
             var body=metadata.RootElement.GetProperty("bodyRect");
             shapedBodies[texture]=new Rect2(body[0].GetSingle(),body[1].GetSingle(),body[2].GetSingle(),body[3].GetSingle());
             shapedBuildingArt[(kind,faction)]=(texture,new Rect2(-ground,logical));
+            if(metadata.RootElement.TryGetProperty("anchors",out var anchors))
+            {
+                var points=new Dictionary<string,Vector2>();
+                foreach(var anchor in anchors.EnumerateObject())
+                {
+                    var point=new Vector2(anchor.Value[0].GetSingle(),anchor.Value[1].GetSingle());
+                    if(!point.IsFinite())throw new InvalidOperationException($"Invalid building anchor {anchor.Name}: {folder}");
+                    points[anchor.Name]=point;
+                }
+                shapedAnchors[(kind,faction)]=points;
+            }
+            if(kind==Kind.Turret&&FileAccess.FileExists(folder+"/Head/atlas-v1.json"))
+            {
+                var head=DirectionalAtlas.Load(folder+"/Head/",$"turret head: {faction}");
+                if(head.MuzzleOffsets==null||!shapedAnchors.TryGetValue((kind,faction),out var turretPoints)||!turretPoints.ContainsKey("head"))
+                    throw new InvalidOperationException($"Turret head without muzzles or pivot: {folder}");
+                turretHeads[faction]=head;
+            }
         }
     }
     private void LoadFactionArt()
@@ -93,6 +127,7 @@ public partial class Main
     // Returns a local drawing-space offset; callers add SurfacePoint exactly once.
     private Vector2 BuildingWeaponOffset(Kind kind,Faction faction,Vector2 fallback)
     {
+        if(ShapedAnchor(kind,faction,"weapon") is {} shaped)return shaped;
         if(!factionBuildingWeaponPivots.TryGetValue(FactionRoster.Get(faction,kind).ArtId,out var pivot))return fallback;
         var bounds=BuildingSprite(kind,faction).Bounds;
         return bounds.Position+pivot*bounds.Size;

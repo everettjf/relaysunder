@@ -28,7 +28,7 @@ public partial class Main
         if(!buildingVisibleAlphaBounds.TryGetValue(texture,out var visible))
         {
             if(!buildingHitImages.TryGetValue(texture,out var pixels))
-                buildingHitImages[texture]=pixels=texture.GetImage();
+                buildingHitImages[texture]=pixels=ArtImages.AlphaMask(texture);
             var used=pixels.GetUsedRect();
             if(!used.HasArea())return false;
             visible=new Rect2((Vector2)used.Position/pixels.GetSize(),(Vector2)used.Size/pixels.GetSize());

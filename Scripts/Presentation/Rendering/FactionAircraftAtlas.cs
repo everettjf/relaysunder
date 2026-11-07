@@ -158,7 +158,7 @@ public partial class Main
         if(unit.Kind!=Kind.Hornet||!factionAircraftAtlasEnabled||!factionAircraftAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         var local=(point-UnitScreen(unit))/camera.Zoom+Vector2.One*atlas.LogicalSize*.5f;
         if(local.X<0||local.Y<0||local.X>=atlas.LogicalSize||local.Y>=atlas.LogicalSize)return false;
-        if(!buildingHitImages.TryGetValue(atlas.Body,out var mask))buildingHitImages[atlas.Body]=mask=atlas.Body.GetImage();
+        if(!buildingHitImages.TryGetValue(atlas.Body,out var mask))buildingHitImages[atlas.Body]=mask=ArtImages.AlphaMask(atlas.Body);
         int frame=TankDirectionIndex(VisualFacing(unit),atlas.Directions);
         var pixel=local/atlas.LogicalSize*atlas.Frame+new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame;
         return mask.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;

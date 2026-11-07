@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "kind": "SignalSpire",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    174.0,
+    174.0
+  ],
+  "groundPivot": [
+    87.0,
+    106.7186050415039
+  ],
+  "bodyRect": [
+    28.5,
+    40.5,
+    117.0,
+    99.25
+  ],
+  "anchors": {
+    "emitter": [
+      0.0,
+      -63.04
+    ]
+  }
+}

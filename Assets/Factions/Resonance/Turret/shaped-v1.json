@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "kind": "Turret",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles GPU",
+  "samples": 64,
+  "footprint": [
+    [
+      0,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4,
+  "logicalSize": [
+    78.0,
+    78.0
+  ],
+  "groundPivot": [
+    38.87501907348633,
+    44.167991638183594
+  ],
+  "bodyRect": [
+    22.25,
+    25.75,
+    33.25,
+    29.5
+  ],
+  "anchors": {
+    "head": [
+      0.0,
+      -10.75
+    ],
+    "muzzle": [
+      22.08,
+      -1.34
+    ]
+  }
+}

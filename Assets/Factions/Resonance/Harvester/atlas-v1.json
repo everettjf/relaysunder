@@ -1,10 +1,10 @@
 {
   "version": 1,
   "faction": "Resonance",
-  "directions": 16,
+  "directions": 32,
   "columns": 4,
-  "rows": 4,
-  "framePixels": 192,
+  "rows": 8,
+  "framePixels": 384,
   "logicalFrameSize": 104,
   "pivot": [
     0.5,
@@ -14,7 +14,7 @@
   "rotation": "positive world XY",
   "projectionYRatio": 0.57,
   "source": "tools/render_faction_tanks.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 48,
   "unit": "Harvester",
   "layers": [
