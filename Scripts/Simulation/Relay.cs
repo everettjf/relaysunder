@@ -25,6 +25,12 @@ public sealed partial class Simulation
     public bool OvertimeAnnounced=>Time>=OvertimeAnnounceSeconds;
     public bool OvertimeActive=>Time>=OvertimeSeconds;
     public bool OvertimeProtected(int team)=>AreAllied(RelayOwner,team);
+    /// <summary>Whether this world's overtime also stops core repairs (rule revision 33); missions have no overtime.</summary>
+    public bool OvertimeLocksCoreRepair=>Rules.OvertimeRepairLock&&Mission==null;
+    /// <summary>True while overtime forbids repairing <paramref name="unit"/>: every core, protected or not, so
+    /// core health only falls from the threshold on and a stalemate is decided even when the relay changes hands.
+    /// Game thread; read by self-repair, repair vehicles and their target choice.</summary>
+    internal bool OvertimeBlocksRepair(Unit unit)=>unit.Kind==Kind.Base&&OvertimeActive&&OvertimeLocksCoreRepair;
     private void TickOvertime(float dt)
     {
         // A mission ends on its own objectives; relay overtime would bombard cores the script relies on.
@@ -32,7 +38,9 @@ public sealed partial class Simulation
         if(Time>=OvertimeAnnounceSeconds&&Time-dt<OvertimeAnnounceSeconds)
             Notice=GameText.F("Relay overtime in {0}s. Hold the relay or your core will be bombarded.",(int)(OvertimeSeconds-OvertimeAnnounceSeconds));
         if(Time<OvertimeSeconds)return;
-        if(Time-dt<OvertimeSeconds)Notice=GameText.T("Relay overtime: every core that does not hold the relay is taking damage.");
+        if(Time-dt<OvertimeSeconds)Notice=OvertimeLocksCoreRepair
+            ?GameText.T("Relay overtime: cores can no longer be repaired, and every core that does not hold the relay is taking damage.")
+            :GameText.T("Relay overtime: every core that does not hold the relay is taking damage.");
         foreach(var team in Enumerable.Range(0,Teams.Length))
         {
             if(Lifecycle!=null&&!Lifecycle.IsActive(team))continue;

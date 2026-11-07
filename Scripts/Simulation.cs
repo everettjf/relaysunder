@@ -145,7 +145,7 @@ public sealed partial class Simulation
         SoftBodySpacing = AdaptiveParticipantLayout;
         ShapedFootprints = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 32;
+            ParticipantRulesRevision = 33;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -988,7 +988,7 @@ public sealed partial class Simulation
         {
             if (TryEngineeringReset(u, target))
                 return;
-            if (u.Cooldown <= 0 && target.Hp < target.MaxHp && Teams[u.Team].Credits >= 3)
+            if (u.Cooldown <= 0 && target.Hp < target.MaxHp && !OvertimeBlocksRepair(target) && Teams[u.Team].Credits >= 3)
             {
                 target.Hp = MathF.Min(target.MaxHp, target.Hp + u.Variant.RepairAmount);
                 Teams[u.Team].Credits -= 3;

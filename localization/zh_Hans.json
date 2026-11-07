@@ -929,6 +929,8 @@
   "Relay overtime in {0}s. Hold the relay or your core will be bombarded.": "中继加时还有 {0} 秒。占据中继站，否则核心将被轰击。",
   "Relay overtime: every core that does not hold the relay is taking damage.": "中继加时：未占据中继站的核心正在受到伤害。",
   "RELAY OVERTIME": "中继加时",
+  "RELAY OVERTIME · NO CORE REPAIRS": "中继加时 · 核心无法维修",
+  "Relay overtime: cores can no longer be repaired, and every core that does not hold the relay is taking damage.": "中继加时：核心已无法维修，未占据中继站的核心正在受到伤害。",
   "RELAY OVERTIME IN {0}s": "中继加时还有 {0} 秒",
   "Relay unclaimed: every core is taking damage": "中继站无人占据：所有核心都在受到伤害",
   "Hold the relay or your core will be bombarded": "占据中继站，否则核心将被轰击",

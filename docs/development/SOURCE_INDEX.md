@@ -85,7 +85,7 @@
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
-| [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则，以及渲染素材与占地一致 | Run |
+| [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则、渲染素材与占地一致，以及 revision 33 加时核心禁修 | Run |
 | [Scripts/Diagnostics/Tests/ImpactMaterialTests.cs](../../Scripts/Diagnostics/Tests/ImpactMaterialTests.cs) | 命中材质分类、材质音效映射与炮弹落地记录 | Run |
 | [Scripts/Diagnostics/Audits/UnitRangeAudit.cs](../../Scripts/Diagnostics/Audits/UnitRangeAudit.cs) | 兵种靶场：各作战单位对各类目标在四种地表开火，截取命中三相与阵容图 | AuditUnitRange、RunRangeCase、CaptureRoster |
 | [Scripts/Diagnostics/Audits/PreviewMapsAudit.cs](../../Scripts/Diagnostics/Audits/PreviewMapsAudit.cs) | 预览版精选战场的完整电脑对局：混战、一对多与团队战 | Run、Matches、Play |
@@ -581,7 +581,7 @@
 | [Scripts/Simulation/PlayerBaseDefense.cs](../../Scripts/Simulation/PlayerBaseDefense.cs) | 维护玩家本地基地防御反应 | TickPlayerBaseDefense、TickLocalBaseDefense |
 | [Scripts/Simulation/PrismTank.cs](../../Scripts/Simulation/PrismTank.cs) | 执行棱镜坦克开火与关联伤害规则 | FirePrismTank |
 | [Scripts/Simulation/RefineryRally.cs](../../Scripts/Simulation/RefineryRally.cs) | 校验炼矿厂集结点并关联可达矿藏 | RefineryCanReach、RefineryRallyOre、SetRefineryRally |
-| [Scripts/Simulation/Relay.cs](../../Scripts/Simulation/Relay.cs) | 推进中继站占领、视野与资源枯竭后的加时规则 | TickOvertime、TickRelay、RevealRelay |
+| [Scripts/Simulation/Relay.cs](../../Scripts/Simulation/Relay.cs) | 推进中继站占领、视野与资源枯竭后的加时规则；revision 33 起加时期间核心禁修 | TickOvertime、OvertimeBlocksRepair、TickRelay、RevealRelay |
 | [Scripts/Simulation/ReadyStructures.cs](../../Scripts/Simulation/ReadyStructures.cs) | 红警式侧栏建造：先付费建成，就绪后放置（revision 24） | StructureLane、PrepareStructure、PlaceStructure、CancelPreparedStructure |
 | [Scripts/Simulation/RadarAndOre.cs](../../Scripts/Simulation/RadarAndOre.cs) | revision 25：雷达站决定玩家战场地图，矿藏按品位再生 | RadarOnline、OreCapacity、RegrowOre |
 | [Scripts/Simulation/TechSites.cs](../../Scripts/Simulation/TechSites.cs) | revision 26：工程师占领或修理建筑，中立油井与野战医院 | PlaceTechSites、TickEngineers、TickTechSites、TickComputerEngineers |

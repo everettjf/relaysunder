@@ -86,6 +86,11 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // large army re-planning on the move is served in a few ticks instead of waiting up to a second and a half
     // behind a fixed eight. The budget is a function of world state alone, so replays stay deterministic.
     public bool ScaledRepathBudget => Revision >= 32 || ModernControls;
+    // Revision 33: once relay overtime starts no core can be repaired (Relay.cs). Self-repair at 10 per second plus a
+    // repair vehicle outran the 16-per-second bombardment, so a side with credits could hold a stalemate to the cap.
+    // Quick skirmishes carry no participant revision; the shaped-footprint opt-in marks worlds started from the same
+    // release (0.11.0), so it doubles as their era marker and earlier saves and replays keep repairing.
+    public bool OvertimeRepairLock => Revision >= 33 || ShapedFootprintLanes;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。

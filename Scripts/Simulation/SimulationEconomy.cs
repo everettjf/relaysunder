@@ -275,7 +275,7 @@ public sealed partial class Simulation
         {
             if(b.Construction>0)
             {float step=MathF.Min(b.Construction,FastProduction&&b.Team==LocalHumanOwner?b.Construction:dt);b.Construction-=step;b.Hp=MathF.Min(b.MaxHp,b.Hp+b.MaxHp*.7f*step/Content.Get(b.Kind).Seconds);if(b.Construction<=0&&b.Team==LocalHumanOwner)Notice=b.Name+" ready.";continue;}
-            if(b.RepairEnabled&&b.Hp<b.MaxHp&&Teams[b.Team].Credits>=dt*5){b.Hp=MathF.Min(b.MaxHp,b.Hp+dt*10);Teams[b.Team].Credits-=dt*5;}
+            if(b.RepairEnabled&&b.Hp<b.MaxHp&&!OvertimeBlocksRepair(b)&&Teams[b.Team].Credits>=dt*5){b.Hp=MathF.Min(b.MaxHp,b.Hp+dt*10);Teams[b.Team].Credits-=dt*5;}
             if(b.Queue.Count==0)continue;
             if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));

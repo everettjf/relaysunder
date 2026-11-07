@@ -19,7 +19,7 @@ public partial class Main
         if(!running||drillMode||!sim.OvertimeAnnounced)return;
         bool active=sim.OvertimeActive;
         var color=active?new Color("ff8f6a"):new Color("e7b967");
-        string headline=active?"RELAY OVERTIME":Loc.F("RELAY OVERTIME IN {0}s",(int)Math.Max(0,Simulation.OvertimeSeconds-sim.Time));
+        string headline=active?(sim.OvertimeLocksCoreRepair?"RELAY OVERTIME · NO CORE REPAIRS":"RELAY OVERTIME"):Loc.F("RELAY OVERTIME IN {0}s",(int)Math.Max(0,Simulation.OvertimeSeconds-sim.Time));
         string detail=active
             ?(sim.RelayOwner<0?Loc.T("Relay unclaimed: every core is taking damage")
                 :Loc.F("Relay held by {0}: other cores are taking damage",sim.RelayOwner==LocalOwner&&!IsParticipantSpectator?Loc.T("you"):Loc.T("the enemy")))

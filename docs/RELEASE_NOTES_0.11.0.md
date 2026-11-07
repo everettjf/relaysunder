@@ -22,7 +22,13 @@ edges with 4x anti-aliasing and allows twice as many dust, spark and debris part
 or Intel Macs. Unit and structure sprites now use mipmaps, so they no longer shimmer when zoomed out, and the
 headquarters art loads at twice its former resolution.
 
-Shapes, lanes and parking apply to new matches; saves and replays made before 0.11.0 keep their square footprints.
+**Overtime decides a stalemate.** Once relay overtime starts (1080 s) no core can be repaired any more, by its
+own repairs or by repair vehicles, including the core that holds the relay. Before, a side with credits could repair
+faster than the bombardment and hold a stalemate until the safety cap; the overtime banner now reads "RELAY OVERTIME ·
+NO CORE REPAIRS".
+
+Shapes, lanes, parking and the overtime repair lock apply to new matches; saves and replays made before 0.11.0 keep
+their square footprints and repairable cores.
 
 ## Known limits
 

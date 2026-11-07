@@ -1,5 +1,6 @@
-// ShapedFootprintTests.cs — 成形占地与建筑通道的回归：形状、通道距离、出口、交货、快照与旧世界规则，以及渲染素材与占地一致。
-// 学习顺序：Scripts/Core/Content.cs（ShapedFootprint）→ StructureFootprints.cs → SimulationEconomy.cs（BlocksSite、出口）→ 当前测试。
+// ShapedFootprintTests.cs — 0.11.0 世界规则的回归：成形占地与建筑通道（形状、通道距离、出口、交货、快照、旧世界规则、渲染素材与占地一致），
+// 以及规则 revision 33 的中继加时核心禁修。
+// 学习顺序：Scripts/Core/Content.cs（ShapedFootprint）→ StructureFootprints.cs → SimulationEconomy.cs（BlocksSite、出口）→ Relay.cs（OvertimeBlocksRepair）→ 当前测试。
 // 使用：完整自检；固定 30 Hz、游戏线程，不连接模型、不绘制。
 using Godot;
 using System;
@@ -81,6 +82,27 @@ internal static class ShapedFootprintTests
             var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(s.Snapshot())));
             check(restored.ShapedFootprints&&restored.StructureCells(Kind.Factory,new(30,20)).Count()==12,"saves keep shaped footprints");
             check(World(true).WorldHash()!=World(false).WorldHash(),"the world hash distinguishes shaped footprints");
+        }
+
+        // Revision 33: relay overtime stops core repairs, so a side with credits can no longer out-repair the bombardment.
+        foreach(var (revision,shaped,locks) in new[]{(32,false,false),(33,false,true),(32,true,true)})
+        {
+            var s=World(shaped);s.ParticipantRulesRevision=revision;
+            var core=s.Base(0);core.RepairEnabled=true;s.Teams[0].Credits=5000;core.Hp=core.MaxHp-500;
+            s.Time=Simulation.OvertimeSeconds;s.RelayOwner=0;// team 0 holds the relay, so its core takes no overtime damage
+            float before=core.Hp;for(int tick=0;tick<30;tick++)s.Tick(1f/30);
+            string world=$"revision {revision}{(shaped?" with shaped footprints":"")}";
+            check(s.OvertimeLocksCoreRepair==locks,$"{world}: overtime {(locks?"locks":"does not lock")} core repairs");
+            check(locks?core.Hp==before:core.Hp>before,$"{world}: a protected core {(locks?"stays at its overtime health":"still self-repairs")}");
+            core.RepairEnabled=false;var rover=s.Spawn(0,Kind.Medic,core.Position+new Vector2(3,0));s.RefreshVision();
+            s.Order(rover,"repair",core.Id,core.Position,"Overtime repair test",true);
+            before=core.Hp;for(int tick=0;tick<30*4;tick++)s.Tick(1f/30);
+            check(locks?core.Hp==before:core.Hp>before,$"{world}: a repair vehicle {(locks?"cannot heal":"still heals")} a core during overtime");
+        }
+        {
+            var s=World(true);var core=s.Base(0);core.RepairEnabled=true;core.Hp=core.MaxHp-500;s.Time=Simulation.OvertimeSeconds-1;
+            float before=core.Hp;for(int tick=0;tick<15;tick++)s.Tick(1f/30);
+            check(core.Hp>before,"cores still repair before the overtime threshold");
         }
 
         // The rendered art stands on exactly the footprint the rules block.
