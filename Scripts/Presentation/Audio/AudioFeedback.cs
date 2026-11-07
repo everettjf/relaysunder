@@ -251,6 +251,7 @@ public partial class Main
         var nightPreference=config.GetValue("display","night_environment",false);
         nightEnvironment=!commandLineRun&&!rainEnvironment&&nightPreference.VariantType==Variant.Type.Bool&&(bool)nightPreference;
         LoadControlSettings(config,commandLineRun);
+        LoadGraphicsQuality(config,commandLineRun);
         // Eight-way routes are the player default, as in the classic games. Command-line runs never read the
         // saved preference: suites and audits choose the mode with --eight-way-movement / --grid-movement.
         if(!commandLineRun)Simulation.EightWayMovement=ReadBool(config,"gameplay","eight_way_movement",true);
@@ -525,7 +526,7 @@ public partial class Main
     private void SaveAndCloseAudioSettings(string path)
     {
         using var config=new ConfigFile();config.Load(path);config.SetValue("display","reduce_environment_motion",reduceEnvironmentMotion);config.SetValue("audio","volume",effectsVolume);config.SetValue("audio","music",musicVolume);config.SetValue("audio","music_mode",musicMode);config.SetValue("audio","mute",mutedAudio);config.SetValue("gameplay","pause_unfocused",pauseWhenUnfocused);config.SetValue("gameplay","eight_way_movement",Simulation.EightWayMovement);config.SetValue("gameplay","language",Loc.Store(Loc.Language));
-        SaveControlSettings(config);
+        SaveControlSettings(config);SaveGraphicsQuality(config);
         config.SetValue("display","rain_environment",rainEnvironment);
         config.SetValue("display","night_environment",nightEnvironment);
         if(config.Save(path)!=Error.Ok)

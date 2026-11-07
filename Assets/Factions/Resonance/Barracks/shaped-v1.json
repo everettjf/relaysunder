@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "kind": "Barracks",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    -0.5
+  ],
+  "pixelsPerLogical": 4.0,
+  "logicalSize": [
+    143.0,
+    143.0
+  ],
+  "groundPivot": [
+    71.5,
+    85.57345581054688
+  ],
+  "bodyRect": [
+    23.5,
+    30.5,
+    96.25,
+    82.0
+  ]
+}

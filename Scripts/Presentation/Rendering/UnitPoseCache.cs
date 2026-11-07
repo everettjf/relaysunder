@@ -138,7 +138,8 @@ public partial class Main
     private readonly UnitPoseCache unitPoses=new();
 
     /// <summary>Where a unit is drawn this frame; rules keep using Unit.Position.</summary>
-    private Vector2 RenderPosition(Unit unit)=>unitPoses.Position(unit);
+    // A shaped footprint is not centred on its anchor cell; its art, picking and labels centre on the footprint.
+    private Vector2 RenderPosition(Unit unit)=>unit.Building&&sim.Rules.ShapedFootprints?unit.Position+Content.ShapedFootprintCentre(unit.Kind):unitPoses.Position(unit);
 
     /// <summary>The unit's rule facing as it is drawn this frame: turned at a bounded rate rather than snapped.</summary>
     private Vector2 VisualFacing(Unit unit)=>RenderHeading(unit,unit.Facing,unit.Building?TurretHeading:HullHeading);

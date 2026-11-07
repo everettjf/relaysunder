@@ -1,0 +1,101 @@
+// ShapedFootprintTests.cs — 成形占地与建筑通道的回归：形状、通道距离、出口、交货、快照与旧世界规则，以及渲染素材与占地一致。
+// 学习顺序：Scripts/Core/Content.cs（ShapedFootprint）→ StructureFootprints.cs → SimulationEconomy.cs（BlocksSite、出口）→ 当前测试。
+// 使用：完整自检；固定 30 Hz、游戏线程，不连接模型、不绘制。
+using Godot;
+using System;
+using System.Linq;
+using System.Text.Json;
+namespace SignalFront;
+internal static class ShapedFootprintTests
+{
+    private static Simulation World(bool shaped)
+    {
+        var s=new Simulation(participants:MatchParticipants.FreeForAll(2,true)){ComputerEnabled=false,ParticipantRulesRevision=32,SurfaceMovementRecovery=true,SoftBodySpacing=true,ShapedFootprints=shaped};
+        s.MutableUnits.Clear();s.Rocks.Clear();s.Water.Clear();Array.Clear(s.Elevation);
+        s.Spawn(0,Kind.Base,new(20,20));s.Spawn(1,Kind.Base,new(80,80));s.RefreshVision();return s;
+    }
+    internal static void Run(Action<bool,string> check)
+    {
+        // Shapes: every footprint contains its anchor, and the halls are the advertised rectangles and L.
+        foreach(var kind in new[]{Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.Radar,Kind.Base})
+        {
+            var cells=Content.ShapedFootprint(kind);
+            check(cells.Count(c=>c==Vector2I.Zero)==1&&cells.Distinct().Count()==cells.Length,$"{kind}: the shaped footprint contains its anchor once and no cell twice");
+        }
+        check(Content.ShapedFootprint(Kind.Factory).Length==12&&Content.ShapedReach(Kind.Factory,Vector2I.Right)==2&&Content.ShapedReach(Kind.Factory,Vector2I.Left)==1,"the factory is a four-by-three hall reaching two cells east of its anchor");
+        check(Content.ShapedFootprint(Kind.Barracks).Length==6&&Content.ShapedFootprint(Kind.PowerPlant).Length==4,"barracks are three by two and power plants two by two");
+        check(Content.ShapedFootprint(Kind.Refinery).Length==7&&Content.ShapedFootprint(Kind.Refinery).Contains(new(-1,1)),"the refinery is an L with its silo on the lower-left corner cell");
+        check(Content.ShapedFootprintCentre(Kind.Factory)==new Vector2(.5f,0)&&Content.ShapedFootprintCentre(Kind.PowerPlant)==new Vector2(-.5f,-.5f),"art centres on the footprint, not the anchor");
+
+        // Archived and quick worlds without the flag keep square footprints and centre-distance spacing.
+        {
+            var legacy=World(false);
+            check(legacy.StructureCells(Kind.Factory,new(30,20)).Count()==9,"without shaped footprints a factory still blocks a 3x3 block");
+            check(legacy.StructureReach(Kind.Factory,Vector2.Right)==1,"without shaped footprints exits keep the symmetric reach");
+        }
+
+        // Lanes: two multi-cell structures keep two empty cells between footprints; a defence keeps one.
+        {
+            var s=World(true);
+            s.Spawn(0,Kind.PowerPlant,new(26,20));s.RefreshVision();// cells x 25..26, y 19..20
+            // A barracks (x -1..1 around its anchor) whose west edge is one cell from the plant: refused.
+            var tooClose=s.BuildSiteRequirement(0,Kind.Barracks,new(29,20));
+            check(tooClose=="Leave more space between buildings.",$"a one-cell gap between two buildings is refused ({tooClose})");
+            check(s.FootprintGap(Kind.Barracks,new(30,20),Kind.PowerPlant,new(26,20))==2,"the footprint gap counts empty cells between edges");
+            check(s.BuildSiteRequirement(0,Kind.Barracks,new(30,20))=="","a two-cell lane between two buildings is accepted");
+            check(s.BuildSiteRequirement(0,Kind.Sentinel,new(28,20))=="","a single-cell defence may stand one cell from a building");
+            check(s.BuildSiteRequirement(0,Kind.Sentinel,new(27,20))!="","a defence touching a building is refused");
+            check(s.BuildSiteRequirement(0,Kind.Turret,new(28,20))!=""&&s.BuildSiteRequirement(0,Kind.Turret,new(29,20))=="","the wide gun turret keeps a two-cell lane");
+            // The director's indexed scan answers exactly as the live scan over a block of sites.
+            var sites=(from x in Enumerable.Range(14,20) from y in Enumerable.Range(12,18) select new Vector2(x,y)).ToArray();
+            var live=sites.Select(p=>s.BuildSiteRequirement(0,Kind.Factory,p)).ToArray();
+            s.BeginPlacementScanForTests();
+            var indexed=sites.Select(p=>s.BuildSiteRequirement(0,Kind.Factory,p)).ToArray();
+            s.EndPlacementScanForTests();
+            check(live.SequenceEqual(indexed),"the placement index gives the live scan's answer at every site under shaped footprints");
+        }
+
+        // Production exits leave from beyond the long hall's edge, and the vehicle stands on open ground.
+        {
+            var s=World(true);var factory=s.Spawn(0,Kind.Factory,new(30,20));factory.Rally=new(40,20);
+            s.Teams[0].Credits=5000;s.Spawn(0,Kind.PowerPlant,new(24,26));s.Spawn(0,Kind.PowerPlant,new(28,27));
+            factory.Queue.Add(new Production(Kind.Tank){Remaining=.01f});
+            for(int tick=0;tick<3;tick++)s.Tick(1f/30);
+            var tank=s.Units.FirstOrDefault(u=>u.Kind==Kind.Tank);
+            check(tank!=null&&!s.StructureCells(Kind.Factory,factory.Position).Contains(Simulation.Cell(tank.Position)),"a tank built in a long factory appears outside its footprint");
+            check(tank!=null&&tank.Position.X>=factory.Position.X+3,"the exit toward an eastern rally is past the hall's eastern edge");
+        }
+
+        // Harvesters still deliver to the L-shaped refinery.
+        {
+            var s=World(true);var refinery=s.Spawn(0,Kind.Refinery,new(30,20));var harvester=s.Spawn(0,Kind.Harvester,new(33,21));
+            harvester.Cargo=160;s.Ores.Clear();s.RefreshVision();float before=s.Teams[0].Credits;
+            s.Order(harvester,"harvest",-1,harvester.Position,"Existing cargo delivery",true);
+            for(int tick=0;tick<30*20&&harvester.Cargo>0;tick++)s.Tick(1f/30);
+            check(harvester.Cargo==0&&s.Teams[0].Credits>before,"a harvester delivers its cargo to an L-shaped refinery");
+        }
+
+        // The flag is part of the world: saved, restored and hashed.
+        {
+            var s=World(true);s.Spawn(0,Kind.Factory,new(30,20));
+            var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(s.Snapshot())));
+            check(restored.ShapedFootprints&&restored.StructureCells(Kind.Factory,new(30,20)).Count()==12,"saves keep shaped footprints");
+            check(World(true).WorldHash()!=World(false).WorldHash(),"the world hash distinguishes shaped footprints");
+        }
+
+        // The rendered art stands on exactly the footprint the rules block.
+        foreach(var faction in Factions.Playable)
+        foreach(var kind in new[]{Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay})
+        {
+            string path=$"res://Assets/Factions/{faction}/{kind}/shaped-v1.json";
+            if(!FileAccess.FileExists(path)){check(false,$"{faction} {kind}: shaped building art metadata exists");continue;}
+            using var metadata=JsonDocument.Parse(FileAccess.GetFileAsString(path));
+            var cells=metadata.RootElement.GetProperty("footprint").EnumerateArray().Select(c=>new Vector2I(c[0].GetInt32(),c[1].GetInt32())).ToHashSet();
+            check(cells.SetEquals(Content.ShapedFootprint(kind)),$"{faction} {kind}: the rendered building covers exactly the rule footprint");
+            var size=metadata.RootElement.GetProperty("logicalSize");var body=metadata.RootElement.GetProperty("bodyRect");
+            var sprite=new Rect2(0,0,size[0].GetSingle(),size[1].GetSingle());
+            var opaque=new Rect2(body[0].GetSingle(),body[1].GetSingle(),body[2].GetSingle(),body[3].GetSingle());
+            check(opaque.HasArea()&&sprite.Encloses(opaque),$"{faction} {kind}: the opaque body lies inside the sprite");
+        }
+    }
+}

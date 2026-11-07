@@ -447,19 +447,34 @@ public partial class Main
             var goal=(Vector2)Simulation.Cell(SurfaceUnproject(mouse));var ok=PlacementCheck(placing.Value,goal)=="";
             if(placing==Kind.Wall&&PlacingReadyStructure)
             {DrawWallLineGhost(wallDragStart??goal,goal);return;}
-            DrawBuildingSprite(placing.Value,SurfacePoint(goal),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
+            var artCentre=sim.Rules.ShapedFootprints?goal+Content.ShapedFootprintCentre(placing.Value):goal;
+            DrawBuildingSprite(placing.Value,SurfacePoint(artCentre),new Color(ok?Colors.White:red,.5f),sim.Teams[LocalOwner].Faction);
             Diamond(SurfacePoint(goal),27,16,new Color(ok?cyan:red,.6f));
             // The footprint becomes blocked (one cell under archived rules); the cells just beyond it along each
             // axis show the local passage.
             var footprint=sim.StructureCells(placing.Value,goal).ToList();
             foreach(var cell in footprint)Diamond(SurfacePoint(cell),27,16,new Color(red,.24f));
-            int reach=(int)sim.StructureReach(placing.Value)+1;
             foreach(var direction in new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
             {
-                var cell=Simulation.Cell(goal)+direction*reach;
+                var cell=Simulation.Cell(goal)+direction*((int)sim.StructureReach(placing.Value,direction)+1);
                 Diamond(SurfacePoint(cell),27,16,new Color(sim.Walkable(cell)?cyan:red,.24f));
             }
-            // Show actual exclusion distances around neighboring structures, not sprite bounds.
+            // Show actual exclusion distances around neighboring structures, not sprite bounds. Shaped footprints
+            // keep a lane between footprint edges: the lane cells around each neighbour are shaded instead.
+            if(sim.Rules.ShapedFootprints&&placing!=Kind.Wall)
+            {
+                var site=footprint.ToHashSet();
+                foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&u.Kind!=Kind.Wall&&CanView(u)&&u.Position.DistanceTo(goal)<10))
+                {
+                    int lane=sim.StructureLane(placing.Value,neighbor.Kind);
+                    var own=sim.StructureCells(neighbor.Kind,neighbor.Position).ToHashSet();
+                    var ring=new HashSet<Vector2I>();
+                    foreach(var cell in own)for(int dy=-lane;dy<=lane;dy++)for(int dx=-lane;dx<=lane;dx++){var c=cell+new Vector2I(dx,dy);if(!own.Contains(c))ring.Add(c);}
+                    bool blocked=ring.Overlaps(site)||own.Overlaps(site);
+                    foreach(var cell in ring)Diamond(SurfacePoint(cell),27,16,new Color(blocked&&site.Contains(cell)?red:cyan,blocked&&site.Contains(cell)?.42f:.1f));
+                }
+            }
+            else
             foreach(var neighbor in sim.Units.Where(u=>u.Alive&&u.Building&&CanView(u)&&u.Position.DistanceTo(goal)<8))
             {
                 float clearance=sim.BuildingSeparation(placing.Value,neighbor.Kind);

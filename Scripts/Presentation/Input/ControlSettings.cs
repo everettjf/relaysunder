@@ -79,6 +79,7 @@ public partial class Main
         foreach(var option in new[]{"Near","Normal","Far"})view.AddItem(Loc.T(option));
         view.Selected=Math.Clamp(viewDistance,0,2);view.TooltipText=Loc.T("How much of the battlefield the opening view and Home show. Near and Normal draw units larger; Far shows the most ground.");
         view.ItemSelected+=index=>viewDistance=(int)index;box.AddChild(view);
+        BuildGraphicsQualitySetting(box,x,388,width);
         CheckSetting(box,"Build, then place",new(x,314),width,buildReadyThenPlace,v=>buildReadyThenPlace=v,
             "Structures are built in the sidebar and wait as READY until you click the card again and place them. Untick to choose the site first and build on it. Custom battles only; older saves keep on-site construction.");
     }

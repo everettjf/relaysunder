@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "kind": "DroneBay",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    0.0
+  ],
+  "pixelsPerLogical": 4.0,
+  "logicalSize": [
+    162.0,
+    162.0
+  ],
+  "groundPivot": [
+    80.8750228881836,
+    93.6214370727539
+  ],
+  "bodyRect": [
+    22.25,
+    29.25,
+    117.5,
+    97.25
+  ]
+}

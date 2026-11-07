@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "faction": "Resonance",
+  "kind": "Factory",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      2,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "footprintCentre": [
+    0.5,
+    0.0
+  ],
+  "pixelsPerLogical": 4.0,
+  "logicalSize": [
+    183.0,
+    183.0
+  ],
+  "groundPivot": [
+    91.375,
+    107.48995971679688
+  ],
+  "bodyRect": [
+    22.25,
+    21.5,
+    139.5,
+    125.0
+  ]
+}

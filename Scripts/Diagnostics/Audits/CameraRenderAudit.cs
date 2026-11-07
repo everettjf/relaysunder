@@ -526,12 +526,17 @@ public partial class Main
     {
         SetProcessInput(false);SetProcessUnhandledInput(false);
         models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
-        for(int map=0;map<Maps.All.Length;map++)
+        // --expanded-modern: the featured battlefields as a player's quick skirmish (shaped footprints, lanes and
+        // the current movement rules), developed for four minutes, for reviewing base layout and building art.
+        bool modern=OS.GetCmdlineUserArgs().Contains("--expanded-modern");
+        var maps=modern?Maps.Featured:Enumerable.Range(0,Maps.All.Length).ToArray();
+        float develop=modern?240:150;
+        foreach(int map in maps)
         {
-            mapChoice.Select(map);StartMatch();SetProcess(false);selected.Add(sim.Base(0).Id);
+            mapChoice.Select(map);StartMatch(modern);SetProcess(false);selected.Add(sim.Base(0).Id);
             await Capture($"expanded-{map}-opening");
             float next=0;
-            while(sim.Time<150&&!sim.Finished)
+            while(sim.Time<develop&&!sim.Finished)
             {
                 if(sim.Time>=next){CombinedArmsPlayer.Tick(sim,true);next=sim.Time+3;}
                 sim.TickHybridAi();sim.Tick(1f/30);
@@ -541,6 +546,8 @@ public partial class Main
             await Capture($"expanded-{map}-base");
             camera.Zoom=sim.Width>48?.4f:.75f;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-Project(sim.RelayPosition);
             await Capture($"expanded-{map}-overview");
+            // Modern rules need a powered radar for the battlefield map; the four-minute base may not have one yet.
+            if(!modern||sim.RadarOnline(0))
             foreach(var corner in new[]{Vector2.Zero,new Vector2(sim.Width-1,0),new Vector2(sim.Width-1,sim.Height-1),new Vector2(0,sim.Height-1)})
             {
                 CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=minimapOrigin+corner*minimapCell});
@@ -551,7 +558,7 @@ public partial class Main
             ResetBattleCamera();
             if(Project(sim.Base(0).Position+new Vector2(3,0)).DistanceTo(battleCenter)>.02f)throw new Exception("Expanded camera did not return home");
         }
-        GD.Print($"EXPANDED_MAP_RENDER_OK {Maps.All.Length} maps: native opening, paid 150-second bases, overview, minimap corners and pan clamp");
+        GD.Print($"EXPANDED_MAP_RENDER_OK {maps.Length} maps: native opening, paid {develop:0}-second bases, overview, minimap corners and pan clamp{(modern?" (modern rules)":"")}");
         QuitWithAudio();return true;
     }
 

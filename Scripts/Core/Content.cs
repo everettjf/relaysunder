@@ -102,6 +102,54 @@ public static class Content
     /// <summary>How far the footprint reaches from the centre along an axis: 1 for a block or cross, 0 for one cell.
     /// Exits, deliveries and engineer reach are measured from the centre plus this distance.</summary>
     public static float FootprintReach(Kind k) => Footprint(k).Length > 1 ? 1 : 0;
+    private static ImmutableArray<Vector2I> Rectangle(int minX,int minY,int width,int height)
+    {
+        // Anchor cell first, as StructureCells promises, then row by row.
+        var cells=new List<Vector2I>{Vector2I.Zero};
+        for(int y=minY;y<minY+height;y++)for(int x=minX;x<minX+width;x++)if(x!=0||y!=0)cells.Add(new(x,y));
+        return [..cells];
+    }
+    // World +X runs down-right on screen and +Y down-left, so a footprint long in X reads as a hall stretching
+    // towards the lower right. The anchor cell (the unit's Position) stays inside every footprint.
+    private static readonly ImmutableArray<Vector2I> FactoryCells = Rectangle(-1,-1,4,3);
+    private static readonly ImmutableArray<Vector2I> BarracksCells = Rectangle(-1,-1,3,2);
+    private static readonly ImmutableArray<Vector2I> TwoByTwoCells = Rectangle(-1,-1,2,2);
+    // A three-by-two process hall with an ore silo on its lower-left corner.
+    private static readonly ImmutableArray<Vector2I> RefineryCells = [..Rectangle(-1,-1,3,2), new(-1,1)];
+    /// <summary>Cells a structure occupies under shaped footprints (new matches from 0.11): production halls are
+    /// rectangles, the refinery an L, plants and radar two by two. Kinds without a new shape keep
+    /// <see cref="Footprint"/>. Every shape contains the anchor cell.</summary>
+    public static ImmutableArray<Vector2I> ShapedFootprint(Kind k) => k switch
+    {
+        Kind.Factory => FactoryCells,
+        Kind.Barracks => BarracksCells,
+        Kind.Refinery => RefineryCells,
+        Kind.PowerPlant or Kind.Radar => TwoByTwoCells,
+        _ => Footprint(k)
+    };
+    /// <summary>The shaped footprint's centre relative to its anchor cell centre, where its art is centred.</summary>
+    public static Vector2 ShapedFootprintCentre(Kind k)
+    {
+        var cells=ShapedFootprint(k);
+        float minX=int.MaxValue,minY=int.MaxValue,maxX=int.MinValue,maxY=int.MinValue;
+        foreach(var c in cells){minX=System.Math.Min(minX,c.X);minY=System.Math.Min(minY,c.Y);maxX=System.Math.Max(maxX,c.X);maxY=System.Math.Max(maxY,c.Y);}
+        return new((minX+maxX)/2,(minY+maxY)/2);
+    }
+    /// <summary>How far a shaped footprint reaches from its anchor along <paramref name="axis"/> (a unit axis
+    /// vector). Production exits sit just beyond this edge.</summary>
+    public static float ShapedReach(Kind k,Vector2I axis)
+    {
+        int reach=0;
+        foreach(var c in ShapedFootprint(k))reach=System.Math.Max(reach,c.X*axis.X+c.Y*axis.Y);
+        return reach;
+    }
+    /// <summary>The largest axis reach of a shaped footprint: the symmetric distance deliveries and engineers use.</summary>
+    public static float ShapedMaxReach(Kind k)
+    {
+        int reach=0;
+        foreach(var c in ShapedFootprint(k))reach=System.Math.Max(reach,System.Math.Max(System.Math.Abs(c.X),System.Math.Abs(c.Y)));
+        return reach;
+    }
     // Display name only: the canonical Name stays English so logs, replays and saved files do not change
     // with the interface language.
     public static string DisplayName(Kind k)=>GameText.T(Definitions[k].Name);

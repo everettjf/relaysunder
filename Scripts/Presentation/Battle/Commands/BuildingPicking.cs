@@ -44,6 +44,7 @@ public partial class Main
     };
     private (Texture2D? Texture,Rect2 Bounds) BuildingSprite(Kind kind,Faction faction=Faction.Legacy)
     {
+        if(TryShapedBuildingArt(kind,faction,out var shaped))return shaped;
         var sprite=RawBuildingSprite(kind);
         if(FactionBuildingTexture(kind,faction) is {} texture)
         {
@@ -56,14 +57,14 @@ public partial class Main
             return (sprite.Texture,new Rect2(sprite.Bounds.Position*buildingArtScale,sprite.Bounds.Size*buildingArtScale));
         return sprite;
     }
-    private readonly Dictionary<(Kind,Faction),Texture2D> catalogThumbnails=new();
+    private readonly Dictionary<(Kind,Faction,bool),Texture2D> catalogThumbnails=new();
     // Catalog cards draw a building into a 38x31 box from a 1254x1254 source, so the GPU was downscaling six
     // megabytes of texture per card at draw time - soft on screen and expensive in video memory. One cached
     // 128 px thumbnail per kind and faction is sharper (a proper filtered resize once, with mipmaps) and a
     // fraction of the footprint. The world renderer keeps using the full-resolution sprite.
     private Texture2D? CatalogThumbnail(Kind kind,Faction faction)
     {
-        var key=(kind,faction);
+        var key=(kind,faction,TryShapedBuildingArt(kind,faction,out _));
         if(catalogThumbnails.TryGetValue(key,out var cached))return cached;
         var sprite=BuildingSprite(kind,faction);
         if(sprite.Texture is not { } source)return null;
@@ -101,8 +102,9 @@ public partial class Main
         }
         var pixel=(local-bounds.Position)/bounds.Size*image.GetSize();
         // Ignore transparent margins and faint cutout residue. Cache CPU images;
-        // do not read a GPU texture on every mouse event.
-        return image.GetPixel((int)pixel.X,(int)pixel.Y).A>=.15f;
+        // do not read a GPU texture on every mouse event. Footprint-true sprites carry their cast shadow as
+        // partial alpha, so only their opaque body counts: a click in a building's shadow reaches what stands there.
+        return image.GetPixel((int)pixel.X,(int)pixel.Y).A>=(shapedTextures.Contains(texture)?.6f:.15f);
     }
     private bool ShipyardHit(Unit yard,Vector2 point)
     {

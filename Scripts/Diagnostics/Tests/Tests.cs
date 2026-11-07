@@ -31,6 +31,7 @@ public static class Tests
             BodySpacingTests.Run(Check);
             ImpactMaterialTests.Run(Check);
             DirectorProbeTests.Run(Check);
+            ShapedFootprintTests.Run(Check);
             VoiceSynthesisTests.Run(Check);
             RadarAndOreTests.Run(Check);
             EngineerTests.Run(Check);

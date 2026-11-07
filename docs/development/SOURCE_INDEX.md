@@ -85,6 +85,7 @@
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则 | Run |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
+| [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则，以及渲染素材与占地一致 | Run |
 | [Scripts/Diagnostics/Tests/ImpactMaterialTests.cs](../../Scripts/Diagnostics/Tests/ImpactMaterialTests.cs) | 命中材质分类、材质音效映射与炮弹落地记录 | Run |
 | [Scripts/Diagnostics/Audits/UnitRangeAudit.cs](../../Scripts/Diagnostics/Audits/UnitRangeAudit.cs) | 兵种靶场：各作战单位对各类目标在四种地表开火，截取命中三相与阵容图 | AuditUnitRange、RunRangeCase、CaptureRoster |
 | [Scripts/Diagnostics/Audits/PreviewMapsAudit.cs](../../Scripts/Diagnostics/Audits/PreviewMapsAudit.cs) | 预览版精选战场的完整电脑对局：混战、一对多与团队战 | Run、Matches、Play |
@@ -467,6 +468,7 @@
 | [Scripts/Presentation/Rendering/UnitPoseCache.cs](../../Scripts/Presentation/Rendering/UnitPoseCache.cs) | 插值绘制位置与朝向，并按实际位移累计履带距离 | CaptureBeforeTick、BeginFrame、TravelDistance、Heading |
 | [Scripts/Presentation/Rendering/TerrainGeometryCache.cs](../../Scripts/Presentation/Rendering/TerrainGeometryCache.cs) | 拥有地形几何与复用缓冲，按世界和地图状态失效重建 | Ensure、Invalidate、BuildTerrainVariation |
 | [Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs](../../Scripts/Presentation/Rendering/UtilityVehicleDrawing.cs) | 绘制辅助车辆的程序化外观 | DrawUtilityVehicle |
+| [Scripts/Presentation/Rendering/GraphicsQuality.cs](../../Scripts/Presentation/Rendering/GraphicsQuality.cs) | 画质档位（标准 / 高）：4× 二维抗锯齿与次级粒子预算；只改表现 | LoadGraphicsQuality、ApplyGraphicsQuality、BuildGraphicsQualitySetting |
 | [Scripts/Presentation/Rendering/ImpactMaterials.cs](../../Scripts/Presentation/Rendering/ImpactMaterials.cs) | 按命中对象与地表区分命中效果、炮弹落地火球与地面焦痕 | ClassifyImpact、DrawMaterialImpact、DrawScorches |
 | [Scripts/Presentation/Rendering/WeaponFeedback.cs](../../Scripts/Presentation/Rendering/WeaponFeedback.cs) | 保留射击尾迹并绘制枪口、直射弹道与受限亮度的命中 | CaptureWeaponFeedback、ShotMuzzle、DrawImpact、DrawDirectShot |
 | [Scripts/Presentation/Rendering/WorldLabelRenderer.cs](../../Scripts/Presentation/Rendering/WorldLabelRenderer.cs) | 为世界标签安排位置和引线，避免碰撞与交叉 | LeaderEnd、LeadersCross、LeaderCrossesBox、Draw |

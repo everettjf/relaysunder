@@ -5,7 +5,7 @@
 ## 环境与副作用
 
 - 常规验证使用 Python 3；图像工具需要 Pillow，字体字形检查需要 fontTools。
-- `render_environment.py`、`render_faction_tanks.py` 运行在 Blender Python 中；`render_visual_library.py` 调度离线渲染。生成素材会写文件，完成后按对应清单与图集规则验证。
+- `render_environment.py`、`render_faction_tanks.py`、`render_faction_buildings.py` 运行在 Blender Python 中；`render_visual_library.py` 调度离线渲染。生成素材会写文件，完成后按对应清单与图集规则验证。
 - Laya 桥接的 Python、MLX、权重和服务准备见 [LAYA_LOCAL](../docs/LAYA_LOCAL.md)；真实模型实验会调用服务。
 - macOS 编码工具依赖系统 AVFoundation；原生审计需要 Godot .NET 和适用的桌面环境。
 - 打包会生成归档，签名会修改应用，公证会连接外部服务。发布完整流程见 [RELEASE](../docs/RELEASE.md)。
@@ -44,6 +44,7 @@
 | [verify_landscape_pack.gd](verify_landscape_pack.gd) | 验证实际导出包中的景观 | 在仅含空白 project.godot 的目录运行 Godot，使用 `--headless --path <空项目> --script <本脚本绝对路径> -- <PCK绝对路径>`；拒绝源码回退，读取 JSON、纹理和遮挡掩码。可先用现有预设的 `--export-pack` 生成本地 PCK；不签名或发布应用 |
 | [audit_landscape_compression.gd](audit_landscape_compression.gd) | 对比景观图集的 S3TC/BPTC 压缩数据量 | Godot 编辑器二进制以 `--headless --path . --script tools/audit_landscape_compression.gd` 运行；只向 `.build-cache/landscape-compression` 写报告和解码对照图，不修改导入设置；不代表 GPU 驻留或视觉验收 |
 | [bake_landscape_mask.gd](bake_landscape_mask.gd) | 从原始建筑 alpha 烘焙 CPU 遮挡掩码 | Godot 编辑器 `--headless --path . --script tools/bake_landscape_mask.gd`；写入 `buildings-mask.res/json` 并逐位验证；建筑图重建后必须重跑 |
+| [render_faction_buildings.py](render_faction_buildings.py) | 使用 Blender 按成形占地为三个阵营渲染车辆工厂、兵营、矿厂、电厂与无人机坪，带投影阴影 | 先读 FOOTPRINTS 与 G() 坐标换算；占地必须与 Content.ShapedFootprint 一致（自检会核对），写入 Assets/Factions/<阵营>/<建筑>/shaped-v1.* |
 | [render_faction_tanks.py](render_faction_tanks.py) | 使用 Blender 生成阵营载具的分层方向图集；`--animation` 为步兵生成行走、开火与倒地帧 | 先读参数、材质和模型构造；方向数、帧大小和锚点必须与运行时元数据一致 |
 | [render_nuke.py](render_nuke.py) | 使用 Blender 生成战术弹头蘑菇云逐帧图集 | Blender 后台运行；写入 `Assets/Effects/mushroom-v1.*` 与可编辑源场景 |
 | [render_ambient_effects.py](render_ambient_effects.py) | 使用 Blender 生成建筑火焰与蒸汽的无缝循环图集 | Blender 后台运行；写入 `Assets/Effects/flame-v1.*`、`steam-v1.*` 与可编辑源场景 |

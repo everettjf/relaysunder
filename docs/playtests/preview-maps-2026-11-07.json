@@ -1,0 +1,820 @@
+[
+  {
+    "match": 0,
+    "map": "Split Basin Reforged",
+    "index": 34,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 10.6,
+    "winningAlliance": 0,
+    "msPerTick": 1.11,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 92,
+        "earned": 18558,
+        "lost": 45,
+        "developedSeconds": 25.033295,
+        "buildings": 22,
+        "army": 52,
+        "active": true
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 62,
+        "earned": 6560,
+        "lost": 80,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 1,
+    "map": "Tidal Reach Reforged",
+    "index": 35,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 10.5,
+    "winningAlliance": 0,
+    "msPerTick": 1.06,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 90,
+        "earned": 18863,
+        "lost": 46,
+        "developedSeconds": 25.033295,
+        "buildings": 22,
+        "army": 51,
+        "active": true
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 62,
+        "earned": 6400,
+        "lost": 83,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 2,
+    "map": "Frostwatch Lakes",
+    "index": 15,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 9.8,
+    "winningAlliance": 0,
+    "msPerTick": 1.06,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 97,
+        "earned": 18272,
+        "lost": 54,
+        "developedSeconds": 25.033295,
+        "buildings": 20,
+        "army": 50,
+        "active": true
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 64,
+        "earned": 6400,
+        "lost": 83,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 3,
+    "map": "Amber Dunes",
+    "index": 22,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 20.7,
+    "winningAlliance": 1,
+    "msPerTick": 1.23,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 107,
+        "earned": 13324,
+        "lost": 91,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 85,
+        "earned": 12640,
+        "lost": 92,
+        "developedSeconds": 25.033295,
+        "buildings": 12,
+        "army": 13,
+        "active": true
+      }
+    ]
+  },
+  {
+    "match": 4,
+    "map": "Caldera Crown",
+    "index": 17,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 11.4,
+    "winningAlliance": 0,
+    "msPerTick": 1.52,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 82,
+        "earned": 19893,
+        "lost": 35,
+        "developedSeconds": 25.033295,
+        "buildings": 25,
+        "army": 51,
+        "active": true
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 45,
+        "earned": 4960,
+        "lost": 63,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 48,
+        "earned": 10080,
+        "lost": 56,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 5,
+    "map": "Ironwood Frontier",
+    "index": 19,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 6,
+    "winningAlliance": 2,
+    "msPerTick": 2.28,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 35,
+        "earned": 3200,
+        "lost": 53,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 33,
+        "earned": 4640,
+        "lost": 56,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 32,
+        "earned": 2720,
+        "lost": 25,
+        "developedSeconds": 25.033295,
+        "buildings": 5,
+        "army": 20,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 3,
+        "faction": "Bastion",
+        "produced": 45,
+        "earned": 10103,
+        "lost": 32,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 6,
+    "map": "Sunken Megalopolis",
+    "index": 21,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 16.1,
+    "winningAlliance": 2,
+    "msPerTick": 1.33,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 29,
+        "earned": 4571,
+        "lost": 51,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 57,
+        "earned": 7040,
+        "lost": 63,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 60,
+        "earned": 11672,
+        "lost": 38,
+        "developedSeconds": 25.033295,
+        "buildings": 17,
+        "army": 29,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 3,
+        "faction": "Bastion",
+        "produced": 42,
+        "earned": 5780,
+        "lost": 66,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 7,
+    "map": "Five Rivers Republic",
+    "index": 23,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 18.3,
+    "winningAlliance": 4,
+    "msPerTick": 2.46,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 43,
+        "earned": 4160,
+        "lost": 62,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 48,
+        "earned": 6080,
+        "lost": 56,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 40,
+        "earned": 4480,
+        "lost": 65,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 3,
+        "alliance": 3,
+        "faction": "Bastion",
+        "produced": 83,
+        "earned": 12232,
+        "lost": 108,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 4,
+        "alliance": 4,
+        "faction": "Veil",
+        "produced": 87,
+        "earned": 14718,
+        "lost": 87,
+        "developedSeconds": 25.033295,
+        "buildings": 14,
+        "army": 21,
+        "active": true
+      }
+    ]
+  },
+  {
+    "match": 8,
+    "map": "Boreal Federation",
+    "index": 24,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 13.6,
+    "winningAlliance": 2,
+    "msPerTick": 7.2,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 44,
+        "earned": 4960,
+        "lost": 68,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 62,
+        "earned": 10756,
+        "lost": 85,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 97,
+        "earned": 19733,
+        "lost": 57,
+        "developedSeconds": 25.033295,
+        "buildings": 21,
+        "army": 50,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 3,
+        "faction": "Bastion",
+        "produced": 45,
+        "earned": 4480,
+        "lost": 67,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 4,
+        "alliance": 4,
+        "faction": "Veil",
+        "produced": 91,
+        "earned": 18145,
+        "lost": 111,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 5,
+        "alliance": 5,
+        "faction": "Resonance",
+        "produced": 74,
+        "earned": 11579,
+        "lost": 101,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 9,
+    "map": "Crown of Islands",
+    "index": 31,
+    "mode": "ffa",
+    "finished": true,
+    "minutes": 14.9,
+    "winningAlliance": 2,
+    "msPerTick": 6.97,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 44,
+        "earned": 4640,
+        "lost": 63,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 76,
+        "earned": 11422,
+        "lost": 109,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 2,
+        "faction": "Resonance",
+        "produced": 104,
+        "earned": 19306,
+        "lost": 74,
+        "developedSeconds": 25.033295,
+        "buildings": 20,
+        "army": 39,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 3,
+        "faction": "Bastion",
+        "produced": 43,
+        "earned": 4640,
+        "lost": 61,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 4,
+        "alliance": 4,
+        "faction": "Veil",
+        "produced": 101,
+        "earned": 19883,
+        "lost": 121,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 5,
+        "alliance": 5,
+        "faction": "Resonance",
+        "produced": 97,
+        "earned": 19943,
+        "lost": 135,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  },
+  {
+    "match": 10,
+    "map": "Caldera Crown",
+    "index": 17,
+    "mode": "1v2",
+    "finished": true,
+    "minutes": 7,
+    "winningAlliance": 1,
+    "msPerTick": 1.75,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 34,
+        "earned": 4160,
+        "lost": 40,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 68,
+        "earned": 12686,
+        "lost": 27,
+        "developedSeconds": 25.033295,
+        "buildings": 19,
+        "army": 46,
+        "active": true
+      },
+      {
+        "seat": 2,
+        "alliance": 1,
+        "faction": "Resonance",
+        "produced": 53,
+        "earned": 9483,
+        "lost": 13,
+        "developedSeconds": 25.033295,
+        "buildings": 19,
+        "army": 43,
+        "active": true
+      }
+    ]
+  },
+  {
+    "match": 11,
+    "map": "Ironwood Frontier",
+    "index": 19,
+    "mode": "2v2",
+    "finished": true,
+    "minutes": 5.8,
+    "winningAlliance": 1,
+    "msPerTick": 2.21,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 35,
+        "earned": 3040,
+        "lost": 54,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 32,
+        "earned": 5120,
+        "lost": 27,
+        "developedSeconds": 25.033295,
+        "buildings": 13,
+        "army": 19,
+        "active": true
+      },
+      {
+        "seat": 2,
+        "alliance": 0,
+        "faction": "Resonance",
+        "produced": 32,
+        "earned": 2560,
+        "lost": 29,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 3,
+        "alliance": 1,
+        "faction": "Bastion",
+        "produced": 47,
+        "earned": 9620,
+        "lost": 35,
+        "developedSeconds": 25.033295,
+        "buildings": 15,
+        "army": 28,
+        "active": true
+      }
+    ]
+  },
+  {
+    "match": 12,
+    "map": "Sunken Megalopolis",
+    "index": 21,
+    "mode": "1v3",
+    "finished": true,
+    "minutes": 5.8,
+    "winningAlliance": 1,
+    "msPerTick": 1.28,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 26,
+        "earned": 3840,
+        "lost": 36,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 25,
+        "earned": 3680,
+        "lost": 20,
+        "developedSeconds": 25.033295,
+        "buildings": 14,
+        "army": 14,
+        "active": true
+      },
+      {
+        "seat": 2,
+        "alliance": 1,
+        "faction": "Resonance",
+        "produced": 38,
+        "earned": 6560,
+        "lost": 9,
+        "developedSeconds": 25.033295,
+        "buildings": 19,
+        "army": 33,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 1,
+        "faction": "Bastion",
+        "produced": 44,
+        "earned": 8820,
+        "lost": 11,
+        "developedSeconds": 25.033295,
+        "buildings": 19,
+        "army": 36,
+        "active": true
+      }
+    ]
+  },
+  {
+    "match": 13,
+    "map": "Crown of Islands",
+    "index": 31,
+    "mode": "3v3",
+    "finished": true,
+    "minutes": 10.3,
+    "winningAlliance": 0,
+    "msPerTick": 7.76,
+    "failure": null,
+    "seats": [
+      {
+        "seat": 0,
+        "alliance": 0,
+        "faction": "Bastion",
+        "produced": 41,
+        "earned": 4640,
+        "lost": 65,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 1,
+        "alliance": 1,
+        "faction": "Veil",
+        "produced": 71,
+        "earned": 10462,
+        "lost": 97,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 2,
+        "alliance": 0,
+        "faction": "Resonance",
+        "produced": 78,
+        "earned": 17471,
+        "lost": 32,
+        "developedSeconds": 25.033295,
+        "buildings": 20,
+        "army": 49,
+        "active": true
+      },
+      {
+        "seat": 3,
+        "alliance": 1,
+        "faction": "Bastion",
+        "produced": 44,
+        "earned": 4800,
+        "lost": 65,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      },
+      {
+        "seat": 4,
+        "alliance": 0,
+        "faction": "Veil",
+        "produced": 96,
+        "earned": 18129,
+        "lost": 82,
+        "developedSeconds": 25.033295,
+        "buildings": 18,
+        "army": 26,
+        "active": true
+      },
+      {
+        "seat": 5,
+        "alliance": 1,
+        "faction": "Resonance",
+        "produced": 73,
+        "earned": 16276,
+        "lost": 79,
+        "developedSeconds": 25.033295,
+        "buildings": 0,
+        "army": 0,
+        "active": false
+      }
+    ]
+  }
+]

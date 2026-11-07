@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "faction": "Bastion",
+  "kind": "Barracks",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    -0.5
+  ],
+  "pixelsPerLogical": 4.0,
+  "logicalSize": [
+    143.0,
+    143.0
+  ],
+  "groundPivot": [
+    71.12501525878906,
+    84.97761535644531
+  ],
+  "bodyRect": [
+    23.0,
+    30.75,
+    96.75,
+    81.25
+  ]
+}

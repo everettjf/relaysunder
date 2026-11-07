@@ -1,4 +1,4 @@
-# Orbiraze 0.10.0 预览版 / macOS Preview
+# Orbiraze 0.11.0 预览版 / macOS Preview
 
 > 本文件随试玩包一起分发，打包时复制为压缩包里的 `READ_ME.md`。改动后重新打包；`tools/verify_macos_archive.py`
 > 会检查包内副本与本文件逐字节一致。This file ships in the player archive as `READ_ME.md`.
@@ -28,7 +28,7 @@
 ## 怎么玩
 
 - 游戏第一次打开是英文界面：按 **F10** 打开设置，把语言切换为 **简体中文**，以后会记住。设置里还有音乐和音效音量、
-  全屏或窗口。
+  全屏或窗口，以及**画质**（高：抗锯齿更平滑、特效更多；较旧或 Intel 芯片的 Mac 建议选标准）。
 - 第一次玩建议先选 **引导训练 / 从这里开始**（英文界面为 GUIDED TRAINING），十分钟左右学会选兵、移动、经济、
   生产和占领中继站。
 - 之后在主菜单选战场、阵营和电脑难度，点 **开始遭遇战**（START SKIRMISH）。战场列表最上面是 10 张预览版精选战场，
@@ -56,7 +56,7 @@
 **反馈时请写清楚**（可以直接复制下面的模板），并附上相关的回放文件；卡死或崩溃时附上 `logs` 里最新的日志：
 
 ```text
-游戏版本：0.10.0
+游戏版本：0.11.0
 Mac 型号与系统版本（苹果菜单 → 关于本机）：
 战场 / 人数 / 联盟：
 自己的阵营 / 电脑难度：
@@ -74,7 +74,7 @@ Mac 型号与系统版本（苹果菜单 → 关于本机）：
 - 音效是程序合成的，单位应答是无语音的电台音，正式录音还在计划中。
 - 只有一种战舰，海战的兵种变化还比较少。
 - 电脑对手是规则驱动的，平衡性还需要大家的试玩反馈。
-- 四人以上的自由混战通常 7–9 分钟结束，节奏可能偏快，欢迎反馈。
+- 电脑之间的四人自由混战在测试中 6–16 分钟结束，节奏是否合适欢迎反馈。
 - 只有 macOS 版本；Windows 和 Steam 版本稍后推出。
 
 压缩包里的 `RELEASE_NOTES.md` 是本版更新内容，`Licenses/` 和 `THIRD_PARTY.md` 是第三方许可说明，
@@ -109,18 +109,19 @@ with the built-in Archive Utility; contact us if it still fails.
 
 Start with **GUIDED TRAINING / start here**. Then pick a battlefield, faction and difficulty and press **START SKIRMISH**; the
 ten featured battlefields are at the top of the list. F10 opens settings (language, volume, display), F1 the field
-manual with every unit and building, F5 saves and F9 loads. Mac function keys may need Fn.
+manual with every unit and building, F5 saves and F9 loads. Settings also has Graphics quality: High smooths edges
+and shows more effects; choose Standard on older or Intel Macs. Mac function keys may need Fn.
 
 ### Reporting a problem
 
 Replays are not recorded automatically: press **F6** at the start of a match to record; it saves when you press F6
 again, when the match ends or when you leave it. Replays, saves and logs are in
 `~/Library/Application Support/Godot/app_userdata/Orbiraze/` (`replays/`, `saves/`, `logs/`); in Finder press
-Shift + Cmd + G and paste that path. Please send the game version (0.10.0), your Mac model and macOS version, the
+Shift + Cmd + G and paste that path. Please send the game version (0.11.0), your Mac model and macOS version, the
 battlefield, seats and alliances, your faction and difficulty, what you did, what you expected, what happened, and
 the replay file — plus the newest file in `logs/` after a freeze or crash.
 
 ### Known limits
 
 Synthesised sound effects and wordless unit replies; one warship type; a rule-based computer opponent whose balance
-needs your feedback; free-for-alls of four or more seats often end in 7–9 minutes; macOS only for now.
+needs your feedback; computer four-way free-for-alls ended in 6–16 minutes in testing; macOS only for now.

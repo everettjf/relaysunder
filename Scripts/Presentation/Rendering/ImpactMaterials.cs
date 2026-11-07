@@ -54,7 +54,7 @@ public partial class Main
             if(unit.Airborne)continue;
             if(unit.Building)
             {
-                foreach(var cell in Content.Footprint(unit.Kind))
+                foreach(var cell in world.FootprintOf(unit.Kind))
                 {
                     var offset=shot.To-(unit.Position+cell);
                     if(MathF.Abs(offset.X)<=.6f&&MathF.Abs(offset.Y)<=.6f)return ImpactMaterial.Structure;

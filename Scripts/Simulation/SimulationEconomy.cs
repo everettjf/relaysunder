@@ -68,21 +68,58 @@ public sealed partial class Simulation
         {
             // Every separation threshold is below the four-cell bucket, so the nine buckets around the site hold
             // every unit that can block it; the earliest roster index among them is the unit the scan would find.
-            Unit? blocker=null;int blockerIndex=int.MaxValue;var key=PlacementBucket(p);
-            for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)
+            // Shaped footprints measure the lane from footprint edges, which can sit up to eight cells from the
+            // anchor, so the search widens to the 5x5 buckets around the site.
+            Unit? blocker=null;int blockerIndex=int.MaxValue;var key=PlacementBucket(p);int span=Rules.ShapedFootprints?2:1;
+            for(int y=-span;y<=span;y++)for(int x=-span;x<=span;x++)
                 if(placementBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))
                     foreach(var (u,index) in bucket)
-                        if(index<blockerIndex&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f)){blocker=u;blockerIndex=index;}
+                        if(index<blockerIndex&&BlocksSite(u,kind,p)){blocker=u;blockerIndex=index;}
             if(blocker!=null)return blocker.Building?"Leave more space between buildings.":"Area occupied.";
         }
         else
             foreach(var u in Units)
-                if(u.Alive&&!u.Airborne&&u.Position.DistanceTo(p)<(u.Building?BuildingSeparation(kind,u.Kind):0.85f))
+                if(u.Alive&&!u.Airborne&&BlocksSite(u,kind,p))
                     return u.Building?"Leave more space between buildings.":"Area occupied.";
         if(Ores.Any(o=>o.Position.DistanceTo(p)<Math.Max(1.8f,o.FieldRadius+.3f)))return "Too close to ore.";
         return "";
     }
     private readonly List<Vector2I> siteCells=new();
+#if DIAGNOSTICS
+    internal void BeginPlacementScanForTests()=>BeginPlacementScan();
+    internal void EndPlacementScanForTests()=>EndPlacementScan();
+#endif
+    /// <summary>Whether <paramref name="u"/> stops a <paramref name="kind"/> being placed at <paramref name="p"/>: a
+    /// standing unit on the anchor, or a structure inside the required spacing. Under shaped footprints that
+    /// spacing is a lane between footprint edges (<see cref="StructureLane"/>); walls keep their centre distances.</summary>
+    private bool BlocksSite(Unit u,Kind kind,Vector2 p)
+    {
+        if(!u.Building)return u.Position.DistanceTo(p)<0.85f;
+        if(!Rules.ShapedFootprints||kind==Kind.Wall||u.Kind==Kind.Wall)return u.Position.DistanceTo(p)<BuildingSeparation(kind,u.Kind);
+        return FootprintGap(kind,p,u.Kind,u.Position)<StructureLane(kind,u.Kind);
+    }
+    /// <summary>Empty cells required between two footprints under shaped footprints: two for a pair of
+    /// multi-cell structures, so a vehicle can pass and neither building's art covers the other, and one when
+    /// either is a single-cell defence or emitter. The gun turret's platform is drawn two cells wide on its one
+    /// cell, so it keeps the wider lane too.</summary>
+    internal int StructureLane(Kind first,Kind second)=>Wide(first)&&Wide(second)?2:1;
+    private bool Wide(Kind kind)=>kind==Kind.Turret||FootprintOf(kind).Length>1;
+    /// <summary>Empty cells between two footprints along the nearer axis (Chebyshev distance minus one); 0 when
+    /// they touch, negative when they overlap.</summary>
+    internal int FootprintGap(Kind first,Vector2 firstAnchor,Kind second,Vector2 secondAnchor)
+    {
+        Vector2I a=Cell(firstAnchor),b=Cell(secondAnchor);
+        int coarse=Math.Max(Math.Abs(a.X-b.X),Math.Abs(a.Y-b.Y));
+        if(coarse>8)return coarse;
+        int best=int.MaxValue;
+        foreach(var fa in FootprintOf(first))
+            foreach(var fb in FootprintOf(second))
+            {
+                var d=a+fa-(b+fb);
+                best=Math.Min(best,Math.Max(Math.Abs(d.X),Math.Abs(d.Y)));
+            }
+        return best-1;
+    }
     // Placement index for the director's site scan: alive non-airborne units by four-cell bucket with their
     // roster index, and standing ground units by exact cell. It exists only between BeginPlacementScan and
     // EndPlacementScan, during which nothing moves, spawns or dies (the scan stops at its first successful
@@ -212,9 +249,14 @@ public sealed partial class Simulation
         var rally=producer.Rally;
         if(!Rules.ProductionSpacing||born.Kind is not (Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas))return rally;
         var neighbors=Units.Where(u=>u!=born&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne).ToArray();
-        bool Free(Vector2 p)=>p.DistanceTo(producer.Position)>=3.5f&&Walkable(Cell(p))&&!neighbors.Any(u=>
-            p.DistanceTo(u.Position)<BodyRadius(born)+BodyRadius(u)+.15f||
-            u.Source=="Rally"&&p.DistanceTo(u.Goal)<BodyRadius(born)+BodyRadius(u)+.15f);
+        // Shaped-footprint worlds park new vehicles with a visible gap between hulls and clear of the hall itself
+        // (a long factory reaches past the old 3.5-cell ring), so a fresh column does not read as one heap.
+        bool shaped=Rules.ShapedFootprints;float gap=shaped?.45f:.15f;
+        var hall=shaped?StructureCells(producer.Kind,producer.Position).ToArray():Array.Empty<Vector2I>();
+        bool ClearOfHall(Vector2 p){foreach(var c in hall)if(MathF.Max(MathF.Abs(p.X-c.X),MathF.Abs(p.Y-c.Y))<2f)return false;return true;}
+        bool Free(Vector2 p)=>p.DistanceTo(producer.Position)>=3.5f&&(!shaped||ClearOfHall(p))&&Walkable(Cell(p))&&!neighbors.Any(u=>
+            p.DistanceTo(u.Position)<BodyRadius(born)+BodyRadius(u)+gap||
+            u.Source=="Rally"&&p.DistanceTo(u.Goal)<BodyRadius(born)+BodyRadius(u)+gap);
         var candidates=Enumerable.Range(-6,13).SelectMany(x=>Enumerable.Range(-6,13).Select(y=>rally+new Vector2(x,y)))
             .Where(Free).OrderBy(p=>p.DistanceSquaredTo(rally)).ThenBy(p=>p.Y).ThenBy(p=>p.X);
         foreach(var point in candidates)
@@ -238,7 +280,7 @@ public sealed partial class Simulation
             if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
-            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b))).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
+            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b.Kind,d))).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
             if(exits.Length==0)continue;
             // Choose the exit nearest the rally instead of a fixed compass order. A fixed Right-first
             // order sent both owners' units east, which is one owner's front and the other's back, so

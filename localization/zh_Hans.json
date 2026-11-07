@@ -1492,5 +1492,8 @@
   "Skip to the next theme or soundtrack file.": "切换到下一个主题或原声曲目。",
   "PREVIEW BATTLEFIELDS": "预览版精选战场",
   "Show all battlefields ({0})": "显示全部战场（另外 {0} 张）",
-  "Hide other battlefields ({0})": "收起其他战场（{0} 张）"
+  "Hide other battlefields ({0})": "收起其他战场（{0} 张）",
+  "Graphics quality": "画质",
+  "High": "高",
+  "High smooths edges with 4x anti-aliasing and allows more dust, sparks and debris per frame. Standard suits older or Intel Macs. Applies immediately.": "高：开启 4 倍抗锯齿让边缘更平滑，每帧允许更多尘土、火花和碎片。标准适合较旧或 Intel 芯片的 Mac。立即生效。"
 }

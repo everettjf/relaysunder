@@ -17,8 +17,40 @@ public partial class Main
     private readonly Dictionary<string,Texture2D> factionBuildingArt=new();
     private readonly Dictionary<string,Vector2> factionBuildingGroundPivots=new();
     private readonly Dictionary<string,Vector2> factionBuildingWeaponPivots=new();
+    // Footprint-true production buildings (tools/render_faction_buildings.py), drawn only in worlds with shaped
+    // footprints; archived worlds keep the square art their footprints were made for. Bounds are logical pixels
+    // relative to the footprint centre's ground point, read from each sprite's metadata.
+    private static readonly Kind[] ShapedArtKinds={Kind.Factory,Kind.Barracks,Kind.Refinery,Kind.PowerPlant,Kind.DroneBay};
+    private readonly Dictionary<(Kind,Faction),(Texture2D Texture,Rect2 Bounds)> shapedBuildingArt=new();
+    private readonly HashSet<Texture2D> shapedTextures=new();
+    // Opaque body of each footprint-true sprite in logical pixels from its top-left corner, without the cast shadow.
+    private readonly Dictionary<Texture2D,Rect2> shapedBodies=new();
+    /// <summary>The footprint-true sprite for this kind and faction when the current world uses shaped footprints.</summary>
+    private bool TryShapedBuildingArt(Kind kind,Faction faction,out (Texture2D Texture,Rect2 Bounds) art)
+    {
+        art=default;
+        return sim!=null&&sim.Rules.ShapedFootprints&&shapedBuildingArt.TryGetValue((kind,faction),out art);
+    }
+    private void LoadShapedBuildingArt()
+    {
+        foreach(var faction in Factions.Playable)
+        foreach(var kind in ShapedArtKinds)
+        {
+            string folder=$"res://Assets/Factions/{faction}/{kind}";
+            if(!ResourceLoader.Exists(folder+"/shaped-v1.png"))continue;
+            using var metadata=JsonDocument.Parse(FileAccess.GetFileAsString(folder+"/shaped-v1.json"));
+            var size=metadata.RootElement.GetProperty("logicalSize");var pivot=metadata.RootElement.GetProperty("groundPivot");
+            var logical=new Vector2(size[0].GetSingle(),size[1].GetSingle());var ground=new Vector2(pivot[0].GetSingle(),pivot[1].GetSingle());
+            if(!logical.IsFinite()||!ground.IsFinite()||logical.X<=0||logical.Y<=0)throw new InvalidOperationException($"Invalid shaped building metadata: {folder}");
+            var texture=GD.Load<Texture2D>(folder+"/shaped-v1.png");shapedTextures.Add(texture);
+            var body=metadata.RootElement.GetProperty("bodyRect");
+            shapedBodies[texture]=new Rect2(body[0].GetSingle(),body[1].GetSingle(),body[2].GetSingle(),body[3].GetSingle());
+            shapedBuildingArt[(kind,faction)]=(texture,new Rect2(-ground,logical));
+        }
+    }
     private void LoadFactionArt()
     {
+        LoadShapedBuildingArt();
         foreach(var faction in Factions.Playable)
         foreach(var asset in new[]{(Kind.Base,"command-core-v1"),(Kind.Factory,"vehicle-factory-v1")})
             factionBuildingArt[FactionRoster.Get(faction,asset.Item1).ArtId]=

@@ -35,6 +35,9 @@ public sealed class SavedGame
     // Opt-in body spacing for infantry/harvesters/medics; older saves omit it and keep the 0.7 cell rule.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SoftBodySpacing;
+    // Opt-in shaped footprints with lanes between structures (0.11); older saves omit it and keep square footprints.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ShapedFootprints;
     // Revision 26 tech sites; absent in older records, which never place any.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedTechSite>? TechSites;

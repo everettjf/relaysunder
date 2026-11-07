@@ -20,9 +20,11 @@ public partial class Main
     private bool TryStaticBuildingHealthAnchor(Unit unit,out Vector2 anchor)
     {
         anchor=default;
-        if(!factionBuildingGroundPivots.ContainsKey(FactionRoster.Get(unit.Faction,unit.Kind).ArtId))return false;
+        if(!factionBuildingGroundPivots.ContainsKey(FactionRoster.Get(unit.Faction,unit.Kind).ArtId)&&!TryShapedBuildingArt(unit.Kind,unit.Faction,out _))return false;
         var (texture,bounds)=BuildingSprite(unit.Kind,unit.Faction);
         if(texture==null)return false;
+        // Footprint-true sprites carry a cast shadow; anchor on the opaque body recorded with the render.
+        if(shapedBodies.TryGetValue(texture,out var body)){anchor=bounds.Position+body.Position+new Vector2(body.Size.X*.5f,0);return true;}
         if(!buildingVisibleAlphaBounds.TryGetValue(texture,out var visible))
         {
             if(!buildingHitImages.TryGetValue(texture,out var pixels))

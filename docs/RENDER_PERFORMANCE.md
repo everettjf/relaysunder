@@ -890,3 +890,29 @@ particles under two pixels are drawn as quads. Scorch-mark rims are jittered onc
 The fixture hash is unchanged in every row. The remaining half-millisecond is what the new impacts cost; the
 tail (P99, maximum) is wider than the baseline and is worth watching in the hand-played sessions. Raw result:
 `playtests/native-mixed-300-2026-11-05.json`.
+
+## Shaped footprints and graphics quality (0.11.0 preview)
+
+0.11.0 gives new matches shaped footprints with lanes between structures and footprint-true Blender building art
+(`tools/render_faction_buildings.py`), turns on mipmaps for every faction sprite, lifts the painted headquarters
+and superweapon art from a 512 px to a 1024 px import limit, and adds a Graphics quality setting
+(`Scripts/Presentation/Rendering/GraphicsQuality.cs`). High enables 4x 2D MSAA on the Metal renderer and doubles
+the secondary particle budget; command-line runs default to Standard so pixel baselines stay put.
+`--graphics-high` selects High graphics quality for a command-line measurement or capture.
+`--expanded-modern` captures the ten featured battlefields as quick skirmishes with shaped footprints after four minutes.
+That last capture is how the base layouts were reviewed.
+
+Same focused five-minute mixed sample as above (`--participant-native-stress=300 --stress-map=27 --stress-mixed`,
+4K, 60 Hz, 384 mobile units):
+
+| Focused five-minute mixed sample | Frames | Mean ms | P95 ms | P99 ms | Max ms | Over 33.3 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.10.0 (2026-11-05) | 13,379 | 22.4 | 29.7 | 37.7 | 69.1 | 1.6% |
+| 0.11.0 Standard | 13,103 | 22.9 | 30.1 | 38.4 | 74.3 | 1.8% |
+| 0.11.0 High (4x MSAA, double particle budget) | 12,863 | 23.3 | 30.4 | 39.9 | 67.8 | 1.9% |
+
+The fixture now builds its world with shaped footprints, so its hash differs from 0.10.0; Standard and High give
+the same hash (15012583954248581475), confirming that the quality setting is presentation only. High costs about
+0.4 ms of mean frame time in the heaviest fixture and stays inside the 30 FPS gate; Standard against 0.10.0 is within
+run-to-run spread. Raw results: `playtests/native-mixed-300-2026-11-07-standard.json` and
+`playtests/native-mixed-300-2026-11-07-high.json`. Older and Intel Macs are not measured; Standard is their default.

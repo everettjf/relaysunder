@@ -17,13 +17,19 @@ namespace SignalFront;
 // same interaction still happens at the structure's edge.
 public sealed partial class Simulation
 {
+    /// <summary>新对局的成形占地与建筑通道（0.11 起）：工厂、兵营、矿厂、电厂与雷达使用 Content.ShapedFootprint，
+    /// 建筑之间按占地边缘留出通道。旧存档缺省 false，恢复时不能自动启用；游戏线程持有，随快照和哈希保存。</summary>
+    public bool ShapedFootprints { get; set; }
+    /// <summary>The footprint offsets this world uses for <paramref name="kind"/>.</summary>
+    internal System.Collections.Immutable.ImmutableArray<Vector2I> FootprintOf(Kind kind)=>
+        Rules.ShapedFootprints?Content.ShapedFootprint(kind):Content.Footprint(kind);
     /// <summary>The cells a structure of <paramref name="kind"/> centred at <paramref name="centre"/> blocks, centre
     /// first. One cell under archived rules.</summary>
     internal IEnumerable<Vector2I> StructureCells(Kind kind,Vector2 centre)
     {
         var c=Cell(centre);
         if(!Rules.StructureFootprints){yield return c;yield break;}
-        foreach(var offset in Content.Footprint(kind))yield return c+offset;
+        foreach(var offset in FootprintOf(kind))yield return c+offset;
     }
     /// <summary>Whether <paramref name="building"/> blocks <paramref name="cell"/>. The centre cell is always blocked;
     /// the rest of the footprint only under revision 31.</summary>
@@ -33,7 +39,7 @@ public sealed partial class Simulation
         if(centre==cell)return true;
         if(!Rules.StructureFootprints)return false;
         var delta=cell-centre;
-        foreach(var offset in Content.Footprint(building.Kind))if(offset==delta)return true;
+        foreach(var offset in FootprintOf(building.Kind))if(offset==delta)return true;
         return false;
     }
     /// <summary>Adds every blocked cell of every live structure to <paramref name="cells"/> in one pass over the
@@ -97,7 +103,11 @@ public sealed partial class Simulation
     }
 #endif
     /// <summary>How far the structure's edge lies from its centre along an axis: 0 under archived rules.</summary>
-    internal float StructureReach(Kind kind)=>Rules.StructureFootprints?Content.FootprintReach(kind):0;
+    internal float StructureReach(Kind kind)=>!Rules.StructureFootprints?0:Rules.ShapedFootprints?Content.ShapedMaxReach(kind):Content.FootprintReach(kind);
+    /// <summary>How far the edge lies from the anchor along one axis direction; equal to <see cref="StructureReach(Kind)"/>
+    /// except under shaped footprints, whose halls reach further on one side than the other.</summary>
+    internal float StructureReach(Kind kind,Vector2 direction)=>
+        Rules.ShapedFootprints?Content.ShapedReach(kind,new Vector2I((int)MathF.Round(direction.X),(int)MathF.Round(direction.Y))):StructureReach(kind);
     internal float StructureReach(Unit building)=>StructureReach(building.Kind);
     /// <summary>Whether a mobile unit stands inside a structure's footprint, which only happens to a unit that was
     /// there before the structure or that was restored from an older world: it may then step out.</summary>

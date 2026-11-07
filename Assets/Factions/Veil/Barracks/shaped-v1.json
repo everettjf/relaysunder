@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "faction": "Veil",
+  "kind": "Barracks",
+  "source": "tools/render_faction_buildings.py",
+  "renderer": "Blender Cycles CPU",
+  "samples": 64,
+  "footprint": [
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "footprintCentre": [
+    0.0,
+    -0.5
+  ],
+  "pixelsPerLogical": 4.0,
+  "logicalSize": [
+    142.0,
+    142.0
+  ],
+  "groundPivot": [
+    70.875,
+    84.5804443359375
+  ],
+  "bodyRect": [
+    22.75,
+    32.5,
+    96.25,
+    79.0
+  ]
+}

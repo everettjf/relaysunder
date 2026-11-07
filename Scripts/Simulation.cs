@@ -143,6 +143,7 @@ public sealed partial class Simulation
         AdaptiveParticipantLayout = participants != null && adaptiveParticipantLayout;
         SurfaceMovementRecovery = AdaptiveParticipantLayout;
         SoftBodySpacing = AdaptiveParticipantLayout;
+        ShapedFootprints = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
             ParticipantRulesRevision = 32;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
@@ -448,6 +449,8 @@ public sealed partial class Simulation
             MixText("surface-movement-recovery-v1");
         if (SoftBodySpacing)
             MixText("soft-body-spacing-v1");
+        if (ShapedFootprints)
+            MixText("shaped-footprints-v1");
         if (FastProduction)
         {
             MixText("player-fast-production");

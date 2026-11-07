@@ -45,7 +45,7 @@ public partial class Main
     // Game-thread, frame-local budget. Primary flashes, weapon hits and danger markers never use it.
     private void PrepareSecondaryParticles()
     {
-        secondaryParticlesRemaining=reduceEnvironmentMotion?32:SecondaryParticleLimit;
+        secondaryParticlesRemaining=reduceEnvironmentMotion?32:SecondaryParticleBudget;
         destructionGroupsRemaining=0;
         foreach(var effect in sim.Destructions)if(VisibleDestruction(effect))destructionGroupsRemaining++;
         reservedDestructionParticles=Math.Min(secondaryParticlesRemaining*3/4,destructionGroupsRemaining*3);
