@@ -916,3 +916,28 @@ the same hash (15012583954248581475), confirming that the quality setting is pre
 0.4 ms of mean frame time in the heaviest fixture and stays inside the 30 FPS gate; Standard against 0.10.0 is within
 run-to-run spread. Raw results: `playtests/native-mixed-300-2026-11-07-standard.json` and
 `playtests/native-mixed-300-2026-11-07-high.json`. Older and Intel Macs are not measured; Standard is their default.
+
+## 384 px, 32-heading units and footprint-true structures (0.12.0 preview)
+
+0.12.0 re-renders every unit atlas at 384 px per frame (infantry bodies 256 px, infantry animation 192 px) with 32
+headings, and adds footprint-true Blender art for the core, defences and superweapons (the turret head is a
+32-heading atlas). The unit atlases are about 349 megapixels against 73 before, so they import VRAM-compressed
+(`compress/mode=2`, high quality: BPTC in the editor on Apple silicon, ASTC 4x4 in the arm64 export, one byte per
+pixel). The runtime cannot read ASTC pixels on the CPU, so alpha picking and catalog crops read the one-bit masks
+from `tools/build_pick_masks.py` (1.2 MiB for 64 atlases). The local export is arm64 only, which keeps one compressed
+copy of each texture: the archive is 269 MB (0.11.0 universal: 295 MB) and the installed app 769 MB.
+
+Same focused five-minute mixed sample (`--participant-native-stress=300 --stress-map=27 --stress-mixed`, 4K, 60 Hz,
+384 mobile units, window focused 100% of the run):
+
+| Focused five-minute mixed sample | Frames | Mean ms | P95 ms | P99 ms | Max ms | Over 33.3 ms | Texture memory | Peak resident |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.11.0 Standard | 13,103 | 22.9 | 30.1 | 38.4 | 74.3 | 1.8% | 558 MB | 754 MB |
+| 0.12.0 Standard | 12,877 | 23.3 | 30.9 | 40.5 | 63.8 | 2.2% | 683 MB | 698 MB |
+
+Texture memory rises by 125 MB (22%) for eight times the unit pixels; mean frame time by 0.4 ms, inside the 30 FPS
+gate. The fixture hash differs from 0.11.0 because participant worlds now carry rule revision 34 (stopped vehicles
+keep 2.1 cells); an earlier 0.12.0 run before that change reproduced the 0.11.0 hash exactly, confirming that the art
+change alone leaves the simulation untouched. A first 0.12.0 sample with the window focused only 87% of the time
+(23.2 ms mean, P99 42.6 ms) is not used. Raw result: `playtests/native-mixed-300-2026-11-07-0.12-standard.json`.
+High quality, older Macs and Intel were not measured for this preview (the build does not run on Intel).

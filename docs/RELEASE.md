@@ -2,6 +2,38 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.12.0 — 2026-11-07
+
+Version 0.12.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release
+notes](RELEASE_NOTES_0.12.0.md), [manual test checklist](PREVIEW_MANUAL_TEST.md#第二轮补充0120-的单位与建筑美术)): every
+unit atlas at 384 px with 32 headings, footprint-true Blender art for the core, defences and superweapons (the gun
+turret with a 32-heading rotating head), and rule revision 34 (stopped ground combat vehicles keep 2.1 cells, moving
+ones still pass at 1.7). Measurements: [render performance](RENDER_PERFORMANCE.md#384-px-32-heading-units-and-footprint-true-structures-0120-preview)
+and the [vehicle spacing comparison](playtests/vehicle-spacing-2026-11-07.md).
+
+**Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
+`dist/Orbiraze-macOS-local.zip`, version 0.12.0, arm64 only (an arm64 template is derived from the official
+universal one with `lipo`), ad-hoc signed, zip SHA-256
+`95afe5c5af2e013c8a636b5d2c14b0acc5c8e6d709c9490fd3498fc0b7a03298` (269 MB; the app is 769 MB installed).
+`BUILD.json` records revision `efc512d` with `dirty=false` and source files SHA-256
+`0ed69195660418d898c0f590eaa758790f0c1aed868b22a92f07181501894a90`. The packaged self-test passed `TESTS_OK 6589`
+and the archive gate printed `ARCHIVE_OK`, including its native rotation, drone and map-picker checks against the
+ASTC textures.
+
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Apple M6, Godot 4.7.2 .NET, windowed),
+against that package: `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (87/87 finished, 0 errors,
+spawn-slot 0 win share 54%), the tutorial flow across 138 map/faction cases, the packaged archive and 571 scripted
+benchmark lines byte-identical across two runs. A first export of this preview passed its headless self-test but the
+native archive check found `get_pixel()` on compressed images: the arm64 build carries ASTC, which the runtime cannot
+decompress, so picking now reads shipped one-bit masks. Out of scope: Developer ID signing, notarisation, a clean
+second Mac, Intel (unsupported by this build), Windows and Steam. Gate lines:
+[release-sweep-0.12.0-2026-11-07.txt](playtests/release-sweep-0.12.0-2026-11-07.txt).
+
+**Before a public release:** the human checks in the manual checklist (unit sharpness and turning, readability of the
+new structures, turret aim, superweapon anchors, the feel of the new vehicle spacing at ramps and lanes) and the open
+items in [TODO](../TODO.md); another clean Mac; Intel support; Developer ID signing and notarization
+([signing runbook](SIGNING.md)).
+
 ## macOS preview 0.11.0 — 2026-11-07
 
 Version 0.11.0 is a macOS preview for hands-on testing, not a public release ([release notes](RELEASE_NOTES_0.11.0.md),

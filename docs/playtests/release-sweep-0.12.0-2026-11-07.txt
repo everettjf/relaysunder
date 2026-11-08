@@ -1,0 +1,31 @@
+RELEASE_SWEEP_START 2026-11-07T22:39:28+00:00 (tools/verify_release.py --native --determinism, Apple M6, package efc512d)
+GATE PASS asset inventory    0.5s  ASSET_INVENTORY_OK: 303 source assets, hashes and retained evidence; not legal clearance
+GATE PASS sprite assets    0.2s  
+GATE PASS faction art load    2.3s  
+GATE PASS localization    1.0s  LOCALE_OK table=1499 glyphs=44810 pending=0
+GATE PASS documentation    1.6s  DOCS_OK: every documented tool path exists and every documented flag is handled in the source
+GATE PASS flag index    0.0s  FLAG_INDEX_OK 346 flags documented in docs/DEVELOPER_FLAGS.md
+GATE PASS rule suite  133.5s  TESTS_OK 6589
+GATE PASS participant save lifecycle    3.5s  TERRAIN_STYLE map=Tidal Ring style=Coast shoreRuns=64 wetlandRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 deca
+GATE PASS replay benchmark    5.8s  REPLAY_BENCHMARK_OK
+GATE PASS ui layout audit   27.2s  UI_LAYOUT_OK: build/recruit/sidebar bounds and button intersections; single/mixed/group policy signals; manual
+GATE PASS superweapon audit    4.7s  SUPERWEAPON_AUDIT_OK: all four powers - gates, charge badges, targeting clicks and keys, telegraph frames, sto
+GATE PASS strike air audit    4.0s  STRIKE_AIR_AUDIT_OK: gates, catalog, a bomb pass that leaves the target behind, sustained gunship fire, air-de
+GATE PASS terrain audit   15.0s  TERRAIN_RENDER_OK plateau occlusion, front-unit ordering and the height levels verified with real pixels
+GATE PASS camera render audit    6.4s  CAMERA_RENDER_OK
+GATE PASS menu and overlays   15.0s  CAMERA_FRAME menu-1920x810-SimplifiedChinese zoom=1.000 size=(1920, 810)
+GATE PASS review panels   16.4s  CAMERA_FRAME review-replays-1280 zoom=1.000 size=(1280, 800)
+GATE PASS debrief    6.8s  CAMERA_FRAME debrief-counter-SimplifiedChinese zoom=1.000 size=(1280, 800)
+GATE PASS field manual   11.0s  CAMERA_FRAME field-manual-1280-en zoom=1.000 size=(1280, 800)
+GATE PASS map extent    9.9s  CAMERA_FRAME map-extent-zoom-1.0 zoom=1.000 size=(3840, 2160)
+GATE PASS map picker   41.0s  CAMERA_FRAME map-picker-height-1920-SimplifiedChinese zoom=1.000 size=(1920, 1080)
+GATE PASS unit range   14.9s  TERRAIN_STYLE map=Split Basin style=Basin shoreRuns=0 wetlandRuns=0 mesaRuns=0 highRuns=0 ramps=0 roads=6 deca
+GATE PASS playtest suite  511.8s  
+GATE PASS tutorial flow audit 5030.0s  TUTORIAL_FLOW_OK: 138 map/faction cases, maps 0:46, ordinary resources, actual command/placement/recruit handl
+GATE PASS naval training audit    4.6s  TERRAIN_STYLE map=Tidal Reach style=Coast shoreRuns=1 wetlandRuns=0 mesaRuns=2 highRuns=0 ramps=0 roads=6 deca
+GATE PASS music audit    2.9s  MUSIC_AUDIT_OK: independent volume, master mute, alert ducking, combat entry, pause fade and seamless loop bou
+GATE PASS quit flow audit    2.8s  
+GATE PASS packaged archive  775.5s  ARCHIVE_OK: checksum, CRC, required files, signature, standalone checks
+GATE PASS determinism 571 scripted result lines byte-identical
+RELEASE_SWEEP_OK 28/28 gates
+RELEASE_SWEEP_OUT_OF_SCOPE: Developer ID signing, notarization, clean-machine install, Intel execution, native Windows execution and Steam need credentials or hardware outside this repository (docs/SI
