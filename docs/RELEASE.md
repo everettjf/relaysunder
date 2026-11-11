@@ -2,6 +2,32 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.13.0 — 2026-11-11
+
+Version 0.13.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release
+notes](RELEASE_NOTES_0.13.0.md)): rule revision 35 (infantry crush, army limits by number of sides, harvester right of
+way, Resonance weapons at 95%, the Corsair gunboat, Air/Naval/Fortress computer styles, seat handicaps), patrol,
+rebindable keys, a colour grade with bloom, campaign missions 4–6. What was built and measured:
+[experience pass record](playtests/experience-pass-2026-11-11.md). No person has played it.
+
+**Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
+`dist/Orbiraze-macOS-local.zip`, version 0.13.0, arm64 only, ad-hoc signed, zip SHA-256
+`64d438b5ade41835482aeb501a17e9c54b61ffe08663848dd88a0931f1a77d8c` (272 MB; the app is 787 MB installed).
+`BUILD.json` records revision `60c9132` with `dirty=false` and source files SHA-256
+`db642002cfba8942c6e601039862e0603e9f457fef25e2fad9bccf9774875e00`. The export's self-test passed `TESTS_OK 6680`
+and `tools/verify_macos_archive.py --native` printed `ARCHIVE_OK`, including its native rotation and map-picker
+checks. The 0.12.0 package that was in `dist/` is kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac.
+
+**Sweep.** `tools/verify_release.py` (with a display, without `--native` or `--determinism`) was run on the commit
+before the version change (`de04fee`): 26 of 27 gates passed, including the playtest suite and the tutorial flow
+across 138 map/faction cases; the one failure was the packaged-archive gate, because `dist/` then held the 0.12.0
+package. That gate's tool passes against the 0.13.0 package as described above. The full sweep was not repeated on
+`60c9132`, and the two-run determinism check was not run for this preview. Out of scope as before: Developer ID
+signing, notarisation, a clean second Mac, Intel, Windows and Steam.
+
+**Before a public release:** human play of everything new, the items listed as not done in the experience pass
+record, and the open items in [TODO](../TODO.md).
+
 ## macOS preview 0.12.0 — 2026-11-07
 
 Version 0.12.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release

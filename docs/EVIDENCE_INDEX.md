@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [0.13.0 preview package](RELEASE.md#macos-preview-0130--2026-11-11): identity, archive check and which gates ran on which commit.
 - [Experience pass](playtests/experience-pass-2026-11-11.md): rule revision 35 (crush, army limits, harvester right of way, balance era, gunboat, computer personalities, handicaps), patrol, key bindings, colour grade, campaign missions 4–6, the faction matrix before and after the harvester fix; 6680 self-tests; no human play.
 
 - [Windows combat and audio follow-up](playtests/combat-audio-polish-windows-2026-10-29.md): full impact tails, bounded salvo brightness, distance-driven treads, area-arrival snapshots/replay, command-cost comparison and 88 synthesized sound variants; 6354 self-tests and native checks with stated limits.
