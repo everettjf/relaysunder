@@ -89,7 +89,17 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 ## 开发参数
 
-`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
+`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
+
+## 出生点优势：基地布局改为镜像
+
+图集双人图的两个出生点资源完全对称（`--matrix-fairness`：最近六个矿区的距离、储量和路线长度逐项相同），但镜像对局里西侧出生点的兵力峰值是 57–67，东侧只有 43。`--matrix-swap-spawns` 交换出生点后，弱的一方跟着东侧出生点走，不跟席位编号走。
+
+原因是电脑的开局建筑偏移量绕核心旋转：面对面的两个基地互为 180° 旋转，而异形建筑占地（长条工厂、L 形精炼厂）和出兵口的尝试顺序不随之旋转，所以一种布局合适、它的半转不合适。把两边的布局整体翻转后强弱对调（44 对 63–86），证实了这一点。revision 35 起改为镜像：切向一律取 y 较大的一侧；并列的备选位置也改为优先背离地图中心。
+
+修改后三张图集地图的镜像对局兵力峰值为 54/48、53/51、58/45、46/56、58/47、56/50，较高的一方不再固定在某个出生点。`PersonalityTests` 新增断言：revision 35 下面对面的两个电脑基地有 4 处开局建筑位置互为镜像，revision 34 下只有 1 处。
+
+没有解决的部分：修改后的非镜像矩阵（Convergence 加三张图集地图，24 场）里，分出胜负的 20 场中 0 号席位赢了 14 场，结果为壁垒 7、帷幕 9、共鸣 4、超时 4。带获胜席位的镜像局显示两种效应：壁垒镜像局里西侧出生点在两种出生配置下都赢，帷幕和共鸣镜像局里 0 号席位在两种配置下都赢，对称的 Convergence 上没有固定赢家。每种配置只有一场确定性对局，不足以区分先手顺序和偶然，原因未定位。日志在 `.build-cache/faction-matrix/mirror*.log` 与 `matrix4-*.log`。
 
 ## 兼容策略的变更（2026-11-11，项目所有者决定）
 

@@ -46,6 +46,29 @@ public static class PersonalityTests
         var seaBalanced=Peak(RuleSet.Balanced,ParticipantMap.TidalRing);var sea=Peak(RuleSet.Naval,ParticipantMap.TidalRing);
         GD.Print($"PERSONALITY sea balanced={seaBalanced} naval={sea}");
         check(sea.Ships>seaBalanced.Ships,$"personality: Naval builds a larger fleet on a coastal map ({sea.Ships} against Balanced's {seaBalanced.Ships})");
+        // Revision 35 base layout: two computers of one faction facing each other across a two-player atlas map place
+        // their opening structures as reflections (earlier rules produced half-turns, which starved the eastern start).
+        int Layout(int revision)
+        {
+            var seats=MatchParticipants.FreeForAll(2,false).Players.Select(p=>p with{Controller=ParticipantController.Computer,Difficulty=OpponentDifficulty.Veteran,Faction=Faction.Bastion}).ToArray();
+            var world=new Simulation(participants:new MatchParticipants(seats,battlefield:(ParticipantMap)5),adaptiveParticipantLayout:true,startingCredits:5000);
+            if(revision<35){world.ParticipantRulesRevision=revision;world.CombinedArms=false;}
+            for(int tick=0;tick<30*100;tick++){world.TickHybridAi();world.Tick(1f/30);}
+            // Offsets from each core with x measured towards the relay, so a reflected pair reads the same.
+            string Side(int team)
+            {
+                var home=world.Base(team).Position;float towards=MathF.Sign(world.RelayPosition.X-home.X);
+                return string.Join(" ",world.Units.Where(u=>u.Alive&&u.Team==team&&u.Building&&u.Kind!=Kind.Base&&u.Kind!=Kind.Wall)
+                    .Select(u=>$"{u.Kind}:{(int)MathF.Round((u.Position.X-home.X)*towards)},{(int)MathF.Round(u.Position.Y-home.Y)}").OrderBy(text=>text,StringComparer.Ordinal));
+            }
+            var west=Side(0).Split(' ');var east=Side(1).Split(' ');
+            int shared=west.Intersect(east).Count();
+            GD.Print($"LAYOUT r{revision} shared={shared} west={string.Join(" ",west)} | east={string.Join(" ",east)}");
+            return shared;
+        }
+        // Footprints and exit order are not reflected, so later structures still differ; the opening structures match.
+        int reflected=Layout(35),turned=Layout(34);
+        check(reflected>=3&&reflected>turned,$"layout: facing computer bases share their opening structure sites under revision 35 ({reflected} shared against {turned} under 34)");
         // Handicap: income scales, zero is absent from the save, and out-of-range values are refused.
         MatchParticipants Seats(int shift)=>new(MatchParticipants.FreeForAll(2,false).Players.Select(p=>p.Id==1?p with{IncomeShift=shift}:p));
         var boosted=new Simulation(participants:Seats(50),adaptiveParticipantLayout:true){ComputerEnabled=false};

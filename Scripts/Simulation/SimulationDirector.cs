@@ -33,11 +33,18 @@ public sealed partial class Simulation
                 if(point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius)return true;
             return false;
         }
+        // Equally near sites used to be taken in scan order, lowest x first. A base in the west therefore built to
+        // its rear and a base in the east built towards the map centre, onto its own ore lane and factory exits:
+        // in mirrored matches the eastern start fielded ten to twenty fewer units (FactionMatrixAudit with
+        // --matrix-swap-spawns: the deficit follows the start, not the owner). From revision 35 a tie goes to the
+        // site further from the map centre, so every start builds to its rear and the two sides mirror each other.
+        var outward=anchor-new Vector2(Width*.5f,Height*.5f);
+        outward=Rules.MirroredBuildSites&&outward.LengthSquared()>.01f?outward.Normalized():Vector2.Zero;
         return from x in Enumerable.Range(minX,maxX-minX+1)
                from y in Enumerable.Range(minY,maxY-minY+1)
                let position=new Vector2(x,y)
                where InCapturedArea(position)
-               orderby position.DistanceSquaredTo(anchor)
+               orderby position.DistanceSquaredTo(anchor),-(position-anchor).Dot(outward)
                select position;
     }
     private void ComputerTick()
@@ -132,6 +139,13 @@ public sealed partial class Simulation
             if(Participants!=null&&RadialBuildSites)
             {
                 var inward=(RelayPosition-home).Normalized();var tangent=new Vector2(-inward.Y,inward.X);
+                // The offsets were rotated about the core, so two starts facing each other laid their bases out as
+                // half-turns of one another. Structure footprints (long factories, L-shaped refineries) and the order
+                // production exits are tried do not turn with them, so one layout suited them and its half-turn did not:
+                // in mirrored matches on the two-player atlas maps the western start peaked at 57 to 67 units and the
+                // eastern at 43, and turning both layouts over swapped the two (44 against 63 to 86). From revision 35
+                // the layout is reflected instead: the tangent always takes the side with the greater y.
+                if(Rules.MirroredBuildSites&&(tangent.Y<-.001f||MathF.Abs(tangent.Y)<=.001f&&tangent.X<0))tangent=-tangent;
                 offsets=offsets.Select(off=>inward*off.X+tangent*off.Y).ToArray();
             }
             var anchor=need is Kind.PhotonArray or Kind.Turret?home+(EnemyBase(team).Position-home).Normalized()*3:home;

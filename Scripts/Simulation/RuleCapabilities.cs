@@ -109,6 +109,8 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // Revision 35: faction numbers come from the era-35 roster (FactionRoster.Get); units carry the era they spawn in.
     // Revision 35: the Corsair gunboat, a second ship class, can be built at a shipyard.
     public bool Gunboats => Revision >= 35 || CombinedArmsOptIn;
+    // Revision 35: equally near construction sites are taken rear-first (SimulationDirector.ComputerBuildCandidates).
+    public bool MirroredBuildSites => Revision >= 35 || CombinedArmsOptIn;
     public int BalanceEra => Revision >= 35 || CombinedArmsOptIn ? FactionRoster.Era35 : 0;
 }
 

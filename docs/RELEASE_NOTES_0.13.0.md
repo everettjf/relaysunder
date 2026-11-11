@@ -32,8 +32,10 @@ battlefield gets a colour grade per terrain and a glow on muzzle flashes, explos
 power and army size are drawn as a large number and two bars. The debrief adds units lost and destroyed for both
 sides. Every structure card with rendered art shows it.
 
-**A fix you may notice.** Harvesters no longer wedge behind a tank parked in the lane beside a factory; on some maps
-this had starved one side of income for a whole match.
+**Two fixes you may notice.** Harvesters no longer wedge behind a tank parked in the lane beside a factory; on some
+maps this had starved one side of income for a whole match. And a computer that starts on the eastern side of a
+two-player map now lays its base out as a mirror image of the western one, instead of a half-turn that blocked its
+own lanes and left it with a much smaller army.
 
 Resonance weapons deal 95% of the common damage instead of 90%.
 
