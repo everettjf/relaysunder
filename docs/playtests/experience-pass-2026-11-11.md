@@ -80,7 +80,8 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 - **真人试玩**：没有。巡逻、碾压、镜头微震的强度、调色观感、新关卡难度都没有人实际玩过。
 - **录制音频**：没有素材。只增加了音效覆盖目录 `Assets/Audio/Sfx/`（语音覆盖目录此前已有）。
-- **法线贴图光照、水面着色器**：没有做。水面沿用现有的分块顶点着色动画。
+- **法线贴图光照**：没有做。
+- **水面着色器**：后来补做了，见下文“水面高光”；没有在有水的地图上测它的帧时间开销。
 - **十张手工地图、每阵营两条开局**：没有做。
 - **单位显示比例**：没有改，只提高了兵力上限。
 - **按键设置面板**：设置页的入口按钮有原生截图（`--settings-render`），弹窗审计 `--dialog-layout-audit` 通过；绑定列表本身没有截图，也没有做真实按键的改键操作。
@@ -91,7 +92,7 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 ## 开发参数
 
-`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-credits=<n>`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
+`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-credits=<n>`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--water-sheen` 与 `--no-water-sheen` 强制开关水面高光；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
 
 ## 出生点优势：基地布局改为镜像
 
@@ -116,6 +117,12 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 | 共鸣镜像局 | 西 3 东 11；0 号 10，1 号 4 |
 
 整体上席位和位置都没有显著偏向（37 场里 21 对 16、22 对 15 都在偶然波动范围内），与试玩套件 87 场里 0 号出生点胜率 50% 一致。例外是共鸣镜像局明显偏向东侧（14 场中 11 场），原因未查。前文非镜像矩阵里“20 场中 0 号席位 14 胜”混入了阵营强弱（先列出的阵营恰好在该图占优），不能单独说明先手优势。日志在 `.build-cache/faction-matrix/seat-*.log`。
+
+## 水面高光
+
+水面是 `Main._Draw` 里的一张顶点着色网格，夹在地表和单位之间；一个画布节点的所有绘制共用一个材质，所以水面不能单独挂着色器。做法是让着色器（`Assets/Shaders/water_sheen.gdshader`）在 256×256 的离屏视口里生成可平铺的动态高光图样，再用带重复采样的 `CanvasTexture` 按世界坐标叠加绘制在同一张网格上，绘制顺序不变。仅在“高”画质或 `--water-sheen` 下启用（`--no-water-sheen` 关闭），雨天和夜晚减弱；标准画质与命令行审计默认不启用。
+
+验证：`--camera-render-audit --sustained-combat-render --water-sheen` 的原生截图里沿海地图出现细的波光线，其余画面不变；退出时无资源释放报错。第一版线条过粗过密，已调细调淡并把重复尺度放大到 12 格。没有做受控的帧时间对比。
 
 ## 兼容策略的变更（2026-11-11，项目所有者决定）
 

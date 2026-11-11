@@ -116,6 +116,7 @@ public partial class Main : Node2D, IBattleUnitArt
         };
         AddChild(ui);
         SetupBattleGrade();
+        SetupWaterSheen();
         battleHud = new BattleHud(LabelAt(ui, "", new(28, 22), new(920, 48), 13, UiPalette.Foreground));
         SetupEconomyUI();
         // Created before the ability buttons so the panel draws behind them.
@@ -678,6 +679,7 @@ public partial class Main : Node2D, IBattleUnitArt
         StopParticipantExternalDrivers();
         DisposeTankPoses();
         DisposeDroneBodies();
+        DisposeWaterSheen();
         landscapeBuildingMask?.Dispose();
         terrainDayMaterial?.Dispose();
         terrainNightMaterial?.Dispose();

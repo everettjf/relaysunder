@@ -31,6 +31,8 @@ public partial class Main
     private sealed class WaterDrawChunk
     {
         public int[] SourceVertices=System.Array.Empty<int>(),Indices=System.Array.Empty<int>();
+        // World-space texture coordinates for the sheen overlay (WaterSheen.cs); built on first use.
+        public Vector2[]? Uvs;
         public Vector2I[] Tiles=System.Array.Empty<Vector2I>();
         public Vector2[] Vertices=System.Array.Empty<Vector2>();
         public Color[] Colors=System.Array.Empty<Color>();
@@ -160,6 +162,7 @@ public partial class Main
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(),chunk.Indices,chunk.Vertices,chunk.Colors);
             waterChunksDrawn++;
         }
+        if(!fullReference)DrawWaterSheen(waterTime);
         if(metrics.measureDrawSubmission){waterPhaseCosts.Y=(float)System.Diagnostics.Stopwatch.GetElapsedTime(waterStage).TotalMilliseconds;waterStage=System.Diagnostics.Stopwatch.GetTimestamp();}
         // Keep a generous margin around the viewport: shoreline strokes and ripples
         // can extend beyond a tile center. Panning/zooming always uses current bounds.

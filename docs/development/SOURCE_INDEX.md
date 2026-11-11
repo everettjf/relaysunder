@@ -413,6 +413,7 @@
 | [Scripts/Presentation/Campaign/MissionView.cs](../../Scripts/Presentation/Campaign/MissionView.cs) | 任务中的目标清单与消息横幅 | UpdateMissionView |
 | [Scripts/Presentation/Battle/World/SiegeView.cs](../../Scripts/Presentation/Battle/World/SiegeView.cs) | 连接攻城演练界面并绘制炮击警告 | UpdateSiegeDrill、StartSiegeDrill、DrawSiegeWarnings |
 | [Scripts/Presentation/Battle/World/VisionView.cs](../../Scripts/Presentation/Battle/World/VisionView.cs) | 绘制战争迷雾并更新小地图可见区域 | DrawSmoothFog、DrawFogSurround、DrawFogAndMinimap、MinimapVisibility |
+| [Scripts/Presentation/Battle/World/WaterSheen.cs](../../Scripts/Presentation/Battle/World/WaterSheen.cs) | 水面高光层：离屏小视口里的着色器生成可平铺水纹，叠加在水面网格上；仅高画质，只改表现 | SetupWaterSheen、WaterSheenActive、DrawWaterSheen |
 | [Scripts/Presentation/Camera/BattleCameraTransform.cs](../../Scripts/Presentation/Camera/BattleCameraTransform.cs) | 集中定义战场投影、反投影和初始缩放 | Unproject、Clamp、ZoomAt |
 | [Scripts/Presentation/Capture/CaptureState.cs](../../Scripts/Presentation/Capture/CaptureState.cs) | 保存诊断截图所需的场景捕获状态 | Main |
 | [Scripts/Presentation/Input/BattleCamera.cs](../../Scripts/Presentation/Input/BattleCamera.cs) | 处理镜头移动、缩放、旋转与边界限制 | ResetBattleCamera、ZoomBattle、ZoomBattleBy、_Input |
