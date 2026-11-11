@@ -82,9 +82,11 @@ public static class FactionMatrixAudit
         // --matrix-swap-spawns gives owner 0 the second spawn slot: a seat advantage that follows the owner id
         // survives the swap, one that follows the starting position moves to the other owner.
         bool swap=OS.GetCmdlineUserArgs().Contains("--matrix-swap-spawns");
+        // --matrix-credits=<n> changes the starting credits: a different deterministic match of the same pairing.
+        int credits=int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--matrix-credits="))?["--matrix-credits=".Length..]??"5000");
         var players=MatchParticipants.FreeForAll(2,false).Players.Select(p=>p with
             {Controller=ParticipantController.Computer,Faction=p.Id==0?first:second,Difficulty=OpponentDifficulty.Veteran,RuleSet=style,SpawnSlot=swap?1-p.SpawnSlot:p.SpawnSlot}).ToArray();
-        var world=new Simulation(participants:new MatchParticipants(players,battlefield:map),adaptiveParticipantLayout:true,startingCredits:5000);
+        var world=new Simulation(participants:new MatchParticipants(players,battlefield:map),adaptiveParticipantLayout:true,startingCredits:credits);
         if(revision>0){world.ParticipantRulesRevision=revision;if(revision<35)world.CombinedArms=false;}
         var seen=new HashSet<object>(ReferenceEqualityComparer.Instance);
         int[] peak={0,0},casts={0,0},superweapons={0,0},lowPower={0,0},charged={-1,-1},lost={0,0};

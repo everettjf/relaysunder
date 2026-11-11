@@ -91,7 +91,7 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 ## 开发参数
 
-`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
+`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-credits=<n>`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
 
 ## 出生点优势：基地布局改为镜像
 
@@ -102,6 +102,20 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 修改后三张图集地图的镜像对局兵力峰值为 54/48、53/51、58/45、46/56、58/47、56/50，较高的一方不再固定在某个出生点。`PersonalityTests` 新增断言：revision 35 下面对面的两个电脑基地有 4 处开局建筑位置互为镜像，revision 34 下只有 1 处。
 
 没有解决的部分：修改后的非镜像矩阵（Convergence 加三张图集地图，24 场）里，分出胜负的 20 场中 0 号席位赢了 14 场，结果为壁垒 7、帷幕 9、共鸣 4、超时 4。带获胜席位的镜像局显示两种效应：壁垒镜像局里西侧出生点在两种出生配置下都赢，帷幕和共鸣镜像局里 0 号席位在两种配置下都赢，对称的 Convergence 上没有固定赢家。每种配置只有一场确定性对局，不足以区分先手顺序和偶然，原因未定位。日志在 `.build-cache/faction-matrix/mirror*.log` 与 `matrix4-*.log`。
+
+### 追加样本：席位与位置分开统计
+
+为了得到多组确定性样本，给诊断加了 `--matrix-credits=<n>`，在 Orbital Freightlands 和 Frostwatch Lakes 上用 4000、5000、6000、7000 四档起始资金各跑三阵营镜像局，并各自再跑一遍交换出生点（另含 Stormbreak Harbor 的 5000 档），共 54 场，其中 37 场在 18 分钟内分出胜负：
+
+| 维度 | 结果 |
+| --- | --- |
+| 按席位 | 0 号席位 21 胜，1 号席位 16 胜 |
+| 按出生位置 | 东侧 22 胜，西侧 15 胜 |
+| 壁垒镜像局 | 西 8 东 5；0 号 7，1 号 6 |
+| 帷幕镜像局 | 西 4 东 6；0 号 4，1 号 6 |
+| 共鸣镜像局 | 西 3 东 11；0 号 10，1 号 4 |
+
+整体上席位和位置都没有显著偏向（37 场里 21 对 16、22 对 15 都在偶然波动范围内），与试玩套件 87 场里 0 号出生点胜率 50% 一致。例外是共鸣镜像局明显偏向东侧（14 场中 11 场），原因未查。前文非镜像矩阵里“20 场中 0 号席位 14 胜”混入了阵营强弱（先列出的阵营恰好在该图占优），不能单独说明先手优势。日志在 `.build-cache/faction-matrix/seat-*.log`。
 
 ## 兼容策略的变更（2026-11-11，项目所有者决定）
 
