@@ -7,17 +7,17 @@ This is a release objective, not a relabeling of the prototype. Completion requi
 Version 0.13.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release
 notes](RELEASE_NOTES_0.13.0.md)): rule revision 35 (infantry crush, army limits by number of sides, harvester right of
 way, Resonance weapons at 95%, the Corsair gunboat, Air/Naval/Fortress computer styles, seat handicaps), patrol,
-rebindable keys, a colour grade with bloom, campaign missions 4–6. What was built and measured:
+rebindable keys, a colour grade with bloom, a water sheen, campaign missions 4–6. What was built and measured:
 [experience pass record](playtests/experience-pass-2026-11-11.md). No person has played it.
 
 **Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
 `dist/Orbiraze-macOS-local.zip`, version 0.13.0, arm64 only, ad-hoc signed, zip SHA-256
-`fcd83b36ff8f1221649f39831c5a1c7e20ea692103169c4fab9b6b2d662971ef` (272 MB; the app is 787 MB installed).
-`BUILD.json` records revision `59d6bb1` with `dirty=false` and source files SHA-256
-`9b2e083c30532cddd72a7b830f42c18c4fbf0828f7a075febbcf1e4d1c75de8a`. The packaged self-test passed `TESTS_OK 6681`
+`d7b39c2b9cc96d0f90534a661947909662cbbd831899fa9f6d91fa13606421ad` (272 MB; the app is 787 MB installed).
+`BUILD.json` records revision `d73aac6` with `dirty=false` and source files SHA-256
+`fe1112173e7a07b73ab399f3aeaefb64affd1725089e06533d96deb4ac7d7752`. The packaged self-test passed `TESTS_OK 6681`
 and the archive gate printed `ARCHIVE_OK`, including its native checks. The 0.12.0 package that was in `dist/` is
-kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac. (A first 0.13.0 export from `60c9132` was replaced by this
-one after the base-layout change.)
+kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac. (Earlier 0.13.0 exports from `60c9132` and `59d6bb1` were
+replaced by this one after the base-layout change and the water sheen.)
 
 **Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Godot 4.7.2 .NET, with a display), against
 that package: `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (87/87 finished, spawn-slot 0 win
