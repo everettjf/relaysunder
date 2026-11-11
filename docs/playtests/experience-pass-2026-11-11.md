@@ -74,6 +74,8 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 | 地图预览 | `--generate-map-previews` 重新截取 138 张，PNG 逐字节未变；`verify_map_previews.py --record` 后清单通过 |
 | 原生截图 | 调色泛光开关对比（`--camera-render-audit --sustained-combat-render [--battle-grade]`）、侧栏、战后结算；截图在 `.build-cache/grade-on`、`grade-off`、`ui-pass` |
 
+最终状态（`59d6bb1`，0.13.0 包）：`tools/verify_release.py --native --determinism` 为 `RELEASE_SWEEP_OK 28/28`，自检 6681，试玩套件 0 号出生点胜率 50%，确定性比对 571 行逐字节一致；见 [发布记录](../RELEASE.md#macos-preview-0130--2026-11-11)。上表是升版本前在 `de04fee` 上的结果。
+
 ## 没有做或没有验证的
 
 - **真人试玩**：没有。巡逻、碾压、镜头微震的强度、调色观感、新关卡难度都没有人实际玩过。

@@ -12,18 +12,19 @@ rebindable keys, a colour grade with bloom, campaign missions 4–6. What was bu
 
 **Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
 `dist/Orbiraze-macOS-local.zip`, version 0.13.0, arm64 only, ad-hoc signed, zip SHA-256
-`64d438b5ade41835482aeb501a17e9c54b61ffe08663848dd88a0931f1a77d8c` (272 MB; the app is 787 MB installed).
-`BUILD.json` records revision `60c9132` with `dirty=false` and source files SHA-256
-`db642002cfba8942c6e601039862e0603e9f457fef25e2fad9bccf9774875e00`. The export's self-test passed `TESTS_OK 6680`
-and `tools/verify_macos_archive.py --native` printed `ARCHIVE_OK`, including its native rotation and map-picker
-checks. The 0.12.0 package that was in `dist/` is kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac.
+`fcd83b36ff8f1221649f39831c5a1c7e20ea692103169c4fab9b6b2d662971ef` (272 MB; the app is 787 MB installed).
+`BUILD.json` records revision `59d6bb1` with `dirty=false` and source files SHA-256
+`9b2e083c30532cddd72a7b830f42c18c4fbf0828f7a075febbcf1e4d1c75de8a`. The packaged self-test passed `TESTS_OK 6681`
+and the archive gate printed `ARCHIVE_OK`, including its native checks. The 0.12.0 package that was in `dist/` is
+kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac. (A first 0.13.0 export from `60c9132` was replaced by this
+one after the base-layout change.)
 
-**Sweep.** `tools/verify_release.py` (with a display, without `--native` or `--determinism`) was run on the commit
-before the version change (`de04fee`): 26 of 27 gates passed, including the playtest suite and the tutorial flow
-across 138 map/faction cases; the one failure was the packaged-archive gate, because `dist/` then held the 0.12.0
-package. That gate's tool passes against the 0.13.0 package as described above. The full sweep was not repeated on
-`60c9132`, and the two-run determinism check was not run for this preview. Out of scope as before: Developer ID
-signing, notarisation, a clean second Mac, Intel, Windows and Steam.
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Godot 4.7.2 .NET, with a display), against
+that package: `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (87/87 finished, spawn-slot 0 win
+share 50%), the tutorial flow across 138 map/faction cases, the packaged archive and 571 scripted benchmark lines
+byte-identical across two runs. Out of scope as before: Developer ID signing, notarisation, a clean second Mac,
+Intel, Windows and Steam. Gate lines:
+[release-sweep-0.13.0-2026-11-11.txt](playtests/release-sweep-0.13.0-2026-11-11.txt).
 
 **Before a public release:** human play of everything new, the items listed as not done in the experience pass
 record, and the open items in [TODO](../TODO.md).
