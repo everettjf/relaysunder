@@ -54,7 +54,7 @@ public sealed partial class Simulation
     {
         if(!InAirBounds(point))return false;
         if(Content.Get(kind).Layer==CombatLayer.Air)return true;
-        bool sea=kind==Kind.Tidebreaker;
+        bool sea=Content.IsShip(kind);
         if(!(sea?SeaWalkable(Cell(from))&&SeaWalkable(Cell(point)):Walkable(Cell(from))&&Walkable(Cell(point))))return false;
         return Cell(from)==Cell(point)||FindPath(from,point,sea).Count>0;
     }

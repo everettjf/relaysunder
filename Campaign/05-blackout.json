@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "blackout",
+  "title": "Blackout",
+  "briefing": "Bitumen Flats. The enemy's defences run on four fusion plants behind their lines. Cut the power and their turrets and production stall; then finish the command core. An oil derrick in the field will pay for the push.",
+  "mapName": "Bitumen Flats",
+  "customMapId": null,
+  "playerFaction": "Resonance",
+  "enemyFaction": "Veil",
+  "startingCredits": 2500,
+  "enemyComputer": true,
+  "difficulty": 0,
+  "spawns": [
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": 3}},
+    {"team": 0, "kind": "Refinery", "at": {"anchor": "player", "x": 0, "y": 6}},
+    {"team": 0, "kind": "Barracks", "at": {"anchor": "player", "x": 5, "y": 4}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": 0}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 5, "y": -2}},
+    {"team": 0, "kind": "Artillery", "at": {"anchor": "player", "x": 3, "y": -3}},
+    {"team": 1, "kind": "PowerPlant", "at": {"anchor": "enemy", "x": 5, "y": 4}, "tag": "grid"},
+    {"team": 1, "kind": "PowerPlant", "at": {"anchor": "enemy", "x": 5, "y": -4}, "tag": "grid"},
+    {"team": 1, "kind": "PowerPlant", "at": {"anchor": "enemy", "x": 2, "y": 8}, "tag": "grid"},
+    {"team": 1, "kind": "PowerPlant", "at": {"anchor": "enemy", "x": 2, "y": -8}, "tag": "grid"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "enemy", "x": -6, "y": 3}},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "enemy", "x": -6, "y": -3}},
+    {"team": 1, "kind": "Sentinel", "at": {"anchor": "enemy", "x": -3, "y": 0}}
+  ],
+  "objectives": [
+    {"id": "grid", "text": "Destroy the four fusion plants", "type": "destroy-tag", "tag": "grid"},
+    {"id": "core", "text": "Destroy the enemy command core", "type": "destroy-core", "team": 1},
+    {"id": "derrick", "text": "Capture an oil derrick", "type": "capture-tech", "count": 1, "primary": false}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "The plants sit behind the base. Go around the turrets, not through them."}]},
+    {"id": "engineer", "when": {"type": "time", "seconds": 45}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Engineer", "count": 1, "at": {"anchor": "player", "x": 3, "y": 3}},
+      {"type": "message", "text": "An engineer has arrived. Send it to an oil derrick."}]},
+    {"id": "funded", "when": {"type": "objective", "objective": "derrick"}, "actions": [
+      {"type": "credits", "team": 0, "amount": 800},
+      {"type": "message", "text": "Derrick secured. Headquarters sends $800."}]},
+    {"id": "siege", "when": {"type": "time", "seconds": 300}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Artillery", "count": 2, "at": {"anchor": "player", "x": 4, "y": -3}},
+      {"type": "message", "text": "Two siege crawlers have arrived. They outrange the turrets."}]},
+    {"id": "dark", "when": {"type": "objective", "objective": "grid"}, "actions": [
+      {"type": "reveal", "at": {"anchor": "enemy"}, "radius": 10},
+      {"type": "message", "text": "Their grid is down. Strike the command core now."}]}
+  ]
+}

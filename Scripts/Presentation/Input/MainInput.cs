@@ -95,26 +95,27 @@ public partial class Main
             {
                 if(CancelSalvage()){lastEvent=Loc.T("Salvage cancelled.");return;}
                 if(dragging){dragging=false;return;}
-                if(groundTarget!=GroundTarget.None){lastEvent=Loc.T(moveTarget?"Move cancelled.":"Attack-move cancelled.");attackMove=false;return;}
+                if(groundTarget!=GroundTarget.None){lastEvent=Loc.T(moveTarget?"Move cancelled.":patrolTarget?"Patrol cancelled.":"Attack-move cancelled.");attackMove=false;return;}
                 battleOptions.ShowPopup();return;
             }
             if(k.Keycode==Key.Pause){TogglePause();return;}
             if(k.Keycode==Key.Space){JumpToLastEvent();return;}
             if(paused)return;
-            if(k.Keycode==Key.Tab)SelectAll();
-            if(k.Keycode==Key.Q)Autonomy();
-            if(k.Keycode==Key.H)Hold();
-            if(k.Keycode==Key.S)StopOrder();
-            if(k.Keycode==Key.G)GuardOrder();
-            if(k.Keycode==Key.D)DeployOrder();
-            if(k.Keycode==Key.X)ScatterOrder();
-            if(k.Keycode==Key.A)BeginGroundTarget(true);
-            if(k.Keycode==Key.M)BeginGroundTarget(false);
-            if(k.Keycode==Key.Z)ToggleBuildingCursorMode(BuildingCursorMode.Sell);
-            if(k.Keycode==Key.C)ToggleBuildingCursorMode(BuildingCursorMode.Repair);
+            if(KeyPressedFor(k,"select_army"))SelectAll();
+            if(KeyPressedFor(k,"autonomy"))Autonomy();
+            if(KeyPressedFor(k,"hold"))Hold();
+            if(KeyPressedFor(k,"stop"))StopOrder();
+            if(KeyPressedFor(k,"guard"))GuardOrder();
+            if(KeyPressedFor(k,"deploy"))DeployOrder();
+            if(KeyPressedFor(k,"scatter"))ScatterOrder();
+            if(KeyPressedFor(k,"attack_move"))BeginGroundTarget(true);
+            if(KeyPressedFor(k,"move"))BeginGroundTarget(false);
+            if(KeyPressedFor(k,"patrol"))BeginPatrolTarget();
+            if(KeyPressedFor(k,"sell"))ToggleBuildingCursorMode(BuildingCursorMode.Sell);
+            if(KeyPressedFor(k,"repair"))ToggleBuildingCursorMode(BuildingCursorMode.Repair);
             if(k.Keycode>=Key.Key0&&k.Keycode<=Key.Key9)
                 UseControlGroup(k.Keycode==Key.Key0?9:(int)k.Keycode-(int)Key.Key1,k.CtrlPressed||k.MetaPressed,Time.GetTicksMsec(),k.ShiftPressed&&!(k.CtrlPressed||k.MetaPressed));
-            if(k.Keycode==Key.E)SelectSameType();
+            if(KeyPressedFor(k,"select_type"))SelectSameType();
             if(k.Keycode is Key.F2 or Key.F3 or Key.F4)UseCameraBookmark((int)k.Keycode-(int)Key.F1+1,k.CtrlPressed||k.MetaPressed);
         }
         if(paused)return;

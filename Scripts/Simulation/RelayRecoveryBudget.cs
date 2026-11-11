@@ -11,7 +11,7 @@ public sealed partial class Simulation
 {
     internal bool FundRelayRecovery(int team=1)
     {
-        if(Finished||ReservedMobileCount(team)>=UnitCap||!NeedsRelayMiningRecovery(team)||Teams[team].Credits>=Content.Get(Kind.Infantry).Cost)return false;
+        if(Finished||ReservedMobileCount(team)>=ArmyCap||!NeedsRelayMiningRecovery(team)||Teams[team].Credits>=Content.Get(Kind.Infantry).Cost)return false;
         var barracks=Units.FirstOrDefault(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Barracks&&u.Queue.Count<5);
         if(barracks==null||Units.Any(u=>u.Team==team&&u.Alive&&
             ((u.Kind is Kind.Infantry or Kind.Rocket)&&u.Hp>=u.MaxHp*(u.Action=="retreat"?System.Math.Max(.6f,u.RetreatThreshold):u.RetreatThreshold)||

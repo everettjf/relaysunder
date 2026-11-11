@@ -18,7 +18,7 @@ internal static class CampaignTests
     internal static void Run(Action<bool,string> check)
     {
         var campaign=MissionCatalog.BuiltIn();
-        check(campaign.Count==3&&MissionCatalog.Problems.Count==0,$"campaign: three shipped missions load and validate ({campaign.Count}; {string.Join("; ",MissionCatalog.Problems)})");
+        check(campaign.Count==6&&MissionCatalog.Problems.Count==0,$"campaign: six shipped missions load and validate ({campaign.Count}; {string.Join("; ",MissionCatalog.Problems)})");
         foreach(var definition in campaign)
         {
             var world=Simulation.ForMission(definition);Step(world,32);
@@ -54,6 +54,41 @@ internal static class CampaignTests
         check(!strike.Mission!.Revealed.Contains("ring"),"campaign: a hidden objective starts hidden");
         strike.Spawn(0,Kind.Tank,strike.Base(1).Position+new Vector2(-10,0));Step(strike,20);
         check(strike.Mission.Revealed.Contains("ring"),"campaign: approaching the enemy base reveals the turret-ring objective");
+
+        // Mission 4: the carrier must arrive, and losing it loses the mission.
+        var convoy=Simulation.ForMission(campaign[3]);Step(convoy,3);
+        var carrier=convoy.Units.Single(u=>u.Alive&&u.Team==0&&u.Kind==Kind.Atlas);
+        check(convoy.Mission!.Tags["carrier"].SequenceEqual(new[]{carrier.Id})&&!convoy.Finished,"campaign: the convoy starts with one tagged Atlas carrier");
+        var lost=Simulation.ForMission(campaign[3]);Step(lost,3);
+        Destroy(lost,"carrier");Step(lost,30);
+        check(lost.Finished&&lost.Winner==1&&lost.Mission!.States["carrier"]==ObjectiveState.Failed,"campaign: losing the carrier fails the convoy mission");
+        int hunters=convoy.Units.Count(u=>u.Alive&&u.Team==1&&u.Kind==Kind.Tank);
+        convoy.Spawn(0,Kind.Tank,convoy.RelayPosition+new Vector2(-12,0));Step(convoy,30);
+        check(convoy.Mission.Fired.Contains("ambush")&&convoy.Units.Count(u=>u.Alive&&u.Team==1&&u.Kind==Kind.Tank)==hunters+3&&!convoy.Finished,
+            "campaign: the escort nearing the relay springs the ambush");
+        carrier.Position=convoy.RelayPosition+new Vector2(-2,0);carrier.Path.Clear();carrier.Goal=carrier.Position;Step(convoy,30);
+        check(convoy.Finished&&convoy.Winner==0&&convoy.Mission.States["arrive"]==ObjectiveState.Complete,"campaign: the carrier reaching the relay wins the convoy mission");
+
+        // Mission 5: the grid is one of two primary objectives; destroying it reveals the base and the core still has to fall.
+        var blackout=Simulation.ForMission(campaign[4]);Step(blackout,3);
+        check(blackout.Mission!.Tags["grid"].Count==4,"campaign: blackout places four tagged fusion plants");
+        Destroy(blackout,"grid");Step(blackout,30);
+        check(!blackout.Finished&&blackout.Mission.States["grid"]==ObjectiveState.Complete&&blackout.Mission.Fired.Contains("dark"),"campaign: cutting the grid completes its objective without ending the mission");
+        blackout.ApplyDamage(blackout.Base(1),100000,0);Step(blackout,30);
+        check(blackout.Finished&&blackout.Winner==0,"campaign: blackout is won when the core falls after the grid");
+
+        // Mission 6: eight minutes, five scripted waves including aircraft; a base that survives wins.
+        var stand=Simulation.ForMission(campaign[5]);
+        int airborne=0;
+        for(int second=0;second<485&&!stand.Finished;second++)
+        {
+            Step(stand,30);
+            // The fixture does not defend: keep the player's structures standing so the clock, not the waves, decides.
+            foreach(var own in stand.Units.Where(u=>u.Alive&&u.Team==0&&u.Building))own.Hp=own.MaxHp;
+            airborne=Math.Max(airborne,stand.Units.Count(u=>u.Alive&&u.Team==1&&u.Airborne));
+        }
+        check(stand.Finished&&stand.Winner==0&&stand.Mission!.States["hold"]==ObjectiveState.Complete,"campaign: last stand is won by holding for eight minutes");
+        check(new[]{"wave1","wave2","wave3","wave4","wave5","supply","relief"}.All(stand.Mission.Fired.Contains)&&airborne>=4,"campaign: last stand fires every wave and brings aircraft");
 
         // Objective kinds checked on a probe mission.
         var survive=Simulation.ForMission(Probe(new MissionObjective("hold","Hold","survive",Seconds:3)));Step(survive,30*4);

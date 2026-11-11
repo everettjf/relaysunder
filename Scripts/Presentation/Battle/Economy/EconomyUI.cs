@@ -241,7 +241,7 @@ public partial class Main
         {
             if(!trainButtons.TryGetValue(kind,out var button))continue;
             button.Visible=FactionRoster.Get(sim.Teams[LocalOwner].Faction,kind).Available&&SectionFor(kind)==catalogSection&&
-                (kind!=Kind.Engineer||sim.Rules.Engineers);
+                (kind!=Kind.Engineer||sim.Rules.Engineers)&&(kind!=Kind.Corsair||sim.Rules.Gunboats);
             if(!button.Visible)continue;
             button.Position=new((slot%CatalogColumns)*CatalogColumnStep,(slot/CatalogColumns)*CatalogRowStep);slot++;
         }
@@ -266,6 +266,7 @@ public partial class Main
         if(fieldManualButton!=null)fieldManualButton.Visible=false;
         var e=sim.Teams[LocalOwner];
         battleHud.UpdateHeader(battle.Queries.Economy(LocalOwner),running,BattleSuspended,BattleMapName);
+        UpdateResourceReadout();
         economyHint.Text=placing.HasValue?Loc.F("PLACE {0} / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
@@ -284,7 +285,7 @@ public partial class Main
                 HeldProducer(pair.Key)!=null?new("On hold / click to resume",Array.Empty<object>()):
                 requirement=="Insufficient credits."?new("Need ${0} more",new object[]{Math.Ceiling(d.Cost-e.Credits)}):
                 factory==null?new("Needs completed {0}",new object[]{Loc.T(ShortProducer(d.Producer!.Value))}):
-                requirement==$"Unit limit reached ({Simulation.UnitCap})."?new("Unit cap includes queued units",Array.Empty<object>()):
+                requirement==$"Unit limit reached ({sim.ArmyCap})."?new("Unit cap includes queued units",Array.Empty<object>()):
                 requirement!=""?new(requirement,Array.Empty<object>()):
                 factory.DisabledUntil>sim.Time?new("BLACKOUT / orders will wait",Array.Empty<object>()):
                 sim.BuildingEfficiency(factory)<1?new("LOW POWER / 35% speed",Array.Empty<object>()):
@@ -339,7 +340,7 @@ public partial class Main
                 string tooltip=requirement!=""?Loc.T(requirement):Loc.T(SidebarConstruction?"Click to build in the sidebar; click again when READY to place it. Right-click cancels with a full refund.":"Select, then click a valid construction site.");
                 if(pair.Key==Kind.Aegis)tooltip+=Loc.T("\nIntercepts visible cruise missiles within 4.5 tiles. Full power required. 2.5s cooldown; salvos can overwhelm it.");
                 if(pair.Key==Kind.DroneBay)tooltip+=Loc.T("\nProduces Wisp scouts, Hornet surface raiders and Kestrel air interceptors.\nRepairs one nearby aircraft: 8 HP/sec, $1 per HP. Low power slows service.");
-                if(pair.Key==Kind.Shipyard)tooltip+=Loc.T("\nBuild on land directly beside water. Produces Tidebreaker frigates; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.");
+                if(pair.Key==Kind.Shipyard)tooltip+=Loc.T("\nBuild on land directly beside water. Produces Tidebreaker frigates and Corsair gunboats; right-click water for rally.\nRepairs one nearby ship: 12 HP/sec, $1 per HP. Low power slows service.");
                 if(pair.Key==Kind.PhotonArray)tooltip+=Loc.T("\nCharges a powerful surface beam. Requires full power; cannot target aircraft.\nUp to two nearby ready arrays amplify a shot, using their own cooldowns.");
                 if(pair.Key is Kind.Turret or Kind.PhotonArray)tooltip+="\nPlacement and selection show estimated ground coverage: blue clear, amber terrain-blocked.\nUnexplored paths are omitted. Actual fire requires target vision and range.";
                 if(pair.Key==Kind.Sentinel)tooltip+=Loc.T("\nDedicated anti-air defense. Protects against scouts, raiders and interceptors; cannot attack surface units.");
@@ -394,6 +395,7 @@ public partial class Main
         network.TooltipText=Loc.F("{0} / {1} / Orders {2}",model,status,sim.Applied);
         if(placing!=null)feed.Text=PlacementCheck(placing.Value,Simulation.Cell(SurfaceUnproject(mouse))) is var reason&&reason!=""?Loc.T(reason):Loc.T("Left-click to build. Esc cancels.");
         else if(moveTarget)feed.Text=Loc.T("MOVE / Click a destination. Esc cancels.");
+        else if(patrolTarget)feed.Text=Loc.T("PATROL / Click a patrol point. Esc cancels.");
         else if(attackMove)feed.Text=Loc.T("ATTACK MOVE / Click a destination. Esc cancels.");
         else feed.Text=lastEvent+"   |   "+sim.Notice;
         selectionCaption.TooltipText=details.Text;feed.TooltipText=feed.Text;

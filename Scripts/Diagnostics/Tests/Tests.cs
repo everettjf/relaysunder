@@ -21,6 +21,10 @@ public static class Tests
         void Step(Simulation sim,float seconds){for(int i=0;i<(int)(seconds*30);i++)sim.Tick(1f/30);}
         try
         {
+            PatrolTests.Run(Check);
+            CrushTests.Run(Check);
+            PersonalityTests.Run(Check);
+            GunboatTests.Run(Check);
             BattleUsabilityTests.Run(Check);
             ResponsiveMovementTests.Run(Check);
             ReadyStructureTests.Run(Check);

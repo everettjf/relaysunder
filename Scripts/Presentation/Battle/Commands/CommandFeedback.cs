@@ -42,9 +42,9 @@ public partial class Main
         if(groundTarget==GroundTarget.None||BattleSuspended||!running||sim.Finished)return;
         var point=GetViewport().GetMousePosition();
         if(!new Rect2(Vector2.Zero,new Vector2(BattleRight,BattleBottom)).HasPoint(point))return;
-        DrawArc(point,10,0,Mathf.Tau,24,(attackMove?new Color("ed765e"):cyan),2,true);
+        DrawArc(point,10,0,Mathf.Tau,24,(attackMove?new Color("ed765e"):patrolTarget?new Color("e0b45a"):cyan),2,true);
         foreach(var direction in new[]{Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right})
-            DrawLine(point+direction*6,point+direction*15,(attackMove?new Color("ed765e"):cyan),2,true);
+            DrawLine(point+direction*6,point+direction*15,(attackMove?new Color("ed765e"):patrolTarget?new Color("e0b45a"):cyan),2,true);
     }
     private void DrawCommandFeedback()
     {

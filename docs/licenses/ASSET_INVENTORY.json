@@ -3523,6 +3523,21 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/Corsair/body-atlas-v1.png",
+   "sha256": "22a0f95b22d2c419e19fc12603cd5d0da82c0f2fab02ec453ae6bae196ff68b0",
+   "bytes": 2000737,
+   "type": "original mesh rendered offline with Blender",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Corsair/atlas-v1.json",
+    "Assets/Factions/Bastion/Corsair/Source/corsair-source-v1.blend",
+    "Assets/Factions/visual-style-v2.json",
+    "tools/faction_visual_style.py",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Bastion/FieldEmitter/shaped-v1.png",
    "sha256": "270d528ef4fdbbc2095800ccadeb986b8e7f0c4cdfcc73ab6bbbc31408a5711a",
    "bytes": 94076,
@@ -3631,6 +3646,21 @@
    ]
   },
   {
+   "path": "Assets/Factions/Resonance/Corsair/body-atlas-v1.png",
+   "sha256": "8c06049dd78ff9ddc99029a96ce36e279ac1a223bec73d5e265b42d0cc2a6e36",
+   "bytes": 2043883,
+   "type": "original mesh rendered offline with Blender",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Corsair/atlas-v1.json",
+    "Assets/Factions/Resonance/Corsair/Source/corsair-source-v1.blend",
+    "Assets/Factions/visual-style-v2.json",
+    "tools/faction_visual_style.py",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Resonance/PhotonArray/shaped-v1.png",
    "sha256": "542bfb3ea5226aa3476c62981a58124b70d384c9a6a3f0f15e7174a605d19cc4",
    "bytes": 214183,
@@ -3736,6 +3766,21 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Veil/ChronoChamber/shaped-v1.json",
     "Assets/Factions/Veil/ChronoChamber/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Corsair/body-atlas-v1.png",
+   "sha256": "deef85e550fd8a8b7ca16c5c1eef3664727af85dee1179b165929db88a18e439",
+   "bytes": 1942487,
+   "type": "original mesh rendered offline with Blender",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Corsair/atlas-v1.json",
+    "Assets/Factions/Veil/Corsair/Source/corsair-source-v1.blend",
+    "Assets/Factions/visual-style-v2.json",
+    "tools/faction_visual_style.py",
+    "tools/refine_visual_models.py"
    ]
   },
   {

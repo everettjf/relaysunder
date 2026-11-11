@@ -34,6 +34,10 @@ public sealed class Economy { public Faction Faction; public float SupportReadyA
     public float NukeCharge; public int NukeSilo=-1; public float NukeChargedAt=-1;
     public float ChronoCharge; public int ChronoChamber=-1; public float ChronoChargedAt=-1;
     public float FieldCharge; public int FieldEmitter=-1; public float FieldChargedAt=-1; public float Credits = 1200; public int Earned, Spent, Produced; public int DefaultAi = 1;
+    // After-action counters (0.13.0): units and structures this side lost and destroyed, walls excluded. Observational
+    // only: never read by a rule and not part of the world hash. Zero is omitted here and in EconomySnapshot (the two share one wire contract), so older saves are unchanged.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Lost;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Destroyed;
     // Revision 24 sidebar construction: lane 0 builds structures, lane 1 defenses. -1 is an empty lane; a lane
     // whose remaining time reaches zero holds a paid, finished structure until it is placed or cancelled.
     public int[] LaneKind = { -1, -1 }; public float[] LaneRemaining = { 0, 0 }; }

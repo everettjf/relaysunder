@@ -15,8 +15,16 @@ internal sealed class BattleHud(Label header)
     public Label Header { get; }=header;
     public WorldLabelRenderer Labels { get; }=new();
 
+    /// <summary>The values behind the last standard readout, for the graphic resource readout.</summary>
+    public BattleEconomyStatus Status { get; private set; }
+    public bool Suspended { get; private set; }
+    private string readoutText="";
+    /// <summary>True while the label still shows what UpdateHeader wrote for a running battle: a training step, drill
+    /// or spectator line written afterwards replaces the text and this turns false.</summary>
+    public bool ShowsReadout=>readoutText.Length>0&&Header.Text==readoutText;
     public void UpdateHeader(BattleEconomyStatus status,bool running,bool suspended,string mapName)
     {
+        Status=status;Suspended=suspended;
         Header.Visible=running;
         var text=running?Loc.F("CREDITS  ${0}     POWER  {1}/{2}     UNITS  {3}/{4}\n{5}  /  {6}  /  {7}  /  CORE {8}",
             (int)status.Credits,status.Demand,status.Supply,status.MobileUnits,status.UnitLimit,
@@ -25,6 +33,7 @@ internal sealed class BattleHud(Label header)
             Loc.T("ORBIRAZE   /   BASE OPERATIONS");
         Header.TooltipText=text;
         Header.Text=string.Join("\n",text.Split('\n')[0].Split("     "));
+        readoutText=running?Header.Text:"";
         Header.AddThemeFontSizeOverride("font_size",12);
     }
     public void BeginFrame()=>Labels.Clear();

@@ -47,5 +47,5 @@ internal sealed class BattleQueries(Simulation world) : IBattleQueries
 
     /// <summary>筛选仍存活且属于请求方的单位并复制为值对象；返回值不授权修改实时单位。</summary>
     public UnitStatus[] SelectedUnits(int owner, IReadOnlySet<int> ids, bool mobileOnly = false) => world.Units.Where(u => u.Alive && u.Team == owner && ids.Contains(u.Id) && (!mobileOnly || !u.Building)).Select(u => new UnitStatus(u.Id, u.Team, u.Kind, u.Position, u.Hp, u.MaxHp, u.Building, u.Ready, u.Revision, u.AiLevel, u.RetreatPolicy, u.LockUntil, u.Action, u.Reason, u.Guarding)).ToArray();
-    public BattleEconomyStatus Economy(int owner) => new(world.Teams[owner].Credits, world.Demand(owner), world.Supply(owner), world.MobileCount(owner), Simulation.UnitCap, world.Time, world.Base(owner).Hp, world.Difficulty, world.Teams[owner].Faction);
+    public BattleEconomyStatus Economy(int owner) => new(world.Teams[owner].Credits, world.Demand(owner), world.Supply(owner), world.MobileCount(owner), world.ArmyCap, world.Time, world.Base(owner).Hp, world.Difficulty, world.Teams[owner].Faction);
 }

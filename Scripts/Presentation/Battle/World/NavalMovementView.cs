@@ -219,9 +219,9 @@ public partial class Main
     private readonly ProjectedQuadBatch frigateBridgeBatch=new(3);
     private readonly Vector2[] frigateLaunchLines=new Vector2[8];
     // Match the quantized atlas frame. Shot endpoints retain aim after the ship moves.
-    private Vector2 NavalMuzzleOffset(Vector2 heading,Faction faction)
+    private Vector2 NavalMuzzleOffset(Vector2 heading,Faction faction,Kind ship=Kind.Tidebreaker)
     {
-        if(factionAircraftAtlasEnabled&&factionRenderedBodies.TryGetValue((faction,Kind.Tidebreaker),out var atlas)&&atlas.MuzzleOffsets is {} muzzles)
+        if(factionAircraftAtlasEnabled&&factionRenderedBodies.TryGetValue((faction,ship),out var atlas)&&atlas.MuzzleOffsets is {} muzzles)
             return muzzles[TankDirectionIndex(heading,atlas.Directions)];
         if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         heading=heading.Normalized();

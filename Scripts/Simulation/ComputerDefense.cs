@@ -37,7 +37,7 @@ public sealed partial class Simulation
     {
         // Built early enough to be finished before the standing ground strike begins at 150 seconds.
         if(Time<90||!Has(team,Kind.Barracks)||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2)return null;
-        int target=GroundDefenseTarget(DifficultyFor(team));
+        int target=GroundDefenseTarget(DifficultyFor(team))+RulesFor(team).Turrets;
         if(Units.Count(u=>u.Alive&&u.Team==team&&u.Kind==Kind.Turret)>=target)return null;
         // A castable support strike is a time-critical opportunity and the turret is not: yielding the
         // director turn keeps the two from competing for the same credits in the same tick.

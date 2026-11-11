@@ -13,7 +13,7 @@ from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--unit",choices=["Tank","Hornet","Artillery","Medic","Harvester","Skyhammer","Marauder","Lifter","Wisp","Kestrel","Atlas","Tidebreaker","Infantry","Rocket","PrismTank"],default="Tank")
+parser.add_argument("--unit",choices=["Tank","Hornet","Artillery","Medic","Harvester","Skyhammer","Marauder","Lifter","Wisp","Kestrel","Atlas","Tidebreaker","Corsair","Infantry","Rocket","PrismTank"],default="Tank")
 parser.add_argument("--root",type=Path,default=root/'Assets'/'Factions',help="candidate Factions root to validate before promotion")
 options=parser.parse_args();unit=options.unit
 frames=0
@@ -27,7 +27,7 @@ for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonan
     count=metadata['directions'];columns=metadata['columns'];size=metadata['framePixels']
     if unit=='Tank':
         assert metadata['cameraOrthoSize']>0
-    if unit in ('Tank','Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+    if unit in ('Tank','Tidebreaker','Corsair','Marauder','Kestrel','Hornet','Skyhammer'):
         assert len(metadata['muzzleOffsets'])==count
         for point in metadata['muzzleOffsets']:
             assert len(point)==2 and all(math.isfinite(v) and abs(v)<metadata['logicalFrameSize']/2 for v in point)
@@ -44,7 +44,7 @@ for faction in (['Bastion'] if unit=='PrismTank' else ['Bastion','Veil','Resonan
                 assert alpha.getextrema()==(0,255), (faction,layer,index,'missing solid or transparent pixels')
                 box=alpha.getbbox()
                 assert box and box[0]>=2 and box[1]>=2 and box[2]<=size-2 and box[3]<=size-2, (faction,layer,index,'clipped geometry or insufficient frame gutter')
-                if (unit=='Tank' and layer.startswith('turret')) or unit in ('Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+                if (unit=='Tank' and layer.startswith('turret')) or unit in ('Tidebreaker','Corsair','Marauder','Kestrel','Hornet','Skyhammer'):
                     # Projected model tip must land beside actual nontransparent
                     # barrel pixels, not just be numerically finite metadata.
                     tip=metadata['muzzleOffsets'][index]

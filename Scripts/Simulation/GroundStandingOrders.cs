@@ -31,7 +31,7 @@ public sealed partial class Simulation
         // Support workers and relay guards occupy the same army budget. Once that
         // budget is full, a late-game group must not wait forever for an impossible
         // fourth recruit. Keep the opening group size and never send a lone survivor.
-        bool capacityBlocked=Time>=300&&ReservedMobileCount(team)>=Difficulties.Get(DifficultyFor(team)).ArmyTarget&&
+        bool capacityBlocked=Time>=300&&ReservedMobileCount(team)>=PressureFor(DifficultyFor(team)).ArmyTarget&&
             !Units.Any(u=>u.Team==team&&u.Alive&&u.Queue.Count>0);
         int minimumSquad=capacityBlocked?System.Math.Clamp(waiting.Length,2,RulesFor(team).SquadSize):RulesFor(team).SquadSize;
         bool miningRecovery=NeedsRelayMiningRecovery(team);

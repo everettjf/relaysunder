@@ -11,7 +11,7 @@ namespace SignalFront;
 // since revision 21 (controls, movement, construction, veterancy, radar, ore regrowth, focused attacks, vehicle
 // turning and structure footprints); the computer's AI,
 // economy-planning and technology revisions keep the world's own number.
-internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false,bool SoftBodySpacing=false,bool ShapedFootprintLanes=false,bool WideVehicleSpacingOptIn=false)
+internal readonly record struct RuleCapabilities(int Revision,bool ModernControls=false,bool SurfaceMovementRecovery=false,bool SoftBodySpacing=false,bool ShapedFootprintLanes=false,bool WideVehicleSpacingOptIn=false,bool CombinedArmsOptIn=false)
 {
     // Rectangular and L-shaped footprints with a lane between structures (StructureFootprints.cs); an opt-in persisted
     // with the world like SoftBodySpacing, and only meaningful on top of StructureFootprints.
@@ -95,13 +95,39 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     // campaign missions carry no participant revision, so the world's own persisted opt-in marks them, as with
     // ShapedFootprints; saves and replays from before 0.12.0 load without it and keep 1.7 cells.
     public bool WideVehicleSpacing => Revision >= 34 || WideVehicleSpacingOptIn;
+    // Revision 35 (0.13.0): tanks, prism tanks and harvesters crush hostile infantry they drive over (Crush.cs).
+    // Quick skirmishes and campaign missions carry no participant revision, so the world's persisted CombinedArms
+    // opt-in marks them; saves and replays from before 0.13.0 load without it and infantry is never crushed.
+    public bool InfantryCrush => Revision >= 35 || CombinedArmsOptIn;
+    // Revision 35: the per-side unit limit grows when fewer sides share the battlefield (Difficulty.cs, ArmyCap):
+    // 96 for two sides, 80 for three, 72 for four, 64 for five and six, so the busiest match stays at 384 units,
+    // the workload the performance gate measures.
+    public bool LargerArmies => Revision >= 35 || CombinedArmsOptIn;
+    // Revision 35: a driving harvester squeezes past stopped friendly vehicles instead of being held off them
+    // (Crowding.HarvesterPassing); earlier worlds keep the soft spacing that could wedge it in a two-cell lane.
+    public bool HarvesterRightOfWay => Revision >= 35 || CombinedArmsOptIn;
+    // Revision 35: faction numbers come from the era-35 roster (FactionRoster.Get); units carry the era they spawn in.
+    // Revision 35: the Corsair gunboat, a second ship class, can be built at a shipyard.
+    public bool Gunboats => Revision >= 35 || CombinedArmsOptIn;
+    public int BalanceEra => Revision >= 35 || CombinedArmsOptIn ? FactionRoster.Era35 : 0;
 }
 
 // 本分文件负责：将历史规则 revision 映射到具名能力开关；与同名 partial 类型共享状态。
 public sealed partial class Simulation
 {
-    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery,SoftBodySpacing,ShapedFootprints,WideVehicleSpacing);
+    internal RuleCapabilities Rules => new(ParticipantRulesRevision,ModernControls,SurfaceMovementRecovery,SoftBodySpacing,ShapedFootprints,WideVehicleSpacing,CombinedArms);
     /// <summary>Quick skirmishes started from this version use the current control and movement rules
     /// (production spacing through revision 24) without adopting the participant AI revisions. Saved and replayed.</summary>
     public bool ModernControls { get; set; }
+    /// <summary>Opt-in persisted with the world (saves, replays, hash): the 0.13.0 rule set (revision 35) for worlds
+    /// that carry no participant revision. See RuleCapabilities for the capabilities it enables.</summary>
+    public bool CombinedArms { get=>combinedArms; set { combinedArms=value; ApplyBalanceEra(); } }
+    private bool combinedArms;
+    /// <summary>Stamps every unit, passengers included, with the world's balance era. Called after a restore and
+    /// by fixtures that switch the rule set of a world that already has units.</summary>
+    internal void ApplyBalanceEra()
+    {
+        int era=Rules.BalanceEra;
+        foreach(var unit in Units){unit.BalanceEra=era;foreach(var passenger in unit.Passengers)passenger.BalanceEra=era;}
+    }
 }

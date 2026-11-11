@@ -56,3 +56,5 @@ Static defense `weaponPivot` uses the same cropped-image coordinates as `groundP
 2026-09-26：Marauder 与 Kestrel 六套图集也包含保留模型导出的 `muzzleModel`／`muzzleOffsets`。武装直升机取前端机炮（Veil 为右侧轨道炮），拦截机取右侧导弹／发射轨前端；每个方向均由原相机投影，生成脚本保持一致。对应 `verify_tank_atlases.py --unit Marauder`／`--unit Kestrel` 检查全部 192 帧炮口附近的可见像素。
 
 2026-09-26：Hornet 和 Skyhammer 补充模型投影发射点。共鸣 Skyhammer 发射孔厚度仅 0.02 模型单位，侧向第 12 帧附近 alpha 峰值为 85/255；炮口像素校验仅对此机型采用 64/255 阈值，其余武器保持 128/255。模型相机坐标未因像素阈值调整而改变。
+
+2026-11-11：新增 Corsair 炮艇（规则 revision 35 的第二种战舰）三阵营方向图集：384 px、32 朝向、Cycles GPU 48 采样，由 `tools/render_faction_tanks.py --unit Corsair` 生成，细节层在 `tools/refine_visual_models.py`。图集含 `muzzleModel`／`muzzleOffsets`（双联机炮前端），运行时由 `NavalMuzzleOffset` 按舰种读取。可编辑场景保存在各阵营 `Corsair/Source/corsair-source-v1.blend`；点击遮罩由 `tools/build_pick_masks.py` 写入。`verify_tank_atlases.py --unit Corsair` 通过：96 帧完整、留有透明边距、朝向互不相同，炮口投影点落在炮管像素上。

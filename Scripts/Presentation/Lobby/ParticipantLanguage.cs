@@ -11,7 +11,7 @@ namespace SignalFront;
 // 本分文件负责：刷新参与者表单的双语文案并保持固定标识；与同名 partial 类型共享状态。
 public partial class Main
 {
-    private static bool ParticipantInvariant(string text)=>text.Length>0&&(text.All(char.IsDigit)||text is "OpenAI" or "Ollama");
+    private static bool ParticipantInvariant(string text)=>text.Length>0&&(text.All(c=>char.IsDigit(c)||c=='%')||text is "OpenAI" or "Ollama");
     private static string ParticipantChoiceText(string text)=>ParticipantInvariant(text)?text:Loc.T(text);
     private static void BindParticipantForm(Node root)
     {

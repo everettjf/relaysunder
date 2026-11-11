@@ -18,7 +18,7 @@ public partial class Main
     private Control strategyPanel=null!,radarLayer=null!;
     private Label controlState=null!;
     /// <summary>当前需要世界坐标选点的操作种类。</summary>
-    private enum GroundTarget { None,Move,Attack }
+    private enum GroundTarget { None,Move,Attack,Patrol }
     private GroundTarget groundTarget;
     private bool attackMove {get=>groundTarget==GroundTarget.Attack;set=>groundTarget=value?GroundTarget.Attack:GroundTarget.None;}
     private bool moveTarget=>groundTarget==GroundTarget.Move;
@@ -35,6 +35,16 @@ public partial class Main
         RefreshBuildCatalog();
         foreach(var tab in new[]{buildTab,trainTab})tab.GetChildren().OfType<ScrollContainer>().First().ScrollVertical=0;
     }
+    private bool patrolTarget=>groundTarget==GroundTarget.Patrol;
+    // P: the next click sets a patrol point; the troops cycle between it and where they stand (Shift adds points).
+    private void BeginPatrolTarget()
+    {
+        BeginGroundTarget(true);
+        if(groundTarget!=GroundTarget.Attack)return;
+        if(!sim.Rules.QueuedAdvance){groundTarget=GroundTarget.None;lastEvent=Loc.T("Patrol is not part of these rules");return;}
+        groundTarget=GroundTarget.Patrol;
+        lastEvent=Loc.T("PATROL / Click a patrol point. Esc cancels.");
+    }
     private void BeginGroundTarget(bool attack)
     {
         if(!running||sim.Finished||BattleSuspended||IsParticipantSpectator||!SelectedTroops().Any())return;
@@ -47,12 +57,12 @@ public partial class Main
         Loc.Bind(buildModeButton,"Buildings");Loc.Bind(trainModeButton,"Vehicles");
         defenseModeButton=ButtonAt(sidebar,"Defenses",Vector2.Zero,new(64,28),()=>SelectCatalog(CatalogSection.Defenses));
         infantryModeButton=ButtonAt(sidebar,"Infantry",Vector2.Zero,new(64,28),()=>SelectCatalog(CatalogSection.Infantry));
-        moveControlButton=ButtonAt(sidebar,"Move [M]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(false));
-        attackControlButton=ButtonAt(sidebar,"Attack [A]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(true));
-        stopControlButton=ButtonAt(sidebar,"Stop [S]",Vector2.Zero,new(85,26),StopOrder);
-        guardControlButton=ButtonAt(sidebar,"Guard [G]",Vector2.Zero,new(85,26),GuardOrder);
-        deployControlButton=ButtonAt(sidebar,"Deploy [D]",Vector2.Zero,new(85,26),DeployOrder);
-        scatterControlButton=ButtonAt(sidebar,"Scatter [X]",Vector2.Zero,new(85,26),ScatterOrder);
+        moveControlButton=ButtonAt(sidebar,"Move [M]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(false));BindCommandKeyLabel(moveControlButton,"Move","move");
+        attackControlButton=ButtonAt(sidebar,"Attack [A]",Vector2.Zero,new(85,26),()=>BeginGroundTarget(true));BindCommandKeyLabel(attackControlButton,"Attack","attack_move");
+        stopControlButton=ButtonAt(sidebar,"Stop [S]",Vector2.Zero,new(85,26),StopOrder);BindCommandKeyLabel(stopControlButton,"Stop","stop");
+        guardControlButton=ButtonAt(sidebar,"Guard [G]",Vector2.Zero,new(85,26),GuardOrder);BindCommandKeyLabel(guardControlButton,"Guard","guard");
+        deployControlButton=ButtonAt(sidebar,"Deploy [D]",Vector2.Zero,new(85,26),DeployOrder);BindCommandKeyLabel(deployControlButton,"Deploy","deploy");
+        scatterControlButton=ButtonAt(sidebar,"Scatter [X]",Vector2.Zero,new(85,26),ScatterOrder);BindCommandKeyLabel(scatterControlButton,"Scatter","scatter");
         strategyButton=ButtonAt(sidebar,"AI strategy",Vector2.Zero,new(131,26),()=>strategyPanel.Visible=!strategyPanel.Visible);
         controlState=LabelAt(sidebar,"",Vector2.Zero,new(268,20),10,muted);
         evacuateOfficeButton=ButtonAt(sidebar,"Evacuate garrison",Vector2.Zero,new(268,26),EvacuateSelectedOffice);

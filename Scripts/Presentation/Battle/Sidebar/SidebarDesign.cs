@@ -41,6 +41,12 @@ public partial class Main
             Kind.MissileSilo=>FactionBuildingTexture(kind,Faction.Veil),
             Kind.SignalSpire=>FactionBuildingTexture(kind,Faction.Resonance),_=>null
         };
+        // Every other structure that has rendered art for the player's faction (shipyard, chrono chamber, field
+        // emitter, radar, defences) shows it; the drawn glyph remains only where no render exists.
+        // The cards are built once, before the match's faction is known: any faction's render reserves the picture
+        // slot here and SetCatalogContent swaps in the player's own.
+        if(thumbnail==null&&Content.Buildings.Contains(kind)&&kind!=Kind.Wall)
+            foreach(var faction in Factions.Playable){thumbnail=CatalogThumbnail(kind,faction);if(thumbnail!=null)break;}
         // Cameo layout: the picture fills the tile, the price sits on it, and a dark strip at the foot carries
         // the name - or, when something needs attention (blocked, ready, on hold), the short status instead.
         var picture=new Rect2(3,3,CatalogCardWidth-6,CatalogCardHeight-22);

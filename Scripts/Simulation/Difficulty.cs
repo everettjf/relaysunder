@@ -40,5 +40,15 @@ public static class Difficulties
 public sealed partial class Simulation
 {
     public OpponentDifficulty Difficulty=OpponentDifficulty.Standard;
+    /// <summary>The per-side limit on mobile units in this world, queued units included. 64 in every world before
+    /// revision 35; from revision 35 it depends only on the number of sides, so it is the same for every participant
+    /// and reproducible in a replay.</summary>
+    public int ArmyCap => !Rules.LargerArmies ? UnitCap : Teams.Length switch { <= 2 => 96, 3 => 80, 4 => 72, _ => UnitCap };
+    /// <summary>The difficulty's pressure parameters for this world: a profile that fields the full limit follows ArmyCap.</summary>
+    public PressureProfile PressureFor(OpponentDifficulty difficulty)
+    {
+        var profile=Difficulties.Get(difficulty);
+        return profile.ArmyTarget==UnitCap&&ArmyCap!=UnitCap?profile with{ArmyTarget=ArmyCap}:profile;
+    }
     public int ReservedMobileCount(int team)=>MobileCount(team)+Units.Where(u=>u.Team==team&&u.Alive).Sum(u=>u.Queue.Count);
 }

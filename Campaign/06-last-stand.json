@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "id": "last-stand",
+  "title": "Last Stand",
+  "briefing": "Frost Summit. Every enemy column in the sector is converging on this base. Hold for eight minutes until the fleet is overhead. They will come by road, with siege guns and from the air: build defences for all three.",
+  "mapName": "Frost Summit",
+  "customMapId": null,
+  "playerFaction": "Bastion",
+  "enemyFaction": "Veil",
+  "startingCredits": 4000,
+  "enemyComputer": false,
+  "difficulty": 0,
+  "spawns": [
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": 3}},
+    {"team": 0, "kind": "PowerPlant", "at": {"anchor": "player", "x": -4, "y": -1}},
+    {"team": 0, "kind": "Refinery", "at": {"anchor": "player", "x": 0, "y": 6}},
+    {"team": 0, "kind": "Barracks", "at": {"anchor": "player", "x": 5, "y": 4}},
+    {"team": 0, "kind": "Factory", "at": {"anchor": "player", "x": 5, "y": -4}},
+    {"team": 0, "kind": "Turret", "at": {"anchor": "player", "x": 8, "y": 0}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 7, "y": 2}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 7, "y": -2}}
+  ],
+  "objectives": [
+    {"id": "hold", "text": "Hold out for 8 minutes", "type": "survive", "seconds": 480},
+    {"id": "air", "text": "Build two anti-air batteries", "type": "build", "kind": "Sentinel", "count": 2, "primary": false}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "First column in one minute. Turrets on the road, batteries for the sky."}]},
+    {"id": "wave1", "when": {"type": "time", "seconds": 60}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Infantry", "count": 6, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 2, "at": {"anchor": "enemy", "x": -7, "y": 2}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave one: infantry with two tanks."}]},
+    {"id": "wave2", "when": {"type": "time", "seconds": 140}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 5, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Rocket", "count": 3, "at": {"anchor": "enemy", "x": -7, "y": -2}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave two: armour."}]},
+    {"id": "supply", "when": {"type": "time", "seconds": 180}, "actions": [
+      {"type": "credits", "team": 0, "amount": 2000},
+      {"type": "message", "text": "Supply drop: $2000 received."}]},
+    {"id": "wave3", "when": {"type": "time", "seconds": 220}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Hornet", "count": 4, "at": {"anchor": "enemy", "x": -5, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Skyhammer", "count": 2, "at": {"anchor": "enemy", "x": -5, "y": 3}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave three: aircraft. Anti-air batteries only."}]},
+    {"id": "wave4", "when": {"type": "time", "seconds": 300}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Artillery", "count": 3, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 5, "at": {"anchor": "enemy", "x": -7, "y": 2}},
+      {"type": "reinforce", "team": 1, "kind": "Medic", "count": 1, "at": {"anchor": "enemy", "x": -8, "y": 1}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Wave four: siege guns behind armour. Sortie and kill the guns."}]},
+    {"id": "relief", "when": {"type": "time", "seconds": 360}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Tank", "count": 3, "at": {"anchor": "player", "x": -6, "y": 0}},
+      {"type": "credits", "team": 0, "amount": 1500},
+      {"type": "message", "text": "Three tanks and $1500 from the rear guard."}]},
+    {"id": "wave5", "when": {"type": "time", "seconds": 400}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 8, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "reinforce", "team": 1, "kind": "Rocket", "count": 5, "at": {"anchor": "enemy", "x": -7, "y": -2}},
+      {"type": "reinforce", "team": 1, "kind": "Hornet", "count": 3, "at": {"anchor": "enemy", "x": -5, "y": 0}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player"}},
+      {"type": "message", "text": "Final wave: everything they have left."}]}
+  ]
+}

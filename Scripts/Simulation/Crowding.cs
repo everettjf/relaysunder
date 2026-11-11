@@ -374,7 +374,7 @@ public sealed partial class Simulation
 #if DIAGNOSTICS
         double gatherMs=0,pairMs=0;long crowdStarted=StepMeasured==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-        bool bodySpacing=VehicleFootprints&&Rules.BodySpacing;
+        bool bodySpacing=VehicleFootprints&&Rules.BodySpacing;bool harvesterRightOfWay=Rules.HarvesterRightOfWay;
         for(int pass=0;pass<(VehicleFootprints?4:1);pass++)
         {
         if(VehicleFootprints)RebuildCrowdBuckets(solidOnly:pass>0);
@@ -394,7 +394,7 @@ public sealed partial class Simulation
         for(int j=first;j<candidates.Count;j++)
         {
             var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;
-            bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0));
+            bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0))&&!(harvesterRightOfWay&&(HarvesterPassing(a,b)||HarvesterPassing(b,a)));
             // Revision 34 spreads vehicles only once both have stopped (parked, holding or firing in place): units on
             // the move keep the base spacing, so convoys still file through ramps and two-cell lanes as before.
             float spacing=solid?RestingBodyRadius(a,b)+RestingBodyRadius(b,a):soft?SoftSpacing(a,b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
@@ -462,5 +462,12 @@ public sealed partial class Simulation
     // for combat hulls). Two harvesters keep the old 0.7 cell rule while either is driving and are only spaced
     // once both stand (unloading, mining): spacing them on the move too cost a sixth of a six-player economy
     // at four minutes, because they queue through the same ore cells and refinery dock.
+    // Revision 35: a harvester on its route is not held off a parked friendly hull. Soft spacing kept it 1.36 cells
+    // from the hull's centre, which is wider than the two-cell lane between a factory and its neighbour: one tank
+    // waiting at the factory exit stopped both harvesters for the rest of the match (FactionMatrixAudit, seat 1 on
+    // the atlas maps: 800 credits earned in total). Against a stopped friendly vehicle the driving harvester keeps
+    // the 0.7 cells every world had before soft spacing, squeezes past and is spaced again once it stops.
+    private bool HarvesterPassing(Unit harvester,Unit hull)=>harvester.Kind==Kind.Harvester&&harvester.Path.Count>0&&
+        SolidVehicle(hull)&&hull.Path.Count==0&&!AreHostile(harvester.Team,hull.Team);
     private static int SoftYieldOrder(Unit unit)=>SolidVehicle(unit)?2:unit.Kind==Kind.Harvester?1:0;
 }

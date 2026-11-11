@@ -31,7 +31,7 @@ public static class VoiceSynthesis
         Kind.Rocket=>"rocket",
         Kind.Artillery or Kind.Atlas=>"siege",
         Kind.Harvester or Kind.Medic=>"utility",
-        Kind.Tidebreaker=>"naval",
+        Kind.Tidebreaker or Kind.Corsair=>"naval",
         Kind.PrismTank=>"prism",
         _ when Content.Get(kind).Layer==CombatLayer.Air=>"air",
         _=>"armor",
@@ -227,6 +227,19 @@ public partial class Main
     private const string VoiceOverrideDirectory="res://Assets/Audio/Voice/";
     // A recorded line replaces the synthesized one when a file with the cue's name is present, so real voice
     // work can be added without code changes: ack_armor_move_0.wav, eva_unit_lost.ogg and so on.
+    private const string SoundOverrideDirectory="res://Assets/Audio/Sfx/";
+    /// <summary>A recorded effect for this cue, when one ships under Assets/Audio/Sfx/; null keeps the synthesized
+    /// sound. Command-line audits that assert on the synthesized PCM pass --synthesized-audio to ignore the files.</summary>
+    private AudioStream? LoadSoundOverride(string cue)
+    {
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"--synthesized-audio")>=0)return null;
+        foreach(var extension in new[]{".ogg",".wav",".mp3"})
+        {
+            string path=SoundOverrideDirectory+cue+extension;
+            if(ResourceLoader.Exists(path))return GD.Load<AudioStream>(path);
+        }
+        return null;
+    }
     private AudioStream? LoadVoiceOverride(string cue)
     {
         foreach(var extension in new[]{".ogg",".wav",".mp3"})

@@ -45,7 +45,7 @@ public sealed partial class Simulation
         foreach(var site in TechSites)
         {
             if(site.Owner<0||site.Owner>=Teams.Length||!Base(site.Owner).Alive)continue;
-            if(site.Kind==TechKind.OilDerrick){Teams[site.Owner].Credits+=DerrickIncomePerSecond;Teams[site.Owner].Earned+=DerrickIncomePerSecond;}
+            if(site.Kind==TechKind.OilDerrick){int income=(int)MathF.Round(DerrickIncomePerSecond*IncomeScale(site.Owner));Teams[site.Owner].Credits+=income;Teams[site.Owner].Earned+=income;}
             else foreach(var unit in Units.Where(u=>u.Alive&&u.Team==site.Owner&&Content.IsInfantry(u.Kind)&&u.Hp<u.MaxHp&&u.Position.DistanceTo(site.Position)<=HospitalRadius))
                 unit.Hp=MathF.Min(unit.MaxHp,unit.Hp+HospitalHealPerSecond);
         }

@@ -41,6 +41,11 @@ public sealed partial class Simulation
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
         unit.Hp-=amount;
         if(unit.Alive){NoticeLocalAttack(unit,attacker);return;}
+        if(unit.Kind!=Kind.Wall)
+        {
+            Teams[unit.Team].Lost++;
+            if(attacker>=0&&attacker<Teams.Length&&attacker!=unit.Team)Teams[attacker].Destroyed++;
+        }
         if(unit.Building)InvalidateStructureCells();
         officeEntries.Remove(unit.Id);officeAttacks.Remove(unit.Id);bridgeAttacks.Remove(unit.Id);
         // A transport goes down with its passengers: they were never in the world, and clearing the list is

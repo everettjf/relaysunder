@@ -38,10 +38,19 @@ public sealed partial class Simulation
     }
     private void RecruitComputerNavy(int team,int armyLimit,int queueDepth)
     {
-        int target=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
-        if(!NavalEconomyReady(team)||CountWithQueues(team,Kind.Tidebreaker)>=target||ReservedMobileCount(team)>=armyLimit||
-            Teams[team].Credits<Content.Get(Kind.Tidebreaker).Cost+350)return;
+        int target=(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)+RulesFor(team).Fleet;
+        if(!NavalEconomyReady(team)||ReservedMobileCount(team)>=armyLimit)return;
         var yard=Units.FirstOrDefault(u=>u.Ready&&u.Team==team&&u.Kind==Kind.Shipyard&&u.Queue.Count<queueDepth);
-        if(yard!=null)Enqueue(team,Kind.Tidebreaker,yard.Id,out _);
+        if(yard==null)return;
+        // Revision 35: once the first frigate is afloat, a gunboat escort follows it: one, plus one for every
+        // two extra warships a Naval personality fields. The frigate count itself is unchanged.
+        int escorts=!Rules.Gunboats||DifficultyFor(team)==OpponentDifficulty.Relaxed?0:1+RulesFor(team).Fleet/2;
+        if(CountWithQueues(team,Kind.Tidebreaker)<target)
+        {
+            if(Teams[team].Credits>=Content.Get(Kind.Tidebreaker).Cost+350)Enqueue(team,Kind.Tidebreaker,yard.Id,out _);
+            if(CountWithQueues(team,Kind.Tidebreaker)<1)return;
+        }
+        if(CountWithQueues(team,Kind.Corsair)<escorts&&Teams[team].Credits>=Content.Get(Kind.Corsair).Cost+350&&yard.Queue.Count<queueDepth)
+            Enqueue(team,Kind.Corsair,yard.Id,out _);
     }
 }
