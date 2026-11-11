@@ -30,7 +30,7 @@ Start with the guide for the task at hand. Historical playtest evidence remains 
 - [Current tasks](../TODO.md)
 - [Evidence index](EVIDENCE_INDEX.md)
 - [Release process](RELEASE.md)
-- [0.12.0 macOS preview: release notes](RELEASE_NOTES_0.12.0.md) and [manual test checklist](PREVIEW_MANUAL_TEST.md); [0.11.0](RELEASE_NOTES_0.11.0.md) and [0.10.0 release notes](RELEASE_NOTES_0.10.0.md)
+- [0.13.0 macOS preview: release notes](RELEASE_NOTES_0.13.0.md) and [manual test checklist](PREVIEW_MANUAL_TEST.md); [0.12.0](RELEASE_NOTES_0.12.0.md), [0.11.0](RELEASE_NOTES_0.11.0.md) and [0.10.0 release notes](RELEASE_NOTES_0.10.0.md)
 - [Steam first-release roadmap (single-player first)](STEAM_ROADMAP.md)
 - [Local experience plan: units, weapons and scenarios (macOS first)](LOCAL_EXPERIENCE_PLAN.md)
 - [Current playtest candidate](PLAYTEST_CANDIDATE.md)

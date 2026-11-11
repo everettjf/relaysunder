@@ -4,7 +4,7 @@
 config_version=5
 [application]
 config/name="Orbiraze"
-config/version="0.12.0"
+config/version="0.13.0"
 config/icon="res://Assets/Brand/orbiraze-macos-v1.png"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
