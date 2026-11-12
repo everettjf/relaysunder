@@ -22,7 +22,8 @@ public sealed record AtlasBrief(string Name,string Description,int Players,Terra
 public static class WorldAtlas
 {
     public const int FirstIndex=13;
-    public static readonly AtlasBrief[] Briefs={
+    // Procedural entries first; the hand-authored maps of HandmadeMaps follow, so every earlier index stays put.
+    private static readonly AtlasBrief[] Procedural={
         new("Orbital Freightlands","Abandoned rail metropolis between forested ridges and two navigable reservoirs.",2,TerrainStyle.Basin,0,101,8,5),
         new("Stormbreak Harbor","Twin coastal cities face a broad ocean; inland ridges connect their supply districts.",2,TerrainStyle.Coast,1,211,9,3),
         new("Frostwatch Lakes","Snowbound observatories overlook a chain of deep lakes and mountain passes.",2,TerrainStyle.Snow,2,307,3,6),
@@ -57,6 +58,7 @@ public static class WorldAtlas
         new("Mire Delta Reforged","Wetland cities sit among branching waterways, reed basins and wooded dry routes to the central crossing.",2,TerrainStyle.Marsh,31,3369,12,14),
         new("Frost Summit Reforged","Snowy summit towns and conifer belts overlook paired glacier lakes and broad mountain approaches.",2,TerrainStyle.Snow,32,3475,9,13)
     };
+    public static readonly AtlasBrief[] Briefs=Procedural.Concat(HandmadeMaps.Briefs).ToArray();
     public static bool Contains(int index)=>index>=FirstIndex&&index<FirstIndex+Briefs.Length;
     // Revision 1 remains the default until saved worlds explicitly carry the layout version.
     // Revision 2 reserves connected, flat pedestrian rings; revision 3 adds bounded roadside
@@ -68,6 +70,7 @@ public static class WorldAtlas
     }
     private static MapDefinition Build(AtlasBrief brief,int layoutRevision)
     {
+        if(brief.Geography>=HandmadeMaps.FirstGeography)return HandmadeMaps.Build(brief,layoutRevision);
         int w=brief.Players==2?240:brief.Players<=4?280:320,h=w*3/4;
         var center=new Vector2(w/2f,h/2f);
         var starts=Enumerable.Range(0,brief.Players).Select(i=>center+new Vector2(

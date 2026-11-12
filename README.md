@@ -1,6 +1,6 @@
 # Orbiraze · 诸星裂境
 
-An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten featured battlefields among 33, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
+An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten hand-authored featured battlefields among 43, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
 
 Version **0.13.0** is a macOS preview for hands-on testing on Apple silicon Macs ([release notes](docs/RELEASE_NOTES_0.13.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)); it follows the 0.12.0 preview ([notes](docs/RELEASE_NOTES_0.12.0.md)), the 0.11.0 preview ([notes](docs/RELEASE_NOTES_0.11.0.md)), the 0.10.0 preview ([notes](docs/RELEASE_NOTES_0.10.0.md)) and the 0.9.0 release candidate ([notes](docs/RELEASE_NOTES_0.9.0.md)). The gates still open before publishing — human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization — are tracked in [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md); validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
 

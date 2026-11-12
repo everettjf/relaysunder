@@ -58,7 +58,9 @@ public sealed partial class Simulation
     {
         var cores=Units.Where(u=>u.Kind==Kind.Base).Select(u=>u.Position).ToArray();
         if(cores.Length==0)return;
-        int derricks=Math.Clamp(Teams.Length,2,4);
+        // Four derricks among five or six seats left someone without one in reach; the mirrored-site rule gives
+        // every seat its own.
+        int derricks=Math.Clamp(Teams.Length,2,Rules.MirroredBuildSites?6:4);
         var placed=new List<Vector2>();
         foreach(var ore in Ores.OrderByDescending(o=>cores.Min(c=>c.DistanceTo(o.Position))).ThenBy(o=>o.Id))
         {
@@ -81,7 +83,11 @@ public sealed partial class Simulation
             if(d<min||d>max||p.X<1||p.Y<1||p.X>=Width-1||p.Y>=Height-1)continue;
             cells.Add(p);
         }
-        foreach(var p in cells.Distinct().OrderBy(p=>p.DistanceSquaredTo(center)).ThenBy(p=>p.X).ThenBy(p=>p.Y))
+        // Equally near cells used to be taken west first, which put every derrick on the western side of its field:
+        // a few steps nearer for one seat on a mirrored map. Under the mirrored-site rule the tie goes to the cell
+        // nearer the relay, which is the same choice seen from every start.
+        foreach(var p in cells.Distinct().OrderBy(p=>p.DistanceSquaredTo(center))
+            .ThenBy(p=>Rules.MirroredBuildSites?MathF.Round(p.DistanceSquaredTo(RelayPosition)*4):0).ThenBy(p=>p.X).ThenBy(p=>p.Y))
         {
             if(!Walkable(Cell(p))||taken.Any(t=>t.DistanceTo(p)<4)||TechSites.Any(t=>t.Position.DistanceTo(p)<4))continue;
             if(p.DistanceTo(RelayPosition)<2.5f)continue;

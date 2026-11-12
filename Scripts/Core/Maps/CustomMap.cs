@@ -33,7 +33,7 @@ public sealed record CustomMap(int FormatVersion, string Id, MapDefinition Defin
 
     public static CustomMap Blank(int width = 96, int height = 72, int players = 2)
     {
-        if (width < 32 || height < 32 || width > 320 || height > 240 || players < 2 || players > 6)
+        if (width < 32 || height < 32 || width > 320 || height > 320 || players < 2 || players > 6)
             throw new ArgumentOutOfRangeException(nameof(width));
         var center = new Vector2(width / 2f, height / 2f);
         var spawns = Enumerable.Range(0, players).Select(i => center + Vector2.FromAngle(Mathf.Pi + Mathf.Tau * i / players) * Math.Min(width,height) * .32f).ToArray();
@@ -70,7 +70,8 @@ public sealed record CustomMap(int FormatVersion, string Id, MapDefinition Defin
         Require(FormatVersion == 1 && Guid.TryParseExact(Id,"N",out _), "Unsupported custom map identity or version.");
         var m = Definition;
         Require(m != null, "Missing map definition.");
-        Require(m!.Width is >= 24 and <= 320 && m.Height is >= 20 and <= 240 && m.Players is >= 2 and <= 6, "Invalid map dimensions or players.");
+        // Up to 320 on either side: the six-seat Hexfall Continent is a 300 x 300 square, and it is a template too.
+        Require(m!.Width is >= 24 and <= 320 && m.Height is >= 20 and <= 320 && m.Players is >= 2 and <= 6, "Invalid map dimensions or players.");
         Require(m.Name != null && m.Name.Length is > 0 and <= 100 && m.Description != null && m.Description.Length <= 2000, "Invalid map text.");
         Require(Enum.IsDefined(m.Style) && m.LayoutRevision is >= 0 and <= 3, "Invalid terrain style or layout revision.");
         bool Color(string s) => s != null && (s.Length == 6 || s.Length == 8) && s.All(Uri.IsHexDigit);

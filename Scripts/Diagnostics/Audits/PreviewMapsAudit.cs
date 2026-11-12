@@ -21,10 +21,12 @@ internal static class PreviewMapsAudit
         // Every featured map as a free-for-all at its full seat count.
         foreach(int map in Maps.Featured)list.Add(new(map,"ffa",Enumerable.Range(0,Maps.All[map].Players).ToArray()));
         // One against many and team games on the maps whose layouts suit them.
+        // The hand-authored maps have two, four or six seats, so one against two stays on Caldera Crown.
         list.Add(new(17,"1v2",new[]{0,1,1}));
-        list.Add(new(19,"2v2",new[]{0,1,0,1}));
-        list.Add(new(21,"1v3",new[]{0,1,1,1}));
-        list.Add(new(31,"3v3",new[]{0,1,0,1,0,1}));
+        // Frostgate Pass seats run clockwise from the north-west: west (0 and 3) against east (1 and 2).
+        list.Add(new(48,"2v2",new[]{0,1,1,0}));
+        list.Add(new(49,"1v3",new[]{0,1,1,1}));
+        list.Add(new(55,"3v3",new[]{0,1,0,1,0,1}));
         return list;
     }
     internal static void Run(SceneTree tree)

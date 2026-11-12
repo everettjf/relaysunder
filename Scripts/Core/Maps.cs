@@ -23,12 +23,13 @@ public sealed record MapDefinition(string Name,string Description,Vector2I[] Roc
 public static class Maps
 {
     public const int LegacyCount=3;
-    public const int DefaultIndex=34;
-    // The 2026-11 preview's curated battlefields, in picker order: duels first, then larger free-for-alls. Together
-    // they cover grassland, harbour cities, snow, desert, volcanic ground, forest, rivers and naval play at two to
-    // six seats. Every other atlas map stays playable under "Show all battlefields"; indices never move, so saves,
-    // replays and missions keep resolving. Presentation and lobby order only: no rule reads this list.
-    public static readonly int[] Featured={34,35,15,22,17,19,21,23,24,31};
+    public const int DefaultIndex=46;
+    // The featured battlefields, in picker order: the ten hand-authored maps of HandmadeMaps, duels first, then
+    // four seats, then six. Between them they cover a river valley, city ruins, a snow pass, a caldera, desert,
+    // islands, a strait, marsh, an industrial yard and a continent. Every other atlas map stays playable under
+    // "Show all battlefields"; indices never move, so saves, replays and missions keep resolving. Presentation and
+    // lobby order only: no rule reads this list.
+    public static readonly int[] Featured={46,47,52,50,48,49,51,53,54,55};
     private static readonly MapDefinition[] Legacy={
         new("Ashen Crossing","Open center, broken walls and flanking ore fields.",
             Enumerable.Range(2,5).Select(y=>new Vector2I(11,y)).Concat(Enumerable.Range(13,5).Select(y=>new Vector2I(12,y))).ToArray(),

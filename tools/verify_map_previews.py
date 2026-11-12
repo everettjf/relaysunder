@@ -28,7 +28,7 @@ sources = [
     "Scripts/Main.cs", "Scripts/Presentation/Rendering/TerrainGeometryCache.cs",
     "Scripts/Presentation/Rendering/CityDistrictLayout.cs", "Scripts/Presentation/Rendering/CoastPresentation.cs",
     "Scripts/Presentation/Battle/World/NavalMovementView.cs",
-    "Scripts/Core/Maps.cs", "Scripts/Core/WorldAtlas.cs", "Scripts/Core/OfficePlot.cs", "Scripts/Presentation/Rendering/LandscapeRenderer.cs", "Scripts/Presentation/Rendering/BattleTerrain.cs", "Scripts/Presentation/Rendering/EnvironmentArt.cs",
+    "Scripts/Core/Maps.cs", "Scripts/Core/WorldAtlas.cs", "Scripts/Core/Maps/HandmadeMaps.cs", "Scripts/Core/Maps/MapCanvas.cs", "Scripts/Core/OfficePlot.cs", "Scripts/Presentation/Rendering/LandscapeRenderer.cs", "Scripts/Presentation/Rendering/BattleTerrain.cs", "Scripts/Presentation/Rendering/EnvironmentArt.cs",
     "Scripts/Presentation/Shared/TerrainPalette.cs", "Scripts/Presentation/Lobby/MapScenicPreviews.cs",
     "Scripts/Presentation/Rendering/FactionArt.cs", "Scripts/Presentation/Battle/Economy/EconomyUI.cs",
     "Scripts/Presentation/Rendering/FactionAircraftAtlas.cs",
@@ -58,7 +58,8 @@ args = parser.parse_args()
 def digest(path):
     return hashlib.sha256((root / path).read_bytes()).hexdigest()
 
-atlas = (root / "Scripts/Core/WorldAtlas.cs").read_text()
+# The atlas is the procedural briefs plus the hand-authored ones appended after them.
+atlas = (root / "Scripts/Core/WorldAtlas.cs").read_text() + (root / "Scripts/Core/Maps/HandmadeMaps.cs").read_text()
 map_count = int(re.search(r"FirstIndex=(\d+)", atlas).group(1)) + len(re.findall(r'new\("[^"\n]+","[^"\n]+",[2-6],TerrainStyle', atlas))
 images = sorted(preview_dir.glob("map-??-*.png"))
 expected = {preview_dir / f"map-{index:02d}-{view}.png"

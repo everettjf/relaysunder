@@ -48,6 +48,8 @@
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
 | [Scripts/Core/Maps/CustomMap.cs](../../Scripts/Core/Maps/CustomMap.cs) | 定义版本化地图、深复制与结构校验 | FromTemplate、ValidateStructure、ContentHash |
+| [Scripts/Core/Maps/HandmadeMaps.cs](../../Scripts/Core/Maps/HandmadeMaps.cs) | 十张手工布局战场的坐标设计与图集简介 | Briefs、Build、各地图同名方法 |
+| [Scripts/Core/Maps/MapCanvas.cs](../../Scripts/Core/Maps/MapCanvas.cs) | 手工地图的作画画布：图元、对称复制、街区与林带、坡道与可达性收尾 | MapShape、Paint、Building、Build |
 | [Scripts/Core/Campaign/MissionDefinition.cs](../../Scripts/Core/Campaign/MissionDefinition.cs) | 战役任务的数据定义与结构校验 | MissionDefinition、Validate |
 | [Scripts/Core/Snapshots/OfficeSnapshot.cs](../../Scripts/Core/Snapshots/OfficeSnapshot.cs) | 深复制办公楼乘员、侦察记忆、视野边界与待进入命令 | OfficeSnapshot、OfficeEntry、OfficeVisionSnapshot |
 | [Scripts/Core/OfficePlot.cs](../../Scripts/Core/OfficePlot.cs) | 定义办公楼地块、容量、入口与不可变观察值 | FromMap、OfficeObservation、OfficeView |
@@ -83,6 +85,7 @@
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则；revision 34 车辆间距 2.1 格（存档、哈希、回放） | Run |
+| [Scripts/Diagnostics/Audits/HandmadeMapAudit.cs](../../Scripts/Diagnostics/Audits/HandmadeMapAudit.cs) | 检查手工地图的对称与公平并导出俯视设计图，可追加电脑对局 | Run、Verify、Dump、Match |
 | [Scripts/Diagnostics/Audits/OverlapAudit.cs](../../Scripts/Diagnostics/Audits/OverlapAudit.cs) | 自然对局与密集交战的车体重叠深度、矿车收入 A/B | Run、Measure |
 | [Scripts/Diagnostics/Tests/DirectorProbeTests.cs](../../Scripts/Diagnostics/Tests/DirectorProbeTests.cs) | 电脑指挥的船厂选址与舰船可达海域探测和原全图扫描逐格一致 | Run |
 | [Scripts/Diagnostics/Tests/ShapedFootprintTests.cs](../../Scripts/Diagnostics/Tests/ShapedFootprintTests.cs) | 成形占地、建筑通道、长厂房出口、L 形矿厂交货、快照与旧世界规则、渲染素材与占地一致（含核心、防御塔与超级武器的锚点和炮头图集），以及 revision 33 加时核心禁修 | Run |

@@ -3149,6 +3149,366 @@
    ]
   },
   {
+   "path": "Assets/Previews/map-46-center.png",
+   "sha256": "eff71d006e8855d4438bf7c6b8d7a6b58ca5e43af24bfe2342a3b1a96eb153b0",
+   "bytes": 394986,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-46-landmark.png",
+   "sha256": "49bfca9793e4787acce116a96b3bf6605f90e490543f22f8e280fab006c4d90f",
+   "bytes": 436702,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-46-spawn.png",
+   "sha256": "85da6759e384f216577e96dba6766209cc10e298616c9f72f06f484187f6bcfe",
+   "bytes": 311918,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-47-center.png",
+   "sha256": "45328d5ea1d5f60e0b9a1c4daacab905a3f1ec6e6660ee56ce3c09413e7c3bca",
+   "bytes": 534173,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-47-landmark.png",
+   "sha256": "fdde2091e399d58d0eb887124370f52c17296e9786a48a29823ce06d2acfef2e",
+   "bytes": 569744,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-47-spawn.png",
+   "sha256": "af27c76eb262247297f28ae9e584a91ed9dfac1c6aa0b340cedeea68bae84898",
+   "bytes": 364119,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-48-center.png",
+   "sha256": "76f9d8c82386d53ab71f201b32c02f86db362112998760b92786b7b0d0a51985",
+   "bytes": 587246,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-48-landmark.png",
+   "sha256": "8176aa9043af0fe69ca103b93d4a61e6fd0105095c35aa7c9303aee49d17ba21",
+   "bytes": 542485,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-48-spawn.png",
+   "sha256": "48dd73ec08cf583b8ddb00482d9e9081366afc9818faf05fa0eacda5d3e6a7e6",
+   "bytes": 334151,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-49-center.png",
+   "sha256": "3d26d631b9b9f272b2c9870b282303309cbda17b843f87bc78739a8dd0b6e7bc",
+   "bytes": 342927,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-49-landmark.png",
+   "sha256": "4da394acf2c8a80dcf585025eeff5fafe95c5a6740264b4f848fc460bc227e9c",
+   "bytes": 390284,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-49-spawn.png",
+   "sha256": "d00e4f15b2ff409f50edb8ecdaf864f631bad08f599c9dd47584095bfa737836",
+   "bytes": 329430,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-50-center.png",
+   "sha256": "573dc261eb56d0c5850c69cbcfeac7179a19db9c388422e6d6f218fd8940caa1",
+   "bytes": 456618,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-50-landmark.png",
+   "sha256": "4dc408c8c72623d2eddd65e243ab0fbc4d7de446e80ee8b77f20e9786d73864f",
+   "bytes": 419048,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-50-spawn.png",
+   "sha256": "ebd56198f7de2a7b1aa56d73e6d4bf4ffa76c5d60dddbb17fa0d8d5462c59a76",
+   "bytes": 337260,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-51-center.png",
+   "sha256": "3ae9d22d2258e3cb06aa16c007bfb8d01bce2c33c8a8c5532120d5fd2496eb1e",
+   "bytes": 512824,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-51-landmark.png",
+   "sha256": "ac33eca105d68d846fa605585dd8b3f52467895d21d323a9476b5a7b3b8cbbea",
+   "bytes": 456255,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-51-spawn.png",
+   "sha256": "7ad8d2b41e2843cd3112cf42bb4aee8a8a593b0172e79814dccb97a664f84157",
+   "bytes": 429329,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-52-center.png",
+   "sha256": "c43b1c3d8c32d763ad8f637b761426898b08fc69b29409a4b779483bd373100f",
+   "bytes": 352151,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-52-landmark.png",
+   "sha256": "02846990e7e3ddf17143ddcf1dd91235ea64385b2385b65dae749f1d333ded59",
+   "bytes": 345800,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-52-spawn.png",
+   "sha256": "18aedfa5df7f2171badbc3fd252b4c19de2f26b30529fc6536f0467f6d4bf33e",
+   "bytes": 372622,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-53-center.png",
+   "sha256": "69597826695570de4d2fda1a64a76da14db4b565b1eac5871974eac8eb5f41d5",
+   "bytes": 304580,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-53-landmark.png",
+   "sha256": "a0fc305de5256697a327427ea5d78184d3083b7aaaff7d054fc66800ed68b14f",
+   "bytes": 389437,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-53-spawn.png",
+   "sha256": "a5a0aa40b5c65ab0e7a7efc8cff60ba02a16eae1ced97c42217dbcbb06953757",
+   "bytes": 297177,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-54-center.png",
+   "sha256": "1ed24c3152d1f9529ace21d764f39948f623dee757c584094469831305a3a502",
+   "bytes": 408969,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-54-landmark.png",
+   "sha256": "09fdad790c6353cd9c6f4b650ada7d95f77e891f931cd954f6126966ef7ed360",
+   "bytes": 438394,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-54-spawn.png",
+   "sha256": "4dfd1e51fc8b71e2c9b8f48ec7761998bd21f57b7049e37a8a2e30065f5f8d53",
+   "bytes": 319175,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-55-center.png",
+   "sha256": "cd9a5c7da6d48e6f20d1a637e111f6fabb1433bd28180fbb45d717d5ac8f7595",
+   "bytes": 587440,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-55-landmark.png",
+   "sha256": "59ba3245539c4016a4bfc4bd14823782724d58ffd6fb786d8347755bab8aca5b",
+   "bytes": 525076,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
+   "path": "Assets/Previews/map-55-spawn.png",
+   "sha256": "9ce0ef7814fc14ab7862a6b286e97bb177318ecc64d677b6710d27ed93a720be",
+   "bytes": 373687,
+   "type": "original in-engine battle capture",
+   "evidence": [
+    "Assets/Previews/PROVENANCE.md",
+    "Assets/Previews/MANIFEST.json",
+    "Scripts/Diagnostics/Audits/MapPreviewCapture.cs",
+    "Scripts/Presentation/Lobby/MapScenicPreviews.cs"
+   ]
+  },
+  {
    "path": "Assets/TechSites/crate-v1.png",
    "sha256": "e99ce3c6e80e2628bbf1de851a658f300999e0d20132485423c2dbb7e16b09a2",
    "bytes": 35218,
