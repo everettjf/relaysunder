@@ -80,7 +80,7 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 - **真人试玩**：没有。巡逻、碾压、镜头微震的强度、调色观感、新关卡难度都没有人实际玩过。
 - **录制音频**：没有素材。只增加了音效覆盖目录 `Assets/Audio/Sfx/`（语音覆盖目录此前已有）。
-- **法线贴图光照**：没有做。
+- **法线贴图光照**：后来补做了，见下文“动态光照与法线贴图”。步兵动画帧、炮塔头部和全部建筑没有法线图，按平面受光。
 - **水面着色器**：后来补做了，见下文“水面高光”；没有在有水的地图上测它的帧时间开销。
 - **十张手工地图、每阵营两条开局**：没有做。
 - **单位显示比例**：没有改，只提高了兵力上限。
@@ -92,7 +92,7 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 
 ## 开发参数
 
-`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-credits=<n>`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--water-sheen` 与 `--no-water-sheen` 强制开关水面高光；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
+`--faction-matrix-audit`，配合 `--matrix-maps=<序号,…>`、`--matrix-minutes=<n>`、`--matrix-pair=<甲>/<乙>`、`--matrix-revision=<n>`、`--matrix-skip-mirrors`、`--matrix-only-mirrors`、`--matrix-swap-spawns`、`--matrix-fairness`、`--matrix-credits=<n>`、`--matrix-style=<性格>`、`--matrix-trace`；`--battle-grade` 与 `--no-battle-grade` 强制开关后处理；`--water-sheen` 与 `--no-water-sheen` 强制开关水面高光；`--battle-lights`、`--no-battle-lights` 与 `--battle-lights-probe` 控制动态光照；`--opponent-style=<性格>` 指定快速遭遇战的电脑性格（命令行运行默认均衡）；`--synthesized-audio` 忽略录制音效覆盖。
 
 ## 出生点优势：基地布局改为镜像
 
@@ -123,6 +123,18 @@ revision 35 起，行驶中的采矿车对停驻的友方车辆恢复软体间�
 水面是 `Main._Draw` 里的一张顶点着色网格，夹在地表和单位之间；一个画布节点的所有绘制共用一个材质，所以水面不能单独挂着色器。做法是让着色器（`Assets/Shaders/water_sheen.gdshader`）在 256×256 的离屏视口里生成可平铺的动态高光图样，再用带重复采样的 `CanvasTexture` 按世界坐标叠加绘制在同一张网格上，绘制顺序不变。仅在“高”画质或 `--water-sheen` 下启用（`--no-water-sheen` 关闭），雨天和夜晚减弱；标准画质与命令行审计默认不启用。
 
 验证：`--camera-render-audit --sustained-combat-render --water-sheen` 的原生截图里沿海地图出现细的波光线，其余画面不变；退出时无资源释放报错。第一版线条过粗过密，已调细调淡并把重复尺度放大到 12 格。没有做受控的帧时间对比。
+
+## 动态光照与法线贴图
+
+每张精灵图都带着渲染时烘焙的光照，所以战场上的东西互不影响：坦克旁边发生爆炸，坦克本身毫无变化。现在高画质下有一个 10 盏点光源的池子，按模拟事件摆放：单位和建筑被摧毁、区域爆破和核爆、坦克火炮炮塔舰炮开火、光子与棱镜武器的两端。光源是模拟时间和事件的纯函数，暂停即冻结，回放一致；它们使用单独的光照掩码位，界面控件不受光。
+
+法线图集由 `tools/render_faction_tanks.py --normals` 生成：同一批朝向帧，把表面换成相机空间法线的自发光（x 向右、y 向上、z 朝向观察者），视图变换设为 Raw 以保证数值原样写入，分辨率为颜色图集的一半。49 张由该脚本生成的方向图集都有对应的法线图集（坦克和火炮各两层）。运行时 `Lit(texture)` 在光照启用且存在 `<层>-normal-atlas-v1.png` 时把图集换成带法线的 `CanvasTexture`；点击判定和目录缩略图仍用原贴图。
+
+验证：`--battle-lights-probe` 在画面中心放一盏常亮灯，原生截图里地面和坦克都被照亮；`--combat-polish-audit --battle-lights` 的开火后 20 毫秒帧里，开火的坦克和周围地面被枪口焰照亮，200 毫秒帧恢复原状。过程中修过一个定位错误：光源位置最初在投影原点设置之前计算，落在屏幕外。仅“高”画质或 `--battle-lights` 启用，`--no-battle-lights` 关闭。
+
+第一版在 64 个单位同时被摧毁的密集夹具上完全过曝（十盏灯叠加）；现在相互重叠的光源会合并成一盏只略强的灯，单灯能量上限 1.7。性能：`--camera-render-audit --native-resolution --render-performance` 在 3840×2160 的密集夹具（90 个单位）上，全部关闭与“常亮探测灯 + 调色 + 水面高光”两次都是 P95 16.8–16.9 ms，没有超过 33 ms 的帧；垂直同步封顶，看不出余量，也没有覆盖十盏灯同时点亮的情况。
+
+没有验证的：法线的上下方向只按 Godot 文档的约定（绿色朝上）渲染，没有用上下对置的光源逐一核对；选中框、血条等画在战场层上的标记也会被照亮。
 
 ## 兼容策略的变更（2026-11-11，项目所有者决定）
 

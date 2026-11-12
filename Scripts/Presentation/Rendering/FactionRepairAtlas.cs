@@ -25,7 +25,7 @@ public partial class Main
     {
         if(!factionRepairAtlases.TryGetValue(unit.Faction,out var atlas))return false;
         int frame=TankDirectionIndex(VisualFacing(unit),atlas.Directions);
-        DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
+        DrawTextureRectRegion(Lit(atlas.Body),new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
         var heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
         float scale=atlas.LogicalSize/6.8f;

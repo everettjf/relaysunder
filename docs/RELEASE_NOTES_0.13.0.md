@@ -28,8 +28,9 @@ before striking the core (Blackout), and hold for eight minutes against five wav
 (Last Stand).
 
 **Presentation.** Explosions and collapsing buildings near the view nudge the camera. On High graphics quality the
-battlefield gets a colour grade per terrain, a glow on muzzle flashes, explosions and energy weapons, and moving
-glints on the water. Credits,
+battlefield gets a colour grade per terrain, a glow on muzzle flashes, explosions and energy weapons, moving
+glints on the water, and light from explosions, heavy guns and energy weapons that falls on the ground and shades
+vehicles, aircraft and ships by direction. Credits,
 power and army size are drawn as a large number and two bars. The debrief adds units lost and destroyed for both
 sides. Every structure card with rendered art shows it.
 

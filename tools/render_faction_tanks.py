@@ -34,6 +34,9 @@ parser.add_argument('--static', action='store_true',
     help='render one unrotated dimetric frame and crop it to a structure sprite')
 parser.add_argument('--animation', action='store_true',
     help='infantry only: render walk, fire and death frames for every direction into anim-atlas-v1.png')
+parser.add_argument('--normals', action='store_true',
+    help='render camera-space normal atlases (<layer>-normal-atlas-v1.png) beside the existing colour atlases; '
+         'leaves the colour atlas, its metadata and the editable source scene untouched')
 parser.add_argument('--aspect', default='1:1',
     help='width:height the static sprite is padded to, matching the game rectangle it is drawn into')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
@@ -1205,7 +1208,56 @@ for obj in parents.values():obj.rotation_euler[2]=math.pi/2
 # Avoid stale binary backup churn when regenerating versioned editable sources.
 bpy.context.preferences.filepaths.save_version=0
 source_dir=output/'Source';source_dir.mkdir(exist_ok=True);(source_dir/'.gdignore').touch()
-bpy.ops.wm.save_as_mainfile(filepath=str(source_dir/(args.unit.lower()+'-source-v1.blend')))
+if not args.normals:
+    bpy.ops.wm.save_as_mainfile(filepath=str(source_dir/(args.unit.lower()+'-source-v1.blend')))
+
+if args.normals:
+    # Normal atlases for 2D lighting (0.14): the same frames as the colour atlas, with every surface replaced by an
+    # emission of its camera-space normal packed into 0..1 (x right, y up, z towards the viewer). The values must
+    # reach the file unchanged, so the view transform is Raw and nothing is denoised; a handful of samples is
+    # enough for edge anti-aliasing because there is no lighting to converge.
+    if args.static or args.animation:raise ValueError('--normals renders direction atlases only')
+    normal_material=bpy.data.materials.new('Camera normal');normal_material.use_nodes=True
+    nodes=normal_material.node_tree.nodes;links=normal_material.node_tree.links;nodes.clear()
+    geometry=nodes.new('ShaderNodeNewGeometry')
+    to_camera=nodes.new('ShaderNodeVectorTransform');to_camera.vector_type='NORMAL';to_camera.convert_from='WORLD';to_camera.convert_to='CAMERA'
+    pack=nodes.new('ShaderNodeVectorMath');pack.operation='MULTIPLY_ADD'
+    # Cycles' camera space has +z pointing into the scene; the packed normal has +z towards the viewer.
+    pack.inputs[1].default_value=(.5,.5,-.5);pack.inputs[2].default_value=(.5,.5,.5)
+    emission=nodes.new('ShaderNodeEmission');surface=nodes.new('ShaderNodeOutputMaterial')
+    links.new(geometry.outputs['Normal'],to_camera.inputs['Vector'])
+    links.new(to_camera.outputs['Vector'],pack.inputs[0])
+    links.new(pack.outputs['Vector'],emission.inputs['Color'])
+    links.new(emission.outputs['Emission'],surface.inputs['Surface'])
+    bpy.context.view_layer.material_override=normal_material
+    scene.view_settings.view_transform='Raw';scene.view_settings.look='None'
+    scene.cycles.samples=min(args.samples,16);scene.cycles.use_denoising=False
+    import numpy as np
+    columns=4;rows=math.ceil(args.directions/columns)
+    for name in render_layers:
+        for obj in bpy.data.objects:
+            if obj.type=='MESH':obj.hide_render=obj.parent!=parents[name]
+        pixels=np.zeros((args.size*rows,args.size*columns,4),dtype=np.float32)
+        for direction in range(args.directions):
+            parents[name].rotation_euler[2]=math.pi/2-direction*math.tau/args.directions
+            scene.render.filepath=str(scratch/f'{name}-normal-{direction:02}.png')
+            bpy.ops.render.render(write_still=True)
+            frame=bpy.data.images.load(scene.render.filepath,check_existing=False)
+            rgba=np.array(frame.pixels[:],dtype=np.float32).reshape(args.size,args.size,4)
+            col=direction%columns;row=rows-1-direction//columns
+            pixels[row*args.size:(row+1)*args.size,col*args.size:(col+1)*args.size]=rgba
+            bpy.data.images.remove(frame)
+        # Outside the silhouette the packed value would be black, i.e. a normal of (-1,-1,-1): filtering and
+        # mipmaps would drag edge normals towards it. Transparent texels carry the flat normal instead.
+        empty=pixels[:,:,3]<=0.004
+        pixels[empty,0]=.5;pixels[empty,1]=.5;pixels[empty,2]=1.0
+        atlas=bpy.data.images.new(name+' normal atlas',width=args.size*columns,height=args.size*rows,alpha=True)
+        atlas.alpha_mode='STRAIGHT';atlas.pixels[:]=pixels.ravel()
+        atlas.filepath_raw=str(output/f'{name}-normal-atlas-v1.png');atlas.file_format='PNG';atlas.save()
+        bpy.data.images.remove(atlas)
+        print(f'NORMAL_ATLAS {args.faction} {args.unit} {name} {args.directions} headings {args.size} px',flush=True)
+    print('TANK_NORMALS_OK '+args.faction,flush=True)
+    sys.exit(0)
 
 if args.static:
     # A structure never turns, so its whole sprite is one unrotated dimetric frame. Cropping to the

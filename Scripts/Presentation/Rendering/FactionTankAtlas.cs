@@ -151,7 +151,7 @@ public partial class Main
         void Layer(Texture2D texture,Vector2 heading,Vector2 offset)
         {
             int frame=TankDirectionIndex(heading,atlas.Directions);
-            DrawTextureRectRegion(texture,new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
+            DrawTextureRectRegion(Lit(texture),new Rect2(position+offset-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
                 new Rect2(new Vector2(frame%atlas.Columns,frame/atlas.Columns)*atlas.Frame,Vector2.One*atlas.Frame),NightUnitLight);
         }
         float hover=TankHover(unit.Faction,unit.Position,sim.Time);
