@@ -15,6 +15,8 @@
 | `Effects/` | Blender 渲染的爆炸逐帧图集；见 [来源](Effects/PROVENANCE.md)。 |
 | `TechSites/` | Blender 渲染的中立科技设施（油井、野战医院）与奖励箱精灵；见 [来源](TechSites/PROVENANCE.md)。 |
 | `Audio/Voice/` | 可选录音覆盖目录，文件名对应合成语音提示；见 [说明](Audio/Voice/README.md)。 |
+| `Audio/Sfx/` | 可选录制音效覆盖目录，文件名对应界面与战斗音效提示；目前没有随附文件，见 [说明](Audio/Sfx/README.md)。 |
+| `Shaders/` | 画布着色器；`battle_grade.gdshader` 是战场后处理（调色、泛光、暗角），由 `Scripts/Presentation/Rendering/BattleGrade.cs` 设置参数；`water_sheen.gdshader` 在离屏小视口里生成可平铺的水面高光，由 `Scripts/Presentation/Battle/World/WaterSheen.cs` 叠加到水面网格。 |
 | 其余美术目录 | 按资源路径由相应加载器使用；读取邻近 PROVENANCE、清单或源文件记录。 |
 | `*.png`, `*.jpg`, `*.otf` | 二进制运行时素材；说明写在邻近 Markdown 或清单中。 |
 | `Source/*.blend` | 可编辑 Blender 场景；自动备份 `.blend1` 不纳入版本控制。 |

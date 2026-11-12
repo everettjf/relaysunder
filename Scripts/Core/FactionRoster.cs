@@ -29,31 +29,37 @@ public sealed record UnitVariant(Faction Faction,Kind Kind,string VariantId,stri
 /// <summary>把阵营与单位种类映射到不可变的变体、武器和美术标识。</summary>
 public static class FactionRoster
 {
-    private static readonly UnitVariant[,] variants=Build();
-    public static UnitVariant Get(Faction faction,Kind kind)
+    /// <summary>The balance era introduced with rule revision 35 (0.13.0). Units of earlier worlds carry era 0 and
+    /// keep every number they were recorded with.</summary>
+    public const int Era35=35;
+    private static readonly UnitVariant[,] variants=Build(0),variants35=Build(Era35);
+    /// <summary>The faction's variant of a kind. era is the unit's balance era (Unit.BalanceEra): 0 for every world
+    /// before revision 35, Era35 from then on. Presentation lookups that only need art or availability pass none.</summary>
+    public static UnitVariant Get(Faction faction,Kind kind,int era=0)
     {
-        var variant=variants[(int)faction,(int)kind];
+        var table=era>=Era35?variants35:variants;
+        var variant=table[(int)faction,(int)kind];
         // Diagnostic content replacement must affect targeting immediately, just like live content.
         // Normal play uses the immutable cached instance and never allocates here.
         if(!ReferenceEquals(variant.Economy,Content.Get(kind)))
-            variants[(int)faction,(int)kind]=variant=Create(faction,kind);
+            table[(int)faction,(int)kind]=variant=Create(faction,kind,era>=Era35?Era35:0);
         return variant;
     }
-    private static UnitVariant[,] Build()
+    private static UnitVariant[,] Build(int era)
     {
         var result=new UnitVariant[Enum.GetValues<Faction>().Length,Enum.GetValues<Kind>().Length];
         foreach(var faction in Enum.GetValues<Faction>())foreach(var kind in Enum.GetValues<Kind>())
-            result[(int)faction,(int)kind]=Create(faction,kind);
+            result[(int)faction,(int)kind]=Create(faction,kind,era);
         return result;
     }
-    private static UnitVariant Create(Faction faction,Kind kind)
+    private static UnitVariant Create(Faction faction,Kind kind,int era)
     {
             var economy=Content.Get(kind);
-            var movement=economy.Producer==null?MovementClass.Static:kind==Kind.Tidebreaker?MovementClass.Sea:
+            var movement=economy.Producer==null?MovementClass.Static:Content.IsShip(kind)?MovementClass.Sea:
                 economy.Layer==CombatLayer.Air?MovementClass.Air:MovementClass.Ground;
             float speed=movement==MovementClass.Static?0:kind switch
             {
-                Kind.PrismTank=>.9f,Kind.Tidebreaker=>1.1f,Kind.Atlas=>.65f,Kind.Kestrel=>3.2f,Kind.Lifter=>2.2f,
+                Kind.PrismTank=>.9f,Kind.Tidebreaker=>1.1f,Kind.Corsair=>1.9f,Kind.Atlas=>.65f,Kind.Kestrel=>3.2f,Kind.Lifter=>2.2f,
                 Kind.Skyhammer=>2.88f,Kind.Marauder=>1.44f,Kind.Wisp=>2.1f,Kind.Hornet=>1.8f,
                 Kind.Artillery=>.7f,Kind.Rocket=>1.1f,Kind.Tank=>1.05f,Kind.Harvester=>1.25f,_=>1.4f
             };
@@ -62,7 +68,7 @@ public static class FactionRoster
             if(faction==Faction.Veil&&kind!=Kind.Harvester)speed*=1.15f;
             float range=kind switch
             {
-                Kind.PrismTank=>6.2f,Kind.Lifter=>0,Kind.Skyhammer=>3.2f,Kind.Marauder=>4.4f,Kind.Tidebreaker=>7,
+                Kind.PrismTank=>6.2f,Kind.Lifter=>0,Kind.Skyhammer=>3.2f,Kind.Marauder=>4.4f,Kind.Tidebreaker=>7,Kind.Corsair=>4.2f,
                 Kind.Aegis=>4.5f,Kind.Atlas=>10,Kind.Kestrel=>4.6f,Kind.PhotonArray=>5,
                 Kind.Sentinel=>5.8f,Kind.Rocket=>4.2f,Kind.Artillery=>6.5f,Kind.Base=>3.3f,
                 Kind.Tank=>3.7f,Kind.Turret=>4.1f,Kind.Medic=>2.3f,_=>2.8f
@@ -70,8 +76,11 @@ public static class FactionRoster
             float minRange=kind switch {Kind.Atlas=>4,Kind.Artillery=>2.5f,Kind.Skyhammer=>1.2f,_=>0};
             string id=$"{faction.ToString().ToLowerInvariant()}/{kind.ToString().ToLowerInvariant()}";
             var weapon=Weapon(kind);
+            // Resonance trades firepower for focus fire and repair links. At 90% it won 4 of 16 natural matches
+            // against the other two factions on four maps (FactionMatrixAudit, revision 35 rules); era 35 sets 95%.
+            float resonanceDamage=era>=Era35?.95f:.9f;
             if(faction==Faction.Resonance&&economy.Producer!=null)
-                weapon=weapon with{InfantryDamage=weapon.InfantryDamage*.9f,VehicleDamage=weapon.VehicleDamage*.9f,StructureDamage=weapon.StructureDamage*.9f};
+                weapon=weapon with{InfantryDamage=weapon.InfantryDamage*resonanceDamage,VehicleDamage=weapon.VehicleDamage*resonanceDamage,StructureDamage=weapon.StructureDamage*resonanceDamage};
             return new(faction,kind,id,id,economy,Roles(kind),movement,health,speed,range,minRange,
                 faction==Faction.Bastion?12:9,weapon,faction==Faction.Legacy||economy.Owner==null||economy.Owner==faction);
     }
@@ -95,12 +104,13 @@ public static class FactionRoster
         Kind.PhotonArray=>UnitRole.AntiArmor,
         Kind.Turret or Kind.Hornet=>UnitRole.AntiInfantry,
         Kind.Tidebreaker=>UnitRole.Siege|UnitRole.AntiArmor,
+        Kind.Corsair=>UnitRole.AntiInfantry|UnitRole.AntiAir,
         Kind.StormConduit or Kind.MissileSilo or Kind.ChronoChamber or Kind.FieldEmitter or Kind.SignalSpire=>UnitRole.Superweapon,
         _=>UnitRole.None
     };
     private static WeaponProfile Weapon(Kind kind)=>kind switch
     {
-        Kind.PrismTank=>new(18,55,80,3.2f),Kind.Tidebreaker=>new(14,32,36,1.8f),Kind.Atlas=>new(35,80,180,9),
+        Kind.PrismTank=>new(18,55,80,3.2f),Kind.Tidebreaker=>new(14,32,36,1.8f),Kind.Corsair=>new(15,13,8,.7f),Kind.Atlas=>new(35,80,180,9),
         Kind.Kestrel=>new(24,24,24,.9f),Kind.Lifter=>new(0,0,0,1),
         Kind.Skyhammer=>new(45,70,90,14),Kind.Marauder=>new(22,26,10,.55f),
         Kind.PhotonArray=>new(30,80,80,2.8f),Kind.Infantry=>new(9,4,3,.7f),

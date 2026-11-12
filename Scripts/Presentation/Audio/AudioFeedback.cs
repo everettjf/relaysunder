@@ -48,7 +48,7 @@ public static class SoundSynthesis
             Kind.Sentinel=>"aa",
             Kind.Aegis=>"pd",
             Kind.PhotonArray or Kind.PrismTank=>"photon",
-            Kind.Tidebreaker=>"naval",
+            Kind.Tidebreaker or Kind.Corsair=>"naval",
             Kind.Hornet=>"drone_gun",
             Kind.Kestrel=>"airshot",
             _=>"shot"
@@ -260,10 +260,15 @@ public partial class Main
         GD.Print($"LOCALE_SETTING language={Loc.Store(Loc.Language)} saved={Loc.Store(Loc.Parse(languagePreference.AsString()))}");
         foreach(string cue in new[]{"click","ready","warning","power_low","shot","impact","photon","repair","airshot","victory","defeat",
             "cannon","rifle","rocket","drone_gun","aa","pd","naval","missile","arty","incoming","explosion","explosion_big"})
-            cues[cue]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+            cues[cue]=LoadSoundOverride(cue)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue)};
+        // Recorded effects: a file under Assets/Audio/Sfx/ named after the cue (and "_v1".."_v3" for its variants)
+        // replaces the synthesized sound; cues without a file keep the synthesis, so a partial set is fine.
         foreach(string cue in SoundSynthesis.CombatCues)
             for(int variant=0;variant<SoundSynthesis.CombatVariants;variant++)
-                if(variant>0||!cues.ContainsKey(cue))cues[variant==0?cue:$"{cue}_v{variant}"]=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue,variant)};
+            {
+                string name=variant==0?cue:$"{cue}_v{variant}";
+                if(variant>0||!cues.ContainsKey(cue))cues[name]=LoadSoundOverride(name)??new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=22050,Data=SoundSynthesis.Pcm(cue,variant)};
+            }
         // Unit voices: radio chatter per family, action and variant; announcer phrases per event. A recorded file
         // under Assets/Audio/Voice/ with the same cue name takes precedence over the synthesized line.
         foreach(string family in VoiceSynthesis.Families)
@@ -509,6 +514,7 @@ public partial class Main
         nightEnvironmentToggle.Toggled+=v=>{nightEnvironment=v;if(v)rainEnvironmentToggle.ButtonPressed=false;};
         SetSettingTooltips();
         BuildControlSettings(box,580,330);
+        BuildKeyBindingPanel(box,new(580,500),new(330,34));
         settingsSaveStatus=LabelAt(box,"",new(30,470),new(510,20),12);
         StylePrimaryAction(ButtonAt(box,"Save and close",new(30,500),new(180,34),CloseAudioSettings));
         var closeUnsaved=ButtonAt(box,"Close unsaved",new(220,500),new(145,34),()=>{audioSettings.Visible=false;paused=settingsWasPaused;});

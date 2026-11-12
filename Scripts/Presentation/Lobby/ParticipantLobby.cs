@@ -24,12 +24,15 @@ public partial class Main
     private OptionButton participantPreviewSeat=null!;
     private Label participantLobbyError=null!;
     /// <summary>一个参与者席位的表单控件集合。</summary>
-    private sealed record LobbyRow(HBoxContainer Box,OptionButton Controller,OptionButton Faction,OptionButton Alliance,OptionButton Rules,OptionButton Difficulty,OptionButton Profile,OptionButton Roles);
+    private sealed record LobbyRow(HBoxContainer Box,OptionButton Controller,OptionButton Faction,OptionButton Alliance,OptionButton Rules,OptionButton Difficulty,OptionButton Profile,OptionButton Roles,OptionButton Income);
     private readonly System.Collections.Generic.List<LobbyRow> participantRows=new();
     private MatchParticipants? lastParticipantMatch;
     private OptionButton participantBattlefield=null!;
     private int participantLobbyGeneration;
     private bool participantLobbyPreparing;
+    // Seat handicaps offered in the lobby, as a percentage added to income; the labels are language-neutral.
+    private static readonly int[] IncomeShifts={-50,-25,0,25,50,100};
+    private static readonly string[] IncomeShiftLabels={"50%","75%","100%","125%","150%","200%"};
     private static OptionButton LobbyChoice(string[] choices,float width)
     {
         var option=new OptionButton{CustomMinimumSize=new(width,34),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
@@ -51,8 +54,8 @@ public partial class Main
         participantJevKey=new LineEdit{Secret=true,PlaceholderText=Loc.T("Jev API key (required only for Jev seats)"),CustomMinimumSize=new(240,34)};settings.AddChild(participantJevKey);
         participantProfilesButton=new Button{Text="Model connections"};settings.AddChild(participantProfilesButton);participantProfilesButton.Pressed+=ShowParticipantProfiles;
         var headings=new HBoxContainer();participantColumnHeadings=headings;form.AddChild(headings);
-        string[] names={"Seat","Controller","Faction","Alliance","Rule set","Difficulty","Model connection","Model role"};
-        float[] widths={42,105,115,65,125,105,165,145};
+        string[] names={"Seat","Controller","Faction","Alliance","Rule set","Difficulty","Model connection","Model role","Income"};
+        float[] widths={42,105,115,65,125,105,165,145,90};
         for(int i=0;i<names.Length;i++)headings.AddChild(new Label{Text=names[i],CustomMinimumSize=new(widths[i],25),SizeFlagsHorizontal=i==0?Control.SizeFlags.Fill:Control.SizeFlags.ExpandFill});
         for(int id=0;id<6;id++)
         {
@@ -64,16 +67,19 @@ public partial class Main
             var controller=LobbyChoice(Array.Empty<string>(),widths[1]);PopulateParticipantControllers(controller,LayaAvailable);SelectParticipantController(controller,id==0?0:3);row.AddChild(controller);
             var faction=LobbyChoice(Factions.Playable.Select(Factions.SourceName).ToArray(),widths[2]);faction.Select(id%Factions.Playable.Count);row.AddChild(faction);
             var alliance=LobbyChoice(new[]{"1","2","3","4","5","6"},widths[3]);alliance.Select(id);row.AddChild(alliance);
-            var rules=LobbyChoice(new[]{"Balanced","Rush","Counterattack","Expansion"},widths[4]);row.AddChild(rules);
+            var rules=LobbyChoice(new[]{"Balanced","Rush","Counterattack","Expansion","Air","Naval","Fortress"},widths[4]);row.AddChild(rules);
             var difficulty=LobbyChoice(new[]{"Normal","Hard","Brutal"},widths[5]);row.AddChild(difficulty);
             var profile=LobbyChoice(new[]{"Rules only"},widths[6]);profile.SetItemMetadata(0,"");row.AddChild(profile);
             var roles=LobbyChoice(new[]{"Off","Strategy","Tactics","Strategy + tactics"},widths[7]);row.AddChild(roles);
+            // Handicap: the seat's ore and derrick income. Appended as the last column so earlier column indices hold.
+            var income=LobbyChoice(IncomeShiftLabels,widths[8]);income.Select(Array.IndexOf(IncomeShifts,0));row.AddChild(income);
+            income.TooltipText=Loc.T("Handicap: this seat's ore and derrick income. 100% is normal.");
             profile.ItemSelected+=_=>{if(profile.Selected==0)roles.Select(0);else if(roles.Selected==0)roles.Select(3);};
             alliance.ItemSelected+=_=>participantPreset.Select(2);
             controller.ItemSelected+=_=>{if(controller.GetSelectedId()==0)
                 foreach(var other in participantRows)if(other.Controller!=controller&&other.Controller.GetSelectedId()==0)SelectParticipantController(other.Controller,3);
                 RefreshControllerFields();if(participantPreset.Selected==1)ApplyParticipantPreset();};
-            participantRows.Add(new(row,controller,faction,alliance,rules,difficulty,profile,roles));
+            participantRows.Add(new(row,controller,faction,alliance,rules,difficulty,profile,roles,income));
         }
         participantBudgetsButton=new Button{Text="Model budgets and timing",CustomMinimumSize=new(250,34)};form.AddChild(participantBudgetsButton);participantBudgetsButton.Pressed+=ShowParticipantBudgets;
         SetupParticipantBudgets();
@@ -118,10 +124,10 @@ public partial class Main
         bool advanced=participantAdvanced.ButtonPressed;
         participantShared.Visible=advanced;
         participantProfilesButton.Visible=participantBudgetsButton.Visible=advanced&&LegacyModelDiagnostics;
-        foreach(int column in new[]{3,4,6,7})
+        foreach(int column in new[]{3,4,6,7,8})
         {
-            participantColumnHeadings.GetChild<Control>(column).Visible=advanced&&(column<6||LegacyModelDiagnostics);
-            foreach(var row in participantRows)row.Box.GetChild<Control>(column).Visible=advanced&&(column<6||LegacyModelDiagnostics);
+            participantColumnHeadings.GetChild<Control>(column).Visible=advanced&&(column<6||column==8||LegacyModelDiagnostics);
+            foreach(var row in participantRows)row.Box.GetChild<Control>(column).Visible=advanced&&(column<6||column==8||LegacyModelDiagnostics);
         }
         participantCopyButton.GetParent<Control>().Visible=advanced;
     }
@@ -201,7 +207,7 @@ public partial class Main
         return new(participantRows.Take(participantCount.Selected+2).Select((r,id)=>new ParticipantConfig(id,r.Alliance.Selected,
             r.Controller.GetSelectedId()==0?ParticipantController.LocalHuman:r.Controller.GetSelectedId() is 1 or 2?ParticipantController.ExternalAgent:ParticipantController.Computer,
             Factions.FromChoice(r.Faction.Selected),participantColors[id],participantSpawns[id],r.Difficulty.Selected switch{1=>OpponentDifficulty.Veteran,2=>OpponentDifficulty.Brutal,_=>OpponentDifficulty.Standard})
-            {RuleSet=(RuleSet)r.Rules.Selected,ExternalProvider=r.Controller.GetSelectedId() switch{1=>AgentProvider.Jev,2=>AgentProvider.Laya,_=>(AgentProvider?)null},
+            {RuleSet=(RuleSet)r.Rules.Selected,IncomeShift=IncomeShifts[Math.Clamp(r.Income.Selected,0,IncomeShifts.Length-1)],ExternalProvider=r.Controller.GetSelectedId() switch{1=>AgentProvider.Jev,2=>AgentProvider.Laya,_=>(AgentProvider?)null},
             Model=LegacyModelDiagnostics&&r.Controller.GetSelectedId()==3?participantBudgetSettings[id] with{ProfileId=r.Profile.GetItemMetadata(r.Profile.Selected).AsString(),Roles=(ModelRole)r.Roles.Selected}:new()}),participantShared.ButtonPressed,(ParticipantMap)participantBattlefield.Selected);
     }
     private void AlignParticipantColumns()

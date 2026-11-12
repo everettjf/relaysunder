@@ -187,12 +187,13 @@ public sealed partial class Simulation
         var def=Content.Get(kind);var producer=Get(producerId);
         if(kind==Kind.PrismTank&&!PrismTechnology)return "Technology unavailable in this recording.";
         if(kind==Kind.Engineer&&!Rules.Engineers)return "Engineers are not part of these rules.";
+        if(kind==Kind.Corsair&&!Rules.Gunboats)return "Gunboats are not part of these rules.";
         if(!FactionRoster.Get(Teams[team].Faction,kind).Available)return "Bastion technology only.";
         if(producer==null||producer.Team!=team||producer.Kind!=def.Producer||!producer.Ready)return "Select a completed production building.";
         if(kind==Kind.PrismTank&&!Has(team,Kind.PhotonArray))return "Requires completed photon array.";
         if(def.Prereq is { } gate&&!Has(team,gate))return $"Requires completed {Content.Get(gate).Name.ToLowerInvariant()}.";
         if(producer.Queue.Count>=5)return "Queue full (5).";
-        if(ReservedMobileCount(team)>=UnitCap)return $"Unit limit reached ({UnitCap}).";
+        if(ReservedMobileCount(team)>=ArmyCap)return $"Unit limit reached ({ArmyCap}).";
         if(Teams[team].Credits<def.Cost)return "Insufficient credits.";
         return "";
     }
@@ -223,7 +224,7 @@ public sealed partial class Simulation
         if(u.Cargo>=160||ore==null)
         {
             if(refinery==null){u.Reason="Cargo full / build a refinery";u.Path.Clear();return;}
-            if(u.Position.DistanceTo(refinery.Position)<1.6f+StructureReach(refinery)){Teams[u.Team].Credits+=u.Cargo;Teams[u.Team].Earned+=u.Cargo;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";}
+            if(u.Position.DistanceTo(refinery.Position)<1.6f+StructureReach(refinery)){int delivered=(int)MathF.Round(u.Cargo*IncomeScale(u.Team));Teams[u.Team].Credits+=delivered;Teams[u.Team].Earned+=delivered;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";}
             else if(Time>=u.RepathAt)
             {
                 // A nearby refinery may be enclosed. Choose a reachable service
@@ -280,7 +281,7 @@ public sealed partial class Simulation
             if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
-            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b.Kind,d))).Where(p=>(job.Kind==Kind.Tidebreaker?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
+            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b.Kind,d))).Where(p=>(Content.IsShip(job.Kind)?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
             if(exits.Length==0)continue;
             // Choose the exit nearest the rally instead of a fixed compass order. A fixed Right-first
             // order sent both owners' units east, which is one owner's front and the other's back, so

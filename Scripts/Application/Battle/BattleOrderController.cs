@@ -79,4 +79,22 @@ internal sealed class BattleOrderController(Simulation world,IBattleCommands com
         }
         return new(ordered.Length,accepted,mining,queueFull,message,unreachable,groundRefused);
     }
+
+    /// <summary>让选中的本方机动单位在当前位置与 point 之间巡逻（queued 时追加巡逻点）。落点沿用编队槽位，
+    /// 不可达或规则不支持的单位计入 Unreachable；矿车不巡逻。</summary>
+    public BattleOrderResult Patrol(int owner,IReadOnlySet<int> selected,Vector2 point,bool queued)
+    {
+        var ordered=world.Units.Where(u=>u.Alive&&u.Team==owner&&!u.Building&&selected.Contains(u.Id)&&world.CanPatrol(u)).ToArray();
+        if(ordered.Length==0)return new(0,0,false,false,"");
+        var formation=world.FormationSlots(ordered,point);
+        int accepted=0,unreachable=0;bool queueFull=false;
+        foreach(var unit in ordered)
+        {
+            if(!formation.TryGetValue(unit.Id,out var goal)){unreachable++;continue;}
+            if(commands.Execute(new PatrolCommand(owner,unit.Id,goal,queued),out _))accepted++;
+            else if(queued&&unit.Orders.Count>=Simulation.MaxQueuedOrders-1)queueFull=true;
+            else unreachable++;
+        }
+        return new(ordered.Length,accepted,false,queueFull,"",unreachable,0);
+    }
 }

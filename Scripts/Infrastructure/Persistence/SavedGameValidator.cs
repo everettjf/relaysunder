@@ -22,7 +22,9 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
     /// <summary>先验证存档结构再检查引用与取值；这里不访问磁盘，也不创建实时世界。</summary>
     public static void Validate(SavedGame s)
     {
-        if (s.ParticipantRulesRevision is < 0 or > 34)
+        if (!Enum.IsDefined((RuleSet)s.OpponentStyle) || s.OpponentStyle != 0 && s.Participants != null)
+            throw new InvalidDataException("Invalid opponent style.");
+        if (s.ParticipantRulesRevision is < 0 or > 35)
             throw new InvalidDataException("Unsupported participant rules revision.");
         if (!Enum.IsDefined(s.Difficulty))
             throw new InvalidDataException("Unsupported difficulty.");
@@ -183,7 +185,7 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
         if(s.OfficeAttacks.Any(e=>e==null||!plots.ContainsKey(e.OfficeId)||!s.Units.Any(u=>u.Id==e.UnitId&&u.Alive&&
             (u.Kind is Kind.Tank or Kind.Infantry or Kind.Rocket||s.OfficeRulesRevision>=4&&u.Kind is Kind.Artillery or Kind.Atlas||
              s.OfficeRulesRevision>=5&&u.Kind is Kind.Hornet or Kind.Marauder or Kind.Skyhammer||
-             s.OfficeRulesRevision>=6&&u.Kind==Kind.Tidebreaker||
+             s.OfficeRulesRevision>=6&&Content.IsShip(u.Kind)||
              s.OfficeRulesRevision>=7&&u.Kind==Kind.PrismTank||
              s.OfficeRulesRevision>=11&&u.Kind is Kind.Turret or Kind.PhotonArray)))||
             s.OfficeAttacks.Select(e=>e.UnitId).Distinct().Count()!=s.OfficeAttacks.Count||

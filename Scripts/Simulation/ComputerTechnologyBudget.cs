@@ -30,7 +30,7 @@ public sealed partial class Simulation
     internal int ComputerTechnologyReserve(int team)
     {
         if(Time<NavalPlanningAt||!Has(team,Kind.Factory)||!Has(team,Kind.Refinery)||CountWithQueues(team,Kind.Harvester)<2||
-            ReservedMobileCount(team)>=Difficulties.Get(DifficultyFor(team)).ArmyTarget)return 0;
+            ReservedMobileCount(team)>=PressureFor(DifficultyFor(team)).ArmyTarget)return 0;
         // Survival and economic recovery outrank a new technology purchase.
         if(Units.Any(u=>AreHostile(u.Team,team)&&u.Ready&&!u.Building&&u.Armed&&CanSee(team,u)&&
             u.Position.DistanceSquaredTo(Base(team).Position)<49))return 0;

@@ -152,6 +152,7 @@
 | [Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs](../../Scripts/Diagnostics/Audits/BuildingAnimationCapture.cs) | 原生窗口中隔帧截图，确认建筑环境动画在动 | AuditBuildingAnimationCapture |
 | [Scripts/Diagnostics/Audits/CampaignCapture.cs](../../Scripts/Diagnostics/Audits/CampaignCapture.cs) | 原生窗口走一遍战役流程并截图 | AuditCampaignCapture |
 | [Scripts/Diagnostics/Audits/ControlFeelCapture.cs](../../Scripts/Diagnostics/Audits/ControlFeelCapture.cs) | 原生窗口测量插值前后逐帧位移抖动并输出情境光标截图 | AuditControlFeel |
+| [Scripts/Diagnostics/Audits/FactionMatrixAudit.cs](../../Scripts/Diagnostics/Audits/FactionMatrixAudit.cs) | 无头三阵营自然对局矩阵：胜负、时长、兵力峰值与超级武器施放次数 | Run、Play |
 | [Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs](../../Scripts/Diagnostics/Audits/RecruitmentUiAudit.cs) | 验证招募按钮与生产状态 | AuditRecruitmentStates |
 | [Scripts/Diagnostics/Audits/RenderAuditOptions.cs](../../Scripts/Diagnostics/Audits/RenderAuditOptions.cs) | 解析并校验渲染审计的模式、地图和采样选项 | RenderAuditOptions |
 | [Scripts/Diagnostics/Audits/RenderFrameReport.cs](../../Scripts/Diagnostics/Audits/RenderFrameReport.cs) | 输出渲染采样报告，保持耗时与帧索引的关联 | Write |
@@ -274,7 +275,11 @@
 | [Scripts/Diagnostics/Tests/WallTests.cs](../../Scripts/Diagnostics/Tests/WallTests.cs) | 验证围墙的直线铺设、阻挡、目标选择、电脑破墙、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/BridgeTests.cs](../../Scripts/Diagnostics/Tests/BridgeTests.cs) | 验证桥梁的确定性架设、通行、攻击与坠毁、工程师修复、旧规则、存档与回放 | Run |
 | [Scripts/Diagnostics/Tests/CampaignTests.cs](../../Scripts/Diagnostics/Tests/CampaignTests.cs) | 验证战役任务的读取校验、目标与触发器、胜负、存档、回放、编辑器模板与解锁顺序 | Run |
+| [Scripts/Diagnostics/Tests/CrushTests.cs](../../Scripts/Diagnostics/Tests/CrushTests.cs) | 回归验证 revision 35 的碾压规则与随参战方数变化的兵力上限 | Run |
+| [Scripts/Diagnostics/Tests/GunboatTests.cs](../../Scripts/Diagnostics/Tests/GunboatTests.cs) | 回归验证 revision 35 的 Corsair 炮艇：规则门槛、船坞生产、水面通行、对空与电脑护航 | Run |
 | [Scripts/Diagnostics/Tests/LocalCounterattackTests.cs](../../Scripts/Diagnostics/Tests/LocalCounterattackTests.cs) | 验证局部反击、手动优先、旧规则及存档回放 | Run |
+| [Scripts/Diagnostics/Tests/PatrolTests.cs](../../Scripts/Diagnostics/Tests/PatrolTests.cs) | 回归验证巡逻的循环、追加点、替换、规则门槛、存档与回放录制 | Run |
+| [Scripts/Diagnostics/Tests/PersonalityTests.cs](../../Scripts/Diagnostics/Tests/PersonalityTests.cs) | 回归验证空军、海军、要塞性格、席位收入让分与快速遭遇战对手风格 | Run |
 | [Scripts/Diagnostics/Tests/ProductionRallyTests.cs](../../Scripts/Diagnostics/Tests/ProductionRallyTests.cs) | 回归验证生产集结的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/QueueOrderTests.cs](../../Scripts/Diagnostics/Tests/QueueOrderTests.cs) | 回归验证命令队列的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/RefineryRallyTests.cs](../../Scripts/Diagnostics/Tests/RefineryRallyTests.cs) | 回归验证：校验炼矿厂集结点并关联可达矿藏 | Run |
@@ -388,6 +393,7 @@
 | [Scripts/Presentation/Battle/Powers/WarheadUI.cs](../../Scripts/Presentation/Battle/Powers/WarheadUI.cs) | 提供弹头发射输入、发射井充能及飞行表现 | SetupWarheadButton、BeginWarhead、WarheadInput、UpdateWarheadButton |
 | [Scripts/Presentation/Battle/Sidebar/BattleSidebar.cs](../../Scripts/Presentation/Battle/Sidebar/BattleSidebar.cs) | 构建战斗侧栏、目录分类与手动命令区 | SectionFor、SelectCatalog、BeginGroundTarget、SetupBattleSidebar |
 | [Scripts/Presentation/Battle/Sidebar/CoreAlert.cs](../../Scripts/Presentation/Battle/Sidebar/CoreAlert.cs) | 根据核心受威胁状态更新警报界面 | Update、SetupCoreAlert、UpdateCoreAlert |
+| [Scripts/Presentation/Battle/Sidebar/ResourceReadout.cs](../../Scripts/Presentation/Battle/Sidebar/ResourceReadout.cs) | 侧栏资源读数的图形化呈现：资金数字、电力与兵力比例条、对局时间；标签文本仍保留 | ResourceReadout._Draw、UpdateResourceReadout |
 | [Scripts/Presentation/Battle/Sidebar/ResponsiveLayout.cs](../../Scripts/Presentation/Battle/Sidebar/ResponsiveLayout.cs) | 在窗口尺寸变化时重新安排战斗界面 | ApplyResponsiveLayout |
 | [Scripts/Presentation/Battle/Sidebar/SidebarDesign.cs](../../Scripts/Presentation/Battle/Sidebar/SidebarDesign.cs) | 统一目录卡片、阵营图标和侧栏文本样式 | StyleCatalogButton、SetFactionGlyph、SetCatalogContent、ShortProducer |
 | [Scripts/Presentation/Battle/World/AirWarfareView.cs](../../Scripts/Presentation/Battle/World/AirWarfareView.cs) | 处理高程投影与空地单位在战场上的表现 | SurfaceHeightAtCell、AtlasSurfaceHeight、SurfaceUnproject、DrawWisp |
@@ -402,10 +408,12 @@
 | [Scripts/Presentation/Battle/World/CrateView.cs](../../Scripts/Presentation/Battle/World/CrateView.cs) | 绘制可见奖励箱与拾取飘字 | DrawCrates |
 | [Scripts/Presentation/Battle/World/WallView.cs](../../Scripts/Presentation/Battle/World/WallView.cs) | 程序化绘制相连的围墙段与铺墙预览 | DrawWall、DrawWallLineGhost |
 | [Scripts/Presentation/Battle/World/BridgeView.cs](../../Scripts/Presentation/Battle/World/BridgeView.cs) | 绘制桥梁与断桥、小地图标记，处理 Ctrl+右键攻击桥梁 | DrawBridges、BridgeAtScreen、TryBridgeAttackOrder |
+| [Scripts/Presentation/Battle/World/CombatShake.cs](../../Scripts/Presentation/Battle/World/CombatShake.cs) | 常规战斗的镜头微震：建筑坍塌、载具爆炸与区域爆破；无状态、只改表现 | UpdateCombatShake、BattleShake、ShakeWeight |
 | [Scripts/Presentation/Campaign/CampaignMenu.cs](../../Scripts/Presentation/Campaign/CampaignMenu.cs) | 战役页面：任务列表、解锁、简报与开始任务 | ShowCampaignMenu、StartCampaignMission |
 | [Scripts/Presentation/Campaign/MissionView.cs](../../Scripts/Presentation/Campaign/MissionView.cs) | 任务中的目标清单与消息横幅 | UpdateMissionView |
 | [Scripts/Presentation/Battle/World/SiegeView.cs](../../Scripts/Presentation/Battle/World/SiegeView.cs) | 连接攻城演练界面并绘制炮击警告 | UpdateSiegeDrill、StartSiegeDrill、DrawSiegeWarnings |
 | [Scripts/Presentation/Battle/World/VisionView.cs](../../Scripts/Presentation/Battle/World/VisionView.cs) | 绘制战争迷雾并更新小地图可见区域 | DrawSmoothFog、DrawFogSurround、DrawFogAndMinimap、MinimapVisibility |
+| [Scripts/Presentation/Battle/World/WaterSheen.cs](../../Scripts/Presentation/Battle/World/WaterSheen.cs) | 水面高光层：离屏小视口里的着色器生成可平铺水纹，叠加在水面网格上；仅高画质，只改表现 | SetupWaterSheen、WaterSheenActive、DrawWaterSheen |
 | [Scripts/Presentation/Camera/BattleCameraTransform.cs](../../Scripts/Presentation/Camera/BattleCameraTransform.cs) | 集中定义战场投影、反投影和初始缩放 | Unproject、Clamp、ZoomAt |
 | [Scripts/Presentation/Capture/CaptureState.cs](../../Scripts/Presentation/Capture/CaptureState.cs) | 保存诊断截图所需的场景捕获状态 | Main |
 | [Scripts/Presentation/Input/BattleCamera.cs](../../Scripts/Presentation/Input/BattleCamera.cs) | 处理镜头移动、缩放、旋转与边界限制 | ResetBattleCamera、ZoomBattle、ZoomBattleBy、_Input |
@@ -413,6 +421,7 @@
 | [Scripts/Presentation/Input/ControlGroups.cs](../../Scripts/Presentation/Input/ControlGroups.cs) | 保存和恢复玩家控制编组 | UseControlGroup |
 | [Scripts/Presentation/Input/ContextCursor.cs](../../Scripts/Presentation/Input/ContextCursor.cs) | 按悬停目标、选中单位与输入模式切换战场鼠标光标 | UpdateContextCursor、ResolveBattleCursor、ApplyCursor |
 | [Scripts/Presentation/Input/ControlSettings.cs](../../Scripts/Presentation/Input/ControlSettings.cs) | 滚屏速度、摇杆式右键拖动、情境光标、平滑运动和左键下令偏好 | LoadControlSettings、BuildControlSettings、ContinuousCameraScroll |
+| [Scripts/Presentation/Input/KeyBindings.cs](../../Scripts/Presentation/Input/KeyBindings.cs) | 战斗指令快捷键的可重绑定表、设置面板与侧栏按钮标签 | BattleKeys、KeyFor、LoadKeyBindings、BuildKeyBindingPanel、CaptureKeyBinding |
 | [Scripts/Presentation/Input/MainInput.cs](../../Scripts/Presentation/Input/MainInput.cs) | 分发 Godot 输入事件和回放快捷操作 | _UnhandledInput、HandleReplayPlaybackInput |
 | [Scripts/Presentation/Input/Ra2Controls.cs](../../Scripts/Presentation/Input/Ra2Controls.cs) | 把停止、守卫、展开与散开快捷键转成战斗操作 | StopOrder、GuardOrder、DeployOrder、ScatterOrder |
 | [Scripts/Presentation/Lobby/MainMenu.cs](../../Scripts/Presentation/Lobby/MainMenu.cs) | 构建主菜单页面和快速开局入口 | SetupMainMenu、PlaceMenu、MenuLabel、MenuPage |
@@ -430,6 +439,7 @@
 | [Scripts/Presentation/Lobby/SessionSettings.cs](../../Scripts/Presentation/Lobby/SessionSettings.cs) | 加载和保存本地会话设置 | LoadSessionSettings、SaveSessionSettings |
 | [Scripts/Presentation/Rendering/AegisDrawing.cs](../../Scripts/Presentation/Rendering/AegisDrawing.cs) | 绘制 Aegis 装置并计算命中轮廓 | DrawAegisArt |
 | [Scripts/Presentation/Rendering/ArmoredVehicleDrawing.cs](../../Scripts/Presentation/Rendering/ArmoredVehicleDrawing.cs) | 绘制坦克装甲、炮口与信号效果 | DrawSignalFocus、DrawStationaryArmor、TankMuzzleOffset、DrawBattleTankArt |
+| [Scripts/Presentation/Rendering/BattleGrade.cs](../../Scripts/Presentation/Rendering/BattleGrade.cs) | 战场后处理层：按地貌与昼夜调色，高画质下泛光与暗角；只改表现 | SetupBattleGrade、UpdateBattleGrade、GradeFor |
 | [Scripts/Presentation/Rendering/BattleRenderAdapter.cs](../../Scripts/Presentation/Rendering/BattleRenderAdapter.cs) | 定义战斗渲染器与场景绘制函数之间的接口 | Main |
 | [Scripts/Presentation/Rendering/BattleRenderer.cs](../../Scripts/Presentation/Rendering/BattleRenderer.cs) | 按稳定顺序提交单位绘制并处理遮挡与覆盖层 | OrderUnits、DrawUnits |
 | [Scripts/Presentation/Rendering/BattleTerrain.cs](../../Scripts/Presentation/Rendering/BattleTerrain.cs) | 把缓存地形几何提交到战场画布 | RefreshTerrainStyle、DrawTerrainRamps、DrawContactShadow、DrawTerrainSurface |
@@ -588,7 +598,9 @@
 | [Scripts/Simulation/Crates.cs](../../Scripts/Simulation/Crates.cs) | revision 27：确定性掉落的奖励箱与地面单位拾取 | TickCrates、SpawnCrate、CollectCrate |
 | [Scripts/Simulation/Walls.cs](../../Scripts/Simulation/Walls.cs) | revision 28：围墙直线放置与电脑破墙 | WallLineCells、PlaceWallLine、TickWallBreach |
 | [Scripts/Simulation/Bridges.cs](../../Scripts/Simulation/Bridges.cs) | revision 29：狭窄水道上可摧毁、可修复的桥梁 | PlaceBridges、AttackBridge、TickBridgeAttack、DamageBridgesAt、RepairBridge |
+| [Scripts/Simulation/Crush.cs](../../Scripts/Simulation/Crush.cs) | 碾压：行驶中的坦克、棱镜坦克与矿车压死敌方步兵（revision 35） | CanCrush、ResolveCrush |
 | [Scripts/Simulation/Missions.cs](../../Scripts/Simulation/Missions.cs) | 战役任务运行时：部署、目标、触发器与胜负 | ForMission、StartMission、TickMission |
+| [Scripts/Simulation/Patrol.cs](../../Scripts/Simulation/Patrol.cs) | 巡逻：以自续的排队攻击移动在出发点与巡逻点之间循环（wire 动作 patrol） | CanPatrol、PatrolOrder、StartPatrolLeg |
 | [Scripts/Simulation/RelayRecoveryBudget.cs](../../Scripts/Simulation/RelayRecoveryBudget.cs) | 通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | FundRelayRecovery |
 | [Scripts/Simulation/RepairLinks.cs](../../Scripts/Simulation/RepairLinks.cs) | 执行维修连接、跟随与工程重置等支援规则 | NeedsEngineeringReset、TryEngineeringReset、FollowRepairTarget、RepairResonanceNeighbors |
 | [Scripts/Simulation/RepairStandingOrders.cs](../../Scripts/Simulation/RepairStandingOrders.cs) | 为维修单位补充本地支援任务，保留显式移动与维修命令 | TickRepairStandingOrder |

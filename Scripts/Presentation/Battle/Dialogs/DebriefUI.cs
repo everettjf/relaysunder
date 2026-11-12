@@ -24,15 +24,15 @@ public partial class Main
         outcome=LabelAt(result,"",new(36,53),new(608,44),32);
         debriefReason=LabelAt(result,"",new(36,107),new(608,56),14,muted);
         debriefStats=LabelAt(result,"",new(36,180),new(608,44),13);
-        debriefComparison=new Control{Position=new(36,232),Size=new(608,112),MouseFilter=Control.MouseFilterEnum.Ignore};result.AddChild(debriefComparison);
+        debriefComparison=new Control{Position=new(36,232),Size=new(608,154),MouseFilter=Control.MouseFilterEnum.Ignore};result.AddChild(debriefComparison);
         LabelAt(debriefComparison,"BATTLE SUMMARY",Vector2.Zero,new(280,22),12,muted);
         // This caption denotes the allied side, not an interactive UI accent.
         LabelAt(debriefComparison,"YOU",new(290,0),new(135,22),12).AddThemeColorOverride("font_color",cyan);
         LabelAt(debriefComparison,"OPPONENT",new(440,0),new(160,22),12,red);
-        LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining",new(0,28),new(280,84),13,muted);
-        debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,84),13);
-        debriefOpponent=LabelAt(debriefComparison,"",new(440,28),new(160,84),13);
-        debriefAdvice=LabelAt(result,"",new(36,359),new(608,84),13,muted);
+        LabelAt(debriefComparison,"Credits earned\nUnits built\nSurviving combat units\nCredits remaining\nUnits and structures lost\nEnemy losses inflicted",new(0,28),new(280,126),13,muted);
+        debriefPlayer=LabelAt(debriefComparison,"",new(290,28),new(135,126),13);
+        debriefOpponent=LabelAt(debriefComparison,"",new(440,28),new(160,126),13);
+        debriefAdvice=LabelAt(result,"",new(36,401),new(608,84),13,muted);
         debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),()=>{if(debriefNextMission is {} next)StartCampaignMission(next);else StartSkirmishAfterTraining();});
         debriefSkirmish.Visible=false;
@@ -47,7 +47,7 @@ public partial class Main
         if(sim.Mission!=null){UpdateMissionDebrief();return;}
         if(sim.Participants!=null){UpdateParticipantDebrief();return;}
         debriefSkirmish.Position=new(36,244);
-        debriefAdvice.Position=new(36,359);debriefAdvice.Size=new(608,84);
+        debriefAdvice.Position=new(36,401);debriefAdvice.Size=new(608,84);
         bool training=tutorial!=null||navalTraining||drillMode;
         bool graduate=training&&sim.Winner==0;
         outcome.Text=Loc.T(graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW");
@@ -62,7 +62,7 @@ public partial class Main
             var economy=sim.Teams[team];
             int surviving=sim.Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed);
             string Money(float value)=>"$"+Math.Max(0,value).ToString("N0",CultureInfo.InvariantCulture);
-            return $"{Money(economy.Earned)}\n{economy.Produced}\n{surviving}\n{Money(economy.Credits)}";
+            return $"{Money(economy.Earned)}\n{economy.Produced}\n{surviving}\n{Money(economy.Credits)}\n{economy.Lost}\n{economy.Destroyed}";
         }
         if(!training)
         {
@@ -70,7 +70,7 @@ public partial class Main
             debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
             debriefAdvice.Text=DefenseGuidance.Debrief(sim,0);
         }
-        int footer=training?(graduate?304:254):456;
+        int footer=training?(graduate?304:254):498;
         result.Size=new(680,footer+76);
         debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
         debriefShade.MoveToFront();result.MoveToFront();
@@ -88,15 +88,15 @@ public partial class Main
         debriefReason.Text=Loc.T(mission.Definition.Title)+"  /  "+Loc.Maybe(sim.EndReason);
         debriefStats.Text=Loc.F("TIME  {0}     /     UNITS BUILT  {1}\nCREDITS EARNED  ${2}     /     MODEL ORDERS  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",sim.Teams[LocalOwner].Produced,sim.Teams[LocalOwner].Earned,sim.Applied);
         debriefComparison.Visible=debriefAdvice.Visible=true;
-        debriefAdvice.Position=new(36,359);debriefAdvice.Size=new(608,84);
+        debriefAdvice.Position=new(36,401);debriefAdvice.Size=new(608,84);
         string Money(float value)=>"$"+Math.Max(0,value).ToString("N0",CultureInfo.InvariantCulture);
-        string Summary(int team)=>$"{Money(sim.Teams[team].Earned)}\n{sim.Teams[team].Produced}\n{sim.Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed)}\n{Money(sim.Teams[team].Credits)}";
+        string Summary(int team)=>$"{Money(sim.Teams[team].Earned)}\n{sim.Teams[team].Produced}\n{sim.Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed)}\n{Money(sim.Teams[team].Credits)}\n{sim.Teams[team].Lost}\n{sim.Teams[team].Destroyed}";
         debriefPlayer.Text=Summary(0);debriefOpponent.Text=Summary(1);
         debriefAdvice.Text=string.Join("\n",mission.Definition.Objectives.Where(o=>mission.Revealed.Contains(o.Id)).Select(o=>
             (mission.States[o.Id] switch{ObjectiveState.Complete=>"■ ",ObjectiveState.Failed=>"× ",_=>"□ "})+ObjectiveLine(o)));
         debriefSkirmish.Visible=debriefNextMission!=null;
         if(debriefNextMission!=null)debriefSkirmish.Text=Loc.F("Next mission: {0}  →",Loc.T(debriefNextMission.Title));
-        int footer=456;
+        int footer=498;
         debriefSkirmish.Position=new(36,footer);
         if(debriefNextMission!=null)footer+=50;
         result.Size=new(680,footer+76);

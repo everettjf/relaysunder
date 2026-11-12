@@ -23,7 +23,7 @@ public sealed partial class Simulation
     internal bool CanAttackOffice(Unit unit)=>OfficeCombatEnabled&&(unit.Kind is Kind.Infantry or Kind.Rocket or Kind.Tank||
         OfficeSiegeEnabled&&unit.Kind is Kind.Artillery or Kind.Atlas||
         OfficeAirEnabled&&unit.Kind is Kind.Hornet or Kind.Marauder or Kind.Skyhammer||
-        OfficeNavalEnabled&&unit.Kind==Kind.Tidebreaker||
+        OfficeNavalEnabled&&Content.IsShip(unit.Kind)||
         OfficePrismEnabled&&unit.Kind==Kind.PrismTank||
         OfficeDefenseEnabled&&unit.Kind is Kind.Turret or Kind.PhotonArray);
     private IEnumerable<Vector2I> OfficeFiringPositions(Unit unit,OfficeGarrison office)
@@ -283,7 +283,7 @@ public sealed partial class Simulation
     private void QueueOfficeShellDamage(Shell shell)
     {
         if(!OfficeSiegeEnabled)return;
-        float damage=FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery).Weapon.StructureDamage;
+        float damage=FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Rules.BalanceEra).Weapon.StructureDamage;
         foreach(var office in offices.Where(o=>o.Alive&&(o.Owner<0||AreHostile(shell.Team,o.Owner))))
         {
             var min=office.Plot.Position-Vector2.One*.5f;var max=min+(Vector2)office.Plot.Footprint;

@@ -26,6 +26,9 @@ public sealed class EconomySnapshot
     public float FieldChargedAt=-1;
     public float Credits = 1200;
     public int Earned;
+    // After-action counters (0.13.0); omitted when zero so earlier saves and replay start snapshots are unchanged.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Lost;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Destroyed;
     public int Spent;
     public int Produced;
     public int DefaultAi = 1;
@@ -52,6 +55,8 @@ public sealed class EconomySnapshot
         FieldChargedAt=economy.FieldChargedAt,
         Credits=economy.Credits,
         Earned=economy.Earned,
+        Lost=economy.Lost,
+        Destroyed=economy.Destroyed,
         Spent=economy.Spent,
         Produced=economy.Produced,
         DefaultAi=economy.DefaultAi,
@@ -78,6 +83,8 @@ public sealed class EconomySnapshot
         FieldChargedAt=FieldChargedAt,
         Credits=Credits,
         Earned=Earned,
+        Lost=Lost,
+        Destroyed=Destroyed,
         Spent=Spent,
         Produced=Produced,
         DefaultAi=DefaultAi,

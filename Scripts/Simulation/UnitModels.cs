@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 namespace SignalFront;
 
 /// <summary>单位和建筑的稳定种类标识，目录与存档共同使用。</summary>
-public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank, Radar, Engineer, Wall }
+public enum Kind { Infantry, Tank, Medic, Base, Harvester, PowerPlant, Refinery, Barracks, Factory, Turret, Rocket, Artillery, DroneBay, Wisp, Sentinel, Hornet, PhotonArray, Kestrel, Atlas, Aegis, Shipyard, Tidebreaker, StormConduit, MissileSilo, ChronoChamber, FieldEmitter, Skyhammer, Marauder, Lifter, SignalSpire, PrismTank, Radar, Engineer, Wall, Corsair }
 /// <summary>单位自动撤退策略，属于可持久化的控制设置。</summary>
 public enum RetreatPolicy { Balanced, Cautious, Aggressive }
 /// <summary>模拟拥有的可变单位状态；界面读数经查询投影，存档通过 UnitSnapshot 深复制。</summary>
@@ -96,7 +96,10 @@ public sealed class Unit
     // Shift-queued player orders, executed in order as each one finishes. Bounded, saved with the unit,
     // and only ever written by the player: local AI and model orders replace the current action instead.
     public List<QueuedOrder> Orders = new();
-    [System.Text.Json.Serialization.JsonIgnore] public UnitVariant Variant=>FactionRoster.Get(Faction,Kind);
+    /// <summary>Balance era of the world this unit belongs to (0, or FactionRoster.Era35 under revision 35). Not
+    /// saved with the unit: Spawn and Restore set it from the world's rules, so a unit can never mix eras.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int BalanceEra;
+    [System.Text.Json.Serialization.JsonIgnore] public UnitVariant Variant=>FactionRoster.Get(Faction,Kind,BalanceEra);
     public bool Building => Variant.Movement==MovementClass.Static;
     public CombatLayer Layer => Variant.Economy.Layer;
     public bool Seaborne => Variant.Movement==MovementClass.Sea;

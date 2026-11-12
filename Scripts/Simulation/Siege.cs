@@ -22,13 +22,13 @@ public sealed partial class Simulation
             if(shell.Warhead){DetonateWarhead(shell);Shells.Remove(shell);continue;}
             foreach(var unit in Units.Where(u=>u.Alive&&u.Layer==CombatLayer.Ground&&AreHostile(u.Team,shell.Team)&&u.Position.DistanceTo(shell.To)<=.85f))
             {
-                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Faction=shell.SourceFaction??Faction.Legacy},unit),shell.Team);
+                ApplyDamage(unit,Combat.Damage(new Unit{Kind=shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Faction=shell.SourceFaction??Faction.Legacy,BalanceEra=Rules.BalanceEra},unit),shell.Team);
                 if(Rules.ArtilleryPulse&&!shell.CruiseMissile&&shell.SourceFaction==Faction.Resonance&&unit.Alive&&unit.Armed&&!unit.Building&&
                     Get(shell.SourceUnitId) is {Ready:true,Kind:Kind.Artillery,Faction:Faction.Resonance} source&&source.Team==shell.Team&&source.DisabledUntil<=Time)
                 {unit.PulseUntil=Time+2;unit.PulseSource=source.Id;unit.PulseCenter=shell.To;}
             }
             QueueOfficeShellDamage(shell);
-            DamageBridgesAt(shell.To,.85f,FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery).Weapon.StructureDamage,shell.Team);
+            DamageBridgesAt(shell.To,.85f,FactionRoster.Get(shell.SourceFaction??Faction.Legacy,shell.CruiseMissile?Kind.Atlas:Kind.Artillery,Rules.BalanceEra).Weapon.StructureDamage,shell.Team);
             // The landing flash names its weapon so the presentation can size dust and scorch for a siege shell or a
             // cruise missile. Shots are presentation records: no hash, save, replay or rule reads them.
             Shots.Add(new(shell.To,shell.To,false,Time,SourceKind:shell.CruiseMissile?Kind.Atlas:Kind.Artillery,SourceFaction:shell.SourceFaction??Faction.Legacy));Shells.Remove(shell);

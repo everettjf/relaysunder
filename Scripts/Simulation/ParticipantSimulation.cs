@@ -65,7 +65,9 @@ public static class ParticipantBattlefield
 public sealed partial class Simulation
 {
     // Revisions 0/1 preserve archived behavior; revision 2 resolves near-equal core distances by spawn order.
-    internal int ParticipantRulesRevision { get; set; }=3;
+    // Changing the revision of a world that already has units (restore, fixtures) restamps their balance era.
+    internal int ParticipantRulesRevision { get=>participantRulesRevision; set { participantRulesRevision=value; ApplyBalanceEra(); } }
+    private int participantRulesRevision=3;
     internal bool RadialBuildSites {get=>Participants!=null&&Rules.RadialConstruction;set=>ParticipantRulesRevision=value?Math.Max(1,ParticipantRulesRevision):0;}
     public MatchParticipants? Participants { get; }
     public int? LocalHumanOwner=>Participants==null?0:Participants.LocalHumanOwner;

@@ -115,6 +115,8 @@ public partial class Main : Node2D, IBattleUnitArt
             Theme = CreateInterfaceTheme()
         };
         AddChild(ui);
+        SetupBattleGrade();
+        SetupWaterSheen();
         battleHud = new BattleHud(LabelAt(ui, "", new(28, 22), new(920, 48), 13, UiPalette.Foreground));
         SetupEconomyUI();
         // Created before the ability buttons so the panel draws behind them.
@@ -340,9 +342,28 @@ public partial class Main : Node2D, IBattleUnitArt
             SurfaceMovementRecovery = modernControls,
             SoftBodySpacing = modernControls,
             ShapedFootprints = modernControls,
-            WideVehicleSpacing = modernControls
+            WideVehicleSpacing = modernControls,
+            CombinedArms = modernControls,
+            // A player's skirmish meets a different personality each time; drills and diagnostics stay Balanced.
+            OpponentStyle = modernControls ? QuickSkirmishStyle() : RuleSet.Balanced
         };
         StartBattleWorld(world);
+        if (world.OpponentStyle != RuleSet.Balanced)
+            lastEvent = Loc.F("Opponent style: {0}", Loc.T(world.OpponentStyle.ToString()));
+    }
+
+    // Chosen once per match and stored in the world, so saves and replays keep the same opponent. Command-line runs
+    // (audits, captures, benchmarks) stay Balanced unless --opponent-style=<name> asks for one.
+    private static RuleSet QuickSkirmishStyle()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        var asked = args.FirstOrDefault(a => a.StartsWith("--opponent-style="));
+        if (asked != null)
+            return Enum.TryParse<RuleSet>(asked["--opponent-style=".Length..], true, out var style) && Enum.IsDefined(style) ? style : RuleSet.Balanced;
+        if (args.Length > 0)
+            return RuleSet.Balanced;
+        var styles = Enum.GetValues<RuleSet>();
+        return styles[(int)(GD.Randi() % (uint)styles.Length)];
     }
 
     // Shared composition for catalogue and custom-map starts; no temporary world is required.
@@ -500,6 +521,8 @@ public partial class Main : Node2D, IBattleUnitArt
     public override void _Draw()
     {
         long drawCallbackStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        // Synchronised with the drawing it grades (audits redraw without _Process running).
+        UpdateBattleGrade();
         if (commandHub == null || groundTexture == null || photonTexture == null || fusionTexture == null || refineryTexture == null || factoryTexture == null || barracksTexture == null || droneBayTexture == null)
             return;
         if (!running && menu.Visible)
@@ -520,7 +543,7 @@ public partial class Main : Node2D, IBattleUnitArt
         battleHud.BeginFrame();
         healthOverlays.Clear();
         // The warhead's screen shake moves the battlefield drawing only; input and the interface stay put.
-        DrawSetTransform(camera.Offset + NukeShake, 0, Vector2.One * camera.Zoom);
+        DrawSetTransform(camera.Offset + BattleShake, 0, Vector2.One * camera.Zoom);
         phaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
         if (metrics.measureDrawSubmission)
             drawAdditionalPhaseMilliseconds.X = (float)System.Diagnostics.Stopwatch.GetElapsedTime(drawCallbackStarted).TotalMilliseconds;
@@ -656,6 +679,7 @@ public partial class Main : Node2D, IBattleUnitArt
         StopParticipantExternalDrivers();
         DisposeTankPoses();
         DisposeDroneBodies();
+        DisposeWaterSheen();
         landscapeBuildingMask?.Dispose();
         terrainDayMaterial?.Dispose();
         terrainNightMaterial?.Dispose();

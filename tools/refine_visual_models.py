@@ -119,6 +119,18 @@ def refine_models(ctx):
                 box('Rescue identification panel',(-.42,side*.475,.21),(.12,.025,.20),edge,.009)
             vent('Transport cooling',-.79,0,.80 if faction=='Bastion' else .42,.48,.48)
 
+    elif unit=='Corsair':
+        # Gunboat: a short rail either side of the wheelhouse, side glass and a stern hatch, at the frigate's detail scale.
+        ctx['layer']='body'
+        deck=.56 if faction=='Bastion' else .48 if faction=='Veil' else .52
+        for side in [-1,1]:
+            for x in [-1.25,-.7,-.15,.4]:
+                cylinder('Deck stanchion',(x,side*.40,deck+.14),.016,.22,steel,vertices=8)
+            box('Deck safety rail',(-.42,side*.40,deck+.25),(1.75,.024,.024),steel,.005)
+            box('Wheelhouse side glass',(-.3,side*(.37 if faction=='Bastion' else .27),.94 if faction=='Bastion' else .76),(.42,.03,.13),glass,.012)
+        hatch('Stern hatch',-1.3,0,deck+.2,.34,.4)
+        if faction=='Resonance':ring_segments('Drive ring sectors',-.95,0,.66,.72)
+
     elif unit=='Tidebreaker':
         ctx['layer']='body'
         deck=.75 if faction=='Bastion' else .60 if faction=='Veil' else .66

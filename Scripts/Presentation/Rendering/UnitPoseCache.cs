@@ -157,6 +157,7 @@ public partial class Main
         _ when unit.Building=>360,
         _ when channel==TurretHeading=>480,
         Kind.Tidebreaker or Kind.Atlas=>240,
+        Kind.Corsair=>420,
         _=>360,
     };
 }

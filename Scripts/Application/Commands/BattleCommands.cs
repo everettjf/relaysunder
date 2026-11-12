@@ -105,6 +105,14 @@ internal sealed class BattleCommands(Simulation world) : IBattleCommands
                 return true;
             case ModelUnitOrder model when Enum.IsDefined(model.Action):
                 return world.Apply(unit.Id, model.Revision, WireAction(model.Action), model.Target, model.Reason, model.Tactical, out message);
+            case PatrolCommand patrol:
+                if (!patrol.Goal.IsFinite())
+                    return false;
+                message = world.CanPatrol(unit) ? "Patrol refused" : "This unit cannot patrol";
+                bool patrolling = world.Order(unit, Simulation.PatrolAction, -1, patrol.Goal, "Patrolling", true, patrol.Queued);
+                if (patrolling)
+                    message = "";
+                return patrolling;
             case PlayerUnitOrder order:
                 if (unit.Building || !Enum.IsDefined(order.Action) || !order.Goal.IsFinite() || order.FormationAnchor is {} anchor && (!anchor.IsFinite()||anchor.X<0||anchor.Y<0||anchor.X>=world.Width||anchor.Y>=world.Height))
                     return false;

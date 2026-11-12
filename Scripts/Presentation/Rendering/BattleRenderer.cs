@@ -110,8 +110,8 @@ internal sealed class BattleRenderer
             if(metrics.measureDrawSubmission)metrics.RecordEffectDraw("unitsShadow",ref stepStarted);
             // Rendered bodies are tried first for every kind that has an atlas, so the procedural
             // drawing below is the fallback rather than a second code path that can drift.
-            if(u.Kind==Kind.Tidebreaker&&art.DrawRenderedBody(u,p,color)){ }
-            else if(u.Kind==Kind.Tidebreaker)art.DrawFrigate(u,p,color);
+            if(Content.IsShip(u.Kind)&&art.DrawRenderedBody(u,p,color)){ }
+            else if(Content.IsShip(u.Kind))art.DrawFrigate(u,p,color);
             else if(u.Kind==Kind.Atlas&&art.DrawRenderedBody(u,p,color)){ }
             else if(u.Kind==Kind.Atlas)art.DrawAtlas(u,p,color);
             else if(u.Kind==Kind.Kestrel&&art.DrawRenderedBody(u,p,color)){ }

@@ -14,6 +14,8 @@ public abstract record BattleCommand(int Owner,int UnitId);
 // FormationAnchor is the original world-space click for an unqueued group Move;
 // the optional value is validated, recorded and restored with the order.
 public sealed record PlayerUnitOrder(int Owner,int UnitId,UnitAction Action,int Target,Vector2 Goal,string Reason,bool Queued=false,Vector2? FormationAnchor=null):BattleCommand(Owner,UnitId);
+/// <summary>巡逻到世界坐标 Goal 并循环往返；Queued 为 true 时追加一个巡逻点。规则层以 wire 动作 "patrol" 录制。</summary>
+public sealed record PatrolCommand(int Owner,int UnitId,Vector2 Goal,bool Queued=false):BattleCommand(Owner,UnitId);
 /// <summary>玩家对本地自主行为的控制方式。</summary>
 public enum PlayerControl { Guard, Scatter, Autonomy }
 /// <summary>停止手动锁定或设置守卫、散开等控制意图。</summary>

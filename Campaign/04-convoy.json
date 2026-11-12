@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "convoy",
+  "title": "Long Haul",
+  "briefing": "Mesa Shelf. An Atlas missile carrier must reach the relay to break the siege line. It is slow and thinly armoured: clear the road ahead of it, keep the escort close and do not lose the carrier.",
+  "mapName": "Mesa Shelf",
+  "customMapId": null,
+  "playerFaction": "Veil",
+  "enemyFaction": "Resonance",
+  "startingCredits": 1200,
+  "enemyComputer": false,
+  "difficulty": 0,
+  "spawns": [
+    {"team": 0, "kind": "Atlas", "at": {"anchor": "player", "x": 5, "y": 1}, "tag": "carrier"},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 6, "y": -1}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 6, "y": 3}},
+    {"team": 0, "kind": "Tank", "at": {"anchor": "player", "x": 8, "y": 1}},
+    {"team": 0, "kind": "Medic", "at": {"anchor": "player", "x": 4, "y": 3}},
+    {"team": 0, "kind": "Rocket", "at": {"anchor": "player", "x": 3, "y": -2}},
+    {"team": 0, "kind": "Rocket", "at": {"anchor": "player", "x": 3, "y": 4}},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "relay", "x": 3, "y": 3}, "tag": "picket"},
+    {"team": 1, "kind": "Turret", "at": {"anchor": "relay", "x": 3, "y": -3}, "tag": "picket"},
+    {"team": 1, "kind": "Infantry", "at": {"anchor": "relay", "x": -4, "y": 0}, "hold": true},
+    {"team": 1, "kind": "Infantry", "at": {"anchor": "relay", "x": -4, "y": 2}, "hold": true},
+    {"team": 1, "kind": "Rocket", "at": {"anchor": "relay", "x": -5, "y": 1}, "hold": true}
+  ],
+  "objectives": [
+    {"id": "arrive", "text": "Bring the Atlas carrier to the relay", "type": "reach", "at": {"anchor": "relay"}, "radius": 4, "kind": "Atlas"},
+    {"id": "carrier", "text": "Keep the Atlas carrier alive", "type": "protect-tag", "tag": "carrier"},
+    {"id": "picket", "text": "Destroy the relay picket turrets", "type": "destroy-tag", "tag": "picket", "primary": false}
+  ],
+  "triggers": [
+    {"id": "intro", "when": {"type": "time", "seconds": 1}, "actions": [
+      {"type": "message", "text": "Move the escort out first. The carrier follows."}]},
+    {"id": "ambush", "when": {"type": "area", "team": 0, "at": {"anchor": "relay"}, "radius": 16}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Tank", "count": 3, "at": {"anchor": "relay", "x": 8, "y": 4}},
+      {"type": "reinforce", "team": 1, "kind": "Rocket", "count": 3, "at": {"anchor": "relay", "x": 8, "y": -4}},
+      {"type": "attack", "team": 1, "at": {"anchor": "player", "x": 5, "y": 1}},
+      {"type": "message", "text": "Ambush! Enemy armour is hunting the carrier."}]},
+    {"id": "relief", "when": {"type": "time", "seconds": 150}, "actions": [
+      {"type": "reinforce", "team": 0, "kind": "Tank", "count": 2, "at": {"anchor": "player", "x": 6, "y": 1}},
+      {"type": "reinforce", "team": 0, "kind": "Medic", "count": 1, "at": {"anchor": "player", "x": 5, "y": 3}},
+      {"type": "message", "text": "Two more tanks and a repair vehicle have joined the escort."}]},
+    {"id": "raid", "when": {"type": "time", "seconds": 240}, "actions": [
+      {"type": "reinforce", "team": 1, "kind": "Hornet", "count": 2, "at": {"anchor": "enemy", "x": -6, "y": 0}},
+      {"type": "attack", "team": 1, "at": {"anchor": "relay"}},
+      {"type": "message", "text": "Enemy drones inbound. Rocket teams can reach them."}]},
+    {"id": "picket-down", "when": {"type": "objective", "objective": "picket"}, "actions": [
+      {"type": "message", "text": "Picket destroyed. The road to the relay is open."}]},
+    {"id": "arrived", "when": {"type": "objective", "objective": "arrive"}, "actions": [
+      {"type": "message", "text": "The carrier is in position. Siege line broken."},
+      {"type": "victory"}]}
+  ]
+}

@@ -210,7 +210,7 @@ public partial class Main
             foreach(var p in config.Players)
             {
                 participantBudgetSettings[p.Id]=p.Model;participantColors[p.Id]=p.ColorSlot;participantSpawns[p.Id]=p.SpawnSlot;
-                var row=participantRows[p.Id];row.Faction.Select(Factions.ChoiceOf(p.Faction));row.Alliance.Select(p.AllianceId);row.Rules.Select((int)p.RuleSet);
+                var row=participantRows[p.Id];row.Faction.Select(Factions.ChoiceOf(p.Faction));row.Alliance.Select(p.AllianceId);row.Rules.Select((int)p.RuleSet);row.Income.Select(Math.Max(0,Array.IndexOf(IncomeShifts,p.IncomeShift)));
                 SelectParticipantController(row.Controller,p.Controller switch{ParticipantController.LocalHuman=>0,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Jev=>1,ParticipantController.ExternalAgent when p.ExternalProvider==AgentProvider.Laya=>2,_=>3});
                 row.Difficulty.Select(p.Difficulty switch{OpponentDifficulty.Veteran=>1,OpponentDifficulty.Brutal=>2,_=>0});
                 for(int i=0;i<row.Profile.ItemCount;i++)if(row.Profile.GetItemMetadata(i).AsString()==p.Model.ProfileId)row.Profile.Select(i);

@@ -23,7 +23,7 @@ from refine_visual_models import refine_models
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
-parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter','Radar','Engineer'], default='Tank')
+parser.add_argument('--unit', choices=['Infantry','Rocket','PrismTank','Tank','Hornet','Artillery','Medic','Harvester','Skyhammer','Marauder','Lifter','Wisp','Kestrel','Atlas','Tidebreaker','Corsair','Aegis','Sentinel','PhotonArray','Shipyard','ChronoChamber','FieldEmitter','Radar','Engineer'], default='Tank')
 parser.add_argument('--directions', type=int, default=16)
 parser.add_argument('--size', type=int, default=192)
 parser.add_argument('--samples', type=int, default=24)
@@ -776,6 +776,39 @@ elif args.unit=='Tidebreaker':
         for x in [1.2,1.6,2.0,2.4]:cylinder('Lance ring',(x,0,.9),.26,.06,edge,'X')
         box('Stern array',(-2.3,0,.7),(.9,1.0,.18),armor,.03)
 
+elif args.unit=='Corsair':
+    # Fast gunboat (0.13.0): two thirds the length of the frigate, a low wheelhouse aft of a twin autocannon and
+    # a planing hull. Silhouette differs from the frigate by its short deck and open stern, so the two ship classes
+    # are told apart at the far zoom. Waterline stays flat so the same body works from any heading.
+    if args.faction=='Bastion':
+        armor_hull('Gunboat hull',[(-1.7,-.5),(.9,-.58),(1.6,-.32),(1.9,0),(1.6,.32),(.9,.58),(-1.7,.5),(-1.85,0)],.0,.52,.88,armor)
+        armor_hull('Foredeck',[(.5,-.46),(1.5,-.3),(1.78,0),(1.5,.3),(.5,.46)],.52,.72,.8,armor)
+        armor_hull('Wheelhouse',[(-.9,-.4),(.05,-.44),(.3,-.24),(.34,0),(.3,.24),(.05,.44),(-.9,.4),(-1.02,0)],.52,1.12,.8,armor)
+        box('Wheelhouse glazing',(.16,0,.98),(.16,.6,.2),recess,.02)
+        cylinder('Gun ring',(1.02,0,.78),.32,.16,edge)
+        for side in [-1,1]:cylinder('Autocannon',(1.62,side*.1,.84),.055,1.05,dark,'X')
+        box('Engine cowling',(-1.35,0,.62),(.62,.8,.2),armor,.04)
+        for side in [-1,1]:cylinder('Exhaust',(-1.6,side*.26,.7),.08,.22,dark,'X')
+        cylinder('Whip mast',(-.5,0,1.5),.035,.8,edge)
+    elif args.faction=='Veil':
+        armor_hull('Needle hull',[(-1.6,-.36),(.9,-.42),(1.7,-.2),(2.0,0),(1.7,.2),(.9,.42),(-1.6,.36),(-1.75,0)],.0,.44,.88,armor)
+        for side in [-1,1]:
+            armor_hull('Ski',[(-1.3,side*.58),(-.3,side*.7),(.6,side*.7),(1.0,side*.54),(-.5,side*.46)],.0,.26,.86,armor)
+            box('Ski strut',(-.3,side*.48,.38),(1.5,.1,.08),edge,.02)
+        armor_hull('Canopy',[(-.7,-.26),(.2,-.3),(.5,-.14),(.56,0),(.5,.14),(.2,.3),(-.7,.26),(-.82,0)],.44,.92,.74,recess)
+        cylinder('Rail mount',(1.05,0,.62),.24,.16,edge)
+        for side in [-1,1]:box('Rail barrel',(1.6,side*.1,.68),(.9,.08,.08),edge,.02)
+        box('Thruster block',(-1.35,0,.5),(.5,.6,.16),edge,.03)
+    else:
+        armor_hull('Pulse hull',[(-1.75,-.46),(.9,-.52),(1.65,-.28),(1.95,0),(1.65,.28),(.9,.52),(-1.75,.46),(-1.9,0)],.0,.48,.88,armor)
+        ring('Drive ring',(-.95,0,.58),.72,.11,armor)
+        ring('Drive rim',(-.95,0,.64),.82,.022,edge)
+        ring('Induction rail',(-.95,0,.54),.56,.028,light)
+        armor_hull('Helm',[(-.2,-.34),(.5,-.38),(.78,-.2),(.82,0),(.78,.2),(.5,.38),(-.2,.34),(-.34,0)],.48,.98,.8,armor)
+        cylinder('Pulse emitter',(1.3,0,.72),.13,1.2,armor,'X')
+        for x in [.9,1.25,1.6]:cylinder('Emitter ring',(x,0,.72),.2,.05,edge,'X')
+        cylinder('Drive core',(-.95,0,.7),.2,.14,dark)
+
 elif args.unit=='Aegis':
     # Point-defense launcher: a low rotating base with four interceptor cells, read as a weapon the
     # player places on purpose rather than another gun turret.
@@ -1341,18 +1374,19 @@ for name in render_layers:
     atlas.filepath_raw=str(output/f'{name}-atlas-v1.png');atlas.file_format='PNG';atlas.save()
     bpy.data.images.remove(atlas)
 metadata={'version':1,'faction':args.faction,'directions':args.directions,'columns':columns,'rows':rows,
-    'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket','Engineer'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
+    'framePixels':args.size,'logicalFrameSize':70 if args.unit in ['Infantry','Rocket','Engineer'] else 106 if args.unit=='PrismTank' else 96 if args.unit=='Tank' else 120 if args.unit=='Artillery' else 88 if args.unit=='Medic' else 104 if args.unit=='Harvester' else 118 if args.unit=='Lifter' else 112 if args.unit=='Skyhammer' else 108 if args.unit=='Marauder' else 132 if args.unit=='Tidebreaker' else 104 if args.unit=='Corsair' else 124 if args.unit=='Atlas' else 108 if args.unit=='Kestrel' else 92 if args.unit=='Wisp' else 100,'pivot':[.5,.5],'angleZero':'world +X','rotation':'positive world XY',
     'projectionYRatio':.57,'source':'tools/render_faction_tanks.py','renderer':'Blender Cycles '+args.device,'samples':args.samples,
     'unit':args.unit,'layers':[name+'-atlas-v1.png' for name in render_layers]}
 if args.unit=='Artillery':
     metadata['muzzleModel']={'Bastion':[3.174,0,1.4],'Veil':[3.11,0,1.35],'Resonance':[3.19,0,1.4]}[args.faction]
     metadata['cameraOrthoSize']=6.8
-if args.unit in ('Tidebreaker','Marauder','Kestrel','Hornet','Skyhammer'):
+if args.unit in ('Tidebreaker','Corsair','Marauder','Kestrel','Hornet','Skyhammer'):
     # Actual forward gun faces / wing launcher tips in body-local model coordinates.
     points={
         'Hornet':{'Bastion':(1.9075,.17,.03),'Veil':(1.885,.105,0),'Resonance':(1.83,0,.07)},
         'Skyhammer':{'Bastion':(.88,0,-.24),'Veil':(.6,.62,-.08),'Resonance':(2.31,0,.06)},
         'Tidebreaker':{'Bastion':(3.15,0,1.05),'Veil':(2.85,0,.84),'Resonance':(2.85,0,.9)},
+        'Corsair':{'Bastion':(2.15,0,.84),'Veil':(2.05,0,.68),'Resonance':(1.9,0,.72)},
         'Marauder':{'Bastion':(2.2,0,-.02),'Veil':(.85,.95,.06),'Resonance':(1.85,0,.06)},
         'Kestrel':{'Bastion':(1.075,.72,-.02),'Veil':(.85,.5,-.06),'Resonance':(1.3,.5,0)},
     }

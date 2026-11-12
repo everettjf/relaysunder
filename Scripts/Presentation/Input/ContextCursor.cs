@@ -104,6 +104,7 @@ public partial class Main
         bool forceFire=Input.IsKeyPressed(Key.Ctrl)||Input.IsKeyPressed(Key.Meta);
         bool forceMove=Input.IsKeyPressed(Key.Alt)&&troops.Length>0;
 
+        if(groundTarget==GroundTarget.Patrol)return "attack_move";
         if(groundTarget==GroundTarget.Attack)return hostile!=null&&troops.Any(u=>u.Armed)?"attack":"attack_move";
         if(groundTarget==GroundTarget.Move)return GroundMoveCursor(mouse,troops);
         if(troops.Length==0)

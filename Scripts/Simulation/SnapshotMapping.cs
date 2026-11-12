@@ -34,6 +34,8 @@ public sealed partial class Simulation
             SoftBodySpacing = SoftBodySpacing,
             ShapedFootprints = ShapedFootprints,
             WideVehicleSpacing = WideVehicleSpacing,
+            CombinedArms = CombinedArms,
+            OpponentStyle = Participants == null ? (int)OpponentStyle : 0,
             TechSites = TechSitesPlaced ? TechSites.Select(t => new SavedTechSite(t.Id, (int)t.Kind, t.Position.X, t.Position.Y, t.Owner)).ToList() : null,
             TechSitesPlaced = TechSitesPlaced,
             Crates = Rules.BonusCrates ? Crates.Select(c => new SavedCrate(c.Id, (int)c.Kind, c.Position.X, c.Position.Y)).ToList() : null,
@@ -116,6 +118,8 @@ public sealed partial class Simulation
             SoftBodySpacing = s.SoftBodySpacing,
             ShapedFootprints = s.ShapedFootprints,
             WideVehicleSpacing = s.WideVehicleSpacing,
+            CombinedArms = s.CombinedArms,
+            OpponentStyle = (RuleSet)s.OpponentStyle,
             TechSitesPlaced = s.TechSitesPlaced,
             CratesSpawned = s.CratesSpawned,
             BridgesPlaced = s.BridgesPlaced,
@@ -130,7 +134,8 @@ public sealed partial class Simulation
             RelayContested = s.RelayContested,
         };
         sim.MutableUnits.Clear();
-        sim.MutableUnits.AddRange(s.Units.Select(u => u.Restore())); // A lifter holds its passengers outside `Units`, so their ids count when the next one is allocated.
+        sim.MutableUnits.AddRange(s.Units.Select(u => u.Restore()));
+        sim.ApplyBalanceEra(); // A lifter holds its passengers outside `Units`, so their ids count when the next one is allocated.
         if(sim.OfficeGarrisonsEnabled)
         {
             var plots=OfficePlot.FromMap(sim.Map).ToDictionary(p=>p.Id);

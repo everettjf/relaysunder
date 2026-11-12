@@ -19,7 +19,7 @@ public partial class Main
     // Hornet's layered set: strike aircraft, the transport and scout drones in the air, the missile
     // carrier on the ground and the frigate at sea. The art stays optional here, so a pair with no
     // atlas keeps its procedural drawing, which is also what --legacy-aircraft-art selects.
-    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Infantry,Kind.Rocket,Kind.PrismTank,Kind.Engineer};
+    private static readonly Kind[] RenderedBodies={Kind.Skyhammer,Kind.Marauder,Kind.Lifter,Kind.Wisp,Kind.Kestrel,Kind.Atlas,Kind.Tidebreaker,Kind.Corsair,Kind.Infantry,Kind.Rocket,Kind.PrismTank,Kind.Engineer};
     private readonly Dictionary<(Faction Faction,Kind Kind),DirectionalAtlas> factionRenderedBodies=new();
     private bool factionAircraftAtlasEnabled=!OS.GetCmdlineUserArgs().Contains("--legacy-aircraft-art");
     private long aircraftArtDrawCount;

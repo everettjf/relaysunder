@@ -62,8 +62,8 @@ public partial class Main
             a=Project(shot.From)+new Vector2(0,-25)+AircraftMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
         if(shot.SourceKind is Kind.Marauder or Kind.Kestrel or Kind.Skyhammer)
             a=Project(shot.From)+new Vector2(0,-25)+AirWeaponMuzzleOffset(shot.SourceKind.Value,shot.To-shot.From,shot.SourceFaction);
-        if(shot.SourceKind==Kind.Tidebreaker)
-            a=SurfacePoint(shot.From)+NavalMuzzleOffset(shot.To-shot.From,shot.SourceFaction);
+        if(shot.SourceKind is {} ship&&Content.IsShip(ship))
+            a=SurfacePoint(shot.From)+NavalMuzzleOffset(shot.To-shot.From,shot.SourceFaction,ship);
         if(shot.SourceKind==Kind.Artillery)a=SurfacePoint(shot.From)+FactionSiegeMuzzle(shot.To-shot.From,shot.SourceFaction);
         if(shot.SourceKind==Kind.Tank)a=SurfacePoint(shot.From)+FactionTankMuzzle(shot);
         if(shot.SourceKind==Kind.Turret)a=SurfacePoint(shot.From)+TurretMuzzle(shot.SourceFaction,shot.To-shot.From);

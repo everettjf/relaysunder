@@ -33,11 +33,18 @@ public sealed partial class Simulation
                 if(point.DistanceSquaredTo(area.Center)<=area.Radius*area.Radius)return true;
             return false;
         }
+        // Equally near sites used to be taken in scan order, lowest x first. A base in the west therefore built to
+        // its rear and a base in the east built towards the map centre, onto its own ore lane and factory exits:
+        // in mirrored matches the eastern start fielded ten to twenty fewer units (FactionMatrixAudit with
+        // --matrix-swap-spawns: the deficit follows the start, not the owner). From revision 35 a tie goes to the
+        // site further from the map centre, so every start builds to its rear and the two sides mirror each other.
+        var outward=anchor-new Vector2(Width*.5f,Height*.5f);
+        outward=Rules.MirroredBuildSites&&outward.LengthSquared()>.01f?outward.Normalized():Vector2.Zero;
         return from x in Enumerable.Range(minX,maxX-minX+1)
                from y in Enumerable.Range(minY,maxY-minY+1)
                let position=new Vector2(x,y)
                where InCapturedArea(position)
-               orderby position.DistanceSquaredTo(anchor)
+               orderby position.DistanceSquaredTo(anchor),-(position-anchor).Dot(outward)
                select position;
     }
     private void ComputerTick()
@@ -61,7 +68,7 @@ public sealed partial class Simulation
 #if DIAGNOSTICS
         MeasureStepPhase("directorOffices",ref directorPhaseStarted);
 #endif
-        var pressure=Difficulties.Get(DifficultyFor(team));
+        var pressure=PressureFor(DifficultyFor(team));
         pressure=pressure with {RecruitAt=Math.Max(10,pressure.RecruitAt+RulesFor(team).RecruitShift)};
         TryRuleExpansion(team);
 #if DIAGNOSTICS
@@ -100,6 +107,9 @@ public sealed partial class Simulation
         bool airEconomy=!recovering&&Has(team,Kind.Factory)&&CountWithQueues(team,Kind.Harvester)>=2;
         int scoutTarget=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
         if(need==null&&airEconomy&&Time>pressure.RecruitAt+45&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&!Units.Any(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay))need=Kind.DroneBay;
+        // One drone bay builds about ten aircraft in eight minutes whatever the budget; an Air personality adds a second.
+        if(need==null&&airEconomy&&RulesFor(team).AirWing>0&&Time>pressure.RecruitAt+150&&Teams[team].Credits>=Content.Get(Kind.DroneBay).Cost+350&&
+            Units.Count(u=>u.Alive&&u.Team==team&&u.Kind==Kind.DroneBay)==1)need=Kind.DroneBay;
         if(need==null&&!recovering)need=PlannedShipyard(team);
 #if DIAGNOSTICS
         MeasureStepPhase("needsShipyard",ref directorPhaseStarted);
@@ -129,6 +139,13 @@ public sealed partial class Simulation
             if(Participants!=null&&RadialBuildSites)
             {
                 var inward=(RelayPosition-home).Normalized();var tangent=new Vector2(-inward.Y,inward.X);
+                // The offsets were rotated about the core, so two starts facing each other laid their bases out as
+                // half-turns of one another. Structure footprints (long factories, L-shaped refineries) and the order
+                // production exits are tried do not turn with them, so one layout suited them and its half-turn did not:
+                // in mirrored matches on the two-player atlas maps the western start peaked at 57 to 67 units and the
+                // eastern at 43, and turning both layouts over swapped the two (44 against 63 to 86). From revision 35
+                // the layout is reflected instead: the tangent always takes the side with the greater y.
+                if(Rules.MirroredBuildSites&&(tangent.Y<-.001f||MathF.Abs(tangent.Y)<=.001f&&tangent.X<0))tangent=-tangent;
                 offsets=offsets.Select(off=>inward*off.X+tangent*off.Y).ToArray();
             }
             var anchor=need is Kind.PhotonArray or Kind.Turret?home+(EnemyBase(team).Position-home).Normalized()*3:home;
@@ -204,10 +221,19 @@ public sealed partial class Simulation
             var factory=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.Factory&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(factory!=null)Enqueue(team,Kind.Atlas,factory.Id,out _);
         }
+        // An Air personality keeps a strike wing: more of every aircraft, with the ground army leaving room for it.
+        int airWing=airEconomy?RulesFor(team).AirWing:0;
         bool airThreat=Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Airborne&&CanSee(team,u));
         int technologyReserve=recovering?0:Math.Max(airDefenseReserve,Math.Max(ComputerTechnologyReserve(team),supportReserve));
         if(!recovering&&!HomeThreatened(team))technologyReserve=Math.Max(technologyReserve,RulesFor(team).Reserve);
-        if(airEconomy&&airThreat&&Time>=180&&Teams[team].Credits>=Content.Get(Kind.Kestrel).Cost+350&&CountWithQueues(team,Kind.Kestrel)<1&&ReservedMobileCount(team)<nonNavalLimit)
+        int groundReserve=technologyReserve;
+        // Ground production spends every credit as it arrives, so a strike wing never got its turn in a real match
+        // (three aircraft at eight minutes). While the wing is short, an Air personality's
+        // ground production (only) leaves the price of an aircraft in the bank.
+        if(airWing>0&&!recovering&&!HomeThreatened(team)&&Has(team,Kind.DroneBay)&&Time>150&&
+            (CountWithQueues(team,Kind.Hornet)<2+airWing*2||CountWithQueues(team,Kind.Skyhammer)<1+airWing||CountWithQueues(team,Kind.Marauder)<1+airWing))
+            groundReserve=Math.Max(technologyReserve,750);
+        if(airEconomy&&airThreat&&Time>=180&&Teams[team].Credits>=Content.Get(Kind.Kestrel).Cost+350&&CountWithQueues(team,Kind.Kestrel)<1+airWing&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Kestrel,bay.Id,out _);
@@ -218,38 +244,39 @@ public sealed partial class Simulation
             if(bay!=null)Enqueue(team,Kind.Wisp,bay.Id,out _);
         }
         if(airEconomy&&Time>200&&Teams[team].Credits>=Content.Get(Kind.Skyhammer).Cost+Math.Max(400,technologyReserve)&&
-            CountWithQueues(team,Kind.Skyhammer)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u))&&
+            CountWithQueues(team,Kind.Skyhammer)<1+airWing&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&u.Building&&u.Kind!=Kind.Wall&&CanSee(team,u))&&
             ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Factory))
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Skyhammer,bay.Id,out _);
         }
         if(airEconomy&&Time>240&&Teams[team].Credits>=Content.Get(Kind.Marauder).Cost+Math.Max(400,technologyReserve)&&
-            CountWithQueues(team,Kind.Marauder)<1&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&!u.Building&&!u.Airborne&&CanSee(team,u))&&
+            CountWithQueues(team,Kind.Marauder)<1+airWing&&Units.Any(u=>u.Ready&&AreHostile(u.Team,team)&&!u.Building&&!u.Airborne&&CanSee(team,u))&&
             ReservedMobileCount(team)<nonNavalLimit&&Has(team,Kind.Barracks))
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Marauder,bay.Id,out _);
         }
-        int plannedRaiders=DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2;
+        int plannedRaiders=(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)+airWing*2;
         int raiderTarget=Time>150?plannedRaiders:0;
         if(airEconomy&&Teams[team].Credits>=Content.Get(Kind.Hornet).Cost+Math.Max(350,technologyReserve)&&CountWithQueues(team,Kind.Hornet)<raiderTarget&&ReservedMobileCount(team)<nonNavalLimit)
         {
             var bay=Units.FirstOrDefault(u=>u.Team==team&&u.Kind==Kind.DroneBay&&u.Ready&&u.Queue.Count<pressure.QueueDepth);
             if(bay!=null)Enqueue(team,Kind.Hornet,bay.Id,out _);
         }
-        int groundLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0)-(missilePlan?Math.Max(0,1-CountWithQueues(team,Kind.Atlas)):0)-(airEconomy&&airThreat&&Time>=180?Math.Max(0,1-CountWithQueues(team,Kind.Kestrel)):0)-(airEconomy?Math.Max(0,scoutTarget-CountWithQueues(team,Kind.Wisp))+Math.Max(0,plannedRaiders-CountWithQueues(team,Kind.Hornet)):0);
+        int groundLimit=pressure.ArmyTarget-(!recovering&&NavalCapacityPlan(team)?Math.Max(0,(DifficultyFor(team)==OpponentDifficulty.Relaxed?1:2)-CountWithQueues(team,Kind.Tidebreaker)):0)-(missilePlan?Math.Max(0,1-CountWithQueues(team,Kind.Atlas)):0)-(airEconomy&&airThreat&&Time>=180?Math.Max(0,1-CountWithQueues(team,Kind.Kestrel)):0)-(airEconomy?Math.Max(0,scoutTarget-CountWithQueues(team,Kind.Wisp))+Math.Max(0,plannedRaiders-CountWithQueues(team,Kind.Hornet)):0)
+            -(airWing>0&&Time>200?Math.Max(0,airWing-CountWithQueues(team,Kind.Skyhammer)+1)+Math.Max(0,airWing-CountWithQueues(team,Kind.Marauder)+1):0);
         int harvesterTarget=ComputerHarvesterTarget(team);
         foreach(var b in Units.Where(u=>u.Team==team&&u.Ready&&u.Queue.Count<pressure.QueueDepth).ToArray())
         {
             if(b.Kind==Kind.Refinery&&PotentialMiningIncome(team)&&CountWithQueues(team,Kind.Harvester)<harvesterTarget&&ReservedMobileCount(team)<pressure.ArmyTarget)Enqueue(team,Kind.Harvester,b.Id,out _);
             var infantry=Teams[team].Produced%(RuleSetFor(team)==RuleSet.Counterattack?2:3)==(RuleSetFor(team)==RuleSet.Counterattack?1:2)?Kind.Rocket:Kind.Infantry;
             if(StrategyFor(team)?.Production=="armor")infantry=Kind.Rocket;
-            if(!recovering&&Time>pressure.RecruitAt&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Barracks&&Teams[team].Credits>180&&Teams[team].Credits>=Content.Get(infantry).Cost+technologyReserve)Enqueue(team,infantry,b.Id,out _);
+            if(!recovering&&Time>pressure.RecruitAt&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Barracks&&Teams[team].Credits>180&&Teams[team].Credits>=Content.Get(infantry).Cost+groundReserve)Enqueue(team,infantry,b.Id,out _);
             var vehicle=Teams[team].Produced%5==4?Kind.Medic:Teams[team].Produced%5==3?Kind.Artillery:Kind.Tank;
             if(StrategyFor(team)?.Production=="siege"&&Teams[team].Produced%3==0)vehicle=Kind.Artillery;
             if(Rules.CounterVehicleProduction)vehicle=ComputerVehicleChoice(team);
-            if(!recovering&&(DifficultyFor(team)==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+technologyReserve)Enqueue(team,vehicle,b.Id,out _);
+            if(!recovering&&(DifficultyFor(team)==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+groundReserve)Enqueue(team,vehicle,b.Id,out _);
         }
 #if DIAGNOSTICS
         MeasureStepPhase("directorRecruit",ref directorPhaseStarted);

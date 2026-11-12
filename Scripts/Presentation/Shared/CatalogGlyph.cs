@@ -242,6 +242,10 @@ public partial class CatalogGlyph : Control
                 DrawArc(new(19,5),4.4f,0,Mathf.Tau,18,new Color(GlyphWarm,.65f),1.3f,true);
                 break;
             }
+            case Kind.Corsair:
+                Shape(new(5,15),new(10,22),new(25,22),new(31,15),new(5,15));
+                Line(12,15,12,10);Line(12,10,20,10);Line(20,10,20,15);Line(22,13,30,11);
+                break;
             case Kind.Tidebreaker:
                 Shape(new(2,14),new(9,23),new(26,23),new(33,14),new(2,14));
                 Line(10,14,10,8);Line(10,8,24,8);Line(24,8,24,14);Line(17,8,17,1);

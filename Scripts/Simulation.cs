@@ -145,8 +145,9 @@ public sealed partial class Simulation
         SoftBodySpacing = AdaptiveParticipantLayout;
         ShapedFootprints = AdaptiveParticipantLayout;
         WideVehicleSpacing = AdaptiveParticipantLayout;
+        CombinedArms = AdaptiveParticipantLayout;
         if (AdaptiveParticipantLayout)
-            ParticipantRulesRevision = 34;
+            ParticipantRulesRevision = 35;
         Lifecycle = participants == null ? null : new ParticipantLifecycle(participants);
         participantMap = customMap != null || participants == null ? null : ParticipantBattlefield.Create(participants.Players.Count, participants.Battlefield, AdaptiveParticipantLayout,AtlasLayoutRevision);
         Teams = Enumerable.Range(0, participants?.Players.Count ?? 2).Select(_ => new Economy { Credits = startingCredits }).ToArray();
@@ -226,6 +227,7 @@ public sealed partial class Simulation
         var u = new Unit
         {
             SchedulingStartedAt = Time,
+            BalanceEra = Rules.BalanceEra,
             Id = nextId++,
             Team = team,
             Kind = kind,
@@ -454,6 +456,10 @@ public sealed partial class Simulation
             MixText("shaped-footprints-v1");
         if (WideVehicleSpacing)
             MixText("wide-vehicle-spacing-v1");
+        if (CombinedArms)
+            MixText("combined-arms-v1");
+        if (Participants == null && OpponentStyle != RuleSet.Balanced)
+            MixText("opponent-style-" + (int)OpponentStyle);
         if (FastProduction)
         {
             MixText("player-fast-production");
@@ -655,6 +661,8 @@ public sealed partial class Simulation
         // A ground attack is refused outright for a unit without a siege weapon, so neither a live order nor a
         // replayed one can leave a tank parked in an action it cannot perform.
         if(action=="attack-ground"&&!CanAttackGround(u,goal))return false;
+        // A patrol is a self-renewing queued attack-move; Patrol.cs owns its validation and recording.
+        if(action==PatrolAction)return PatrolOrder(u,goal,reason,manual,queue,record);
         if(Rules.LocalCounterattack&&(!queue||u.Orders.Count<MaxQueuedOrders))
         {
             if(queue&&u.Source=="Alert"){u.CurrentAction=UnitAction.Hold;u.Path.Clear();u.Source="Pending";}
@@ -721,9 +729,10 @@ public sealed partial class Simulation
         u.FormationAnchor=null;u.FormationWait=0;
         u.Orders.RemoveAt(0);
         u.Revision++;
-        u.Action = next.Action;
+        bool patrolLeg = next.Action == PatrolAction;
+        u.Action = patrolLeg ? StartPatrolLeg(u) : next.Action;
         u.Target = next.Target;
-        u.Reason = "Queued player order";
+        u.Reason = patrolLeg ? "Patrolling" : "Queued player order";
         u.Source = "Player";
         u.ResumeGroundAdvance = false;
         u.LockUntil = float.PositiveInfinity;
@@ -886,6 +895,8 @@ public sealed partial class Simulation
         VerifyStructureCells("volleyResolution");
 #endif
         ResolveCrowding(dt);
+        if (Rules.InfantryCrush)
+            ResolveCrush();
 #if DIAGNOSTICS
         MeasureStepPhase("crowding",ref phaseStarted);
 #endif

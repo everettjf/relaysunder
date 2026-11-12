@@ -26,6 +26,9 @@ public static class Content
         [Kind.SignalSpire]=new("Signal spire",1300,42,650,-150,Prereq:Kind.Factory,Owner:Faction.Resonance),
         [Kind.Shipyard]=new("Coastal shipyard",400,20,650,-25,Prereq:Kind.Factory),
         [Kind.Tidebreaker]=new("Tidebreaker frigate",380,20,360,Producer:Kind.Shipyard,Targets:CombatLayer.Ground),
+        // Revision 35: the second ship class. Cheap, fast and short-ranged, with autocannon that also reach aircraft,
+        // so a fleet has an escort for the frigate's long gun.
+        [Kind.Corsair]=new("Corsair gunboat",300,15,230,Producer:Kind.Shipyard,Targets:CombatLayer.Ground|CombatLayer.Air),
         [Kind.Aegis]=new("Aegis point defense",320,16,300,-30,Targets:CombatLayer.Missile,Prereq:Kind.Factory),
         [Kind.Atlas]=new("Atlas missile carrier",550,24,180,Producer:Kind.Factory,Targets:CombatLayer.Ground),
         [Kind.Kestrel]=new("Kestrel interceptor",280,16,140,Producer:Kind.DroneBay,Layer:CombatLayer.Air,Targets:CombatLayer.Air),
@@ -73,7 +76,7 @@ public static class Content
         [Kind.FieldEmitter] = new("Field emitter", 900, 30, 600, -100, Prereq: Kind.Factory, Owner: Faction.Bastion)
     };
     public static readonly ImmutableArray<Kind> Buildings = [ Kind.PowerPlant, Kind.Refinery, Kind.Radar, Kind.Barracks, Kind.Factory, Kind.Turret, Kind.DroneBay, Kind.Sentinel, Kind.PhotonArray, Kind.Aegis, Kind.Wall, Kind.Shipyard, Kind.StormConduit, Kind.MissileSilo, Kind.ChronoChamber, Kind.FieldEmitter, Kind.SignalSpire ];
-    public static readonly ImmutableArray<Kind> Troops = [ Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Engineer, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank ];
+    public static readonly ImmutableArray<Kind> Troops = [ Kind.Infantry, Kind.Tank, Kind.Medic, Kind.Harvester, Kind.Rocket, Kind.Engineer, Kind.Artillery, Kind.Wisp, Kind.Hornet, Kind.Kestrel, Kind.Atlas, Kind.Tidebreaker, Kind.Corsair, Kind.Skyhammer, Kind.Marauder, Kind.Lifter, Kind.PrismTank ];
     public static IReadOnlyDictionary<Kind,Definition> Definitions { get; } = new ReadOnlyDictionary<Kind,Definition>(definitions);
 #if DIAGNOSTICS
     internal static void SetDefinitionForTest(Kind kind,Definition value)=>definitions[kind]=value;
@@ -81,6 +84,8 @@ public static class Content
     public static Definition Get(Kind k) => Definitions[k];
     /// <summary>Foot soldiers: body size, crowding, the damage they take, transport and drawing. Relay capture and
     /// office garrisons stay limited to the armed squads.</summary>
+    /// <summary>Ships: water-only units built at a shipyard.</summary>
+    public static bool IsShip(Kind k) => k is Kind.Tidebreaker or Kind.Corsair;
     public static bool IsInfantry(Kind k) => k is Kind.Infantry or Kind.Rocket or Kind.Engineer;
     /// <summary>Ground vehicles: everything that drives on land. They turn at a limited rate under revision 31,
     /// unlike infantry, aircraft and ships.</summary>

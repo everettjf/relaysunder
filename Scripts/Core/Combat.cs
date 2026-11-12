@@ -27,6 +27,7 @@ public static class Combat
     public static float Damage(Unit attacker,Unit target)=>CanTarget(attacker,target)?attacker.Variant.Weapon.Against(target):0;
     public static string Role(Kind kind)=>GameText.T(kind switch
     {
+        Kind.Corsair=>"Water-only gunboat / fast, short-ranged autocannon / attacks ships, coastal ground targets and aircraft\nEscorts frigates: weak against structures and outranged by the frigate's gun.",
         Kind.Tidebreaker=>"Water-only frigate / attacks ships and coastal ground targets / vulnerable to aircraft\nLocal guard engages visible surface threats. Tactical units return to shipyards for paid repair.",
         Kind.Aegis=>"Intercepts visible cruise missiles / needs full power / vulnerable to salvos and ground attacks",
         Kind.Atlas=>"Conventional cruise missile / range 4-10 / deploy 2s / impact 3s / needs allied vision\nTactical: advances along scouted routes toward visible buildings. Basic: fires from its current position. H holds; Q restores AI.",

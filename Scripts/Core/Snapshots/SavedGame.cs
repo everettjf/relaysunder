@@ -39,6 +39,12 @@ public sealed class SavedGame
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ShapedFootprints;
     public bool WideVehicleSpacing;
+    // Opt-in 0.13.0 rule set (revision 35: infantry crush and later additions); older saves omit it.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CombinedArms;
+    // The quick-skirmish computer's personality (RuleSet value); zero (Balanced) is omitted, as in every older save.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int OpponentStyle;
     // Revision 26 tech sites; absent in older records, which never place any.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedTechSite>? TechSites;

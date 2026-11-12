@@ -2,6 +2,33 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.13.0 — 2026-11-11
+
+Version 0.13.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release
+notes](RELEASE_NOTES_0.13.0.md)): rule revision 35 (infantry crush, army limits by number of sides, harvester right of
+way, Resonance weapons at 95%, the Corsair gunboat, Air/Naval/Fortress computer styles, seat handicaps), patrol,
+rebindable keys, a colour grade with bloom, a water sheen, campaign missions 4–6. What was built and measured:
+[experience pass record](playtests/experience-pass-2026-11-11.md). No person has played it.
+
+**Package.** `./export-macos.command` on the committed tree produced `dist/Orbiraze.app` and
+`dist/Orbiraze-macOS-local.zip`, version 0.13.0, arm64 only, ad-hoc signed, zip SHA-256
+`d7b39c2b9cc96d0f90534a661947909662cbbd831899fa9f6d91fa13606421ad` (272 MB; the app is 787 MB installed).
+`BUILD.json` records revision `d73aac6` with `dirty=false` and source files SHA-256
+`fe1112173e7a07b73ab399f3aeaefb64affd1725089e06533d96deb4ac7d7752`. The packaged self-test passed `TESTS_OK 6681`
+and the archive gate printed `ARCHIVE_OK`, including its native checks. The 0.12.0 package that was in `dist/` is
+kept at `.build-cache/dist-0.12.0-efc512d/` on this Mac. (Earlier 0.13.0 exports from `60c9132` and `59d6bb1` were
+replaced by this one after the base-layout change and the water sheen.)
+
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Godot 4.7.2 .NET, with a display), against
+that package: `RELEASE_SWEEP_OK 28/28 gates`, including the 87-match playtest suite (87/87 finished, spawn-slot 0 win
+share 50%), the tutorial flow across 138 map/faction cases, the packaged archive and 571 scripted benchmark lines
+byte-identical across two runs. Out of scope as before: Developer ID signing, notarisation, a clean second Mac,
+Intel, Windows and Steam. Gate lines:
+[release-sweep-0.13.0-2026-11-11.txt](playtests/release-sweep-0.13.0-2026-11-11.txt).
+
+**Before a public release:** human play of everything new, the items listed as not done in the experience pass
+record, and the open items in [TODO](../TODO.md).
+
 ## macOS preview 0.12.0 — 2026-11-07
 
 Version 0.12.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release

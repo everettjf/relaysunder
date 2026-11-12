@@ -67,6 +67,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--participant-provider-live")){SetProcess(false);_=ParticipantProviderLiveAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-live-match")){SetProcess(false);_=ParticipantLiveMatchAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--overlap-audit")){SetProcess(false);OverlapAudit.Run(GetTree());return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--faction-matrix-audit")){SetProcess(false);FactionMatrixAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--preview-maps-audit")){SetProcess(false);PreviewMapsAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--participant-stress-audit")){SetProcess(false);ParticipantStressAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--multi-participant-benchmark")){SetProcess(false);ParticipantSimulationTests.Benchmark(GetTree());return true;}

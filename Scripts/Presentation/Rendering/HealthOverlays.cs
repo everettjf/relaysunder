@@ -65,7 +65,7 @@ public partial class Main
             DrawRankChevrons(unit,bar+new Vector2(width+3,-1));
             if(unit.Decisions>0)DrawCircle(bar+new Vector2(width+4,1),2,cyan);
         }
-        DrawSetTransform(camera.Offset+NukeShake,0,Vector2.One*camera.Zoom);
+        DrawSetTransform(camera.Offset+BattleShake,0,Vector2.One*camera.Zoom);
     }
     // Hover target for the health bar and outline, set by the cursor resolver each frame.
     private int hoveredUnitId=-1;

@@ -39,6 +39,7 @@ public partial class Main
         unitPoses.Enabled=unitPoses.Enabled&&ReadBool(config,"controls","motion_smoothing",true);
         leftClickOrders=ReadBool(config,"controls","left_click_orders",false);
         buildReadyThenPlace=ReadBool(config,"controls","build_then_place",true);
+        LoadKeyBindings(config,commandLineRun);
     }
 
     private static bool ReadBool(ConfigFile config,string section,string key,bool fallback)
@@ -56,6 +57,7 @@ public partial class Main
         config.SetValue("controls","motion_smoothing",unitPoses.Enabled);
         config.SetValue("controls","left_click_orders",leftClickOrders);
         config.SetValue("controls","build_then_place",buildReadyThenPlace);
+        SaveKeyBindings(config);
     }
 
     /// <summary>Adds the Controls column to the settings panel; x and width describe the column.</summary>

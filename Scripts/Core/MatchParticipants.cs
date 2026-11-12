@@ -23,6 +23,10 @@ public sealed record ParticipantConfig(int Id, int AllianceId, ParticipantContro
 {
     public RuleSet RuleSet { get; init; }=RuleSet.Balanced;
     public ParticipantModelConfig Model { get; init; }=new();
+    /// <summary>Handicap (revision 35): percentage added to this seat's ore and derrick income, from -50 to +100.
+    /// Zero is omitted from saves and lobby files, so records made before 0.13.0 are byte-identical.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int IncomeShift { get; init; }
     // External strategy advisers may retain the ordinary computer's economy and micro.
     public bool RuleBaseline { get; init; }
     // Null preserves archived external-API sessions. Built-in Jev and Laya
@@ -54,7 +58,7 @@ public sealed class MatchParticipants
         copy=copy.OrderBy(p=>p.Id).ToArray();
         if(copy.Where((p,i)=>p.Id!=i).Any())throw new ArgumentException("Owner IDs must be unique and contiguous from zero.",nameof(players));
         if(copy.Any(p=>p.RuleBaseline&&p.Controller!=ParticipantController.ExternalAgent||p.ExternalProvider!=null&&(p.Controller!=ParticipantController.ExternalAgent||!Enum.IsDefined(p.ExternalProvider.Value))||p.AllianceId<0||p.ColorSlot<0||p.ColorSlot>=Maximum||p.SpawnSlot<0||p.SpawnSlot>=copy.Length||
-            !Enum.IsDefined(p.Controller)||!Enum.IsDefined(p.Faction)||!Enum.IsDefined(p.Difficulty)||!Enum.IsDefined(p.RuleSet)||p.Model==null||!p.Model.Valid()))
+            !Enum.IsDefined(p.Controller)||!Enum.IsDefined(p.Faction)||!Enum.IsDefined(p.Difficulty)||!Enum.IsDefined(p.RuleSet)||p.IncomeShift is < -50 or > 100||p.Model==null||!p.Model.Valid()))
             throw new ArgumentException("Invalid participant settings.",nameof(players));
         if(copy.Select(p=>p.ColorSlot).Distinct().Count()!=copy.Length||copy.Select(p=>p.SpawnSlot).Distinct().Count()!=copy.Length)
             throw new ArgumentException("Each participant needs a distinct colour and spawn slot.",nameof(players));

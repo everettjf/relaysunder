@@ -67,7 +67,7 @@ public sealed partial class AgentSession
             ruleBaseline=s.Participants?.Players[Owner].RuleBaseline??false,adviceStatus=AdviceStatus,
             faction=s.Teams[Owner].Faction.ToString(),opponentFaction=s.Participants?.Players
                 .Where(p=>s.AreHostile(Owner,p.Id)&&s.Lifecycle!.IsActive(p.Id)).Select(p=>p.Faction.ToString()).FirstOrDefault(),
-            credits=s.Teams[Owner].Credits,powerSupply=s.Supply(Owner),powerDemand=s.Demand(Owner),population=s.MobileCount(Owner),populationCap=Simulation.UnitCap,
+            credits=s.Teams[Owner].Credits,powerSupply=s.Supply(Owner),powerDemand=s.Demand(Owner),population=s.MobileCount(Owner),populationCap=s.ArmyCap,
             economy=new{hasReadyRefinery=refinery,hasReadyHarvester=miner,incomeAtRisk=!refinery||!miner,idleProducers=idle,
                 affordableCreditsIdleSeconds=s.Teams[Owner].Credits>=Content.Get(Kind.Refinery).Cost?Math.Max(0,s.Time-lastSpendAt):0,
                 nextOpeningStep},

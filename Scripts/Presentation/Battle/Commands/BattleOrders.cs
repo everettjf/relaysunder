@@ -22,6 +22,7 @@ public partial class Main
         // Relay capture and mining assignments stay direct orders because they are loops, not
         // steps the unit can finish.
         bool queue=b.ShiftPressed;
+        if(patrolTarget){IssuePatrolOrder(p,b.Position,queue);return;}
         // Engineers act on structures and tech sites first; whoever is left takes the ordinary order.
         var orderSet=TryEngineerOrder(b.Position,b,fromMinimap);
         if(orderSet.Count==0&&selected.Count>0){attackMove=false;return;}
@@ -63,5 +64,21 @@ public partial class Main
         attackMove=false;
         if(queueFull&&i==0)lastEvent=Loc.T("Order queue full (8)");
         else if(!miningCommand&&i>0)lastEvent=queue?Loc.F("{0} orders queued. They run in order as each finishes.",i):Loc.F("Orders sent to {0} units. Q restores AI control.",i);
+    }
+
+    // Patrol targeting (P): every selected unit that can patrol cycles between where it stands and the clicked point.
+    private void IssuePatrolOrder(Vector2 world,Vector2 screen,bool queue)
+    {
+        groundTarget=GroundTarget.None;
+        if(!sim.InAirBounds(world)){ShowCommandRejection("Destination outside battlefield",screen);return;}
+        var issued=battle.Orders.Patrol(LocalOwner,selected,world,queue);
+        if(issued.Selected==0){ShowCommandRejection("Select units that can patrol",screen);lastEvent=Loc.T("Select units that can patrol");return;}
+        bool refused=issued.QueueFull||issued.Unreachable>0||issued.Accepted==0;
+        if(issued.Accepted>0)ShowCommandAcceptance(world,true,issued.Accepted,refused);
+        if(issued.QueueFull)ShowCommandRejection("Order queue full (8)",screen);
+        else if(issued.Unreachable>0)ShowCommandRejection(Loc.F("{0} units cannot reach this destination",issued.Unreachable),screen);
+        if(refused&&issued.Accepted==0)PlayUnitAcknowledgement("reject");
+        else if(!refused)PlayUnitAcknowledgement("attack");
+        if(issued.Accepted>0)lastEvent=queue?Loc.F("Patrol point added for {0} units.",issued.Accepted):Loc.F("{0} units patrolling. Any other order ends the patrol.",issued.Accepted);
     }
 }
