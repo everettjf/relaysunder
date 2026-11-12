@@ -1,5 +1,7 @@
 # 坦克离线图集实验
 
+> 2026-11-11：每张由 `render_faction_tanks.py` 生成的方向图集旁边多一张 `<层>-normal-atlas-v1.png`（相机空间法线，帧尺寸为颜色图集的一半，供高画质下的动态光照使用）。重渲颜色图集后用同一命令加 `--normals --size <颜色帧尺寸的一半>` 重渲法线图集；该模式不改颜色图集、元数据和 `.blend` 源文件。
+
 > 0.12.0 起全部单位图集以 384 像素（步兵静态 256、步兵动画 192）、32 方向重渲（`render_visual_library.py --frame-pixels 384
 > --infantry-pixels 256 --animation-pixels 192 --min-directions 32 --animations --device GPU`），导入为 VRAM 压缩；下文的
 > 16 方向、192 像素是历史记录。帧契约仍由每个 `atlas-v1.json` 声明，运行时与校验脚本按元数据读取。

@@ -117,6 +117,7 @@ public partial class Main : Node2D, IBattleUnitArt
         AddChild(ui);
         SetupBattleGrade();
         SetupWaterSheen();
+        SetupBattleLights();
         battleHud = new BattleHud(LabelAt(ui, "", new(28, 22), new(920, 48), 13, UiPalette.Foreground));
         SetupEconomyUI();
         // Created before the ability buttons so the panel draws behind them.
@@ -523,6 +524,8 @@ public partial class Main : Node2D, IBattleUnitArt
         long drawCallbackStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         // Synchronised with the drawing it grades (audits redraw without _Process running).
         UpdateBattleGrade();
+        // Parks the light pool while the menu backdrop is drawn; the battle path below places the lights.
+        if (!BattleLightsActive) UpdateBattleLights();
         if (commandHub == null || groundTexture == null || photonTexture == null || fusionTexture == null || refineryTexture == null || factoryTexture == null || barracksTexture == null || droneBayTexture == null)
             return;
         if (!running && menu.Visible)
@@ -540,6 +543,8 @@ public partial class Main : Node2D, IBattleUnitArt
         hoveredBuildingLabel = HoveredBuildingLabel(GetViewport().GetMousePosition());
         drawingOrigin = ViewportOrigin();
         drawingBattle = true;
+        // After the projection origin is set: light positions use the same projection as the drawing.
+        UpdateBattleLights();
         battleHud.BeginFrame();
         healthOverlays.Clear();
         // The warhead's screen shake moves the battlefield drawing only; input and the interface stay put.
@@ -680,6 +685,7 @@ public partial class Main : Node2D, IBattleUnitArt
         DisposeTankPoses();
         DisposeDroneBodies();
         DisposeWaterSheen();
+        DisposeBattleLights();
         landscapeBuildingMask?.Dispose();
         terrainDayMaterial?.Dispose();
         terrainNightMaterial?.Dispose();

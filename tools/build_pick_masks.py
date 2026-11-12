@@ -28,7 +28,8 @@ MAGIC = b'RA7PICK1'
 def compressed_atlases():
     """Every PNG whose import settings request VRAM compression."""
     for importer in sorted((ROOT / 'Assets/Factions').rglob('*.png.import')):
-        if 'compress/mode=2' in importer.read_text():
+        # Normal atlases (2D lighting) are never picked or cropped: only colour atlases get a mask.
+        if 'compress/mode=2' in importer.read_text() and '-normal-atlas-' not in importer.name:
             yield importer.with_suffix('')
 
 

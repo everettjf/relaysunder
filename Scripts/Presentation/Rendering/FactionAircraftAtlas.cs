@@ -73,7 +73,7 @@ public partial class Main
         if(infantry&&unit.Path.Count>0)position.Y-=MathF.Abs(MathF.Sin(sim.Time*10+unit.Id))*1.1f;
         var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
-        DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
+        DrawTextureRectRegion(Lit(atlas.Body),new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
         if(infantry){DrawLine(position+new Vector2(-3,-15),position+new Vector2(3,-15),owner,1.4f,true);return true;}
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);
@@ -108,7 +108,7 @@ public partial class Main
         aircraftArtDrawCount++;
         var heading=VisualFacing(unit).Normalized();if(heading.LengthSquared()<.001f)heading=Vector2.Right;
         int frame=TankDirectionIndex(heading,atlas.Directions);
-        DrawTextureRectRegion(atlas.Body,new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
+        DrawTextureRectRegion(Lit(atlas.Body),new Rect2(position-Vector2.One*atlas.LogicalSize*.5f,Vector2.One*atlas.LogicalSize),
             atlas.Region(frame),NightUnitLight);
         // Dynamic attachments must use the same quantized pose and scale as the rendered body.
         heading=Vector2.FromAngle(frame*Mathf.Tau/atlas.Directions);

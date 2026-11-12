@@ -440,6 +440,7 @@
 | [Scripts/Presentation/Rendering/AegisDrawing.cs](../../Scripts/Presentation/Rendering/AegisDrawing.cs) | 绘制 Aegis 装置并计算命中轮廓 | DrawAegisArt |
 | [Scripts/Presentation/Rendering/ArmoredVehicleDrawing.cs](../../Scripts/Presentation/Rendering/ArmoredVehicleDrawing.cs) | 绘制坦克装甲、炮口与信号效果 | DrawSignalFocus、DrawStationaryArmor、TankMuzzleOffset、DrawBattleTankArt |
 | [Scripts/Presentation/Rendering/BattleGrade.cs](../../Scripts/Presentation/Rendering/BattleGrade.cs) | 战场后处理层：按地貌与昼夜调色，高画质下泛光与暗角；只改表现 | SetupBattleGrade、UpdateBattleGrade、GradeFor |
+| [Scripts/Presentation/Rendering/BattleLights.cs](../../Scripts/Presentation/Rendering/BattleLights.cs) | 战场动态光照：按模拟事件摆放点光源池，单位图集带法线贴图；仅高画质，只改表现 | SetupBattleLights、UpdateBattleLights、Lit、BattleLightsActive |
 | [Scripts/Presentation/Rendering/BattleRenderAdapter.cs](../../Scripts/Presentation/Rendering/BattleRenderAdapter.cs) | 定义战斗渲染器与场景绘制函数之间的接口 | Main |
 | [Scripts/Presentation/Rendering/BattleRenderer.cs](../../Scripts/Presentation/Rendering/BattleRenderer.cs) | 按稳定顺序提交单位绘制并处理遮挡与覆盖层 | OrderUnits、DrawUnits |
 | [Scripts/Presentation/Rendering/BattleTerrain.cs](../../Scripts/Presentation/Rendering/BattleTerrain.cs) | 把缓存地形几何提交到战场画布 | RefreshTerrainStyle、DrawTerrainRamps、DrawContactShadow、DrawTerrainSurface |

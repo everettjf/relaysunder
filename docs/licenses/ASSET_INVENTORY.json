@@ -3511,6 +3511,45 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/Artillery/hull-normal-atlas-v1.png",
+   "sha256": "4ddb8fbcd73c9f22ef9e471a1a21ce764641e40040e62ad9c313586c19127d1d",
+   "bytes": 548397,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Artillery/atlas-v1.json",
+    "Assets/Factions/Bastion/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Artillery/turret-normal-atlas-v1.png",
+   "sha256": "69d8d76387f8071507220b7f3002542b1fb92403ff9d97a91db1576b1f38f095",
+   "bytes": 244488,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Artillery/atlas-v1.json",
+    "Assets/Factions/Bastion/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Atlas/body-normal-atlas-v1.png",
+   "sha256": "9d6d3f5a77d873359bb1f5bf473e1371a781e39622bef9934da3ec03bac17602",
+   "bytes": 600096,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Atlas/atlas-v1.json",
+    "Assets/Factions/Bastion/Atlas/Source/atlas-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Bastion/Base/shaped-v1.png",
    "sha256": "8661fc9439fb89effdee367c341d49f120239c0515d07eb5d825b4c3c9b3458a",
    "bytes": 402028,
@@ -3538,6 +3577,32 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/Corsair/body-normal-atlas-v1.png",
+   "sha256": "6e6696d9ffbdcf941df4552cc3a8847f623cb31c1bac1ce277c5cfd63f0cb525",
+   "bytes": 311649,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Corsair/atlas-v1.json",
+    "Assets/Factions/Bastion/Corsair/Source/corsair-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Engineer/body-normal-atlas-v1.png",
+   "sha256": "43f62a01c41edb460c3ef8252dab75b395b4bd8b0cc7dd85881829b8ff12659b",
+   "bytes": 104386,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Engineer/atlas-v1.json",
+    "Assets/Factions/Bastion/Engineer/Source/engineer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Bastion/FieldEmitter/shaped-v1.png",
    "sha256": "270d528ef4fdbbc2095800ccadeb986b8e7f0c4cdfcc73ab6bbbc31408a5711a",
    "bytes": 94076,
@@ -3547,6 +3612,97 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Bastion/FieldEmitter/shaped-v1.json",
     "Assets/Factions/Bastion/FieldEmitter/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Harvester/body-normal-atlas-v1.png",
+   "sha256": "99a1fc3e0b831108c7824ad834f58470ad5f693b73eaac70558af1f99db14b23",
+   "bytes": 559617,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Harvester/atlas-v1.json",
+    "Assets/Factions/Bastion/Harvester/Source/harvester-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Hornet/body-normal-atlas-v1.png",
+   "sha256": "8a0762e4b66995dde1ca91a07a95b42eb6e8f86d223891f9e271aef2b379ab04",
+   "bytes": 437823,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Hornet/atlas-v1.json",
+    "Assets/Factions/Bastion/Hornet/Source/hornet-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Infantry/body-normal-atlas-v1.png",
+   "sha256": "c0812e0133bf2b9cc61f888051df994057d3e22b915d89c2dd7a901ccc7f5cba",
+   "bytes": 107053,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Infantry/atlas-v1.json",
+    "Assets/Factions/Bastion/Infantry/Source/infantry-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Kestrel/body-normal-atlas-v1.png",
+   "sha256": "5df251fe315fd9b2acaed33053f6313484c400992a1c55a940f306a062fb85fa",
+   "bytes": 363008,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Kestrel/atlas-v1.json",
+    "Assets/Factions/Bastion/Kestrel/Source/kestrel-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Lifter/body-normal-atlas-v1.png",
+   "sha256": "3ba290c1160100482c91efad30315db7520aaf6ff1e268588d4f9996a56536f8",
+   "bytes": 658319,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Lifter/atlas-v1.json",
+    "Assets/Factions/Bastion/Lifter/Source/lifter-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Marauder/body-normal-atlas-v1.png",
+   "sha256": "763d0f2038b8ed281aa9d3078fb0de1cb95ec0b1a27a58dcbe6d36c3d42c9a52",
+   "bytes": 510425,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Marauder/atlas-v1.json",
+    "Assets/Factions/Bastion/Marauder/Source/marauder-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Medic/body-normal-atlas-v1.png",
+   "sha256": "ce3bde33eeefe1ec516006f1f6d7afcd2b04b9419482458045aa544d04b93274",
+   "bytes": 482177,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Medic/atlas-v1.json",
+    "Assets/Factions/Bastion/Medic/Source/medic-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3562,6 +3718,19 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/PrismTank/body-normal-atlas-v1.png",
+   "sha256": "e395aa5b8444eda406629f5974cc63f39f0a52b42c9cac3fc8a0c1e10705e759",
+   "bytes": 446219,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/PrismTank/atlas-v1.json",
+    "Assets/Factions/Bastion/PrismTank/Source/prismtank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Bastion/Radar/shaped-v1.png",
    "sha256": "b5df5c59a2f4f735c474bf9737c0343aafca242960b651de755af222e7bd11d9",
    "bytes": 189936,
@@ -3571,6 +3740,19 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Bastion/Radar/shaped-v1.json",
     "Assets/Factions/Bastion/Radar/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Rocket/body-normal-atlas-v1.png",
+   "sha256": "660cbbd74ef394ed177f22cb3b3315f81e29b2814bbe181d34c6ddb105ca0f14",
+   "bytes": 112914,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Rocket/atlas-v1.json",
+    "Assets/Factions/Bastion/Rocket/Source/rocket-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3586,6 +3768,19 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/Skyhammer/body-normal-atlas-v1.png",
+   "sha256": "752f436d1f21efb87251b75308c739827c07e9390cb383e97bcee62316bf67e3",
+   "bytes": 387006,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Skyhammer/atlas-v1.json",
+    "Assets/Factions/Bastion/Skyhammer/Source/skyhammer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Bastion/StormConduit/shaped-v1.png",
    "sha256": "21173d5eb4cd88b5721e4a2a374ed5eb54f44405719618a6340126f4f6849c70",
    "bytes": 341122,
@@ -3595,6 +3790,45 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Bastion/StormConduit/shaped-v1.json",
     "Assets/Factions/Bastion/StormConduit/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Tank/hull-normal-atlas-v1.png",
+   "sha256": "2795821657bc97c18609acecc581fe53d95fbd3efb86425961fed954d54354a6",
+   "bytes": 579637,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Tank/atlas-v1.json",
+    "Assets/Factions/Bastion/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Tank/turret-normal-atlas-v1.png",
+   "sha256": "69854f274fd4ab50981622e9b9a9ce564ed163e9f9727c63930da7f6261b389f",
+   "bytes": 247221,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Tank/atlas-v1.json",
+    "Assets/Factions/Bastion/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Bastion/Tidebreaker/body-normal-atlas-v1.png",
+   "sha256": "13548a8c9a5068a2e6213187be3e192126bbfcfbb600604dc39d9e08bddf1325",
+   "bytes": 509597,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Tidebreaker/atlas-v1.json",
+    "Assets/Factions/Bastion/Tidebreaker/Source/tidebreaker-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3622,6 +3856,19 @@
    ]
   },
   {
+   "path": "Assets/Factions/Bastion/Wisp/body-normal-atlas-v1.png",
+   "sha256": "4504ee483e83198150ecc56a964a3570adc9191eee7c0a1f48d999e1e37069e4",
+   "bytes": 270972,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Bastion/Wisp/atlas-v1.json",
+    "Assets/Factions/Bastion/Wisp/Source/wisp-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Resonance/Aegis/shaped-v1.png",
    "sha256": "cc262ef957cada33b0ef27f1e7dd61b5208557044d961ab263587488a2070cd8",
    "bytes": 65793,
@@ -3631,6 +3878,45 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Resonance/Aegis/shaped-v1.json",
     "Assets/Factions/Resonance/Aegis/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Artillery/hull-normal-atlas-v1.png",
+   "sha256": "39ae45d0b2c8e882eb466fdcc3f3da33a5405797c8a0dece135d5ab7c9b1d574",
+   "bytes": 362492,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Artillery/atlas-v1.json",
+    "Assets/Factions/Resonance/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Artillery/turret-normal-atlas-v1.png",
+   "sha256": "26c063ea998af7ea4ed078637e5a03f840155c3508262489bd6b42d125fded87",
+   "bytes": 300489,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Artillery/atlas-v1.json",
+    "Assets/Factions/Resonance/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Atlas/body-normal-atlas-v1.png",
+   "sha256": "a4c9289f199739b2f9d235e510335541204874f26c6ee2fa40e96c9d10d2aa2a",
+   "bytes": 483681,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Atlas/atlas-v1.json",
+    "Assets/Factions/Resonance/Atlas/Source/atlas-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3661,6 +3947,123 @@
    ]
   },
   {
+   "path": "Assets/Factions/Resonance/Corsair/body-normal-atlas-v1.png",
+   "sha256": "356a92f6a13ce6e16ec4e99ba06cb4623c5f30b2ee3c0bcd57b7d895d57a2226",
+   "bytes": 318858,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Corsair/atlas-v1.json",
+    "Assets/Factions/Resonance/Corsair/Source/corsair-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Engineer/body-normal-atlas-v1.png",
+   "sha256": "449d031c4c43eb55ab6f66ae9b6f9228870c9b53c0855bad590e2b7d77b777ae",
+   "bytes": 103165,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Engineer/atlas-v1.json",
+    "Assets/Factions/Resonance/Engineer/Source/engineer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Harvester/body-normal-atlas-v1.png",
+   "sha256": "6c37d0185fc6198032777bf56ff4f788d0e29928ab7fc43032e9ece75ae188ba",
+   "bytes": 458201,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Harvester/atlas-v1.json",
+    "Assets/Factions/Resonance/Harvester/Source/harvester-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Hornet/body-normal-atlas-v1.png",
+   "sha256": "f02b7731a94b0686ee504e65ea735f1d9918136fd118f3be642977cdacfe96cf",
+   "bytes": 306470,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Hornet/atlas-v1.json",
+    "Assets/Factions/Resonance/Hornet/Source/hornet-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Infantry/body-normal-atlas-v1.png",
+   "sha256": "ee6f907227b29b008d6351c96e76e2fd3c000f85a7769704f088bcd4d0cb0026",
+   "bytes": 105677,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Infantry/atlas-v1.json",
+    "Assets/Factions/Resonance/Infantry/Source/infantry-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Kestrel/body-normal-atlas-v1.png",
+   "sha256": "75eeb0157f110966c1505ec831929772118be6e0f68f4e07bf93fe724d328271",
+   "bytes": 329093,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Kestrel/atlas-v1.json",
+    "Assets/Factions/Resonance/Kestrel/Source/kestrel-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Lifter/body-normal-atlas-v1.png",
+   "sha256": "fb5b3bef66c73b06d86f08226ca400a12ad6916020c406c1fc85596bcff43151",
+   "bytes": 465394,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Lifter/atlas-v1.json",
+    "Assets/Factions/Resonance/Lifter/Source/lifter-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Marauder/body-normal-atlas-v1.png",
+   "sha256": "bb22190a52c01c3d726fe91c7471d0dcb43a3a6a3e2a120d6c1000a5c559a870",
+   "bytes": 313455,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Marauder/atlas-v1.json",
+    "Assets/Factions/Resonance/Marauder/Source/marauder-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Medic/body-normal-atlas-v1.png",
+   "sha256": "a6816b0b499bae250ba971deaf55439147056a2eac985c90c3bc179feabb7e1e",
+   "bytes": 370177,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Medic/atlas-v1.json",
+    "Assets/Factions/Resonance/Medic/Source/medic-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Resonance/PhotonArray/shaped-v1.png",
    "sha256": "542bfb3ea5226aa3476c62981a58124b70d384c9a6a3f0f15e7174a605d19cc4",
    "bytes": 214183,
@@ -3682,6 +4085,19 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Resonance/Radar/shaped-v1.json",
     "Assets/Factions/Resonance/Radar/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Rocket/body-normal-atlas-v1.png",
+   "sha256": "f00660c634dbc630b29d7d4404af3ba39cc88bb7e55f64df082d65a386359e19",
+   "bytes": 111626,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Rocket/atlas-v1.json",
+    "Assets/Factions/Resonance/Rocket/Source/rocket-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3709,6 +4125,58 @@
    ]
   },
   {
+   "path": "Assets/Factions/Resonance/Skyhammer/body-normal-atlas-v1.png",
+   "sha256": "ffaf6ab7d0d21859223d7e7930706c7d0a58c93c3152ee5cf72ca76fb38bebb1",
+   "bytes": 370831,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Skyhammer/atlas-v1.json",
+    "Assets/Factions/Resonance/Skyhammer/Source/skyhammer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Tank/hull-normal-atlas-v1.png",
+   "sha256": "0d6e5e8664b60cb64c8a05e15e0a21c7a932cbe91b4e90fdfaa1ec9480fca046",
+   "bytes": 412963,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Tank/atlas-v1.json",
+    "Assets/Factions/Resonance/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Tank/turret-normal-atlas-v1.png",
+   "sha256": "034f4898b94dedc1b6eb44eac94b27067e21115a0e539e126063366edf809a70",
+   "bytes": 183537,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Tank/atlas-v1.json",
+    "Assets/Factions/Resonance/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Resonance/Tidebreaker/body-normal-atlas-v1.png",
+   "sha256": "581675ef3dd94f49c15363a5642cad32fa0684af4de0528e973a53e2d0842d6f",
+   "bytes": 537782,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Tidebreaker/atlas-v1.json",
+    "Assets/Factions/Resonance/Tidebreaker/Source/tidebreaker-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Resonance/Turret/shaped-v1.png",
    "sha256": "2a4b7523e372168317498fab600e8fe9461e79f3406d0154e83815e6f0e1ed33",
    "bytes": 56519,
@@ -3733,6 +4201,19 @@
    ]
   },
   {
+   "path": "Assets/Factions/Resonance/Wisp/body-normal-atlas-v1.png",
+   "sha256": "6697ff84266587d8e10ffe89dd5be0b8eab45f0254d53e009163228f72b67ed3",
+   "bytes": 277237,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Resonance/Wisp/atlas-v1.json",
+    "Assets/Factions/Resonance/Wisp/Source/wisp-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Veil/Aegis/shaped-v1.png",
    "sha256": "9671dff02085b6bcfa46517bb0d9de2443b37001587eb619c9ca3b982327ed68",
    "bytes": 64507,
@@ -3742,6 +4223,45 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Veil/Aegis/shaped-v1.json",
     "Assets/Factions/Veil/Aegis/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Artillery/hull-normal-atlas-v1.png",
+   "sha256": "f941bb73836be6c3d6158bc2f90515d922e127150b1948700434501ddbac6a7a",
+   "bytes": 460360,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Artillery/atlas-v1.json",
+    "Assets/Factions/Veil/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Artillery/turret-normal-atlas-v1.png",
+   "sha256": "a4c8c4e19cd19e91cc97f9253b88e08912b1e00efe3793a0322f0c746a786c95",
+   "bytes": 255086,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Artillery/atlas-v1.json",
+    "Assets/Factions/Veil/Artillery/Source/artillery-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Atlas/body-normal-atlas-v1.png",
+   "sha256": "99f12360e95c386dd25040d824243810f7f9fee168c878ee5b08527794b974ca",
+   "bytes": 516190,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Atlas/atlas-v1.json",
+    "Assets/Factions/Veil/Atlas/Source/atlas-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3784,6 +4304,123 @@
    ]
   },
   {
+   "path": "Assets/Factions/Veil/Corsair/body-normal-atlas-v1.png",
+   "sha256": "d085a9ed2ea5a454a0aa04fee5bcbdc49e4fe4c4f110c9f48bfeb89ad0fc2551",
+   "bytes": 295214,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Corsair/atlas-v1.json",
+    "Assets/Factions/Veil/Corsair/Source/corsair-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Engineer/body-normal-atlas-v1.png",
+   "sha256": "d6ce5633dd01f234a5bcb721f8fb00b80172767d0a8b3810149bdd6c2c4c3dfd",
+   "bytes": 101872,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Engineer/atlas-v1.json",
+    "Assets/Factions/Veil/Engineer/Source/engineer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Harvester/body-normal-atlas-v1.png",
+   "sha256": "b136e29f3ad1eb7fc6b0079078f0ba37b29fa98bd71babbe63790aa2f2d138c2",
+   "bytes": 494796,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Harvester/atlas-v1.json",
+    "Assets/Factions/Veil/Harvester/Source/harvester-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Hornet/body-normal-atlas-v1.png",
+   "sha256": "b7318986587a5c0f262d27d192409de060db22ff3115fde62d57768bff832de3",
+   "bytes": 325602,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Hornet/atlas-v1.json",
+    "Assets/Factions/Veil/Hornet/Source/hornet-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Infantry/body-normal-atlas-v1.png",
+   "sha256": "1c5508fd1605e25a0ff9cd68003911132012d2760672890f85d4f596bb697232",
+   "bytes": 104420,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Infantry/atlas-v1.json",
+    "Assets/Factions/Veil/Infantry/Source/infantry-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Kestrel/body-normal-atlas-v1.png",
+   "sha256": "cfae7ffdfad48abf249874d3afc9f6d0807c3ae7b7db7f09970cdf70d6e4527e",
+   "bytes": 355771,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Kestrel/atlas-v1.json",
+    "Assets/Factions/Veil/Kestrel/Source/kestrel-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Lifter/body-normal-atlas-v1.png",
+   "sha256": "c06c7a094b3e6e63f15ebe9917f67963c81692eb93b88fd0e62b08a8edff143a",
+   "bytes": 632323,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Lifter/atlas-v1.json",
+    "Assets/Factions/Veil/Lifter/Source/lifter-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Marauder/body-normal-atlas-v1.png",
+   "sha256": "496ec4c3bd07fc2a577a35b3626ad7959c6b5122764bf23069d47c4467585896",
+   "bytes": 382205,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Marauder/atlas-v1.json",
+    "Assets/Factions/Veil/Marauder/Source/marauder-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Medic/body-normal-atlas-v1.png",
+   "sha256": "8d7b8b59bfeebfb1f55f505c1640bb90d907e637524fbcb5ed0491402078af7f",
+   "bytes": 403326,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Medic/atlas-v1.json",
+    "Assets/Factions/Veil/Medic/Source/medic-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Veil/MissileSilo/shaped-v1.png",
    "sha256": "7b5f439ab182f5eb4c636a025ed69bb6a0dd74486cb511987118d5565234cb3c",
    "bytes": 287296,
@@ -3820,6 +4457,19 @@
    ]
   },
   {
+   "path": "Assets/Factions/Veil/Rocket/body-normal-atlas-v1.png",
+   "sha256": "a2e3d76708f7705c3ebbb297a072f3c0ecfd89e907bd858d904430103476f6ad",
+   "bytes": 110294,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Rocket/atlas-v1.json",
+    "Assets/Factions/Veil/Rocket/Source/rocket-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
    "path": "Assets/Factions/Veil/Sentinel/shaped-v1.png",
    "sha256": "c65a1bead130c213fbb466572b8d90fd714ff3778763ff82c987d49aa587db44",
    "bytes": 111274,
@@ -3829,6 +4479,58 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Veil/Sentinel/shaped-v1.json",
     "Assets/Factions/Veil/Sentinel/Source/shaped-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Skyhammer/body-normal-atlas-v1.png",
+   "sha256": "21d6f8d277141783c02702ba7a1d265fd426252307aed15025bfebb4471df59f",
+   "bytes": 381722,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Skyhammer/atlas-v1.json",
+    "Assets/Factions/Veil/Skyhammer/Source/skyhammer-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Tank/hull-normal-atlas-v1.png",
+   "sha256": "9d762b975340ef37de649873b5b70c54caf9d1ae93ac462858597a92c1bbdf0a",
+   "bytes": 531644,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Tank/atlas-v1.json",
+    "Assets/Factions/Veil/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Tank/turret-normal-atlas-v1.png",
+   "sha256": "69802c2705058580de0c0b79f44f8c98862d4cf8483654a026f3adc637f6099c",
+   "bytes": 203196,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Tank/atlas-v1.json",
+    "Assets/Factions/Veil/Tank/Source/tank-source-v1.blend",
+    "tools/refine_visual_models.py"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Tidebreaker/body-normal-atlas-v1.png",
+   "sha256": "cb2b765e3b050a3dbe8b7c9bf02d9b354368595769aeeb198b05cb15a944b69f",
+   "bytes": 460596,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Tidebreaker/atlas-v1.json",
+    "Assets/Factions/Veil/Tidebreaker/Source/tidebreaker-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   },
   {
@@ -3853,6 +4555,19 @@
     "tools/render_faction_buildings.py",
     "Assets/Factions/Veil/Turret/Head/atlas-v1.json",
     "Assets/Factions/Veil/Turret/Source/turret-head-source-v1.blend"
+   ]
+  },
+  {
+   "path": "Assets/Factions/Veil/Wisp/body-normal-atlas-v1.png",
+   "sha256": "173d15b08ae1f1c3d7ac64037989685b07fe2bd9417fb7afdb334cb7afabd38f",
+   "bytes": 280649,
+   "type": "camera-space normal atlas rendered offline with Blender from the retained mesh",
+   "evidence": [
+    "tools/render_faction_tanks.py",
+    "Assets/Factions/TANK_ATLAS_PIPELINE.md",
+    "Assets/Factions/Veil/Wisp/atlas-v1.json",
+    "Assets/Factions/Veil/Wisp/Source/wisp-source-v1.blend",
+    "tools/refine_visual_models.py"
    ]
   }
  ]

@@ -55,7 +55,7 @@ public partial class Main
             shade=1-state.Damage*.24f;if(state.Offline)shade*=.62f;
         }
         int frame=TankDirectionIndex(VisualFacing(unit),head.Directions);
-        DrawTextureRectRegion(head.Body,new Rect2(origin+pivot-Vector2.One*head.LogicalSize*.5f,Vector2.One*head.LogicalSize),
+        DrawTextureRectRegion(Lit(head.Body),new Rect2(origin+pivot-Vector2.One*head.LogicalSize*.5f,Vector2.One*head.LogicalSize),
             head.Region(frame),tint*new Color(shade,shade,shade)*NightUnitLight);
     }
     internal static void DrawDefenseTurretArt(CanvasItem canvas,Texture2D platform,Unit unit,Vector2 origin,Color team,Color tint,Vector2? drawnFacing=null)
