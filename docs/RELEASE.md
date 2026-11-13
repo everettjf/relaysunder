@@ -20,15 +20,17 @@ The 0.12.0 package that was in `dist/` is kept at `.build-cache/dist-0.12.0-efc5
 exports from `60c9132`, `59d6bb1` and `d73aac6` were replaced by this one after the base-layout change, the water
 sheen and the battle lights with their normal atlases.)
 
-**Sweep.** The last complete sweep, `tools/verify_release.py --native --determinism` on this Mac (Godot 4.7.2 .NET,
-with a display), was against the package from `d73aac6`, before the battle lights: `RELEASE_SWEEP_OK 28/28 gates`,
-including the 87-match playtest suite (87/87 finished, spawn-slot 0 win share 50%), the tutorial flow across 138
-map/faction cases, the packaged archive and 571 scripted benchmark lines byte-identical across two runs. Gate lines:
-[release-sweep-0.13.0-2026-11-11.txt](playtests/release-sweep-0.13.0-2026-11-11.txt). The sweep against the
-`0d210bb` package was interrupted when the session running it ended: its first 22 gates passed (asset inventory
-through the playtest suite), and the tutorial flow, naval training, music, quit flow, packaged archive and determinism
-gates did not run. Out of scope as before: Developer ID signing, notarisation, a clean second Mac, Intel, Windows and
-Steam.
+**Sweep.** `tools/verify_release.py --native --determinism` on this Mac (Godot 4.7.2 .NET, with a display), on `main`
+at `25866fe` against that package: `RELEASE_SWEEP_FAILED 27/28 gates`. Passing: the 87-match playtest suite, the
+tutorial flow across 138 map/faction cases, the packaged archive with its native checks, and 571 scripted benchmark
+lines byte-identical across two runs. The one failure is the *review panels* gate (`--camera-render-audit
+--review-ui-render`): the audit printed `REVIEW_UI_RENDER_OK` and the process then died on exit with `libc++abi:
+terminating due to uncaught exception of type std::__1::system_error: mutex lock failed`. Run on its own afterwards
+the same gate exited cleanly ten times out of ten, so this is an intermittent crash during engine shutdown, seen
+once in eleven runs and only under the sweep's load; its cause was not found. It did not occur in the 28/28 sweep
+on `d73aac6`, which predates the battle lights; whether the lights or the water-sheen viewport are involved is not
+known. Gate lines: [release-sweep-0.13.0-2026-11-11.txt](playtests/release-sweep-0.13.0-2026-11-11.txt). Out of
+scope as before: Developer ID signing, notarisation, a clean second Mac, Intel, Windows and Steam.
 
 **Before a public release:** human play of everything new, the items listed as not done in the experience pass
 record, and the open items in [TODO](../TODO.md).
