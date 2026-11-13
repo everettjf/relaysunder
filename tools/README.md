@@ -33,6 +33,7 @@
 | [prepare_app_icon.py](prepare_app_icon.py) | 在 macOS 图标网格中合成应用图标并检查尺寸 | 先读 grid_problems、verify 和 compose；输入输出及依赖以命令参数为准 |
 | [prepare_icon_alpha.py](prepare_icon_alpha.py) | 提取选定图标的外部透明边界 | 先读固定输入输出路径与边缘连通遍历；脚本会生成图像，不是只读校验器 |
 | [probe_ai_schema.py](probe_ai_schema.py) | 把已记录模型请求重新发送到本地服务以比较格式 | 先读参数和请求变体；输入含 AI_REQUEST_PAYLOAD 的开发日志，会实际调用模型服务 |
+| [surface_detail.py](surface_detail.py) | 为离线渲染的单位与建筑材质添加程序化做旧（斑驳、边缘掉漆、凹处污渍、竖向水痕、底部积尘、粗糙度变化） | 先读 weather 的 kind / env 约定；由两个阵营渲染脚本的 material() 调用，只改着色节点，不改几何、枢轴与帧契约；改动后需重渲全部阵营素材 |
 | [refine_visual_models.py](refine_visual_models.py) | 为既有 Blender 模型添加次级结构 | 先读 refine_models；由离线渲染流程调用，需保留方向帧和武器锚点契约 |
 | [render_cursors.py](render_cursors.py) | 使用 Blender 生成战场上下文鼠标光标图集 | Blender 后台运行；写入 `Assets/UI/Cursors/` 的图集、热点元数据与可编辑源场景 |
 | [render_effects.py](render_effects.py) | 使用 Blender 生成爆炸火球到烟尘的逐帧图集 | Blender 后台运行；写入 `Assets/Effects/` 的图集、帧元数据与可编辑源场景 |

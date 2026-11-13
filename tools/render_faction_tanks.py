@@ -20,6 +20,7 @@ from bpy_extras.object_utils import world_to_camera_view
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from faction_visual_style import load_style
 from refine_visual_models import refine_models
+from surface_detail import weather, classify
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
@@ -50,7 +51,12 @@ scratch.mkdir(parents=True, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 
-def material(name, color, metal=0.0, rough=.45, emission=0):
+# Wear environment for surface_detail.weather: what settles on the unit and how hard its edges are chipped.
+wear_env = ('air' if args.unit in ('Hornet','Skyhammer','Marauder','Lifter','Wisp','Kestrel') else
+            'sea' if args.unit in ('Tidebreaker','Corsair','Shipyard') else
+            'structure' if args.unit in ('Aegis','Sentinel','PhotonArray','ChronoChamber','FieldEmitter','Radar') else 'ground')
+
+def material(name, color, metal=0.0, rough=.45, emission=0, kind=None, wear=1.0):
     mat = bpy.data.materials.new(name)
     mat.diffuse_color = (*color, 1)
     mat.use_nodes = True
@@ -61,7 +67,8 @@ def material(name, color, metal=0.0, rough=.45, emission=0):
     if emission:
         bsdf.inputs['Emission Color'].default_value = (*color, 1)
         bsdf.inputs['Emission Strength'].default_value = emission
-    return mat
+    # Every non-emissive surface is weathered procedurally; see tools/surface_detail.py.
+    return weather(mat, color, kind or classify(name, metal, emission), wear_env, wear)
 
 # Faction enamel and secondary panels share the same art direction as infantry and buildings.
 # Keep actual machined metal separate so every bright edge does not become colored plastic.
@@ -78,13 +85,6 @@ panel = material('Dark enamel inserts',tuple(v*.48 for v in paint),.25,.48)
 trim = material('Satin faction trim',colors['secondary'],.35,.33)
 bronze = material('Heat-resistant bronze',(.31,.18,.075),.72,.36)
 steel = material('Exposed machined steel',(.36,.40,.43),.8,.32)
-for mat in [armor,panel,trim,edge]:
-    nodes=mat.node_tree.nodes;links=mat.node_tree.links
-    bsdf=nodes.get('Principled BSDF')
-    cavity=nodes.new('ShaderNodeAmbientOcclusion')
-    cavity.inputs['Color'].default_value=bsdf.inputs['Base Color'].default_value
-    cavity.inputs['Distance'].default_value=surface['cavityDistance']
-    links.new(cavity.outputs['Color'],bsdf.inputs['Base Color'])
 render_layers=['hull','turret'] if args.unit in ['Tank','Artillery'] else ['body']
 parents = {}
 for name in render_layers:
@@ -138,63 +138,176 @@ def ring(name, pos, major, minor, mat):
 
 def aircraft_surface(mat):
     """Fine manufactured surface variation; all geometry and materials remain editable."""
+    if mat.get('weathered'):return  # surface_detail.weather already supplies the relief.
     noise=mat.node_tree.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=48
     bump=mat.node_tree.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.17;bump.inputs['Distance'].default_value=.012
     mat.node_tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
     mat.node_tree.links.new(bump.outputs['Normal'],mat.node_tree.nodes.get('Principled BSDF').inputs['Normal'])
 
+def smooth(obj):
+    for polygon in obj.data.polygons:polygon.use_smooth=True
+    return obj
+
+def limb(name, start, end, r0, r1, mat, joint=True):
+    """Tapered round segment from start to end; `joint` adds a ball at the start so chained limbs have no gap."""
+    a=Vector(start);b=Vector(end);axis=b-a
+    bpy.ops.mesh.primitive_cone_add(vertices=20,radius1=r0,radius2=r1,depth=axis.length,location=(a+b)/2)
+    obj=bpy.context.object;obj.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
+    smooth(finish(obj,name,mat))
+    if joint:blob(name+' joint',start,(r0*2,r0*2,r0*2),mat)
+    return obj
+
+def blob(name, pos, dims, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=14,radius=.5,location=pos)
+    obj=bpy.context.object;obj.scale=dims
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    return smooth(finish(obj,name,mat))
+
+def soft(name, pos, dims, mat, radius=.05):
+    """Rounded block: padded cloth, pouches and plates rather than machined boxes."""
+    obj=box(name,pos,dims,mat,0)
+    mod=obj.modifiers.new('Soft edge','BEVEL');mod.width=min(radius,min(dims)*.48);mod.segments=4
+    return smooth(obj)
+
 if args.unit in ['Infantry','Rocket','Engineer']:
-    # Human proportions with distinct readable armor groups, boots, visor, rifle and equipment.
+    # 2026-11-13 rebuild: a soldier made of rounded, tapered forms (limbs, padded vest, pouches, pack, helmet with
+    # an exposed face) instead of stacked boxes. The animation rig below still sorts parts by their origin: below
+    # z=1.10 and off the centreline swings with a hip, z>=1.28 follows the waist, everything else stays with the
+    # pelvis, so every upper-body part here has its origin at or above 1.28. Muzzle points are unchanged.
     heavy=args.faction=='Bastion';slim=args.faction=='Veil'
-    cloth=material('Woven uniform',tuple(v*.55 for v in colors['dark']),0,.92)
-    width=.43 if heavy else .32 if slim else .38
+    # Fatigues are a worn khaki-grey tinted by the faction paint; the bright paint is kept for the armour pieces,
+    # so the figure reads as cloth, kit and plates instead of one colour.
+    fatigues=tuple(.50*k+.50*c for k,c in zip((.150,.135,.098),paint))
+    cloth=material('Woven fatigues',fatigues,0,.92,wear=.9)
+    webbing=material('Canvas webbing',(.105,.095,.070),0,.9)
+    leather=material('Boot rubber and leather',(.022,.020,.019),.0,.62,wear=.45)
+    skin=material('Skin',(.52,.33,.24),0,.62,kind='cloth',wear=.35)
+    gunmetal=material('Parkerized gunmetal',(.035,.038,.042),.85,.42)
+    polymer=material('Weapon polymer furniture',(.030,.032,.030),.1,.6)
+    limb_scale=1.2 if heavy else 1.02 if slim else 1.1
+    half=.315 if heavy else .27 if slim else .29
     for sign in [-1,1]:
         y=sign*.21
-        box('Boot',( .10,y,.15),(.46,.29,.28),rubber,.075)
-        box('Shin',(0,y,.46),(.25,.24,.46),armor,.06)
-        box('Knee cap',(.14,y,.73),(.15,.29,.24),edge,.06)
-        box('Thigh',(-.035,y,.96),(.30,.29,.47),cloth,.07)
-        box('Thigh plate',(.13,y,.98),(.11,.24,.31),armor,.025)
-    box('Pelvis',(-.03,0,1.22),(.38,.62,.27),cloth,.075)
-    box('Armored torso',(-.025,0,1.58),(.47,width*2,.62),armor,.13)
-    box('Chest insert',(.225,0,1.62),(.08,width*1.35,.33),panel,.04)
+        soft('Boot sole',(.075,y,.045),(.44,.185,.09),leather,.03)
+        soft('Boot upper',(.03,y,.17),(.30,.18,.20),leather,.07)
+        soft('Boot toe',(.17,y,.115),(.20,.175,.11),leather,.05)
+        limb('Shin',(0,y,.24),(0,y,.66),.088*limb_scale,.112*limb_scale,cloth,False)
+        soft('Bloused cuff',(0,y,.29),(.215,.22,.09),cloth,.04)
+        blob('Knee pad',(.085,y,.70),(.15,.185,.20),armor)
+        soft('Knee pad strap',(-.01,y,.70),(.20,.215,.035),webbing,.012)
+        limb('Thigh',(-.01,y,.69),(-.03,y,1.085),.118*limb_scale,.142*limb_scale,cloth)
+        soft('Cargo pocket',(-.02,sign*.335,.93),(.19,.05,.21),cloth,.02)
+        soft('Thigh plate',(.105,y,.93),(.07,.19,.25),armor,.03)
+        soft('Shin guard',(.085,y,.46),(.07,.17,.27),armor,.03)
+    soft('Sidearm holster',(.02,-.345,1.02),(.15,.06,.20),polymer,.02)
+    soft('Pelvis',(-.03,0,1.175),(.31,half*2-.02,.24),cloth,.09)
+    soft('Battle belt',(-.03,0,1.255),(.345,half*2+.03,.065),webbing,.02)
+    for sign in [-1,1]:soft('Belt pouch',(-.06,sign*(half+.035),1.215),(.15,.07,.13),webbing,.025)
+    # Torso: a tapered chest under a plate carrier. Everything from here up rides the waist pivot.
+    soft('Torso',(-.03,0,1.55),(.30,half*2-.03,.56),cloth,.11)
+    soft('Front plate',(.115,0,1.61),(.12,half*1.75,.44),armor,.045)
+    soft('Back plate',(-.185,0,1.61),(.09,half*1.75,.44),armor,.04)
+    soft('Carrier cummerbund',(-.03,0,1.47),(.335,half*2+.012,.17),webbing,.03)
+    for offset in [-1,0,1]:
+        soft('Magazine pouch',(.19,offset*half*.50,1.43),(.075,half*.42,.17),webbing,.02)
+        soft('Pouch flap',(.228,offset*half*.50,1.50),(.012,half*.40,.05),polymer,.004)
+    soft('Chest radio',(.185,half*.52,1.70),(.06,.09,.13),polymer,.015)
+    cylinder('Radio whip',(.185,half*.52+.02,1.86),.008,.22,gunmetal,vertices=6)
     for sign in [-1,1]:
-        box('Chest pouch',(.29,sign*.17,1.40),(.15,.20,.18),dark,.03)
-        box('Shoulder',(0,sign*(width+.07),1.80),(.40,.28,.30),edge if heavy else armor,.10)
-        arm=box('Upper arm',(.11,sign*(width+.1),1.53),(.25,.23,.36),cloth,.055)
-        arm.rotation_euler[1]=-.45
-        box('Forearm',(.34,sign*.36,1.36),(.38,.22,.22),armor,.06)
-        box('Glove',(.56,sign*.30,1.35),(.21,.19,.20),rubber,.065)
-    box('Field pack',(-.36,0,1.55),(.29,.55,.53),panel,.07)
-    cylinder('Pack canister',(-.38,-.36,1.49),.10,.43,steel)
-    cylinder('Collar',(-.015,0,1.96),.23,.12,dark)
-    box('Helmet',(0,0,2.18),(.49,.54,.44),armor,.12)
-    box('Black faceplate',(.245,0,2.17),(.055,.42,.18),dark,.055)
-    box('Visor',(.282,0,2.20),(.025,.34,.07),light,.015)
-    box('Helmet crest',(-.03,0,2.40),(.27,.11,.055),edge,.025)
-    if args.unit=='Rocket':
-        cylinder('Launcher tube',(.53,-.30,1.72),.18,1.55,dark,'X')
-        cylinder('Launcher casing',(.27,-.30,1.72),.205,.72,armor,'X')
-        cylinder('Launcher rim',(1.30,-.30,1.72),.205,.08,steel,'X')
-        cylinder('Launcher bore',(1.345,-.30,1.72),.15,.012,recess,'X')
-        box('Launcher sight',(.57,-.30,1.96),(.27,.10,.13),dark,.025)
-    elif args.unit=='Engineer':
-        # Engineer: no weapon. A tool satchel, a hand-held scanner and a high-visibility helmet band.
-        hivis=material('High-visibility band',(.95,.62,.08),.05,.5,.4)
-        box('Helmet band',(0,0,2.30),(.51,.56,.08),hivis,.02)
-        box('Tool satchel',(-.05,.40,1.25),(.34,.18,.34),panel,.04)
-        box('Satchel strap',(.05,.0,1.62),(.06,.75,.06),dark,.01)
-        box('Scanner body',(.55,-.22,1.40),(.30,.16,.20),dark,.03)
-        box('Scanner screen',(.71,-.22,1.46),(.02,.12,.10),light,.005)
-        cylinder('Scanner probe',(.82,-.22,1.36),.035,.30,steel,'X')
-        box('Shoulder lamp',(.18,.34,1.88),(.10,.10,.08),hivis,.01)
+        soft('Shoulder strap',(-.03,sign*half*.62,1.825),(.33,.085,.035),webbing,.012)
+        blob('Shoulder',(-.03,sign*(half+.035),1.775),(.25,.235,.235),cloth)
+        if heavy:
+            blob('Pauldron',(-.03,sign*(half+.075),1.815),(.32,.25,.20),armor)
+            soft('Pauldron rim',(-.03,sign*(half+.10),1.745),(.30,.20,.035),edge,.012)
+        else:
+            blob('Shoulder cap',(-.03,sign*(half+.065),1.80),(.27,.20,.19),armor)
+    # Pack, bedroll and antenna.
+    soft('Field pack',(-.315,0,1.58),(.20,half*1.5,.45),webbing,.07)
+    soft('Pack lid',(-.315,0,1.80),(.215,half*1.55,.07),cloth,.03)
+    for sign in [-1,1]:soft('Pack side pocket',(-.31,sign*(half*.75+.045),1.50),(.15,.075,.24),webbing,.03)
+    cylinder('Bedroll',(-.325,0,1.885),.075,half*1.7,cloth,'Y',16)
+    for sign in [-1,1]:cylinder('Bedroll strap',(-.325,sign*half*.5,1.885),.079,.03,polymer,'Y',16)
+    cylinder('Canteen',(-.20,-(half+.06),1.33),.065,.15,polymer,vertices=14)
+    cylinder('Pack antenna',(-.39,half*.55,1.99),.006,.40,gunmetal,vertices=6)
+    # Head: exposed lower face under a helmet shell, goggles and comms.
+    cylinder('Neck',(-.015,0,1.90),.072,.12,skin,vertices=16)
+    soft('Collar',(-.02,0,1.86),(.20,.24,.07),cloth,.03)
+    blob('Head',(.015,0,2.065),(.245,.225,.275),skin)
+    blob('Nose',(.135,0,2.045),(.045,.045,.06),skin)
+    blob('Helmet shell',(-.005,0,2.135),(.345,.325,.30),armor)
+    cylinder('Helmet brim',(.015,0,2.10),.185,.035,armor,vertices=24)
+    for sign in [-1,1]:blob('Ear cup',(-.01,sign*.158,2.055),(.11,.06,.13),polymer)
+    soft('Chin strap',(.06,0,1.965),(.10,.21,.022),webbing,.008)
+    if slim:
+        soft('Full visor',(.125,0,2.065),(.06,.215,.13),recess,.028)
+        soft('Visor light strip',(.158,0,2.07),(.012,.17,.022),light,.004)
+    elif heavy:
+        soft('Face guard',(.125,0,2.00),(.07,.20,.10),panel,.03)
+        soft('Goggles',(.132,0,2.085),(.05,.20,.065),recess,.022)
+        soft('Helmet crest',(-.02,0,2.285),(.26,.07,.035),edge,.014)
     else:
-        box('Rifle stock',(.30,-.10,1.42),(.45,.16,.20),dark,.045)
-        box('Rifle receiver',(.65,-.10,1.42),(.50,.16,.22),panel,.035)
-        cylinder('Rifle barrel',(1.02,-.10,1.43),.052,.36,steel,'X')
-        cylinder('Muzzle',(1.23,-.10,1.43),.077,.12,dark,'X')
-        box('Magazine',(.62,-.10,1.23),(.15,.13,.24),dark,.025)
-        box('Optic',(.69,-.10,1.59),(.20,.12,.09),recess,.025)
+        soft('Goggles',(.130,0,2.085),(.05,.20,.065),recess,.022)
+        ring('Helmet halo',(-.005,0,2.20),.14,.016,light)
+    soft('Helmet rail',(.01,-.165,2.15),(.14,.02,.035),polymer,.006)
+    soft('Night optic mount',(.165,0,2.185),(.05,.06,.05),polymer,.012)
+
+    def arm(side, shoulder, elbow, wrist):
+        limb('Upper arm',shoulder,elbow,.092*limb_scale,.078*limb_scale,cloth,False)
+        limb('Forearm',elbow,wrist,.078*limb_scale,.060*limb_scale,cloth)
+        soft('Elbow pad',tuple(Vector(elbow)+Vector((-.03,side*.02,-.01))),(.14,.14,.15),armor,.04)
+        limb('Forearm guard',tuple(Vector(elbow).lerp(Vector(wrist),.3)),tuple(Vector(elbow).lerp(Vector(wrist),.8)),.085*limb_scale,.072*limb_scale,armor,False)
+        blob('Glove',tuple(Vector(wrist)+Vector((.03,0,0))),(.13,.10,.105),leather)
+    if args.unit=='Rocket':
+        # Launcher on the right shoulder: right hand on the grip, left hand steadying the tube.
+        arm(-1,(-.03,-(half+.035),1.76),(.20,-(half+.07),1.52),(.42,-.30,1.555))
+        arm(1,(-.03,half+.035,1.76),(.30,half-.04,1.50),(.64,-.14,1.60))
+        cylinder('Launcher tube',(.40,-.30,1.72),.105,1.78,gunmetal,'X')
+        cylinder('Launcher casing',(.22,-.30,1.72),.128,.62,armor,'X')
+        cylinder('Launcher rear cone',(-.42,-.30,1.72),.15,.16,gunmetal,'X')
+        cylinder('Launcher rim',(1.27,-.30,1.72),.135,.07,steel,'X')
+        cylinder('Launcher bore',(1.308,-.30,1.72),.095,.012,recess,'X')
+        blob('Loaded warhead',(1.30,-.30,1.72),(.20,.16,.16),armor)
+        soft('Launcher sight',(.52,-.30,1.875),(.20,.06,.10),polymer,.02)
+        soft('Launcher grip',(.44,-.30,1.565),(.06,.05,.14),polymer,.015)
+        soft('Shoulder rest',(-.02,-.30,1.60),(.16,.09,.10),polymer,.03)
+        for x in [-.12,.62,.98]:cylinder('Launcher band',(x,-.30,1.72),.112,.035,steel,'X')
+        soft('Spare rocket tube',(-.335,half*.3,1.62),(.11,.11,.58),gunmetal,.04)
+    elif args.unit=='Engineer':
+        # Engineer: no weapon. Hard hat band, hi-vis vest panels, tool satchel, wrench and a hand-held scanner.
+        hivis=material('High-visibility band',(.95,.62,.08),.05,.5,.4)
+        arm(-1,(-.03,-(half+.035),1.76),(.14,-(half+.03),1.50),(.44,-.22,1.42))
+        arm(1,(-.03,half+.035,1.76),(.06,half+.06,1.48),(.22,half+.02,1.31))
+        cylinder('Hard hat band',(-.005,0,2.185),.166,.05,hivis,vertices=24)
+        cylinder('Hard hat peak',(.03,0,2.10),.205,.03,hivis,vertices=24)
+        for sign in [-1,1]:soft('Vest reflector',(.176,sign*half*.52,1.66),(.012,.07,.26),hivis,.004)
+        soft('Vest back reflector',(-.236,0,1.62),(.012,half*1.2,.07),hivis,.004)
+        soft('Tool satchel',(-.05,half+.09,1.25),(.30,.13,.30),webbing,.04)
+        soft('Satchel strap',(.05,0,1.66),(.045,half*2+.05,.04),webbing,.01)
+        soft('Scanner body',(.56,-.22,1.42),(.24,.13,.16),polymer,.03)
+        soft('Scanner screen',(.685,-.22,1.46),(.012,.10,.085),light,.004)
+        cylinder('Scanner probe',(.78,-.22,1.39),.022,.22,steel,'X')
+        cylinder('Wrench shaft',(.28,half+.02,1.42),.02,.34,steel)
+        soft('Wrench head',(.28,half+.02,1.60),(.05,.03,.09),steel,.01)
+        soft('Shoulder lamp',(.10,half*.62,1.865),(.07,.07,.06),hivis,.01)
+    else:
+        # Rifle at the low ready across the chest: right hand on the grip, left hand under the handguard.
+        arm(-1,(-.03,-(half+.035),1.76),(.10,-(half+.04),1.48),(.40,-.13,1.37))
+        arm(1,(-.03,half+.035,1.76),(.33,half-.03,1.47),(.76,-.04,1.39))
+        soft('Rifle stock',(.20,-.10,1.44),(.30,.055,.13),polymer,.02)
+        soft('Stock cheek rest',(.22,-.10,1.515),(.20,.045,.03),polymer,.01)
+        soft('Rifle receiver',(.53,-.10,1.445),(.40,.065,.13),gunmetal,.015)
+        soft('Handguard',(.86,-.10,1.44),(.32,.07,.095),polymer,.02)
+        for x in [.76,.86,.96]:soft('Handguard vent',(x,-.10,1.445),(.045,.074,.03),gunmetal,.004)
+        cylinder('Rifle barrel',(1.11,-.10,1.445),.022,.22,gunmetal,'X',12)
+        cylinder('Muzzle',(1.245,-.10,1.445),.034,.10,gunmetal,'X',12)
+        soft('Front sight',(1.02,-.10,1.50),(.03,.02,.06),gunmetal,.004)
+        soft('Magazine',(.56,-.10,1.31),(.085,.045,.20),gunmetal,.012).rotation_euler[1]=-.18
+        soft('Pistol grip',(.40,-.10,1.345),(.06,.045,.12),polymer,.015).rotation_euler[1]=.25
+        soft('Top rail',(.60,-.10,1.52),(.34,.035,.02),gunmetal,.004)
+        cylinder('Optic tube',(.58,-.10,1.565),.032,.20,polymer,'X',14)
+        cylinder('Optic lens',(.683,-.10,1.565),.027,.008,recess,'X',14)
+        soft('Optic mount',(.58,-.10,1.535),(.07,.03,.03),gunmetal,.004)
+        soft('Rifle sling',(.25,-.02,1.62),(.50,.02,.03),webbing,.006).rotation_euler[1]=.42
 elif args.unit=='PrismTank':
     # Original split-track chassis and a tri-prism optical head, no conventional gun barrel.
     armor_hull('Optical chassis',[(-1.5,-.66),(1.45,-.66),(1.65,-.35),(1.65,.35),(1.45,.66),(-1.5,.66)],.30,.72,.91,armor)
@@ -1009,11 +1122,7 @@ else:
     def ring(name, pos, major, minor, mat):
         bpy.ops.mesh.primitive_torus_add(major_radius=major,minor_radius=minor,major_segments=40,minor_segments=10,location=pos)
         return finish(bpy.context.object,name,mat)
-    # Fine manufactured surface variation; all geometry and materials remain editable.
-    noise=armor.node_tree.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=48
-    bump=armor.node_tree.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.17;bump.inputs['Distance'].default_value=.012
-    armor.node_tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
-    armor.node_tree.links.new(bump.outputs['Normal'],armor.node_tree.nodes.get('Principled BSDF').inputs['Normal'])
+    # Surface relief comes from surface_detail.weather.
     if args.faction=='Bastion':
         armor_hull('Armored fuselage',[(-1.4,-.47),(.9,-.52),(1.55,-.25),(1.65,0),(1.55,.25),(.9,.52),(-1.4,.47),(-1.6,0)],-.14,.37,.83,armor)
         armor_hull('Cockpit',[(.25,-.33),(.95,-.32),(1.22,0),(.95,.32),(.25,.33)],.37,.6,.72,recess)

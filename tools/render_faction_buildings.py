@@ -26,6 +26,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from faction_visual_style import load_style
+from surface_detail import weather, classify
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--faction', choices=['Bastion', 'Veil', 'Resonance'], required=True)
@@ -99,15 +100,12 @@ def material(name, color, metal=0.0, rough=.45, emission=0.0):
     if emission:
         bsdf.inputs['Emission Color'].default_value = (*color, 1)
         bsdf.inputs['Emission Strength'].default_value = emission
-    return mat
+    # Walls, roofs, concrete and machinery are weathered procedurally (stains, streaks, chipped edges, base dust);
+    # see tools/surface_detail.py. Glass and emitters are left clean.
+    return weather(mat, color, classify(name, metal, emission), 'structure')
 
 def cavity(mat):
-    nodes = mat.node_tree.nodes; links = mat.node_tree.links
-    bsdf = nodes.get('Principled BSDF')
-    ao = nodes.new('ShaderNodeAmbientOcclusion')
-    ao.inputs['Color'].default_value = bsdf.inputs['Base Color'].default_value
-    ao.inputs['Distance'].default_value = surface['cavityDistance']
-    links.new(ao.outputs['Color'], bsdf.inputs['Base Color'])
+    # Recess shading is part of surface_detail.weather now; kept so the material list below reads as before.
     return mat
 
 paint = colors['paint']

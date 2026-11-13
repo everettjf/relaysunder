@@ -3,7 +3,7 @@
   "faction": "Veil",
   "kind": "Barracks",
   "source": "tools/render_faction_buildings.py",
-  "renderer": "Blender Cycles CPU",
+  "renderer": "Blender Cycles GPU",
   "samples": 64,
   "footprint": [
     [
@@ -35,7 +35,7 @@
     0.0,
     -0.5
   ],
-  "pixelsPerLogical": 4.0,
+  "pixelsPerLogical": 4,
   "logicalSize": [
     142.0,
     142.0
