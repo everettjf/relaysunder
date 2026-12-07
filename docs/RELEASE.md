@@ -2,6 +2,25 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.17.0 — 2026-12-07
+
+The campaign tab can author escort objectives and pick areas for triggers and reinforcements. It shows the relevant
+fields for each selected condition and action, using the same editing principle as EA's remastered mission editor.
+[Release notes](RELEASE_NOTES_0.17.0.md) ·
+[EA trigger editor, f1f0d42](https://github.com/electronicarts/CnC_Remastered_Collection/blob/f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae/CnCTDRAMapEditor/Dialogs/TriggersDialog.cs)
+
+The Apple silicon package came from clean source at `877b7ac`. Its ZIP SHA-256 is
+`df99a39d29287febfdd666969fbe49d4f5bf2012a4720a32fadef1911cb9ebcc`.
+The package passed 7,169 exported self-tests. The independently extracted package passed checksum and CRC checks.
+Its ad-hoc signature verified before and after the native campaign editor audit, and its replay verifier matched
+all 34 world hashes of the shipped regression fixture. The full public distribution gates remain outside this preview.
+
+The native editor exported the original *Supply Run at Elm Crossing* mission and loaded it back with the same
+trigger settings. The bridge checkpoint spawned two infantry. Saving there and loading preserved their IDs,
+the separate timer fired after the load, and the cargo reached the delivery area without another reinforcement
+wave. The recorded victory took 990 ticks and included two movement commands. The normal map-editor audit also
+passed, including import and native 720p layout. [Authored mission, map and replay](../tests/fixtures/campaign-editor/elm-crossing/README.md)
+
 ## macOS preview 0.16.0 — 2026-12-07
 
 The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume
