@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [0.16.0 preview and Balanced ground strikes](RELEASE.md#macos-preview-0160--2026-12-07) records the land and bridge regressions for all three factions.
 - [0.15.0 preview and ground traffic measurements](RELEASE.md#macos-preview-0150--2026-12-07) records passage, exact arrival, path wait and step P99 on fixed offline scenarios.
 - [0.14.0 preview package and RA2/YR compatibility](RELEASE.md#macos-preview-0140--2026-12-07) records the package identity, source-to-import coordinate checks and verified cross-river replay.
 - [0.13.0 preview package](RELEASE.md#macos-preview-0130--2026-11-11): identity, archive check and which gates ran on which commit.

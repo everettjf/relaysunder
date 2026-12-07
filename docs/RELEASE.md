@@ -2,6 +2,20 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.16.0 — 2026-12-07
+
+The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume
+an attack after regrouping. All six controlled land and bridge scenarios passed for Bastion, Veil and Resonance.
+Five of the six original defenders remained near the core in each case. All three bridge scenarios had a
+new front-line unit reach the other bank. [Regroup comparison](playtests/ground-strike-0.16.md) ·
+[Release notes](RELEASE_NOTES_0.16.0.md)
+
+The Apple silicon build came from clean source at `70895ec`. Its ZIP SHA-256 is
+`b4a411627de399fe5ebf7d058a2749d4a444310e8ecde0c5070401a43057a00b`.
+The package passed the 7,166 exported self-tests, checksum, CRC and the extracted app's ad-hoc signature.
+The optional headless layout audit hit a road-geometry assertion reproduced on the 0.15 package.
+The full release sweep and human play remain outside this preview verification.
+
 ## macOS preview 0.15.0 — 2026-12-07
 
 This preview improves following distance, parked friendly vehicle clearance, factory exits and mining routes.
