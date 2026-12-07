@@ -105,7 +105,7 @@ public partial class MapEditorView : PanelContainer
         BuildMissionSection(properties);
         var hint=Label("Wheel: zoom · Right drag: pan · Select: move markers · Ctrl/Cmd+Z: undo");hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(hint);
         status=Label("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(status);
-        files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,Filters=new[]{"*.orbmap ; Orbiraze map"},UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);
+        files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);
         files.FileSelected+=file=>Try(()=>
         {
             // Retire the exclusive file window before opening the unsaved-changes confirmation.
@@ -165,12 +165,21 @@ public partial class MapEditorView : PanelContainer
     }
     private void Browse(bool save)
     {
-        Try(()=>{Directory.CreateDirectory(Root);files.FileMode=save?FileDialog.FileModeEnum.SaveFile:FileDialog.FileModeEnum.OpenFile;files.Title=T(save?"Save":"Open");files.Filters=new[]{"*.orbmap ; Orbiraze map"};files.CurrentDir=Root;files.CurrentFile=save?Session.Document.Id+".orbmap":"";files.PopupCenteredRatio(.8f);});
+        Try(()=>
+        {
+            Directory.CreateDirectory(Root);
+            files.FileMode=save?FileDialog.FileModeEnum.SaveFile:FileDialog.FileModeEnum.OpenFile;
+            files.Title=T(save?"Save":"Open");
+            files.Filters=new[]{"*.orbmap ; "+T("Orbiraze map")};
+            files.CurrentDir=Root;
+            files.CurrentFile=save?Session.Document.Id+".orbmap":"";
+            files.PopupCenteredRatio(.8f);
+        });
     }
     private void BrowseRedAlert2()
     {
         files.FileMode=FileDialog.FileModeEnum.OpenFiles;
-        files.Filters=new[]{"*.map, *.mpr, *.yrm, *.ini, *.tem, *.sno, *.urb, *.ubn, *.lun, *.des ; Red Alert 2 map and theater files"};
+        files.Filters=new[]{"*.map, *.mpr, *.yrm, *.ini, *.tem, *.sno, *.urb, *.ubn, *.lun, *.des ; "+T("Red Alert 2 map and theater files")};
         files.Title=T("Select a map and optional theater files");
         files.CurrentFile="";
         files.PopupCenteredRatio(.8f);

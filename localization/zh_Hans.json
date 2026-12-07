@@ -1189,6 +1189,8 @@
   "warnings": "个警告",
   "Map operation failed:": "地图操作失败：",
   "Import Red Alert 2 map": "导入红警 2 地图",
+  "Orbiraze map": "Orbiraze 地图",
+  "Red Alert 2 map and theater files": "红警 2 地图与剧场文件",
   "Select a map and optional theater files": "选择地图，可同时选择剧场文件",
   "Select one map and at most one theater INI.": "请选择一份地图，最多附带一份剧场 INI。",
   "Red Alert 2 map imported. Review the validation issues before playing.": "已导入红警 2 地图，请在试玩前查看校验结果。",
