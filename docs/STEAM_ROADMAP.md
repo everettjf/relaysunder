@@ -22,6 +22,8 @@
 
 **首个交付为 `0.14.0-preview.1`。** 用 FinalAlert 2 导出一张原创跨河对战图，记录导入前后的关键通路及位置差异，保留完整对局和可校验的回放。该图随后作为 0.15.0 的固定回归场景。
 
+[0.14.0 预览验收记录](RELEASE.md#macos-preview-0140--2026-12-07)包含六张测试地图、跨河图坐标对照和可校验的完整对局。
+
 ### 官方源码参考
 
 - **地图与战役工具**参考 FinalAlert 2 的地图读写和校验，以及重制版编辑器按事件和动作显示参数的做法。采用 RA7 的地图模型、任务规则和界面。 [FinalAlert 2](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [重制版触发器编辑器](https://github.com/electronicarts/CnC_Remastered_Collection/blob/f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae/CnCTDRAMapEditor/Dialogs/TriggersDialog.cs)

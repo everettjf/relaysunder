@@ -2,6 +2,45 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.14.0 — 2026-12-07
+
+The first 0.14 milestone preview (`0.14.0-preview.1`) ships as version 0.14.0 for Apple silicon. It imports
+Red Alert 2 and Yuri’s Revenge skirmish maps into the map editor, with optional theater metadata for shorelines and
+ramps. Supported straight bridges keep their endpoints and connectivity. [Release notes](RELEASE_NOTES_0.14.0.md)
+
+`dist/Orbiraze-macOS-local.zip` was exported from `089692e` with a clean source tree, Godot 4.7.2 .NET,
+and the arm64 .NET 8.0.31 runtime. The ZIP SHA-256 is
+`38d9ea173300d6ea02c14f0bf42abb2da108be35a330f4de715a6f930b5f2a16`.
+The export passed signature verification, all 7,166 game self-tests, and the inventory and 168 map-preview checks.
+After extraction outside the repository, the app verified the recorded replay and passed the native map editor audit
+with the external river fixture, including import, save, and a playable bridge. The archive passed checksum and CRC
+checks, and the app’s ad-hoc signature verified before and after the native audit. The full release sweep, human
+play, Intel, Windows and notarization remain outside this verification.
+
+The six-fixture audit covered 2, 4 and 6 starts in both games and checked starting cells, ore, shoreline subtiles,
+ramp routes, bridge routes, and the saved and reopened maps before starting each in the simulation.
+The input maps were packed by a harness using the published FinalAlert 2 export functions. The Windows editor UI
+was outside the run. [Fixture provenance and audit command](../tests/fixtures/ra2-import/README.md)
+
+The `yr-river-high` fixture translates raw cells by subtracting `(7, 7)`.
+
+| Feature | Yuri’s Revenge grid | Orbiraze grid |
+| --- | --- | --- |
+| Starts | `(31, 45)`, `(60, 45)` | `(24, 38)`, `(53, 38)` |
+| Ore | `(36, 45)`, `(55, 45)` | `(29, 38)`, `(48, 38)` |
+| Bridge banks | `(41, 52)`, `(47, 52)` | `(34, 45)`, `(40, 45)` |
+| Cross-river route probe | `(39, 52)` to `(49, 52)` | `(32, 45)` to `(42, 45)` |
+
+The bridge admitted a route between the two probe cells. Removing the authored bridge closed the route.
+Two rules-only opponents played 17,563 ticks until a command core fell. The audit observed 31 ground units
+reach the far bank after starting on their own bank. The archived replay matched all 587 world hashes and can be
+checked independently. [0.15 regression map](../tests/fixtures/ra2-import/yr-river-high/battlefield.yrm) ·
+[Recorded match](playtests/ra2-yr-river-high-0.14.0.replay.json)
+
+```sh
+/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . -- --replay-verify=docs/playtests/ra2-yr-river-high-0.14.0.replay.json
+```
+
 ## macOS preview 0.13.0 — 2026-11-11
 
 Version 0.13.0 is a macOS preview for hands-on testing on Apple silicon Macs, not a public release ([release
