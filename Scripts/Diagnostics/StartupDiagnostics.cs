@@ -186,6 +186,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--unit-draw-benchmark")){_=AuditUnitDrawBenchmark();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--mac-store-audit")){_=AuditMacStore();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--map-editor-audit")){_=AuditMapEditor();return true;}
+        if(OS.GetCmdlineUserArgs().Contains("--campaign-editor-audit")){_=AuditCampaignEditor();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--ui-capture")){_=AuditUiCapture();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--control-feel-capture")){_=AuditControlFeel();return true;}
         if(OS.GetCmdlineUserArgs().Contains("--ra2-parity-audit")){_=AuditRa2Parity();return true;}

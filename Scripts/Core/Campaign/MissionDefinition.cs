@@ -18,7 +18,8 @@ public sealed record MissionSpawn(int Team,string Kind,MissionPoint At,string? T
 
 /// <summary>
 /// 任务目标。Type：destroy-tag（带 Tag 的单位全部被毁）、protect-tag（带 Tag 的单位全部被毁即失败）、destroy-core（Team 的指挥核心被毁）、
-/// survive（坚持 Seconds 秒）、reach（玩家地面单位进入 At 周围 Radius 格）、capture-tech（玩家持有 Count 座科技设施）、build（玩家拥有 Count 座 Kind）。
+/// survive（坚持 Seconds 秒）、reach（玩家地面单位进入 At 周围 Radius 格，可按 Tag 限定护送对象）、
+/// capture-tech（玩家持有 Count 座科技设施）、build（玩家拥有 Count 座 Kind）。护送对象全部阵亡时，带 Tag 的 reach 目标失败。
 /// Primary 目标全部完成即胜利；Hidden 目标在触发器显示前不出现也不结算。
 /// </summary>
 public sealed record MissionObjective(string Id,string Text,string Type,bool Primary=true,bool Hidden=false,string? Tag=null,int Team=1,
@@ -76,6 +77,8 @@ public sealed record MissionDefinition(int FormatVersion,string Id,string Title,
                 return "Invalid objective: "+o.Id;
             if(o.Type is "destroy-tag" or "protect-tag"&&!Text(o.Tag,32))return "Objective needs a tag: "+o.Id;
             if(o.Type=="reach"&&o.At==null)return "Objective needs a place: "+o.Id;
+            if(o.Type=="reach"&&o.Tag!=null&&(!Text(o.Tag,32)||!Spawns.Any(s=>s.Team==0&&s.Tag==o.Tag)))
+                return "Escort objective needs a player spawn with that tag: "+o.Id;
             if(o.Type=="build"&&!KindName(o.Kind))return "Objective needs a structure kind: "+o.Id;
         }
         var triggerIds=Triggers.Select(t=>t?.Id).ToArray();

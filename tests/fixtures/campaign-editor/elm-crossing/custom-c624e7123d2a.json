@@ -1,0 +1,146 @@
+{
+  "formatVersion": 1,
+  "id": "custom-c624e7123d2a",
+  "title": "Supply Run at Elm Crossing",
+  "briefing": "Drive the cargo vehicle past the bridge checkpoint and into the delivery area. The bridge detail will meet you on the far bank.",
+  "mapName": null,
+  "customMapId": "c624e7123d2a4100998a0b1a7aa803a3",
+  "playerFaction": "Bastion",
+  "enemyFaction": "Veil",
+  "startingCredits": 2500,
+  "enemyComputer": false,
+  "difficulty": 0,
+  "spawns": [
+    {
+      "team": 0,
+      "kind": "Harvester",
+      "at": {
+        "anchor": "map",
+        "x": 28,
+        "y": 45
+      },
+      "tag": "escort-cargo",
+      "hold": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "escort",
+      "text": "Escort the cargo vehicle to the delivery area.",
+      "type": "reach",
+      "primary": true,
+      "hidden": false,
+      "tag": "escort-cargo",
+      "team": 1,
+      "at": {
+        "anchor": "map",
+        "x": 46,
+        "y": 45
+      },
+      "radius": 3,
+      "seconds": 0,
+      "count": 1,
+      "kind": null
+    }
+  ],
+  "triggers": [
+    {
+      "id": "intro",
+      "when": {
+        "type": "time",
+        "seconds": 1,
+        "objective": null,
+        "tag": null,
+        "team": 0,
+        "at": null,
+        "radius": 3
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Escort the cargo vehicle to the delivery area.",
+          "team": 0,
+          "kind": null,
+          "count": 1,
+          "at": null,
+          "tag": null,
+          "radius": 6,
+          "amount": 0,
+          "objective": null
+        }
+      ]
+    },
+    {
+      "id": "editor-trigger-1",
+      "when": {
+        "type": "time",
+        "seconds": 30,
+        "objective": null,
+        "tag": null,
+        "team": 0,
+        "at": null,
+        "radius": 3
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Dispatch received. Follow the river road.",
+          "team": 0,
+          "kind": null,
+          "count": 1,
+          "at": null,
+          "tag": null,
+          "radius": 6,
+          "amount": 0,
+          "objective": null
+        }
+      ]
+    },
+    {
+      "id": "editor-trigger-2",
+      "when": {
+        "type": "area",
+        "seconds": 0,
+        "objective": null,
+        "tag": null,
+        "team": 0,
+        "at": {
+          "anchor": "map",
+          "x": 38,
+          "y": 45
+        },
+        "radius": 4
+      },
+      "actions": [
+        {
+          "type": "reinforce",
+          "text": null,
+          "team": 0,
+          "kind": "Infantry",
+          "count": 2,
+          "at": {
+            "anchor": "map",
+            "x": 46,
+            "y": 41
+          },
+          "tag": null,
+          "radius": 6,
+          "amount": 0,
+          "objective": null
+        },
+        {
+          "type": "message",
+          "text": "Bridge detail is in position.",
+          "team": 0,
+          "kind": null,
+          "count": 1,
+          "at": null,
+          "tag": null,
+          "radius": 6,
+          "amount": 0,
+          "objective": null
+        }
+      ]
+    }
+  ]
+}

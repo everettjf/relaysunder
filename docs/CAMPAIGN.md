@@ -69,12 +69,15 @@ translation for a reworded line is reported as stale.
 
 ## Making a mission in the map editor
 
-In the map editor, fill in **Mission (campaign export)**: title, briefing, the goal — *destroy the enemy command
-core* or *hold out against attack waves* for a number of minutes (one wave a minute from 0:40, growing each time, with
-siege from the third) — and whether the enemy builds its own base. Factions come from slots 1 and 2 of *Test battle
-setup*. **Export mission** checks the map first and only accepts two-player maps; the mission then appears under
-*Your missions* on the campaign page. The template is `Scripts/Application/MapEditing/MissionTemplate.cs`; for
-spawns, tags and scripted triggers, edit the exported JSON by hand.
+In the map editor's **Campaign mission** tab, choose whether to destroy the enemy core, hold out or escort a
+cargo vehicle. The canvas can pick the cargo start, delivery area, trigger areas and reinforcement positions.
+An escort uses a tagged `reach` goal. Only the tagged cargo can complete it, and losing the cargo fails the mission.
+The trigger editor offers elapsed time and area entry conditions and supports a message and reinforcements on
+the same trigger. [Map editor steps](MAP_EDITOR.md#可视化战役任务)
+
+**Test mission** runs the draft and leaves the player's campaign progress unchanged. **Export mission** accepts a
+validated two-player map and adds the mission to **Campaign → Your missions**. See the exported
+[Supply Run at Elm Crossing](../tests/fixtures/campaign-editor/elm-crossing/README.md) example.
 
 ## Verification
 
@@ -82,3 +85,6 @@ spawns, tags and scripted triggers, edit the exported JSON by hand.
 save and load, a replayed mission, the editor template on a custom map and the unlock order. `--campaign-capture`
 plays the flow in a native window — menu, mission HUD, debrief, next mission — and writes progress to a scratch file
 that it deletes.
+
+`--campaign-editor-audit` authors an escort in the native editor, exports and reloads its design, and completes
+the playable mission across a save and restore. It also independently verifies the serialized replay.

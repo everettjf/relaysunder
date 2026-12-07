@@ -36,7 +36,19 @@ public partial class Main
         debriefAdvice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         debriefSkirmish=ButtonAt(result,"Start skirmish  →",new(36,244),new(608,40),()=>{if(debriefNextMission is {} next)StartCampaignMission(next);else StartSkirmishAfterTraining();});
         debriefSkirmish.Visible=false;
-        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>{if(sim.Mission!=null)StartCampaignMission(sim.Mission.Definition);else if(navalTraining)StartNavalTraining();else if(tutorial!=null)StartTutorial();else if(drillMode)StartSiegeDrill();else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);else StartMatch(sim.ModernControls);});
+        debriefReplay=ButtonAt(result,"Play again",new(36,254),new(292,40),()=>
+        {
+            if(sim.Mission is {} mission)
+            {
+                if(editorPlaytest)StartEditorPlaytest(Simulation.ForMission(mission.Definition,sim.CaptureCustomMap()));
+                else StartCampaignMission(mission.Definition);
+            }
+            else if(navalTraining)StartNavalTraining();
+            else if(tutorial!=null)StartTutorial();
+            else if(drillMode)StartSiegeDrill();
+            else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);
+            else StartMatch(sim.ModernControls);
+        });
         debriefMenu=ButtonAt(result,"Main menu",new(352,254),new(292,40),ShowMenu);
     }
     // The mission the debrief offers next, set only after a won shipped mission that has a successor.
@@ -81,7 +93,7 @@ public partial class Main
     private void UpdateMissionDebrief()
     {
         var mission=sim.Mission!;bool won=sim.Winner==0;
-        if(won)MissionCatalog.MarkCompleted(mission.Definition.Id);
+        if(won&&!editorPlaytest)MissionCatalog.MarkCompleted(mission.Definition.Id);
         debriefNextMission=won?NextCampaignMission(mission.Definition):null;
         outcome.Text=Loc.T(won?"MISSION ACCOMPLISHED":"MISSION FAILED");
         outcome.Modulate=won?cyan:red;

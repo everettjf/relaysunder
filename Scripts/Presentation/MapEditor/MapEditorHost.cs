@@ -18,11 +18,17 @@ public partial class Main
             {
                 // Validate/build before retiring the editor so failures leave its draft visible.
                 var world=MapPlayability.CreateWorld(document,participants,startingFunds);
-                StartBattleWorld(world);
-                model=RulesOnlyModel;battle.ConfigureStartingAi(tactical);spectatorOwner=-1;
-                editorPlaytest=true;mapEditor.Hide();ResetBattleCamera();RefreshTerrainStyle();UpdateParticipantView();
+                StartEditorPlaytest(world);
             };
+            mapEditor.MissionPlayRequested+=(mission,map)=>StartEditorPlaytest(Simulation.ForMission(mission,map));
         }
         menu.Hide();mapEditor.Show();
+    }
+
+    private void StartEditorPlaytest(Simulation world)
+    {
+        StartBattleWorld(world);
+        model=RulesOnlyModel;battle.ConfigureStartingAi(tactical);spectatorOwner=-1;
+        editorPlaytest=true;mapEditor!.Hide();ResetBattleCamera();RefreshTerrainStyle();UpdateParticipantView();
     }
 }

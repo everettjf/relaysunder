@@ -3,12 +3,23 @@
 // 使用方式：只编辑独立草稿；图片缓存按 Revision 失效，释放时销毁 GPU 纹理。
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace SignalFront;
 
 public partial class MapEditorCanvas : Control
 {
+    internal sealed record MissionMarker(Vector2 Point,float Radius,Color Color,string Label);
+    internal IReadOnlyList<MissionMarker> MissionMarkers { get; set; }=Array.Empty<MissionMarker>();
+    private Action<Vector2I>? missionPick;
+    internal bool PickingMissionPoint=>missionPick!=null;
+    internal void PickMissionPoint(Action<Vector2I>? selected)
+    {
+        Finish();
+        missionPick=selected;
+        QueueRedraw();
+    }
     public MapEditorSession Session = null!;
     public MapBrush Brush = MapBrush.Rock;
     public MapSymmetry Symmetry;
@@ -46,6 +57,15 @@ public partial class MapEditorCanvas : Control
             if (b.ButtonIndex is MouseButton.Middle or MouseButton.Right) { panning=b.Pressed; AcceptEvent(); return; }
             if (b.ButtonIndex==MouseButton.Left)
             {
+                if (missionPick is {} select)
+                {
+                    if (b.Pressed && Inside(hover))
+                    {
+                        missionPick=null;
+                        select(hover);
+                    }
+                    QueueRedraw();AcceptEvent();return;
+                }
                 if (b.Pressed && Inside(hover))
                 {
                     drawing=true; first=last=hover; selectedOre=selectedSpawn=-1; selectedRelay=false;
@@ -137,10 +157,35 @@ public partial class MapEditorCanvas : Control
             var p=P(m.Spawns[i]); DrawCircle(p,Math.Max(7,scale*1.4f),new Color("ebac4d"),false,2);
             DrawString(ThemeDB.FallbackFont,p+new Vector2(9,-5),$"{i+1}",fontSize:16,modulate:Colors.White);
         }
+        var markerLabels=new List<Rect2>();
+        var missionFont=ThemeDB.FallbackFont;
+        foreach(var marker in MissionMarkers)
+        {
+            var center=P(marker.Point);
+            if(marker.Radius>0)
+            {
+                DrawCircle(center,marker.Radius*scale,new Color(marker.Color,.2f));
+                DrawCircle(center,marker.Radius*scale,marker.Color,false,2);
+            }
+            DrawCircle(center,Math.Max(4,scale*.55f),marker.Color);
+            var textSize=missionFont.GetStringSize(marker.Label,fontSize:15)+new Vector2(8,4);
+            var label=new Rect2(center+new Vector2(8,-textSize.Y),textSize);
+            label.Position=new Vector2(Math.Clamp(label.Position.X,0,Math.Max(0,Size.X-textSize.X)),
+                Math.Clamp(label.Position.Y,0,Math.Max(0,Size.Y-textSize.Y)));
+            for(int offset=0;offset<4&&markerLabels.Any(other=>other.Intersects(label));offset++)
+            {
+                float y=center.Y+(offset%2==0?1:-1)*(offset/2+1)*textSize.Y-textSize.Y;
+                label.Position=new Vector2(label.Position.X,Math.Clamp(y,0,Math.Max(0,Size.Y-textSize.Y)));
+            }
+            markerLabels.Add(label);
+            DrawLine(center,label.Position+new Vector2(1,textSize.Y*.5f),marker.Color,1,true);
+            DrawRect(label,new Color(.1f,.12f,.12f,.88f));
+            DrawString(missionFont,label.Position+new Vector2(4,2+missionFont.GetAscent(15)),marker.Label,fontSize:15,modulate:Colors.White);
+        }
         if(Inside(hover))
         {
-            var a=drawing&&Rectangle?new Vector2I(Math.Min(first.X,hover.X),Math.Min(first.Y,hover.Y)):hover-new Vector2I(BrushSize/2,BrushSize/2);
-            var extent=drawing&&Rectangle?new Vector2I(Math.Abs(first.X-hover.X)+1,Math.Abs(first.Y-hover.Y)+1):new Vector2I(BrushSize,BrushSize);
+            var a=PickingMissionPoint?hover:drawing&&Rectangle?new Vector2I(Math.Min(first.X,hover.X),Math.Min(first.Y,hover.Y)):hover-new Vector2I(BrushSize/2,BrushSize/2);
+            var extent=PickingMissionPoint?Vector2I.One:drawing&&Rectangle?new Vector2I(Math.Abs(first.X-hover.X)+1,Math.Abs(first.Y-hover.Y)+1):new Vector2I(BrushSize,BrushSize);
             DrawRect(new Rect2(origin+(Vector2)a*scale,(Vector2)extent*scale),Colors.White,false,1);
         }
     }

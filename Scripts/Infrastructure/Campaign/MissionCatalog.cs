@@ -58,14 +58,15 @@ public static class MissionCatalog
         CustomMapStore.Read(ProjectSettings.GlobalizePath(CustomDirectory+mission.CustomMapId+".orbmap"));
 
     /// <summary>Save a mission, and with it the custom map it names, into the user mission folder.</summary>
-    public static bool SaveCustom(MissionDefinition mission,out string message,CustomMap? map=null)
+    public static bool SaveCustom(MissionDefinition mission,out string message,CustomMap? map=null,string directory=CustomDirectory)
     {
         message=mission.Validate();
         if(message!="")return false;
-        if(mission.CustomMapId!=null&&map==null){message="A custom-map mission needs its map.";return false;}
-        DirAccess.MakeDirRecursiveAbsolute(CustomDirectory);
-        if(map!=null)CustomMapStore.Write(ProjectSettings.GlobalizePath(CustomDirectory+mission.CustomMapId+".orbmap"),map);
-        string path=CustomDirectory+mission.Id+".json",temporary=path+".tmp";
+        if(mission.CustomMapId!=map?.Id){message="A custom-map mission needs its map.";return false;}
+        directory=directory.TrimEnd('/')+"/";
+        DirAccess.MakeDirRecursiveAbsolute(directory);
+        if(map!=null)CustomMapStore.Write(ProjectSettings.GlobalizePath(directory+map.Id+".orbmap"),map);
+        string path=directory+mission.Id+".json",temporary=path+".tmp";
         using(var file=FileAccess.Open(temporary,FileAccess.ModeFlags.Write))
         {
             if(file==null){message="Could not write the mission file.";return false;}

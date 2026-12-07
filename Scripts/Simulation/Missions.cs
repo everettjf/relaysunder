@@ -110,8 +110,13 @@ public sealed partial class Simulation
 
     private bool TagGone(string? tag)=>tag!=null&&Mission!.Tags.TryGetValue(tag,out var ids)&&ids.Count>0&&ids.All(id=>Get(id) is not {Alive:true});
 
-    private bool UnitsNear(int team,Vector2 point,float radius,Kind? kind=null)=>
-        Units.Any(u=>u.Alive&&u.Team==team&&!u.Building&&!u.Airborne&&(kind==null||u.Kind==kind)&&u.Position.DistanceTo(point)<=radius);
+    private bool UnitsNear(int team,Vector2 point,float radius,Kind? kind=null,string? tag=null)
+    {
+        if(tag!=null&&!Mission!.Tags.ContainsKey(tag))return false;
+        var tagged=tag==null?null:Mission!.Tags[tag];
+        return Units.Any(u=>u.Alive&&u.Team==team&&!u.Building&&!u.Airborne&&(kind==null||u.Kind==kind)&&
+            (tagged==null||tagged.Contains(u.Id))&&u.Position.DistanceTo(point)<=radius);
+    }
 
     private ObjectiveState ObjectiveDone(MissionObjective o)
     {
@@ -122,7 +127,8 @@ public sealed partial class Simulation
             "protect-tag"=>TagGone(o.Tag)?ObjectiveState.Failed:ObjectiveState.Active,
             "destroy-core"=>Base(o.Team).Alive?ObjectiveState.Active:ObjectiveState.Complete,
             "survive"=>Time-Mission!.StartedAt>=o.Seconds?ObjectiveState.Complete:ObjectiveState.Active,
-            "reach"=>UnitsNear(0,MissionPointAt(o.At!),o.Radius,kind)?ObjectiveState.Complete:ObjectiveState.Active,
+            "reach"=>TagGone(o.Tag)?ObjectiveState.Failed:
+                UnitsNear(0,MissionPointAt(o.At!),o.Radius,kind,o.Tag)?ObjectiveState.Complete:ObjectiveState.Active,
             "capture-tech"=>TechSites.Count(t=>t.Owner==0)>=o.Count?ObjectiveState.Complete:ObjectiveState.Active,
             "build"=>Units.Count(u=>u.Alive&&u.Team==0&&u.Ready&&u.Kind==kind)>=o.Count?ObjectiveState.Complete:ObjectiveState.Active,
             _=>ObjectiveState.Active

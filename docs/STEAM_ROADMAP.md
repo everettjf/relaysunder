@@ -24,6 +24,10 @@
 
 [0.14.0 预览验收记录](RELEASE.md#macos-preview-0140--2026-12-07)包含六张测试地图、跨河图坐标对照和可校验的完整对局。
 
+- [0.15.0 通行与性能验收](playtests/ground-traffic-0.15.md)记录窄道、跨河、采矿和出厂结果，以及寻路预算对照。
+- [0.16.0 规则电脑进攻验收](playtests/ground-strike-0.16.md)记录三阵营在陆地与跨河场景的重组、补员和留守。
+- [0.17.0 原创护送关](../tests/fixtures/campaign-editor/elm-crossing/README.md)包含编辑器导出的任务、地图与校验通过的回放。
+
 ### 官方源码参考
 
 - **地图与战役工具**参考 FinalAlert 2 的地图读写和校验，以及重制版编辑器按事件和动作显示参数的做法。采用 RA7 的地图模型、任务规则和界面。 [FinalAlert 2](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [重制版触发器编辑器](https://github.com/electronicarts/CnC_Remastered_Collection/blob/f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae/CnCTDRAMapEditor/Dialogs/TriggersDialog.cs)

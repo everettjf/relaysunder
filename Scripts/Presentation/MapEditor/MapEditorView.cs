@@ -12,6 +12,7 @@ namespace SignalFront;
 public partial class MapEditorView : PanelContainer
 {
     public event Action<CustomMap,MatchParticipants>? PlayRequested;
+    public event Action<MissionDefinition,CustomMap>? MissionPlayRequested;
     public event Action? Closed;
     public MapEditorSession Session { get; private set; } = null!;
     public MapEditorCanvas Canvas { get; private set; } = null!;
@@ -49,7 +50,7 @@ public partial class MapEditorView : PanelContainer
         Theme=(Theme)Theme.Duplicate();Theme.DefaultFontSize=18;
         AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=UiPalette.Panel});
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        VisibilityChanged+=()=>{if(Visible&&Session!=null){Loc.Refresh(this);foreach(var pair in choiceLabels.Where(p=>GodotObject.IsInstanceValid(p.Key)))for(int i=0;i<pair.Value.Length&&i<pair.Key.ItemCount;i++)pair.Key.SetItemText(i,T(pair.Value[i]));}};
+        VisibilityChanged+=()=>{if(Visible&&Session!=null){Loc.Refresh(this);foreach(var pair in choiceLabels.Where(p=>GodotObject.IsInstanceValid(p.Key)))for(int i=0;i<pair.Value.Length&&i<pair.Key.ItemCount;i++)pair.Key.SetItemText(i,T(pair.Value[i]));missionTabs.SetTabTitle(0,T("Battlefield settings"));missionTabs.SetTabTitle(1,T("Campaign mission"));RefreshTriggerList();}};
         var margin=new MarginContainer(); foreach(var edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,16); AddChild(margin);
         var column=new VBoxContainer(); margin.AddChild(column);
         var toolbar=new HFlowContainer(); column.AddChild(toolbar);
@@ -90,7 +91,8 @@ public partial class MapEditorView : PanelContainer
             Loc.Bind(toggle,text);toggle.Toggled+=v=>{if(text=="Grid")Canvas.Grid=v;else if(text=="Height overlay")Canvas.Heights=v;else Canvas.Passability=v;Canvas.Invalidate();};tools.AddChild(toggle);
         }
         tools.AddChild(Button("Fit map",Canvas.Fit));
-        var scroll=new ScrollContainer{CustomMinimumSize=new(370,0),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};body.AddChild(scroll);
+        missionTabs=new TabContainer{CustomMinimumSize=new(395,0)};body.AddChild(missionTabs);
+        var scroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};missionTabs.AddChild(scroll);
         var properties=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};scroll.AddChild(properties);
         properties.AddChild(Label("Map name"));name=new LineEdit{MaxLength=100};properties.AddChild(name);name.FocusExited+=ApplyProperties;name.TextSubmitted+=_=>ApplyProperties();
         properties.AddChild(Label("Description"));description=new TextEdit{CustomMinimumSize=new(240,70),WrapMode=TextEdit.LineWrappingMode.Boundary};properties.AddChild(description);description.FocusExited+=ApplyProperties;
@@ -102,7 +104,11 @@ public partial class MapEditorView : PanelContainer
         properties.AddChild(new HSeparator());properties.AddChild(Label("Validation issues"));
         issueDetails=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new(240,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};properties.AddChild(issueDetails);
         problems=new ItemList{CustomMinimumSize=new(240,150)};properties.AddChild(problems);problems.ItemSelected+=i=>{if(i>=issues.Count)return;issueDetails.Text=issues[(int)i].Message;if(issues[(int)i].Cell is {} c)Canvas.FocusCell(c);};
-        BuildMissionSection(properties);
+        var missionScroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};missionTabs.AddChild(missionScroll);
+        var missionProperties=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};missionScroll.AddChild(missionProperties);
+        missionTabs.SetTabTitle(0,T("Battlefield settings"));missionTabs.SetTabTitle(1,T("Campaign mission"));
+        BuildMissionSection(missionProperties);
+        missionTabs.TabChanged+=_=>{Canvas.PickMissionPoint(null);RefreshMissionMarkers();};
         var hint=Label("Wheel: zoom · Right drag: pan · Select: move markers · Ctrl/Cmd+Z: undo");hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(hint);
         status=Label("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;column.AddChild(status);
         files=new FileDialog{Access=FileDialog.AccessEnum.Filesystem,UseNativeDialog=DistributionPolicy.MacAppStore,MinSize=new(700,450)};AddChild(files);
@@ -115,23 +121,26 @@ public partial class MapEditorView : PanelContainer
         });
         files.FilesSelected+=selected=>Try(()=>ImportRedAlert2(selected));
         confirm=new ConfirmationDialog{DialogText=T("Replace the current map? A recovery draft will be kept.")};AddChild(confirm);confirm.Confirmed+=()=>{var action=pending;pending=null;Try(()=>action?.Invoke());};
-        Canvas.Hovered+=c=>{if(!pendingAutosave)status.Text=$"{c.X}, {c.Y}  ·  {T(Canvas.Brush.ToString())}";};
+        Canvas.Hovered+=c=>{if(!pendingAutosave&&!Canvas.PickingMissionPoint)status.Text=$"{c.X}, {c.Y}  ·  {T(Canvas.Brush.ToString())}";};
         Canvas.Edited+=()=>{pendingAutosave=true;autosaveAt=0;};
         Replace(CustomMap.FromTemplate(Maps.All[Maps.DefaultIndex]),null);
         if(File.Exists(Draft)||File.Exists(Draft+".bak"))status.Text=T("A recovery draft is available. Choose Recover draft to reopen it.");
     }
     private Vector2I SizePreset()=>sizes.Selected switch{1=>new(160,120),2=>new(240,180),3=>new(320,240),_=>new(96,72)};
-    private void Replace(CustomMap document,string? source,bool dirty=false)
+    private void Replace(CustomMap document,string? source,bool dirty=false,bool resetMission=true)
     {
         CancelAi();
         Session=new MapEditorSession(document,dirty); Session.Changed+=()=>{pendingAutosave=true;autosaveAt=0;Canvas.QueueRedraw();};
         Canvas.Session=Session;path=source;pendingAutosave=dirty;autosaveAt=0;
         importWarnings=Array.Empty<RedAlert2MapImport.Notice>();issues.Clear();problems.Clear();issueDetails.Text="";Sync();Canvas.Fit();
+        if(resetMission)ResetMissionEditor();
     }
     private void ConfirmReplace(Action action)
     {
         Canvas.Finish();ApplyProperties();
-        if(!Session.Dirty){Try(action);return;}
+        if(!Session.Dirty&&!missionEdited){Try(action);return;}
+        confirm.DialogText=T(missionEdited?"Replace this map and discard unexported mission edits?":
+            "Replace the current map? A recovery draft will be kept.");
         pending=()=>{if(Recover())action();};confirm.PopupCentered(new(450,160));
     }
     private void Sync()
@@ -212,7 +221,7 @@ public partial class MapEditorView : PanelContainer
         if(!file.EndsWith(".orbmap",StringComparison.OrdinalIgnoreCase))file+=".orbmap";
         var map=Session.Export();if(copy)map=map with{Id=Guid.NewGuid().ToString("N")};
         if(DistributionPolicy.MacAppStore)CustomMapStore.WriteSelectedFile(file,map,Path.Combine(Root,"file-backups"));else CustomMapStore.Write(file,map);
-        if(copy)Replace(map,file);else path=file;
+        if(copy)Replace(map,file,resetMission:false);else path=file;
         Session.MarkSaved();pendingAutosave=false;status.Text=T("Map saved.")+" "+file;
     }
     private bool Recover()

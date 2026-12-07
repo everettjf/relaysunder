@@ -96,6 +96,15 @@ internal static class CampaignTests
         var reach=Simulation.ForMission(Probe(new MissionObjective("go","Go","reach",At:new MissionPoint("relay",-4,0),Radius:2)));Step(reach,3);
         reach.Spawn(0,Kind.Infantry,reach.RelayPosition+new Vector2(-4,0));Step(reach,20);
         check(reach.Finished&&reach.Winner==0,"campaign: a reach objective completes when a unit arrives");
+        var escort=Probe(new MissionObjective("escort","Escort","reach",Tag:"cargo",At:new MissionPoint("relay",-4,0),Radius:2)) with
+        {Spawns=new[]{new MissionSpawn(0,"Harvester",new MissionPoint("player",4,-4),"cargo")}};
+        var escortWorld=Simulation.ForMission(escort);
+        escortWorld.Spawn(0,Kind.Harvester,escortWorld.RelayPosition+new Vector2(-4,0));
+        Step(escortWorld,20);
+        check(!escortWorld.Finished,"campaign: an untagged vehicle of the same kind cannot deliver the cargo");
+        Destroy(escortWorld,"cargo");Step(escortWorld,20);
+        check(escortWorld.Finished&&escortWorld.Winner==1,"campaign: losing the tagged cargo fails the escort");
+        check((escort with {Spawns=Array.Empty<MissionSpawn>()}).Validate()!="","campaign: escort requires a tagged player spawn");
         var build=Simulation.ForMission(Probe(new MissionObjective("plant","Build","build",Kind:"PowerPlant",Count:2)));Step(build,3);
         int plants=build.Units.Count(u=>u.Team==0&&u.Kind==Kind.PowerPlant);
         for(int i=plants;i<2;i++)build.Spawn(0,Kind.PowerPlant,build.Base(0).Position+new Vector2(-5,-5+i*3));

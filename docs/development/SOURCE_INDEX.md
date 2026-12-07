@@ -85,6 +85,7 @@
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
 | [Scripts/Diagnostics/Audits/GroundTrafficAudit.cs](../../Scripts/Diagnostics/Audits/GroundTrafficAudit.cs) | 固定窄道、跨河、采矿和出厂流量，比较通行、寻路等待、模拟耗时与回放 | Run、RunTrips、VerifyBridgeReplay |
 | [Scripts/Diagnostics/Audits/GroundStrikeAudit.cs](../../Scripts/Diagnostics/Audits/GroundStrikeAudit.cs) | 三阵营的陆地和跨河小队战损对照，核对补员、重组、留守及显式命令 | Run、Verify |
+| [Scripts/Diagnostics/Audits/CampaignEditorAudit.cs](../../Scripts/Diagnostics/Audits/CampaignEditorAudit.cs) | 原生编辑器制作护送关，验证导出、试玩、存读档与回放 | AuditCampaignEditor |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则；revision 34 车辆间距 2.1 格（存档、哈希、回放） | Run |
 | [Scripts/Diagnostics/Audits/HandmadeMapAudit.cs](../../Scripts/Diagnostics/Audits/HandmadeMapAudit.cs) | 检查手工地图的对称与公平并导出俯视设计图，可追加电脑对局 | Run、Verify、Dump、Match |
@@ -353,7 +354,8 @@
 | [Scripts/Presentation/MapEditor/MapEditorAi.cs](../../Scripts/Presentation/MapEditor/MapEditorAi.cs) | 地图 AI 连接设置、只读提案预览及显式应用 | OpenAi、PollAi |
 | [Scripts/Presentation/MapEditor/MapEditorHost.cs](../../Scripts/Presentation/MapEditor/MapEditorHost.cs) | 连接菜单、编辑器和独立试玩世界 | ShowMapEditor |
 | [Scripts/Presentation/MapEditor/MapEditorView.cs](../../Scripts/Presentation/MapEditor/MapEditorView.cs) | 编辑页面、属性、文件和试玩设置 | Replace、Validate、Test |
-| [Scripts/Presentation/MapEditor/MapEditorMission.cs](../../Scripts/Presentation/MapEditor/MapEditorMission.cs) | 地图编辑器的任务模式与任务导出 | BuildMissionSection、ExportMission |
+| [Scripts/Presentation/MapEditor/MapEditorMission.cs](../../Scripts/Presentation/MapEditor/MapEditorMission.cs) | 地图编辑器中的护送目标、任务导出和独立试玩 | BuildMissionSection、RunMission |
+| [Scripts/Presentation/MapEditor/MapEditorTriggers.cs](../../Scripts/Presentation/MapEditor/MapEditorTriggers.cs) | 任务的区域、计时、增援与消息表单和画布标记 | BuildTriggersSection、ApplyTrigger |
 | [Scripts/Presentation/MapEditor/MapEditorCanvas.cs](../../Scripts/Presentation/MapEditor/MapEditorCanvas.cs) | 俯视画布、坐标转换、缩放与笔画输入 | _GuiInput、_Draw、Finish |
 | [Scripts/Presentation/Audio/AudioFeedback.cs](../../Scripts/Presentation/Audio/AudioFeedback.cs) | 把可见战斗事件转成音效，并处理离局与退出前的录制保存 | ShotCue、Voice、Pcm、HandleSystemQuit |
 | [Scripts/Presentation/Audio/Announcer.cs](../../Scripts/Presentation/Audio/Announcer.cs) | 战场播报：阵亡、建造完成、就绪、出厂、晋升、资金不足、出售与基地遇袭的提示音和字幕 | UpdateAnnouncer、Announce、SetupAnnouncer |
