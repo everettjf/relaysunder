@@ -327,10 +327,10 @@ public partial class Main
         GD.Print("RAIN_RENDER_OK wet roads, bounded visible drops, reduced motion, unchanged picking/hash, hidden pixels, office memory and bilingual settings");
     }
 
-    private void SaveEffectShot(Image image,string name)
+    private void SaveEffectShot(Image image,string name,string? defaultDirectory=null)
     {
         var outputArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--capture-dir=",StringComparison.Ordinal));
-        var directory=outputArg==null?ProjectSettings.GlobalizePath("res://.build-cache"):System.IO.Path.GetFullPath(outputArg["--capture-dir=".Length..]);
+        var directory=outputArg==null?defaultDirectory??ProjectSettings.GlobalizePath("res://.build-cache"):System.IO.Path.GetFullPath(outputArg["--capture-dir=".Length..]);
         System.IO.Directory.CreateDirectory(directory);
         var path=System.IO.Path.Combine(directory,name+".png");
         if(image.SavePng(path)!=Error.Ok)throw new Exception($"Could not save effect capture {name}");

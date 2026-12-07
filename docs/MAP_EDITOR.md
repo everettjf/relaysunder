@@ -50,6 +50,8 @@
 
 完整 `--self-test` 包含 `MapEditorTests`。仓库开发构建的 `--ra2-compatibility-audit` 校验[六张兼容样图](../tests/fixtures/ra2-import/README.md)，输出源坐标对照、转换结果和跨河回放。原生 `--map-editor-audit --capture-dir=.build-cache/map-editor-captures` 检查画布、导入、文件保存、试玩和返回草稿，并输出双语截图。
 
+在已导出的本地预览包中运行原生审计时，把 `RA7_MAP_EDITOR_RA2_FIXTURE` 设为仓库内 `tests/fixtures/ra2-import/yr-river-high` 的绝对路径，即可一并测试导入。审计把测试草稿放在系统临时目录。给输出参数传入绝对路径可把截图保存到指定目录。
+
 ## AI 辅助创作
 
 点击工具栏 **AI 助手**，配置服务地址与模型，可读取模型列表或直接填写模型名称：

@@ -1,6 +1,7 @@
 // MapEditorAudit.cs — 原生编辑器布局、画布手势、试玩返回和双语截图审计。
 // 学习顺序：MapEditorView.cs → MapEditorCanvas.cs → StartupDiagnostics.cs。
-// 使用方式：--map-editor-audit，需要原生渲染窗口；只写 .build-cache，不覆盖用户地图草稿。
+// 使用方式：--map-editor-audit 需要原生窗口。测试草稿写入临时目录，截图可用 --capture-dir 指定。
+// 测试已打包的应用时，RA7_MAP_EDITOR_RA2_FIXTURE 可指定仓库内 yr-river-high 夹具目录。
 using Godot;
 using System;
 using System.IO;
@@ -13,6 +14,7 @@ public partial class Main
     {
         try
         {
+            string auditDirectory=Directory.CreateTempSubdirectory("ra7-map-editor-audit-").FullName;
             pauseWhenUnfocused=false;terrainComparisonCapture=true;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             async Task Settle()
@@ -21,8 +23,13 @@ public partial class Main
             }
             void Press(string text)=>Descendants(mapEditor!).OfType<Button>().First(b=>b.Text==Loc.T(text)).EmitSignal(BaseButton.SignalName.Pressed);
             void Check(bool value,string message){if(!value)throw new Exception(message);GD.Print("MAP_EDITOR_CHECK "+message);}
+            void Capture(Viewport viewport,string name)
+            {
+                using var image=viewport.GetTexture().GetImage();
+                SaveEffectShot(image,name,auditDirectory);
+            }
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1440,900));await Settle();
-            Loc.SetLanguage(GameLanguage.English);ShowMapEditor();mapEditor!.StorageDirectory=System.IO.Path.GetFullPath(".build-cache/map-editor-audit");
+            Loc.SetLanguage(GameLanguage.English);ShowMapEditor();mapEditor!.StorageDirectory=auditDirectory;
             await Settle();Press("New");await Settle();
             var editor=mapEditor;var canvas=editor.Canvas;
             canvas.Brush=MapBrush.Water;canvas.Rectangle=true;
@@ -37,12 +44,12 @@ public partial class Main
             editor.Session.Paint(new(46,44),new(49,47),MapBrush.Erase,1,0,MapSymmetry.None,true);editor.Session.Commit();
             Press("Validate");Check(!MapPlayability.Check(editor.Session.Export()).Any(i=>i.Error),"two-crossing river map can launch");
             await Settle();Check(editor.GetGlobalRect().End.X<=ScreenSize.X+1&&editor.GetGlobalRect().End.Y<=ScreenSize.Y+1,"editor fits initial native viewport");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-en");
+            Capture(GetViewport(),"map-editor-en");
             var warnings=MapPlayability.Check(editor.Session.Export());
             var warningList=Descendants(editor).OfType<ItemList>().Single();
             warningList.Select(1);warningList.EmitSignal(ItemList.SignalName.ItemSelected,1);await Settle();
             Check(Descendants(editor).OfType<Label>().Any(l=>l.Text==warnings[1].Message),"selected validation issue shows full guidance");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-issue-detail");
+            Capture(GetViewport(),"map-editor-issue-detail");
             string mapFile=System.IO.Path.Combine(editor.StorageDirectory!,"river-crossings.orbmap");
             Press("Save");await Settle();
             var picker=editor.GetChildren().OfType<FileDialog>().Single();
@@ -57,14 +64,15 @@ public partial class Main
             Check(CustomMapStore.Digest(editor.Session.Export())==savedDigest,"file picker reloads saved terrain");
             var before=CustomMapStore.Digest(editor.Session.Export());Press("Test map");await Settle();
             Check(running&&!editor.Visible&&sim.CaptureCustomMap()!=null,"test launches isolated custom battle");
-            paused=true;SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-test-battle");
+            paused=true;Capture(GetViewport(),"map-editor-test-battle");
             battle.Commands.Execute(new SurrenderCommand(0),out _);
             ShowMenu();await Settle();
             Check(editor.Visible&&CustomMapStore.Digest(editor.Session.Export())==before,"return preserves editor document");
             const string riverFixture="tests/fixtures/ra2-import/yr-river-high";
-            string fixture=ProjectSettings.GlobalizePath("res://"+riverFixture);
-            if(!Directory.Exists(fixture))
-                fixture=Path.GetFullPath(riverFixture);
+            string fixtureOverride=OS.GetEnvironment("RA7_MAP_EDITOR_RA2_FIXTURE");
+            string fixture=string.IsNullOrEmpty(fixtureOverride)?ProjectSettings.GlobalizePath("res://"+riverFixture):fixtureOverride;
+            if(!string.IsNullOrEmpty(fixtureOverride)&&!Directory.Exists(fixture))
+                throw new DirectoryNotFoundException("RA7_MAP_EDITOR_RA2_FIXTURE does not point to the river fixture.");
             if(Directory.Exists(fixture))
             {
                 string source=Path.Combine(fixture,"battlefield.yrm");
@@ -75,7 +83,7 @@ public partial class Main
                 picker.EmitSignal(FileDialog.SignalName.FilesSelected,selected);await Settle();
                 Check(editor.Session.Dirty&&editor.Session.Document.Definition is { Water.Length:>0,AuthoredBridges.Length:1 },
                     "RA2 import opens an unsaved playable draft with a river and an authored bridge");
-                SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-ra2-import");
+                Capture(GetViewport(),"map-editor-ra2-import");
                 string importedMap=Path.Combine(editor.StorageDirectory!,"converted-skirmish.orbmap");
                 string originalIni=File.ReadAllText(source);
                 Press("Save");await Settle();
@@ -97,14 +105,14 @@ public partial class Main
                 camera.Offset+=battleCenter-Project(crossing);
                 ClampBattleCamera();
                 await Settle();
-                SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-ra2-battle");
+                Capture(GetViewport(),"map-editor-ra2-battle");
                 battle.Commands.Execute(new SurrenderCommand(0),out _);
                 ShowMenu();await Settle();
             }
-            else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED run from the repository to include the imported bridge fixture");
+            else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED set RA7_MAP_EDITOR_RA2_FIXTURE to include the imported bridge fixture");
             DisplayServer.WindowSetSize(new(1280,720));await Settle();
             Check(editor.Size.X<=ScreenSize.X+1&&editor.Size.Y<=ScreenSize.Y+1,"editor fits 1280 by 720");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-small");
+            Capture(GetViewport(),"map-editor-small");
             var aiHash=editor.Session.Document.ContentHash();
             var fake=new MapAiTests.FakeClient();editor.AiClientFactory=(_,_)=>fake;
             Press("AI assistant");await Settle();
@@ -112,17 +120,17 @@ public partial class Main
             Descendants(aiWindow).OfType<TextEdit>().First(t=>t.Editable).Text="Create twin lakes";
             Press("Generate proposal");fake.Completion.SetResult(MapAiTests.Reply);await Settle();
             Check(editor.Session.Document.ContentHash()==aiHash,"AI preview preserves original");
-            SaveEffectShot(aiWindow.GetViewport().GetTexture().GetImage(),"map-editor-ai-en");
+            Capture(aiWindow.GetViewport(),"map-editor-ai-en");
             Check(!Descendants(aiWindow).OfType<Button>().First(b=>b.Text==Loc.T("Apply proposal")).Disabled,"valid AI proposal enables apply");
             Press("Apply proposal");Check(editor.Session.Document.ContentHash()!=aiHash,"AI apply changes map");
             aiWindow.EmitSignal(Window.SignalName.CloseRequested);Press("Undo");Check(editor.Session.Document.ContentHash()==aiHash,"AI application is one undo step");
             editor.Hide();ui.RemoveChild(editor);editor.QueueFree();mapEditor=null;
-            Loc.SetLanguage(GameLanguage.SimplifiedChinese);ShowMapEditor();mapEditor!.StorageDirectory=System.IO.Path.GetFullPath(".build-cache/map-editor-audit");await Settle();
+            Loc.SetLanguage(GameLanguage.SimplifiedChinese);ShowMapEditor();mapEditor!.StorageDirectory=auditDirectory;await Settle();
             Check(mapEditor.Size.Y<=ScreenSize.Y+1,"Chinese editor fits 720p");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-zh");
+            Capture(GetViewport(),"map-editor-zh");
             Press("AI assistant");await Settle();
             var chineseAi=mapEditor.GetChildren().OfType<Window>().Single(w=>w.Title==Loc.T("AI map assistant"));
-            SaveEffectShot(chineseAi.GetViewport().GetTexture().GetImage(),"map-editor-ai-zh");
+            Capture(chineseAi.GetViewport(),"map-editor-ai-zh");
             GD.Print("MAP_EDITOR_AUDIT_OK");GetTree().Quit();
         }
         catch(Exception e){GD.PrintErr("MAP_EDITOR_AUDIT_FAILED "+e);GetTree().Quit(1);}
