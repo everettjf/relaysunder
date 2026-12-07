@@ -249,11 +249,37 @@ public sealed partial class Simulation
             if(crowdBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))nearbyTraffic.AddRange(bucket);
     }
     private static readonly float[] TrafficAngles={MathF.PI/6,-MathF.PI/6,MathF.PI/3,-MathF.PI/3,MathF.PI/2,-MathF.PI/2};
-    private Vector2 TrafficStep(Unit unit,Vector2 desired)
+    private Vector2 TrafficStep(Unit unit,Vector2 desired,out bool following)
     {
+        following=false;
         if(!VehicleFootprints||!SolidVehicle(unit))return desired;
         FindTrafficNeighbors(unit,2);
         var step=desired-unit.Position;
+        bool groundRecovery=Rules.GroundTraffic&&!unit.Seaborne;
+        if(groundRecovery)
+        {
+            float length=step.Length();
+            if(length<.0001f)return desired;
+            var heading=step/length;
+            float available=length;
+            foreach(var front in nearbyTraffic)
+            {
+                if(front==unit||front.Team!=unit.Team||!front.Ready||front.Building||!SolidVehicle(front)||front.Seaborne||
+                    front.Path.Count==0||heading.Dot((front.Path[0]-front.Position).Normalized())<.65f)continue;
+                var relative=front.Position-unit.Position;
+                float ahead=relative.Dot(heading),side=relative.Cross(heading);
+                float gap=BaseBodyRadius(unit)+BaseBodyRadius(front);
+                if(ahead<=0||side*side>=gap*gap)continue;
+                available=Math.Min(available,Math.Max(0,ahead-MathF.Sqrt(gap*gap-side*side)));
+            }
+            // Follow the leader's line inside the lane. Waiting for space leaves the existing route intact.
+            following=available<length;
+            if(following)
+            {
+                step=heading*available;
+                desired=unit.Position+step;
+            }
+        }
         bool Clear(Vector2 point)
         {
             if(!CanMoveTo(unit,point))return false;
@@ -270,6 +296,7 @@ public sealed partial class Simulation
             return true;
         }
         if(Clear(desired))return desired;
+        if(following)return unit.Position;
         // Recovery v1: ask the actual parked blocker to make room before trying
         // tangential steering. Otherwise a barely legal sideways step can repeat
         // forever and the idle hull never receives a yield request.
@@ -303,33 +330,36 @@ public sealed partial class Simulation
             float ahead=(other.Position-mover.Position).Normalized().Dot(heading);
             if(ahead>best||ahead==best&&blocker!=null&&other.Id<blocker.Id){best=ahead;blocker=other;}
         }
-        foreach(var other in blocker==null?Array.Empty<Unit>():new[]{blocker})
+        if(blocker is {} parked)
         {
-            if(other.Team!=mover.Team)continue;
-            if(other.Path.Count>0||PathPending(other)||other.Target>=0||other.Deployed>0||other.CurrentAction is not UnitAction.Hold)continue;
-            var offset=other.Position-mover.Position;
+            if(!CanYield(parked,mover.Team))return;
+            var offset=parked.Position-mover.Position;
             float side=heading.Cross(offset)>=0?1:-1;
             var aside=new Vector2(-heading.Y,heading.X)*side;
             float amount=Math.Max(step.Length(),.03f);
             if(Rules.SurfaceRecovery)
             {
                 int budget=18;
-                if(TryYieldChain(other,mover,heading,amount,0,ref budget))return;
-                continue;
+                TryYieldChain(parked,mover,heading,amount,0,ref budget);
+                return;
             }
-            var next=other.Position+(aside*.8f+heading*.2f).Normalized()*amount;
-            if(!CanMoveTo(other,next)){next=other.Position-aside*amount;if(!CanMoveTo(other,next))continue;}
-            other.Position=next;
-            return;
+            var next=parked.Position+(aside*.8f+heading*.2f).Normalized()*amount;
+            if(!CanMoveTo(parked,next)){next=parked.Position-aside*amount;if(!CanMoveTo(parked,next))return;}
+            parked.Position=next;
         }
     }
+    private bool CanYield(Unit unit,int team)=>unit.Team==team&&!unit.Guarding&&unit.Path.Count==0&&!PathPending(unit)&&
+        unit.Target<0&&(unit.Deployed<=0||Rules.GroundTraffic&&!unit.Seaborne&&unit.Cooldown<=0)&&(unit.CurrentAction==UnitAction.Hold||
+            Rules.GroundTraffic&&unit.Source=="Rally"&&unit.CurrentAction==UnitAction.Move&&ReachedMovementDestination(unit));
     // Per-call scratch only: positions are the sole durable result. No new
     // timer/queue state is needed in snapshots, and recursion never crosses threads.
     private readonly int[] yieldChain=new int[7];
+    private readonly List<(Unit Unit,Vector2 Position)> yieldDisplaced=new();
     private bool TryYieldChain(Unit subject,Unit pusher,Vector2 heading,float amount,int depth,ref int budget)
     {
-        if(depth>=yieldChain.Length||budget--<=0||subject.Team!=pusher.Team||subject.Path.Count>0||PathPending(subject)||
-            subject.Target>=0||subject.Deployed>0||subject.Guarding||subject.CurrentAction!=UnitAction.Hold)return false;
+        if(depth>=yieldChain.Length||budget--<=0||!CanYield(subject,pusher.Team))return false;
+        bool transactional=Rules.GroundTraffic;
+        if(transactional&&depth==0)yieldDisplaced.Clear();
         for(int i=0;i<depth;i++)if(yieldChain[i]==subject.Id)return false;
         yieldChain[depth]=subject.Id;
         var offset=subject.Position-pusher.Position;
@@ -340,6 +370,7 @@ public sealed partial class Simulation
             var direction=choice==0?(aside*.8f+heading*.2f).Normalized():choice==1?-aside:heading;
             var candidate=subject.Position+direction*amount;
             if(!CanMoveTo(subject,candidate))continue;
+            int checkpoint=yieldDisplaced.Count;
             bool clear=false;
             for(int attempt=0;attempt<3;attempt++)
             {
@@ -354,7 +385,24 @@ public sealed partial class Simulation
                 if(blocker==null){clear=true;break;}
                 if(!TryYieldChain(blocker,subject,direction,amount,depth+1,ref budget))break;
             }
-            if(clear){subject.Position=candidate;return true;}
+            if(clear)
+            {
+                if(transactional)yieldDisplaced.Add((subject,subject.Position));
+                subject.Position=candidate;
+                if(transactional&&depth==0)
+                    foreach(var (unit,_) in yieldDisplaced)
+                    {
+                        if(unit.Kind is Kind.Artillery or Kind.Atlas)unit.Deployed=0;
+                        if(StationaryArmorEnabled)unit.BraceTimer=0;
+                    }
+                return true;
+            }
+            for(int i=yieldDisplaced.Count-1;transactional&&i>=checkpoint;i--)
+            {
+                var (unit,position)=yieldDisplaced[i];
+                unit.Position=position;
+                yieldDisplaced.RemoveAt(i);
+            }
         }
         return false;
     }
@@ -394,7 +442,9 @@ public sealed partial class Simulation
         for(int j=first;j<candidates.Count;j++)
         {
             var b=candidates[j];if(b.Id<=a.Id)continue;if(a.Layer!=b.Layer||VehicleFootprints&&a.Seaborne!=b.Seaborne)continue;bool solid=VehicleFootprints&&SolidVehicle(a)&&SolidVehicle(b);if(pass>0&&!solid)continue;
-            bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0))&&!(harvesterRightOfWay&&(HarvesterPassing(a,b)||HarvesterPassing(b,a)));
+            bool soft=!solid&&bodySpacing&&!a.Airborne&&!(a.Kind==Kind.Harvester&&b.Kind==Kind.Harvester&&(a.Path.Count>0||b.Path.Count>0))&&
+                !(harvesterRightOfWay&&(HarvesterPassing(a,b)||HarvesterPassing(b,a)))&&
+                !(Rules.GroundTraffic&&(InfantryPassing(a,b)||InfantryPassing(b,a)));
             // Revision 34 spreads vehicles only once both have stopped (parked, holding or firing in place): units on
             // the move keep the base spacing, so convoys still file through ramps and two-cell lanes as before.
             float spacing=solid?RestingBodyRadius(a,b)+RestingBodyRadius(b,a):soft?SoftSpacing(a,b):.7f;var offset=a.Position-b.Position;float distance=offset.Length();
@@ -469,5 +519,9 @@ public sealed partial class Simulation
     // the 0.7 cells every world had before soft spacing, squeezes past and is spaced again once it stops.
     private bool HarvesterPassing(Unit harvester,Unit hull)=>harvester.Kind==Kind.Harvester&&harvester.Path.Count>0&&
         SolidVehicle(hull)&&hull.Path.Count==0&&!AreHostile(harvester.Team,hull.Team);
+    // A soldier using the open shoulder of a lane needs clearance to pass the same parked hull it can walk past
+    // on a wider approach. Keep the ordinary floor separation until the soldier's route is finished.
+    private bool InfantryPassing(Unit soldier,Unit hull)=>Content.IsInfantry(soldier.Kind)&&soldier.Path.Count>0&&
+        SolidVehicle(hull)&&hull.Path.Count==0&&hull.Team==soldier.Team;
     private static int SoftYieldOrder(Unit unit)=>SolidVehicle(unit)?2:unit.Kind==Kind.Harvester?1:0;
 }

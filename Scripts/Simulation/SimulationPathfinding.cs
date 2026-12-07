@@ -86,6 +86,11 @@ public sealed partial class Simulation
     // measured from the order it will actually be served, not from a request that was replaced.
     private readonly Dictionary<int,(int X,int Y,float At)> pendingRepathGoals=new();
     private int repathBudget=MaxRepathsPerTick;
+#if DIAGNOSTICS
+    // Paired audit only. Count the actual search work and stop at the next request boundary,
+    // without splitting a path or changing FIFO precedence.
+    internal int RepathExpansionLimit;
+#endif
     public int PendingRepaths=>pendingRepathOrder.Count;
     public long RepathTicks;public long RepathComputations;
     public long DrainSuperseded,DrainGone,DrainAlready,DrainGoalChanged;
@@ -459,7 +464,8 @@ public sealed partial class Simulation
             // Revision 24: a slot that parked hulls have closed off is not worth circling for. Within a couple of
             // tiles the unit settles as close as it can get, as the classic games do, instead of re-planning an
             // empty route every refresh while the rest of its group waits in formation.
-            if(Rules.ResponsiveMovement&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)>.6f&&u.Position.DistanceTo(u.Goal)<=SettleDistance+2)
+            if(Rules.ResponsiveMovement&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)>.6f&&u.Position.DistanceTo(u.Goal)<=SettleDistance+2&&
+                (!Rules.GroundTraffic||u.Source!="Player"||u.FormationAnchor.HasValue||ParkedFriendBesideGoal(u)))
             {
                 var near=FindPath(u.Position,u.Goal,partial:true,traffic:u);
                 var end=near.Count>0?near[^1]:u.Position;
@@ -483,6 +489,9 @@ public sealed partial class Simulation
     {
         RepathTicks++;
         repathBudget=TickRepathBudget();
+#if DIAGNOSTICS
+        long expansionsAtStart=PathExpansions+HpaAbstractExpansions;
+#endif
         while(pendingRepathOrder.Count>0&&repathBudget>0)
         {
             repathBudget--;
@@ -497,6 +506,10 @@ public sealed partial class Simulation
             if(cell.X!=goal.X||cell.Y!=goal.Y){DrainGoalChanged++;continue;}
             ComputePath(unit);
             RecordPathWait(Time-goal.At);
+#if DIAGNOSTICS
+            if(RepathExpansionLimit>0&&PathExpansions+HpaAbstractExpansions-expansionsAtStart>=RepathExpansionLimit)
+                repathBudget=0;
+#endif
         }
     }
 }

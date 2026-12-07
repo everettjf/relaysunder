@@ -211,7 +211,8 @@ public sealed partial class Simulation
     private void Harvest(Unit u,float dt)
     {
         var ore=Ores.FirstOrDefault(o=>o.Id==u.Target&&o.Amount>0&&IsExplored(u.Team,o.Position)&&InHarvestArea(u,o.Position));
-        if(u.Cargo<160&&Time>=u.RepathAt)
+        bool HasRouteTo(Vector2 goal)=>Rules.GroundTraffic&&u.Goal==goal&&(u.Path.Count>0||PathPending(u));
+        if(u.Cargo<160&&Time>=u.RepathAt&&(ore==null||!HasRouteTo(ore.Position)))
         {
             if(ore!=null&&!CanReachOre(u,ore))ore=null;
             ore??=PreferredOre(u);
@@ -224,15 +225,23 @@ public sealed partial class Simulation
         if(u.Cargo>=160||ore==null)
         {
             if(refinery==null){u.Reason="Cargo full / build a refinery";u.Path.Clear();return;}
-            if(u.Position.DistanceTo(refinery.Position)<1.6f+StructureReach(refinery)){int delivered=(int)MathF.Round(u.Cargo*IncomeScale(u.Team));Teams[u.Team].Credits+=delivered;Teams[u.Team].Earned+=delivered;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";}
-            else if(Time>=u.RepathAt)
+            if(u.Position.DistanceTo(refinery.Position)<1.6f+StructureReach(refinery))
+            {
+                int delivered=(int)MathF.Round(u.Cargo*IncomeScale(u.Team));
+                Teams[u.Team].Credits+=delivered;Teams[u.Team].Earned+=delivered;if(u.Cargo>0)u.LastVisualDeliveryAt=Time;u.Cargo=0;u.Reason="Cargo delivered";
+                if(Rules.GroundTraffic&&ore!=null&&ore.Amount>0)Destination(u,ore.Position);
+            }
+            else if(Time>=u.RepathAt&&!HasRouteTo(refinery.Position))
             {
                 // A nearby refinery may be enclosed. Choose a reachable service
                 // approach only when replanning, not once per simulation frame.
                 var reachable=Units.Where(b=>b.Team==u.Team&&b.Kind==Kind.Refinery&&b.Ready)
                     .OrderBy(b=>b.Position.DistanceSquaredTo(u.Position))
                     .FirstOrDefault(b=>Approach(b.Position,u.Position).DistanceTo(b.Position)<1.6f+StructureReach(b));
-                if(reachable!=null)Destination(u,reachable.Position);
+                if(reachable!=null)
+                {
+                    if(!HasRouteTo(reachable.Position))Destination(u,reachable.Position);
+                }
                 else {u.Path.Clear();u.Reason="No reachable refinery / clear a delivery route";u.RepathAt=Time+1.2f;}
             }
         }
@@ -240,7 +249,7 @@ public sealed partial class Simulation
         {
             if(u.Position.DistanceTo(ore.Position)<1.2f)
             {u.Path.Clear();if(u.Cooldown<=0){int take=Math.Min(40,Math.Min(160-u.Cargo,ore.Amount));u.Cargo+=take;ore.Amount-=take;if(take>0)u.LastVisualHarvestAt=Time;u.Cooldown=Content.MiningBatchSeconds;u.Reason="Extracting ore";}}
-            else if(Time>=u.RepathAt)Destination(u,ore.Position);
+            else if(Time>=u.RepathAt&&!HasRouteTo(ore.Position))Destination(u,ore.Position);
         }
     }
     // Reserve separate reachable parking slots for new ground vehicles. Stable ordering
@@ -265,6 +274,7 @@ public sealed partial class Simulation
         return born.Position; // No legal space: settle at the exit instead of forcing an overlap.
     }
     private readonly List<Unit> economyStructures=new();
+    private static readonly Vector2[] ProductionExitDirections={Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up};
     private void EconomyTick(float dt)
     {
         AdvanceStructureLanes(dt);
@@ -281,8 +291,26 @@ public sealed partial class Simulation
             if(b.ProductionHeld&&Rules.ProductionHold)continue;
             var job=b.Queue[0];job.Remaining=Math.Max(0,job.Remaining-(FastProduction&&b.Team==LocalHumanOwner&&BuildingEfficiency(b)>0?job.Remaining:dt*BuildingEfficiency(b)));
             if(job.Remaining>0||BuildingEfficiency(b)<=0)continue;
-            var exits=new[]{Vector2.Right,Vector2.Down,Vector2.Left,Vector2.Up}.Select(d=>b.Position+d*(1.2f+StructureReach(b.Kind,d))).Where(p=>(Content.IsShip(job.Kind)?SeaWalkable(Cell(p)):Content.Get(job.Kind).Layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p)))&&!Units.Any(u=>u.Alive&&!u.Building&&u.Layer==Content.Get(job.Kind).Layer&&u.Position.DistanceTo(p)<(Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas? .85f+BodyRadius(u):.5f))).ToArray();
-            if(exits.Length==0)continue;
+            var layer=Content.Get(job.Kind).Layer;
+            bool wideExit=Rules.ProductionSpacing&&job.Kind is Kind.Tank or Kind.PrismTank or Kind.Artillery or Kind.Atlas;
+            bool OccupiesExit(Unit unit,Vector2 p)=>unit.Alive&&!unit.Building&&unit.Layer==layer&&
+                unit.Position.DistanceTo(p)<(wideExit?.85f+BodyRadius(unit):.5f);
+            var legalExits=ProductionExitDirections.Select(d=>b.Position+d*(1.2f+StructureReach(b.Kind,d)))
+                .Where(p=>Content.IsShip(job.Kind)?SeaWalkable(Cell(p)):layer==CombatLayer.Air?InAirBounds(p):Walkable(Cell(p))).ToArray();
+            var exits=legalExits.Where(p=>!Units.Any(u=>OccupiesExit(u,p))).ToArray();
+            if(exits.Length==0)
+            {
+                if(Rules.GroundTraffic&&b.Kind==Kind.Factory&&wideExit)
+                    foreach(var exit in legalExits.OrderBy(p=>p.DistanceSquaredTo(b.Rally)).ThenBy(p=>p.Y))
+                    {
+                        var blocker=Units.FirstOrDefault(u=>OccupiesExit(u,exit));
+                        if(blocker==null||!SolidVehicle(blocker)||!CanYield(blocker,b.Team))continue;
+                        RebuildCrowdBuckets();
+                        int budget=18;
+                        if(TryYieldChain(blocker,b,(exit-b.Position).Normalized(),dt*2,0,ref budget))break;
+                    }
+                continue;
+            }
             // Choose the exit nearest the rally instead of a fixed compass order. A fixed Right-first
             // order sent both owners' units east, which is one owner's front and the other's back, so
             // the rule was not the same rule under the map mirror that relates two spawn slots.

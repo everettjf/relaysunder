@@ -1236,9 +1236,10 @@ public sealed partial class Simulation
     }
     private bool ParkedFriendBesideGoal(Unit u)
     {
+        bool exact=Rules.GroundTraffic&&u.Source=="Player"&&!u.FormationAnchor.HasValue;
         foreach(var other in Units)
             if(other != u && other.Ready && !other.Building && other.Team == u.Team && other.Path.Count == 0 &&
-            other.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)+BodyRadius(other)+.15f:1.5f) &&
+            other.Position.DistanceTo(u.Goal) < (exact?.75f:Rules.SurfaceRecovery?BodyRadius(u)+BodyRadius(other)+.15f:1.5f) &&
             (!Rules.SurfaceRecovery||other.Position.DistanceTo(u.Position)<BodyRadius(u)+BodyRadius(other)+.25f))return true;
         return false;
     }
@@ -1288,6 +1289,7 @@ public sealed partial class Simulation
         if (Rules.ResponsiveMovement && VehicleFootprints && SolidVehicle(u) && u.Source == "Player" && u.CurrentAction == UnitAction.Move &&
             u.Orders.Count == 0 && (u.Path.Count > 0 || PathPending(u)) && u.Position.DistanceTo(u.Goal) < (Rules.SurfaceRecovery?BodyRadius(u)*2:1.1f) &&
             (!Rules.SurfaceRecovery||PathStepClear(u.Position,u.Goal,u.Seaborne)) &&
+            (!Rules.GroundTraffic||u.FormationAnchor.HasValue||ParkedFriendBesideGoal(u)) &&
             TouchingFriendlyHull(u))
         {
             u.Goal = u.Position;
@@ -1316,7 +1318,7 @@ public sealed partial class Simulation
         // the rules that watch for a settled group would never see one.
         if (u.Path.Count == 0 && !PathPending(u) && Time >= u.RepathAt && u.Position.DistanceTo(u.Goal) > .6f && u.CurrentAction is UnitAction.Move or UnitAction.Advance or UnitAction.Retreat or UnitAction.Capture)
             RequestPath(u);
-        if (BodyAwareRoute(u) && SolidVehicle(u) &&
+        if ((!Rules.GroundTraffic || u.Seaborne) && BodyAwareRoute(u) && SolidVehicle(u) &&
             u.Path.Count > 0 && Time >= u.RepathAt && !PathPending(u))
             RequestPath(u, refresh: true);
         // A vehicle with nowhere to go has stopped: the next drive starts from a standstill.
@@ -1368,11 +1370,11 @@ public sealed partial class Simulation
                 RequestPath(u);
                 return;
             }
-            var p = TrafficStep(u, intended);
+            var p = TrafficStep(u, intended, out bool following);
             if(Rules.LocalCounterattack&&u.Source=="Alert"&&u.AlertUntil>0&&
                 p.DistanceTo(u.AlertOrigin)>Math.Max(CounterattackRadius,u.Position.DistanceTo(u.AlertOrigin)))
                 p=u.Position;
-            if (BodyAwareRoute(u) && SolidVehicle(u) &&
+            if (!following && BodyAwareRoute(u) && SolidVehicle(u) &&
                 p.DistanceSquaredTo(u.Position) < .000001f && Time >= u.RepathAt && !PathPending(u))
             { RequestPath(u, refresh: true); return; }
             if (u.Kind == Kind.PrismTank && p.DistanceSquaredTo(u.Position) > .000001f)
@@ -1393,7 +1395,10 @@ public sealed partial class Simulation
             // Surface steering may pass an intermediate node within its cell,
             // instead of forcing opposing vehicles through the exact same point.
             // Final destinations and aircraft retain their precise arrival tolerance.
-            float waypointTolerance = BodyAwareRoute(u) && SolidVehicle(u) ? Rules.SurfaceRecovery&&u.Path.Count>1?.6f:.08f : u.Path.Count > 1 && !u.Airborne ? (VehicleFootprints ? Math.Max(.42f, BodyRadius(u) * 2.25f) : .42f) : .08f;
+            float waypointTolerance = BodyAwareRoute(u) && SolidVehicle(u) ?
+                Rules.SurfaceRecovery&&u.Path.Count>1?(Rules.GroundTraffic?.95f:.6f):.08f :
+                u.Path.Count>1&&!u.Airborne?(Rules.GroundTraffic&&!u.Seaborne?.95f:
+                VehicleFootprints?Math.Max(.42f,BodyRadius(u)*2.25f):.42f):.08f;
             if (u.Position.DistanceTo(u.Path[0]) < waypointTolerance && (!VehicleFootprints || u.Path.Count == 1 || PathStepClear(u.Position, u.Path[1], u.Seaborne)))
                 u.Path.RemoveAt(0);
             // A building can appear on the following segment after this route was planned.

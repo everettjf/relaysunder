@@ -18,6 +18,9 @@ internal readonly record struct RuleCapabilities(int Revision,bool ModernControl
     public bool ShapedFootprints => ShapedFootprintLanes && StructureFootprints;
     // An independently persisted opt-in keeps pre-existing ModernControls replays unchanged.
     public bool SurfaceRecovery => SurfaceMovementRecovery;
+    // Production skirmishes and campaigns share the improved ground traffic. The earlier participant
+    // revision still runs the original recovery fixtures with their historical waypoint and yield rules.
+    public bool GroundTraffic => SurfaceRecovery && (Revision >= 35 || ModernControls);
     // Infantry, harvesters and medics keep most of their body clear of vehicles (see Crowding.SoftSpacing).
     public bool BodySpacing => SoftBodySpacing;
     public bool RadialConstruction => Revision >= 1;

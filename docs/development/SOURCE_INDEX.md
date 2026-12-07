@@ -83,6 +83,7 @@
 | 文件 | 职责 | 阅读入口 |
 | --- | --- | --- |
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
+| [Scripts/Diagnostics/Audits/GroundTrafficAudit.cs](../../Scripts/Diagnostics/Audits/GroundTrafficAudit.cs) | 固定窄道、跨河、采矿和出厂流量，比较通行、寻路等待、模拟耗时与回放 | Run、RunTrips、VerifyBridgeReplay |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则；revision 34 车辆间距 2.1 格（存档、哈希、回放） | Run |
 | [Scripts/Diagnostics/Audits/HandmadeMapAudit.cs](../../Scripts/Diagnostics/Audits/HandmadeMapAudit.cs) | 检查手工地图的对称与公平并导出俯视设计图，可追加电脑对局 | Run、Verify、Dump、Match |

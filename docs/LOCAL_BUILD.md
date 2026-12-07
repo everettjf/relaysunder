@@ -156,3 +156,10 @@ Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed
 Choose **Advanced settings → Configure AI opponent** to watch Jev or experimental local Laya MLX control a faction against the rules AI. Jev needs `JEV_API_KEY` in the environment, as a literal assignment in `~/.zshrc`, or in the session-only password field. For Laya, start `./run-laya-macos.command` on an Apple Silicon Mac before choosing **Laya MLX local**; see [Laya local setup](LAYA_LOCAL.md). The right-hand panel shows decisions and model metrics and collapses from its header.
 
 New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for all seats. Jev defaults to a 200 ms request interval, adjustable to 100/500/1,000 ms, with one request in flight. New resource fields occupy a broad mineral bed with rock clusters and a mine entrance. Click anywhere in the field to assign a harvester. Starting fields favor the perimeter where land access permits; contested fields remain in the interior.
+
+## Ground traffic audit
+
+Use `--ground-traffic-audit` to measure ground traffic on the same 30 Hz scenarios.
+Run `godot --headless --path . res://Scripts/Diagnostics/DiagnosticHost.tscn -- --ground-traffic-audit`.
+Set `RA7_TRAFFIC_BURST_ONLY=1` to isolate the 64-unit route burst and set
+`RA7_TRAFFIC_PATH_EXPANSION_LIMIT` to test a search-work ceiling in the diagnostic build.

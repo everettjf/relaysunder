@@ -1,4 +1,4 @@
-# Orbiraze 0.14.0 预览版 / macOS Preview
+# Orbiraze 0.15.0 预览版 / macOS Preview
 
 > 本文件随试玩包一起分发，打包时复制为压缩包里的 `READ_ME.md`。改动后重新打包；`tools/verify_macos_archive.py`
 > 会检查包内副本与本文件逐字节一致。This file ships in the player archive as `READ_ME.md`.
@@ -56,7 +56,7 @@
 **反馈时请写清楚**（可以直接复制下面的模板），并附上相关的回放文件；卡死或崩溃时附上 `logs` 里最新的日志：
 
 ```text
-游戏版本：0.14.0
+游戏版本：0.15.0
 Mac 型号与系统版本（苹果菜单 → 关于本机）：
 战场 / 人数 / 联盟：
 自己的阵营 / 电脑难度：
@@ -117,7 +117,7 @@ and shows more effects; choose Standard if an older Mac stutters. Mac function k
 Replays are not recorded automatically: press **F6** at the start of a match to record; it saves when you press F6
 again, when the match ends or when you leave it. Replays, saves and logs are in
 `~/Library/Application Support/Godot/app_userdata/Orbiraze/` (`replays/`, `saves/`, `logs/`); in Finder press
-Shift + Cmd + G and paste that path. Please send the game version (0.14.0), your Mac model and macOS version, the
+Shift + Cmd + G and paste that path. Please send the game version (0.15.0), your Mac model and macOS version, the
 battlefield, seats and alliances, your faction and difficulty, what you did, what you expected, what happened, and
 the replay file — plus the newest file in `logs/` after a freeze or crash.
 
