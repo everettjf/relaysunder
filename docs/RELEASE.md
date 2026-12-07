@@ -2,6 +2,19 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS preview 0.15.0 — 2026-12-07
+
+This preview improves following distance, parked friendly vehicle clearance, factory exits and mining routes.
+The six fixed traffic runs include the original 0.14 bridge, and the 64-unit run informed the decision to retain
+the existing search budget. [Traffic measurements](playtests/ground-traffic-0.15.md) ·
+[Release notes](RELEASE_NOTES_0.15.0.md)
+
+The Apple silicon package was built from clean source at `0af166c`. Its ZIP SHA-256 is
+`390ad57b48cd30c83d81c5e40803abff9a25e4a62942e6bdc9751cd9e6ad64d0`.
+The export passed 7,166 standalone checks and verified 168 map previews. The extracted app passed SHA-256 and
+CRC checks, verified the convoy replay's 21 world hashes, and retained a valid ad-hoc signature. Public
+distribution, the full release sweep and human input acceptance remain outside this preview.
+
 ## macOS preview 0.14.0 — 2026-12-07
 
 The first 0.14 milestone preview (`0.14.0-preview.1`) ships as version 0.14.0 for Apple silicon. It imports
