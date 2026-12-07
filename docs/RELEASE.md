@@ -13,7 +13,8 @@ The Apple silicon package came from clean source at `877b7ac`. Its ZIP SHA-256 i
 `df99a39d29287febfdd666969fbe49d4f5bf2012a4720a32fadef1911cb9ebcc`.
 The package passed 7,169 exported self-tests. The independently extracted package passed checksum and CRC checks.
 Its ad-hoc signature verified before and after the native campaign editor audit, and its replay verifier matched
-all 34 world hashes of the shipped regression fixture. The full public distribution gates remain outside this preview.
+all 34 world hashes of the regression fixture stored in the repository. The full public distribution gates remain
+outside this preview.
 
 The native editor exported the original *Supply Run at Elm Crossing* mission and loaded it back with the same
 trigger settings. The bridge checkpoint spawned two infantry. Saving there and loading preserved their IDs,
