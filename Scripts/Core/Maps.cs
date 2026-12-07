@@ -16,9 +16,30 @@ public enum TerrainStyle { Ashen, Basin, Coast, Snow, Desert, Oil, Volcanic, Hig
 // level to the next. Terrain height is walkable terrain, not an obstacle: rocks stay impassable and a
 // level step anywhere else is refused unless a ramp cell joins the two heights.
 public sealed record Plateau(int X,int Y,int Width,int Height,int Level);
+/// <summary>地图作者指定的直线桥，端点是在岸上的地图格，中间各格属于桥面。</summary>
+public sealed record MapBridgeSpan(Vector2I EndA, Vector2I EndB)
+{
+    public const int MaximumDeckLength = 32;
+    public const int MaximumCount = 64;
+
+    public bool IsStraightSpan()
+    {
+        int dx = Math.Abs(EndB.X - EndA.X), dy = Math.Abs(EndB.Y - EndA.Y);
+        return (dx == 0 || dy == 0) && dx + dy is >= 2 and <= MaximumDeckLength + 1;
+    }
+
+    /// <summary>仅用于已通过地图边界和直线跨度校验的桥。两个岸格均不在桥面内。</summary>
+    public IEnumerable<Vector2I> Deck()
+    {
+        var step = new Vector2I(Math.Sign(EndB.X - EndA.X), Math.Sign(EndB.Y - EndA.Y));
+        for (var cell = EndA + step; cell != EndB; cell += step)
+            yield return cell;
+    }
+}
 /// <summary>战场尺寸、起点、矿点和地形等设计数据。</summary>
 public sealed record MapDefinition(string Name,string Description,Vector2I[] Rocks,Vector2[] Ore,string GroundA,string GroundB,Vector2I[]? Water=null,int Width=24,int Height=20,Vector2? PlayerStart=null,Vector2? EnemyStart=null,Vector2? Relay=null,TerrainStyle Style=TerrainStyle.Ashen,
-    Plateau[]? Plateaus=null,Vector2I[]? Ramps=null,Vector2I[]? Wetlands=null,Vector2[]? Spawns=null,LandscapeObject[]? Landscape=null,Vector2[][]? Roads=null,int LayoutRevision=0,int Players=2);
+    Plateau[]? Plateaus=null,Vector2I[]? Ramps=null,Vector2I[]? Wetlands=null,Vector2[]? Spawns=null,LandscapeObject[]? Landscape=null,Vector2[][]? Roads=null,int LayoutRevision=0,int Players=2,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MapBridgeSpan[]? AuthoredBridges=null);
 /// <summary>定义地图目录、地形风格和基础几何，保留历史地图索引。</summary>
 public static class Maps
 {

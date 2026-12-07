@@ -3,6 +3,7 @@
 // 使用方式：--map-editor-audit，需要原生渲染窗口；只写 .build-cache，不覆盖用户地图草稿。
 using Godot;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 namespace SignalFront;
@@ -25,8 +26,8 @@ public partial class Main
             await Settle();Press("New");await Settle();
             var editor=mapEditor;var canvas=editor.Canvas;
             canvas.Brush=MapBrush.Water;canvas.Rectangle=true;
-            float scale=Math.Min(canvas.Size.X/96,canvas.Size.Y/72);var origin=(canvas.Size-new Vector2(96,72)*scale)*.5f;
-            Vector2 P(int x,int y)=>origin+new Vector2(x+.5f,y+.5f)*scale;
+            float canvasScale=Math.Min(canvas.Size.X/96,canvas.Size.Y/72);var origin=(canvas.Size-new Vector2(96,72)*canvasScale)*.5f;
+            Vector2 P(int x,int y)=>origin+new Vector2(x+.5f,y+.5f)*canvasScale;
             canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=P(47,8)});
             canvas._GuiInput(new InputEventMouseMotion{Position=P(48,63)});
             canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=false,Position=P(48,63)});
@@ -60,6 +61,47 @@ public partial class Main
             battle.Commands.Execute(new SurrenderCommand(0),out _);
             ShowMenu();await Settle();
             Check(editor.Visible&&CustomMapStore.Digest(editor.Session.Export())==before,"return preserves editor document");
+            const string riverFixture="tests/fixtures/ra2-import/yr-river-high";
+            string fixture=ProjectSettings.GlobalizePath("res://"+riverFixture);
+            if(!Directory.Exists(fixture))
+                fixture=Path.GetFullPath(riverFixture);
+            if(Directory.Exists(fixture))
+            {
+                string source=Path.Combine(fixture,"battlefield.yrm");
+                string theater=Path.Combine(fixture,"theater.ini");
+                var selected=new[]{source,theater}.Concat(Directory.GetFiles(fixture).Where(RedAlert2MapImport.IsTerrainTileFile)).ToArray();
+                Press("Import Red Alert 2 map");await Settle();
+                Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFiles,"RA2 import opens a map and theater picker");
+                picker.EmitSignal(FileDialog.SignalName.FilesSelected,selected);await Settle();
+                Check(editor.Session.Dirty&&editor.Session.Document.Definition is { Water.Length:>0,AuthoredBridges.Length:1 },
+                    "RA2 import opens an unsaved playable draft with a river and an authored bridge");
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-ra2-import");
+                string importedMap=Path.Combine(editor.StorageDirectory!,"converted-skirmish.orbmap");
+                string originalIni=File.ReadAllText(source);
+                Press("Save");await Settle();
+                Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbiraze destination");
+                picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);
+                Check(CustomMapStore.Read(importedMap).ContentHash()==editor.Session.Document.ContentHash()&&
+                    File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbiraze map and preserves the source");
+                Press("Test map");await Settle();
+                Check(running&&!editor.Visible&&sim.CaptureCustomMap()?.Definition.Name=="RA7 yr-river-high",
+                    "RA2 import launches through the regular editor playtest");
+                Check(sim.Bridges.Count==1,"RA2 playtest places the imported bridge");
+                paused=true;
+                var crossing=sim.Bridges.Single().Center;
+                var center=Simulation.Cell(crossing);
+                for(int x=Math.Max(0,center.X-9);x<=Math.Min(sim.Width-1,center.X+9);x++)
+                    for(int y=Math.Max(0,center.Y-9);y<=Math.Min(sim.Height-1,center.Y+9);y++)
+                        sim.Explored[LocalOwner,x,y]=true;
+                sim.RefreshVision();
+                camera.Offset+=battleCenter-Project(crossing);
+                ClampBattleCamera();
+                await Settle();
+                SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-ra2-battle");
+                battle.Commands.Execute(new SurrenderCommand(0),out _);
+                ShowMenu();await Settle();
+            }
+            else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED run from the repository to include the imported bridge fixture");
             DisplayServer.WindowSetSize(new(1280,720));await Settle();
             Check(editor.Size.X<=ScreenSize.X+1&&editor.Size.Y<=ScreenSize.Y+1,"editor fits 1280 by 720");
             SaveEffectShot(GetViewport().GetTexture().GetImage(),"map-editor-small");

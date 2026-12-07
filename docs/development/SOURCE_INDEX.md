@@ -96,6 +96,7 @@
 | [Scripts/Diagnostics/Audits/MacStoreAudit.cs](../../Scripts/Diagnostics/Audits/MacStoreAudit.cs) | 验证真实沙盒、原生文件授权与模型网络访问 | AuditMacStore |
 | [Scripts/Diagnostics/Tests/MapAiTests.cs](../../Scripts/Diagnostics/Tests/MapAiTests.cs) | AI 地图提案隔离、版本拒绝、取消及双协议传输回归 | Run |
 | [Scripts/Diagnostics/Audits/MapEditorAudit.cs](../../Scripts/Diagnostics/Audits/MapEditorAudit.cs) | 原生编辑手势、试玩返回与双语截图审计 | AuditMapEditor |
+| [Scripts/Diagnostics/Audits/RedAlert2CompatibilityAudit.cs](../../Scripts/Diagnostics/Audits/RedAlert2CompatibilityAudit.cs) | 六张红警 2 兼容夹具、地图通路及跨河对局回放验收 | Run、VerifyMap、VerifyCompleteMatch |
 | [Scripts/Diagnostics/Tests/MapEditorTests.cs](../../Scripts/Diagnostics/Tests/MapEditorTests.cs) | 自定义地图保存、编辑与回放回归 | Run |
 | [Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs](../../Scripts/Diagnostics/Tests/OfficeGarrisonTests.cs) | 验证办公楼容量、进出、战斗、迷雾、存档与回放 | Run |
 | [Scripts/Diagnostics/Audits/AiRecoveryAudit.cs](../../Scripts/Diagnostics/Audits/AiRecoveryAudit.cs) | 审计 AI 单位能否从受阻或失效任务中恢复 | AuditAiRecovery |
@@ -315,6 +316,9 @@
 | [Scripts/Infrastructure/Platform/DistributionPolicy.cs](../../Scripts/Infrastructure/Platform/DistributionPolicy.cs) | 识别商店导出渠道并约束平台能力 | MacAppStore |
 | [Scripts/Infrastructure/Maps/MapAiClient.cs](../../Scripts/Infrastructure/Maps/MapAiClient.cs) | 地图创作专用 Ollama / OpenAI-compatible 传输与无密钥设置 | Complete、Models |
 | [Scripts/Infrastructure/Maps/CustomMapStore.cs](../../Scripts/Infrastructure/Maps/CustomMapStore.cs) | 地图 JSON、内容摘要与原子备份恢复 | Encode、Decode、Write、ReadWithBackup |
+| [Scripts/Infrastructure/Maps/RedAlert2MapImport.cs](../../Scripts/Infrastructure/Maps/RedAlert2MapImport.cs) | 读取红警 2 对战地图与剧场 INI，生成本地地图草稿 | Read、ConvertMap |
+| [Scripts/Infrastructure/Maps/RedAlert2Terrain.cs](../../Scripts/Infrastructure/Maps/RedAlert2Terrain.cs) | 红警 2 剧场索引与地形子图块通行元数据 | ReadTheater、ReadTileHeader |
+| [Scripts/Infrastructure/Maps/WestwoodMapCompression.cs](../../Scripts/Infrastructure/Maps/WestwoodMapCompression.cs) | 有界解码地图的 LZO1X 地形块与 LCW 覆盖物块 | Read、ExpandLzo、ExpandLcw |
 | [Scripts/Infrastructure/Campaign/MissionCatalog.cs](../../Scripts/Infrastructure/Campaign/MissionCatalog.cs) | 读取内置与自定义任务，保存自定义任务与战役进度 | BuiltIn、Custom、SaveCustom、MarkCompleted |
 | [Scripts/Infrastructure/Agents/AgentHttpServer.cs](../../Scripts/Infrastructure/Agents/AgentHttpServer.cs) | 把外部 HTTP 请求排队交给游戏线程，并返回观察与动作回执 | AgentHttpServer、Accept、Handle、Reply |
 | [Scripts/Infrastructure/Models/JevClient.cs](../../Scripts/Infrastructure/Models/JevClient.cs) | 实现 Jev 选择服务的 HTTP 请求、响应和取消 | JevClient、Choose |

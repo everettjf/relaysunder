@@ -16,6 +16,7 @@ public partial class DiagnosticHost : Node
     {
         SetProcess(false);
         GD.Print("DIAGNOSTIC_HOST: standalone logic tests");
+        if(OS.GetCmdlineUserArgs().Contains("--ra2-compatibility-audit")){RedAlert2CompatibilityAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--world-atlas-audit")){WorldAtlasAudit.Run(GetTree());return;}
         if(OS.GetCmdlineUserArgs().Contains("--handmade-map-audit")){HandmadeMapAudit.Run(GetTree());return;}
         _=Tests.Run(GetTree(),OS.GetCmdlineUserArgs().Contains("--live-ollama"));

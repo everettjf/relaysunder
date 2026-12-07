@@ -1,0 +1,422 @@
+{
+  "ra2-open": {
+    "edition": "RA2",
+    "layout": "open",
+    "theater": "TEMPERATE",
+    "map": "battlefield.mpr",
+    "spawns": [
+      [
+        31,
+        45
+      ],
+      [
+        60,
+        45
+      ]
+    ],
+    "ore": [
+      [
+        36,
+        45
+      ],
+      [
+        55,
+        45
+      ]
+    ],
+    "probeStart": [
+      39,
+      52
+    ],
+    "probeEnd": [
+      49,
+      52
+    ],
+    "bridge": null,
+    "shoreWater": [
+      39,
+      53
+    ],
+    "shoreGround": [
+      39,
+      52
+    ],
+    "ramp": null,
+    "nonRamp": null,
+    "rock": [
+      48,
+      61
+    ]
+  },
+  "ra2-snow-ramp": {
+    "edition": "RA2",
+    "layout": "ramp",
+    "theater": "SNOW",
+    "map": "battlefield.mpr",
+    "spawns": [
+      [
+        31,
+        45
+      ],
+      [
+        60,
+        45
+      ],
+      [
+        31,
+        55
+      ],
+      [
+        60,
+        55
+      ]
+    ],
+    "ore": [
+      [
+        36,
+        45
+      ],
+      [
+        55,
+        45
+      ],
+      [
+        36,
+        55
+      ],
+      [
+        55,
+        55
+      ]
+    ],
+    "probeStart": [
+      39,
+      52
+    ],
+    "probeEnd": [
+      49,
+      52
+    ],
+    "bridge": null,
+    "shoreWater": [
+      39,
+      53
+    ],
+    "shoreGround": [
+      39,
+      52
+    ],
+    "ramp": [
+      43,
+      52
+    ],
+    "nonRamp": [
+      43,
+      53
+    ],
+    "rock": [
+      48,
+      61
+    ]
+  },
+  "ra2-urban-low": {
+    "edition": "RA2",
+    "layout": "low",
+    "theater": "URBAN",
+    "map": "battlefield.mpr",
+    "spawns": [
+      [
+        45,
+        31
+      ],
+      [
+        45,
+        60
+      ],
+      [
+        55,
+        31
+      ],
+      [
+        55,
+        60
+      ],
+      [
+        65,
+        31
+      ],
+      [
+        65,
+        60
+      ]
+    ],
+    "ore": [
+      [
+        45,
+        36
+      ],
+      [
+        45,
+        55
+      ],
+      [
+        55,
+        36
+      ],
+      [
+        55,
+        55
+      ],
+      [
+        65,
+        36
+      ],
+      [
+        65,
+        55
+      ]
+    ],
+    "probeStart": [
+      52,
+      39
+    ],
+    "probeEnd": [
+      52,
+      49
+    ],
+    "bridge": [
+      [
+        52,
+        41
+      ],
+      [
+        52,
+        47
+      ]
+    ],
+    "shoreWater": [
+      51,
+      42
+    ],
+    "shoreGround": [
+      51,
+      41
+    ],
+    "ramp": null,
+    "nonRamp": null,
+    "rock": null
+  },
+  "yr-river-high": {
+    "edition": "YR",
+    "layout": "high",
+    "theater": "TEMPERATE",
+    "map": "battlefield.yrm",
+    "spawns": [
+      [
+        31,
+        45
+      ],
+      [
+        60,
+        45
+      ]
+    ],
+    "ore": [
+      [
+        36,
+        45
+      ],
+      [
+        55,
+        45
+      ]
+    ],
+    "probeStart": [
+      39,
+      52
+    ],
+    "probeEnd": [
+      49,
+      52
+    ],
+    "bridge": [
+      [
+        41,
+        52
+      ],
+      [
+        47,
+        52
+      ]
+    ],
+    "shoreWater": [
+      42,
+      51
+    ],
+    "shoreGround": [
+      41,
+      51
+    ],
+    "ramp": null,
+    "nonRamp": null,
+    "rock": null
+  },
+  "yr-desert-ramp": {
+    "edition": "YR",
+    "layout": "ramp",
+    "theater": "DESERT",
+    "map": "battlefield.yrm",
+    "spawns": [
+      [
+        45,
+        31
+      ],
+      [
+        45,
+        60
+      ],
+      [
+        55,
+        31
+      ],
+      [
+        55,
+        60
+      ]
+    ],
+    "ore": [
+      [
+        45,
+        36
+      ],
+      [
+        45,
+        55
+      ],
+      [
+        55,
+        36
+      ],
+      [
+        55,
+        55
+      ]
+    ],
+    "probeStart": [
+      52,
+      39
+    ],
+    "probeEnd": [
+      52,
+      49
+    ],
+    "bridge": null,
+    "shoreWater": [
+      53,
+      39
+    ],
+    "shoreGround": [
+      52,
+      39
+    ],
+    "ramp": [
+      52,
+      43
+    ],
+    "nonRamp": [
+      53,
+      43
+    ],
+    "rock": [
+      61,
+      48
+    ]
+  },
+  "yr-wetlands": {
+    "edition": "YR",
+    "layout": "wood",
+    "theater": "NEWURBAN",
+    "map": "battlefield.yrm",
+    "spawns": [
+      [
+        45,
+        31
+      ],
+      [
+        45,
+        60
+      ],
+      [
+        55,
+        31
+      ],
+      [
+        55,
+        60
+      ],
+      [
+        65,
+        31
+      ],
+      [
+        65,
+        60
+      ]
+    ],
+    "ore": [
+      [
+        45,
+        36
+      ],
+      [
+        45,
+        55
+      ],
+      [
+        55,
+        36
+      ],
+      [
+        55,
+        55
+      ],
+      [
+        65,
+        36
+      ],
+      [
+        65,
+        55
+      ]
+    ],
+    "probeStart": [
+      52,
+      39
+    ],
+    "probeEnd": [
+      52,
+      49
+    ],
+    "bridge": [
+      [
+        52,
+        41
+      ],
+      [
+        52,
+        47
+      ]
+    ],
+    "shoreWater": [
+      51,
+      42
+    ],
+    "shoreGround": [
+      51,
+      41
+    ],
+    "ramp": null,
+    "nonRamp": null,
+    "rock": null
+  }
+}

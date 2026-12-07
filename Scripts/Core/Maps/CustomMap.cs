@@ -3,6 +3,7 @@
 // 使用方式：跨编辑、试玩和快照边界必须 DeepCopy；结构合法的草稿仍需试玩校验。
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -18,7 +19,8 @@ public sealed record CustomMap(int FormatVersion, string Id, MapDefinition Defin
         Rocks = m.Rocks.ToArray(), Ore = m.Ore.ToArray(), Water = m.Water?.ToArray(),
         Plateaus = m.Plateaus?.ToArray(), Ramps = m.Ramps?.ToArray(), Wetlands = m.Wetlands?.ToArray(),
         Spawns = m.Spawns?.ToArray(), Landscape = m.Landscape?.ToArray(),
-        Roads = m.Roads?.Select(r => r.ToArray()).ToArray()
+        Roads = m.Roads?.Select(r => r.ToArray()).ToArray(),
+        AuthoredBridges = m.AuthoredBridges?.ToArray()
     };
 
     public static CustomMap FromTemplate(MapDefinition map)
@@ -60,6 +62,16 @@ public sealed record CustomMap(int FormatVersion, string Id, MapDefinition Defin
         foreach (var p in m.Plateaus ?? Array.Empty<Plateau>()) { Mix(p.X); Mix(p.Y); Mix(p.Width); Mix(p.Height); Mix(p.Level); } Mix(-4);
         foreach (var o in m.Landscape ?? Array.Empty<LandscapeObject>()) { Mix((int)o.Kind); Point(o.Position); Mix(o.Footprint.X); Mix(o.Footprint.Y); Mix(o.Height); Mix(o.Variant); } Mix(-5);
         foreach (var road in m.Roads ?? Array.Empty<Vector2[]>()) { Mix(road.Length); foreach (var p in road) Point(p); }
+        if (m.AuthoredBridges is {} bridges)
+        {
+            Mix(-6);
+            Mix(bridges.Length);
+            foreach (var bridge in bridges)
+            {
+                Mix(bridge.EndA.X); Mix(bridge.EndA.Y);
+                Mix(bridge.EndB.X); Mix(bridge.EndB.Y);
+            }
+        }
         return hash;
     }
 
@@ -86,5 +98,16 @@ public sealed record CustomMap(int FormatVersion, string Id, MapDefinition Defin
         Require(m.Plateaus == null || m.Plateaus.Length <= m.Width*m.Height && m.Plateaus.All(p => p != null && p.X >= 0 && p.Y >= 0 && p.Width > 0 && p.Height > 0 && (long)p.X+p.Width <= m.Width && (long)p.Y+p.Height <= m.Height && p.Level is >= 1 and <= 3), "Invalid plateaus.");
         Require(m.Landscape == null || m.Landscape.Length <= 20000 && m.Landscape.All(o => o != null && Enum.IsDefined(o.Kind) && Point(o.Position) && o.Footprint.X is >= 1 and <= 32 && o.Footprint.Y is >= 1 and <= 32 && o.Position.X+o.Footprint.X <= m.Width && o.Position.Y+o.Footprint.Y <= m.Height && o.Height is >= 0 and <= 64 && o.Variant is >= 0 and <= 100), "Invalid landscape.");
         Require(m.Roads == null || m.Roads.Length <= 2000 && m.Roads.All(r => r != null && r.Length <= 2000 && r.All(Point)), "Invalid roads.");
+        if (m.AuthoredBridges is {} bridges)
+        {
+            Require(bridges.Length <= MapBridgeSpan.MaximumCount, "Too many authored bridges.");
+            var deck = new HashSet<Vector2I>();
+            foreach (var bridge in bridges)
+            {
+                Require(bridge != null && Cell(bridge.EndA) && Cell(bridge.EndB) && bridge.IsStraightSpan(), "Invalid authored bridge span.");
+                Require(bridge!.Deck().All(deck.Add), "Authored bridges overlap.");
+            }
+            Require(bridges.All(bridge => !deck.Contains(bridge.EndA) && !deck.Contains(bridge.EndB)), "A bridge endpoint is on another bridge.");
+        }
     }
 }

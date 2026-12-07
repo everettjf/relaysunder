@@ -129,7 +129,7 @@ Do not claim playability or balance is verified; the game will validate the prop
             if(painted>MaximumPaintedCells)throw new InvalidDataException(GameText.T("AI proposal exceeds the editing limits."));
         }
         var baseline=original.DeepCopy();
-        if(newLayout)baseline=baseline with{Definition=m with{Rocks=Array.Empty<Vector2I>(),Water=Array.Empty<Vector2I>(),Wetlands=Array.Empty<Vector2I>(),Ramps=Array.Empty<Vector2I>(),Plateaus=Array.Empty<Plateau>(),Ore=Array.Empty<Vector2>(),Landscape=Array.Empty<LandscapeObject>(),Roads=Array.Empty<Vector2[]>(),LayoutRevision=0,Relay=new Vector2(m.Width/2f,m.Height/2f)}};
+        if(newLayout)baseline=baseline with{Definition=m with{Rocks=Array.Empty<Vector2I>(),Water=Array.Empty<Vector2I>(),Wetlands=Array.Empty<Vector2I>(),Ramps=Array.Empty<Vector2I>(),Plateaus=Array.Empty<Plateau>(),Ore=Array.Empty<Vector2>(),Landscape=Array.Empty<LandscapeObject>(),Roads=Array.Empty<Vector2[]>(),AuthoredBridges=null,LayoutRevision=0,Relay=new Vector2(m.Width/2f,m.Height/2f)}};
         var scratch=new MapEditorSession(baseline);scratch.SetPlayers(players);
         foreach(var op in plan.Operations)
         {

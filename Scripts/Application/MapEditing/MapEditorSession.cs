@@ -21,7 +21,12 @@ public sealed class MapEditorSession
     public bool CanUndo => undo.Count > 0;
     public bool CanRedo => redo.Count > 0;
     public event Action? Changed;
-    public MapEditorSession(CustomMap document) { document.ValidateStructure(); Document = document.DeepCopy(); }
+    public MapEditorSession(CustomMap document, bool dirty = false)
+    {
+        document.ValidateStructure();
+        Document = document.DeepCopy();
+        Dirty = dirty;
+    }
     public CustomMap Export() => Document.DeepCopy();
     public void MarkSaved() { Dirty = false; }
     public void Begin() { before ??= Export(); }
@@ -129,6 +134,9 @@ public sealed class MapEditorSession
         Vector2I[] Sorted(HashSet<Vector2I> set) => set.OrderBy(p=>p.Y).ThenBy(p=>p.X).ToArray();
         m = m with { Rocks = Sorted(rocks), Water = Sorted(water), Wetlands = Sorted(wet), Ramps = Sorted(ramps), Plateaus = plateaus };
         if (brush == MapBrush.Erase) m = m with { Ore = m.Ore.Where(p => !cells.Contains(new((int)MathF.Round(p.X),(int)MathF.Round(p.Y)))).ToArray(), Relay = m.Relay is {} r && cells.Contains(new((int)MathF.Round(r.X),(int)MathF.Round(r.Y))) ? null : m.Relay };
+        if (brush == MapBrush.Erase && m.AuthoredBridges is {} bridges)
+            m = m with { AuthoredBridges = bridges.Where(bridge =>
+                !cells.Contains(bridge.EndA) && !cells.Contains(bridge.EndB) && !bridge.Deck().Any(cells.Contains)).ToArray() };
         Document = Document with { Definition = m }; Revision++;
     }
     public void MoveOre(int index, Vector2I cell)

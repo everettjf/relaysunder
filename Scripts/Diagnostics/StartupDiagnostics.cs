@@ -19,6 +19,10 @@ public partial class Main
     // Run before resources and UI exist. Keep flag precedence stable for existing scripts.
     private bool TryRunPreloadDiagnostics()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--ra2-compatibility-audit"))
+        {
+            SetProcess(false);RedAlert2CompatibilityAudit.Run(GetTree());return true;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--formation-command-audit"))
         {
             SetProcess(false);

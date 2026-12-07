@@ -23,10 +23,8 @@ public sealed class Bridge(int id,Vector2I[] deck,Vector2I endA,Vector2I endB,fl
     public bool Horizontal=>EndA.Y==EndB.Y;
 }
 
-// A bridge is what makes a river worth fighting over: blow it and the enemy's short way round is gone, send an
-// engineer and it is back. Maps carry no bridges of their own, so revision 29 finds them once from the terrain:
-// straight runs of two to six water cells with open land at both ends, kept only where the bridge saves a long
-// walk (or joins land that no walk reaches). Placement, damage and repair are all deterministic.
+// Authored spans use the same IDs and lifecycle as automatically placed bridges. A null list retains
+// the existing terrain search. An explicit empty list preserves source maps with no bridges.
 public sealed partial class Simulation
 {
     public const int BridgeIdBase=23000,MaxBridges=3;
@@ -80,6 +78,13 @@ public sealed partial class Simulation
 
     private void PlaceBridges()
     {
+        if (Map.AuthoredBridges is {} spans)
+        {
+            foreach (var span in spans)
+                if (CanPlaceAuthoredBridge(span))
+                    Bridges.Add(new(BridgeIdBase + Bridges.Count, span.Deck().ToArray(), span.EndA, span.EndB, BridgeHealth));
+            return;
+        }
         if(Water.Count==0)return;
         var cores=Units.Where(u=>u.Kind==Kind.Base).Select(u=>u.Position).ToArray();
         var candidates=new List<(int Benefit,Vector2I[] Deck,Vector2I A,Vector2I B)>();
@@ -115,6 +120,20 @@ public sealed partial class Simulation
             if(Bridges.Any(b=>b.Center.DistanceTo(center)<14))continue;
             Bridges.Add(new(BridgeIdBase+Bridges.Count,c.Deck,c.A,c.B,BridgeHealth));
         }
+    }
+
+    /// <summary>Checks whether the authored deck still connects flat dry banks across water.</summary>
+    internal bool CanPlaceAuthoredBridge(MapBridgeSpan span)
+    {
+        int level = ElevationAt(span.EndA);
+        return Terrain(span.EndA) && !Water.Contains(span.EndA) && Terrain(span.EndB) && !Water.Contains(span.EndB) &&
+            ElevationAt(span.EndB) == level &&
+            span.Deck().All(cell => Water.Contains(cell) && !Rocks.Contains(cell) && ElevationAt(cell) == level);
+    }
+
+    internal void PreviewAuthoredBridges()
+    {
+        if (Map.AuthoredBridges != null) TickBridges();
     }
 
     /// <summary>The land cell at either end nearest to a point (where units stand to reach the bridge).</summary>

@@ -1,0 +1,3 @@
+# Keep the numbered INI envelope's CRLF and the blank line after the final section.
+*.mpr text eol=crlf whitespace=-blank-at-eof
+*.yrm text eol=crlf whitespace=-blank-at-eof

@@ -26,6 +26,10 @@ public static class MapPlayability
         if (m.Ore.Length == 0) { issues.Add(new(true,GameText.T("Add at least one ore deposit."))); return issues; }
         if (m.Relay == null) { issues.Add(new(true,GameText.T("Place the relay before testing this map."))); return issues; }
         var world = CreateWorld(map);
+        foreach (var bridge in m.AuthoredBridges ?? Array.Empty<MapBridgeSpan>())
+            if (!world.CanPlaceAuthoredBridge(bridge))
+                issues.Add(new(true, GameText.T("Authored bridge needs dry banks and a level deck over water."), bridge.EndA));
+        world.PreviewAuthoredBridges();
         var starts = m.Spawns!;
         foreach (var pair in starts.Select((p,i)=>(p,i)))
         {

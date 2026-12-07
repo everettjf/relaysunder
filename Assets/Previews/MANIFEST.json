@@ -296,7 +296,7 @@
     "Assets/Terrain/Landscape/trees.png.import": "af08cec3e092a478b4fbd0b76dd6d0275fa9c5f1eea7fa36cedf70c56565f957",
     "Assets/Terrain/earth-v1.png": "3cd9fa9e1179a6329101bbb89fccf1abe02ac376edebbd9c23199750f0e35432",
     "Assets/UI/Cursors/cursors-v1.png": "cca4f7f325ad3c9aac63c2f3f98b14a40d56e09f8fe4543afa14103c60d3914f",
-    "Scripts/Core/Maps.cs": "ff375726519b20d230784ceeb4befed33791b34cf6a61491d375caca41695141",
+    "Scripts/Core/Maps.cs": "067672d4388c746f430fb298921fc135abff39b6c129a0aae48e5010b3d73026",
     "Scripts/Core/Maps/HandmadeMaps.cs": "dd08f081a59479c2aae0bb030b4d674a37c16ca5f0c232526d92febae87a9c95",
     "Scripts/Core/Maps/MapCanvas.cs": "974300d8f4abe1be4a7dd400dd3a44bf2463196b05ce3ec8d10fc5c5b673c709",
     "Scripts/Core/OfficePlot.cs": "93693c1aff5ea73bcb941be0be7ac2f435dcecf6416d694225faa994bddd61c1",

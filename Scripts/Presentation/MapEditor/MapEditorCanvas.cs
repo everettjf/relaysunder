@@ -122,6 +122,8 @@ public partial class MapEditorCanvas : Control
         if(texture!=null) DrawTextureRect(texture,new Rect2(origin,new Vector2(m.Width,m.Height)*scale),false);
         Vector2 P(Vector2 p)=>origin+(p+Vector2.One*.5f)*scale;
         foreach(var road in m.Roads??Array.Empty<Vector2[]>()) for(int i=1;i<road.Length;i++) DrawLine(P(road[i-1]),P(road[i]),new Color("a69a7e"),Math.Max(1,scale*.4f));
+        foreach (var bridge in m.AuthoredBridges ?? Array.Empty<MapBridgeSpan>())
+            DrawLine(P(bridge.EndA), P(bridge.EndB), new Color("b98b57"), Math.Max(2, scale * .65f));
         foreach(var obj in m.Landscape??Array.Empty<LandscapeObject>()) DrawRect(new Rect2(P(obj.Position)-Vector2.One*scale*.5f,(Vector2)obj.Footprint*scale),obj.Kind<=LandscapeObjectKind.Broadleaf?new Color("315b39"):new Color("8d929b"),false);
         if(Grid&&scale>=7)
         {

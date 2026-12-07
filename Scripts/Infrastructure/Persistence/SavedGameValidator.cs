@@ -367,7 +367,9 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             throw new InvalidDataException("Invalid bonus crates.");
         // The record carries no map size here; restoring checks the cells against the map itself.
         static bool Cell(int x, int y) => x is >= 0 and < 1024 && y is >= 0 and < 1024;
-        if (s.Bridges != null && (s.Bridges.Count > Simulation.MaxBridges || s.Bridges.Any(b => b == null || b.Deck == null || b.Deck.Length is < 2 or > 16 || b.Deck.Length % 2 != 0 ||
+        int maximumCount = s.CustomMap?.Definition.AuthoredBridges == null ? Simulation.MaxBridges : MapBridgeSpan.MaximumCount;
+        int maximumDeckCoordinates = s.CustomMap?.Definition.AuthoredBridges == null ? 16 : MapBridgeSpan.MaximumDeckLength * 2;
+        if (s.Bridges != null && (s.Bridges.Count > maximumCount || s.Bridges.Any(b => b == null || b.Deck == null || b.Deck.Length < 2 || b.Deck.Length > maximumDeckCoordinates || b.Deck.Length % 2 != 0 ||
             Enumerable.Range(0, b.Deck.Length / 2).Any(i => !Cell(b.Deck[i * 2], b.Deck[i * 2 + 1])) || !Cell(b.AX, b.AY) || !Cell(b.BX, b.BY) ||
             !Fin(b.MaxHp) || !Fin(b.Hp) || b.MaxHp <= 0 || b.Hp < 0 || b.Hp > b.MaxHp || b.Id < Simulation.BridgeIdBase || b.Id >= Simulation.BridgeIdBase + 1000) ||
             s.Bridges.Select(b => b.Id).Distinct().Count() != s.Bridges.Count))

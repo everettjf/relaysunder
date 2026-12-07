@@ -23,6 +23,7 @@ public partial class MapEditorView : PanelContainer
     private VBoxContainer seats=null!;
     private readonly List<(OptionButton faction,OptionButton controller,OptionButton alliance)> seatChoices=new();
     private List<MapIssue> issues=new();
+    private IReadOnlyList<RedAlert2MapImport.Notice> importWarnings=Array.Empty<RedAlert2MapImport.Notice>();
     private Label issueDetails=null!;
     private FileDialog files=null!;
     private ConfirmationDialog confirm=null!;
@@ -55,6 +56,7 @@ public partial class MapEditorView : PanelContainer
         toolbar.AddChild(Label("MAP EDITOR"));
         toolbar.AddChild(Button("New",()=>ConfirmReplace(()=>Replace(CustomMap.Blank(SizePreset().X,SizePreset().Y),null))));
         toolbar.AddChild(Button("Open",()=>Browse(false)));
+        toolbar.AddChild(Button("Import Red Alert 2 map",BrowseRedAlert2));
         toolbar.AddChild(Button("Save",()=>Save(false)));
         toolbar.AddChild(Button("Save as",()=>Save(true)));
         toolbar.AddChild(Button("Undo",()=>{Canvas.Finish();Session.Undo();Sync();}));
@@ -111,6 +113,7 @@ public partial class MapEditorView : PanelContainer
             if(files.FileMode==FileDialog.FileModeEnum.SaveFile)SaveTo(file,saveAs);
             else ConfirmReplace(()=>{bool recovered;var map=DistributionPolicy.MacAppStore?CustomMapStore.ReadSelectedFile(file,Path.Combine(Root,"file-backups"),out recovered):CustomMapStore.ReadWithBackup(file,out recovered);Replace(map,file);status.Text=T(recovered?"Recovered backup map.":"Map opened.");});
         });
+        files.FilesSelected+=selected=>Try(()=>ImportRedAlert2(selected));
         confirm=new ConfirmationDialog{DialogText=T("Replace the current map? A recovery draft will be kept.")};AddChild(confirm);confirm.Confirmed+=()=>{var action=pending;pending=null;Try(()=>action?.Invoke());};
         Canvas.Hovered+=c=>{if(!pendingAutosave)status.Text=$"{c.X}, {c.Y}  ·  {T(Canvas.Brush.ToString())}";};
         Canvas.Edited+=()=>{pendingAutosave=true;autosaveAt=0;};
@@ -118,11 +121,12 @@ public partial class MapEditorView : PanelContainer
         if(File.Exists(Draft)||File.Exists(Draft+".bak"))status.Text=T("A recovery draft is available. Choose Recover draft to reopen it.");
     }
     private Vector2I SizePreset()=>sizes.Selected switch{1=>new(160,120),2=>new(240,180),3=>new(320,240),_=>new(96,72)};
-    private void Replace(CustomMap document,string? source)
+    private void Replace(CustomMap document,string? source,bool dirty=false)
     {
         CancelAi();
-        Session=new MapEditorSession(document); Session.Changed+=()=>{pendingAutosave=true;autosaveAt=0;Canvas.QueueRedraw();};
-        Canvas.Session=Session;path=source;pendingAutosave=false;issues.Clear();problems.Clear();issueDetails.Text="";Sync();Canvas.Fit();
+        Session=new MapEditorSession(document,dirty); Session.Changed+=()=>{pendingAutosave=true;autosaveAt=0;Canvas.QueueRedraw();};
+        Canvas.Session=Session;path=source;pendingAutosave=dirty;autosaveAt=0;
+        importWarnings=Array.Empty<RedAlert2MapImport.Notice>();issues.Clear();problems.Clear();issueDetails.Text="";Sync();Canvas.Fit();
     }
     private void ConfirmReplace(Action action)
     {
@@ -161,7 +165,33 @@ public partial class MapEditorView : PanelContainer
     }
     private void Browse(bool save)
     {
-        Try(()=>{Directory.CreateDirectory(Root);files.FileMode=save?FileDialog.FileModeEnum.SaveFile:FileDialog.FileModeEnum.OpenFile;files.CurrentDir=Root;files.CurrentFile=save?Session.Document.Id+".orbmap":"";files.PopupCenteredRatio(.8f);});
+        Try(()=>{Directory.CreateDirectory(Root);files.FileMode=save?FileDialog.FileModeEnum.SaveFile:FileDialog.FileModeEnum.OpenFile;files.Title=T(save?"Save":"Open");files.Filters=new[]{"*.orbmap ; Orbiraze map"};files.CurrentDir=Root;files.CurrentFile=save?Session.Document.Id+".orbmap":"";files.PopupCenteredRatio(.8f);});
+    }
+    private void BrowseRedAlert2()
+    {
+        files.FileMode=FileDialog.FileModeEnum.OpenFiles;
+        files.Filters=new[]{"*.map, *.mpr, *.yrm, *.ini, *.tem, *.sno, *.urb, *.ubn, *.lun, *.des ; Red Alert 2 map and theater files"};
+        files.Title=T("Select a map and optional theater files");
+        files.CurrentFile="";
+        files.PopupCenteredRatio(.8f);
+    }
+    private void ImportRedAlert2(string[] selected)
+    {
+        files.Hide();
+        static bool IsIni(string file)=>file.EndsWith(".ini",StringComparison.OrdinalIgnoreCase);
+        var inis=selected.Where(IsIni).ToArray();
+        var tiles=selected.Where(RedAlert2MapImport.IsTerrainTileFile).ToArray();
+        var maps=selected.Where(f=>!IsIni(f)&&!RedAlert2MapImport.IsTerrainTileFile(f)).ToArray();
+        if(maps.Length!=1||inis.Length>1)
+            throw new InvalidDataException("Select one map and at most one theater INI.");
+        var result=RedAlert2MapImport.Read(maps[0],inis.FirstOrDefault(),tiles);
+        ConfirmReplace(()=>
+        {
+            Replace(result.Map,null,dirty:true);
+            importWarnings=result.Warnings;
+            Validate();
+            status.Text=T("Red Alert 2 map imported. Review the validation issues before playing.");
+        });
     }
     private void Save(bool copy)
     {
@@ -189,6 +219,7 @@ public partial class MapEditorView : PanelContainer
     private void Validate()
     {
         Canvas.Finish();ApplyProperties();issues=MapPlayability.Check(Session.Export());problems.Clear();
+        issues.AddRange(importWarnings.Select(notice=>new MapIssue(false,T(notice.Message),notice.Cell)));
         foreach(var issue in issues){int i=problems.AddItem((issue.Error?"✕ ":"△ ")+issue.Message);problems.SetItemTooltip(i,issue.Message);}
         issueDetails.Text=issues.Count==0?T("Map validation passed."):issues[0].Message;
         status.Text=issues.Count==0?T("Map validation passed."):$"{issues.Count(i=>i.Error)} {T("errors")}, {issues.Count(i=>!i.Error)} {T("warnings")}";
@@ -204,7 +235,7 @@ public partial class MapEditorView : PanelContainer
     }
     private void Try(Action action)
     {
-        try{action();}catch(Exception e)when(e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException){status.Text=T("Map operation failed:")+" "+e.Message;}
+        try{action();}catch(Exception e)when(e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException){status.Text=T("Map operation failed:")+" "+T(e.Message);}
     }
     public void HandleShortcut(InputEvent e)
     {
