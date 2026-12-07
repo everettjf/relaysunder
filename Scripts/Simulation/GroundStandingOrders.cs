@@ -19,13 +19,17 @@ public sealed partial class Simulation
     {
         if(!ComputerEnabled||Finished||Time<GroundStrikeAt(team))return;
         ContinueRelayAssault(team);
+        bool reinforce=UsesGroundStrikeReinforcements(team);
+        if(reinforce)MaintainGroundStrikeEscort(team);
         // A standing computer mission fills the gap before a model assigns tactics.
         // Explicit model/player orders and wounded units retain their current task.
         var waiting=Units.Where(u=>u.Team==team&&u.Ready&&!u.Building&&!u.Airborne&&!u.Seaborne&&u.Armed&&u.Kind!=Kind.Atlas&&
             Time>=u.LockUntil&&Time>=u.DisabledUntil&&u.Hp>=u.MaxHp*u.RetreatThreshold&&
             ((u.Source=="Pending"&&u.Action=="hold")||
              (u.Source=="Rally"&&u.Action=="move"&&u.Position.DistanceTo(u.Goal)<=1.5f)||
-             (u.Source=="Rules"&&u.Reason==GroundRegroupReason&&u.Action=="move"&&u.Path.Count==0)))
+             (u.Source=="Rules"&&u.Reason==GroundRegroupReason&&u.Action=="move"&&u.Path.Count==0)||
+             (reinforce&&u.Source=="Rules"&&u.Reason==GroundEscortReason&&u.CurrentAction is UnitAction.Move or UnitAction.Hold&&
+                !PathPending(u)&&(u.Path.Count==0||u.Position.DistanceTo(u.Goal)<=1.5f))))
             .OrderBy(u=>u.Id).Skip(Time<300?RulesFor(team).HomeGuardCount:0).ToArray();
         if(waiting.Length==0)return;
         // Support workers and relay guards occupy the same army budget. Once that
@@ -46,22 +50,30 @@ public sealed partial class Simulation
         int armedMobile=Units.Count(u=>u.Team==team&&u.Alive&&!u.Building&&u.Armed);
         int guard=System.Math.Clamp(HomeGuardTarget(team),0,
             System.Math.Max(0,armedMobile-RulesFor(team).SquadSize));
+        if(reinforce)waiting=ReserveGroundHomeGuard(waiting,home,guard);
         int sendable=System.Math.Max(0,nearHome-guard);
-        foreach(var leader in waiting.Take(sendable))
+        var escortRally=reinforce?waiting.FirstOrDefault(u=>u.Reason==GroundEscortReason):null;
+        if(escortRally!=null)minimumSquad=System.Math.Min(3,minimumSquad);
+        var leaders=escortRally==null?waiting.Take(sendable):sendable>0?new[]{escortRally}:System.Array.Empty<Unit>();
+        foreach(var leader in leaders)
         {
-            var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=4).Take(RulesFor(team).SquadMaximum).ToArray();
+            var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=(escortRally==null?4:6))
+                .OrderByDescending(u=>escortRally!=null&&u==escortRally).Take(RulesFor(team).SquadMaximum).ToArray();
             if(squad.Length<minimumSquad&&!(miningRecovery&&squad.Any(u=>u.Kind is Kind.Infantry or Kind.Rocket)))continue;
+            if(reinforce&&squad.Any(u=>u.Kind==Kind.Artillery)&&squad.Count(u=>GroundFrontLine(u.Kind))<2)continue;
             if(AssignRelayAssault(squad,miningRecovery,team))return;
             foreach(var unit in squad)
-                RuleOrder(unit,"advance",EnemyBase(team).Position,"Standing mission: advance with ground strike group");
+                RuleOrder(unit,"advance",EnemyBase(team).Position,GroundStrikeReason);
             return;
         }
         if(waiting.Length<minimumSquad)return;
-        var rendezvous=waiting.OrderBy(u=>u.Position.DistanceSquaredTo(Base(team).Position)).First().Position;
+        var rendezvous=escortRally?.Position??waiting.OrderBy(u=>u.Position.DistanceSquaredTo(home)).First().Position;
+        var slots=escortRally==null?null:FormationSlots(waiting.Where(u=>u!=escortRally&&u.Position.DistanceTo(rendezvous)>4).ToArray(),rendezvous);
         foreach(var unit in waiting)
         {
             if(unit.Position.DistanceTo(rendezvous)<=2.5f)continue;
-            var destination=Approach(rendezvous,unit.Position);
+            if(reinforce&&unit.Reason==GroundEscortReason)continue;
+            var destination=slots!=null&&slots.TryGetValue(unit.Id,out var slot)?slot:Approach(rendezvous,unit.Position);
             if(FindPath(unit.Position,destination).Count==0)continue;
             RuleOrder(unit,"move",destination,GroundRegroupReason);
         }

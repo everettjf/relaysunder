@@ -276,6 +276,7 @@ public sealed partial class Simulation
             var vehicle=Teams[team].Produced%5==4?Kind.Medic:Teams[team].Produced%5==3?Kind.Artillery:Kind.Tank;
             if(StrategyFor(team)?.Production=="siege"&&Teams[team].Produced%3==0)vehicle=Kind.Artillery;
             if(Rules.CounterVehicleProduction)vehicle=ComputerVehicleChoice(team);
+            if(b.Kind==Kind.Factory)vehicle=GroundStrikeVehicleRecruit(team,vehicle);
             if(!recovering&&(DifficultyFor(team)==OpponentDifficulty.Standard||Time>pressure.RecruitAt)&&ReservedMobileCount(team)<groundLimit&&b.Kind==Kind.Factory&&Teams[team].Credits>=Content.Get(vehicle).Cost+groundReserve)Enqueue(team,vehicle,b.Id,out _);
         }
 #if DIAGNOSTICS

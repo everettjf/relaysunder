@@ -84,6 +84,7 @@
 | --- | --- | --- |
 | [Scripts/Diagnostics/Audits/CombatPolishAudit.cs](../../Scripts/Diagnostics/Audits/CombatPolishAudit.cs) | 五类武器阶段截图和移动镜头命中稳定性像素审计 | AuditCombatPolish |
 | [Scripts/Diagnostics/Audits/GroundTrafficAudit.cs](../../Scripts/Diagnostics/Audits/GroundTrafficAudit.cs) | 固定窄道、跨河、采矿和出厂流量，比较通行、寻路等待、模拟耗时与回放 | Run、RunTrips、VerifyBridgeReplay |
+| [Scripts/Diagnostics/Audits/GroundStrikeAudit.cs](../../Scripts/Diagnostics/Audits/GroundStrikeAudit.cs) | 三阵营的陆地和跨河小队战损对照，核对补员、重组、留守及显式命令 | Run、Verify |
 | [Scripts/Diagnostics/Tests/MovementRecoveryTests.cs](../../Scripts/Diagnostics/Tests/MovementRecoveryTests.cs) | 窄口通行、体积间距、存档回放与真实履带位移回归 | Run、Passage |
 | [Scripts/Diagnostics/Tests/BodySpacingTests.cs](../../Scripts/Diagnostics/Tests/BodySpacingTests.cs) | 软体间距：步兵、矿车、医疗车不停在车体内，旧世界保持 0.7 格规则；revision 34 车辆间距 2.1 格（存档、哈希、回放） | Run |
 | [Scripts/Diagnostics/Audits/HandmadeMapAudit.cs](../../Scripts/Diagnostics/Audits/HandmadeMapAudit.cs) | 检查手工地图的对称与公平并导出俯视设计图，可追加电脑对局 | Run、Verify、Dump、Match |
@@ -235,6 +236,7 @@
 | [Scripts/Diagnostics/Tests/GroundRecoveryTests.cs](../../Scripts/Diagnostics/Tests/GroundRecoveryTests.cs) | 回归验证：结束地面单位撤退休整并恢复战斗任务 | Run |
 | [Scripts/Diagnostics/Tests/GroundRelayMissionTests.cs](../../Scripts/Diagnostics/Tests/GroundRelayMissionTests.cs) | 回归验证：给符合条件的部队安排中继站任务和枯竭经济恢复 | Run |
 | [Scripts/Diagnostics/Tests/GroundStandingOrdersTests.cs](../../Scripts/Diagnostics/Tests/GroundStandingOrdersTests.cs) | 回归验证：为闲置电脑地面单位补充常驻任务，保留显式命令优先级 | Run |
+| [Scripts/Simulation/GroundStrikeReinforcements.cs](../../Scripts/Simulation/GroundStrikeReinforcements.cs) | 均衡电脑依据炮兵与前排状态安排付费补员、重组及留守 | MaintainGroundStrikeEscort、GroundStrikeVehicleRecruit |
 | [Scripts/Diagnostics/Tests/HierarchicalPathTests.cs](../../Scripts/Diagnostics/Tests/HierarchicalPathTests.cs) | 回归验证：构建分层寻路图、簇入口与阻挡版本缓存 | Run |
 | [Scripts/Diagnostics/Tests/HornetTests.cs](../../Scripts/Diagnostics/Tests/HornetTests.cs) | 回归验证Hornet 飞行器的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/HybridAiTests.cs](../../Scripts/Diagnostics/Tests/HybridAiTests.cs) | 回归验证：在外部指挥之间运行本地反应，并释放过期模型待命 | Run |
