@@ -113,6 +113,12 @@ internal static class HandmadeMapAudit
             bool mirrored=MathF.Abs(map.Spawns[0].Y-map.Spawns[1].Y)<.01f;
             Vector2 Image(Vector2 p)=>mirrored?new(map.Width-1-p.X,p.Y):new(map.Width-1-p.X,map.Height-1-p.Y);
             Require(world.Bridges.All(b=>world.Bridges.Any(o=>o.Center.DistanceTo(Image(b.Center))<1.5f)),"bridges are not symmetric: "+string.Join(" ",world.Bridges.Select(b=>b.Center)));
+            var roadEnds=(map.Roads??Array.Empty<Vector2[]>())
+                .SelectMany(road=>new[]{Simulation.Cell(road[0]),Simulation.Cell(road[^1])}).ToHashSet();
+            Require(world.Bridges.Count==2,"expected a pair of bridge shortcuts");
+            foreach(var bridge in world.Bridges)
+                Require(roadEnds.Contains(bridge.EndA)&&roadEnds.Contains(bridge.EndB),
+                    $"road approaches do not meet both banks of bridge {bridge.EndA}–{bridge.EndB}");
         }
         var derricks=world.TechSites.Where(t=>t.Kind==TechKind.OilDerrick).Select(t=>t.Position).ToArray();
         var nearest=Enumerable.Range(0,n).Select(o=>derricks.Select(d=>Route(o,d)).Where(v=>v>0).DefaultIfEmpty(-1).Min()).ToArray();

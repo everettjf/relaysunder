@@ -54,7 +54,9 @@ internal static class HandmadeMaps
     {
         var c=new MapCanvas(240,180,CanvasSymmetry.Rotate2,40,100,TerrainStyle.Basin,1101);
         c.Road(40,100,72,94,98,89.5f,119.5f,89.5f);
-        c.Road(40,100,44,60,60,34,93,24,116,24,150,32,185,55,199,79);
+        c.Road(40,100,44,60,60,34,93,24,100,24);
+        // The bridge draws its own deck between the two dry approaches.
+        c.Road(106,24,116,24,150,32,185,55,199,79);
         c.Ore(34,107);c.Ore(34,134);c.Ore(96,68);c.Ore(24,26);
         c.Water(Path(5,100,-3,104,30,122,55,119.5f,89.5f).Roughen(1.2f));
         c.Land(Disc(119.5f,89.5f,13));
@@ -92,8 +94,8 @@ internal static class HandmadeMaps
     {
         var c=new MapCanvas(240,180,CanvasSymmetry.MirrorX,36,74,TerrainStyle.Ashen,1202);
         c.Road(36,74,70,84,100,89.5f,119.5f,89.5f);
-        c.Road(36,74,52,46,100,41,119.5f,41);
-        c.Road(36,74,50,118,80,139,119.5f,139);
+        c.Road(36,74,52,46,100,41,112,39,116,39);
+        c.Road(36,74,50,118,80,139,111,141,116,141);
         c.Ore(31,81);c.Ore(24,116);c.Ore(100,102);c.Ore(60,30);
         c.Water(Box(-2,-2,241,18).Roughen(2));
         c.Water(Box(115,16,124,62));
@@ -192,7 +194,8 @@ internal static class HandmadeMaps
     {
         var c=new MapCanvas(280,210,CanvasSymmetry.Rotate2,40,150,TerrainStyle.Desert,1505);
         c.Road(40,150,139.5f,104.5f);
-        c.Road(40,150,48,104,100,62,128.5f,72,128.5f,92,139.5f,104.5f);
+        c.Road(40,150,48,104,100,62,128.5f,72,128,77);
+        c.Road(128,84,128.5f,92,139.5f,104.5f);
         c.Road(100,62,170,30,222,36,239,59);
         c.Ore(34,156);c.Ore(64,172);c.Ore(112,102);c.Ore(30,30);
         c.Water(Path(4.6f,65.6f,109.8f,192.8f,51.5f).Roughen(1));
@@ -264,7 +267,8 @@ internal static class HandmadeMaps
     private static MapCanvas IronjawStrait()
     {
         var c=new MapCanvas(240,180,CanvasSymmetry.MirrorX,44,100,TerrainStyle.Coast,1707);
-        c.Road(44,100,70,90,92,89.5f,119.5f,89.5f);
+        c.Road(44,100,70,90,92,89.5f,97,91);
+        c.Road(103,91,119.5f,89.5f);
         c.Road(44,100,58,44,98,12,119.5f,12);
         c.Road(44,100,48,140);
         c.Road(119.5f,12,119.5f,68);

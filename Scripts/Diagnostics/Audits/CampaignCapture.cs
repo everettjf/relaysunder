@@ -16,40 +16,59 @@ public partial class Main
     {
         int exit=0;
         string progress=MissionCatalog.ProgressFile;
-        MissionCatalog.ProgressFile="user://campaign-diagnostic.cfg";DirAccess.RemoveAbsolute(MissionCatalog.ProgressFile);
+        MissionCatalog.ProgressFile=$"user://campaign-diagnostic-{Guid.NewGuid():N}.cfg";
         try
         {
             pauseWhenUnfocused=false;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);DisplayServer.WindowSetSize(new(1440,900));
+            await WaitForWindowMode(Window.ModeEnum.Windowed);
+            GetWindow().Size=new(1440,900);
             async Task Frames(int count=1){for(int i=0;i<count;i++){QueueRedraw();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}}
+            void Capture(string name)
+            {
+                using var image=GetViewport().GetTexture().GetImage();
+                SaveEffectShot(image,name);
+            }
             await Frames(4);
             var entry=Descendants(menu).OfType<Button>().FirstOrDefault(b=>b.Text==Loc.T("Campaign"))??throw new Exception("The main menu has no Campaign button");
             entry.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(4);
-            if(!campaignMenu.Visible||campaignMissions.Count!=3)throw new Exception($"The campaign page did not open with three missions ({campaignMissions.Count})");
+            var builtIn=MissionCatalog.BuiltIn().Select(mission=>mission.Id).ToArray();
+            if(!campaignMenu.Visible||builtIn.Length<2||!campaignMissions.Select(mission=>mission.Id).SequenceEqual(builtIn))
+                throw new Exception("The campaign page did not open with the built-in missions in catalog order");
             var rows=campaignRows.GetChildren().OfType<Button>().ToArray();
-            if(rows.Length<3||rows[0].Disabled||!rows[1].Disabled)throw new Exception("Only the first mission should start unlocked");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"campaign-menu");
+            var builtInRows=rows.Take(builtIn.Length).ToArray();
+            if(!builtInRows.Select(row=>(string)row.GetMeta("mission")).SequenceEqual(builtIn)||
+                builtInRows[0].Disabled||builtInRows.Skip(1).Any(row=>!row.Disabled))
+                throw new Exception("The campaign list should show every built-in mission and unlock only the first");
+            Capture("campaign-menu");
             campaignStart.EmitSignal(BaseButton.SignalName.Pressed);
-            float started=0;while(sim.Mission==null||sim.Time-started<1.5f){if(sim.Mission!=null&&started==0)started=sim.Time;await Frames();}
+            ulong deadline=Time.GetTicksMsec()+10000;
+            while((sim.Mission?.Definition.Id!=builtIn[0]||sim.Time<1.5f)&&Time.GetTicksMsec()<deadline)
+                await Frames();
+            if(sim.Mission?.Definition.Id!=builtIn[0]||sim.Time<1.5f)throw new Exception("The first campaign mission did not start");
             if(!missionPanel.Visible||!missionObjectivesLabel.Text.Contains(Loc.T("Destroy the enemy outpost at the relay")))throw new Exception("The objectives panel is missing: "+missionObjectivesLabel.Text);
             if(!missionBanner.Visible)throw new Exception("The opening message banner did not show");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"campaign-mission");
+            Capture("campaign-mission");
             foreach(var id in sim.Mission!.Tags["outpost"])if(sim.Get(id) is {} unit)unit.Hp=0;
-            float ending=sim.Time;while(!result.Visible&&sim.Time-ending<5)await Frames();
+            deadline=Time.GetTicksMsec()+5000;
+            while(!result.Visible&&Time.GetTicksMsec()<deadline)await Frames();
             await Frames(4);
             if(!result.Visible||sim.Winner!=0||!outcome.Text.Contains(Loc.T("MISSION ACCOMPLISHED")))throw new Exception("The mission debrief did not report the victory: "+outcome.Text);
-            if(!debriefSkirmish.Visible||debriefNextMission?.Id!="hold-the-line")throw new Exception("The debrief does not offer the next mission");
-            if(!MissionCatalog.Completed().Contains("beachhead"))throw new Exception("Winning did not record the mission as complete");
-            SaveEffectShot(GetViewport().GetTexture().GetImage(),"campaign-debrief");
+            if(!debriefSkirmish.Visible||debriefNextMission?.Id!=builtIn[1])throw new Exception("The debrief does not offer the next mission");
+            if(!MissionCatalog.Completed().Contains(builtIn[0]))throw new Exception("Winning did not record the mission as complete");
+            Capture("campaign-debrief");
             debriefSkirmish.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(6);
-            if(sim.Mission?.Definition.Id!="hold-the-line")throw new Exception("Next mission did not start the second mission");
+            if(sim.Mission?.Definition.Id!=builtIn[1])throw new Exception("Next mission did not start the second mission");
             GD.Print("CAMPAIGN_CAPTURE_OK: menu with locked progression, mission objectives and banner, accomplished debrief, next mission started");
         }
         catch(Exception error){GD.PrintErr("CAMPAIGN_CAPTURE_FAILED "+error);exit=1;}
-        DirAccess.RemoveAbsolute(MissionCatalog.ProgressFile);MissionCatalog.ProgressFile=progress;
-        GetTree().Quit(exit);
+        finally
+        {
+            DirAccess.RemoveAbsolute(MissionCatalog.ProgressFile);
+            MissionCatalog.ProgressFile=progress;
+        }
+        QuitWithAudio(exit);
     }
 }

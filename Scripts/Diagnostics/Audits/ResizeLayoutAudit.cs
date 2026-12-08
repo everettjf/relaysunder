@@ -142,8 +142,9 @@ public partial class Main
             }
             for(int settle=0;settle<6;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             ApplyResponsiveLayout();
-            if(Math.Abs(ScreenSize.X-previousSize.X)>2||Math.Abs(ScreenSize.Y-previousSize.Y)>2)
-                GD.PrintErr($"Resize audit could not restore the window: {ScreenSize} instead of {previousSize}");
+            if(!headless&&previousMode==Window.ModeEnum.Windowed&&
+                (Math.Abs(window.Size.X-previousSize.X)>2||Math.Abs(window.Size.Y-previousSize.Y)>2))
+                throw new Exception($"Resize audit could not restore the window: {window.Size} instead of {previousSize}");
             GC.KeepAlive(sizes);
         }
     }

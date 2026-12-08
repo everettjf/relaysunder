@@ -1,7 +1,7 @@
 // ContextCursor.cs — 按悬停目标、选中单位与输入模式切换战场鼠标光标。
 // 学习顺序：Scripts/Presentation/Input/MainInput.cs → Scripts/Presentation/Battle/Commands/BattleOrders.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；每帧由 _Process 调用 UpdateContextCursor，只读世界与选择，不下达命令。
-// 阅读入口：UpdateContextCursor、ResolveBattleCursor、ApplyCursor。
+// 阅读入口：UpdateContextCursor、ResolveBattleCursor、ApplyCursor、DisposeCursorArt。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md、tools/render_cursors.py。
 
 using Godot;
@@ -30,7 +30,7 @@ public partial class Main
     {
         cursorArtLoaded=true;
         if(!FileAccess.FileExists(CursorMetadataPath)||!ResourceLoader.Exists(CursorAtlasPath))return;
-        var atlas=GD.Load<Texture2D>(CursorAtlasPath)?.GetImage();
+        using var atlas=GD.Load<Texture2D>(CursorAtlasPath)?.GetImage();
         if(atlas==null)return;
         if(atlas.IsCompressed())atlas.Decompress();
         using var document=JsonDocument.Parse(FileAccess.GetFileAsString(CursorMetadataPath));
@@ -39,7 +39,7 @@ public partial class Main
         foreach(var entry in document.RootElement.GetProperty("cursors").EnumerateArray())
         {
             int index=entry.GetProperty("cell").GetInt32();
-            var region=atlas.GetRegion(new Rect2I(index%columns*cell,index/columns*cell,cell,cell));
+            using var region=atlas.GetRegion(new Rect2I(index%columns*cell,index/columns*cell,cell,cell));
             region.Resize(CursorDisplaySize,CursorDisplaySize,Image.Interpolation.Lanczos);
             var hotspot=entry.GetProperty("hotspot");
             cursorArt[entry.GetProperty("name").GetString()!]=(ImageTexture.CreateFromImage(region),
@@ -70,6 +70,15 @@ public partial class Main
             Input.SetCustomMouseCursor(null);
         else
             Input.SetCustomMouseCursor(art.Texture,Input.CursorShape.Arrow,art.Hotspot);
+    }
+
+    // The display server retains the active texture until the system cursor is restored.
+    private void DisposeCursorArt()
+    {
+        ApplyCursor("");
+        foreach(var (texture,_) in cursorArt.Values)texture.Dispose();
+        cursorArt.Clear();
+        cursorArtLoaded=false;
     }
 
     private static string ScrollCursor(Vector2 screenDirection)

@@ -63,9 +63,11 @@ public partial class Main
                 }
                 _UnhandledInput(new InputEventKey{Keycode=Key.Tab,Pressed=true});StepTo(1);
                 var guard=sim.Units.First(u=>selected.Contains(u.Id)&&u.Kind==Kind.Infantry);
+                // Look for the same nearest reachable cell without searching routes to the entire map.
                 var destination=(from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height) let p=new Vector2(x,y)
-                                 where p.DistanceTo(guard.Position)>2&&sim.Walkable(Simulation.Cell(p))&&sim.FindPath(guard.Position,p).Count>0
-                                 orderby p.DistanceSquaredTo(guard.Position) select p).First();
+                                 where p.DistanceTo(guard.Position)>2&&sim.Walkable(Simulation.Cell(p))
+                                 orderby p.DistanceSquaredTo(guard.Position) select p)
+                                 .First(p=>sim.FindPath(guard.Position,p).Count>0);
                 RightClick(destination);StepTo(2);
                 Build(Kind.PowerPlant,3);Build(Kind.Refinery,4);StepTo(5);
                 Build(Kind.Barracks,6);Recruit(Kind.Infantry,7);

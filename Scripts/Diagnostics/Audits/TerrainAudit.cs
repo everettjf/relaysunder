@@ -101,12 +101,12 @@ public partial class Main
                 rampsTotal+=terrainGeometry.terrainRamps.Count;levelOne+=level1;levelTwo+=level2;
                 foreach(var road in terrainGeometry.roads)
                 {
-                    if(road.Length<2)throw new Exception("Road has fewer than two points");
-                    for(int i=0;i<road.Length;i++)if(!sim.Terrain(Simulation.Cell(road[i])))throw new Exception("Road leaves usable land");
+                    if(road.Length<2)throw new Exception($"{sim.Map.Name}: road has fewer than two points");
                     for(int i=0;i<road.Length-1;i++)
                     {
                         roadSegments++;
-                        if(!SegmentStaysOnLand(road[i],road[i+1]))throw new Exception("Road segment crosses rock or water");
+                        if(!SegmentStaysOnLand(road[i],road[i+1]))
+                            throw new Exception($"{sim.Map.Name}: road segment {road[i]} to {road[i+1]} crosses rock or water");
                     }
                 }
                 if(terrainGeometry.decals.Length>MaxDecals+MaxSpeckle)throw new Exception("Decal layer exceeded its cap");

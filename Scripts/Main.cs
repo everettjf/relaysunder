@@ -684,6 +684,7 @@ public partial class Main : Node2D, IBattleUnitArt
         StopParticipantExternalDrivers();
         DisposeTankPoses();
         DisposeDroneBodies();
+        DisposeCursorArt();
         DisposeWaterSheen();
         DisposeBattleLights();
         landscapeBuildingMask?.Dispose();

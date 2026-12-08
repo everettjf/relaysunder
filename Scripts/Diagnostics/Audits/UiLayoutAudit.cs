@@ -144,10 +144,14 @@ public partial class Main
             foreach(var control in settingsBox.GetChildren().OfType<Control>())
                 if(control.Position.X<0||control.Position.Y<0||control.Position.X+control.Size.X>settingsBox.Size.X+.1f||control.Position.Y+control.Size.Y>settingsBox.Size.Y+.1f)
                     throw new Exception("Settings control outside panel: "+control.Name);
-            displayModeButton.EmitSignal(Button.SignalName.Pressed);
-            if(!paused||!audioSettings.Visible)throw new Exception("Display switch closed settings or resumed match");
-            _UnhandledInput(new InputEventKey{Keycode=Key.F11,Pressed=true});
-            if(!paused||!audioSettings.Visible)throw new Exception("F11 closed settings or resumed match");
+            if(DisplayServer.GetName()!="headless")
+            {
+                displayModeButton.EmitSignal(Button.SignalName.Pressed);
+                if(!paused||!audioSettings.Visible)throw new Exception("Display switch closed settings or resumed match");
+                _UnhandledInput(new InputEventKey{Keycode=Key.F11,Pressed=true});
+                if(!paused||!audioSettings.Visible)throw new Exception("F11 closed settings or resumed match");
+                await displayModeTransition;
+            }
             // Exercise failure/retry against isolated paths, never the player's settings file.
             var settingsTest=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-settings-"+Guid.NewGuid().ToString("N"));
             try
