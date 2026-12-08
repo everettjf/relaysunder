@@ -188,20 +188,18 @@ public partial class Main
         sim=replay.Sim;sim.Recording=false;
         paused=false;mutedAudio=true;terrainComparisonCapture=true;SetProcess(false);
         nightEnvironment=false;rainEnvironment=false;reduceEnvironmentMotion=false;
-        // Use a borderless drawable at native screen size. macOS fullscreen Spaces
-        // can otherwise report the startup window override for an entire run.
+        // Reset the native Space before waiting for fullscreen; macOS may
+        // report the requested mode while the startup window still has its old size.
         var window=GetWindow();
         await WaitForWindowMode(Window.ModeEnum.Windowed);
-        int screen=window.CurrentScreen;
-        var expected=DisplayServer.ScreenGetSize(screen);
-        window.Borderless=true;
-        window.Position=DisplayServer.ScreenGetPosition(screen);
-        window.Size=expected;
+        await WaitForWindowMode(Window.ModeEnum.Fullscreen);
+        var expected=DisplayServer.ScreenGetSize(window.CurrentScreen);
         RefreshTerrainStyle();WaterfrontCombatCamera(0);window.GrabFocus();
         async Task Present(){QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
         for(int frame=0;frame<300;frame++)await Present();
-        var pixels=GetViewport().GetTexture().GetSize();
-        if(pixels!=(Vector2)expected)
+        using var warmImage=GetViewport().GetTexture().GetImage();
+        var pixels=warmImage.GetSize();
+        if(pixels!=expected)
             throw new InvalidDataException($"Native drawable {pixels} differs from screen {expected}");
         var intervals=new double[1800];int unfocused=0;
         long previous=Stopwatch.GetTimestamp();
@@ -216,7 +214,7 @@ public partial class Main
             if(!GetWindow().HasFocus())unfocused++;
         }
         var sorted=intervals.Order().ToArray();
-        if(GetViewport().GetTexture().GetSize()!=pixels)
+        if(window.Size!=expected)
             throw new InvalidDataException("Native drawable changed during the benchmark");
         var result=new{p95=sorted[1709],p99=sorted[1781],max=sorted[^1],unfocused,width=pixels.X,height=pixels.Y,
             textureEstimate=WaterfrontTextureFootprint(),adapter=RenderingServer.GetVideoAdapterName(),graphics=graphicsQuality.ToString(),verified=replay.Verified,
