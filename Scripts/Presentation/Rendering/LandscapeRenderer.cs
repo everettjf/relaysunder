@@ -82,6 +82,9 @@ public partial class Main
     private int LandscapeDisplayFrame(LandscapeObject item)
     {
         int landmark=WaterfrontFrame(item);
+        // The Sunken market opens onto its paved quay-side forecourt. Both
+        // entrances keep role 0 for paving and use their own alpha for picking.
+        if(landmark==0&&sim.Map.Name=="Sunken Megalopolis")return 131;
         return landmark>=0?128+landmark:LandscapeBuildingFrame(item);
     }
     private readonly List<(Unit Unit,Vector2 Point,float Depth)> landscapeFocusUnits=new();

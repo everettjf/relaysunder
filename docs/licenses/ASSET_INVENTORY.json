@@ -2262,8 +2262,8 @@
     },
     {
       "path": "Assets/Previews/map-21-landmark.png",
-      "sha256": "533f774e6a3bcbfd8b36cc466bd55823d6e1dc0414b19961eec4b71a8ba83295",
-      "bytes": 409187,
+      "sha256": "6bafefb6f2656f1c967fa3364507a57639b8cb42dcddee869aaa96dcfe9bea31",
+      "bytes": 409745,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -4932,8 +4932,8 @@
     },
     {
       "path": "Assets/Terrain/Landscape/waterfront.png",
-      "sha256": "dcc42af3400301d9b1c5375e4df0905c3415f34789bebf9b8d2dc7c484492e54",
-      "bytes": 353949,
+      "sha256": "b28db8af13510fd69263e8ab83974c94203d9712aea190c1aa4f092c8cdeb58d",
+      "bytes": 509953,
       "type": "original Blender waterfront landmarks",
       "evidence": [
         "tools/render_waterfront.py",

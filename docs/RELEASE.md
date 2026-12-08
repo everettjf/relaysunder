@@ -16,7 +16,7 @@ The extracted 0.18 game drove a tank through the market junction and sailed a gu
 
 [Matched views, recorded combat, native 4K timings and map coordinates](playtests/waterfront/README.md) · [0.18 notes](RELEASE_NOTES_0.18.0.md) · [0.19 notes](RELEASE_NOTES_0.19.0.md) · [0.20 notes](RELEASE_NOTES_0.20.0.md)
 
-The 4K replay comparison met the relative frame-time and file-texture budgets. The new-build mean P95 was 16.741 ms against the 16.67 ms target. An independent player's default-zoom recognition of the market entrance, vehicle lane and quay remains pending. The reference images remain an art direction target. These packages cover Apple silicon local playtesting.
+The 4K replay comparison met the relative frame-time and file-texture budgets. The new-build mean P95 was 16.741 ms against the 16.67 ms target. At default zoom the player recognized the vehicle lane and quay, and reported that the foreground buildings hid the market entrance. [0.20.1 addresses the entrance](RELEASE_NOTES_0.20.1.md). The reference images remain an art direction target. These packages cover Apple silicon local playtesting.
 
 ## macOS preview 0.17.0 — 2026-12-07
 

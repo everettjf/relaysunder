@@ -1,10 +1,10 @@
 {
   "height": 1024,
-  "maskSha256": "47b1f1bcdd69b8f232e1f4f9392654b549ada1f27d226b63cd25966a35095eb2",
-  "opaquePixels": 62210,
+  "maskSha256": "7acc2e79a43fcb05c14cf3512891bf6119001f9da09c81e5fcca1e894f4822c3",
+  "opaquePixels": 105277,
   "schema": 1,
   "source": "waterfront.png",
-  "sourceSha256": "dcc42af3400301d9b1c5375e4df0905c3415f34789bebf9b8d2dc7c484492e54",
+  "sourceSha256": "b28db8af13510fd69263e8ab83974c94203d9712aea190c1aa4f092c8cdeb58d",
   "threshold": 0.15,
   "width": 1024
 }

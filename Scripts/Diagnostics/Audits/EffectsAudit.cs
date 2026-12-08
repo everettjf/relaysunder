@@ -154,6 +154,21 @@ public partial class Main
                 camera.Zoom=zoom;camera.Offset=Vector2.Zero;
                 camera.Offset=battleCenter-SurfacePoint(cameraTarget)+new Vector2(0,35);
                 for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
+                if(map==21&&name=="entrance")
+                {
+                    // Check the glazed door, outer canopy and bottom step against
+                    // the same front-to-back silhouettes used by normal picking.
+                    var market=landscape.Single(lot=>WaterfrontFrame(lot)==0);
+                    foreach(var (offset,height) in new[]{(new Vector2(-.94f,2.44f),.77f),
+                        (new Vector2(-.94f,2.90f),1.68f),(new Vector2(-.94f,3.28f),.08f)})
+                    {
+                        var point=LandscapeLotPoint(market,offset,height);
+                        var top=landscape.LastOrDefault(lot=>lot.Kind>=LandscapeObjectKind.Apartment&&
+                            LandscapeCoversPoint(LandscapeDisplayFrame(lot),LandscapeBuildingBounds(lot),point));
+                        if(top!=market)throw new InvalidOperationException($"Market entrance obscured at {offset}, zoom={zoom}, front lot={top}");
+                    }
+                    GD.Print($"MARKET_ENTRANCE_VISIBLE zoom={zoom} door,canopy,step");
+                }
                 await capture($"waterfront-{map}-{name}-{zoom:F1}");
                 if(sim.WorldHash()!=hash)throw new InvalidOperationException("Waterfront rendering changed the frozen world");
             }

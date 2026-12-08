@@ -95,7 +95,10 @@ import-setting changes; whole-scene performance acceptance remains separate.
 The market hall, copper-roof residence and harbourmaster's office share the
 existing Blender library's camera, light rig and ground pivot. The bake adds
 pitched roofs, dormers, balconies, a glazed lookout and street canopies to
-three civilian modules. Each occupies its original map footprint.
+three civilian modules. The fourth frame gives the Sunken Megalopolis market a
+striped entrance porch and steps opening onto the paved quay-side forecourt.
+Verdant Coast uses the original market frame. The simulation footprints are shared
+with the original lots.
 
 Run Blender on `Source/buildings.blend` with `--background --python
 tools/render_waterfront.py -- OUTPUT_DIRECTORY` from the repository root
