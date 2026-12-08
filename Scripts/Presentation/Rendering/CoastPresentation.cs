@@ -28,10 +28,31 @@ public partial class Main
     private Vector2 CoastSurfaceVertex(Vector2 point)=>
         !legacyTerrainBands&&waterWorldOwner==sim&&coastSurfaceVertices.TryGetValue(point,out var smooth)?smooth:point;
 
-    // This stretch borders the public market. Classify it by stable map coordinates,
-    // so opening a saved game or removing an obstacle leaves the same bank.
-    private bool WaterfrontBank(Vector2 point)=>sim.Map.Name=="Sunken Megalopolis"&&
-        point.DistanceSquaredTo(new Vector2(186.5f,161))<=26*26;
+    // Rebuilt with the water mesh. Authored bridge banks survive a span collapse;
+    // the deck and navigation continue to use the live bridge state.
+    private Vector2? districtBank;
+    private bool sandyDistrict;
+    private readonly HashSet<Vector2I> bridgeBankCells=new();
+    private void PrepareWaterfrontBanks()
+    {
+        var map=sim.Map;
+        sandyDistrict=map.Name=="Verdant Coast";
+        districtBank=map.Name switch
+        {
+            "Sunken Megalopolis"=>new Vector2(186.5f,161),
+            "Verdant Coast"=>new Vector2(41,108.5f),
+            _=>null
+        };
+        bridgeBankCells.Clear();
+        foreach(var span in map.AuthoredBridges??Array.Empty<MapBridgeSpan>())
+            foreach(var end in new[]{span.EndA,span.EndB})
+                for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)
+                    if(x*x+y*y<=5)bridgeBankCells.Add(end+new Vector2I(x,y));
+    }
+    private bool WaterfrontBank(Vector2 point)=>
+        (districtBank is {} bank&&point.DistanceSquaredTo(bank)<=26*26)||bridgeBankCells.Contains(Simulation.Cell(point));
+    private bool QuayAt(Vector2 point)=>
+        (districtBank is {} bank&&point.DistanceSquaredTo(bank)<(sandyDistrict?9:49))||bridgeBankCells.Contains(Simulation.Cell(point));
 
     // Smooth only the shared visual boundary. Tile centers and simulation topology stay untouched.
     // Clamp displacement so narrow channels and shipyard placement remain legible.
@@ -89,7 +110,7 @@ public partial class Main
             var a=smoothed[edge.A];var b=smoothed[edge.B];
             var middle=(a+b)*.5f;
             bool waterfront=!legacyEnvironment&&WaterfrontBank(middle);
-            bool promenade=waterfront&&middle.DistanceSquaredTo(new Vector2(186.5f,161))<49;
+            bool promenade=waterfront&&QuayAt(middle);
             var na=normals[edge.A].Normalized();var nb=normals[edge.B].Normalized();
             if((edge.Urban||promenade)&&!legacyEnvironment)
             {
@@ -100,16 +121,29 @@ public partial class Main
             // Continuous damp-to-dry bands share the same smoothed boundary as
             // water and terrain. A dark narrow contact replaces the luminous rim;
             // the outer shore fades out without covering another full land tile.
-            var wet=sand.Darkened(.48f);
-            points.AddRange(new[]{a,b,a+na*.18f,b+nb*.18f,a+na*.52f,b+nb*.52f,a+na*.9f,b+nb*.9f});
-            colors.AddRange(new[]{new Color(wet,.56f),new Color(wet,.56f),new Color(wet,.38f),new Color(wet,.38f),
-                new Color(sand,.24f),new Color(sand,.24f),new Color(sand,0),new Color(sand,0)});
+            bool beach=waterfront&&sandyDistrict;
+            var dry=beach?new Color("e2c789"):sand;
+            var wet=beach?new Color("916f49"):sand.Darkened(.48f);
+            float width=beach?1.4f:1;
+            points.AddRange(new[]{a,b,a+na*.18f,b+nb*.18f,a+na*(.52f*width),b+nb*(.52f*width),a+na*(.9f*width),b+nb*(.9f*width)});
+            colors.AddRange(new[]{new Color(wet,beach?.87f:.56f),new Color(wet,beach?.87f:.56f),new Color(wet,beach?.65f:.38f),new Color(wet,beach?.65f:.38f),
+                new Color(dry,beach?.72f:.24f),new Color(dry,beach?.72f:.24f),new Color(dry,0),new Color(dry,0)});
             for(int band=0;band<3;band++)
             {
                 int at=start+band*2;
                 indices.AddRange(new[]{at,at+1,at+3,at,at+3,at+2});
             }
-            if(waterfront)
+            if(beach)
+            {
+                // The last sliver of wet sand lies under shallow water. Adjacent
+                // edges share both endpoint normals, including below raised banks.
+                int lip=points.Count;
+                points.AddRange(new[]{a-na*.30f,b-nb*.30f,a,b});
+                var submerged=new Color(wet.Lerp(new Color("82a89a"),.45f),.65f);
+                colors.AddRange(new[]{new Color(submerged,0),new Color(submerged,0),submerged,submerged});
+                indices.AddRange(new[]{lip,lip+1,lip+3,lip,lip+3,lip+2});
+            }
+            if(waterfront&&!beach)
             {
                 // Face colours give each low riprap stone a lit crown and a wet
                 // underside. Bake once with the shore, never consult gameplay RNG.

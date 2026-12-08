@@ -61,7 +61,16 @@ public partial class Main
     // landmarks occupy existing civilian lots, including in a restored game.
     private int WaterfrontFrame(LandscapeObject item)
     {
-        if(sim.Map.Name!="Sunken Megalopolis"||OfficePlot.CapacityFor(item)!=0)return -1;
+        if(OfficePlot.CapacityFor(item)!=0)return -1;
+        if(sim.Map.Name=="Verdant Coast")
+            return (item.Position.X,item.Position.Y,item.Footprint.X,item.Footprint.Y,item.Kind) switch
+            {
+                (21,69,3,3,LandscapeObjectKind.Apartment)=>0,
+                (9,75,3,2,LandscapeObjectKind.Apartment)=>1,
+                (15,69,3,2,LandscapeObjectKind.Tower)=>2,
+                _=>-1
+            };
+        if(sim.Map.Name!="Sunken Megalopolis")return -1;
         return (item.Position.X,item.Position.Y,item.Footprint.X,item.Footprint.Y,item.Kind) switch
         {
             (189,159,3,3,LandscapeObjectKind.Apartment)=>0,
@@ -86,13 +95,14 @@ public partial class Main
     private void BuildWaterfrontAprons()
     {
         waterfrontAprons.Clear();
+        int margin=sim.Map.Name=="Verdant Coast"?1:2;
         foreach(var lot in landscape)
         {
             int role=WaterfrontFrame(lot);
             if(role<0)continue;
             var origin=Simulation.Cell(lot.Position);
-            for(int dy=-2;dy<=lot.Footprint.Y+1;dy++)
-            for(int dx=-2;dx<=lot.Footprint.X+1;dx++)
+            for(int dy=-margin;dy<lot.Footprint.Y+margin;dy++)
+            for(int dx=-margin;dx<lot.Footprint.X+margin;dx++)
             {
                 var cell=origin+new Vector2I(dx,dy);
                 if(!terrainGeometry.VisualTerrain(cell)||sim.ElevationAt(cell)!=0||

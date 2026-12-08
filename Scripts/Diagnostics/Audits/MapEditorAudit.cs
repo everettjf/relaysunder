@@ -1,7 +1,7 @@
 // MapEditorAudit.cs — 原生编辑器布局、画布手势、试玩返回和双语截图审计。
 // 学习顺序：MapEditorView.cs → MapEditorCanvas.cs → StartupDiagnostics.cs。
 // 使用方式：--map-editor-audit 需要原生窗口。测试草稿写入临时目录，截图可用 --capture-dir 指定。
-// 测试已打包的应用时，RA7_MAP_EDITOR_RA2_FIXTURE 可指定仓库内 yr-river-high 夹具目录。
+// 测试打包应用时，RA7_MAP_EDITOR_RA2_FIXTURE 指向 yr-river-high；同级 ra2-urban-low 用于六人低桥。
 using Godot;
 using System;
 using System.IO;
@@ -75,39 +75,52 @@ public partial class Main
                 throw new DirectoryNotFoundException("RA7_MAP_EDITOR_RA2_FIXTURE does not point to the river fixture.");
             if(Directory.Exists(fixture))
             {
-                string source=Path.Combine(fixture,"battlefield.yrm");
-                string theater=Path.Combine(fixture,"theater.ini");
-                var selected=new[]{source,theater}.Concat(Directory.GetFiles(fixture).Where(RedAlert2MapImport.IsTerrainTileFile)).ToArray();
-                Press("Import Red Alert 2 map");await Settle();
-                Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFiles,"RA2 import opens a map and theater picker");
-                picker.EmitSignal(FileDialog.SignalName.FilesSelected,selected);await Settle();
-                Check(editor.Session.Dirty&&editor.Session.Document.Definition is { Water.Length:>0,AuthoredBridges.Length:1 },
-                    "RA2 import opens an unsaved playable draft with a river and an authored bridge");
-                Capture(GetViewport(),"map-editor-ra2-import");
-                string importedMap=Path.Combine(editor.StorageDirectory!,"converted-skirmish.orbmap");
-                string originalIni=File.ReadAllText(source);
-                Press("Save");await Settle();
-                Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbiraze destination");
-                picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);
-                Check(CustomMapStore.Read(importedMap).ContentHash()==editor.Session.Document.ContentHash()&&
-                    File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbiraze map and preserves the source");
-                Press("Test map");await Settle();
-                Check(running&&!editor.Visible&&sim.CaptureCustomMap()?.Definition.Name=="RA7 yr-river-high",
-                    "RA2 import launches through the regular editor playtest");
-                Check(sim.Bridges.Count==1,"RA2 playtest places the imported bridge");
-                paused=true;
-                var crossing=sim.Bridges.Single().Center;
-                var center=Simulation.Cell(crossing);
-                for(int x=Math.Max(0,center.X-9);x<=Math.Min(sim.Width-1,center.X+9);x++)
-                    for(int y=Math.Max(0,center.Y-9);y<=Math.Min(sim.Height-1,center.Y+9);y++)
-                        sim.Explored[LocalOwner,x,y]=true;
-                sim.RefreshVision();
-                camera.Offset+=battleCenter-Project(crossing);
-                ClampBattleCamera();
-                await Settle();
-                Capture(GetViewport(),"map-editor-ra2-battle");
-                battle.Commands.Execute(new SurrenderCommand(0),out _);
-                ShowMenu();await Settle();
+                foreach(string fixtureName in new[]{"yr-river-high","ra2-urban-low"})
+                {
+                    string folder=Path.Combine(Directory.GetParent(fixture)!.FullName,fixtureName);
+                    string shotPrefix=fixtureName=="yr-river-high"?"map-editor-ra2":"map-editor-"+fixtureName;
+                    string extension=fixtureName=="yr-river-high"?"yrm":"mpr";
+                    string source=Path.Combine(folder,"battlefield."+extension);
+                    string theater=Path.Combine(folder,"theater.ini");
+                    var selected=new[]{source,theater}.Concat(Directory.GetFiles(folder).Where(RedAlert2MapImport.IsTerrainTileFile)).ToArray();
+                    Press("Import Red Alert 2 map");await Settle();
+                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFiles,"RA2 import opens a map and theater picker");
+                    picker.EmitSignal(FileDialog.SignalName.FilesSelected,selected);await Settle();
+                    Check(editor.Session.Dirty&&editor.Session.Document.Definition is { Water.Length:>0,AuthoredBridges.Length:1 },
+                        "RA2 import opens an unsaved playable draft with a river and an authored bridge");
+                    Capture(GetViewport(),shotPrefix+"-import");
+                    string importedMap=Path.Combine(editor.StorageDirectory!,fixtureName+".orbmap");
+                    string originalIni=File.ReadAllText(source);
+                    ulong importedHash=editor.Session.Document.ContentHash();
+                    Press("Save");await Settle();
+                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbiraze destination");
+                    picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);
+                    Check(CustomMapStore.Read(importedMap).ContentHash()==editor.Session.Document.ContentHash()&&
+                        File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbiraze map and preserves the source");
+                    picker.Hide();Press("Open");await Settle();
+                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFile,"Open chooses a saved map");
+                    picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);picker.Hide();await Settle();
+                    Check(!editor.Session.Dirty&&editor.Session.Document.ContentHash()==importedHash,
+                        fixtureName+" saved draft reopens with identical cells, spawns, resources and bridge");
+                    Press("Test map");await Settle();
+                    Check(running&&!editor.Visible&&sim.CaptureCustomMap()?.Definition.Name=="RA7 "+fixtureName,
+                        "RA2 import launches through the regular editor playtest");
+                    Check(sim.Bridges.Count==1,"RA2 playtest places the imported bridge");
+                    paused=true;
+                    var crossing=sim.Bridges.Single().Center;
+                    var center=Simulation.Cell(crossing);
+                    for(int x=Math.Max(0,center.X-9);x<=Math.Min(sim.Width-1,center.X+9);x++)
+                        for(int y=Math.Max(0,center.Y-9);y<=Math.Min(sim.Height-1,center.Y+9);y++)
+                            sim.Explored[LocalOwner,x,y]=true;
+                    sim.RefreshVision();
+                    camera.Offset+=battleCenter-Project(crossing);
+                    ClampBattleCamera();
+                    await Settle();
+                    Capture(GetViewport(),shotPrefix+"-battle");
+                    CheckImportedBridgeTraffic(sim.Bridges.Single());
+                    battle.Commands.Execute(new SurrenderCommand(0),out _);
+                    ShowMenu();await Settle();
+                }
             }
             else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED set RA7_MAP_EDITOR_RA2_FIXTURE to include the imported bridge fixture");
             DisplayServer.WindowSetSize(new(1280,720));await Settle();
@@ -134,5 +147,35 @@ public partial class Main
             GD.Print("MAP_EDITOR_AUDIT_OK");GetTree().Quit();
         }
         catch(Exception e){GD.PrintErr("MAP_EDITOR_AUDIT_FAILED "+e);GetTree().Quit(1);}
+    }
+
+    // Drive a tank between banks and a ship under the deck of the reopened map.
+    // Only this disposable playtest advances; the editor document remains intact.
+    private void CheckImportedBridgeTraffic(Bridge span)
+    {
+        sim.ComputerEnabled=false;
+        var along=(span.EndB-span.EndA).Sign();
+        var across=new Vector2I(along.Y,along.X);
+        var tank=sim.Spawn(LocalOwner,Kind.Tank,span.EndA-along*2);
+        var ship=sim.Spawn(LocalOwner,Kind.Corsair,span.Center-(Vector2)across*3);
+        Vector2 landTarget=span.EndB+along*2;
+        Vector2 waterTarget=span.Center+(Vector2)across*3;
+        foreach(var (unit,end) in new[]{(tank,landTarget),(ship,waterTarget)})
+            if(!battle.Commands.Execute(new PlayerUnitOrder(LocalOwner,unit.Id,UnitAction.Move,-1,end,"Bridge playtest"),out var reason))
+                throw new InvalidOperationException(reason);
+        bool tankOnDeck=false,shipUnderDeck=false;
+        for(int i=0;i<900;i++)
+        {
+            sim.Tick(1f/30);
+            var ground=Simulation.Cell(tank.Position);var water=Simulation.Cell(ship.Position);
+            if(!sim.Terrain(ground)||!sim.Water.Contains(water))throw new InvalidOperationException("Bridge traffic left its terrain");
+            tankOnDeck|=sim.BridgeDeckAt(ground);shipUnderDeck|=sim.BridgeDeckAt(water);
+            if(tankOnDeck&&shipUnderDeck&&tank.Position.DistanceTo(landTarget)<1&&ship.Position.DistanceTo(waterTarget)<1)
+            {
+                GD.Print($"IMPORTED_BRIDGE_TRAFFIC_OK {sim.Map.Name} ends={span.EndA},{span.EndB} tank={tank.Position} ship={ship.Position}");
+                return;
+            }
+        }
+        throw new InvalidOperationException($"Bridge traffic failed tank={tank.Position}/{landTarget} ship={ship.Position}/{waterTarget} deck={tankOnDeck}/{shipUnderDeck}");
     }
 }

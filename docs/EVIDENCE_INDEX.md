@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [0.18–0.20 waterfront previews](playtests/waterfront/README.md) include matching in-game views, the box-selection combat recording and replay, four native 4K timing runs and editor playtests on both bridge types.
 - [0.17.0 preview and native campaign editor](RELEASE.md#macos-preview-0170--2026-12-07) records the authored escort and the archive, save/load and replay verification.
 - [0.17.0 extended Apple silicon sweep](RELEASE.md#extended-apple-silicon-regression-sweep) records the 168 tutorial cases, 87 complete playtests, deterministic skirmish comparison and open audit failures.
 - [0.17.0 audit fixes](RELEASE.md#0170-audit-fixes) records the bridge approaches, campaign shutdown fix and rebuilt archive verification.

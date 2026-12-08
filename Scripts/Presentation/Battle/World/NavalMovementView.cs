@@ -80,6 +80,7 @@ public partial class Main
         // Collision-only changes do not invalidate this presentation cache.
         if(waterLegacyPresentation==legacyTerrainBands&&waterWorldOwner==sim&&cachedWater.SetEquals(sim.Water))return;
         waterLegacyPresentation=legacyTerrainBands;waterWorldOwner=sim;cachedWater.Clear();cachedWater.UnionWith(sim.Water);
+        PrepareWaterfrontBanks();
         waterShore.Clear();
         var positions=new System.Collections.Generic.List<Vector2>();
         var baseColors=new System.Collections.Generic.List<Color>();

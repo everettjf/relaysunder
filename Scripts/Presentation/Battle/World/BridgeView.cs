@@ -22,16 +22,40 @@ public partial class Main
         return bridge!=null&&ViewerExplored(bridge.Center)?bridge:null;
     }
 
+    // The abutment occupies the single land cell at each end. Its cap meets
+    // the lifted deck at the bank, leaving river cells and raised banks visible.
+    private void DrawBridgeApproach(Vector2I bank,Vector2 toward,Vector2 across,float lift)
+    {
+        if(!ViewerExplored(bank)||!sim.Terrain(bank))return;
+        var rear=(Vector2)bank-toward*.48f;
+        var lip=(Vector2)bank+toward*.5f;
+        Vector2 Raised(Vector2 p)=>Project(p)-new Vector2(0,lift);
+        var a=SurfacePoint(rear-across*.42f);var b=SurfacePoint(rear+across*.42f);
+        var c=Raised(lip+across*.42f);var d=Raised(lip-across*.42f);
+        DrawColoredPolygon(new[]{a,b,c,d},new Color("939186")*NightUnitLight);
+        var stripe=new Color("e3c785")*NightUnitLight;
+        DrawLine(a.Lerp(b,.1f),d.Lerp(c,.1f),stripe,1.4f,true);
+        DrawLine(a.Lerp(b,.9f),d.Lerp(c,.9f),stripe,1.4f,true);
+        DrawLine(d,c,new Color("5c605e")*NightUnitLight,1.2f,true);
+    }
+
     private void DrawBridges()
     {
         if(!running||!sim.Rules.Bridges)return;
-        float lift=BridgeDeckLift*(drawingBattle?1:camera.Zoom);
         foreach(var bridge in sim.Bridges)
         {
             if(!ViewerExplored(bridge.Center))continue;
-            var along=bridge.Horizontal?Vector2.Right:Vector2.Down;var across=bridge.Horizontal?Vector2.Down:Vector2.Right;
+            bool authored=sim.Map.AuthoredBridges is {Length:>0};
+            float lift=(BridgeDeckLift+(authored?sim.ElevationAt(bridge.EndA)*MesaStep:0))*(drawingBattle?1:camera.Zoom);
+            var along=(Vector2)(bridge.EndB-bridge.EndA).Sign();
+            var across=bridge.Horizontal?Vector2.Down:Vector2.Right;
             Vector2 P(Vector2 world,float up=0)=>Project(world)-new Vector2(0,lift+up);
             var start=(Vector2)bridge.EndA+along*.5f;var end=(Vector2)bridge.EndB-along*.5f;
+            if(!legacyEnvironment&&authored)
+            {
+                DrawBridgeApproach(bridge.EndA,along,across,lift);
+                DrawBridgeApproach(bridge.EndB,-along,across,lift);
+            }
             float health=Mathf.Clamp(bridge.Hp/bridge.MaxHp,0,1);
             var deck=BridgeDeckColor.Darkened((1-health)*.35f)*NightUnitLight;
             if(bridge.Intact)

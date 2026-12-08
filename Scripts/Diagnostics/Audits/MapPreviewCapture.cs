@@ -72,7 +72,12 @@ public partial class Main
                 var map=Maps.All[index];
                 for(int view=0;view<ScenicViews.Length;view++)
                 {
-                    var anchor=view==2&&map.Name=="Sunken Megalopolis"?new Vector2(193,160):ScenicAnchor(map,view);
+                    var anchor=(view,map.Name) switch
+                    {
+                        (2,"Sunken Megalopolis")=>new Vector2(193,160),
+                        (2,"Verdant Coast")=>new Vector2(18,72),
+                        _=>ScenicAnchor(map,view)
+                    };
                     camera.Zoom=view==0?1.08f:.86f;
                     var projected=ViewportOrigin()+new Vector2((anchor.X-anchor.Y)*scale.X,(anchor.X+anchor.Y)*scale.Y);
                     camera.Offset=ScreenSize*.5f-projected*camera.Zoom;

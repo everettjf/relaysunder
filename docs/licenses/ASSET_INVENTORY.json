@@ -2514,8 +2514,8 @@
     },
     {
       "path": "Assets/Previews/map-28-landmark.png",
-      "sha256": "9b27384d193e19f4bd25fc77555411b76e7958fa9177c299a2344c8ac7ba5195",
-      "bytes": 547873,
+      "sha256": "0c7d59a8c97b331a84dfdb7c5ba074d32806ef17352d711e56d9110328d70415",
+      "bytes": 457714,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -2526,8 +2526,8 @@
     },
     {
       "path": "Assets/Previews/map-28-spawn.png",
-      "sha256": "6e9233598d065dda0046448cc15b5cd5cc32023c7aa736fcd20b82a10e08ffd5",
-      "bytes": 368209,
+      "sha256": "03729a97a69de9cf7989a8e0a75f5c68a2ca92a01940f0b1f2190c6fcd913bb1",
+      "bytes": 373314,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",

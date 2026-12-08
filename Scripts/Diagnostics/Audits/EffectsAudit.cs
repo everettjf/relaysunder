@@ -148,63 +148,61 @@ public partial class Main
             System.IO.Directory.CreateDirectory(directory);
             System.IO.File.WriteAllText(System.IO.Path.Combine(directory,$"waterfront-{map}.json"),SaveGame.Encode(sim.Snapshot()));
             var hash=sim.WorldHash();
-            foreach(var (name,target) in new[]{("junction",junction),("entrance",entrance),("bank",bank)})
+            foreach(var (name,cameraTarget) in new[]{("junction",junction),("entrance",entrance),("bank",bank)})
             foreach(float zoom in new[]{.8f,1.2f,2.5f})
             {
                 camera.Zoom=zoom;camera.Offset=Vector2.Zero;
-                camera.Offset=battleCenter-SurfacePoint(target)+new Vector2(0,35);
+                camera.Offset=battleCenter-SurfacePoint(cameraTarget)+new Vector2(0,35);
                 for(int frame=0;frame<3;frame++){QueueRedraw();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);}
                 await capture($"waterfront-{map}-{name}-{zoom:F1}");
                 if(sim.WorldHash()!=hash)throw new InvalidOperationException("Waterfront rendering changed the frozen world");
             }
-            if(map==21)
+            var landmarks=landscape.Where(lot=>WaterfrontFrame(lot)>=0).ToArray();
+            if(landmarks.Length!=3||landmarks.Select(WaterfrontFrame).Distinct().Count()!=3||waterfrontAprons.Count==0)
+                throw new InvalidOperationException("Waterfront street is missing a landmark or its walkway");
+            var compare=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--waterfront-compare=",StringComparison.Ordinal));
+            if(map==21&&compare!=null)
             {
-                var landmarks=landscape.Where(lot=>WaterfrontFrame(lot)>=0).ToArray();
-                if(landmarks.Length!=3||landmarks.Select(WaterfrontFrame).Distinct().Count()!=3||waterfrontAprons.Count==0)
-                    throw new InvalidOperationException("Waterfront street is missing a landmark or its walkway");
-                var compare=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--waterfront-compare=",StringComparison.Ordinal));
-                if(compare!=null)
+                using var image=Image.LoadFromFile(compare["--waterfront-compare=".Length..]);
+                if(image==null||image.GetSize()!=new Vector2I(512,512))throw new Exception("Expected a 2x2 atlas of 256px frames");
+                image.GenerateMipmaps();
+                using var low=ImageTexture.CreateFromImage(image);
+                var high=waterfrontAtlas;
+                try
                 {
-                    using var image=Image.LoadFromFile(compare["--waterfront-compare=".Length..]);
-                    if(image==null||image.GetSize()!=new Vector2I(512,512))throw new Exception("Expected a 2x2 atlas of 256px frames");
-                    image.GenerateMipmaps();
-                    using var low=ImageTexture.CreateFromImage(image);
-                    var high=waterfrontAtlas;
-                    try
+                    foreach(float zoom in new[]{.8f,2.5f})
                     {
-                        foreach(float zoom in new[]{.8f,2.5f})
+                        camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(entrance)+new Vector2(0,35);
+                        foreach(var (size,atlas) in new[]{(256,(Texture2D)low),(512,high)})
                         {
-                            camera.Zoom=zoom;camera.Offset=Vector2.Zero;camera.Offset=battleCenter-SurfacePoint(entrance)+new Vector2(0,35);
-                            foreach(var (size,atlas) in new[]{(256,(Texture2D)low),(512,high)})
-                            {
-                                waterfrontAtlas=atlas;
-                                await capture($"waterfront-atlas-{size}-{zoom:F1}");
-                            }
+                            waterfrontAtlas=atlas;
+                            await capture($"waterfront-atlas-{size}-{zoom:F1}");
                         }
                     }
-                    finally{waterfrontAtlas=high;}
                 }
-                var tank=sim.Spawn(0,Kind.Tank,junction+Vector2.Up*3);
-                var target=junction+Vector2.Down*3;
-                Vector2 WaterNear(Vector2 aim)=>sim.Water.OrderBy(c=>((Vector2)c).DistanceSquaredTo(aim)).ThenBy(c=>c.Y).ThenBy(c=>c.X).First();
-                var ship=sim.Spawn(0,Kind.Corsair,WaterNear(bank+new Vector2(-3,-4)));
-                var berth=WaterNear(bank+new Vector2(-4,5));
-                foreach(var (unit,end) in new[]{(tank,target),(ship,berth)})
-                    if(!battle.Commands.Execute(new PlayerUnitOrder(0,unit.Id,UnitAction.Move,-1,end,"Waterfront navigation"),out var reason))
-                        throw new Exception(reason);
-                bool crossed=false;
-                for(int tick=0;tick<900;tick++)
-                {
-                    sim.Tick(1f/30);
-                    crossed|=tank.Position.DistanceTo(junction)<1.4f;
-                    if(!sim.Water.Contains(Simulation.Cell(ship.Position))||!sim.Terrain(Simulation.Cell(tank.Position)))
-                        throw new Exception("Waterfront trip left traversable terrain");
-                    if(crossed&&tank.Position.DistanceTo(target)<1&&ship.Position.DistanceTo(berth)<1)break;
-                }
-                if(!crossed||tank.Position.DistanceTo(target)>=1||ship.Position.DistanceTo(berth)>=1)
-                    throw new Exception($"Waterfront trips failed tank={tank.Position} target={target} crossed={crossed} ship={ship.Position} berth={berth}");
-                GD.Print($"WATERFRONT_NAVIGATION_OK tank={tank.Position} ship={ship.Position} aprons={waterfrontAprons.Count}");
+                finally{waterfrontAtlas=high;}
             }
+            var tank=sim.Spawn(0,Kind.Tank,junction+Vector2.Up*3);
+            var target=junction+Vector2.Down*3;
+            Vector2 WaterNear(Vector2 aim)=>sim.Water.OrderBy(c=>((Vector2)c).DistanceSquaredTo(aim)).ThenBy(c=>c.Y).ThenBy(c=>c.X).First();
+            var ship=sim.Spawn(0,Kind.Corsair,WaterNear(bank+new Vector2(-3,-4)));
+            var berth=WaterNear(bank+new Vector2(-4,5));
+            if(ship.Position.DistanceTo(berth)<3)throw new Exception("Shore navigation requires distinct water endpoints");
+            foreach(var (unit,end) in new[]{(tank,target),(ship,berth)})
+                if(!battle.Commands.Execute(new PlayerUnitOrder(0,unit.Id,UnitAction.Move,-1,end,"Waterfront navigation"),out var reason))
+                    throw new Exception(reason);
+            bool crossed=false;
+            for(int tick=0;tick<900;tick++)
+            {
+                sim.Tick(1f/30);
+                crossed|=tank.Position.DistanceTo(junction)<1.4f;
+                if(!sim.Water.Contains(Simulation.Cell(ship.Position))||!sim.Terrain(Simulation.Cell(tank.Position)))
+                    throw new Exception("Waterfront trip left traversable terrain");
+                if(crossed&&tank.Position.DistanceTo(target)<1&&ship.Position.DistanceTo(berth)<1)break;
+            }
+            if(!crossed||tank.Position.DistanceTo(target)>=1||ship.Position.DistanceTo(berth)>=1)
+                throw new Exception($"Waterfront trips failed tank={tank.Position} target={target} crossed={crossed} ship={ship.Position} berth={berth}");
+            GD.Print($"WATERFRONT_NAVIGATION_OK tank={tank.Position} ship={ship.Position} aprons={waterfrontAprons.Count}");
             GD.Print($"WATERFRONT_VIEWS_OK map={map} hash={hash:X16} cameras=3 zooms=3");
         }
     }

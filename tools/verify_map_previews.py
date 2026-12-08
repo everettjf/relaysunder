@@ -27,7 +27,7 @@ sources = [
     "Scripts/Presentation/Rendering/HealthOverlays.cs",
     "Scripts/Main.cs", "Scripts/Presentation/Rendering/TerrainGeometryCache.cs",
     "Scripts/Presentation/Rendering/CityDistrictLayout.cs", "Scripts/Presentation/Rendering/CoastPresentation.cs",
-    "Scripts/Presentation/Battle/World/NavalMovementView.cs",
+    "Scripts/Presentation/Battle/World/NavalMovementView.cs", "Scripts/Presentation/Battle/World/BridgeView.cs",
     "Scripts/Core/Maps.cs", "Scripts/Core/WorldAtlas.cs", "Scripts/Core/Maps/HandmadeMaps.cs", "Scripts/Core/Maps/MapCanvas.cs", "Scripts/Core/OfficePlot.cs", "Scripts/Presentation/Rendering/LandscapeRenderer.cs", "Scripts/Presentation/Rendering/BattleTerrain.cs", "Scripts/Presentation/Rendering/EnvironmentArt.cs",
     "Scripts/Presentation/Shared/TerrainPalette.cs", "Scripts/Presentation/Lobby/MapScenicPreviews.cs",
     "Scripts/Presentation/Rendering/FactionArt.cs", "Scripts/Presentation/Battle/Economy/EconomyUI.cs",
