@@ -20,6 +20,7 @@
 
 - [0.17.0 preview and native campaign editor](RELEASE.md#macos-preview-0170--2026-12-07) records the authored escort and the archive, save/load and replay verification.
 - [0.17.0 extended Apple silicon sweep](RELEASE.md#extended-apple-silicon-regression-sweep) records the 168 tutorial cases, 87 complete playtests, deterministic skirmish comparison and open audit failures.
+- [0.17.0 audit fixes](RELEASE.md#0170-audit-fixes) records the bridge approaches, campaign shutdown fix and rebuilt archive verification.
 - [0.16.0 preview and Balanced ground strikes](RELEASE.md#macos-preview-0160--2026-12-07) records the land and bridge regressions for all three factions.
 - [0.15.0 preview and ground traffic measurements](RELEASE.md#macos-preview-0150--2026-12-07) records passage, exact arrival, path wait and step P99 on fixed offline scenarios.
 - [0.14.0 preview package and RA2/YR compatibility](RELEASE.md#macos-preview-0140--2026-12-07) records the package identity, source-to-import coordinate checks and verified cross-river replay.

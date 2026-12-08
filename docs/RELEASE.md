@@ -77,6 +77,27 @@ path of [the original river fixture](../tests/fixtures/ra2-import/yr-river-high)
 with `-- --campaign-editor-audit --capture-dir=<absolute-output-directory>`. The sweep covers one Apple silicon
 Mac. Human play, other hardware and public distribution gates remain open.
 
+### 0.17.0 audit fixes
+
+The build from `2e4fa80` moves the road approaches on Willowbend Valley, Cinder Boulevard, Sunwell Oasis and
+Ironjaw Strait to the dry bridge banks. The bridges retain their measured endpoints and draw their own decks.
+The hand-authored map audit checks both banks of every bridge and passed on all ten maps. Native and headless
+layout audits each checked 982 dry road segments on 56 maps and passed. The previews for the four affected maps
+were recaptured with the live renderer and the inventory verified all 168 images.
+
+The campaign audit checks the complete built-in catalog and its initial unlock state, then enters the first
+mission, verifies victory and opens the second mission. Restoring the system cursor before tearing down battle
+textures cleared the Metal shutdown errors. Three native source runs exited cleanly. The original escort editor,
+six Red Alert 2 and Yuri’s Revenge fixtures, ground traffic and six ground-strike scenarios passed their
+regression checks. Source and exported build self-tests each passed 7,169 assertions.
+
+The rebuilt local Apple silicon ZIP has SHA-256
+`bebbdea79f67e163f21b92c65b13025ad886635c16d55d82aa39bad98f2e2ef3`.
+The app extracted outside the repository passed the native campaign menu and escort editor audits and verified
+all 34 hashes of the escort replay. Its ad-hoc signature verified before and after those runs.
+The full `python3 tools/verify_macos_archive.py --native` run passed with `ARCHIVE_OK`, including the archived
+layout audit, all 168 map/faction tutorial cases, native drone and rotation checks, and the 56-map picker.
+
 ## macOS preview 0.16.0 — 2026-12-07
 
 The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume
