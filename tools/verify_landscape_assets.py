@@ -92,3 +92,20 @@ assert mask['maskSha256'] == hashlib.sha256((root/'buildings-mask.res').read_byt
 alpha_histogram = atlas.getchannel('A').histogram()
 assert mask['opaquePixels'] == sum(alpha_histogram[39:])
 print('LANDSCAPE_MASK_OK original alpha provenance, dimensions, threshold, opaque population and resource hash')
+
+waterfront = Image.open(root/'waterfront.png').convert('RGBA')
+assert waterfront.size == (1024, 1024)
+waterfront_mask = json.loads((root/'waterfront-mask.json').read_text())
+assert waterfront_mask['source'] == 'waterfront.png'
+assert waterfront_mask['sourceSha256'] == hashlib.sha256((root/'waterfront.png').read_bytes()).hexdigest()
+assert waterfront_mask['maskSha256'] == hashlib.sha256((root/'waterfront-mask.res').read_bytes()).hexdigest()
+alpha = waterfront.getchannel('A')
+assert sum(alpha.histogram()[39:]) == waterfront_mask['opaquePixels']
+for i in range(4):
+    x, y = i%2*512, i//2*512
+    bounds = alpha.crop((x,y,x+512,y+512)).getbbox()
+    if i == 3:
+        assert bounds is None
+    else:
+        assert bounds and min(bounds[:2]) >= 8 and max(bounds[2:]) <= 504, (i,bounds)
+print('WATERFRONT_ASSETS_OK three silhouettes, empty padding, source alpha and mask')

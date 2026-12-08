@@ -55,11 +55,88 @@ public partial class Main
     private float landscapeVariantHeightScale;
     private int landscapeBuildingFrame,landscapeBuildingColumns;
     private Bitmap? landscapeBuildingMask;
+    private Texture2D waterfrontAtlas=null!;
+    private Bitmap waterfrontMask=null!;
+    // Plot identity comes from the authored map and its footprint. The three
+    // landmarks occupy existing civilian lots, including in a restored game.
+    private int WaterfrontFrame(LandscapeObject item)
+    {
+        if(sim.Map.Name!="Sunken Megalopolis"||OfficePlot.CapacityFor(item)!=0)return -1;
+        return (item.Position.X,item.Position.Y,item.Footprint.X,item.Footprint.Y,item.Kind) switch
+        {
+            (189,159,3,3,LandscapeObjectKind.Apartment)=>0,
+            (195,156,2,2,LandscapeObjectKind.Tower)=>1,
+            (195,162,2,2,LandscapeObjectKind.Tower)=>2,
+            _=>-1
+        };
+    }
+    private int LandscapeDisplayFrame(LandscapeObject item)
+    {
+        int landmark=WaterfrontFrame(item);
+        return landmark>=0?128+landmark:LandscapeBuildingFrame(item);
+    }
     private readonly List<(Unit Unit,Vector2 Point,float Depth)> landscapeFocusUnits=new();
     private readonly HashSet<int> landscapeOccludedUnits=new();
     private readonly List<Vector2[]> landscapePaving=new();
     private readonly List<(Vector2 A,Vector2 B)> landscapeCurbEdges=new();
     private readonly CityDistrictLayout cityDistrict=new();
+    private readonly List<(Vector2I Cell,int Role)> waterfrontAprons=new();
+    // Only flat, walkable margins of the existing lots get paved. Stop at the
+    // road shoulder; its own curb and crossing paint are drawn by the street pass.
+    private void BuildWaterfrontAprons()
+    {
+        waterfrontAprons.Clear();
+        foreach(var lot in landscape)
+        {
+            int role=WaterfrontFrame(lot);
+            if(role<0)continue;
+            var origin=Simulation.Cell(lot.Position);
+            for(int dy=-2;dy<=lot.Footprint.Y+1;dy++)
+            for(int dx=-2;dx<=lot.Footprint.X+1;dx++)
+            {
+                var cell=origin+new Vector2I(dx,dy);
+                if(!terrainGeometry.VisualTerrain(cell)||sim.ElevationAt(cell)!=0||
+                   cityDistrict.RoadClearance.Contains(cell)||landscapeFootprints.Contains(cell))continue;
+                waterfrontAprons.Add((cell,role));
+            }
+        }
+    }
+
+    private void DrawWaterfrontAprons()
+    {
+        foreach(var (cell,role) in waterfrontAprons)
+        {
+            if(!EnvironmentOnScreen(Project(cell),40))continue;
+            // Pale pavers at the market, warm brick around dwellings and dark
+            // loading slabs at the port remain distinct at default camera size.
+            var tint=role switch{0=>new Color("cfbd9d"),1=>new Color("ba9781"),_=>new Color("a0aaa5")};
+            int seed=TileHash(cell.X,cell.Y,517)&7;
+            tint=tint.Darkened(seed*.013f);
+            var origin=(Vector2)cell-new Vector2(.5f,.5f);
+            var a=Project(origin);var b=Project(origin+Vector2.Right);
+            var c=Project(origin+Vector2.One);var d=Project(origin+Vector2.Down);
+            TerrainQuad[0]=a;TerrainQuad[1]=b;TerrainQuad[2]=c;TerrainQuad[3]=d;
+            terrainSolidBatch.Add(this,TerrainQuad,tint);
+        }
+        terrainSolidBatch.Flush(this);
+        foreach(var (cell,role) in waterfrontAprons)
+        {
+            if(!EnvironmentOnScreen(Project(cell),40))continue;
+            var origin=(Vector2)cell-new Vector2(.5f,.5f);
+            var a=Project(origin);var b=Project(origin+Vector2.Right);
+            var c=Project(origin+Vector2.One);var d=Project(origin+Vector2.Down);
+            var mortar=new Color("665e535c");
+            cityLines.Add(this,a,b,mortar,.9f);
+            cityLines.Add(this,a,d,mortar,.9f);
+            var start=a.Lerp(d,.5f);var end=b.Lerp(c,.5f);
+            cityLines.Add(this,start,end,mortar,.9f);
+            cityLines.Add(this,a.Lerp(b,.35f),start.Lerp(end,.35f),mortar,.9f);
+            cityLines.Add(this,start.Lerp(end,.72f),d.Lerp(c,.72f),mortar,.9f);
+            if(role==2&&(cell.Y&1)==0)
+                cityLines.Add(this,start.Lerp(end,.2f),start.Lerp(end,.7f),new Color("d2b675"),1.6f);
+        }
+        cityLines.Flush(this);
+    }
     private readonly OrderedLineBatch cityLines=new();
     private static readonly Color[] CourtyardGrassTint=Enumerable.Repeat(new Color(.82f,.94f,.76f),4).ToArray();
     private static readonly Color[] CourtyardSnowTint=Enumerable.Repeat(Colors.White,4).ToArray();
@@ -87,6 +164,10 @@ public partial class Main
         var buildingAnchor=buildingData.GetProperty("anchor");
         landscapeBuildingAnchor=new(buildingAnchor[0].GetSingle(),buildingAnchor[1].GetSingle());
         landscapeBuildingAtlas=GD.Load<Texture2D>(root+"buildings.png");
+        waterfrontAtlas=GD.Load<Texture2D>(root+"waterfront.png");
+        waterfrontMask=GD.Load<Bitmap>(root+"waterfront-mask.res");
+        if(waterfrontMask.GetSize()!=waterfrontAtlas.GetSize())
+            throw new InvalidOperationException("Waterfront picking mask does not match its atlas");
         landscapeBuildingMask?.Dispose();
         // Original-alpha CPU resource keeps occlusion independent of GPU compression
         // and avoids reading the full colour atlas back merely to build a one-bit mask.
@@ -277,10 +358,13 @@ public partial class Main
     private bool LandscapeCoversPoint(int frame,Rect2 bounds,Vector2 point)
     {
         if(landscapeBuildingMask==null||!bounds.HasPoint(point))return false;
-        var pixel=(point-bounds.Position)/bounds.Size*landscapeBuildingFrame;
-        return landscapeBuildingMask.GetBitv(new Vector2I(
-            frame%landscapeBuildingColumns*landscapeBuildingFrame+(int)pixel.X,
-            frame/landscapeBuildingColumns*landscapeBuildingFrame+(int)pixel.Y));
+        bool landmark=frame>=128;
+        int size=landmark?waterfrontMask.GetSize().X/2:landscapeBuildingFrame;
+        int columns=landmark?2:landscapeBuildingColumns;
+        int index=landmark?frame-128:frame;
+        var pixel=(point-bounds.Position)/bounds.Size*size;
+        return (landmark?waterfrontMask:landscapeBuildingMask).GetBitv(new Vector2I(
+            index%columns*size+(int)pixel.X,index/columns*size+(int)pixel.Y));
     }
     private Color LandscapeFocusTint(LandscapeObject item,int frame,Rect2 bounds)
     {
@@ -322,6 +406,7 @@ public partial class Main
                 landscapeFootprints.Add(Simulation.Cell(item.Position)+new Vector2I(x,y));
         cityDistrict.Build(sim,landscape,terrainGeometry.roads,terrainGeometry.VisualTerrain);
         BuildLandscapePaving();
+        BuildWaterfrontAprons();
     }
     // Unite adjacent foundations and their existing clear margins into one plaza.
     // No water, high ground or unrelated rock is painted as an accessible sidewalk.
@@ -471,6 +556,7 @@ public partial class Main
                     var edgeColor=patch.Finish==CityDistrictLayout.LotFinish.Lawn?new Color("b4b39a",.65f):new Color("4b5049",.18f);
                     for(int i=0;i<4;i++)cityLines.Add(this,Project(patch.Corners[i]),Project(patch.Corners[(i+1)%4]),edgeColor,.8f);
                 }
+            if(waterfrontAprons.Count>0)DrawWaterfrontAprons();
             // Paint stays subordinate to troops; grates disappear at distant zoom.
             foreach(var dash in cityDistrict.CenterDashes)
             {
@@ -591,7 +677,7 @@ public partial class Main
         if(landscapeBuildingAtlas!=null&&!legacyEnvironment&&
             item.Footprint.X is 2 or 3&&item.Footprint.Y is 2 or 3)
         {
-            int frame=LandscapeBuildingFrame(item);
+            int frame=LandscapeDisplayFrame(item);
             // The baked center is the center of the existing occupied cells, not the
             // north corner. Uniform scaling preserves the 21:12 footprint projection.
             var center=Project(item.Position+((Vector2)item.Footprint-Vector2.One)*.5f);
@@ -606,11 +692,13 @@ public partial class Main
             if(environmentMask!=null)
                 DrawTextureRect(environmentMask,new Rect2(center-new Vector2(28,8),
                     new Vector2(84,38)),false,new Color(0,0,0,.3f*tint.A));
-            DrawTextureRectRegion(landscapeBuildingAtlas,
-                bounds,
-                new Rect2(frame%landscapeBuildingColumns*landscapeBuildingFrame,
-                    frame/landscapeBuildingColumns*landscapeBuildingFrame,landscapeBuildingFrame,landscapeBuildingFrame),tint);
-            DrawNightFacade(item,office,tint.A);
+            bool landmark=frame>=128;
+            int columns=landmark?2:landscapeBuildingColumns;
+            int size=landmark?waterfrontAtlas.GetWidth()/2:landscapeBuildingFrame;
+            int index=landmark?frame-128:frame;
+            DrawTextureRectRegion(landmark?waterfrontAtlas:landscapeBuildingAtlas,bounds,
+                new Rect2(index%columns*size,index/columns*size,size,size),tint);
+            if(!landmark)DrawNightFacade(item,office,tint.A);
             if(office!=null){DrawOfficeFacade(item,office,tint);DrawOfficeMarker(office);}
             return;
         }

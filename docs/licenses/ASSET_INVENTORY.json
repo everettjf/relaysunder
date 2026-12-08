@@ -2262,8 +2262,8 @@
     },
     {
       "path": "Assets/Previews/map-21-landmark.png",
-      "sha256": "03acd559c5455e6bc65e1d502a2285504bb3b44f5af605a472d43e9f9e8736da",
-      "bytes": 539963,
+      "sha256": "2fdd8014987b2c36f6a86b32c7a8bc9944b62800505b6fa045f0911077b3397b",
+      "bytes": 409205,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3150,8 +3150,8 @@
     },
     {
       "path": "Assets/Previews/map-46-center.png",
-      "sha256": "d6e005381cb35c36f212ddc2e1274c9e39b7d122d12206d87446491cfa38faee",
-      "bytes": 395025,
+      "sha256": "eff71d006e8855d4438bf7c6b8d7a6b58ca5e43af24bfe2342a3b1a96eb153b0",
+      "bytes": 394986,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3162,8 +3162,8 @@
     },
     {
       "path": "Assets/Previews/map-46-landmark.png",
-      "sha256": "eba3b5f2f2119942ef3698107430d2fbb5c51c00acd1b025e485ef6cbb23187b",
-      "bytes": 436833,
+      "sha256": "49bfca9793e4787acce116a96b3bf6605f90e490543f22f8e280fab006c4d90f",
+      "bytes": 436702,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3174,8 +3174,8 @@
     },
     {
       "path": "Assets/Previews/map-46-spawn.png",
-      "sha256": "a8485da1a6d0e1ddc3aabbfa9ac8bdcacca6f4166d5223bdc37bd20a74f1463c",
-      "bytes": 311713,
+      "sha256": "352aa2cf7c0f4c546b8974ba714b1521a72b21e84c032d016cd8c3b7512e0383",
+      "bytes": 311652,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3366,8 +3366,8 @@
     },
     {
       "path": "Assets/Previews/map-52-center.png",
-      "sha256": "f46dc88253083ddf9906ed530111937e9f3fcfeba1cad0555b204e69e962ff28",
-      "bytes": 351817,
+      "sha256": "ed69eaf02e8297c9dae816b91db47c84e385a6a43aeeda2304c820ae3112f633",
+      "bytes": 351935,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3378,8 +3378,8 @@
     },
     {
       "path": "Assets/Previews/map-52-landmark.png",
-      "sha256": "b8b2feaeb923c9a988af3d8d1d803699bd4eeff629bdb8ff70cbea65c16501f5",
-      "bytes": 345545,
+      "sha256": "02846990e7e3ddf17143ddcf1dd91235ea64385b2385b65dae749f1d333ded59",
+      "bytes": 345800,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3390,8 +3390,8 @@
     },
     {
       "path": "Assets/Previews/map-52-spawn.png",
-      "sha256": "662353ee0dede73afbf53e024be6c8f57fb67c13006010f4a8fed4073444af6b",
-      "bytes": 372455,
+      "sha256": "76b53207ae1f033435d2b7f60e1b3f270fc56f58f44e0035f9c6880608769caa",
+      "bytes": 372515,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -4928,6 +4928,17 @@
         "Assets/Factions/Veil/Wisp/atlas-v1.json",
         "Assets/Factions/Veil/Wisp/Source/wisp-source-v1.blend",
         "tools/refine_visual_models.py"
+      ]
+    },
+    {
+      "path": "Assets/Terrain/Landscape/waterfront.png",
+      "sha256": "dcc42af3400301d9b1c5375e4df0905c3415f34789bebf9b8d2dc7c484492e54",
+      "bytes": 353949,
+      "type": "original Blender waterfront landmarks",
+      "evidence": [
+        "tools/render_waterfront.py",
+        "Assets/Terrain/Landscape/Source/buildings.blend",
+        "Assets/Terrain/Landscape/README.md"
       ]
     }
   ]

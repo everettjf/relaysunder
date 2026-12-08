@@ -101,7 +101,22 @@ public partial class Main
                         if(IsWaterBankLand(cell))coast=Mathf.Max(coast,Mathf.Clamp(1-position.DistanceTo(cell)/2.2f,0,1));
                     }
                     vertex=positions.Count;shared.Add(position,vertex);
-                    positions.Add(position);baseColors.Add(deep.Lerp(shelf,coast));
+                    var color=deep.Lerp(shelf,coast);
+                    if(!legacyTerrainBands&&!legacyEnvironment&&WaterfrontBank(position))
+                    {
+                        // Shade the existing shared mesh instead of overlapping ribbons.
+                        // A bounded distance field makes shallow coves continuous at corners.
+                        float distance=5;
+                        var first=new Vector2I(Mathf.FloorToInt(position.X),Mathf.FloorToInt(position.Y));
+                        for(int dy=-4;dy<=5;dy++)for(int dx=-4;dx<=5;dx++)
+                        {
+                            var cell=first+new Vector2I(dx,dy);
+                            if(IsWaterBankLand(cell))distance=Mathf.Min(distance,position.DistanceTo(cell));
+                        }
+                        float shallow=1-Mathf.SmoothStep(.65f,4.8f,distance);
+                        color=color.Lerp(new Color("5e9d90"),shallow*.85f);
+                    }
+                    positions.Add(position);baseColors.Add(color);
                 }
                 quad[cornerIndex]=vertex;
             }

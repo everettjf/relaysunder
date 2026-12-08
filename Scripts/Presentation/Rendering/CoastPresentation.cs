@@ -28,6 +28,11 @@ public partial class Main
     private Vector2 CoastSurfaceVertex(Vector2 point)=>
         !legacyTerrainBands&&waterWorldOwner==sim&&coastSurfaceVertices.TryGetValue(point,out var smooth)?smooth:point;
 
+    // This stretch borders the public market. Classify it by stable map coordinates,
+    // so opening a saved game or removing an obstacle leaves the same bank.
+    private bool WaterfrontBank(Vector2 point)=>sim.Map.Name=="Sunken Megalopolis"&&
+        point.DistanceSquaredTo(new Vector2(186.5f,161))<=26*26;
+
     // Smooth only the shared visual boundary. Tile centers and simulation topology stay untouched.
     // Clamp displacement so narrow channels and shipyard placement remain legible.
     private void PrepareCoastPresentation()
@@ -82,12 +87,15 @@ public partial class Main
         foreach(var edge in edges)
         {
             var a=smoothed[edge.A];var b=smoothed[edge.B];
-            if(edge.Urban&&!legacyEnvironment)
+            var middle=(a+b)*.5f;
+            bool waterfront=!legacyEnvironment&&WaterfrontBank(middle);
+            bool promenade=waterfront&&middle.DistanceSquaredTo(new Vector2(186.5f,161))<49;
+            var na=normals[edge.A].Normalized();var nb=normals[edge.B].Normalized();
+            if((edge.Urban||promenade)&&!legacyEnvironment)
             {
                 quayEdges.Add((a,b,edge.Inward));
                 continue;
             }
-            var na=normals[edge.A].Normalized();var nb=normals[edge.B].Normalized();
             int start=points.Count;
             // Continuous damp-to-dry bands share the same smoothed boundary as
             // water and terrain. A dark narrow contact replaces the luminous rim;
@@ -100,6 +108,27 @@ public partial class Main
             {
                 int at=start+band*2;
                 indices.AddRange(new[]{at,at+1,at+3,at,at+3,at+2});
+            }
+            if(waterfront)
+            {
+                // Face colours give each low riprap stone a lit crown and a wet
+                // underside. Bake once with the shore, never consult gameplay RNG.
+                int seed=TileHash((int)(2*edge.A.X),(int)(2*edge.A.Y),471)&int.MaxValue;
+                var along=(b-a).Normalized();
+                for(int stone=0;stone<3;stone++)
+                {
+                    float t=(stone+.28f+(seed>>(stone*3)&3)*.055f)/3;
+                    var normal=na.Lerp(nb,t).Normalized();
+                    var center=a.Lerp(b,t)+normal*(.05f+(seed>>(stone*4)&7)*.035f);
+                    float radius=.12f+(seed>>(stone*3)&3)*.031f;
+                    var rim=center+normal*radius;
+                    int f=points.Count;
+                    points.AddRange(new[]{center-along*radius,center-normal*radius*.76f,
+                        center+along*radius*1.2f,rim,center+normal*.026f});
+                    var light=new Color("b9ac8e").Darkened((seed>>(stone*3)&7)*.032f);
+                    colors.AddRange(new[]{light.Darkened(.20f),light.Darkened(.46f),light.Darkened(.28f),light,light.Lightened(.085f)});
+                    indices.AddRange(new[]{f,f+1,f+4,f+1,f+2,f+4,f+2,f+3,f+4,f+3,f,f+4});
+                }
             }
             foam.Add(a);foam.Add(b);
         }
@@ -140,6 +169,19 @@ public partial class Main
             quayQuad[2]=Project(edge.B+edge.Inward*.36f);quayQuad[3]=Project(edge.A+edge.Inward*.36f);
             DrawColoredPolygon(quayQuad,sim.Map.Style==TerrainStyle.Snow?new Color("cbd7d8"):new Color("a7a99d"));
             DrawLine(a,b,new Color("d2cbb3"),1.3f,true);
+            if(WaterfrontBank(edge.A))
+            {
+                // Mortar divisions cross the cap. A rubbed copper mooring plate
+                // every fourth block identifies the port even on the rear bank.
+                var land=Project(edge.A+edge.Inward*.36f);
+                DrawLine(a,land,new Color("565a52"),1,true);
+                if((TileHash((int)(edge.A.X*2),(int)(edge.A.Y*2),917)&3)==0)
+                {
+                    var plate=a.Lerp(land,.55f);
+                    DrawCircle(plate,2.5f,new Color("485858"));
+                    DrawCircle(plate+new Vector2(-.5f,-.8f),1.5f,new Color("bfa575"));
+                }
+            }
         }
     }
 }

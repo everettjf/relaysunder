@@ -89,3 +89,17 @@ BPTC. Original PNGs and editable Blender sources remain lossless. Compression is
 limited to these scenery atlases; it does not change military/UI resources. The
 CPU BitMap remains based on original alpha. Recheck all zooms and occlusion after
 import-setting changes; whole-scene performance acceptance remains separate.
+
+## Waterfront landmarks
+
+The market hall, copper-roof residence and harbourmaster's office share the
+existing Blender library's camera, light rig and ground pivot. The bake adds
+pitched roofs, dormers, balconies, a glazed lookout and street canopies to
+three civilian modules. Each occupies its original map footprint.
+
+Run Blender on `Source/buildings.blend` with `--background --python
+tools/render_waterfront.py -- OUTPUT_DIRECTORY` from the repository root
+(using the full project-relative path to the blend file). The script writes
+both 256 and 512 pixel frames and a 2×2 atlas at each size. The shipped
+`waterfront.png` uses the 512 pixel bake. After copying it, bake the landscape
+masks and reimport. Original alpha supplies the picking mask for all zooms.

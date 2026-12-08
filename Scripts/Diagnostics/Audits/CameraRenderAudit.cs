@@ -113,6 +113,8 @@ public partial class Main
             {await AuditShoreTopology(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--office-variety-render"))
             {await AuditOfficeVariety(Capture);await AuditOfficeWindows(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--waterfront-render"))
+            {await AuditWaterfront(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--storefront-render"))
             {await AuditStorefronts(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--destruction-view-render"))
@@ -864,7 +866,7 @@ public partial class Main
                         SourceKind:slot%2==0?Kind.Infantry:Kind.Rocket,SourceOfficeId:office.Plot.Id,SourceOfficeSlot:slot);
                     if(!TryOfficeMuzzle(shot,out var point,out var front,out var item)||
                         !LandscapeBuildingBounds(item!).HasPoint(point)||
-                        front&&!LandscapeCoversPoint(LandscapeBuildingFrame(item!),LandscapeBuildingBounds(item!),point))
+                        front&&!LandscapeCoversPoint(LandscapeDisplayFrame(item!),LandscapeBuildingBounds(item!),point))
                         throw new Exception($"Office muzzle outside facade: capacity={capacity} zoom={zoom} slot={slot} direction={direction} point={point}");
                     if(front)fronts++;else backs++;
                     sim.Shots.Add(shot);
@@ -1427,7 +1429,7 @@ public partial class Main
                            let cell=Simulation.Cell(position)
                            where sim.Terrain(cell)&&sim.ElevationAt(cell)==0
                            where cell.X+cell.Y<item.Position.X+item.Position.Y+item.Footprint.X+item.Footprint.Y
-                           where LandscapeCoversPoint(LandscapeBuildingFrame(item),LandscapeBuildingBounds(item),SurfacePoint(position)-new Vector2(0,12))
+                           where LandscapeCoversPoint(LandscapeDisplayFrame(item),LandscapeBuildingBounds(item),SurfacePoint(position)-new Vector2(0,12))
                            orderby position.DistanceSquaredTo(sim.RelayPosition)
                            select position;
             var positions=candidates.Take(1).ToArray();

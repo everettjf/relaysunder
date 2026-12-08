@@ -688,6 +688,7 @@ public partial class Main : Node2D, IBattleUnitArt
         DisposeWaterSheen();
         DisposeBattleLights();
         landscapeBuildingMask?.Dispose();
+        waterfrontMask?.Dispose();
         terrainDayMaterial?.Dispose();
         terrainNightMaterial?.Dispose();
         StopParticipantModels();

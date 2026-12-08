@@ -27,7 +27,7 @@ public partial class Main
             var item=landscape[index];if(item.Kind<LandscapeObjectKind.Apartment)continue;
             var office=LandscapeOffice(item);
             if(office?.Health==0||office==null&&!ViewerExplored(item.Position))continue;
-            if(!LandscapeCoversPoint(LandscapeBuildingFrame(item),LandscapeBuildingBounds(item),point))continue;
+            if(!LandscapeCoversPoint(LandscapeDisplayFrame(item),LandscapeBuildingBounds(item),point))continue;
             return office;
         }
         return null;

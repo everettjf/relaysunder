@@ -46,7 +46,7 @@ sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Terrai
 # Compression changes visible pixels even when source PNGs are unchanged; masks
 # affect scenery occlusion. Neither change may silently reuse old preview evidence.
 sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Terrain/Landscape").glob("*.png.import")]
-sources += ["Assets/Terrain/Landscape/buildings-mask.res"]
+sources += ["Assets/Terrain/Landscape/buildings-mask.res", "Assets/Terrain/Landscape/waterfront-mask.res"]
 sources += ["Scripts/Presentation/Rendering/FactionTankAtlas.cs", "Scripts/Presentation/Rendering/WeaponFeedback.cs", "Scripts/Presentation/Rendering/ImpactMaterials.cs", "Scripts/Presentation/Rendering/DirectionalAtlas.cs"]
 sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Factions").glob("*/*/atlas-v1.json")]
 sources += [path.relative_to(root).as_posix() for path in (root / "Assets/Factions").glob("*/*/sprite-v1.json")]
