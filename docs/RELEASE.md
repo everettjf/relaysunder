@@ -98,6 +98,10 @@ all 34 hashes of the escort replay. Its ad-hoc signature verified before and aft
 The full `python3 tools/verify_macos_archive.py --native` run passed with `ARCHIVE_OK`, including the archived
 layout audit, all 168 map/faction tutorial cases, native drone and rotation checks, and the 56-map picker.
 
+The 64-unit bottleneck remains a stress limit. The standard 40-second run again measured 20 crossings and 12
+arrivals. Extending the same setup to 180 seconds produced 33 crossings and 27 arrivals in two matching
+runs. Local steering, parking-yield and route-refresh experiments still left queues at the choke.
+
 ## macOS preview 0.16.0 — 2026-12-07
 
 The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume
