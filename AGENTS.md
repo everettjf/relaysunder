@@ -50,3 +50,5 @@ dotnet run --project tests/ArchitectureChecks/ArchitectureChecks.csproj -- .
 编译边界或大批量源码改动还需 `dotnet build --nologo -c ExportRelease -p:EnableDiagnostics=false`。原生 UI、渲染与平台分发不能仅凭无头检查宣称通过。真实模型服务、钥匙串、公证与上传具有外部依赖，按任务范围选用，不把缺少环境记成通过。
 
 日志保存在临时目录或 `.build-cache/`；需长期保留的证据另写摘要并标明条件。新增参数用 `python3 tools/verify_docs.py --write-flag-index` 同步生成 `docs/DEVELOPER_FLAGS.md`。新增 C# 文件维护 `.uid` 和 `docs/development/SOURCE_INDEX.md`。交付说明记录改动、实际验证及限制；遵循用户已授权的提交与推送范围，不擅自签名、公证或发布。
+
+每次修改完成并验证后，提交本次改动并推送到当前任务分支，交付时报告提交和远端分支。
