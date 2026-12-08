@@ -143,11 +143,8 @@ public partial class Main
                     selection.OfficeId=-1;if(!b.ShiftPressed)selection.ClearTargets();
                     if(rect.Size.Length()>8)
                     {
-                        var boxed=candidates.Where(u=>!u.Building&&rect.Intersects(UnitSelectionBounds(u),true)).ToList();
-                        // A band box around an army leaves the harvesters working: they join only when the box
-                        // holds nothing else, so sweeping over a refinery never drags miners into a fight.
-                        if(boxed.Any(u=>u.Kind!=Kind.Harvester))boxed.RemoveAll(u=>u.Kind==Kind.Harvester);
-                        foreach(var u in boxed)selected.Add(u.Id);
+                        CollectBoxCandidates(rect);
+                        foreach(var unit in boxCandidates)selected.Add(unit.Id);
                         ShowSelectionFeedback(Loc.F("Units selected: {0}",selected.Count));
                     }
                     else

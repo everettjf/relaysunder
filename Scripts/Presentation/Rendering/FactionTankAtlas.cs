@@ -138,7 +138,9 @@ public partial class Main
         }
         else if(unit.Kind==Kind.Artillery&&factionArtilleryAtlasEnabled&&factionArtilleryAtlases.TryGetValue(unit.Faction,out var gun))
             local=TankLayerBounds(gun,gun.Hull,unit.Facing).Merge(TankLayerBounds(gun,gun.Turret,unit.Facing)).Grow(3);
-        return new Rect2(UnitScreen(unit)+local.Position*camera.Zoom,local.Size*camera.Zoom);
+        var position=UnitScreen(unit);
+        if(drawingBattle)position=CameraPoint(position);
+        return new Rect2(position+local.Position*camera.Zoom,local.Size*camera.Zoom);
     }
     private bool DrawFactionTank(Unit unit,Vector2 position,Color owner)
     {

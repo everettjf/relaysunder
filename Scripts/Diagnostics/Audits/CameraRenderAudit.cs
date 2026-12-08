@@ -113,6 +113,11 @@ public partial class Main
             {await AuditShoreTopology(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--office-variety-render"))
             {await AuditOfficeVariety(Capture);await AuditOfficeWindows(Capture);QuitWithAudio();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--waterfront-combat"))
+            {await AuditWaterfrontCombat(Capture);QuitWithAudio();return;}
+            string? waterfrontReplay=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--waterfront-replay="));
+            if(waterfrontReplay!=null)
+            {await MeasureWaterfrontReplay(waterfrontReplay["--waterfront-replay=".Length..]);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--waterfront-render"))
             {await AuditWaterfront(Capture);QuitWithAudio();return;}
             if(OS.GetCmdlineUserArgs().Contains("--storefront-render"))

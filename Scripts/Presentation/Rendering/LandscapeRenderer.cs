@@ -181,6 +181,12 @@ public partial class Main
     private void PrepareLandscapeFocus()
     {
         landscapeFocusUnits.Clear();landscapeOccludedUnits.Clear();
+        previewBoxIds.Clear();
+        if(PreparingBox)
+        {
+            CollectBoxCandidates(new Rect2(dragStart,mouse-dragStart).Abs());
+            foreach(var candidate in boxCandidates)previewBoxIds.Add(candidate.Id);
+        }
         hoveredOfficeId=PickOffice(GetViewport().GetMousePosition())?.Plot.Id??-1;
         var pointer=GetViewport().GetMousePosition();
         bool pointerInBattle=!terrainComparisonCapture&&new Rect2(Vector2.Zero,new Vector2(BattleRight,BattleBottom)).HasPoint(pointer);
@@ -191,11 +197,11 @@ public partial class Main
             var point=UnitScreen(unit);
             if(!EnvironmentOnScreen(point,60))continue;
             var cell=Simulation.Cell(unit.Position);
-            if(selected.Contains(unit.Id))landscapeFocusUnits.Add((unit,point,cell.X+cell.Y));
+            if(selected.Contains(unit.Id)||previewBoxIds.Contains(unit.Id))landscapeFocusUnits.Add((unit,point,cell.X+cell.Y));
             float distance=CameraPoint(point).DistanceSquaredTo(pointer);
             if(pointerInBattle&&distance<nearestDistance){nearestDistance=distance;nearest=unit;}
         }
-        if(nearest!=null&&!selected.Contains(nearest.Id))
+        if(nearest!=null&&!selected.Contains(nearest.Id)&&!previewBoxIds.Contains(nearest.Id))
         {
             var cell=Simulation.Cell(nearest.Position);
             landscapeFocusUnits.Add((nearest,UnitScreen(nearest),cell.X+cell.Y));

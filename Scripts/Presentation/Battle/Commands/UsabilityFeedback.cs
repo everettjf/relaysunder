@@ -17,15 +17,34 @@ public partial class Main
         "move"=>"Moving", "advance"=>"Attack moving", "attack"=>"Attacking", "hold"=>"Holding",
         "repair"=>"Repairing", "harvest"=>"Harvesting", "retreat"=>"Retreating", "capture"=>"Capturing", _=>task
     });
+    // Screen-space candidates are shared by the live drag, occlusion and mouse-up.
+    // A mixed group leaves working harvesters behind; a miner-only box can select them.
+    private readonly System.Collections.Generic.List<Unit> boxCandidates=new();
+    private readonly System.Collections.Generic.HashSet<int> previewBoxIds=new();
+    private void CollectBoxCandidates(Rect2 box)
+    {
+        boxCandidates.Clear();
+        bool hasCombatUnit=false;
+        foreach(var unit in sim.Units)
+        {
+            if(!unit.Alive||unit.Team!=LocalOwner||unit.Building||!box.Intersects(UnitSelectionBounds(unit),true))continue;
+            boxCandidates.Add(unit);
+            hasCombatUnit|=unit.Kind!=Kind.Harvester;
+        }
+        if(hasCombatUnit)boxCandidates.RemoveAll(u=>u.Kind==Kind.Harvester);
+    }
+
+    private bool PreparingBox=>running&&!IsParticipantSpectator&&dragging&&
+        (mouse-dragStart).LengthSquared()>64&&groundTarget==GroundTarget.None&&placing==null;
+
     private void DrawSelectionPreview()
     {
         if(!running||IsParticipantSpectator)return;
-        var box=new Rect2(dragStart,mouse-dragStart).Abs();
-        bool preview=dragging&&box.Size.Length()>8&&groundTarget==GroundTarget.None&&placing==null;
+        bool preview=PreparingBox;
         int count=0;
         foreach(var unit in sim.Units.Where(u=>u.Alive&&u.Team==LocalOwner))
         {
-            bool inside=preview&&!unit.Building&&box.Intersects(UnitSelectionBounds(unit),true);
+            bool inside=preview&&previewBoxIds.Contains(unit.Id);
             if(!selected.Contains(unit.Id)&&!inside)continue;
             if(inside)count++;
             var bounds=UnitSelectionBounds(unit).Grow(3);

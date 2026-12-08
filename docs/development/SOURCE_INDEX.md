@@ -1,6 +1,6 @@
 # 逐文件源码索引
 
-覆盖游戏与独立测试项目的 505 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
+覆盖游戏与独立测试项目的 506 个 C# 源文件。每行给出职责和可搜索的阅读入口，使用前先读 [学习指南](CODE_GUIDE.md)。这是导航，不是逐文件无缺陷证明；函数重命名或文件迁移时同步更新对应行。工具另见 [tools/README.md](../../tools/README.md)。
 
 ## Scripts/Application
 
@@ -118,6 +118,7 @@
 | [Scripts/Diagnostics/Audits/DialogLayoutAudit.cs](../../Scripts/Diagnostics/Audits/DialogLayoutAudit.cs) | 检查弹窗按钮与内容是否重叠或越界 | AuditDialogLayout |
 | [Scripts/Diagnostics/Audits/EconomyProgressionAudit.cs](../../Scripts/Diagnostics/Audits/EconomyProgressionAudit.cs) | 运行经济发展场景并检查资源与生产进展 | Run |
 | [Scripts/Diagnostics/Audits/EconomyRecoverySnapshotAudit.cs](../../Scripts/Diagnostics/Audits/EconomyRecoverySnapshotAudit.cs) | 从保存的经济场景检查恢复行为 | Run |
+| [Scripts/Diagnostics/Audits/WaterfrontCombatAudit.cs](../../Scripts/Diagnostics/Audits/WaterfrontCombatAudit.cs) | 滨水街区原生框选、护送、采矿与回放帧时间对照 | AuditWaterfrontCombat、MeasureWaterfrontReplay |
 | [Scripts/Diagnostics/Audits/EffectsAudit.cs](../../Scripts/Diagnostics/Audits/EffectsAudit.cs) | 构造并截图检查战斗特效 | SaveEffectShot、EffectShot、AuditEffects、AuditDestructionView、AuditMovementFeedback、AuditSustainedCombat |
 | [Scripts/Diagnostics/Audits/EmbeddedCoreAlert.cs](../../Scripts/Diagnostics/Audits/EmbeddedCoreAlert.cs) | 验证核心警报控件的可见状态 | AuditCoreAlertUi |
 | [Scripts/Diagnostics/Audits/EmbeddedEconomyGuidance.cs](../../Scripts/Diagnostics/Audits/EmbeddedEconomyGuidance.cs) | 验证经济提示是否反映当前可执行操作 | AuditEconomyGuidance |
