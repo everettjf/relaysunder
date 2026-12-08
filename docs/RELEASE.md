@@ -22,6 +22,61 @@ the separate timer fired after the load, and the cargo reached the delivery area
 wave. The recorded victory took 990 ticks and included two movement commands. The normal map-editor audit also
 passed, including import and native 720p layout. [Authored mission, map and replay](../tests/fixtures/campaign-editor/elm-crossing/README.md)
 
+### Extended Apple silicon regression sweep
+
+This follow-up ran on Godot 4.7.2 .NET against source commit `5cb4095` and the 0.17.0 archive identified above.
+Source and archive self-tests each passed 7,169 assertions. Debug and ExportRelease built successfully with
+4 and 10 warnings respectively. Architecture, documentation, asset inventory, localisation, pure-rules and
+Python tool checks passed. All four local preview archives from 0.14.0 through 0.17.0 passed ZIP checksum,
+CRC, arm64 and ad-hoc signature checks. The executables verified their corresponding replay fixtures at
+587, 21, 21 and 34 world-hash checkpoints respectively, with 0.15.0 and 0.16.0 sharing the convoy fixture.
+
+| Check | Result |
+| --- | --- |
+| Red Alert 2 and Yuri’s Revenge map import | All six fixtures passed. The high-bridge match ended at tick 24,358, with 46 units crossing and 813 replay hashes verified. |
+| Ground traffic and production | The 0.15 traffic scenarios, factory exit, ore delivery and convoy replay passed. In the 64-unit stress case, 20 crossed the bottleneck and 12 reached their destination within 40 seconds, matching the [0.15 baseline](playtests/ground-traffic-0.15.md). |
+| Balanced ground strikes | All six land and bridge cases passed across three factions, including regrouping, paid replacements and resumed attacks. |
+| Native editor, display and save/replay | The packaged and source campaign editors completed the escort workflow. Source checks also passed map selection on 56 battlefields, simplified Chinese editor layout at 720p, camera and terrain rendering, save recovery and the 23-case quick unit-range audit. |
+| Guided training | All 168 map/faction cases passed. A temporary diagnostic copy selected the same nearest reachable tile with fewer path queries. The 78 completed cases shared with the original entry point had identical result lines. |
+| Automated playtest suite | All 87 scenarios ended and met the suite's thresholds. The first spawn won 52% of the cross-faction and mirror duels. The original aggregate checks ran on sharded results, and all 38 cases shared with the original sequential run matched. |
+| Scripted skirmish determinism | Two independent Standard runs each covered 112 matches across 56 maps and produced 695 byte-identical JSON records. In each run 104 matches finished within 900 seconds and eight reached the benchmark cap. |
+
+**Road geometry remains a release gate failure.** The original 0.14.0 archive and the current archive both fail
+with `Road segment crosses rock or water`. Sampling 972 road segments across 56 maps found 10 with water
+cells. Existing bridge decks covered all sampled water cells on three segments. The other seven have
+uncovered water cells on Cinder Boulevard (four), Sunwell Oasis (one) and Ironjaw Strait (two). Two road
+vertices on Cinder Boulevard also sit on water. The remaining native layout checks passed in a temporary
+diagnostic copy that allowed the affected hand-authored road checks to continue.
+
+**Campaign menu audit needs updating.** The audit expects three missions and the catalog has six. With the
+expected count adjusted locally, mission entry, victory and unlocking the next mission completed. The native
+audit still emitted Metal texture cleanup errors on exit.
+
+**Replay across versions.** The archived 0.14.0 high-bridge recording verifies in its original package and
+diverges at tick 30 on 0.17.0. The separate 0.15.0 convoy and 0.17.0 escort recordings both verify on 0.17.0.
+
+To reproduce with the standard entry points from the repository root, use an imported Debug build. The
+commands below use the default editor location described in the [local build guide](LOCAL_BUILD.md).
+
+```sh
+ra7_godot="/Applications/Godot_mono.app/Contents/MacOS/Godot"
+ra7_diagnostic_scene="res://Scripts/Diagnostics/DiagnosticHost.tscn"
+"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --self-test --collect-failures
+"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ra2-compatibility-audit
+"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ground-traffic-audit
+"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ground-strike-audit
+"$ra7_godot" --headless --path . -- --tutorial-flow-audit
+"$ra7_godot" --headless --path . -- --playtest-suite
+"$ra7_godot" --headless --path . -- --skirmish-benchmark
+"$ra7_godot" --path . -- --ui-layout-audit
+"$ra7_godot" --path . -- --campaign-capture
+```
+
+For the extracted preview's native campaign editor audit, point `RA7_MAP_EDITOR_RA2_FIXTURE` to the absolute
+path of [the original river fixture](../tests/fixtures/ra2-import/yr-river-high) and run the app executable
+with `-- --campaign-editor-audit --capture-dir=<absolute-output-directory>`. The sweep covers one Apple silicon
+Mac. Human play, other hardware and public distribution gates remain open.
+
 ## macOS preview 0.16.0 — 2026-12-07
 
 The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume
