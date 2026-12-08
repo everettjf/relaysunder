@@ -249,6 +249,10 @@ public sealed partial class Simulation
             if(crowdBuckets.TryGetValue(key+new Vector2I(x,y),out var bucket))nearbyTraffic.AddRange(bucket);
     }
     private static readonly float[] TrafficAngles={MathF.PI/6,-MathF.PI/6,MathF.PI/3,-MathF.PI/3,MathF.PI/2,-MathF.PI/2};
+    // Braking against the full separation distance pins merging convoys: the lead hull's next turn can
+    // take away the only free step just as the separation pass moves the next car back. Allow a little
+    // compression in the braking calculation. ResolveCrowding still separates the actual hulls.
+    private const float GroundFollowSpacing=.91f;
     private Vector2 TrafficStep(Unit unit,Vector2 desired,out bool following)
     {
         following=false;
@@ -268,7 +272,7 @@ public sealed partial class Simulation
                     front.Path.Count==0||heading.Dot((front.Path[0]-front.Position).Normalized())<.65f)continue;
                 var relative=front.Position-unit.Position;
                 float ahead=relative.Dot(heading),side=relative.Cross(heading);
-                float gap=BaseBodyRadius(unit)+BaseBodyRadius(front);
+                float gap=(BaseBodyRadius(unit)+BaseBodyRadius(front))*GroundFollowSpacing;
                 if(ahead<=0||side*side>=gap*gap)continue;
                 available=Math.Min(available,Math.Max(0,ahead-MathF.Sqrt(gap*gap-side*side)));
             }

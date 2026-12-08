@@ -1,6 +1,6 @@
 // GroundTrafficAudit.cs — 固定开局下记录陆地车流、完工车辆和寻路延迟。
 // 学习顺序：Crowding.cs → SimulationPathfinding.cs → 当前审计。
-// 使用：仓库内 --ground-traffic-audit；固定 30 Hz，只测模拟，不初始化渲染或模型。
+// 使用：仓库内 --ground-traffic-audit；固定 30 Hz，含两种寻路模式的往返窄道与存档恢复，不初始化渲染或模型。
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -12,9 +12,10 @@ namespace SignalFront;
 
 internal static class GroundTrafficAudit
 {
+    private const int FlowTicks = 1200, BurstTicks = 7200, BurstCheckpoint = 1350;
     private sealed record Trip(Unit Unit, Vector2 End);
-    private sealed record Result(int Passed, int Arrived, int Total, int Stall, bool Legal, double StepP99, double WaitP99,
-        double WaitMax, long Repaths, ulong Hash);
+    private sealed record Result(int Passed, int Arrived, int Total, int ClearTick, int Stall, bool Legal,
+        double StepP99, double WaitP99, double WaitMax, long Repaths, ulong Hash);
 
     internal static void Run(SceneTree tree)
     {
@@ -25,17 +26,29 @@ internal static class GroundTrafficAudit
                 Directory.GetFiles(folder).Where(RedAlert2MapImport.IsTerrainTileFile).ToArray()).Map;
             bool burstOnly = OS.GetEnvironment("RA7_TRAFFIC_BURST_ONLY") == "1";
             int.TryParse(OS.GetEnvironment("RA7_TRAFFIC_PATH_EXPANSION_LIMIT"), out var expansionLimit);
-            foreach (string scene in burstOnly ? new[] { "burst" } : new[] { "following", "parked", "passing", "bridge", "mixed", "burst" })
+            void VerifyTrips(string scene, bool diagonal = false, bool reverse = false)
             {
-                var first = RunTrips(scene, bridge, expansionLimit);
-                var second = RunTrips(scene, bridge, expansionLimit);
-                if (first.Hash != second.Hash || !first.Legal || !second.Legal)
-                    throw new InvalidDataException($"{scene} hash={first.Hash:x16}/{second.Hash:x16} legal={first.Legal}/{second.Legal}");
-                if (scene != "burst" && first.Passed != first.Total)
-                    throw new InvalidDataException($"{scene} crossed {first.Passed}/{first.Total}.");
+                bool burst = scene == "burst";
+                string label = scene + (diagonal ? "-diagonal" : "") + (reverse ? "-reverse" : "");
+                var first = RunTrips(scene, bridge, expansionLimit, diagonal, reverse, restoreMidrun: false);
+                var second = RunTrips(scene, bridge, expansionLimit, diagonal, reverse, restoreMidrun: burst);
+                if (first.Hash != second.Hash || !first.Legal || !second.Legal || first.Passed != second.Passed ||
+                    first.Arrived != second.Arrived || first.ClearTick != second.ClearTick)
+                    throw new InvalidDataException($"{label} hash={first.Hash:x16}/{second.Hash:x16} legal={first.Legal}/{second.Legal} " +
+                        $"passed={first.Passed}/{second.Passed} arrived={first.Arrived}/{second.Arrived} clearTick={first.ClearTick}/{second.ClearTick}");
                 GD.Print(FormattableString.Invariant(
-                    $"GROUND_TRAFFIC case={scene} expansionLimit={expansionLimit} passed={first.Passed}/{first.Total} arrived={first.Arrived}/{first.Total} stallTicks={first.Stall} waitP99Ticks={first.WaitP99*30:F2} waitMaxTicks={first.WaitMax*30:F2} repaths={first.Repaths} stepP99Ms={first.StepP99:F4}/{second.StepP99:F4} hash={first.Hash:x16}"));
+                    $"GROUND_TRAFFIC case={label} expansionLimit={expansionLimit} passed={first.Passed}/{first.Total} arrived={first.Arrived}/{first.Total} clearTick={first.ClearTick} stallTicks={first.Stall} waitP99Ticks={first.WaitP99*30:F2} waitMaxTicks={first.WaitMax*30:F2} repaths={first.Repaths} stepP99Ms={first.StepP99:F4}/{second.StepP99:F4} hash={first.Hash:x16}"));
+                if ((!burst || expansionLimit == 0) && first.Passed != first.Total)
+                    throw new InvalidDataException($"{label} crossed {first.Passed}/{first.Total}.");
             }
+
+            if (!burstOnly)
+                foreach (string scene in new[] { "following", "parked", "passing", "bridge", "mixed" })
+                    VerifyTrips(scene);
+            VerifyTrips("burst");
+            VerifyTrips("burst", diagonal: true);
+            VerifyTrips("burst", reverse: true);
+            VerifyTrips("burst", diagonal: true, reverse: true);
             if (!burstOnly)
             {
                 VerifyFactoryClearance();
@@ -142,12 +155,23 @@ internal static class GroundTrafficAudit
         GD.Print("GROUND_TRAFFIC_REPLAY_OK " + report);
     }
 
-    private static Result RunTrips(string scene, CustomMap bridge, int expansionLimit)
+    private static Result RunTrips(string scene, CustomMap bridge, int expansionLimit, bool diagonal, bool reverse, bool restoreMidrun)
     {
+        bool burst = scene == "burst";
         var map = (scene == "bridge" ? bridge : CustomMap.Blank(96, 72)) with { Id = "7e08c699e3cc490c8fabcc8bee2661ff" };
+        if (burst)
+        {
+            // Keep command cores out of the staging area; the default blank map puts one on a spawn cell.
+            var leftBase = new Vector2(8, 8);
+            var rightBase = new Vector2(88, 8);
+            map = map with
+            {
+                Definition = map.Definition with { PlayerStart = leftBase, EnemyStart = rightBase, Spawns = new[] { leftBase, rightBase } }
+            };
+        }
         var world = new Simulation(customMap: map, adaptiveParticipantLayout: true,
             participants: MatchParticipants.FreeForAll(2, localHuman: true))
-            { ComputerEnabled = false, RepathExpansionLimit = expansionLimit };
+            { ComputerEnabled = false, RepathExpansionLimit = expansionLimit, EightWayRoutes = diagonal };
         world.MutableUnits.RemoveAll(unit => !unit.Building);
         if (scene != "bridge")
         {
@@ -160,7 +184,18 @@ internal static class GroundTrafficAudit
         }
         world.Tick(1f / 30);
         var trips = new List<Trip>();
-        void Drive(Kind kind, Vector2 start, Vector2 end) => trips.Add(new(world.Spawn(0, kind, start), end));
+        void Drive(Kind kind, Vector2 start, Vector2 end)
+        {
+            if (reverse)
+            {
+                const float mirror = 40 + 49; // Opposite sides of the barrier.
+                start.X = mirror - start.X;
+                end.X = mirror - end.X;
+            }
+            if (burst && (!world.Walkable(Simulation.Cell(start)) || !world.Walkable(Simulation.Cell(end))))
+                throw new InvalidDataException($"Blocked convoy fixture: {start} to {end}.");
+            trips.Add(new(world.Spawn(0, kind, start), end));
+        }
         float left = 39.5f, right = 49.5f;
         if (scene == "bridge")
         {
@@ -177,7 +212,7 @@ internal static class GroundTrafficAudit
             Drive(Kind.Tank, new(36, 35), new(55, 35));
             Drive(Kind.Artillery, new(54, 35), new(33, 35));
         }
-        else if (scene == "burst")
+        else if (burst)
         {
             for (int i = 0; i < 64; i++)
                 Drive(i % 4 == 0 ? Kind.Artillery : Kind.Tank, new(37 - i / 8 * 2, 24 + i % 8 * 3),
@@ -201,14 +236,14 @@ internal static class GroundTrafficAudit
                 throw new InvalidDataException(error);
 
         // Watch directional progress as well as displacement. Steering in circles must count as a stall.
-        const int steps = 1200;
+        int steps = burst ? BurstTicks : FlowTicks;
         var timings = new double[steps];
         var best = trips.Select(trip => trip.Unit.Position.DistanceTo(trip.End)).ToArray();
         var lastProgress = new int[trips.Count];
         var passed = new bool[trips.Count];
         var arrived = new bool[trips.Count];
         bool legal = true;
-        int stall = 0;
+        int stall = 0, crossed = 0, clearTick = 0;
         for (int step = 0; step < steps; step++)
         {
             long began = Stopwatch.GetTimestamp();
@@ -224,15 +259,29 @@ internal static class GroundTrafficAudit
                     stall = Math.Max(stall, step - lastProgress[i]);
                     if (remaining < best[i] - .12f) { best[i] = remaining; lastProgress[i] = step; }
                     passed[i] = trip.End.X > right ? trip.Unit.Position.X > right : trip.Unit.Position.X < left;
+                    if (passed[i] && ++crossed == trips.Count) clearTick = step + 1;
                 }
                 arrived[i] |= remaining < .45f && trip.Unit.Path.Count == 0 && !world.PathPending(trip.Unit);
             }
+            if (restoreMidrun && step + 1 == BurstCheckpoint)
+            {
+                ulong hash = world.WorldHash();
+                world = Simulation.Restore(SaveGame.Decode(SaveGame.Encode(world.Snapshot())));
+                if (world.WorldHash() != hash) throw new InvalidDataException("The convoy changed while restoring its checkpoint.");
+                world.RepathExpansionLimit = expansionLimit;
+                for (int i = 0; i < trips.Count; i++)
+                {
+                    var trip = trips[i];
+                    var restored = world.Get(trip.Unit.Id) ?? throw new InvalidDataException($"Restored convoy lost unit {trip.Unit.Id}.");
+                    trips[i] = trip with { Unit = restored };
+                }
+            }
         }
         Array.Sort(timings);
-        if (scene != "burst")
+        if (crossed != trips.Count)
             foreach (var trip in trips.Where((_, i) => !passed[i]))
                 GD.Print($"GROUND_TRAFFIC_REMAINING {scene} unit={trip.Unit.Kind} position={trip.Unit.Position} destination={trip.End} goal={trip.Unit.Goal} next={string.Join(' ',trip.Unit.Path.Take(2))}");
-        return new(passed.Count(done => done), arrived.Count(done => done), trips.Count, stall, legal, timings[(int)Math.Ceiling(steps * .99) - 1],
+        return new(crossed, arrived.Count(done => done), trips.Count, clearTick, stall, legal, timings[(int)Math.Ceiling(steps * .99) - 1],
             world.PathWaitQuantile(.99), world.PathWaitMaxSeconds, world.RepathComputations, world.WorldHash());
     }
 }

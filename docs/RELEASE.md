@@ -102,6 +102,26 @@ The 64-unit bottleneck remains a stress limit. The standard 40-second run again 
 arrivals. Extending the same setup to 180 seconds produced 33 crossings and 27 arrivals in two matching
 runs. Local steering, parking-yield and route-refresh experiments still left queues at the choke.
 
+### 64-unit convoy source fix
+
+Rolling vehicles can close the braking gap slightly during a merge. The collision solver still separates
+the hulls using their existing radii. The convoy fixture now starts outside the command-core footprint
+and checks that every start and destination is on open ground. With this correction alone, the old
+movement code still stalled at 32 of 64 crossings on the four-way route and 6 of 64 on the diagonal route.
+
+| 64-unit route | All units across at 30 Hz | Reached original destinations within 240 s |
+| --- | ---: | ---: |
+| Four-way, forward | 157.4 s | 50/64 |
+| Eight-way, forward | 74.7 s | 50/64 |
+| Four-way, reverse | 226.8 s | 54/64 |
+| Eight-way, reverse | 84.7 s | 57/64 |
+
+Each case matched its crossing tick and final world hash after saving and reloading at 45 seconds.
+The small formation, passing, bridge, factory exit and mining checks also passed, along with the
+21-checkpoint bridge replay. The overlap audit sampled two minutes each of four- and six-seat play and a
+90-second 288-unit brawl. Friendly hull overlap stayed below 25% in every sample, before and after the
+change. The timings measure source runs on Apple silicon.
+
 ## macOS preview 0.16.0 — 2026-12-07
 
 The Balanced rules opponent can replace missing front-line and siege roles through paid recruitment and resume

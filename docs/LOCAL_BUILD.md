@@ -161,5 +161,6 @@ New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for
 
 Use `--ground-traffic-audit` to measure ground traffic on the same 30 Hz scenarios.
 Run `godot --headless --path . res://Scripts/Diagnostics/DiagnosticHost.tscn -- --ground-traffic-audit`.
-Set `RA7_TRAFFIC_BURST_ONLY=1` to isolate the 64-unit route burst and set
-`RA7_TRAFFIC_PATH_EXPANSION_LIMIT` to test a search-work ceiling in the diagnostic build.
+Set `RA7_TRAFFIC_BURST_ONLY=1` to run the 64-unit crossing in both directions and both routing modes.
+Each case compares continuous play with a run restored from a mid-crossing save.
+Set `RA7_TRAFFIC_PATH_EXPANSION_LIMIT` to test a search-work ceiling in the diagnostic build.
