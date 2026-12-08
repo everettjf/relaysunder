@@ -2,6 +2,22 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## macOS waterfront previews 0.18.0 through 0.20.0 — 2026-12-08
+
+The three local arm64 archives were exported from the clean source commits below on an Apple M6 running macOS 27.2. Each extracted package passed SHA-256, ZIP CRC, ad-hoc signature and runtime checks, 7,169 self-test assertions, all 168 map/faction training cases and naval training.
+
+| Preview | Source | ZIP SHA-256 |
+|---|---|---|
+| 0.18.0 | `daeccf5` | `b9f1f8b0ba71265dbad5c1a1d4227ba17dc81f3a5ed2f835a0d50acdece3b456` |
+| 0.19.0 | `fe0d0cc` | `e11e84e3bc65a2c1a8750cc505adbd02be2b1ae5ad62410153c6d739b994a093` |
+| 0.20.0 | `daab9d7` | `0d2bd442f3505411fc0a90f9c0114387d44912ca3df719c26d36123616e6ca46` |
+
+The extracted 0.18 game drove a tank through the market junction and sailed a gunboat along the quay. The 0.19 game box-selected two obscured tanks, delivered 480 mining credits and verified all 30 replay checkpoints. The 0.20 game repeated both original-map trips. Its native editor imported, saved, reopened and played the six-player RA2 low bridge and the YR high bridge from the original external fixtures. In both games a tank crossed the deck and a boat passed underneath.
+
+[Matched views, recorded combat, native 4K timings and map coordinates](playtests/waterfront/README.md) · [0.18 notes](RELEASE_NOTES_0.18.0.md) · [0.19 notes](RELEASE_NOTES_0.19.0.md) · [0.20 notes](RELEASE_NOTES_0.20.0.md)
+
+The 4K replay comparison met the relative frame-time and file-texture budgets. The new-build mean P95 was 16.741 ms against the 16.67 ms target. An independent player's default-zoom recognition of the market entrance, vehicle lane and quay remains pending. The reference images remain an art direction target. These packages cover Apple silicon local playtesting.
+
 ## macOS preview 0.17.0 — 2026-12-07
 
 The campaign tab can author escort objectives and pick areas for triggers and reinforcements. It shows the relevant
