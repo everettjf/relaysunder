@@ -46,6 +46,51 @@ public sealed partial class Simulation
     /// <summary>Income multiplier from the seat's handicap; exactly 1 for every world without one.</summary>
     public float IncomeScale(int owner)=>Participants==null?1:1+Participants.Players[owner].IncomeShift/100f;
     private float GroundStrikeAt(int owner)=>RulesFor(owner).StrikeAt;
+    // Quick-match policy belongs to the world so a save or replay resumes the same operation.
+    internal bool TerritorialOpening { get; set; }
+    private const string OpeningAdvanceReason = "Contest the relay and forward economy";
+    internal float AssaultTime => (Difficulty == OpponentDifficulty.Relaxed ? 16 : 14) * 60;
+    private bool UsesTerritorialOpening(int team) => TerritorialOpening && ComputerEnabled && team == 1 &&
+        Participants == null && Mission == null;
+    private bool StagingOpening(int team) => UsesTerritorialOpening(team) && Time < AssaultTime;
+    // The vanguard marches first. The heavier ground column and strike aircraft follow in turn.
+    private bool StageUnit(Unit unit) => UsesTerritorialOpening(unit.Team) &&
+        Time < AssaultTime + (unit.Airborne ? 60 : unit.Kind is Kind.Infantry or Kind.Rocket ? 0 : 30);
+    private Vector2 OpeningObjective(Unit unit)
+    {
+        if (Time < 7 * 60) return RelayPosition;
+        var core = EnemyBase(unit.Team).Position;
+        // Two rifle squads can probe the approach to the known starting site. Only rule-assigned
+        // rifle squads compete for those slots, so defenders and explicit orders stay in place.
+        if (unit.Kind == Kind.Infantry && Units.Count(u => u.Team == unit.Team && u.Ready &&
+                u.Kind == Kind.Infantry && u.Id < unit.Id && u.Source == "Rules" && u.Reason == OpeningAdvanceReason) < 2)
+            return core + (RelayPosition-core).Normalized() * 8;
+        var economy = Units.Where(u => u.Ready && AreHostile(unit.Team,u.Team) &&
+                u.Kind is Kind.Refinery or Kind.Harvester && CanSee(unit.Team,u) &&
+                u.Position.DistanceSquaredTo(core) >= 16 * 16)
+            .OrderBy(u => u.Position.DistanceSquaredTo(RelayPosition)).ThenBy(u => u.Id).FirstOrDefault();
+        return economy?.Position ?? RelayPosition;
+    }
+    private void OrderBaseAdvance(Unit unit,string reason)
+    {
+        if (StageUnit(unit))
+            RuleOrder(unit,"advance",OpeningObjective(unit),OpeningAdvanceReason);
+        else
+            RuleOrder(unit,"advance",EnemyBase(unit.Team).Position,reason);
+    }
+    // Reassess only our own standing mission. Combat still resolves normally around the front.
+    private void UpdateOpeningAdvance(Unit unit,bool critical)
+    {
+        if (unit.Reason != OpeningAdvanceReason || unit.Source != "Rules" || critical ||
+            unit.Action != "advance" || TickIndex % 150 != unit.Id % 150 || !ComputerEnabled) return;
+        if (!StageUnit(unit))
+        {
+            OrderBaseAdvance(unit,unit.Airborne ? "Standing mission: strike enemy sector" : GroundStrikeReason);
+            return;
+        }
+        var goal = OpeningObjective(unit);
+        if (unit.Goal.DistanceSquaredTo(goal) > 4) RuleOrder(unit,"advance",goal,OpeningAdvanceReason);
+    }
     private bool HomeThreatened(int owner)=>Units.Any(u=>u.Ready&&u.Armed&&AreHostile(owner,u.Team)&&CanSee(owner,u)&&
         u.Position.DistanceSquaredTo(Base(owner).Position)<=100);
     private void TryRuleExpansion(int owner)

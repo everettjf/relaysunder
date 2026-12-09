@@ -80,6 +80,11 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--office-long-playtest")){SetProcess(false);OfficePlaytest.Run(GetTree(),longMatches:true);return true;}
         if(OS.GetCmdlineUserArgs().Contains("--office-counter-playtest")){SetProcess(false);OfficePlaytest.Run(GetTree(),counters:true);return true;}
         if(OS.GetCmdlineUserArgs().Contains("--terrain-route-audit")){SetProcess(false);TerrainRouteAudit.Run(GetTree());return true;}
+        const string pacingFlag = "--opening-pacing-replay";
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith(pacingFlag+"=",StringComparison.Ordinal)) is { } pacing)
+        {
+            SetProcess(false);QuitWithAudio(SkirmishBenchmark.CompareOpening(pacing[(pacingFlag.Length+1)..]));return true;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--skirmish-benchmark")){SetProcess(false);SkirmishBenchmark.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--naval-model-audit")){SetProcess(false);_=NavalModelAudit.Run(GetTree());return true;}
         if(OS.GetCmdlineUserArgs().Contains("--economy-progression-audit")){SetProcess(false);EconomyProgressionAudit.Run(GetTree());return true;}

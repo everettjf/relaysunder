@@ -15,6 +15,46 @@ namespace SignalFront;
 // Player commands spend ordinary resources and use the same build/order APIs as UI.
 public static class SkirmishBenchmark
 {
+    // Reuse actual player inputs to measure two opponent policies. Continue both worlds
+    // with local rules after the last input; the original recording is read-only.
+    internal static int CompareOpening(string path)
+    {
+        try
+        {
+            var log = ReplayIO.Load(path);
+            ReplayRunner.ValidateVersion(log);
+            if (!log.DigestOk || log.Version != 1 || !log.HybridRuleLayer || log.InitialSnapshot == null)
+                throw new ArgumentException("Expected an intact two-side skirmish recording with local rules.");
+            foreach (bool territorial in new[] { false, true })
+            {
+                var sim = ReplayRunner.CreateWorld(log);
+                if (!sim.ModernControls || !sim.ComputerEnabled || sim.Mission != null || sim.Difficulty != OpponentDifficulty.Standard)
+                    throw new ArgumentException("Expected a Standard quick skirmish.");
+                sim.TerritorialOpening = territorial;
+                int cursor = 0;
+                float? coreHit = null, firstFight = null, firstCapture = null;
+                sim.ObserveDamage = (unit,attacker) =>
+                {
+                    if (attacker < 0 || !sim.AreHostile(unit.Team,attacker)) return;
+                    firstFight ??= sim.Time;
+                    if (unit.Team == 0 && unit.Kind == Kind.Base) coreHit ??= sim.Time;
+                };
+                while (!sim.Finished && sim.TickIndex < 30 * 1800)
+                {
+                    while (cursor < log.Entries.Count && log.Entries[cursor].Tick <= sim.TickIndex)
+                        ReplayRunner.ApplyEntry(sim,log.Entries[cursor++]);
+                    sim.TickHybridAi();
+                    sim.Tick(1f/30);
+                    if (sim.RelayOwner >= 0) firstCapture ??= sim.Time;
+                }
+                GD.Print(JsonSerializer.Serialize(new { territorial, map=sim.MapIndex, style=sim.OpponentStyle.ToString(),
+                    inputs=cursor, firstFight, firstCapture, coreHit, end=sim.Time, sim.Finished, sim.Winner }));
+            }
+            return 0;
+        }
+        catch (Exception error) { GD.PrintErr(error); return 1; }
+    }
+
     public static void Run(SceneTree tree)
     {
         try

@@ -89,6 +89,7 @@ public sealed partial class Simulation
                 continue;
             }
             // Continue the standing raid mission; preserve explicit model targets and recovery.
+            UpdateOpeningAdvance(u,critical);
             TickRepairStandingOrder(u);
             TickInterceptorStandingOrder(u,critical);
             TickScoutStandingOrder(u,critical);
@@ -96,7 +97,7 @@ public sealed partial class Simulation
             TickNavalStandingOrder(u,critical);
             if(IsComputer(u.Team)&&u.ResumeGroundAdvance&&u.Source=="Rules"&&u.Action=="retreat"&&
                u.Path.Count==0&&!critical&&!HostileShellWithin(u,2.5f))
-                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Resume ground strike after artillery evasion");
+                OrderBaseAdvance(u,"Resume ground strike after artillery evasion");
             FinishGroundRecovery(u);
             // Computer strike aircraft need an offline mission after production too.
             // Rally clearance can stop an aircraft just outside the exact rally point.
@@ -104,10 +105,10 @@ public sealed partial class Simulation
                 (u.Source=="Pending"&&u.Action=="hold"||u.Source=="Rally"&&u.Action=="move"&&
                  u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<=1.5f);
             if(strikeReady&&Time>=150&&!critical&&!BattleObservation.HasTargetInRange(this,u))
-                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: strike enemy sector");
+                OrderBaseAdvance(u,"Standing mission: strike enemy sector");
             bool rallyComplete=u.Source=="Rally"&&u.Action=="move"&&u.Path.Count==0&&u.Position.DistanceTo(u.Goal)<.5f;
             if(u.Kind==Kind.Hornet&&Time>=150&&!critical&&(u.Action=="hold"||rallyComplete)&&!BattleObservation.HasTargetInRange(this,u))
-                RuleOrder(u,"advance",EnemyBase(u.Team).Position,"Standing mission: raid enemy sector");
+                OrderBaseAdvance(u,"Standing mission: raid enemy sector");
         }
 #if DIAGNOSTICS
         MeasureStepPhase("hybridUnitReactions",ref phaseStarted);

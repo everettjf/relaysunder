@@ -32,7 +32,7 @@ public sealed partial class Simulation
                     if(unit.Position.DistanceTo(RelayPosition)<=1.5f&&unit.Reason!=RelayGuardReason)
                         RuleOrder(unit,"hold",unit.Position,RelayGuardReason);
                 }
-                else RuleOrder(unit,"advance",EnemyBase(team).Position,"Relay secured: advance from forward position");
+                else OrderBaseAdvance(unit,"Relay secured: advance from forward position");
             }
             else if(unit.Reason==RelayGuardReason)
             {
@@ -74,7 +74,7 @@ public sealed partial class Simulation
     }
     private bool AssignRelayAssault(Unit[] squad,bool miningRecovery=false,int team=1)
     {
-        if((!DiagnosticRelayAssault&&!miningRecovery)||AreAllied(RelayOwner,team))return false;
+        if((!DiagnosticRelayAssault&&!miningRecovery&&!StagingOpening(team))||AreAllied(RelayOwner,team))return false;
         var capturers=squad.Where(u=>u.Kind is Kind.Infantry or Kind.Rocket)
             .Where(u=>u.Position.DistanceTo(RelayPosition)<=1.5f||FindPath(u.Position,RelayPosition).Count>0).Take(2).ToArray();
         if(capturers.Length==0)return false;

@@ -29,7 +29,7 @@ public sealed partial class Simulation
         {
             if(threats.Any(t=>t.Id==guard.Target))continue;
             // End the defense mission when contact is lost; never chase hidden raiders.
-            if(Time>=150)RuleOrder(guard,"advance",EnemyBase(team).Position,"Base secure: resume ground strike");
+            if(Time>=150)OrderBaseAdvance(guard,"Base secure: resume ground strike");
             else {RuleOrder(guard,"hold",guard.Position,"Base secure: await strike group");guard.Source="Pending";}
         }
         if(threats.Length==0)return;

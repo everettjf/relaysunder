@@ -14,6 +14,7 @@ public static class GroundStandingOrdersTests
     /// <summary>回归验证：为闲置电脑地面单位补充常驻任务，保留显式命令优先级；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
+        CheckTerritorialOpening(check);
         var capped=new Simulation(expandedMap:false){Time=299,Difficulty=OpponentDifficulty.Relaxed};
         capped.Rocks.Clear();capped.MutableUnits.RemoveAll(u=>!u.Building);
         var limited=Enumerable.Range(0,3).Select(i=>capped.Spawn(1,Kind.Tank,new Vector2(15+i%2,10+i/2))).ToArray();
@@ -85,4 +86,46 @@ public static class GroundStandingOrdersTests
         check(squad[0].Position.DistanceTo(start)>.3f,"ground rules: standing order moves actual ground units");
         check(sim.Apply(squad[0].Id,squad[0].Revision,"hold",-1,"Defend this sector",true),"ground rules: fresh model tactics can replace standing mission");
     }
+    private static void CheckTerritorialOpening(Action<bool,string> check)
+    {
+        Simulation New(OpponentDifficulty difficulty) =>
+            Simulation.ForSkirmish(46,Faction.Bastion,Faction.Veil,difficulty,5000,true,RuleSet.Fortress);
+        var sim = New(OpponentDifficulty.Standard);
+        check(sim.TerritorialOpening && New(OpponentDifficulty.Relaxed).TerritorialOpening &&
+            !New(OpponentDifficulty.Veteran).TerritorialOpening && !new Simulation().TerritorialOpening,
+            "opening: only Standard and Relaxed quick skirmishes opt into the territorial opponent");
+        sim.Time = 200;
+        var home = sim.Base(1).Position;
+        var bomber = sim.Spawn(1,Kind.Marauder,home+Vector2.Down);
+        sim.TickHybridAi();
+        check(bomber.Action=="advance" && bomber.Goal.DistanceTo(sim.RelayPosition)<1,
+            "opening: first strike aircraft contests the relay");
+        var restored = Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
+        var wing = restored.Get(bomber.Id)!;
+        check(restored.TerritorialOpening && wing.Goal==bomber.Goal && wing.Reason==bomber.Reason,
+            "opening: save restores both policy and offensive assignment");
+        // Staggered reassessment runs once every 150 ticks for this unit.
+        restored.Time = (30*14*60 + wing.Id%150)/30f;
+        restored.TickHybridAi();
+        check(wing.Goal.DistanceTo(restored.RelayPosition)<1,"opening: aircraft wait for the ground column");
+        restored.Time += 60;
+        restored.TickHybridAi();
+        check(wing.Goal.DistanceTo(restored.Base(0).Position)<1,"opening: the air wing joins the main attack");
+        var mine = sim.Spawn(0,Kind.Refinery,sim.RelayPosition + Vector2.Right*10);
+        var cell = Simulation.Cell(mine.Position);
+        sim.Time = (30*8*60 + bomber.Id%150)/30f;
+        Array.Clear(sim.Visible);
+        sim.TickHybridAi();
+        check(bomber.Goal.DistanceTo(sim.RelayPosition)<1,"opening: hidden expansion is not a raid target");
+        sim.Visible[1,cell.X,cell.Y] = true;
+        sim.TickHybridAi();
+        check(bomber.Goal.DistanceTo(mine.Position)<1,"opening: a visible forward refinery attracts the wing");
+        sim.ApplyDamage(sim.Base(1),100,0);
+        check(sim.Base(1).Hp<sim.Base(1).MaxHp,"opening: the player can damage the enemy core before the assault");
+        sim.Order(bomber,"hold",-1,bomber.Position,"Hold this sector");
+        sim.Time = restored.Time;
+        sim.TickHybridAi();
+        check(bomber.Action=="hold" && bomber.Goal!=sim.Base(0).Position,"opening: explicit hold survives escalation");
+    }
+
 }

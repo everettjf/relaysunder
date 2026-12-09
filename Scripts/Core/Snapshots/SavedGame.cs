@@ -42,6 +42,9 @@ public sealed class SavedGame
     // Opt-in 0.13.0 rule set (revision 35: infantry crush and later additions); older saves omit it.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CombinedArms;
+    // Rules opponent's territorial opening in a Standard or Relaxed quick match.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TerritorialOpening;
     // The quick-skirmish computer's personality (RuleSet value); zero (Balanced) is omitted, as in every older save.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int OpponentStyle;

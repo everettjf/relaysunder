@@ -68,7 +68,7 @@ public sealed partial class Simulation
             if(reinforce&&squad.Any(u=>u.Kind==Kind.Artillery)&&squad.Count(u=>GroundFrontLine(u.Kind))<2)continue;
             if(AssignRelayAssault(squad,miningRecovery,team))return;
             foreach(var unit in squad)
-                RuleOrder(unit,"advance",EnemyBase(team).Position,GroundStrikeReason);
+                OrderBaseAdvance(unit,GroundStrikeReason);
             return;
         }
         if(waiting.Length<minimumSquad)return;

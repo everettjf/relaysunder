@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [Standard quick-match pacing](playtests/2026-12-09-player-review/pacing.md) compares the same recorded openings and active midfield play under the revised 15-minute goal.
 - [December 9 skirmish retest](playtests/2026-12-09-player-review/retest.md) covers the first-build and defeat-review flows, full-recording verification, relay outcomes and the Ironjaw land/sea comparison.
 - [December 9 player-experience review](playtests/2026-12-09-player-review/README.md) follows guided training into a recorded skirmish defeat and compares historical and modern match pacing on three featured maps.
 - [0.18–0.20 waterfront previews](playtests/waterfront/README.md) include matching in-game views, the box-selection combat recording and replay, four native 4K timing runs and editor playtests on both bridge types.

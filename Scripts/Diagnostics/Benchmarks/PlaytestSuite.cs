@@ -27,12 +27,9 @@ public static class PlaytestSuite
     // A safety net above the 1080s design maximum, not a target: a match that reaches it is a stall
     // to investigate, not a slow game.
     private const float MatchCapSeconds=1800f;
-    // The accepted length of a complete match (docs/GAME_DESIGN.md). Revised from the original
-    // provisional 12-18 minute band on 2026-09-15, when the owner accepted the measured range: the
-    // scripted-player proxy reports 474s on Veteran, 615s on Standard and 691s on Relaxed, so 7-13
-    // minutes brackets every difficulty the game offers with margin on both sides.
-    private const float DesignMinSeconds=420f,DesignMaxSeconds=780f;
-    // Below this a match is a rush rather than the intended build-expand-escalate arc.
+    // Historical non-modern F-player fixture. Its accepted 2026-09 band detects changes
+    // in that fixture; current quick-match pacing is measured using the modern skirmish baseline.
+    private const float LegacyMinSeconds=420f,LegacyMaxSeconds=780f;
     private const float RushSeconds=420f;
     // A spawn slot that decides the match on its own is the fairness failure this suite exists to catch.
     private const float SlotFairnessLow=.35f,SlotFairnessHigh=.65f;
@@ -350,8 +347,8 @@ public static class PlaytestSuite
         {
             var d=group.Select(r=>r.Duration).OrderBy(v=>v).ToArray();
             float mid=d[d.Length/2];
-            Row($"Scripted-player median at {group.Key}",$"{mid:F0}s",$"{DesignMinSeconds:F0}-{DesignMaxSeconds:F0}s",
-                mid>=DesignMinSeconds&&mid<=DesignMaxSeconds);
+            Row($"Scripted-player median at {group.Key}",$"{mid:F0}s",$"{LegacyMinSeconds:F0}-{LegacyMaxSeconds:F0}s",
+                mid>=LegacyMinSeconds&&mid<=LegacyMaxSeconds);
         }
         // The per-difficulty rows above supersede a single overall median; keeping both printed the
         // same Standard number twice.
@@ -407,7 +404,7 @@ public static class PlaytestSuite
         {
             generatedUtc=DateTime.UtcNow.ToString("O"),
             matchCapSeconds=MatchCapSeconds,tickSeconds=TickSeconds,
-            designMinSeconds=DesignMinSeconds,designMaxSeconds=DesignMaxSeconds,
+            designMinSeconds=LegacyMinSeconds,designMaxSeconds=LegacyMaxSeconds,
             matches=results.Select(r=>new{r.Group,r.Name,factions=r.Factions.Select(f=>f.ToString()),r.Rotation,
                 difficulty=r.Difficulty.ToString(),duration=r.Duration,finished=r.Finished,winner=r.Winner,
                 winnerSlot=r.WinnerSlot,firstCombat=r.FirstCombat,extraRefineries=r.ExtraRefineries,

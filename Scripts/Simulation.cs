@@ -130,7 +130,7 @@ public sealed partial class Simulation
     {
         Difficulty = difficulty, ModernControls = modern, SurfaceMovementRecovery = modern,
         SoftBodySpacing = modern, ShapedFootprints = modern, WideVehicleSpacing = modern,
-        CombinedArms = modern, OpponentStyle = style
+        CombinedArms = modern, OpponentStyle = style, TerritorialOpening = modern && difficulty != OpponentDifficulty.Veteran
     };
 
     public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14, CustomMap? customMap = null)
@@ -469,6 +469,7 @@ public sealed partial class Simulation
             MixText("wide-vehicle-spacing-v1");
         if (CombinedArms)
             MixText("combined-arms-v1");
+        if (TerritorialOpening) MixText("territorial-opening");
         if (Participants == null && OpponentStyle != RuleSet.Balanced)
             MixText("opponent-style-" + (int)OpponentStyle);
         if (FastProduction)

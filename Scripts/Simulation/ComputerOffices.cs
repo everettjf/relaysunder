@@ -55,7 +55,7 @@ public sealed partial class Simulation
             .Select(u=>u!).OrderByDescending(u=>u.Id).ToArray())
         {
             if(excess<=0)break;
-            RuleOrder(soldier,"advance",EnemyBase(team).Position,"Office defense: restore mobile reserve");
+            OrderBaseAdvance(soldier,"Office defense: restore mobile reserve");
             excess--;
         }
         foreach(var office in offices.Where(o=>o.Owner==team).OrderBy(o=>o.Plot.Id))
@@ -65,7 +65,7 @@ public sealed partial class Simulation
             if(crew.Length==0||!EvacuateOffice(team,office.Plot.Id,out _,autonomous:true,maximumCrew:excess))continue;
             foreach(var soldier in crew.Where(Units.Contains))
             {
-                RuleOrder(soldier,"advance",EnemyBase(team).Position,"Office defense: restore mobile reserve");
+                OrderBaseAdvance(soldier,"Office defense: restore mobile reserve");
                 excess--;
             }
         }
@@ -80,7 +80,7 @@ public sealed partial class Simulation
         foreach(var unit in officeEntries.Keys.Select(Get).Where(u=>u!=null&&u.Team==team&&
             ManagedOfficeGuard(u)&&!PathPending(u)&&PathLength(u.Position,u.Path)>OfficeGuardRouteLimit)
             .Select(u=>u!).OrderBy(u=>u.Id).ToArray())
-            RuleOrder(unit,"advance",EnemyBase(team).Position,"Office defense: release distant detour");
+            OrderBaseAdvance(unit,"Office defense: release distant detour");
         foreach(var unit in Units.Where(u=>u.Team==team&&u.Ready&&u.Source=="Rules"&&
             u.Reason is OfficeGuardReason or OfficeAssaultReason&&Time>=u.LockUntil&&
             !officeEntries.ContainsKey(u.Id)&&!officeAttacks.ContainsKey(u.Id)).ToArray())

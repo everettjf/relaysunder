@@ -59,6 +59,14 @@ public partial class Main
             if(EconomyGuidance()!="Economy online / recruit & defend")throw new Exception("Production reminder persists after both lines start working");
             barracks.Queue.Clear();factory.Queue.Clear();sim.Teams[0].Credits=0;
             if(EconomyGuidance().Contains("IDLE"))throw new Exception("Unaffordable recruitment is called idle production");
+            sim.TerritorialOpening=true;sim.ComputerEnabled=true;
+            for(int i=0;i<3;i++)sim.Spawn(0,Kind.Infantry,sim.Base(0).Position);
+            if(EconomyGuidance()!="Send infantry to contest the relay")throw new Exception("Opening troops lack a midfield objective");
+            sim.Time=sim.AssaultTime-60;
+            if(EconomyGuidance()!="Prepare reserves / cover your core")throw new Exception("Missing reserve reminder before the main push");
+            refinery.Hp=0;
+            if(EconomyGuidance()!="NEXT: Build a refinery")throw new Exception("Assault reminder hides missing mining infrastructure");
+            GD.Print("TERRITORIAL_GUIDANCE_OK: relay objective, reserve warning and economy priority");
             GD.Print("PRODUCTION_GUIDANCE_OK: affordable idle lines surface; queued and unaffordable lines do not");
             GD.Print("ECONOMY_GUIDANCE_OK: missing/queued harvester, fog-safe depletion and carried cargo");
         }

@@ -8,13 +8,15 @@ Build an industrial outpost, scout an uncertain battlefield and command a small 
 
 ## A complete match
 
-**Target 7–13 minutes for a complete match**, established by playtesting rather than a forced timer and
-accepted by the project owner on 2026-09-15. The earlier figure in this document was 12–18 minutes; it was
-provisional in its own wording, and the measurement replaced it. The automated scripted-player proxy
-(`--playtest-suite`, group F) [currently reports](playtests/suite/20260923-230425/report.md) medians of
-581s on Veteran, 526s on Standard and 601s on Relaxed, so the band brackets all three difficulties in
-the scripted proxy. Individual matches still vary widely and some end through announced relay overtime;
-this automated policy is not a human balance certification.
+**Aim for 15–22 minutes of game time in an ordinary Standard quick skirmish.** The 15-minute expectation comes from the December 9 player review. The upper end is a working target for spotting slow games. Early decisive attacks and surrender can still end a match. Record the first fight, first relay capture, first damage to the player's core and time to victory separately. A long stretch without a decision is a pacing problem even when the final time falls in range.
+
+The local opponent opens by contesting the relay. From minute seven it can probe the approach to the player's starting sector with rifle squads and send troops against visible outlying mining operations. From minute fourteen it commits infantry, then armored units and strike aircraft. Players can take the initiative throughout. Relaxed gives the main push two additional minutes. Veteran retains its early offensive personalities.
+
+Run `--opening-pacing-replay=<path>` to compare both opponent policies with the same recorded Standard opening.
+
+The [recorded and scripted results](playtests/2026-12-09-player-review/pacing.md) cover two prior defeats and six active games.
+
+The September 7–13 minute target and the 420–780 second check in `--playtest-suite` group F describe the historical scripted-player fixture. The December quick-match baseline uses the lobby economy, default movement and normal production. Measure active midfield play as well as players who spend their first minutes learning construction.
 
 Start with a core, workers, guards and enough credits for initial infrastructure. The first phase establishes income and explores approaches. The second contests expansion ore and a neutral relay. The final phase uses combined arms and a telegraphed support weapon to break defenses and destroy the opposing core.
 

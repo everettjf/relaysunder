@@ -49,6 +49,14 @@ public partial class Main
         bool IdleLine(Kind producerKind,Kind recruitKind)=>sim.Time>=90&&sim.Teams[LocalOwner].Credits>=Content.Get(recruitKind).Cost*2&&
             sim.Units.Any(u=>u.Team==LocalOwner&&u.Kind==producerKind&&u.Ready&&u.Queue.Count==0&&u.DisabledUntil<=sim.Time&&
                 sim.RecruitmentRequirement(LocalOwner,recruitKind,u.Id)=="");
+        if (sim.TerritorialOpening && sim.ComputerEnabled && tutorial == null && homeThreat == HomeThreat.None)
+        {
+            if (sim.Time >= sim.AssaultTime-60 && sim.Time < sim.AssaultTime)
+                return Loc.T("Prepare reserves / cover your core");
+            if (sim.Time >= 150 && sim.Time < 420 && sim.RelayOwner != LocalOwner &&
+                sim.Units.Count(u => u.Team == LocalOwner && u.Ready && u.Kind is Kind.Infantry or Kind.Rocket) >= 3)
+                return Loc.T("Send infantry to contest the relay");
+        }
         if(IdleLine(Kind.Factory,Kind.Tank))return Loc.T("FACTORY IDLE / queue combat units");
         if(IdleLine(Kind.Barracks,Kind.Infantry))return Loc.T("BARRACKS IDLE / queue infantry");
         return Loc.T("Economy online / recruit & defend");
