@@ -1,0 +1,504 @@
+{
+  "project_revision": "15e2c4b7457ab6f9bbfcb8306975148cc5922cb0",
+  "upstream_url": "https://github.com/OpenRA/OpenRA",
+  "upstream_revision": "f3ec7f8e1593b482f85fd101652deb740c33dee6",
+  "upstream_csharp_files": 1516,
+  "method": "All tracked .cs files in the pinned OpenRA tree. Compare eight consecutive retained lines using the whitespace, comment and short-line rules of tools/screen_openra_source.py. Each project file was absent at its original path in the first parent. Both of its recorded blobs contain the retained notice.",
+  "files": [
+    {
+      "path": "Scripts/Diagnostics/Tests/ChronoFieldTests.cs",
+      "original_path": "Scripts/ChronoFieldTests.cs",
+      "introduced": "50ef261ef65bd384d7f7f04e4936edcc02591895",
+      "parent": "23cb57be37df55682161b6676dbc61b086d68084",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "895cafeb452d05effdb447fb7b65c3f2a2e72989",
+        "before_reimplementation": "266c4200f05fe73f0f9fc440932e6c87d582b90b"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Simulation/HierarchicalPath.cs",
+      "original_path": "Scripts/HierarchicalPath.cs",
+      "introduced": "40deb1a8bbfc2f717bb32f962bc1b7eedb4e9540",
+      "parent": "3ba68700e05dd1db66a26fd989cef08e2f4adf3d",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "761129435bd395d1e52a988db5a34d6a2551f177",
+        "before_reimplementation": "ad6295def2e5fd8ea333dd8ba6e44808b4680047"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/HierarchicalPathTests.cs",
+      "original_path": "Scripts/HierarchicalPathTests.cs",
+      "introduced": "e04f116644e2782f6a2c4551432d0e83cbfb3203",
+      "parent": "23935b9aa2b21891957908856caf5e72d46e99af",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "d5e08060b482407ffb9d3ede27f7303a6b260f47",
+        "before_reimplementation": "419020e21ea72ad5a92038694d9a790a9186d24d"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Shared/Localization.cs",
+      "original_path": "Scripts/Localization.cs",
+      "introduced": "f5dc12e9c97bb0fdecfe14d1b4a0f5c598f57999",
+      "parent": "d3c99645069aa2d1a87208d3f3f65b659a2ebf40",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "a7a623ddc1b4dd338aa7a9e3e423fb14f8242f6a",
+        "before_reimplementation": "38db0dabaf8e1e0b6ec1d627e983a3790d0d2bb6"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/LocalizationTests.cs",
+      "original_path": "Scripts/LocalizationTests.cs",
+      "introduced": "f5dc12e9c97bb0fdecfe14d1b4a0f5c598f57999",
+      "parent": "d3c99645069aa2d1a87208d3f3f65b659a2ebf40",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "fba9def1faca6fb627b12b279846026319f16f70",
+        "before_reimplementation": "2ebd4f92af0589af0ec84b7edb0b93ec95e3bd9c"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/PathBurstTests.cs",
+      "original_path": "Scripts/PathBurstTests.cs",
+      "introduced": "390cb7a21331a58c0bc3d7e2bf7b092dc474add7",
+      "parent": "40deb1a8bbfc2f717bb32f962bc1b7eedb4e9540",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "97d6837a969d33e68ad5151c272135503392ae43",
+        "before_reimplementation": "f009fd83fd7a83f38eae4d4332a7241b0aabccef"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/PlateauAuthoringTests.cs",
+      "original_path": "Scripts/PlateauAuthoringTests.cs",
+      "introduced": "d3c99645069aa2d1a87208d3f3f65b659a2ebf40",
+      "parent": "1016670849adfc6c139763cbb34dda28f558b21f",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "73adade020db0fb636482da62086b622d116ccc8",
+        "before_reimplementation": "0b45fa2d50c983e2cb8befa2b9ec177ac8472e2f"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/PlateauTests.cs",
+      "original_path": "Scripts/PlateauTests.cs",
+      "introduced": "23935b9aa2b21891957908856caf5e72d46e99af",
+      "parent": "9fe914b5b2c06cec4fbed58696f002ddcc1be4d7",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "cc0c124a56c7a48f621a69df44854fa281caa0e8",
+        "before_reimplementation": "4f95686495cddd63b65f89c67e84ea403a290e4e"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Audits/ReplayAudit.cs",
+      "original_path": "Scripts/ReplayAudit.cs",
+      "introduced": "b30229004fc5c56de1655050dfb063b850a700ae",
+      "parent": "140b852007b6a46fcf7faa9904e392bfcafabc96",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "cf09e646fb974f5206ec9a026ac33daca6bb554f",
+        "before_reimplementation": "9e8cfd3f97163a3b909467b69f41af307aa176f1"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Replay/ReplayBrowser.cs",
+      "original_path": "Scripts/ReplayBrowser.cs",
+      "introduced": "9fe914b5b2c06cec4fbed58696f002ddcc1be4d7",
+      "parent": "67c3f4732e126befd98ac38cdfa3123cc6fa0446",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "8de7660505f5f73b76f858d6069f7b1799908530",
+        "before_reimplementation": "29fee9f7f24b5d6909c5dd943abbe982e1551aac"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Replay/ReplayComparison.cs",
+      "original_path": "Scripts/ReplayComparison.cs",
+      "introduced": "da7b22577339d575f8e477927b0072ad24f9c908",
+      "parent": "9bded0df952d07c7b304996da6d0b4edc84c5ed6",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "463da71e495fabc8a3f6245db43c2b3a9c0915cd",
+        "before_reimplementation": "976f2f099fde21abce2b5c7c664483b481ebb39f"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Replay/ReplayComparisonPanel.cs",
+      "original_path": "Scripts/ReplayComparisonPanel.cs",
+      "introduced": "da7b22577339d575f8e477927b0072ad24f9c908",
+      "parent": "9bded0df952d07c7b304996da6d0b4edc84c5ed6",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "e6e4dd43910201ba030b2870bd42a41b57bfc1f9",
+        "before_reimplementation": "34fe27a3e186618ccafa7d2da9fb7b4957e374fd"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Replay/ReplayDiagnostics.cs",
+      "original_path": "Scripts/ReplayDiagnostics.cs",
+      "introduced": "b904a3532394e564570ab2c1b96dcc3a3fad0d69",
+      "parent": "984a4997b22ebf61860e2cae2b6b411367d2a96c",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "aef219e93c2ed3cfed9ab33d48a18913e7eb4dbc",
+        "before_reimplementation": "5b2eaf20b03b5a4749368a92b66e2e9223391f45"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Replay/ReplayDiagnosticsPanel.cs",
+      "original_path": "Scripts/ReplayDiagnosticsPanel.cs",
+      "introduced": "9bded0df952d07c7b304996da6d0b4edc84c5ed6",
+      "parent": "b904a3532394e564570ab2c1b96dcc3a3fad0d69",
+      "header": "// SPDX-License-Identifier: GNU-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "13fa43d98ea00b38f1ab040d4a1359ca9d168e69",
+        "before_reimplementation": "8a87974744f4a7ea51bdc968526cbba19a6c765b"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Replay/ReplayDiff.cs",
+      "original_path": "Scripts/ReplayDiff.cs",
+      "introduced": "5c5c5d1c5368c77964905f39f08f53ed4d203d60",
+      "parent": "aaabac115466ef25ad900f2c2f1cc6b3451ad51c",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "c20cd16eb1cd0f6c0a9a9477cbe00fbd7a5043cd",
+        "before_reimplementation": "114a2e537d73ddd6638b63e8f03586d6760a509e"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Replay/ReplayDiffPanel.cs",
+      "original_path": "Scripts/ReplayDiffPanel.cs",
+      "introduced": "9c0934d2fff8352165c616f6e4157176ff9dc6e9",
+      "parent": "5c5c5d1c5368c77964905f39f08f53ed4d203d60",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "9086172a68ba7601fd11a47a0bd378df4667cbd2",
+        "before_reimplementation": "c65138b16074a1194167d88b30434573b2a123c4"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/ReplayDiffTests.cs",
+      "original_path": "Scripts/ReplayDiffTests.cs",
+      "introduced": "5c5c5d1c5368c77964905f39f08f53ed4d203d60",
+      "parent": "aaabac115466ef25ad900f2c2f1cc6b3451ad51c",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "e2f9f433d35248a854b0553d7e8d342733105b6b",
+        "before_reimplementation": "ad36ab003288c69d193a4ba757f814005dcc2ff5"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/ReplayFileTests.cs",
+      "original_path": "Scripts/ReplayFileTests.cs",
+      "introduced": "b30229004fc5c56de1655050dfb063b850a700ae",
+      "parent": "140b852007b6a46fcf7faa9904e392bfcafabc96",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "b95e46d328b6de308a50a4592d8fbd4ce494741c",
+        "before_reimplementation": "d4362bac62a3344e381a31fd5ce1285701359824"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Replay/ReplayOrdersPanel.cs",
+      "original_path": "Scripts/ReplayOrdersPanel.cs",
+      "introduced": "2a9b94a38c4aa97e96258cb263e995486567585c",
+      "parent": "2f76f476486573d2b4bfe9c0aec74a92f87abe88",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "b33d9612123dffb9a4e16c35085e8b2154f216ca",
+        "before_reimplementation": "7db3029753aa777fab97d5f8bf202a54fcd5f937"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Infrastructure/Replay/ReplayStorage.cs",
+      "original_path": "Scripts/ReplayStorage.cs",
+      "introduced": "5c5c5d1c5368c77964905f39f08f53ed4d203d60",
+      "parent": "aaabac115466ef25ad900f2c2f1cc6b3451ad51c",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "7eb4c61400d4c31fd8c9159fa6878c8432c23b06",
+        "before_reimplementation": "269ecd4112d73b1013bd64033e728cba64332f2d"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Audits/ResizeLayoutAudit.cs",
+      "original_path": "Scripts/ResizeLayoutAudit.cs",
+      "introduced": "a4dd0beb9fcba9e79a8fe815df31ca2da7837709",
+      "parent": "07e84b8e306640211c7ff627432343af0e741455",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "fdbcc5d430a5cb20c6df8c2da8c728ff9b886be9",
+        "before_reimplementation": "7bb80973b5529388119e2a948108e59a1c66b64c"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Presentation/Lobby/SessionSettings.cs",
+      "original_path": "Scripts/SessionSettings.cs",
+      "introduced": "ed8cae7b0933f57f88a8204df97ffaa40b582378",
+      "parent": "b3203e4573e8ec1daaba058a0184147db940464c",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "73661ca3593824770a528da13d433f840080ca39",
+        "before_reimplementation": "890430db4ecc7d11189c7692b11a33f91873b6c1"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Replay/SkirmishCompare.cs",
+      "original_path": "Scripts/SkirmishCompare.cs",
+      "introduced": "fd3674bc30cabe87d8ab7e380499391abf6ad260",
+      "parent": "da7b22577339d575f8e477927b0072ad24f9c908",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "631d1ca70a3fb667cfd3c1f535238ac7306113df",
+        "before_reimplementation": "f70df51b5b8101f92755834fb1a0947f0d551c6a"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/SkirmishCompareTests.cs",
+      "original_path": "Scripts/SkirmishCompareTests.cs",
+      "introduced": "fd3674bc30cabe87d8ab7e380499391abf6ad260",
+      "parent": "da7b22577339d575f8e477927b0072ad24f9c908",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "794ecd5ac1eaf65d3804d752c0ac27c9148f133c",
+        "before_reimplementation": "e875afc14682ed95892bfad7510116d4476095ff"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Audits/StrikeAirAudit.cs",
+      "original_path": "Scripts/StrikeAirAudit.cs",
+      "introduced": "fb50a3f98c1b3f9b937ea2da4b404df40aa57b3d",
+      "parent": "50ef261ef65bd384d7f7f04e4936edcc02591895",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "e4949a14e2ac31c4d1b0ebe157165625fee50a22",
+        "before_reimplementation": "84b0dc245957212b5e3f1920e98f838f87d207ce"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/StrikeAircraftTests.cs",
+      "original_path": "Scripts/StrikeAircraftTests.cs",
+      "introduced": "fb50a3f98c1b3f9b937ea2da4b404df40aa57b3d",
+      "parent": "50ef261ef65bd384d7f7f04e4936edcc02591895",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "1c550bed796460cf3a9664418e6b542ba0c00d0e",
+        "before_reimplementation": "4eed6e40f995a245f9f4683bf464036c8f07e2cd"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Audits/SuperweaponAudit.cs",
+      "original_path": "Scripts/SuperweaponAudit.cs",
+      "introduced": "415cf50c012d7d146b0b329180ec2df3fd54675f",
+      "parent": "c15929f0e8086ad61b000332b76c3ba19221315a",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "de6de69694f73e88c394b0d90b72687356abc569",
+        "before_reimplementation": "1eb0a1f4ea19e0d8dc3c8a089af4cc0376df25d1"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Simulation/SuperweaponPowers.cs",
+      "original_path": "Scripts/SuperweaponPowers.cs",
+      "introduced": "50ef261ef65bd384d7f7f04e4936edcc02591895",
+      "parent": "23cb57be37df55682161b6676dbc61b086d68084",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "c331920c61703059aec1080d703bc03d25e68dfc",
+        "before_reimplementation": "f0353afb94cd9cc8eb46016c36b3b5b57b60688f"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/SuperweaponTests.cs",
+      "original_path": "Scripts/SuperweaponTests.cs",
+      "introduced": "415cf50c012d7d146b0b329180ec2df3fd54675f",
+      "parent": "c15929f0e8086ad61b000332b76c3ba19221315a",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "b53133975d24acd958b8f280e67cf18bca10deff",
+        "before_reimplementation": "387e22ad80c7f1b36cd853f2efff8de294c6ad56"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Simulation/Superweapons.cs",
+      "original_path": "Scripts/Superweapons.cs",
+      "introduced": "415cf50c012d7d146b0b329180ec2df3fd54675f",
+      "parent": "c15929f0e8086ad61b000332b76c3ba19221315a",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "a4c636ee10ef538c030ad42d31a8a5c6d791545a",
+        "before_reimplementation": "48ea0d0684104392c39fdb4ae5ee409c5ca23798"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Simulation/Transport.cs",
+      "original_path": "Scripts/Transport.cs",
+      "introduced": "9fab65bcb929925c4f479afe3010de08603a46fd",
+      "parent": "46ab6ff1decd4bd879fb04a0bffd2082598e2356",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "c5e766e90a3bc586b53cda0962544cdf48797026",
+        "before_reimplementation": "81433f6c145588ed004cc3d45a5053c01660d3c9"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Simulation/Warhead.cs",
+      "original_path": "Scripts/Warhead.cs",
+      "introduced": "23cb57be37df55682161b6676dbc61b086d68084",
+      "parent": "b2a40b92e164813323a9da3db0e9be36c9a55c9d",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "0eb91403507ceff0a208965f6941c1a871d16c29",
+        "before_reimplementation": "c3f69408290eef48b694db25e404dfc7dd15fd88"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    },
+    {
+      "path": "Scripts/Diagnostics/Tests/WarheadTests.cs",
+      "original_path": "Scripts/WarheadTests.cs",
+      "introduced": "23cb57be37df55682161b6676dbc61b086d68084",
+      "parent": "b2a40b92e164813323a9da3db0e9be36c9a55c9d",
+      "header": "// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)",
+      "blobs": {
+        "introduced": "572331143b29d8f83bede69fbb411540e02b928c",
+        "before_reimplementation": "8176d12cf6ad74a80ed8e05d6e50d1bcbbf15a1a"
+      },
+      "matching_windows": {
+        "introduced": [],
+        "before_reimplementation": []
+      }
+    }
+  ]
+}

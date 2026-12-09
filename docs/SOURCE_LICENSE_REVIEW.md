@@ -2,12 +2,50 @@
 
 This report records repository evidence. It does not clear the source for distribution or change any license notice.
 
+## Original Git objects recovered on 2026-12-08
+
+The project remote still served all 22 introduction commits when fetched by full
+object ID into a temporary repository, although those commits are outside the
+current main branch's ancestry. All 22 carry the same Git author identity and
+author date (2026-09-12). For each of the 33 files we checked the actual first
+parent tree, original blob and pre-reimplementation blob at `15e2c4b`. The
+historical path is absent from the first parent in all 33 cases. Every original
+blob carries the recorded notice. None of those commit trees contains a root
+`LICENSE` or `COPYING`. The original pathfinder's source comment also explicitly
+describes an independent implementation of HPA*. That is contemporary attribution
+evidence for its design, rather than independent verification of how it was written.
+The [per-file results](playtests/source-origins-2026-12-08.json) include both blob
+IDs, parent IDs, current and original paths, notices and comparison results.
+
+The contemporary [OpenRA reference assessment](OPENRA_REFERENCE.md) identifies
+the project and revision that were studied. We compared both sets of 33 blobs to
+**all 1,516 tracked C# files** in OpenRA at
+`f3ec7f8e1593b482f85fd101652deb740c33dee6` using the documented eight-line
+window rules below. Neither set produced a matching window. The search preserves
+identifiers and syntax. Translations, short fragments, adaptations and sources
+outside this OpenRA tree remain outside its reach. The available local
+project-associated authoring session records inspected start after September 12.
+
+**GPLv3 assessment.** OpenRA's [engine license](https://github.com/OpenRA/OpenRA/blob/f3ec7f8e1593b482f85fd101652deb740c33dee6/README.md#license)
+allows GPL version 3 or later. Identifiable OpenRA code can be distributed on
+compatible terms with its applicable notices and corresponding source. The
+[original game assets](https://www.openra.net/legal/) have separate rights.
+The review identified a documented design reference and no attributable OpenRA
+code match in this sample. The historical per-file labels alone do not identify
+a third-party author or establish authority over the whole repository. The
+owner intends free distribution. The repository-wide license has not been
+changed by this audit. Godot and .NET notices, font OFL terms, CC0 recordings,
+and original game artwork need their own treatment as recorded in
+[THIRD_PARTY.md](../THIRD_PARTY.md). The release inventory check passed for
+392 source assets, including verification of 168 map previews, at the audited
+revision. This check validates the recorded files and hashes.
+
 ## Historical notice restoration, 2026-12-08
 
 The 33 current files carry the original notice lines from the retained
 [history table](playtests/license-header-history.json). Each historical filename
-has one counterpart in the current source tree. The table supplies the exact
-text because the original introduction commits are unavailable in this checkout.
+has one counterpart in the current source tree. The table supplied the exact
+text used for the restoration. The original Git objects were subsequently recovered as described above.
 The line in `ReplayDiagnosticsPanel.cs` retains the historical spelling
 `GNU-3.0-or-later`. The other 32 read `GPL-3.0-or-later`. All 33 refer to
 `LICENSE`, which was absent at introduction. File provenance and public
@@ -59,12 +97,11 @@ The full per-file table is `playtests/license-header-history.json`.
 
 Four axes for each of the 33, all reproducible from the repository. `project types referenced` counts the
 distinct types this project defines for itself that the file mentions, so a self-contained module copied
-from elsewhere would score near zero; every file scores at least one, and the lowest is
-`HierarchicalPath.cs` at one, which is what an algorithm looks like rather than a feature. `OpenRA screen
+from elsewhere would score near zero; the counts in the table range from zero to 37. `OpenRA screen
 matches` is the exact eight-line window screen against 1,309 upstream files. The last column is the
 history table's `file_existed_before_header_commit`.
 
-| file | lines | project types referenced | OpenRA screen matches | notice present at first commit |
+| file | lines | project types referenced | OpenRA screen matches | file existed in first parent |
 |---|---|---|---|---|
 | ReplayFileTests.cs | 141 | 12 | 0 | no |
 | ReplayDiagnostics.cs | 144 | 10 | 0 | no |
@@ -144,9 +181,7 @@ investigations were completed.
 Supporting measurement, per file, in the evidence table above: the notice was present at the file's first
 commit in 33 of 33 cases, so nothing was added to an existing file; every introduction commit is a
 first-party feature commit and none describes its file as ported, adapted, based on or copied; the exact
-eight-line-window screen against 1,309 OpenRA files returned zero matches for 33 of 33; and every file
-references types this project defines for itself, the least coupled being `HierarchicalPath.cs` at one,
-which is the shape of an algorithm rather than of an imported module.
+eight-line-window screen against 1,309 OpenRA files returned zero matches for 33 of 33; and internal type references vary by file, including zero in the measured session-settings file.
 
 This classification is not a clearance and not a finding of originality. It records that the repository has
 been examined to the limit of what it can support.
