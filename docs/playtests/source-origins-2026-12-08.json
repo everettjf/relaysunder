@@ -500,5 +500,50 @@
         "before_reimplementation": []
       }
     }
+  ],
+  "other_project_csharp_files_scanned": 560,
+  "matches_in_other_project_files": [
+    {
+      "introduction_path": "Scripts/Localization.cs",
+      "other_path_at_project_revision": "Scripts/Presentation/Shared/LocalizationUI.cs",
+      "matching_windows": 37,
+      "first_original_line": 41,
+      "first_other_line": 16
+    },
+    {
+      "introduction_path": "Scripts/ReplayComparison.cs",
+      "other_path_at_project_revision": "Scripts/Replay/ReplayComparisonCli.cs",
+      "matching_windows": 5,
+      "first_original_line": 149,
+      "first_other_line": 15
+    },
+    {
+      "introduction_path": "Scripts/ReplayDiff.cs",
+      "other_path_at_project_revision": "Scripts/Infrastructure/Replay/ReplayDiffIO.cs",
+      "matching_windows": 10,
+      "first_original_line": 81,
+      "first_other_line": 25
+    },
+    {
+      "introduction_path": "Scripts/SuperweaponPowers.cs",
+      "other_path_at_project_revision": "Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs",
+      "matching_windows": 36,
+      "first_original_line": 180,
+      "first_other_line": 13
+    },
+    {
+      "introduction_path": "Scripts/Superweapons.cs",
+      "other_path_at_project_revision": "Scripts/Presentation/Battle/Powers/StormUI.cs",
+      "matching_windows": 7,
+      "first_original_line": 174,
+      "first_other_line": 103
+    },
+    {
+      "introduction_path": "Scripts/Warhead.cs",
+      "other_path_at_project_revision": "Scripts/Presentation/Battle/Powers/WarheadUI.cs",
+      "matching_windows": 11,
+      "first_original_line": 112,
+      "first_other_line": 12
+    }
   ]
 }

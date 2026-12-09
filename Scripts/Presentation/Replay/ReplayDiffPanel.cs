@@ -9,112 +9,88 @@ using Godot;
 using System;
 using System.IO;
 using System.Linq;
+
 namespace SignalFront;
-// The tick-level difference between two recordings, shown in game, with a jump straight to the moment they
-// start to disagree: "when did this build start playing differently" answered where the player already is.
+
 public partial class Main
 {
-    private Control replayDiffPanel=null!;
-    private Label replayDiffText=null!,replayDiffPath=null!,replayDiffJump=null!;
+    private Control replayDiffPanel = null!;
+    private Label replayDiffText = null!, replayDiffPath = null!, replayDiffJump = null!;
     private ReplayDiff? replayDiff;
-    private string replayDiffNewer="";
+    private string replayDiffNewer = "";
     private bool replayDiffVisible;
+    private Button divergenceButton = null!;
 
     private void SetupReplayDiffPanel()
     {
-        replayDiffPanel=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.6f),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
-        ui.AddChild(replayDiffPanel);
-        var box=Panel(replayDiffPanel,new(24,44),new(660,478),ink);
-        MenuLabel(box,"REPLAY DIFF",new(16,10),new(400,24),16,cyan);
-        MenuLabel(box,"Diffs the two newest recordings sample by sample and names the first tick that differs.",new(16,34),new(620,18),11,muted);
-        var scroll=new ScrollContainer{Position=new(16,58),Size=new(628,336),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
-        box.AddChild(scroll);
-        replayDiffText=new Label{CustomMinimumSize=new(610,0),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,AutowrapMode=TextServer.AutowrapMode.WordSmart};
-        replayDiffText.AddThemeFontSizeOverride("font_size",11);
-        scroll.AddChild(replayDiffText);
-        replayDiffJump=MenuLabel(box,"",new(16,398),new(620,16),11,cyan);
-        replayDiffPath=MenuLabel(box,"",new(16,416),new(620,14),10,muted);
-        ButtonAt(box,"Jump to divergence",new(16,436),new(160,26),JumpToReplayDivergence)
-            .TooltipText=Loc.T("Starts the newer recording and seeks to the first tick that differs.");
-        ButtonAt(box,"Copy summary",new(186,436),new(130,26),CopyReplayDiffSummary);
-        ButtonAt(box,"Close  [Y]",new(524,436),new(120,26),()=>{replayDiffVisible=false;replayDiffPanel.Visible=false;});
+        var box = ReplayDialog(out replayDiffPanel,"REPLAY DIFF",new(850,540));
+        replayDiffText = ReplayReportBody(box,new(24,62),new(802,306));
+        replayDiffJump = LabelAt(box,"",new(24,379),new(802,38),15);
+        replayDiffPath = LabelAt(box,"",new(24,423),new(802,42),13);
+        divergenceButton = ButtonAt(box,"Jump to divergence",new(24,478),new(214,34),JumpToReplayDivergence);
+        divergenceButton.TooltipText = Loc.T("Starts the newer recording and seeks to the first tick that differs.");
+        ButtonAt(box,"Copy summary",new(250,478),new(176,34),CopyReplayDiffSummary);
+        ButtonAt(box,"Close  [Y]",new(648,478),new(178,34),ToggleReplayDiff);
     }
-    // Diff the two newest recordings; when they are the same match this is the "where did it change" answer.
-    public void ShowReplayDiff()=>ShowReplayDiff(null,null);
-    // An explicit pair is used by the audit so the check does not depend on which files happen to be newest.
-    public void ShowReplayDiff(string? olderPath,string? newerPath)
+
+    public void ShowReplayDiff()
     {
+        var files = NewestReplayPaths(replayBrowser.Visible ? replayBrowserDirectory : ReplayIO.Directory);
+        ShowReplayDiff(files.ElementAtOrDefault(1),files.ElementAtOrDefault(0));
+    }
+
+    public void ShowReplayDiff(string? olderPath, string? newerPath)
+    {
+        replayDiff = null;
+        replayDiffNewer = newerPath ?? "";
+        replayDiffPath.Text = replayDiffJump.Text = "";
         try
         {
-            FileInfo olderFile,newerFile;
-            if(olderPath!=null&&newerPath!=null)
-            {
-                olderFile=new FileInfo(olderPath);newerFile=new FileInfo(newerPath);
-                if(!olderFile.Exists||!newerFile.Exists){lastEvent=Loc.T("Those recordings are no longer on disk.");return;}
-            }
+            if (olderPath == null || newerPath == null) replayDiffText.Text = Loc.T("Two recordings are needed for a diff.");
+            else if (!File.Exists(olderPath) || !File.Exists(newerPath)) replayDiffText.Text = Loc.T("Those recordings are no longer on disk.");
             else
             {
-                var directory=new DirectoryInfo(ReplayIO.Directory);
-                var files=(directory.Exists?directory.GetFiles("*.json"):Array.Empty<FileInfo>())
-                    .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
-                if(files.Length<2){lastEvent=Loc.T("Two recordings are needed for a diff.");return;}
-                newerFile=files[0];olderFile=files[1];
+                var diff = ReplayDiff.Build(ReplayIO.Load(olderPath),ReplayIO.Load(newerPath),olderPath,newerPath);
+                replayDiffPath.Text = Loc.F("report: {0}",ReplayDiffIO.Write(diff));
+                replayDiff = diff;
+                replayDiffText.Text = $"A: {diff.MapA} / {Path.GetFileName(olderPath)}\nB: {diff.MapB} / {Path.GetFileName(newerPath)}\n\n{diff.Summary()}\n\n" +
+                    (diff.FirstDifferentTick >= 0 ? "ORDERS AROUND THE SPLIT\n" : "") +
+                    string.Join("\n",diff.OrdersA.Select(o => "A   " + o).Concat(diff.OrdersB.Select(o => "B   " + o)));
+                replayDiffJump.Text = diff.Identical ? Loc.T("The two newest recordings are identical.") : Loc.T("Recordings differ: ") + diff.Summary();
             }
-            var newer=ReplayIO.Load(newerFile.FullName);var older=ReplayIO.Load(olderFile.FullName);
-            var diff=ReplayDiff.Build(older,newer,olderFile.FullName,newerFile.FullName);
-            replayDiff=diff;replayDiffNewer=newerFile.FullName;
-            var lines=new System.Collections.Generic.List<string>
-            {
-                $"A (older): {diff.MapA} / {diff.FactionsA} / model {diff.ModelA}",
-                $"B (newer): {diff.MapB} / {diff.FactionsB} / model {diff.ModelB}",
-                diff.Summary(),
-            };
-            if(diff.FirstDifferentTick>=0)
-            {
-                lines.Add("");
-                lines.Add("ORDERS AROUND THE SPLIT (A)");
-                lines.AddRange(diff.OrdersA.Select(line=>"  "+line));
-                lines.Add("ORDERS AROUND THE SPLIT (B)");
-                lines.AddRange(diff.OrdersB.Select(line=>"  "+line));
-            }
-            replayDiffText.Text=string.Join("\n",lines);
-            replayDiffJump.Text=diff.FirstDifferentTick>=0
-                ?$"jump: {(int)(diff.FirstDifferentTick/30)/60:00}:{(int)(diff.FirstDifferentTick/30)%60:00}"
-                :"these recordings agree on every sample";
-            replayDiffVisible=true;replayDiffPanel.Visible=true;
-            ApplyResponsiveLayout();
-            lastEvent=diff.Identical?Loc.T("The two newest recordings are identical."):Loc.T("Recordings differ: ")+diff.Summary();
-            GD.Print($"REPLAY_DIFF_SHOWN identical={diff.Identical} firstDifference={diff.FirstDifferentTick}");
         }
-        catch(Exception error){lastEvent=Loc.F("Diff failed: {0}",error.Message);GD.PrintErr(error);}
+        catch (Exception e) { replayDiffText.Text = Loc.F("Diff failed: {0}",e.Message); }
+        divergenceButton.Disabled = replayDiff == null || replayDiff.FirstDifferentTick < 0;
+        replayDiffVisible = true;
+        PresentReplayDialog(replayDiffPanel);
     }
-    // Jumping starts the newer recording if playback is not running and seeks to the first difference.
+
     private void JumpToReplayDivergence()
     {
-        if(replayDiff==null){lastEvent=Loc.T("No diff is open.");return;}
-        if(replayDiff.FirstDifferentTick<0){lastEvent=Loc.T("These recordings agree on every sample, so there is nothing to jump to.");return;}
+        if (replayDiff is not { FirstDifferentTick: >= 0 } diff) { replayDiffJump.Text = Loc.T("These recordings agree on every sample, so there is nothing to jump to."); return; }
         try
         {
-            if(replayUi.Session==null)
-            {
-                var log=ReplayIO.Load(replayDiffNewer);
-                StartReplayPlayback(replayDiffNewer,log);
-            }
-            if(replayUi.Session==null){lastEvent=Loc.T("Could not start the recording.");return;}
-            SeekReplay(replayDiff.FirstDifferentTick,"Jump to the first difference");
-            replayDiffVisible=false;replayDiffPanel.Visible=false;
+            StartReplayPlayback(replayDiffNewer,ReplayIO.Load(replayDiffNewer));
+            if (replayUi.Session == null) return;
+            replayBrowser.Hide();
+            ToggleReplayDiff();
+            replayUi.Paused = true;
+            SeekReplay(diff.FirstDifferentTick,Loc.T("Jump to divergence"));
         }
-        catch(Exception error){lastEvent="Jump failed: "+error.Message;GD.PrintErr(error);}
+        catch (Exception e) { replayDiffJump.Text = Loc.F("Diff failed: {0}",e.Message); }
     }
+
     private void CopyReplayDiffSummary()
     {
-        if(replayDiff==null){lastEvent=Loc.T("No diff is open.");return;}
-        DisplayServer.ClipboardSet(replayDiff.Summary());
-        lastEvent=Loc.T("Diff summary copied to the clipboard.");
+        if (replayDiff == null) { replayDiffPath.Text = Loc.T("No diff is open."); return; }
+        DisplayServer.ClipboardSet(replayDiffText.Text);
+        replayDiffPath.Text = lastEvent = Loc.T("Diff summary copied to the clipboard.");
     }
+
     private void ToggleReplayDiff()
     {
-        if(replayDiffVisible){replayDiffVisible=false;replayDiffPanel.Visible=false;return;}
-        ShowReplayDiff();
+        if (!replayDiffVisible) { ShowReplayDiff(); return; }
+        replayDiffVisible = false;
+        replayDiffPanel.Hide();
     }
 }

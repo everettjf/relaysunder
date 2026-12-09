@@ -1,89 +1,64 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// PlateauTests.cs — 回归验证高地移动与视线的正常路径与边界条件。
-// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
-// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
-// 阅读入口：Run。
+// PlateauTests.cs — 检查高度差在移动、寻路和视野边界上的作用。
+// 学习顺序：Maps → Simulation.HeightStep → Vision。
+// 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
+using Godot;
 using System;
 using System.Linq;
-using Godot;
+
 namespace SignalFront;
-// Terrain height as a rule: high ground is walkable, a single-level step needs a ramp cell, a two-level
-// step is a cliff whatever is next to it, and standing above the plain sees one tile further. This
-// focused rule fixture builds its own ground through SetElevation; authored maps are checked separately.
+
 public static class PlateauTests
 {
-    /// <summary>回归验证高地移动与视线的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
-    public static void Run(Action<bool,string> check)
+    public static void Run(Action<bool, string> check)
     {
-        var sim=new Simulation(0,expandedMap:false){ComputerEnabled=false};
-        sim.MutableUnits.Clear();sim.Rocks.Clear();sim.Water.Clear();
-        // Both cores are required by the save format, so the fixture keeps one per team.
-        sim.Spawn(0,Kind.Base,new(2,2));sim.Spawn(1,Kind.Base,new(21,17));
-        var walker=sim.Spawn(0,Kind.Tank,new(6,10));
-        sim.RefreshVision();
-        // A two-level plateau reached by a two-cell ramp staircase on its western side.
-        for(int x=9;x<=12;x++)for(int y=8;y<=12;y++)sim.SetElevation(new Vector2I(x,y),2);
-        sim.SetElevation(new Vector2I(7,10),1,ramp:true);
-        sim.SetElevation(new Vector2I(8,10),2,ramp:true);
-        var edge=sim.Spawn(0,Kind.Tank,new(9,7));
-        check(sim.ElevationAt(new Vector2I(10,10))==2&&sim.ElevationAt(new Vector2I(6,10))==0&&sim.IsRamp(new Vector2I(7,10)),
-            "plateau: authored height and ramp cells are visible to the rules");
-        check(!sim.HeightStep(new Vector2I(9,7),new Vector2I(9,8)),
-            "plateau: a plain cell cannot step straight up a two-level cliff");
-        check(sim.HeightStep(new Vector2I(6,10),new Vector2I(7,10))&&sim.HeightStep(new Vector2I(7,10),new Vector2I(8,10))
-            &&sim.HeightStep(new Vector2I(8,10),new Vector2I(9,10)),
-            "plateau: the ramp staircase joins the plain to the high ground one level at a time");
-        check(!sim.CanMoveTo(edge,new Vector2(9,8)),"plateau: movement refuses a cliff step from the plain");
-        check(sim.CanMoveTo(walker,new Vector2(7,10))&&sim.CanMoveTo(walker,new Vector2(6,9)),
-            "plateau: ordinary plain movement and the first ramp step remain available");
-        // Paths have to go round to the ramp when the cliff blocks the direct route.
-        var up=sim.FindPath(walker.Position,new Vector2(10,10));
-        check(up.Count>0,"plateau: a route to the top exists through the ramp");
-        var previous=Simulation.Cell(walker.Position);int climbs=0;
-        bool legal=true;
-        foreach(var waypoint in up)
-        {
-            var cell=Simulation.Cell(waypoint);
-            if(!sim.HeightStep(previous,cell))legal=false;
-            if(sim.ElevationAt(cell)>sim.ElevationAt(previous))climbs++;
-            previous=cell;
-        }
-        check(legal,"plateau: every step of the route is legal terrain height");
-        check(climbs>0,"plateau: the route actually climbs onto the high ground");
-        check(up[^1].DistanceTo(new Vector2(10,10))<1.5f,"plateau: the route ends on the plateau top");
-        // A two-level step is refused even when both cells are walkable and adjacent, and a ramp next to a
-        // cliff still joins the levels it touches.
-        sim.SetElevation(new Vector2I(14,14),0);
-        sim.SetElevation(new Vector2I(15,14),2);
-        sim.SetElevation(new Vector2I(16,14),1,ramp:true);
-        check(!sim.HeightStep(new Vector2I(14,14),new Vector2I(15,14)),"plateau: a two-level step is a cliff");
-        check(sim.HeightStep(new Vector2I(15,14),new Vector2I(16,14)),"plateau: a ramp beside a cliff still joins one level");
-        // High ground sees one tile further than the plain.
-        var plain=new Simulation(0,expandedMap:false){ComputerEnabled=false};
-        plain.MutableUnits.Clear();plain.Rocks.Clear();plain.Water.Clear();
-        var lookout=plain.Spawn(0,Kind.Infantry,new(10,10));plain.RefreshVision();
-        int before=Enumerable.Range(0,plain.Width*plain.Height).Count(i=>plain.Visible[0,i%plain.Width,i/plain.Width]);
-        plain.SetElevation(new Vector2I(10,10),2);plain.RefreshVision();
-        int after=Enumerable.Range(0,plain.Width*plain.Height).Count(i=>plain.Visible[0,i%plain.Width,i/plain.Width]);
-        check(after>before,"plateau: high ground sees further than the plain ("+before+" -> "+after+")");
-        // The H3 bonus reaches seven cardinal cells from a nonbuilding unit; a fixed six-cell scan
-        // silently clipped this outer ring even though the radius formula promised it.
-        plain.SetElevation(new Vector2I(10,10),3);plain.RefreshVision();
-        check(plain.Visible[0,17,10],"plateau: H3 lookout reveals the seventh cardinal cell");
-        // Elevation is map data rather than simulation state: a restored world takes its heights from the
-        // map definition, so a fixture that injects them does not carry them through a save, while an
-        // authored map does. Both halves are asserted here.
-        var restored=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
-        check(restored.ElevationAt(new Vector2I(10,10))==0,
-            "plateau: injected elevation is fixture state, so a restored world uses the map's own heights");
-        var authored=new Simulation(0,expandedMap:false){ComputerEnabled=false};
-        var definition=Maps.All[0] with {Plateaus=new[]{new Plateau(4,4,3,3,2)},Ramps=new[]{new Vector2I(3,5)}};
-        authored.ApplyMapElevation(definition);
-        check(authored.ElevationAt(new Vector2I(5,5))==2&&authored.ElevationAt(new Vector2I(4,4))==2&&authored.IsRamp(new Vector2I(3,5)),
-            "plateau: a map definition's plateaus and ramps reach the rules");
-        check(!authored.HeightStep(new Vector2I(2,5),new Vector2I(4,5))&&authored.HeightStep(new Vector2I(2,5),new Vector2I(3,5)),
-            "plateau: authored cliffs block and authored ramps join");
+        var world = new Simulation(expandedMap: false) { EightWayRoutes = false };
+        world.MutableUnits.Clear();
+        world.Rocks.Clear();
+        world.Water.Clear();
+        var foot = new Vector2I(11, 7);
+        var top = foot + Vector2I.Right;
+        var unit = world.Spawn(0, Kind.Infantry, foot);
+        check(world.HeightStep(foot, top), "level ground permits the neighbouring step");
+        for (int y = 0; y < world.Height; y++)
+            for (int x = top.X; x < world.Width; x++)
+                world.SetElevation(new(x, y), 2);
+        check(!world.HeightStep(foot, top) && !world.HeightStep(top, foot), "a two-level cliff rejects ascent and descent");
+        check(!world.CanMoveTo(unit, top), "direct displacement cannot push a soldier over a cliff");
+        check(world.FindPath(foot, top).Count == 0, "a solid height barrier disconnects the route");
+        var lower = new Vector2I(11, 12);
+        var upper = lower + Vector2I.Right;
+        world.SetElevation(lower, 1);
+        check(!world.HeightStep(lower, upper), "one level of difference still requires a staircase");
+        world.SetElevation(lower, 1, true);
+        check(world.HeightStep(lower, upper) && world.HeightStep(upper, lower), "either endpoint can supply the ramp");
+        var route = world.FindPath(foot, top);
+        check(route.Contains((Vector2)lower) && route.Contains((Vector2)upper) && route[^1] == (Vector2)top,
+            "the path climbs at the only staircase and reaches the requested top cell");
+        world.SetElevation(lower, 3, true);
+        check(!world.HeightStep(lower, lower + Vector2I.Left), "a ramp cannot span three levels");
+        world.SetElevation(new(-1, -1), 2, true);
+        check(world.ElevationAt(new(-1, -1)) == 0 && !world.IsRamp(new(-1, -1)), "off-map elevation edits leave the margin empty");
+
+        var restored = Simulation.Restore(world.Snapshot());
+        check(restored.ElevationAt(top) == 0 && !restored.IsRamp(lower),
+            "test-only terrain edits are discarded when the map is rebuilt");
+        var map = Maps.All[0] with { Plateaus = [new(1, 1, 3, 2, 2), new(1, 3, 1, 1, 1)], Ramps = [new(1, 3)] };
+        restored.ApplyMapElevation(map);
+        check(restored.ElevationAt(new(3, 2)) == 2 && !restored.HeightStep(new(3, 3), new(3, 2))
+            && restored.HeightStep(new(1, 3), new(1, 2)), "authored rectangles and ramp cells install a usable stair and a cliff");
+
+        unit.Position = new(4, 5);
+        var rim = unit.Position + Vector2.Right * 6;
+        world.RefreshVision();
+        check(!world.IsVisible(0, rim), "plain infantry cannot see the sixth tile");
+        world.SetElevation(Simulation.Cell(unit.Position), 2);
+        world.RefreshVision();
+        check(world.IsVisible(0, rim) && !world.IsVisible(0, rim + Vector2.Right), "the H2 ledge extends vision by exactly one tile");
+        world.SetElevation(Simulation.Cell(unit.Position), 3);
+        world.RefreshVision();
+        check(world.IsVisible(0, rim + Vector2.Right), "the H3 ledge includes the outer seventh tile");
     }
 }

@@ -7,71 +7,78 @@
 
 using Godot;
 using System;
+
 namespace SignalFront;
-// What the game remembers between runs: the setup the player last chose and whether they have been shown the
-// manual's review page. Developer audits skip both reading and writing it, so a test run can never depend on
-// or disturb the player's own session.
+
 public partial class Main
 {
-    // Overridable so a check can round-trip through a temporary file.
-    public static string SessionPath="user://session.cfg";
-    public int SavedMap,SavedFaction,SavedDifficulty,SavedLevel;
-    // The model is remembered by name: the list is filled asynchronously after start-up, so an index would
-    // point at nothing when the session is restored.
-    public string SavedModelName=RulesOnlyModel;
-    public float SavedInterval=1;
-    public bool SavedFullscreen,SavedManualTipSeen;
+    private const string PlayerSessionFile = "user://session.cfg";
+    public static string SessionPath = PlayerSessionFile;
+    public int SavedMap = Maps.DefaultIndex, SavedFaction, SavedDifficulty = 1, SavedLevel;
+    public string SavedModelName = "";
+    public float SavedInterval = 1;
+    public bool SavedFullscreen = true, SavedManualTipSeen;
     private bool sessionLoaded;
-    // Audits run with command-line arguments, so they neither read nor write the player's session file; a
-    // check that points SessionPath at a fixture gets the real code path without touching it.
-    private static bool SessionRestoreEnabled=>OS.GetCmdlineUserArgs().Length==0||SessionPath!="user://session.cfg";
-    // Re-reads the file, for a check that needs to observe the round-trip.
-    public void ReloadSessionSettings(){sessionLoaded=false;LoadSessionSettings();}
+    private static bool SessionRestoreEnabled => OS.GetCmdlineUserArgs().Length == 0 || SessionPath != PlayerSessionFile;
+
+    public void ReloadSessionSettings()
+    {
+        sessionLoaded = false;
+        LoadSessionSettings();
+    }
+
+    /// <summary>The model list is populated asynchronously. Keep the desired name for ApplyModelList.</summary>
     private void LoadSessionSettings()
     {
-        if(!SessionRestoreEnabled||sessionLoaded)return;
-        sessionLoaded=true;
-        try
+        if (sessionLoaded || !SessionRestoreEnabled) return;
+        sessionLoaded = true;
+        using var cfg = new ConfigFile();
+        if (cfg.Load(SessionPath) != Error.Ok) return;
+        int Restore(OptionButton control,string key,int fallback)
         {
-            var config=new ConfigFile();
-            if(config.Load(SessionPath)!=Error.Ok)return;
-            SetStartingFunds(config.GetValue("setup","starting_credits",5000).AsInt32());
-            SavedMap=config.GetValue("setup","map",Maps.DefaultIndex).AsInt32();
-            if(config.GetValue("setup","atlas_revision",0).AsInt32()==0&&SavedMap<WorldAtlas.FirstIndex)SavedMap=Maps.DefaultIndex;
-            SavedFaction=config.GetValue("setup","faction",0).AsInt32();
-            SavedDifficulty=config.GetValue("setup","difficulty",1).AsInt32();
-            SavedModelName=LegacyModelDiagnostics?config.GetValue("setup","model_name",RulesOnlyModel).AsString():RulesOnlyModel;
-            SavedLevel=config.GetValue("setup","level",0).AsInt32();
-            SavedInterval=config.GetValue("setup","interval",1f).AsSingle();
-            SavedManualTipSeen=config.GetValue("firstRun","manualTipSeen",false).AsBool();
-            SavedFullscreen=config.GetValue("display","fullscreen",true).AsBool();
-            if(mapChoice.ItemCount>0)mapChoice.Select(Math.Clamp(SavedMap,0,mapChoice.ItemCount-1));
-            if(factionChoice.ItemCount>0)factionChoice.Select(Math.Clamp(SavedFaction,0,factionChoice.ItemCount-1));
-            if(difficultyChoice.ItemCount>0)difficultyChoice.Select(Math.Clamp(SavedDifficulty,0,difficultyChoice.ItemCount-1));
-            if(level.ItemCount>0)level.Select(Math.Clamp(SavedLevel,0,level.ItemCount-1));
-            interval.Value=Math.Clamp(SavedInterval,.25f,4f);
-            GD.Print($"SESSION_RESTORED map={mapChoice.Selected} faction={factionChoice.Selected} difficulty={difficultyChoice.Selected} model={SavedModelName} manualTipSeen={SavedManualTipSeen}");
+            int index = Math.Clamp(cfg.GetValue("setup",key,fallback).AsInt32(),0,control.ItemCount - 1);
+            control.Select(index);
+            return index;
         }
-        catch(Exception error){GD.PrintErr(error);}
+        SavedMap = Restore(mapChoice,"map",Maps.DefaultIndex);
+        if (!cfg.HasSectionKey("setup","atlas_revision") && SavedMap < WorldAtlas.FirstIndex)
+            mapChoice.Select(SavedMap = Maps.DefaultIndex);
+        SavedFaction = Restore(factionChoice,"faction",0);
+        SavedDifficulty = Restore(difficultyChoice,"difficulty",1);
+        SavedLevel = Restore(level,"level",0);
+        SavedInterval = (float)Math.Clamp(cfg.GetValue("setup","interval",interval.Value).AsDouble(),interval.MinValue,interval.MaxValue);
+        interval.Value = SavedInterval;
+        SavedModelName = LegacyModelDiagnostics ? cfg.GetValue("setup","model_name",RulesOnlyModel).AsString() : RulesOnlyModel;
+        SavedManualTipSeen = cfg.GetValue("firstRun","manualTipSeen",false).AsBool();
+        SavedFullscreen = cfg.GetValue("display","fullscreen",true).AsBool();
+        SetStartingFunds(cfg.GetValue("setup","starting_credits",startingFunds).AsInt32());
+        SyncMapEntry();
+        UpdateMenuStartHint();
+        GD.Print($"SESSION_RESTORED map={SavedMap} faction={SavedFaction} difficulty={SavedDifficulty} model={SavedModelName} manualTipSeen={SavedManualTipSeen}");
     }
+
     private void SaveSessionSettings()
     {
-        if(!SessionRestoreEnabled)return;
-        try
-        {
-            var config=new ConfigFile();
-            config.SetValue("setup","starting_credits",startingFunds);
-            config.SetValue("setup","map",mapChoice.Selected);
-            config.SetValue("setup","atlas_revision",1);
-            config.SetValue("setup","faction",factionChoice.Selected);
-            config.SetValue("setup","difficulty",difficultyChoice.Selected);
-            config.SetValue("setup","model_name",models.Selected>=0?ModelChoiceName(models.Selected):SavedModelName);
-            config.SetValue("setup","level",level.Selected);
-            config.SetValue("setup","interval",(float)interval.Value);
-            config.SetValue("firstRun","manualTipSeen",SavedManualTipSeen);
-            config.SetValue("display","fullscreen",SavedFullscreen);
-            config.Save(SessionPath);
-        }
-        catch(Exception error){GD.PrintErr(error);}
+        if (!SessionRestoreEnabled || mapChoice == null) return;
+        using var cfg = new ConfigFile();
+        SavedMap = mapChoice.Selected;
+        SavedFaction = factionChoice.Selected;
+        SavedDifficulty = difficultyChoice.Selected;
+        SavedLevel = level.Selected;
+        SavedInterval = (float)interval.Value;
+        SavedFullscreen = GetWindow().Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen;
+        if (!LegacyModelDiagnostics) SavedModelName = RulesOnlyModel;
+        else if (models.Selected >= 0) SavedModelName = ModelChoiceName(models.Selected);
+        cfg.SetValue("setup","map",SavedMap);
+        cfg.SetValue("setup","atlas_revision",1);
+        cfg.SetValue("setup","faction",SavedFaction);
+        cfg.SetValue("setup","difficulty",SavedDifficulty);
+        cfg.SetValue("setup","level",SavedLevel);
+        cfg.SetValue("setup","interval",SavedInterval);
+        cfg.SetValue("setup","model_name",SavedModelName);
+        cfg.SetValue("setup","starting_credits",startingFunds);
+        cfg.SetValue("firstRun","manualTipSeen",SavedManualTipSeen);
+        cfg.SetValue("display","fullscreen",SavedFullscreen);
+        if (cfg.Save(SessionPath) != Error.Ok) GD.PushWarning("Could not save session settings.");
     }
 }

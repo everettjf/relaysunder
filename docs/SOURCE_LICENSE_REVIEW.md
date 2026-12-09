@@ -2,6 +2,54 @@
 
 This report records repository evidence. It does not clear the source for distribution or change any license notice.
 
+## Replacement of the 33 named files, 2026-12-08
+
+All 33 paths listed in the [evidence table](playtests/source-origins-2026-12-08.json)
+received new implementations. They cover five simulation files, twelve regression
+suites, four Godot audits and twelve files for replays, settings and localization.
+Paths, Godot UIDs and historical first-line notices were retained. The root
+`LICENSE` continues to record the current distribution policy.
+
+Separate implementers worked from behaviour descriptions, callers, public data
+contracts and observations of the executable built from `15e2c4b`. An implementer
+who inadvertently saw part of the old localization test did not write its
+replacement. Some unchanged partner files were consulted, including files that
+retain text from old RA7 sources. This method documents how the replacements
+were made. It cannot establish who authored the historical implementations.
+
+The candidate passed 7,073 self-test assertions. In a separate checkout the
+original twelve test suites ran against the new runtime and passed all 974
+assertions. The original replay UI driver also passed with one explicit
+confirmation added to its deletion step. The public API comparison found no
+missing entries. Two complete scripted matches on Sunken Megalopolis produced
+identical samples and results across the old and new builds. Six RA2 import
+fixtures passed. A high-bridge replay freshly recorded by the old build
+matched all 453 synchronization hashes through tick 13,554 on both builds.
+The stored 0.14.0 high-bridge recording already stopped short of its recorded
+final tick on the old build. The waterfront and escort recordings verified.
+The hierarchical routing benchmark passed. Alternate valid routes with that
+optional mode remain possible.
+
+On macOS the native Metal UI audit exercised five physical window sizes,
+including right-click orders at each size, and completed the replay and
+shipyard interactions. The resize fixture waits for native display transitions
+before measuring the window and restores the focus-pause setting afterward.
+Native localization, strike-aircraft and superweapon audits passed. The
+localization table and bundled font passed the glyph coverage check.
+Debug and production builds completed, alongside the architecture and
+pure-rule checks. Windows was not exercised in this review.
+
+Two replay behaviours intentionally changed. Quota cleanup now evicts the
+oldest recordings until both limits are satisfied and counts reports in their
+own category only once. Deleting a recording in the browser now requires the
+confirmation promised by the interface. Both confirmation and cancellation
+were exercised.
+
+For a repository-wide GPL decision, the six continuations listed below still
+need a documented rights basis or independent replacements. The project also
+needs authority to license the rest of its own contributions and must retain
+the separate terms of bundled third-party material.
+
 ## Original Git objects recovered on 2026-12-08
 
 The project remote still served all 22 introduction commits when fetched by full
@@ -25,6 +73,15 @@ window rules below. Neither set produced a matching window. The search preserves
 identifiers and syntax. Translations, short fragments, adaptations and sources
 outside this OpenRA tree remain outside its reach. The available local
 project-associated authoring session records inspected start after September 12.
+
+We also searched the other 560 tracked RA7 C# files at the same project revision
+for retained windows from the 33 original blobs. Six have exact matches:
+`LocalizationUI.cs`, `ReplayComparisonCli.cs`, `ReplayDiffIO.cs`,
+`SuperweaponPowersUI.cs`, `StormUI.cs` and `WarheadUI.cs`. The JSON lists
+the source and destination for each pair. These are internal continuations of
+the earlier RA7 files, consistent with the [recorded refactor](OPEN_SOURCE_33_FILE_AUDIT.md).
+They fall outside the 33 named replacement targets and still belong in a
+distribution review. Shorter or reorganized sections can escape this check.
 
 **GPLv3 assessment.** OpenRA's [engine license](https://github.com/OpenRA/OpenRA/blob/f3ec7f8e1593b482f85fd101652deb740c33dee6/README.md#license)
 allows GPL version 3 or later. Identifiable OpenRA code can be distributed on

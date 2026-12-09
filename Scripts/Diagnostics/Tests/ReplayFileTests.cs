@@ -1,149 +1,111 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// ReplayFileTests.cs — 回归验证回放文件的正常路径与边界条件。
-// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
-// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
-// 阅读入口：Run。
+// ReplayFileTests.cs — 检验真实磁盘录制在开局及中盘的重建结果。
+// 学习顺序：ReplayLog → ReplayIO → ReplaySession。
+// 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
+using Godot;
 using System;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using Godot;
+
 namespace SignalFront;
-// The replay file: a recording written to disk must load back, rebuild the same world and reproduce every
-// hash sample, including a recording that starts from a save rather than from a fresh match.
+
 public static class ReplayFileTests
 {
-    /// <summary>回归验证回放文件的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
-    public static void Run(Action<bool,string> check)
+    public static void Run(Action<bool, string> check)
     {
-        Simulation Create()=>new Simulation(expandedMap:false){ComputerEnabled=true};
-        var (log,report)=ReplayRunner.RecordAndVerify("file-fixture",Create,20*30,
-            (sim,tick)=>{if(tick>0&&tick%120==0)
+        string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.json");
+        try
+        {
+            foreach (int start in new[] { 0, 75 })
             {
-                var unit=sim.Units.Where(u=>u.Team==0&&u.Ready&&!u.Building).OrderBy(u=>u.Id).FirstOrDefault();
-                if(unit!=null)sim.Order(unit,"move",-1,new Vector2(14+tick%3,12),"File fixture",true);
-            }},
-            sim=>sim.TickHybridAi());
-        check(report.Contains("REPLAY_MATCH_OK"),"replay file: the fixture reproduces before it is written ("+report+")");
-        string path=System.IO.Path.Combine(ProjectSettings.GlobalizePath("user://"),"test-replay.json");
-        ReplayIO.Save(log,path);
-        var loaded=ReplayIO.Load(path);
-        check(loaded.Entries.Count==log.Entries.Count&&loaded.Hashes.Count==log.Hashes.Count&&loaded.InitialSnapshot==log.InitialSnapshot,
-            "replay file: a written recording loads back with its inputs, hashes and starting world");
-        var session=new ReplaySession(loaded);
-        while(!session.Finished&&session.Sim.TickIndex<20*30+60)session.Step();
-        check(session.Verified&&session.Status.Contains("REPLAY_MATCH_OK"),"replay file: a loaded recording reproduces every hash sample ("+session.Status+")");
+                Simulation Start()
+                {
+                    var sim = new Simulation(expandedMap: false) { ComputerEnabled = false };
+                    for (int i = 0; i < start; i++) sim.Tick(1f / 30);
+                    return sim;
+                }
+                var (original, verification) = ReplayRunner.RecordAndVerify("disk patrol", Start, 90, (sim, tick) =>
+                {
+                    if (tick != 12) return;
+                    var soldier = sim.Units.First(u => u.Team == 0 && u.Kind == Kind.Infantry);
+                    sim.Order(soldier, "move", -1, new Vector2(9, 9), "crossing patrol", true);
+                }, _ => { }, hybridRuleLayer: false);
 
-        // A recording that begins mid-match carries its starting snapshot, which is how a match resumed
-        // from a save can be replayed at all.
-        var world=Create();
-        for(int i=0;i<180;i++)world.Tick(1f/30);
-        world.Recording=true;
-        var resumed=new ReplayLog
-        {
-            MapIndex=world.MapIndex,PlayerFaction=(int)world.Teams[0].Faction,EnemyFaction=(int)world.Teams[1].Faction,
-            Difficulty=world.Difficulty,InitialSnapshot=SaveGame.Encode(world.Snapshot()),HybridRuleLayer=true,
-        };
-        var sample=world.Units.Where(u=>u.Team==0&&u.Ready&&!u.Building).OrderBy(u=>u.Id).First();
-        world.Order(sample,"move",-1,new Vector2(13,12),"Resumed fixture",true);
-        for(int i=0;i<300;i++)
-        {
-            world.TickHybridAi();world.Tick(1f/30);
-            if(world.TickIndex%30==0&&(resumed.Hashes.Count==0||resumed.Hashes[^1].Tick!=world.TickIndex))
-                resumed.Hashes.Add((world.TickIndex,world.WorldHash()));
+                check(verification.Contains("REPLAY_MATCH_OK"), $"recorded fixture from {start} reproduces before disk IO");
+                ReplayIO.Save(original, path);
+                var copy = ReplayIO.Load(path);
+                check(copy.Entries.SequenceEqual(original.Entries) && copy.Entries.Single().Tick == start + 12,
+                    $"disk replay from {start} preserves the timed patrol command");
+                check(copy.InitialSnapshot == original.InitialSnapshot && copy.Hashes.SequenceEqual(original.Hashes)
+                    && copy.DigestOk && !copy.HybridRuleLayer, $"disk replay from {start} preserves the sampled world and rule layer");
+                var player = new ReplaySession(copy);
+                check(player.Sim.TickIndex == start, $"disk replay begins on the saved tick {start}");
+                player.Step(91);
+                check(player.Finished && player.Verified && player.Sim.WorldHash() == copy.Hashes[^1].Hash,
+                    $"disk replay from {start} reaches its recorded final state");
+
+                player.SeekTo(start + 5);
+                check(player.Verified && !player.Finished && player.NextEntryTick() == start + 12,
+                    "seeking backward resets the world before the next input");
+                player.SeekTo(start + 25);
+                ulong halfway = player.Sim.WorldHash();
+                check(player.PreviousEntryTick() == start + 12, "previous order points to the patrol after stepping past it");
+                player.SeekTo(start + 10);
+                player.SeekTo(start + 25);
+                check(player.Verified && player.Sim.WorldHash() == halfway, "repeated seeks recover the same intermediate state");
+                player.SeekTo(copy.FinalTicks);
+                check(player.Verified && player.Sim.WorldHash() == copy.Hashes[^1].Hash, "rewind and seek forward verify all crossed hash samples");
+                if (start == 0) CheckReports(check, path, copy);
+                string json = File.ReadAllText(path).Replace(copy.InputDigest, new string('0', 64), StringComparison.Ordinal);
+                File.WriteAllText(path, json);
+                check(!ReplayIO.Load(path).DigestOk, "disk replay flags an altered input digest");
+            }
         }
-        resumed.Entries=world.Replay.ToList();
-        check(resumed.Entries.Count>0,"replay file: a mid-match recording captures its order");
-        var resumedSession=new ReplaySession(resumed);
-        while(!resumedSession.Finished&&resumedSession.Sim.TickIndex<world.TickIndex+60)resumedSession.Step();
-        check(resumedSession.Verified,"replay file: a recording that starts from a saved world reproduces it ("+resumedSession.Status+")");
-        // Seeking replays to the requested point and keeps comparing hash samples on the way; seeking
-        // backwards restarts so the earlier state is exact rather than approximated.
-        var seekSession=new ReplaySession(loaded);
-        int duration=seekSession.DurationTicks;
-        seekSession.SeekTo(duration);
-        var atEnd=seekSession.Sim.WorldHash();
-        check(seekSession.Sim.TickIndex>=duration&&seekSession.Verified,"replay file: seeking to the end reproduces the recording ("+seekSession.Status+")");
-        seekSession.SeekTo(duration/2);
-        check(seekSession.Sim.TickIndex>=duration/2&&seekSession.Sim.TickIndex<duration&&seekSession.Verified,
-            "replay file: seeking backwards restarts and stays verified");
-        var halfway=seekSession.Sim.WorldHash();
-        seekSession.SeekTo(duration);
-        check(seekSession.Sim.WorldHash()==atEnd,"replay file: seeking forward again reproduces the same world at the end");
-        seekSession.SeekTo(duration/2);
-        check(seekSession.Sim.WorldHash()==halfway,"replay file: seeking to the same tick twice gives the same world");
-        int next=seekSession.NextEntryTick(),previous=seekSession.PreviousEntryTick();
-        check(next>seekSession.Sim.TickIndex&&previous<seekSession.Sim.TickIndex,"replay file: next and previous order ticks bracket the current position");
-        // Two saves in the same second must not overwrite each other: the game names recordings by
-        // timestamp, and a manual stop plus an automatic save can land in the same second.
-        var duplicate=new ReplayLog
+        finally { File.Delete(path); }
+    }
+
+    private static void CheckReports(Action<bool, string> check, string path, ReplayLog log)
+    {
+        string first = ReplayIO.Save(log);
+        try
         {
-            CreatedUtc=log.CreatedUtc,MapIndex=log.MapIndex,PlayerFaction=log.PlayerFaction,EnemyFaction=log.EnemyFaction,
-            Difficulty=log.Difficulty,HybridRuleLayer=log.HybridRuleLayer,InitialSnapshot=log.InitialSnapshot,
-            Entries=log.Entries.ToList(),Hashes=log.Hashes.ToList(),
-        };
-        string firstSave=ReplayIO.Save(duplicate);string secondSave=ReplayIO.Save(duplicate);
-        check(firstSave!=secondSave&&File.Exists(firstSave)&&File.Exists(secondSave),
-            "replay file: two recordings saved in the same second get separate files");
-        try{File.Delete(firstSave);File.Delete(secondSave);}catch(Exception){}
-        // The digest makes a shareable recording self-proving: an untouched copy verifies, and a recording
-        // whose inputs were altered is reported as damaged instead of replaying as a different match.
-        check(loaded.InputDigest.Length==64&&loaded.DigestOk,"replay file: a saved recording carries a checksum of its inputs");
-        var tampered=ReplayIO.Load(path);
-        int tamperedTick=tampered.Entries.Count==0?0:tampered.Entries[^1].Tick+30;
-        tampered.Entries.Add(new ReplayEntry(tamperedTick,1,"hold",-1,0,0,"tampered",false));
-        var tamperedPath=path+".tampered.json";
-        System.IO.File.WriteAllText(tamperedPath,JsonSerializer.Serialize(tampered,SaveGame.Options));
-        var reloaded=ReplayIO.Load(tamperedPath);
-        check(!reloaded.DigestOk,"replay file: an altered recording is reported as damaged rather than replayed as a match");
-        check(ReplayIO.FileSha256(path).Length==64,"replay file: a recording's file checksum can be reported for sharing");
-        try{System.IO.File.Delete(tamperedPath);}catch(Exception){}
-        // A divergence now names the decision that preceded it.
-        var dropped=new ReplaySession(loaded){DropFirstEntry=true};
-        while(!dropped.Finished&&dropped.Sim.TickIndex<600)dropped.Step();
-        check(!dropped.Verified&&dropped.DivergenceContext.Contains("unit"),
-            "replay file: a divergent replay reports the order that preceded the split ("+dropped.DivergenceContext.Trim()+")");
-        // The diagnostics bundle is the handover artifact for a broken replay: it has to name the split,
-        // both hashes, the orders around it and the state of both teams.
-        string bundle=ReplayDiagnostics.Write(dropped,"check fixture",path);
-        check(System.IO.File.Exists(bundle),"replay file: a diverging replay writes a diagnostics bundle ("+System.IO.Path.GetFileName(bundle)+")");
-        using(var document=JsonDocument.Parse(System.IO.File.ReadAllText(bundle)))
-        {
-            var root=document.RootElement;
-            check(root.GetProperty("divergentTick").GetInt32()==dropped.DivergentTick&&
-                  root.GetProperty("expectedHash").GetString()==dropped.ExpectedHash.ToString("x16")&&
-                  root.GetProperty("actualHash").GetString()==dropped.ActualHash.ToString("x16"),
-                "replay file: the bundle names the divergent tick and both hashes");
-            check(root.GetProperty("precedingOrders").GetArrayLength()>0&&root.GetProperty("followingOrders").GetArrayLength()>0,
-                "replay file: the bundle lists the recorded orders around the split");
-            check(root.GetProperty("teams").GetArrayLength()==2&&root.GetProperty("units").GetArrayLength()>0,
-                "replay file: the bundle snapshots both teams and the living units");
-            check(root.GetProperty("inputDigestOk").GetBoolean()&&root.GetProperty("replaySha256").GetString()!.Length==64,
-                "replay file: the bundle records the recording's digest status and file checksum");
+            string second = ReplayIO.Save(log);
+            try { check(first != second && File.Exists(first) && File.Exists(second), "adjacent saves retain both named recordings"); }
+            finally { File.Delete(second); }
         }
-        var bundleRead=ReplayDiagnosticsReader.Load(bundle);
-        check(bundleRead.DivergentTick==dropped.DivergentTick&&bundleRead.ExpectedHash==dropped.ExpectedHash.ToString("x16")&&
-              bundleRead.PrecedingOrders.Length>0&&bundleRead.FollowingOrders.Length>0&&bundleRead.Teams.Length==2&&bundleRead.Units.Length>0,
-            "replay file: the diagnostics bundle reads back for display ("+ReplayDiagnosticsReader.Summary(bundleRead)+")");
-        try{System.IO.File.Delete(bundle);}catch(Exception){}
-        // Comparing two recordings: the analysis is derived from the logs, so a fixture can pin the counts,
-        // the gaps, the action mix and the plain-language notes.
-        var comparison=ReplayComparison.Build(log,loaded,path,path);
-        check(comparison.InputsA==log.Entries.Count&&comparison.InputsB==loaded.Entries.Count&&
-              comparison.OrdersPerMinuteA.Sum()==log.Entries.Count&&comparison.OrdersPerMinuteB.Sum()==loaded.Entries.Count,
-            "replay file: a comparison counts every recorded order into the per-minute buckets");
-        check(comparison.ActionMixA.Values.Sum()==log.Entries.Count&&comparison.FirstOrderSecondsA>0,
-            "replay file: a comparison reports the action mix and the first order time");
-        check(comparison.Notes.Any(note=>note.Contains("no differences"))==false||comparison.Notes.Length==0,
-            "replay file: identical recordings are compared without inventing differences");
-        string comparisonPath=ReplayComparisonIO.Write(comparison);
-        var reloadedComparison=ReplayComparisonIO.Load(comparisonPath);
-        check(reloadedComparison.InputsB==comparison.InputsB&&reloadedComparison.OrdersPerMinuteB.SequenceEqual(comparison.OrdersPerMinuteB)&&
-              reloadedComparison.Summary().Contains("orders per minute"),
-            "replay file: a comparison report is written and read back with the same numbers");
-        try{System.IO.File.Delete(comparisonPath);}catch(Exception){}
-        try{System.IO.File.Delete(path);}catch(Exception){}
+        finally { File.Delete(first); }
+
+        var comparison = ReplayComparison.Build(log, ReplayIO.Load(path), path, path);
+        check(comparison.OrdersPerMinuteA.Sum() == log.Entries.Count && comparison.ActionMixA["move"] == 1
+            && Math.Abs(comparison.FirstOrderSecondsA - .4) < .001, "comparison attributes the recorded order to its minute and action");
+        string compared = ReplayComparisonIO.Write(comparison);
+        try
+        {
+            var read = ReplayComparisonIO.Load(compared);
+            check(read.InputsA == read.InputsB && read.FirstOrderSecondsA == read.FirstOrderSecondsB
+                && read.ActionMixB["move"] == 1 && read.DiffSummary == comparison.DiffSummary, "serialized comparison preserves equal timelines");
+        }
+        finally { File.Delete(compared); }
+
+        var broken = ReplayIO.Load(path);
+        broken.Hashes[1] = (broken.Hashes[1].Tick, broken.Hashes[1].Hash ^ 1);
+        var mismatch = new ReplaySession(broken);
+        mismatch.Step(90);
+        check(!mismatch.Verified && mismatch.DivergentTick == 60 && mismatch.DescribePrecedingOrder(60).Contains("move"),
+            "a changed hash reports its sample tick and preceding order");
+        string report = ReplayDiagnostics.Write(mismatch, "verification exercise", path);
+        try
+        {
+            var bundle = ReplayDiagnosticsReader.Load(report);
+            check(bundle.DivergentTick == 60 && bundle.ExpectedHash != bundle.ActualHash && bundle.Reason == "verification exercise",
+                "diagnostics identify the divergent boundary and both compared hashes");
+            check(bundle.PrecedingOrders.Any(e => e.Tick == 12 && e.Action == "move") && bundle.Units.Length > 0
+                && bundle.Teams.Select(team => team.Team).SequenceEqual(new[] { 0, 1 }), "report includes both teams, live units and nearby commands");
+            check(bundle.ReplaySha256 == ReplayIO.FileSha256(path) && bundle.ReplaySha256.Length == 64
+                && bundle.InputDigestOk && bundle.Summary().Contains("00:02"), "shared recording checksum, digest status and readable split time survive serialization");
+        }
+        finally { File.Delete(report); }
     }
 }

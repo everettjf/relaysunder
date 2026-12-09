@@ -1,179 +1,143 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// SuperweaponTests.cs — 回归验证超级武器的正常路径与边界条件。
-// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
-// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
-// 阅读入口：Fixture、Run。
+// SuperweaponTests.cs — 通过实际施放、反制与回放检查风暴，提供独立的充能夹具。
+// 学习顺序：Content → Simulation 的超武入口 → ReplayRunner。
+// 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
 using System;
 using System.Linq;
+
 namespace SignalFront;
-// The lightning storm is rules, and rules can be wrong in ways a screenshot cannot show: a charge that never
-// fills, a building that is not actually required, a strike that hits aircraft, a counter that does not
-// counter, a save that loses the charge, or a replay that diverges because the cast was never recorded. These
-// checks run headless on a fixture so the audit has something to point at.
-public static class SuperweaponTests
+
+// Keep a core for both owners so a fixed-step update cannot accidentally finish the match.
+internal static class PowerTestWorld
 {
-    private static Simulation Fixture(out Unit conduit,out Unit target)
+    public static Simulation Create(Faction opponent = Faction.Legacy)
     {
-        var sim=new Simulation{ComputerEnabled=false};
-        sim.Teams[0].Credits=5000;
-        // A mature base: the conduit needs a completed factory, and the storm needs something to strike.
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));conduit.Construction=0;
-        target=sim.Spawn(1,Kind.Barracks,new(30,30));target.Construction=0;
-        sim.Spawn(1,Kind.Infantry,new(30,31));
-        sim.RefreshVision();
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;
+        var sim = new Simulation(enemyFaction: opponent, expandedMap: false) { ComputerEnabled = false };
+        sim.Rocks.Clear();
+        sim.MutableUnits.RemoveAll(u => u.Kind != Kind.Base);
+        foreach (int team in new[] { 0, 1 })
+        {
+            sim.Teams[team].Credits = 9000;
+            for (int n = 0; n < 6; n++) sim.Spawn(team, Kind.PowerPlant, new(1 + team * 20, 1 + n));
+            sim.Base(team).Cooldown = 999;
+        }
         return sim;
     }
-    /// <summary>回归验证超级武器的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
-    public static void Run(Action<bool,string> check)
+
+    public static Unit Add(Simulation sim, int owner, Kind kind, Vector2 position)
     {
-        // 1. The building is gated, and the gate is the factory.
-        var gate=new Simulation{ComputerEnabled=false};gate.Teams[0].Credits=5000;
-        gate.Spawn(0,Kind.PowerPlant,new(4,10));gate.Spawn(0,Kind.PowerPlant,new(4,12));gate.Spawn(0,Kind.PowerPlant,new(4,14));gate.Spawn(0,Kind.Refinery,new(6,10));
-        check(gate.BuildRequirement(0,Kind.StormConduit)=="Requires completed vehicle factory.",
-            "superweapon: the storm conduit requires a completed vehicle factory");
-        gate.Spawn(0,Kind.Factory,new(8,10));
-        check(gate.BuildRequirement(0,Kind.StormConduit)=="","superweapon: the gate opens once the factory stands");
-        check(Content.Buildings.Contains(Kind.StormConduit),"superweapon: the conduit is offered in the build catalog");
-        check(Content.Get(Kind.StormConduit).Power<0,"superweapon: the conduit draws power, so a blackout can stop it");
-
-        // 2. The charge advances only while a powered conduit stands, and it restarts with a new building.
-        var sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        var plant=sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        var conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));
-        for(int i=0;i<30;i++)sim.Tick(1f/30);
-        check(sim.StormCharge(0)>0&&sim.StormCharge(0)<5,"superweapon: a completed conduit charges over time");
-        check(!sim.StormReady(0),"superweapon: a fresh conduit is not ready");
-        sim.Tick(Simulation.StormChargeSeconds);
-        check(sim.StormReady(0),"superweapon: the charge completes after the full timer");
-        foreach(var p in sim.Units.Where(u=>u.Kind==Kind.PowerPlant))p.DisabledUntil=sim.Time+10;
-        check(!sim.StormReady(0)&&sim.StormCharge(0)>=Simulation.StormChargeSeconds,
-            "superweapon: a blackout stops the storm without losing the charge");
-        foreach(var p in sim.Units.Where(u=>u.Kind==Kind.PowerPlant))p.DisabledUntil=sim.Time-1;
-        conduit.Hp=0;sim.ApplyDamage(conduit,1);
-        sim.Tick(1f/30);
-        check(sim.StormCharge(0)==0,"superweapon: losing the conduit loses the charge");
-        var rebuilt=sim.Spawn(0,Kind.StormConduit,new(7,15));sim.Tick(1f/30);
-        check(sim.StormCharge(0)<5&&!sim.StormReady(0),"superweapon: a replacement conduit starts the charge again");
-
-        // 3. Casting: it costs the charge, needs visible terrain, and cannot be repeated while it runs.
-        sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));sim.RefreshVision();
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;
-        check(!sim.CastStorm(0,new Vector2(-5,-5),out _),"superweapon: the storm refuses an off-map target");
-        var visible=sim.Base(0).Position+new Vector2(5,0);
-        sim.Spawn(1,Kind.Infantry,visible);
-        check(sim.CastStorm(0,visible,out _),"superweapon: a charged conduit casts the storm");
-        check(sim.Storms.Count==1&&sim.StormCharge(0)==0,"superweapon: casting consumes the charge");
-        check(!sim.CastStorm(0,visible,out _),"superweapon: an uncharged conduit cannot cast again");
-
-        // 4. The strike: ground units and buildings take damage, aircraft do not, power is knocked out.
-        sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));sim.RefreshVision();
-        var center=sim.Base(0).Position+new Vector2(6,0);
-        var enemyPlant=sim.Spawn(1,Kind.PowerPlant,center);
-        var enemyTroops=sim.Spawn(1,Kind.Infantry,center+new Vector2(1,0));
-        var enemyTank=sim.Spawn(1,Kind.Tank,center+new Vector2(-1,1));
-        var enemyAir=sim.Spawn(1,Kind.Hornet,center);
-        var farTroops=sim.Spawn(1,Kind.Infantry,center+new Vector2(0,9));
+        var unit = sim.Spawn(owner, kind, position);
+        unit.Cooldown = 999;
         sim.RefreshVision();
-        float plantHp=enemyPlant.Hp,troopHp=enemyTroops.Hp,tankHp=enemyTank.Hp,airHp=enemyAir.Hp,farHp=farTroops.Hp;
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;
-        if(!sim.CastStorm(0,center,out _))throw new Exception("storm did not cast in the strike fixture");
-        check(sim.Storms[0].Activates>sim.Time,"superweapon: the strike telegraphs before it lands");
-        check(enemyPlant.Hp==plantHp&&enemyTroops.Hp==troopHp,"superweapon: nothing is damaged during the build-up");
-        for(int i=0;i<(int)((Simulation.StormBuildUp+Simulation.StormDuration+.2f)*30);i++)sim.Tick(1f/30);
-        check(enemyPlant.Hp<plantHp,"superweapon: buildings inside the radius take damage");
-        check(enemyTroops.Hp<=0,"superweapon: ground units inside the radius take heavy damage");
-        check(enemyTank.Hp<tankHp,"superweapon: vehicles inside the radius take damage");
-        check(enemyAir.Hp==airHp,"superweapon: aircraft fly through the storm untouched");
-        check(farHp==farTroops.Hp,"superweapon: units outside the radius are unharmed");
-        // Friendly units in the area are spared. Checked on its own fixture so no enemy fire can explain the
-        // result: a storm that killed its own army would be a trap rather than a weapon.
-        var own=new Simulation{ComputerEnabled=false};own.Teams[0].Credits=5000;
-        own.Spawn(0,Kind.PowerPlant,new(4,10));own.Spawn(0,Kind.PowerPlant,new(4,12));own.Spawn(0,Kind.PowerPlant,new(4,14));
-        own.Spawn(0,Kind.Refinery,new(6,10));own.Spawn(0,Kind.Factory,new(8,10));
-        own.Spawn(0,Kind.StormConduit,new(6,14));
-        var ownCenter=own.Base(0).Position+new Vector2(5,0);
-        var ownTroops=own.Spawn(0,Kind.Infantry,ownCenter);float ownHp=ownTroops.Hp;
-        own.RefreshVision();own.Teams[0].StormCharge=Simulation.StormChargeSeconds;
-        if(!own.CastStorm(0,ownCenter,out _))throw new Exception("storm did not cast in the friendly-fire fixture");
-        for(int i=0;i<(int)((Simulation.StormBuildUp+Simulation.StormDuration+.2f)*30);i++)own.Tick(1f/30);
-        check(ownTroops.Hp==ownHp,"superweapon: the caster's own units in the area are unharmed");
-        check(enemyPlant.DisabledUntil>sim.Time,"superweapon: power inside the radius is knocked out");
-        check(sim.Storms.Count==0,"superweapon: the storm ends and clears itself");
+        return unit;
+    }
 
-        // 5. Counters: the strike stops the moment the conduit dies.
-        sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));sim.RefreshVision();
-        var victim=sim.Spawn(1,Kind.Infantry,sim.Base(0).Position+new Vector2(5,0));float victimHp=victim.Hp;
-        sim.RefreshVision();
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;
-        sim.CastStorm(0,victim.Position,out _);
-        sim.ApplyDamage(conduit,conduit.MaxHp*2);sim.Tick(1f/30);
-        for(int i=0;i<300;i++)sim.Tick(1f/30);
-        check(sim.Storms.Count==0&&victim.Hp==victimHp,"superweapon: killing the conduit cancels the storm before it strikes");
+    // Each weapon supplies its own timer and lookup. Replace the physical structure between
+    // readings so charge cannot accidentally follow the owning team to a new building.
+    public static Unit CheckCharge(Action<bool, string> check, Simulation sim, Kind kind, float duration,
+        Action<float> advance, Func<int, float> charge, Func<int, bool> ready)
+    {
+        var definition = Content.Get(kind);
+        check(definition.Prereq == Kind.Factory && Content.Buildings.Contains(kind) && definition.Power < 0,
+            $"{kind} is a factory-gated power consumer in the build catalog");
+        var site = new Vector2(5, 8);
+        var first = Add(sim, 0, kind, site);
+        advance(10);
+        check(charge(0) == 10 && !ready(0), $"{kind} accumulates elapsed powered seconds before becoming available");
+        var generators = sim.Units.Where(u => u.Team == 0 && Content.Get(u.Kind).Power > 0).ToArray();
+        foreach (var generator in generators) generator.DisabledUntil = sim.Time + 30;
+        advance(7);
+        check(charge(0) == 10 && !ready(0), $"{kind} retains charge during a blackout");
+        foreach (var generator in generators) generator.DisabledUntil = 0;
+        first.Hp = 0;
+        advance(1);
+        check(charge(0) == 0 && !ready(0), $"{kind} loses stored charge when its owner building dies");
+        var replacement = Add(sim, 0, kind, site);
+        advance(duration - 1);
+        check(!ready(0) && charge(0) == duration - 1, $"{kind} replacement starts its own timer");
+        advance(3);
+        check(ready(0) && charge(0) == duration, $"{kind} saturates at its charge duration");
+        foreach (var generator in generators) generator.DisabledUntil = sim.Time + 30;
+        advance(1);
+        check(!ready(0) && charge(0) == duration, $"{kind} cannot discharge a full battery during a power outage");
+        foreach (var generator in generators) generator.DisabledUntil = 0;
+        return replacement;
+    }
 
-        // 6. The computer uses it, and it waits for a cluster rather than firing at nothing.
-        sim=new Simulation{ComputerEnabled=false};
-        // The storm is Bastion technology, so the computer under test is Bastion.
-        sim.Teams[1].Faction=Faction.Bastion;
-        sim.Spawn(1,Kind.PowerPlant,new(4,10));sim.Spawn(1,Kind.PowerPlant,new(4,12));sim.Spawn(1,Kind.PowerPlant,new(4,14));sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Factory,new(8,10));
-        var aiConduit=sim.Spawn(1,Kind.StormConduit,new(6,14));sim.Teams[1].StormCharge=Simulation.StormChargeSeconds;
-        // The clock is moved forward first: a charge cannot complete at t=0, so "completed ten seconds ago"
-        // has to be a real time in the past (the field marks "not charged yet" with -1).
-        sim.Time=60;
-        sim.Teams[1].StormChargedAt=sim.Time;
-        check(sim.ComputerStormTarget(1)==null,"superweapon: the computer waits after the charge completes");
-        sim.Teams[1].StormChargedAt=sim.Time-10;
-        var aiCenter=sim.Base(1).Position+new Vector2(2,0);
-        var aiTarget=sim.Spawn(0,Kind.Tank,aiCenter);sim.Spawn(0,Kind.Tank,aiCenter+new Vector2(0,1));sim.Spawn(0,Kind.Tank,aiCenter+new Vector2(1,0));
-        sim.RefreshVision();
-        check(sim.ComputerStormTarget(1)!=null,"superweapon: a visible cluster is worth a storm");
-        sim.Spawn(0,Kind.Harvester,sim.Base(1).Position+new Vector2(12,12));sim.Spawn(0,Kind.Harvester,sim.Base(1).Position+new Vector2(13,12));sim.Spawn(0,Kind.Harvester,sim.Base(1).Position+new Vector2(12,13));
-        var lonely=sim.ComputerStormTarget(1);
-        check(lonely!=null,"superweapon: the computer still finds the better cluster");
-        sim.TickComputerStormForTest();
-        check(sim.Storms.Count==1&&sim.Storms[0].Team==1,"superweapon: the computer casts its charged storm");
+    public static Simulation Copy(Simulation world) => Simulation.Restore(SaveGame.Decode(SaveGame.Encode(world.Snapshot())));
+}
 
-        // 7. Save and load keep the charge and the strike in flight.
-        sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));sim.RefreshVision();
-        sim.Teams[0].StormCharge=123;sim.Teams[0].StormChargedAt=-1;
-        var saveTarget=sim.Base(0).Position+new Vector2(5,0);sim.Spawn(1,Kind.Infantry,saveTarget);sim.RefreshVision();
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;sim.CastStorm(0,saveTarget,out _);
-        var encoded=SaveGame.Encode(sim.Snapshot());
-        var restored=Simulation.Restore(SaveGame.Decode(encoded));
-        check(Math.Abs(restored.StormCharge(0)-sim.StormCharge(0))<.01f&&restored.Storms.Count==1,
-            "superweapon: the charge and the strike in flight survive a save and load");
-        check(restored.Storms[0].Target.DistanceTo(sim.Storms[0].Target)<.01f,"superweapon: the marked target survives the round trip");
+public static class SuperweaponTests
+{
+    public static void Run(Action<bool, string> check)
+    {
+        var sim = PowerTestWorld.Create();
+        check(sim.BuildRequirement(0, Kind.StormConduit).Contains("factory"), "storm factory prerequisite blocks construction");
+        var factory = PowerTestWorld.Add(sim, 0, Kind.Factory, new(2, 13));
+        factory.Construction = 3;
+        check(sim.BuildRequirement(0, Kind.StormConduit).Length > 0, "unfinished factory cannot unlock a conduit");
+        factory.Construction = 0;
+        check(sim.BuildRequirement(0, Kind.StormConduit) == "", "completed factory unlocks the charged structure");
+        var conduit = PowerTestWorld.CheckCharge(check, sim, Kind.StormConduit, Simulation.StormChargeSeconds,
+            sim.TickStormChargeForTest, sim.StormCharge, sim.StormReady);
+        var mark = new Vector2(10, 10);
+        var unit = PowerTestWorld.Add(sim, 1, Kind.Infantry, mark);
+        var tank = PowerTestWorld.Add(sim, 1, Kind.Tank, mark + Vector2.Down);
+        var building = PowerTestWorld.Add(sim, 1, Kind.Factory, mark + Vector2.Right);
+        var generator = PowerTestWorld.Add(sim, 1, Kind.PowerPlant, mark + Vector2.Right * 2);
+        var air = PowerTestWorld.Add(sim, 1, Kind.Hornet, mark + Vector2.Left);
+        var ally = PowerTestWorld.Add(sim, 0, Kind.Harvester, mark + Vector2.Up);
+        var outside = PowerTestWorld.Add(sim, 1, Kind.Tank, mark + Vector2.Right * 8);
+        check(!sim.CastStorm(0, new(-1, 2), out _) && sim.StormReady(0), "off-map storm request preserves charge");
+        var playback = PowerTestWorld.Copy(sim);
+        sim.Recording = true;
+        check(sim.CastStorm(0, mark, out _) && !sim.StormReady(0) && !sim.CastStorm(0, mark, out _),
+            "a single valid storm spends the charge exactly once");
+        var warning = sim.Storms.Single();
+        check(warning.Target == mark && warning.Activates > sim.Time && warning.Caster == conduit.Id, "storm warning identifies its live caster, site and future activation");
+        ReplayRunner.ApplyEntry(playback, sim.Replay.Single());
+        check(playback.Storms.Single() == warning && playback.StormCharge(0) == sim.StormCharge(0), "the recorded storm reproduces the warning and charge state");
+        var copy = PowerTestWorld.Copy(sim);
+        check(copy.Storms.Single() == warning && copy.StormCharge(0) == sim.StormCharge(0), "the pending strike and its charge survive disk encoding");
+        copy.Get(conduit.Id)!.Hp = 0;
+        copy.Time = warning.Activates;
+        copy.Tick(1f / 30);
+        check(copy.Storms.Count == 0 && copy.Get(building.Id)!.Hp == building.Hp, "loss of the caster cancels the pending damage");
+        sim.Tick(1f / 30);
+        check(building.Hp == building.MaxHp && unit.Hp == unit.MaxHp, "the warning interval leaves targets unharmed");
+        sim.Time = warning.Activates;
+        sim.Tick(1f / 30);
+        check(generator.Hp < generator.MaxHp && generator.DisabledUntil > sim.Time, "storm pulse damages and disables an enemy generator");
+        check(building.Hp < building.MaxHp && building.DisabledUntil <= sim.Time && tank.DisabledUntil <= sim.Time,
+            "industrial buildings and vehicles receive storm damage without a generator blackout");
+        check(unit.Hp < unit.MaxHp && tank.Hp < tank.MaxHp, "the first pulse hits infantry and armor");
+        check(air.Hp == air.MaxHp && ally.Hp == ally.MaxHp && outside.Hp == outside.MaxHp, "the same pulse spares aircraft, friendlies and distant units");
+        for (int i = 0; i < 240; i++) sim.Tick(1f / 30);
+        check(sim.Storms.Count == 0, "a storm clears after its final pulse");
 
-        // 8. The cast is an input, so a recorded match replays it.
-        sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=5000;
-        sim.Spawn(0,Kind.PowerPlant,new(4,10));sim.Spawn(0,Kind.PowerPlant,new(4,12));sim.Spawn(0,Kind.PowerPlant,new(4,14));sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Factory,new(8,10));
-        conduit=sim.Spawn(0,Kind.StormConduit,new(6,14));sim.RefreshVision();
-        var replayTarget=sim.Base(0).Position+new Vector2(5,0);sim.Spawn(1,Kind.Infantry,replayTarget);sim.RefreshVision();
-        sim.Teams[0].StormCharge=Simulation.StormChargeSeconds;sim.Recording=true;
-        sim.CastStorm(0,replayTarget,out _);
-        var stormEntry=sim.Replay.LastOrDefault(e=>e.Action.StartsWith("storm:",StringComparison.Ordinal));
-        check(stormEntry!=null,"superweapon: the player's storm call is recorded as a replay input");
-        var replaySim=new Simulation{ComputerEnabled=false};
-        replaySim.Spawn(0,Kind.PowerPlant,new(4,10));replaySim.Spawn(0,Kind.PowerPlant,new(4,12));replaySim.Spawn(0,Kind.PowerPlant,new(4,14));
-        replaySim.Spawn(0,Kind.Refinery,new(6,10));replaySim.Spawn(0,Kind.Factory,new(8,10));
-        replaySim.Spawn(0,Kind.StormConduit,new(6,14));
-        replaySim.Teams[0].StormCharge=Simulation.StormChargeSeconds;
-        replaySim.RefreshVision();
-        // The replayed input carries the exact target, so the same strike lands on the same ground.
-        ReplayRunner.ApplyEntry(replaySim,stormEntry!);
-        check(replaySim.Storms.Count==1&&replaySim.Storms[0].Target.DistanceTo(replayTarget)<.01f,
-            "superweapon: replaying the input reproduces the same strike");
+        var ai = PowerTestWorld.Create(Faction.Bastion);
+        PowerTestWorld.Add(ai, 1, Kind.StormConduit, new(16, 8));
+        ai.TickStormChargeForTest(Simulation.StormChargeSeconds);
+        PowerTestWorld.Add(ai, 0, Kind.Barracks, new(14, 9));
+        PowerTestWorld.Add(ai, 0, Kind.Tank, new(13, 9));
+        PowerTestWorld.Add(ai, 0, Kind.Tank, new(13, 10));
+        // A visible isolated unit must not divert the strike from the stronger cluster.
+        PowerTestWorld.Add(ai, 1, Kind.Wisp, new(5, 18));
+        PowerTestWorld.Add(ai, 0, Kind.Tank, new(4, 18));
+        ai.TickComputerStormForTest();
+        check(ai.Storms.Count == 0, "the director observes the delay after charging");
+        ai.Time += 6;
+        var selected = ai.ComputerStormTarget(1);
+        check(selected.HasValue && selected.Value.DistanceTo(new(14, 9)) < 4, "the director marks the visible surface cluster");
+        var unrestricted = PowerTestWorld.Copy(ai);
+        unrestricted.Teams[1].Faction = Faction.Legacy;
+        unrestricted.TickComputerStormForTest();
+        check(unrestricted.ComputerStormTarget(1).HasValue && unrestricted.Storms.Count == 0,
+            "a legacy commander can evaluate the cluster but does not automate a Bastion power");
+        ai.TickComputerStormForTest();
+        check(ai.Storms.Count == 1 && ai.Storms[0].Target == selected, "the director casts at its selected cluster");
     }
 }

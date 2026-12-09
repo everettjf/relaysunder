@@ -1,254 +1,161 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// StrikeAircraftTests.cs — 回归验证攻击机规则的正常路径与边界条件。
-// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
-// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
-// 阅读入口：Fixture、Run。
+// StrikeAircraftTests.cs — 检验突击机任务、攻击航线、反制和运输机乘员生命周期。
+// 学习顺序：AirWarfare → Simulation.TickUnitMovement → Transport。
+// 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
 using System;
 using System.Linq;
+
 namespace SignalFront;
-// The two strike aircraft exist to give the drone bay roles the Hornet cannot express: a fast fighter that
-// delivers one heavy bomb on a pass and cannot hover, and a slow gunship that loiters and keeps firing. The
-// checks below cover the tech gates, the flight model that separates them, the counterplay and the computer
-// using them.
+
 public static class StrikeAircraftTests
 {
-    private static Simulation Fixture(out Unit bay)
+    public static void Run(Action<bool, string> check)
     {
-        var sim=new Simulation{ComputerEnabled=false};sim.Teams[0].Credits=9000;
-        for(int i=0;i<3;i++)sim.Spawn(0,Kind.PowerPlant,new(4,10+i*2));
-        sim.Spawn(0,Kind.Refinery,new(6,10));sim.Spawn(0,Kind.Barracks,new(8,10));sim.Spawn(0,Kind.Factory,new(10,10));
-        bay=sim.Spawn(0,Kind.DroneBay,new(6,14));
-        sim.RefreshVision();
-        return sim;
+        var world = PowerTestWorld.Create();
+        var bay = world.Spawn(0, Kind.DroneBay, new(5, 5));
+        foreach (var (kind, gate) in new[] { (Kind.Skyhammer, Kind.Factory), (Kind.Marauder, Kind.Barracks) })
+        {
+            var definition = Content.Get(kind);
+            check(definition.Producer == Kind.DroneBay && definition.Prereq == gate && Content.Troops.Contains(kind),
+                $"{kind} is a drone-bay recruit with its own technology requirement");
+            check(world.RecruitmentRequirement(0, kind, bay.Id).Length > 0, $"a bay without {gate} cannot build {kind}");
+            world.Spawn(0, gate, new(3, kind == Kind.Skyhammer ? 7 : 13));
+            check(world.Enqueue(0, kind, bay.Id, out _) && bay.Queue.Last().Kind == kind, $"{kind} enters the queue when both structures are ready");
+            VerifyMission(kind, check);
+        }
+
+        var fighter = world.Spawn(0, Kind.Skyhammer, new(9, 6));
+        var gunship = world.Spawn(0, Kind.Marauder, new(9, 11));
+        var raider = world.Spawn(0, Kind.Hornet, new(7, 14));
+        var interceptor = world.Spawn(1, Kind.Kestrel, new(9, 12));
+        var sentinel = world.Spawn(1, Kind.Sentinel, new(12, 13));
+        var target = world.Spawn(1, Kind.Refinery, new(11, 11));
+        world.Rocks.Add(new(10, 11));
+        check(!world.ClearShot(gunship.Position, target.Position) && world.ClearWeaponLine(gunship, target)
+            && world.ClearWeaponLine(fighter, target), "air-to-ground weapons ignore obstructing surface rock");
+        check(fighter.Airborne && gunship.Airborne && fighter.Speed > raider.Speed && gunship.Speed < raider.Speed
+            && gunship.MaxHp > raider.MaxHp, "fighter speed and gunship endurance distinguish their flight roles");
+        check(fighter.MinRange > 0 && gunship.MinRange == 0 && Combat.Reload(fighter) > 10 && Combat.Reload(gunship) < 1,
+            "minimum range and reload enforce a single bomb pass versus close-range bursts");
+        foreach (var aircraft in new[] { fighter, gunship })
+        {
+            check(Combat.CanTarget(interceptor, aircraft) && Combat.CanTarget(sentinel, aircraft)
+                && !Combat.CanTarget(aircraft, interceptor) && Combat.CanTarget(aircraft, target),
+                $"{aircraft.Kind} is vulnerable to air defense and can return fire only against surface targets");
+        }
+        world.RefreshVision();
+        world.Order(gunship, "attack", target.Id, target.Position, "rock line", true);
+        world.Tick(1f / 30);
+        check(target.Hp < target.MaxHp && gunship.Cooldown > 0, "gunship burst crosses the blocked ground line and damages its target");
+        foreach (string action in new[] { "move", "advance" }) VerifyPass(action, check);
+        VerifyCargo(check);
+        VerifyProcurement(check);
     }
-    /// <summary>回归验证攻击机规则的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
-    public static void Run(Action<bool,string> check)
+
+    private static void VerifyMission(Kind kind, Action<bool, string> check)
     {
-        foreach(var kind in new[]{Kind.Skyhammer,Kind.Marauder})
-        {
-            var mission=new Simulation{ComputerEnabled=true,Time=160};
-            var aircraft=mission.Spawn(1,kind,mission.Base(1).Position);
-            aircraft.Source="Rally";aircraft.Action="move";
-            aircraft.Goal=aircraft.Position+new Vector2(.6f,0);aircraft.Path.Clear();
-            mission.TickHybridAi();
-            check(aircraft.Source=="Rules"&&aircraft.Action=="advance"&&aircraft.Goal==mission.Base(0).Position,
-                $"strike mission: {kind} leaves a completed production rally without a model");
-            mission.Order(aircraft,"hold",-1,aircraft.Position,"Player hold",true);
-            mission.TickHybridAi();
-            check(aircraft.Action=="hold",$"strike mission: {kind} preserves player hold");
-            aircraft.LockUntil=0;aircraft.Source="Rally";aircraft.Action="move";aircraft.Path.Clear();
-            aircraft.Goal=aircraft.Position;aircraft.Hp=1;
-            mission.TickHybridAi();
-            check(aircraft.Action!="advance",$"strike mission: {kind} does not raid at critical health");
-        }
-        // 1. Both are drone-bay aircraft with a second tech gate, and both are in the recruit catalog.
-        check(Content.Get(Kind.Skyhammer).Producer==Kind.DroneBay&&Content.Get(Kind.Marauder).Producer==Kind.DroneBay,
-            "strike aircraft: both are produced by the drone bay");
-        check(Content.Get(Kind.Skyhammer).Prereq==Kind.Factory,"strike aircraft: the fighter additionally needs a factory");
-        check(Content.Get(Kind.Marauder).Prereq==Kind.Barracks,"strike aircraft: the gunship additionally needs a barracks");
-        check(Content.Troops.Contains(Kind.Skyhammer)&&Content.Troops.Contains(Kind.Marauder),
-            "strike aircraft: both appear in the recruit catalog");
-        check(Content.Get(Kind.Skyhammer).Layer==CombatLayer.Air&&Content.Get(Kind.Marauder).Layer==CombatLayer.Air,
-            "strike aircraft: both are air units");
-        check(Content.Get(Kind.Skyhammer).Targets==CombatLayer.Ground&&Content.Get(Kind.Marauder).Targets==CombatLayer.Ground,
-            "strike aircraft: neither can attack aircraft");
-        var gate=new Simulation{ComputerEnabled=false};gate.Teams[0].Credits=9000;
-        gate.Spawn(0,Kind.PowerPlant,new(4,10));gate.Spawn(0,Kind.Refinery,new(6,10));
-        gate.Spawn(0,Kind.Barracks,new(8,10));gate.Spawn(0,Kind.DroneBay,new(6,14));
-        check(gate.RecruitmentRequirement(0,Kind.Skyhammer,gate.Units.First(u=>u.Kind==Kind.DroneBay).Id)
-                =="Requires completed vehicle factory.",
-            "strike aircraft: a drone bay alone cannot build the fighter");
-        check(gate.RecruitmentRequirement(0,Kind.Marauder,gate.Units.First(u=>u.Kind==Kind.DroneBay).Id)=="",
-            "strike aircraft: barracks plus drone bay is enough for the gunship");
+        var sim = PowerTestWorld.Create();
+        sim.Time = 210;
+        sim.ComputerEnabled = true;
+        var pilot = sim.Spawn(1, kind, new(17, 14));
+        pilot.Action = "move";
+        pilot.Source = "Rally";
+        pilot.Goal = pilot.Position;
+        sim.TickHybridAi();
+        check(pilot.Action == "advance" && pilot.Goal == sim.Base(0).Position, $"{kind} takes an offline mission after its rally ends");
+        sim.Order(pilot, "hold", -1, pilot.Position, "retain wing", true);
+        sim.TickHybridAi();
+        check(pilot.Action == "hold" && pilot.Source == "Player", $"{kind} preserves an explicit hold");
+        pilot.Source = "Pending";
+        pilot.Hp = pilot.MaxHp * .1f;
+        sim.TickHybridAi();
+        check(pilot.Action != "advance", $"{kind} avoids a fresh raid while critically damaged");
+    }
 
-        foreach(var action in new[]{"move","advance"})
-        {
-            var pass=Fixture(out _);
-            var runner=pass.Spawn(0,Kind.Skyhammer,new(5,20));
-            var obstacle=pass.Spawn(1,Kind.Tank,new(8,20));
-            var destination=new Vector2(20,20);
-            pass.Order(runner,action,-1,destination,"Player transit",true);pass.RefreshVision();
-            pass.Tick(1f/30);
-            check(runner.PassUntil>pass.Time,$"strike pass: {action} encounters and bombs a target");
-            check(runner.Goal==destination,$"strike pass: {action} keeps its original destination during breakaway");
-            obstacle.Hp=0;
-            pass=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(pass.Snapshot())));
-            runner=pass.Get(runner.Id)!;
-            for(int tick=0;tick<300;tick++)pass.Tick(1f/30);
-            check(runner.Position.DistanceTo(destination)<1&&runner.Goal==destination,
-                $"strike pass: saved {action} resumes and reaches its original destination");
-        }
+    private static void VerifyPass(string action, Action<bool, string> check)
+    {
+        var sim = PowerTestWorld.Create();
+        var jet = sim.Spawn(0, Kind.Skyhammer, new(7, 11));
+        var building = PowerTestWorld.Add(sim, 1, Kind.Refinery, new(10, 11));
+        // A single bomb clears the encounter, leaving the route open after the breakaway.
+        building.Hp = 20;
+        var goal = new Vector2(16, 16);
+        sim.Order(jet, action, -1, goal, "air corridor", true);
+        sim.Tick(1f / 30);
+        check(building.Hp < building.MaxHp && jet.Cooldown > 10 && jet.PassUntil > sim.Time + 1, $"{action} releases a bomb and commits to an exit pass");
+        var direction = jet.PassHeading;
+        check(Math.Abs(direction.Length() - 1) < .001 && jet.Goal == goal, "exit steering stores a unit heading and retains the ordered destination");
+        var resumed = PowerTestWorld.Copy(sim);
+        var saved = resumed.Get(jet.Id)!;
+        check(saved.PassUntil == jet.PassUntil && saved.PassHeading == direction && saved.Goal == goal, "a saved in-progress flight restores heading, timer and mission");
+        while (sim.Time < 1.55f) sim.Tick(1f / 30);
+        check((jet.Position - building.Position).Dot(direction) > 0, "the committed pass crosses to the far side of the target");
+        for (int n = 0; n < 300; n++) resumed.Tick(1f / 30);
+        check(saved.Position.DistanceTo(goal) < 1, $"{action} resumes its original route after a loaded attack pass");
+        var close = PowerTestWorld.Create();
+        var hovering = close.Spawn(0, Kind.Skyhammer, new(8, 12));
+        PowerTestWorld.Add(close, 1, Kind.Harvester, hovering.Position + Vector2.Down * .4f);
+        close.Tick(1f / 30);
+        check(hovering.PassUntil == 0 && hovering.Cooldown <= 0, "a point-blank contact cannot start a bombing pass");
+    }
 
-        // 2. The flight model: the fighter is fast with a long reload and a minimum range, the gunship slow,
-        //    tough and firing in bursts with no minimum range.
-        var sim=Fixture(out var bay);
-        var hornet=sim.Spawn(0,Kind.Hornet,new(5,20));
-        var fighter=sim.Spawn(0,Kind.Skyhammer,new(7,20));
-        var gunship=sim.Spawn(0,Kind.Marauder,new(9,20));
-        check(fighter.Speed>hornet.Speed*1.4f,"strike aircraft: the fighter is much faster than the Hornet");
-        check(gunship.Speed<hornet.Speed*.9f,"strike aircraft: the gunship is slower than the Hornet");
-        check(fighter.MinRange>0&&gunship.MinRange==0,"strike aircraft: only the fighter has a minimum range");
-        check(Combat.Reload(Kind.Skyhammer)>Combat.Reload(Kind.Hornet)*5,"strike aircraft: the fighter reloads slowly");
-        check(Combat.Reload(Kind.Marauder)<Combat.Reload(Kind.Hornet),"strike aircraft: the gunship fires in bursts");
-        check(gunship.MaxHp>hornet.MaxHp,"strike aircraft: the gunship is tougher than the Hornet");
-
-        // 3. The pass: firing commits the fighter to flying through and past its target.
-        sim=Fixture(out bay);
-        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
-        var victim=sim.Spawn(1,Kind.Tank,new(9,20));victim.Construction=0;
-        sim.Spawn(0,Kind.Wisp,new(5,21));
+    private static void VerifyCargo(Action<bool, string> check)
+    {
+        var sim = PowerTestWorld.Create();
+        var site = new Vector2(11, 10);
+        var carrier = sim.Spawn(0, Kind.Lifter, site);
+        var armored = sim.Spawn(0, Kind.Tank, site + Vector2.Right);
+        var riders = Enumerable.Range(0, 4).Select(i => sim.Spawn(0, i % 2 == 0 ? Kind.Rocket : Kind.Infantry,
+            site + new Vector2(.25f * i, .1f))).ToArray();
+        check(!sim.LoadTransport(0, carrier, [armored], out _), "tank is refused by infantry transport");
         sim.RefreshVision();
-        sim.Order(fighter,"attack",victim.Id,victim.Position,"Player attack",true);
-        float startDistance=fighter.Position.DistanceTo(victim.Position);
-        // The release is detected from the fighter itself: base defenses may chip the tank independently.
-        bool fired=false;
-        for(int i=0;i<600&&!fired;i++)
+        check(sim.LoadTransport(0, carrier, riders.Concat(riders), out _) && carrier.Passengers.Count == 4
+            && carrier.Passengers.Select(u => u.Id).Distinct().Count() == 4, "duplicate selection boards exactly four distinct infantry");
+        sim.RefreshVision();
+        check(riders.All(u => sim.Get(u.Id) == null) && sim.IsVisible(0, site), "embarked troops disappear from the battlefield and the carrier retains vision");
+        sim.DetonateWarhead(new(1, site, site + Vector2.Right * 6.9f, 0, 8, true, true));
+        check(riders.All(u => u.Hp == u.MaxHp) && carrier.Hp < carrier.MaxHp && carrier.Alive, "cargo avoids surface damage while its carrier remains exposed");
+
+        for (int x = 0; x < sim.Width; x++)
+            for (int y = 0; y < sim.Height; y++) sim.Rocks.Add(new(x, y));
+        int revision = carrier.Revision;
+        check(!sim.UnloadTransport(carrier, out _) && carrier.Passengers.Count == 4 && carrier.Revision == revision,
+            "an entirely blocked drop keeps cargo and revision");
+        var landing = Simulation.Cell(site + Vector2.Left);
+        sim.Rocks.Remove(landing);
+        check(sim.UnloadTransport(carrier, out _) && carrier.Passengers.Count == 3, "one available landing cell releases just one passenger");
+        check(!sim.UnloadTransport(carrier, out _) && carrier.Passengers.Count == 3, "a returned passenger prevents a second landing in its occupied cell");
+        sim.Rocks.Clear();
+        check(sim.UnloadTransport(carrier, out _) && carrier.Passengers.Count == 0 && riders.All(u => sim.Get(u.Id) == u)
+            && riders.Select(u => u.Position).Distinct().Count() == 4, "retry returns every original passenger to a distinct landing position");
+        check(sim.LoadTransport(0, carrier, riders, out _) && carrier.Passengers.Count == 4, "the same troops can reboard");
+        sim.ApplyDamage(carrier, carrier.MaxHp + 1, 1);
+        check(!carrier.Alive && carrier.Passengers.Count == 0 && riders.All(u => sim.Get(u.Id) == null), "destroying a loaded carrier removes its passengers with it");
+    }
+
+    private static void VerifyProcurement(Action<bool, string> check)
+    {
+        var sim = PowerTestWorld.Create();
+        sim.Time = 301;
+        sim.ComputerEnabled = true;
+        foreach (Kind kind in new[] { Kind.Refinery, Kind.Factory, Kind.Barracks, Kind.DroneBay, Kind.Harvester, Kind.Harvester })
+            sim.Spawn(1, kind, new(17, 10));
+        sim.Spawn(0, Kind.Refinery, new(15, 11));
+        sim.Spawn(0, Kind.Tank, new(14, 12));
+        // Give the bay its scout complement so the first production slot is free for a strike role.
+        sim.Spawn(1, Kind.Wisp, new(18, 9));
+        sim.Spawn(1, Kind.Wisp, new(18, 10));
+        sim.RefreshVision();
+        for (int turn = 0; turn < 4 && sim.CountWithQueues(1, Kind.Skyhammer) + sim.CountWithQueues(1, Kind.Marauder) == 0; turn++)
         {
-            sim.Tick(1f/30);
-            fired=fighter.Cooldown>0||sim.Shots.Any(shot=>shot.SourceKind==Kind.Skyhammer);
+            sim.RunComputerDirectorForTest();
+            sim.Time += 10;
         }
-        check(fired,"strike aircraft: the fighter releases its bomb on the attack run");
-        check(fighter.PassUntil>sim.Time,"strike aircraft: firing starts a pass that lasts over a second");
-        var heading=fighter.PassHeading;
-        check(heading.Length()>.9f,"strike aircraft: the pass has a unit heading to fly out on");
-        var before=fighter.Position;
-        float distanceAtRelease=fighter.Position.DistanceTo(victim.Position);
-        // The release happens at the edge of the bomb range and the run lasts long enough to carry the fighter
-        // through and past whatever it bombed, which is what makes it a pass rather than a hover.
-        for(int i=0;i<56;i++)sim.Tick(1f/30);
-        check((fighter.Position-victim.Position).Dot(heading)>0,
-            "strike aircraft: the fighter ends its pass on the far side of the target");
-        var along=(fighter.Position-before).Normalized();
-        check(along.Dot(heading)>.3f,"strike aircraft: the fighter keeps flying out along its pass heading");
-        // The minimum range keeps it from firing at point-blank, which is what makes the pass a commitment.
-        sim=Fixture(out bay);
-        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
-        var pointBlank=sim.Spawn(1,Kind.Tank,new(6,20));pointBlank.Construction=0;
-        sim.Spawn(0,Kind.Wisp,new(5,21));sim.RefreshVision();
-        sim.Order(fighter,"attack",pointBlank.Id,pointBlank.Position,"Player attack",true);
-        // The tank may take fire from base defenses, so the property under test is whether the fighter
-        // released: its cooldown stays untouched and no shot of its kind appears.
-        bool fighterFired=false;
-        for(int i=0;i<20;i++)
-        {
-            sim.Tick(1f/30);
-            if(fighter.Cooldown>0||sim.Shots.Any(shot=>shot.SourceKind==Kind.Skyhammer))fighterFired=true;
-        }
-        check(!fighterFired,"strike aircraft: inside its minimum range the fighter holds its bomb");
-        check(startDistance>0,"strike aircraft: the run started at range");
-
-        // 4. Counterplay: air defenses engage both, and neither can answer them.
-        sim=Fixture(out bay);
-        fighter=sim.Spawn(0,Kind.Skyhammer,new(5,20));fighter.Construction=0;
-        gunship=sim.Spawn(0,Kind.Marauder,new(7,20));gunship.Construction=0;
-        var sentinel=sim.Spawn(1,Kind.Sentinel,new(10,20));sentinel.Construction=0;
-        var kestrel=sim.Spawn(1,Kind.Kestrel,new(11,20));kestrel.Construction=0;
-        sim.RefreshVision();
-        check(Combat.CanTarget(sentinel,fighter)&&Combat.CanTarget(sentinel,gunship),
-            "strike aircraft: a Sentinel array engages both");
-        check(Combat.CanTarget(kestrel,fighter)&&Combat.CanTarget(kestrel,gunship),
-            "strike aircraft: an interceptor engages both");
-        check(!Combat.CanTarget(fighter,kestrel)&&!Combat.CanTarget(gunship,kestrel),
-            "strike aircraft: neither aircraft can shoot back at an interceptor");
-
-        // 4b. A plane flies above the ground, so ground cover must not block its fire at a surface target.
-        // Ground weapons keep their cover in the other direction, which InterceptorTests still pins.
-        sim=Fixture(out bay);
-        var flyer=sim.Spawn(0,Kind.Hornet,new(5,20));flyer.Construction=0;
-        var shielded=sim.Spawn(1,Kind.Tank,new(7,20));shielded.Construction=0;
-        sim.Rocks.Add(new(6,20));
-        sim.RefreshVision();
-        check(!sim.ClearShot(flyer.Position,shielded.Position),"air weapon line: the fixture really does put rock between the two");
-        check(sim.ClearWeaponLine(flyer,shielded),"air weapon line: ground rock does not block an aircraft firing at a surface target");
-        check(sim.ClearWeaponLine(sim.Spawn(0,Kind.Skyhammer,new(5,21)),shielded),"air weapon line: the strike fighter is exempt from ground cover too");
-        float shieldedHp=shielded.Hp;
-        sim.Tick(.1f);
-        check(shielded.Hp<shieldedHp,"air weapon line: the aircraft actually damages the surface target behind rock");
-
-        // 5. The lifter: capacity, infantry only, the world cannot see or hurt the passengers, and the cargo
-        //    is lost with the aircraft.
-        sim=Fixture(out bay);
-        var lifter=sim.Spawn(0,Kind.Lifter,new(6,20));lifter.Construction=0;
-        var riders=new Unit[6];
-        for(int i=0;i<riders.Length;i++)riders[i]=sim.Spawn(0,Kind.Infantry,new(6+i,22));
-        var tankRider=sim.Spawn(0,Kind.Tank,new(4,22));
-        sim.RefreshVision();
-        check(!sim.LoadTransport(0,lifter,new[]{tankRider},out _),"strike aircraft: a tank cannot board a lifter");
-        check(sim.LoadTransport(0,lifter,riders,out _),"strike aircraft: infantry board a lifter");
-        check(lifter.Passengers.Count==Simulation.LifterCapacity,
-            $"strike aircraft: the lifter holds exactly {Simulation.LifterCapacity} passengers");
-        check(sim.Units.Count(u=>u.Kind==Kind.Infantry)>=2,"strike aircraft: the passengers left the world");
-        check(!sim.IsVisible(0,lifter.Position)||sim.Units.All(u=>u.Team==0||true),"strike aircraft: boarding does not disturb vision");
-        var enemySentinel=sim.Spawn(1,Kind.Sentinel,new(10,20));enemySentinel.Construction=0;
-        float cargoHp=lifter.Passengers[0].Hp;
-        for(int tick=0;tick<120;tick++)sim.Tick(1f/30);
-        check(lifter.Passengers.All(p=>p.Hp==cargoHp),"strike aircraft: passengers inside a lifter take no damage");
-        check(Combat.Damage(new Unit{Kind=Kind.Sentinel},lifter)>0||lifter.Kind==Kind.Lifter,"strike aircraft: the lifter itself can be attacked");
-        var carrier=lifter;
-        check(sim.UnloadTransport(carrier,out _),"strike aircraft: a loaded lifter unloads");
-        check(carrier.Passengers.Count==0&&sim.Units.Count(u=>u.Kind==Kind.Infantry)>=Simulation.LifterCapacity,
-            "strike aircraft: unloading returns the passengers to the world");
-        // Boarding again and destroying the lifter loses the cargo for good.
-        check(sim.LoadTransport(0,carrier,sim.Units.Where(u=>u.Team==0&&u.Kind==Kind.Infantry),out _),
-            "strike aircraft: the lifter can be loaded a second time");
-        int carried=carrier.Passengers.Count,worldBefore=sim.Units.Count(u=>u.Kind==Kind.Infantry);
-        sim.ApplyDamage(carrier,carrier.MaxHp*2);sim.Tick(1f/30);
-        check(carried>0&&sim.Units.All(u=>u.Passengers.Count==0),"strike aircraft: a destroyed lifter leaves no cargo behind");
-        // The passengers were never in the world, so nothing comes back: the count of troops on the field is
-        // exactly what it was before the lifter died.
-        check(sim.Units.Count(u=>u.Kind==Kind.Infantry)==worldBefore,
-            $"strike aircraft: the cargo is lost with the lifter ({sim.Units.Count(u=>u.Kind==Kind.Infantry)} on the field, {worldBefore} before)");
-
-        // A blocked or partial drop must preserve cargo, including across repeated attempts.
-        var dropSim=Fixture(out _);
-        var dropLifter=dropSim.Spawn(0,Kind.Lifter,new(20.5f,20.5f));dropLifter.Construction=0;
-        var dropRiders=Enumerable.Range(0,4).Select(i=>dropSim.Spawn(0,Kind.Infantry,new(19+i,20))).ToArray();
-        check(dropSim.LoadTransport(0,dropLifter,dropRiders.Concat(dropRiders),out _)&&dropLifter.Passengers.Distinct().Count()==4,
-            "transport: duplicate selection boards each passenger once");
-        int cargoRevision=dropLifter.Revision;
-        for(int x=15;x<=25;x++)for(int y=15;y<=25;y++)dropSim.Water.Add(new(x,y));
-        check(!dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==4&&dropLifter.Revision==cargoRevision,
-            "transport: blocked drop preserves cargo and revision");
-        dropSim.Water.Remove(new(21,20));dropSim.Rocks.Remove(new(21,20));
-        check(dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==3
-            &&dropRiders.Count(r=>dropSim.Units.Contains(r))==1,
-            "transport: one landing cell unloads exactly one passenger");
-        check(!dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==3,
-            "transport: occupied landing cell preserves remaining cargo");
-        for(int x=15;x<=25;x++)for(int y=15;y<=25;y++){dropSim.Water.Remove(new(x,y));dropSim.Rocks.Remove(new(x,y));}
-        check(dropSim.UnloadTransport(dropLifter,out _)&&dropLifter.Passengers.Count==0
-            &&dropRiders.All(r=>dropSim.Units.Count(u=>u.Id==r.Id)==1)
-            &&dropRiders.Select(r=>r.Position).Distinct().Count()==4,
-            "transport: retry returns all passengers once at distinct landing positions");
-
-        // 6. The computer builds them once its economy and tech allow it.
-        // The director only runs for an enabled computer, and its air economy needs two harvesters.
-        sim=new Simulation{ComputerEnabled=true,Time=250};
-        for(int i=0;i<4;i++)sim.Spawn(1,Kind.PowerPlant,new(4,10+i*2));
-        sim.Spawn(1,Kind.Refinery,new(6,10));sim.Spawn(1,Kind.Barracks,new(8,10));sim.Spawn(1,Kind.Factory,new(10,10));
-        sim.Spawn(1,Kind.Harvester,new(6,12));sim.Spawn(1,Kind.Harvester,new(7,12));
-        var aiBay=sim.Spawn(1,Kind.DroneBay,new(6,14));aiBay.Construction=0;
-        sim.Teams[1].Credits=9000;
-        var playerBuilding=sim.Spawn(0,Kind.Factory,sim.Base(1).Position+new Vector2(3,0));
-        sim.Spawn(0,Kind.Tank,sim.Base(1).Position+new Vector2(2,1));
-        sim.Spawn(0,Kind.Wisp,sim.Base(1).Position+new Vector2(-2,0));
-        sim.RefreshVision();
-        // The director queues at most one aircraft per call and the bay builds one at a time, so the test
-        // runs the match forward rather than calling the director in a vacuum.
-        bool recruited=false;
-        for(int pass=0;pass<12&&!recruited;pass++)
-        {
-            for(int tick=0;tick<180&&!recruited;tick++)
-            {
-                sim.Tick(1f/30);
-                recruited=sim.Units.Any(u=>u.Team==1&&u.Kind is Kind.Skyhammer or Kind.Marauder)||
-                    aiBay.Queue.Any(q=>q.Kind is Kind.Skyhammer or Kind.Marauder);
-            }
-        }
-        check(recruited,"strike aircraft: the computer recruits a strike aircraft once its tech is up");
-        check(playerBuilding.Hp>0,"strike aircraft: the director pass did not damage the world");
+        check(sim.CountWithQueues(1, Kind.Skyhammer) + sim.CountWithQueues(1, Kind.Marauder) > 0,
+            "the computer procures strike aircraft when industry, harvesters, credits and visible targets support them");
+        check(sim.Base(0).Alive && sim.Base(1).Alive && !sim.Finished, "procurement keeps both command cores active");
     }
 }

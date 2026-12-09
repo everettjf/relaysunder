@@ -9,64 +9,60 @@ using Godot;
 using System;
 using System.IO;
 using System.Linq;
+
 namespace SignalFront;
-// The comparison of two recordings, shown in game: the fastest way to see whether a model or rules change
-// altered how a match was played, and to keep a written record of the answer.
+
 public partial class Main
 {
-    private Control replayComparisonPanel=null!;
-    private Label replayComparisonText=null!,replayComparisonPath=null!;
+    private Control replayComparisonPanel = null!;
+    private Label replayComparisonText = null!, replayComparisonPath = null!;
     private ReplayComparison? replayComparison;
     private bool replayComparisonVisible;
 
     private void SetupReplayComparisonPanel()
     {
-        replayComparisonPanel=new ColorRect{Size=ScreenSize,Color=new Color(0,0,0,.6f),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
-        ui.AddChild(replayComparisonPanel);
-        var box=Panel(replayComparisonPanel,new(24,44),new(660,480),ink);
-        MenuLabel(box,"REPLAY COMPARISON",new(16,10),new(400,24),16,cyan);
-        MenuLabel(box,"Compares the two newest recordings: orders per minute, action mix, gaps and outcome.",new(16,34),new(620,18),11,muted);
-        var scroll=new ScrollContainer{Position=new(16,58),Size=new(628,364),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
-        box.AddChild(scroll);
-        replayComparisonText=new Label{CustomMinimumSize=new(610,0),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,AutowrapMode=TextServer.AutowrapMode.WordSmart};
-        replayComparisonText.AddThemeFontSizeOverride("font_size",11);
-        scroll.AddChild(replayComparisonText);
-        replayComparisonPath=MenuLabel(box,"",new(16,428),new(620,16),10,muted);
-        ButtonAt(box,"Copy report",new(16,450),new(130,26),CopyReplayComparison);
-        ButtonAt(box,"Open file",new(156,450),new(120,26),()=>{if(ReplayComparisonIO.Newest() is { } file)OS.ShellOpen("file://"+Uri.EscapeDataString(file));});
-        ButtonAt(box,"Close  [J]",new(524,450),new(120,26),()=>{replayComparisonVisible=false;replayComparisonPanel.Visible=false;});
+        var box = ReplayDialog(out replayComparisonPanel,"REPLAY COMPARISON",new(850,540));
+        replayComparisonText = ReplayReportBody(box,new(24,62),new(802,352));
+        replayComparisonPath = LabelAt(box,"",new(24,423),new(802,40),13);
+        ButtonAt(box,"Copy report",new(24,478),new(180,34),CopyReplayComparison);
+        ButtonAt(box,"Close  [J]",new(648,478),new(178,34),ToggleReplayComparison);
     }
-    // Compares the two newest recordings, writes the report and shows it.
+
     public void CompareNewestReplays()
     {
+        replayComparison = null;
+        replayComparisonPath.Text = "";
         try
         {
-            var directory=new DirectoryInfo(ReplayIO.Directory);
-            var files=(directory.Exists?directory.GetFiles("*.json"):Array.Empty<FileInfo>())
-                .OrderByDescending(file=>file.LastWriteTimeUtc).Take(2).ToArray();
-            if(files.Length<2){lastEvent=Loc.T("Two recordings are needed for a comparison.");return;}
-            var newer=ReplayIO.Load(files[0].FullName);var older=ReplayIO.Load(files[1].FullName);
-            var comparison=ReplayComparison.Build(older,newer,files[1].FullName,files[0].FullName);
-            string path=ReplayComparisonIO.Write(comparison);
-            replayComparison=comparison;
-            replayComparisonText.Text=comparison.Summary();
-            replayComparisonPath.Text=Loc.F("report: {0}",path);
-            replayComparisonVisible=true;replayComparisonPanel.Visible=true;
-            ApplyResponsiveLayout();
-            lastEvent=comparison.OneLine();
-            GD.Print($"REPLAY_COMPARISON path={path} {comparison.OneLine()}");
+            var files = NewestReplayPaths(replayBrowser.Visible ? replayBrowserDirectory : ReplayIO.Directory);
+            if (files.Length < 2) replayComparisonText.Text = Loc.T("Two recordings are needed for a comparison.");
+            else
+            {
+                var report = ReplayComparison.Build(ReplayIO.Load(files[1]),ReplayIO.Load(files[0]),files[1],files[0]);
+                string path = ReplayComparisonIO.Write(report);
+                replayComparison = report;
+                string mix(System.Collections.Generic.Dictionary<string,int> counts) => string.Join("  ",counts.Select(p => $"{p.Key} × {p.Value}"));
+                replayComparisonText.Text = report.Summary() + $"\n\nA   {mix(report.ActionMixA)}\nB   {mix(report.ActionMixB)}\n" +
+                    $"First order   {report.FirstOrderSecondsA:F1}s / {report.FirstOrderSecondsB:F1}s\nLongest gap   {report.LongestGapSecondsA:F1}s / {report.LongestGapSecondsB:F1}s";
+                replayComparisonPath.Text = Loc.F("report: {0}",path);
+            }
         }
-        catch(Exception error){lastEvent=Loc.F("Comparison failed: {0}",error.Message);GD.PrintErr(error);}
+        catch (Exception e) { replayComparisonText.Text = Loc.F("Comparison failed: {0}",e.Message); }
+        replayComparisonVisible = true;
+        PresentReplayDialog(replayComparisonPanel);
     }
+
     private void CopyReplayComparison()
     {
-        if(replayComparison==null){lastEvent=Loc.T("No comparison is open.");return;}
-        DisplayServer.ClipboardSet(replayComparison.Summary());
-        lastEvent=Loc.T("Comparison copied to the clipboard.");
+        if (replayComparison == null) { replayComparisonPath.Text = Loc.T("No comparison is open."); return; }
+        DisplayServer.ClipboardSet(replayComparisonText.Text);
+        replayComparisonPath.Text = lastEvent = Loc.T("Comparison copied to the clipboard.");
     }
+
     private void ToggleReplayComparison()
     {
-        if(replayComparisonVisible){replayComparisonVisible=false;replayComparisonPanel.Visible=false;return;}
-        CompareNewestReplays();
+        if (!replayComparisonVisible) { CompareNewestReplays(); return; }
+        replayComparisonVisible = false;
+        replayComparisonPanel.Hide();
     }
 }

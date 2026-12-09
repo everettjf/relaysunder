@@ -214,7 +214,7 @@
 | [Scripts/Diagnostics/Tests/BlockedAdvanceTests.cs](../../Scripts/Diagnostics/Tests/BlockedAdvanceTests.cs) | 回归验证受阻推进的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/BuildingApproachTests.cs](../../Scripts/Diagnostics/Tests/BuildingApproachTests.cs) | 回归验证建筑接近点的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/BuildingClearanceTests.cs](../../Scripts/Diagnostics/Tests/BuildingClearanceTests.cs) | 回归验证建筑间距的正常路径与边界条件 | Run |
-| [Scripts/Diagnostics/Tests/ChronoFieldTests.cs](../../Scripts/Diagnostics/Tests/ChronoFieldTests.cs) | 回归验证超时空与防护场的正常路径与边界条件 | Fixture、Run |
+| [Scripts/Diagnostics/Tests/ChronoFieldTests.cs](../../Scripts/Diagnostics/Tests/ChronoFieldTests.cs) | 回归验证超时空与防护场的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/CoastalBuildSpaceTests.cs](../../Scripts/Diagnostics/Tests/CoastalBuildSpaceTests.cs) | 回归验证海岸建设空间的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/CombatLayerTests.cs](../../Scripts/Diagnostics/Tests/CombatLayerTests.cs) | 回归验证空地目标层的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/ComponentBoundaryTests.cs](../../Scripts/Diagnostics/Tests/ComponentBoundaryTests.cs) | 回归验证组件依赖边界的正常路径与边界条件 | Run |
@@ -295,7 +295,7 @@
 | [Scripts/Diagnostics/Tests/RelayRecoveryBudgetTests.cs](../../Scripts/Diagnostics/Tests/RelayRecoveryBudgetTests.cs) | 回归验证：通过保留关键经济设施和回收可选建筑筹措中继恢复预算 | Run |
 | [Scripts/Diagnostics/Tests/RepairLinkTests.cs](../../Scripts/Diagnostics/Tests/RepairLinkTests.cs) | 回归验证维修连接的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/RepairStandingOrdersTests.cs](../../Scripts/Diagnostics/Tests/RepairStandingOrdersTests.cs) | 回归验证：为维修单位补充本地支援任务，保留显式移动与维修命令 | Run |
-| [Scripts/Diagnostics/Tests/ReplayDiffTests.cs](../../Scripts/Diagnostics/Tests/ReplayDiffTests.cs) | 回归验证：按哈希采样和输入窗口定位两份录制的首个差异 | Log、Run |
+| [Scripts/Diagnostics/Tests/ReplayDiffTests.cs](../../Scripts/Diagnostics/Tests/ReplayDiffTests.cs) | 回归验证：按哈希采样和输入窗口定位两份录制的首个差异 | Run |
 | [Scripts/Diagnostics/Tests/ReplayFileTests.cs](../../Scripts/Diagnostics/Tests/ReplayFileTests.cs) | 回归验证回放文件的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/ReplayTests.cs](../../Scripts/Diagnostics/Tests/ReplayTests.cs) | 回归验证回放确定性的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/ResourceSetupTests.cs](../../Scripts/Diagnostics/Tests/ResourceSetupTests.cs) | 回归验证初始资源配置的正常路径与边界条件 | Run |
@@ -306,13 +306,13 @@
 | [Scripts/Diagnostics/Tests/SignalSuppressionTests.cs](../../Scripts/Diagnostics/Tests/SignalSuppressionTests.cs) | 回归验证：从已保存支援效果推导压制、共振与武器恢复修正 | Run |
 | [Scripts/Diagnostics/Tests/SkirmishCompareTests.cs](../../Scripts/Diagnostics/Tests/SkirmishCompareTests.cs) | 回归验证：汇总两轮脚本对战的胜负、时间和录制差异 | Run |
 | [Scripts/Diagnostics/Tests/SnapshotIsolationTests.cs](../../Scripts/Diagnostics/Tests/SnapshotIsolationTests.cs) | 回归验证快照隔离的正常路径与边界条件 | Run |
-| [Scripts/Diagnostics/Tests/StrikeAircraftTests.cs](../../Scripts/Diagnostics/Tests/StrikeAircraftTests.cs) | 回归验证攻击机规则的正常路径与边界条件 | Fixture、Run |
-| [Scripts/Diagnostics/Tests/SuperweaponTests.cs](../../Scripts/Diagnostics/Tests/SuperweaponTests.cs) | 回归验证超级武器的正常路径与边界条件 | Fixture、Run |
+| [Scripts/Diagnostics/Tests/StrikeAircraftTests.cs](../../Scripts/Diagnostics/Tests/StrikeAircraftTests.cs) | 回归验证攻击机规则的正常路径与边界条件 | Run、VerifyMission、VerifyPass |
+| [Scripts/Diagnostics/Tests/SuperweaponTests.cs](../../Scripts/Diagnostics/Tests/SuperweaponTests.cs) | 回归验证超级武器的正常路径与边界条件 | PowerTestWorld、Run |
 | [Scripts/Diagnostics/Tests/SwarmProductionTests.cs](../../Scripts/Diagnostics/Tests/SwarmProductionTests.cs) | 回归验证大规模生产的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/Tests.cs](../../Scripts/Diagnostics/Tests/Tests.cs) | 汇集规则回归测试并输出成功数量与失败状态 | Run |
 | [Scripts/Diagnostics/Tests/TrainingScenarioTests.cs](../../Scripts/Diagnostics/Tests/TrainingScenarioTests.cs) | 回归验证训练场景的正常路径与边界条件 | Run |
 | [Scripts/Diagnostics/Tests/UnitPresenceTests.cs](../../Scripts/Diagnostics/Tests/UnitPresenceTests.cs) | 回归验证单位战场表现的正常路径与边界条件 | AuditMatch、Run |
-| [Scripts/Diagnostics/Tests/WarheadTests.cs](../../Scripts/Diagnostics/Tests/WarheadTests.cs) | 回归验证：推进战术弹头飞行、爆炸与辐射区域 | Fixture、Run |
+| [Scripts/Diagnostics/Tests/WarheadTests.cs](../../Scripts/Diagnostics/Tests/WarheadTests.cs) | 回归验证：推进战术弹头飞行、爆炸与辐射区域 | Run |
 
 ## Scripts/Infrastructure
 
@@ -541,7 +541,7 @@
 | [Scripts/Replay/ReplayFileVerifier.cs](../../Scripts/Replay/ReplayFileVerifier.cs) | 从文件驱动回放验证并输出命令行结果 | Run |
 | [Scripts/Replay/ReplayRunner.cs](../../Scripts/Replay/ReplayRunner.cs) | 重建录制世界并按历史协议应用输入，验证确定性 | ValidateVersion、CreateWorld、ApplyEntry、RecordAndVerify |
 | [Scripts/Replay/ReplaySession.cs](../../Scripts/Replay/ReplaySession.cs) | 维护回放游标、跳转、逐步推进和首次哈希分歧 | ReplaySession 构造函数、Step、SeekTo、CheckHashes |
-| [Scripts/Replay/SkirmishCompare.cs](../../Scripts/Replay/SkirmishCompare.cs) | 汇总两轮脚本对战的胜负、时间和录制差异 | Parse、RecordingLog、Recording、Build |
+| [Scripts/Replay/SkirmishCompare.cs](../../Scripts/Replay/SkirmishCompare.cs) | 汇总两轮脚本对战的胜负、时间和录制差异 | Parse、ReadRecording、DescribeInputs、Build |
 
 ## Scripts 根入口
 
@@ -586,7 +586,7 @@
 | [Scripts/Simulation/GroundRecovery.cs](../../Scripts/Simulation/GroundRecovery.cs) | 结束地面单位撤退休整并恢复战斗任务 | FinishGroundRecovery |
 | [Scripts/Simulation/GroundRelayMission.cs](../../Scripts/Simulation/GroundRelayMission.cs) | 给符合条件的部队安排中继站任务和枯竭经济恢复 | ContinueRelayAssault、NeedsRelayMiningRecovery、AssignRelayAssault |
 | [Scripts/Simulation/GroundStandingOrders.cs](../../Scripts/Simulation/GroundStandingOrders.cs) | 为闲置电脑地面单位补充常驻任务，保留显式命令优先级 | TickGroundStandingOrders |
-| [Scripts/Simulation/HierarchicalPath.cs](../../Scripts/Simulation/HierarchicalPath.cs) | 构建分层寻路图、簇入口与阻挡版本缓存 | BuildHierarchicalGraph、HpaEntranceCell、BlockerStamp、StampBlockers |
+| [Scripts/Simulation/HierarchicalPath.cs](../../Scripts/Simulation/HierarchicalPath.cs) | 构建分层寻路图、簇入口与阻挡版本缓存 | FindPathSmart、FindPathHierarchical、PrepareRouteClusters、ExploreCluster |
 | [Scripts/Simulation/HybridAi.cs](../../Scripts/Simulation/HybridAi.cs) | 在外部指挥之间运行本地反应，并释放过期模型待命 | TickHybridAi、ReleaseExpiredModelStandby、RuleOrder |
 | [Scripts/Simulation/Interceptor.cs](../../Scripts/Simulation/Interceptor.cs) | 为拦截机维护本地常驻任务 | TickInterceptorStandingOrder |
 | [Scripts/Simulation/MiningProduction.cs](../../Scripts/Simulation/MiningProduction.cs) | 选择适合新矿车的生产建筑，保留现有玩家任务 | PreferredMiningProducer |
@@ -633,7 +633,7 @@
 | [Scripts/Simulation/SimulationPathfinding.cs](../../Scripts/Simulation/SimulationPathfinding.cs) | 分配寻路预算、排队规划并维护移动路径；放建筑后只重规划穿过新占用格的路线 | Octile、RecordPathWait、PathWaitQuantile、ResetPathPlanning、RepathAroundStructures |
 | [Scripts/Simulation/SnapshotMapping.cs](../../Scripts/Simulation/SnapshotMapping.cs) | 在整个世界与存档之间映射地形、单位、经济和规划状态 | Snapshot、Restore |
 | [Scripts/Simulation/SuperCommands.cs](../../Scripts/Simulation/SuperCommands.cs) | 解析开发超级命令并在世界中执行 | ExecuteSuperCommand |
-| [Scripts/Simulation/SuperweaponPowers.cs](../../Scripts/Simulation/SuperweaponPowers.cs) | 推进超时空移动和防护场的充能、预告与效果 | TickPowerCharge、TickChronoFieldCharges、CastChrono、ChronoMovers |
+| [Scripts/Simulation/SuperweaponPowers.cs](../../Scripts/Simulation/SuperweaponPowers.cs) | 推进超时空移动和防护场的充能、预告与效果 | TickChronoFieldCharges、CastChrono、ChronoMovers、CastField |
 | [Scripts/Simulation/Superweapons.cs](../../Scripts/Simulation/Superweapons.cs) | 推进风暴装置的充能、施放预告和区域打击 | TickStormCharge、CastStorm、TickStorms、StrikeStorm |
 | [Scripts/Simulation/TankTactics.cs](../../Scripts/Simulation/TankTactics.cs) | 按固定单位身份选择坦克绕射和保持射程的移动 | UnitRoleDescription、UnitAbilities、TryOrbitFireStep、TrySkirmishStep |
 | [Scripts/Simulation/Transport.cs](../../Scripts/Simulation/Transport.cs) | 处理步兵登机、离机、降落位置和电脑运输任务 | LoadTransport、UnloadTransport、LandingSpot、TickComputerTransport |

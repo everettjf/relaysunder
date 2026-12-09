@@ -1,80 +1,113 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// ReplayDiffTests.cs — 回归验证：按哈希采样和输入窗口定位两份录制的首个差异。
-// 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
-// 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。
-// 阅读入口：Log、Run。
+// ReplayDiffTests.cs — 定位两段采样时间线的首个分歧，并检查清理录制的范围。
+// 学习顺序：ReplayLog → ReplayDiff → ReplayStorage。
+// 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
-using Godot;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+
 namespace SignalFront;
-// Tick-level comparison of two recordings, and the pruning that keeps their directories bounded.
+
 public static class ReplayDiffTests
 {
-    private static ReplayLog Log(params (int Tick,ulong Hash)[] samples)
-        =>new ReplayLog{MapIndex=0,PlayerFaction=(int)Faction.Bastion,EnemyFaction=(int)Faction.Veil,
-            Entries=new List<ReplayEntry>{new(30,1,"move",-1,2,2,"fixture",false),new(90,1,"hold",-1,2,2,"fixture",false),new(150,1,"move",-1,3,3,"fixture",false)},
-            Hashes=samples.ToList()};
-    /// <summary>回归验证：按哈希采样和输入窗口定位两份录制的首个差异；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
-    public static void Run(Action<bool,string> check)
+    public static void Run(Action<bool, string> check)
     {
-        var first=Log((30,1),(60,2),(90,3),(120,4));
-        var same=Log((30,1),(60,2),(90,3),(120,4));
-        var later=Log((30,1),(60,2),(90,9),(120,4));
-        var identical=ReplayDiff.Build(first,same);
-        check(identical.FirstDifferentTick<0&&identical.Identical&&identical.IdenticalSamples==4,
-            "replay diff: identical recordings report every sample identical ("+identical.Summary()+")");
-        var difference=ReplayDiff.Build(first,later);
-        check(difference.FirstDifferentTick==90&&difference.IdenticalSamples==2&&difference.HashA=="0000000000000003"&&difference.HashB=="0000000000000009",
-            "replay diff: the first differing sample is named with both hashes ("+difference.Summary()+")");
-        check(difference.OrdersA.Count>0&&difference.OrdersA.Any(line=>line.Contains("before"))&&difference.OrdersA.Any(line=>line.Contains("after")),
-            "replay diff: the divergent moment is shown with the orders around it on both sides");
-        var shorter=Log((30,1),(60,2));
-        var lengthDifference=ReplayDiff.Build(first,shorter);
-        check(lengthDifference.LengthDiffer,"replay diff: recordings of different lengths are reported as such");
-        string report=ReplayDiffIO.Write(difference);
-        var reloaded=ReplayDiffIO.Load(report);
-        check(reloaded.FirstDifferentTick==difference.FirstDifferentTick&&reloaded.Summary()==difference.Summary(),
-            "replay diff: the report is written and read back with the same first difference");
-        try{File.Delete(report);}catch(Exception){}
-
-        // Pruning keeps the newest files and can stay under a size budget.
-        string directory=Path.Combine(ProjectSettings.GlobalizePath("user://"),"prune-fixture");
-        Directory.CreateDirectory(directory);
-        for(int index=0;index<6;index++)
+        ReplayLog Recording(string action)
         {
-            string path=Path.Combine(directory,$"file-{index}.json");
-            File.WriteAllText(path,new string('x',1000+index));
-            File.SetLastWriteTimeUtc(path,DateTime.UtcNow.AddMinutes(-index));
+            var log = new ReplayLog();
+            log.Hashes.AddRange([(30, 7UL), (60, 29UL), (90, 41UL), (120, 55UL)]);
+            log.Entries.Add(new(87, 9, action, -1, 3, 4, "near split", false));
+            return log;
         }
-        var kept=ReplayStorage.Prune(directory,keepNewest:3);
-        check(kept.Deleted==3&&Directory.GetFiles(directory).Length==3&&kept.FreedBytes>0,
-            $"replay storage: pruning keeps the newest files and reports what it freed ({ReplayStorage.Describe(kept)})");
-        // A preview reports what a cleanup would remove and removes nothing.
-        var preview=ReplayStorage.Preview(directory,keepNewest:2);
-        check(preview.Deleted>0&&preview.FreedBytes>0&&Directory.GetFiles(directory).Length>2,
-            $"replay storage: a preview reports what a cleanup would remove without deleting ({ReplayStorage.Describe(preview)})");
-        var budgetPreview=ReplayStorage.Preview(directory,maxBytes:1500);
-        var budget=ReplayStorage.Prune(directory,maxBytes:1500);
-        check(budgetPreview==budget,
-            "replay storage: a size-budget preview agrees with the completed cleanup");
-        check(budget.Deleted>0&&budget.RemainingBytes<=1500,
-            $"replay storage: pruning respects a size budget ({ReplayStorage.Describe(budget)})");
-        // The retention policy is read from a config file, so it can be changed without a rebuild.
-        var previous=ReplayStorage.LoadPolicy();
-        ReplayStorage.SavePolicy(new ReplayStorage.Policy(7,3,64*1048576L,9));
-        var loaded=ReplayStorage.LoadPolicy();
-        check(loaded.KeepReplays==7&&loaded.KeepSidecars==3&&loaded.MaxBytes==64*1048576L&&loaded.KeepBenchmark==9,
-            "replay storage: the retention policy round-trips through its config file ("+ReplayStorage.Describe(loaded)+")");
-        ReplayStorage.SavePolicy(previous);
-        check(ReplayStorage.LoadPolicy().KeepReplays==previous.KeepReplays,
-            "replay storage: restoring the policy writes it back unchanged");
-        var (usageFiles,usageBytes)=ReplayStorage.Usage(directory);
-        check(usageFiles>0&&usageBytes>0,"replay storage: usage reports the file count and size of a folder");
-        foreach(var path in Directory.GetFiles(directory))try{File.Delete(path);}catch(Exception){}
-        try{Directory.Delete(directory);}catch(Exception){}
+
+        var left = Recording("move");
+        var right = Recording("guard");
+        var equal = ReplayDiff.Build(left, right);
+        check(equal.Identical && equal.FirstDifferentTick < 0 && equal.IdenticalSamples == 4,
+            "identical sampled worlds compare equal across different input streams");
+        right.Hashes[2] = (90, 61);
+        var diff = ReplayDiff.Build(left, right, "west", "east");
+        check(!diff.Identical && diff.FirstDifferentTick == 90 && diff.LastIdenticalTick == 60 && diff.IdenticalSamples == 2,
+            "difference begins at the first changed sample even if later samples agree");
+        check(Convert.ToUInt64(diff.HashA, 16) == 41 && Convert.ToUInt64(diff.HashB, 16) == 61,
+            "report retains each side's hash at the split");
+        check(diff.OrdersA.Any(s => s.Contains("move")) && diff.OrdersB.Any(s => s.Contains("guard")),
+            "divergence contains the two independent command histories");
+        string report = ReplayDiffIO.Write(diff);
+        try
+        {
+            var stored = ReplayDiffIO.Load(report);
+            check(stored.PathA == "west" && stored.PathB == "east" && stored.FirstDifferentTick == 90
+                && stored.OrdersA.SequenceEqual(diff.OrdersA), "saved difference report identifies the same input pair and order window");
+        }
+        finally { File.Delete(report); }
+        right.Hashes.RemoveRange(2, 2);
+        var shortRun = ReplayDiff.Build(left, right);
+        check(shortRun.LengthDiffer && shortRun.IdenticalSamples == 2 && shortRun.SamplesA == 4 && shortRun.SamplesB == 2 && shortRun.LastIdenticalTick == 60,
+            "unequal streams retain both sample counts and the last common boundary");
+
+        CheckFolderOwnership(check);
+        var before = ReplayStorage.LoadPolicy();
+        try
+        {
+            var settings = new ReplayStorage.Policy(13, 7, 32L * 1024 * 1024, 19);
+            ReplayStorage.SavePolicy(settings);
+            check(ReplayStorage.LoadPolicy() == settings, "retention settings persist each independent limit");
+        }
+        finally { ReplayStorage.SavePolicy(before); }
+        check(ReplayStorage.LoadPolicy() == before, "original retention settings restore exactly");
+
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            string FileAt(int n) => Path.Combine(directory.FullName, $"recording-{n}.json");
+            for (int n = 0; n < 4; n++)
+            {
+                File.WriteAllBytes(FileAt(n), new byte[12]);
+                File.SetLastWriteTimeUtc(FileAt(n), DateTime.UnixEpoch.AddDays(n + 1));
+            }
+            // Sidecar directories count toward total usage. Keep their test separate from retention.
+            string nested = Path.Combine(directory.CreateSubdirectory("reports").FullName, "notes.txt");
+            File.WriteAllText(nested, "sidecar!");
+            var usage = ReplayStorage.Usage(directory.FullName);
+            check(usage.Files == 5 && usage.Bytes == 56, "recording folder usage includes nested reports and their bytes");
+            File.Delete(nested);
+            var countLimit = ReplayStorage.Preview(directory.FullName, 3);
+            check(countLimit.Deleted == 1 && countLimit.FreedBytes == 12, "a count limit keeps exactly the newest three files");
+            var estimate = ReplayStorage.Preview(directory.FullName, 0, 24);
+            check(estimate.Deleted == 2 && estimate.FreedBytes == 24 && File.Exists(FileAt(0)), "size-budget preview accounts for the excess bytes without deleting");
+            var actual = ReplayStorage.Prune(directory.FullName, 0, 24);
+            check(actual == estimate && !File.Exists(FileAt(0)) && !File.Exists(FileAt(1))
+                && File.Exists(FileAt(2)) && File.Exists(FileAt(3)), "retention removes exactly the oldest matching recordings");
+        }
+        finally { directory.Delete(true); }
+    }
+
+    private static void CheckFolderOwnership(Action<bool, string> check)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            string older = Path.Combine(root.FullName, "older.json");
+            string newer = Path.Combine(root.FullName, "newer.json");
+            string sidecar = Path.Combine(root.CreateSubdirectory("diffs").FullName, "diff.json");
+            File.WriteAllBytes(older, new byte[10]);
+            File.WriteAllBytes(newer, new byte[20]);
+            File.WriteAllBytes(sidecar, new byte[30]);
+            File.SetLastWriteTimeUtc(older, DateTime.UnixEpoch.AddDays(1));
+            File.SetLastWriteTimeUtc(newer, DateTime.UnixEpoch.AddDays(2));
+            File.SetLastWriteTimeUtc(sidecar, DateTime.UnixEpoch.AddDays(3));
+            var policy = new ReplayStorage.Policy(1, 4, 0);
+            var preview = ReplayStorage.UserFolders(policy, false, root.FullName);
+            check(preview.Deleted == 1 && preview.FreedBytes == 10 && preview.RemainingBytes == 50
+                && File.Exists(older) && File.Exists(newer) && File.Exists(sidecar),
+                "user-folder preview counts each recording and report exactly once and leaves them on disk");
+            var actual = ReplayStorage.UserFolders(policy, true, root.FullName);
+            check(actual == preview && !File.Exists(older) && File.Exists(newer) && File.Exists(sidecar),
+                "the root recording limit removes its older recording and preserves the independently retained diff");
+        }
+        finally { root.Delete(true); }
     }
 }

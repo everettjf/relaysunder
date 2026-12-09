@@ -5,74 +5,64 @@
 // 阅读入口：Summary、Build、Window。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
-using Godot;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
+
 namespace SignalFront;
-// Two recordings of the same match (the same map and factions, from two builds or two model settings) are
-// directly comparable tick by tick: the hash samples say whether the matches were identical and, if not, from
-// which sample they differed. This is the "when did the change start to matter" answer that a winner/timing
-// table cannot give.
+
+/// <summary>A comparison of stored samples. Input digest verification is independent of this comparison.</summary>
 public sealed class ReplayDiff
 {
-    public string GeneratedUtc="";
-    public string PathA="",PathB="";
-    public string MapA="",MapB="";
-    public string FactionsA="",FactionsB="";
-    public string ModelA="",ModelB="";
-    public int SamplesA,SamplesB,SamplesCompared,IdenticalSamples;
-    public bool Identical;
-    public int LastIdenticalTick,FirstDifferentTick=-1;
-    public string HashA="",HashB="";
-    public bool LengthDiffer;
-    public int LongerTicks;
-    public List<string> OrdersA=new(),OrdersB=new();
+    public string GeneratedUtc = "", PathA = "", PathB = "", MapA = "", MapB = "";
+    public string FactionsA = "", FactionsB = "", ModelA = "", ModelB = "";
+    public int SamplesA, SamplesB, SamplesCompared, IdenticalSamples;
+    public bool Identical, LengthDiffer;
+    public int LastIdenticalTick, FirstDifferentTick = -1, LongerTicks;
+    public string HashA = "", HashB = "";
+    public List<string> OrdersA = [], OrdersB = [];
+
     public string Summary()
     {
-        if(Identical)return $"identical for {IdenticalSamples} samples ({ReplayComparison.Time(LastIdenticalTick)})";
-        if(LengthDiffer&&FirstDifferentTick<0)return $"no sample ticks in common; lengths {ReplayComparison.Time(SamplesA==0?0:0)} A={SamplesA} B={SamplesB}";
-        return $"first difference at {ReplayComparison.Time(FirstDifferentTick)} after {IdenticalSamples} identical samples (A {HashA} vs B {HashB})";
+        if (FirstDifferentTick >= 0)
+            return $"first difference at {ReplayComparison.Time(FirstDifferentTick)} after {IdenticalSamples} identical samples (A {HashA} vs B {HashB})";
+        if (Identical)
+            return $"identical for {IdenticalSamples} samples ({ReplayComparison.Time(LastIdenticalTick)})";
+        return $"no sample ticks in common; lengths {ReplayComparison.Time(LongerTicks)} A={SamplesA} B={SamplesB}";
     }
-    public static ReplayDiff Build(ReplayLog a,ReplayLog b,string pathA="",string pathB="")
+
+    public static ReplayDiff Build(ReplayLog a, ReplayLog b, string pathA = "", string pathB = "")
     {
-        var diff=new ReplayDiff
-        {
-            GeneratedUtc=DateTime.UtcNow.ToString("O"),PathA=pathA,PathB=pathB,
-            MapA=ReplayComparison.MapNameOf(a),MapB=ReplayComparison.MapNameOf(b),
-            FactionsA=$"{(Faction)a.PlayerFaction} vs {(Faction)a.EnemyFaction}",FactionsB=$"{(Faction)b.PlayerFaction} vs {(Faction)b.EnemyFaction}",
-            ModelA=a.Model.Length==0?"(unknown)":a.Model,ModelB=b.Model.Length==0?"(unknown)":b.Model,
-            SamplesA=a.Hashes.Count,SamplesB=b.Hashes.Count,
+        var result = new ReplayDiff {
+            GeneratedUtc = DateTime.UtcNow.ToString("O"), PathA = pathA, PathB = pathB,
+            MapA = ReplayComparison.MapNameOf(a), MapB = ReplayComparison.MapNameOf(b),
+            FactionsA = ReplayComparison.Factions(a), FactionsB = ReplayComparison.Factions(b),
+            ModelA = ReplayComparison.ModelName(a), ModelB = ReplayComparison.ModelName(b),
+            SamplesA = a.Hashes.Count, SamplesB = b.Hashes.Count, LengthDiffer = a.Hashes.Count != b.Hashes.Count
         };
-        // Compare sample by sample, matching on the tick: a recording that stopped earlier simply runs out.
-        int index=0;
-        while(index<a.Hashes.Count&&index<b.Hashes.Count)
+        foreach (var (left,right) in a.Hashes.Zip(b.Hashes))
         {
-            var left=a.Hashes[index];var right=b.Hashes[index];
-            if(left.Tick!=right.Tick){diff.LengthDiffer=true;break;}
-            diff.SamplesCompared++;
-            if(left.Hash!=right.Hash)
+            if (left.Tick != right.Tick) { result.LengthDiffer = true; break; }
+            result.SamplesCompared++;
+            if (left.Hash == right.Hash)
             {
-                diff.FirstDifferentTick=left.Tick;diff.HashA=left.Hash.ToString("x16");diff.HashB=right.Hash.ToString("x16");
-                break;
+                result.IdenticalSamples++;
+                result.LastIdenticalTick = left.Tick;
+                continue;
             }
-            diff.IdenticalSamples++;diff.LastIdenticalTick=left.Tick;
-            index++;
+            result.FirstDifferentTick = left.Tick;
+            result.HashA = left.Hash.ToString("x16");
+            result.HashB = right.Hash.ToString("x16");
+            result.OrdersA = Window(a,left.Tick);
+            result.OrdersB = Window(b,left.Tick);
+            break;
         }
-        diff.Identical=diff.FirstDifferentTick<0&&!diff.LengthDiffer&&diff.SamplesA==diff.SamplesB;
-        if(diff.SamplesA!=diff.SamplesB)diff.LengthDiffer=true;
-        if(diff.FirstDifferentTick>=0)
-        {
-            int tick=diff.FirstDifferentTick;
-            diff.OrdersA=Window(a,tick);diff.OrdersB=Window(b,tick);
-        }
-        return diff;
+        result.Identical = !result.LengthDiffer && result.IdenticalSamples == result.SamplesA;
+        return result;
     }
-    // The orders just before and after a tick, so the divergent moment has context on both sides.
-    private static List<string> Window(ReplayLog log,int tick)
-        =>log.Entries.Where(entry=>Math.Abs(entry.Tick-tick)<=8*30)
-            .Select(entry=>$"{ReplayComparison.Time(entry.Tick)} {(entry.Tick<=tick?"before":"after ")} {entry.Action} unit {entry.UnitId} -> ({entry.GoalX:F0},{entry.GoalY:F0})")
+
+    private static List<string> Window(ReplayLog log, int tick) =>
+        log.Entries.Where(order => Math.Abs((long)order.Tick - tick) <= 8 * 30)
+            .Select(e => $"{ReplayComparison.Time(e.Tick)} {(e.Tick <= tick ? "before" : "after ")} {e.Action} unit {e.UnitId} -> ({e.GoalX:F0},{e.GoalY:F0})")
             .ToList();
 }

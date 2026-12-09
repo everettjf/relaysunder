@@ -1,134 +1,174 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
-// Superweapons.cs — 推进风暴装置的充能、施放预告和区域打击。
-// 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
-// 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
-// 阅读入口：TickStormCharge、CastStorm、TickStorms、StrikeStorm。
-// 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
-
+// Superweapons.cs — manages charge ownership, strike warnings and lightning pulses.
+// Read EconomyModels and docs/SUPERWEAPONS.md before the three power-rule files.
+// Casts receive world coordinates on the simulation thread and record accepted input.
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+
 namespace SignalFront;
-// The first superweapon: a Storm Conduit charges for five minutes, then its owner marks an area. The strike
-// telegraphs itself for three seconds - a ring on the ground and a beam climbing from the conduit - and then
-// hammers the marked area for six seconds: ground units and buildings take damage, power in the area is
-// knocked out, and aircraft fly through it untouched. It is interrupted by destroying the conduit or by
-// cutting its power, and the charge only advances while the conduit is powered, so a blackout is a real
-// counter rather than a pause. Everything here is deterministic: no random numbers, so replays agree.
-public sealed record StormStrike(int Team,int Caster,Vector2 Target,float Activates,float Ends,float NextPulse,int Pulses);
-// 本分文件负责：推进风暴装置的充能、施放预告和区域打击；与同名 partial 类型共享状态。
+
+public sealed record StormStrike(int Team, int Caster, Vector2 Target, float Activates,
+    float Ends, float NextPulse, int Pulses);
+
 public sealed partial class Simulation
 {
-    public const float StormChargeSeconds=300f,StormBuildUp=3f,StormDuration=6f,StormPulseInterval=1.5f;
-    public const float StormRadius=6f,StormUnitDamage=120f,StormBuildingDamage=60f,StormBlackout=8f;
-    public readonly System.Collections.Generic.List<StormStrike> Storms=new();
-    public Unit? StormConduit(int team)=>Units.FirstOrDefault(u=>u.Team==team&&u.Alive&&u.Kind==Kind.StormConduit);
-    public Unit? PoweredStormConduit(int team)=>Units.FirstOrDefault(u=>u.Team==team&&u.Alive&&u.Kind==Kind.StormConduit
-        &&u.Ready&&u.DisabledUntil<=Time);
-    public float StormCharge(int team)=>Teams[team].StormCharge;
-    public bool StormReady(int team)=>Teams[team].StormCharge>=StormChargeSeconds&&PoweredStormConduit(team)!=null&&Efficiency(team)>=1;
-    // The charge belongs to the building: losing it, or building a replacement, starts the timer again.
+    public const float StormChargeSeconds = 300, StormBuildUp = 3, StormDuration = 6, StormPulseInterval = 1.5f;
+    public const float StormRadius = 6, StormUnitDamage = 120, StormBuildingDamage = 60, StormBlackout = 8;
+    public readonly List<StormStrike> Storms = new();
+
+    private Unit? PowerBuilding(int team, Kind kind, bool operational = false)
+    {
+        foreach (var unit in Units)
+            if (unit.Team == team && unit.Kind == kind && unit.Alive &&
+                (!operational || OperationalPower(unit) != null))
+                return unit;
+        return null;
+    }
+
+    private Unit? OperationalPower(Unit? building) =>
+        building is { Ready: true } && building.DisabledUntil <= Time ? building : null;
+
+    public Unit? StormConduit(int team) => PowerBuilding(team, Kind.StormConduit);
+    public Unit? PoweredStormConduit(int team) => PowerBuilding(team, Kind.StormConduit, true);
+    public float StormCharge(int team) => Teams[team].StormCharge;
+    public bool StormReady(int team) => StormCharge(team) >= StormChargeSeconds &&
+        PoweredStormConduit(team) != null && Efficiency(team) >= 1;
+
     private void TickStormCharge(float dt)
     {
-        for(int team=0;team<Teams.Length;team++)
+        for (int team = 0; team < Teams.Length; team++)
         {
-            var conduit=PoweredStormConduit(team);
-            if(conduit==null){Teams[team].StormCharge=0;Teams[team].StormConduit=-1;Teams[team].StormChargedAt=-1;continue;}
-            if(Teams[team].StormConduit!=conduit.Id)
-            {
-                Teams[team].StormConduit=conduit.Id;Teams[team].StormCharge=0;Teams[team].StormChargedAt=-1;
-            }
-            // Lost power pauses the charge instead of losing it: the counter is a timed strike, not a rebuild.
-            if(Efficiency(team)<1)continue;
-            if(Teams[team].StormCharge>=StormChargeSeconds)continue;
-            Teams[team].StormCharge=MathF.Min(StormChargeSeconds,Teams[team].StormCharge+dt);
-            if(Teams[team].StormCharge>=StormChargeSeconds)Teams[team].StormChargedAt=Time;
+            var e = Teams[team];
+            TickPowerCharge(dt, team, PoweredStormConduit(team), ref e.StormCharge,
+                ref e.StormConduit, ref e.StormChargedAt, StormChargeSeconds);
         }
     }
-    public bool CastStorm(int team,Vector2 target,out string message)
+
+    // Owning structure ID survives saves. A replacement starts a fresh cycle even if the
+    // old building was lost and the new one completed between two charge updates.
+    private void TickPowerCharge(float dt, int team, Unit? building, ref float charge,
+        ref int owner, ref float chargedAt, float fullSeconds)
     {
-        var conduit=PoweredStormConduit(team);
-        if(Finished||conduit==null){message=GameText.T("Requires an operational storm conduit.");return false;}
-        if(Efficiency(team)<1){message=GameText.T("Restore full power before calling the storm.");return false;}
-        if(Teams[team].StormCharge<StormChargeSeconds)
+        int current = building?.Id ?? -1;
+        if (owner != current || building == null && charge != 0)
         {
-            message=GameText.F("Storm charge {0}% / ready in {1}s.",Math.Floor(Teams[team].StormCharge/StormChargeSeconds*100),
-                Math.Ceiling(StormChargeSeconds-Teams[team].StormCharge));
-            return false;
+            owner = current;
+            charge = 0;
+            chargedAt = -1;
         }
-        if(!VisiblePowerGround(team,target)){message=GameText.T("Storm target must be visible terrain.");return false;}
-        Teams[team].StormCharge=0;Teams[team].StormChargedAt=-1;
-        Storms.Add(new(team,conduit.Id,target,Time+StormBuildUp,Time+StormBuildUp+StormDuration,Time+StormBuildUp,0));
-        // The exact target is recorded so a replay reproduces the same strike, not a neighbouring tile.
-        if(Recording)Replay.Add(new ReplayEntry(TickIndex,team,"storm:0",conduit.Id,target.X,target.Y,"Storm",false));
-        message=GameText.T("Storm called. The marked area is struck for six seconds.");
-        // The defender is told even when the target is outside their vision: a superweapon must never be a
-        // surprise, only a problem to answer.
-        Notice=team==LocalHumanOwner?message:GameText.T("Enemy lightning storm called.");
+        if (charge >= fullSeconds || OperationalPower(building) == null || Efficiency(team) < 1)
+            return;
+        charge = Math.Min(fullSeconds, charge + dt);
+        if (charge == fullSeconds) chargedAt = Time;
+    }
+
+    private string? PowerRefusal(int team, Unit? caster, Vector2 target, float charge, float maximum,
+        string needsBuilding, string needsPower, string charging, string invalidTarget)
+    {
+        if (Finished || caster == null) return GameText.T(needsBuilding);
+        if (Efficiency(team) < 1) return GameText.T(needsPower);
+        if (charge < maximum)
+            return GameText.F(charging, Math.Floor(charge * 100 / maximum), Math.Ceiling(maximum - charge));
+        return VisiblePowerGround(team, target) ? null : GameText.T(invalidTarget);
+    }
+
+    private void RecordPower(Unit source, Vector2 target, string action, string reason)
+    {
+        if (Recording)
+            Replay.Add(new(TickIndex, source.Team, action, source.Id, target.X, target.Y, reason, false));
+    }
+
+    public bool CastStorm(int team, Vector2 target, out string message)
+    {
+        var source = PoweredStormConduit(team);
+        var e = Teams[team];
+        var refusal = PowerRefusal(team, source, target, e.StormCharge, StormChargeSeconds,
+            "Requires an operational storm conduit.", "Restore full power before calling the storm.",
+            "Storm charge {0}% / ready in {1}s.", "Storm target must be visible terrain.");
+        if (refusal != null) { message = refusal; return false; }
+
+        float first = Time + StormBuildUp;
+        Storms.Add(new(team, source!.Id, target, first, first + StormDuration, first, 0));
+        e.StormCharge = 0;
+        e.StormChargedAt = -1;
+        RecordPower(source, target, "storm:0", "Storm");
+        message = GameText.T("Storm called. The marked area is struck for six seconds.");
+        Notice = team == LocalHumanOwner ? message : GameText.T("Enemy lightning storm called.");
         return true;
     }
+
     private void TickStorms()
     {
-        foreach(var storm in Storms.ToArray())
+        for (int i = 0; i < Storms.Count;)
         {
-            var caster=Get(storm.Caster);
-            if(caster==null||!caster.Alive)
+            var storm = Storms[i];
+            if (Get(storm.Caster) == null || Time >= storm.Ends)
             {
-                Storms.Remove(storm);
-                if(storm.Team==LocalHumanOwner)Notice=GameText.T("Storm interrupted: the conduit was destroyed.");
+                if (Get(storm.Caster) == null) Notice = GameText.T("Storm interrupted: the conduit was destroyed.");
+                Storms.RemoveAt(i);
                 continue;
             }
-            if(Time>storm.Ends){Storms.Remove(storm);continue;}
-            if(Time<storm.Activates||Time<storm.NextPulse)continue;
-            int at=Storms.IndexOf(storm);
-            Storms[at]=storm with{Pulses=storm.Pulses+1,NextPulse=Time+StormPulseInterval};
-            StrikeStorm(Storms[at]);
+            if (Time >= storm.NextPulse)
+            {
+                StrikeStorm(storm);
+                Storms[i] = storm with { Pulses = storm.Pulses + 1, NextPulse = storm.NextPulse + StormPulseInterval };
+            }
+            i++;
         }
     }
-    // One pulse: ground units and buildings inside the radius, aircraft untouched, power knocked out. The
-    // impact point walks around the marker by pulse index so the strikes read as a storm rather than a blob.
+
     private void StrikeStorm(StormStrike storm)
     {
-        var impact=storm.Target+Vector2.FromAngle(storm.Pulses*2.399f)*StormRadius*.45f;
-        // Only the caster's enemies are struck: a superweapon that killed its own army would be a trap.
-        foreach(var unit in Units.Where(u=>u.Alive&&AreHostile(u.Team,storm.Team)&&!u.Airborne&&u.Position.DistanceTo(storm.Target)<=StormRadius).ToArray())
+        // Keep the combat cue aligned with the renderer's deterministic pulse marker.
+        var endpoint = storm.Target + Vector2.FromAngle((storm.Pulses + 1) * 2.399f) * (StormRadius * .45f);
+        Shots.Add(new(endpoint + Vector2.Up * 140, endpoint, false, Time, FromAir: true,
+            SourceKind: Kind.StormConduit));
+        foreach (var unit in Units)
         {
-            if(unit.Building)
-            {
-                if(unit.Kind==Kind.PowerPlant)unit.DisabledUntil=Math.Max(unit.DisabledUntil,Time+StormBlackout);
-                ApplyDamage(unit,StormBuildingDamage,storm.Team);
-            }
-            else ApplyDamage(unit,StormUnitDamage,storm.Team);
+            if (!unit.Alive || unit.Airborne || !AreHostile(storm.Team, unit.Team) ||
+                unit.Position.DistanceSquaredTo(storm.Target) > StormRadius * StormRadius) continue;
+            ApplyDamage(unit, unit.Building ? StormBuildingDamage : StormUnitDamage, storm.Team);
+            if (unit.Kind == Kind.PowerPlant) unit.DisabledUntil = Math.Max(unit.DisabledUntil, Time + StormBlackout);
         }
-        DamageOfficesByPower(storm.Target,StormRadius,storm.Team,warhead:false);
-        Shots.Add(new(impact+new Vector2(0,-140),impact,false,Time,true,false,false,false,Kind.StormConduit));
-        if(Shots.Count>64)Shots.RemoveAt(0);
+        DamageOfficesByPower(storm.Target, StormRadius, storm.Team, false);
     }
-    // The computer fires when the storm is charged and a visible cluster is worth it, with a short delay after
-    // the charge completes so the defender sees a readiness window before the telegraph starts.
-    internal Vector2? ComputerStormTarget(int team)
+
+    private Vector2? BestStrikeCluster(int team, float radius, int minimum, bool includeAir)
     {
-        if(Finished||!StormReady(team)||Teams[team].StormChargedAt<0||Time<Teams[team].StormChargedAt+5)return null;
-        var visible=Units.Where(u=>u.Alive&&AreHostile(u.Team,team)&&!u.Airborne&&CanSee(team,u)).ToArray();
-        if(visible.Length==0)return null;
-        Vector2? best=null;float bestScore=0;
-        foreach(var candidate in visible)
+        var seen = Units.Where(u => u.Alive && (includeAir || !u.Airborne) &&
+            AreHostile(team, u.Team) && CanSee(team, u)).ToArray();
+        Vector2? result = null;
+        float best = 0;
+        foreach (var center in seen)
         {
-            float score=visible.Count(u=>u.Position.DistanceTo(candidate.Position)<=StormRadius)
-                +(candidate.Building&&candidate.Kind!=Kind.Wall?2:0)+(candidate.Kind==Kind.Base?3:0);
-            if(score>bestScore){bestScore=score;best=candidate.Position;}
+            if (!Terrain(Cell(center.Position))) continue;
+            // The centre's strategic value is counted once. Neighboring structures still
+            // contribute a single body apiece when comparing two potential strike points.
+            int score = center.Kind == Kind.Base ? (includeAir ? 7 : 5)
+                : center.Building && center.Kind != Kind.Wall ? (includeAir ? 3 : 2) : 0;
+            foreach (var unit in seen)
+                if (unit.Position.DistanceSquaredTo(center.Position) <= radius * radius)
+                    score++;
+            if (score < minimum || score <= best) continue;
+            result = center.Position;
+            best = score;
         }
-        // Three units, or a building plus one defender, is worth a five-minute charge.
-        return bestScore>=3?best:null;
+        return result;
     }
-    // Exposed for the rule suite and the audit: the director calls this on its own cadence during a match.
-    internal void TickComputerStormForTest()=>TickComputerStorm();
-    internal void TickStormChargeForTest(float dt)=>TickStormCharge(dt);
-    private void TickComputerStorm(int team=1)
+
+    private bool PowerDelayElapsed(float chargedAt) => chargedAt >= 0 && Time >= chargedAt + 5;
+
+    internal Vector2? ComputerStormTarget(int team) =>
+        Finished || !StormReady(team) || !PowerDelayElapsed(Teams[team].StormChargedAt)
+            ? null : BestStrikeCluster(team, StormRadius, 3, false);
+
+    private void TickComputerStorm(int team = 1)
     {
-        // The storm is Bastion technology; a Veil computer never has the conduit to charge.
-        if(Teams[team].Faction!=Faction.Bastion)return;
-        if(ComputerStormTarget(team) is not { } target)return;
-        CastStorm(team,target,out _);
+        if (Teams[team].Faction == Faction.Bastion && ComputerStormTarget(team) is { } target) CastStorm(team, target, out _);
     }
+
+    internal void TickComputerStormForTest() => TickComputerStorm();
+    internal void TickStormChargeForTest(float dt) => TickStormCharge(dt);
 }
