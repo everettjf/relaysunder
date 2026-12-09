@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 // ResizeLayoutAudit.cs — 验证窗口缩放后的布局边界。
 // 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
 // 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。

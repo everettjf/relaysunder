@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 // HierarchicalPathTests.cs — 回归验证：构建分层寻路图、簇入口与阻挡版本缓存。
 // 学习顺序：tests/README.md → Scripts/Diagnostics/Tests/Tests.cs → 当前套件。
 // 使用方式：从自检入口运行；先读场景构造，再读动作和断言；失败时保留具体场景与规则版本。

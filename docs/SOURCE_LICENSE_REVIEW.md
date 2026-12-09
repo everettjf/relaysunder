@@ -2,7 +2,18 @@
 
 This report records repository evidence. It does not clear the source for distribution or change any license notice.
 
-## Current priority — owner decision
+## Historical notice restoration, 2026-12-08
+
+The 33 current files carry the original notice lines from the retained
+[history table](playtests/license-header-history.json). Each historical filename
+has one counterpart in the current source tree. The table supplies the exact
+text because the original introduction commits are unavailable in this checkout.
+The line in `ReplayDiagnosticsPanel.cs` retains the historical spelling
+`GNU-3.0-or-later`. The other 32 read `GPL-3.0-or-later`. All 33 refer to
+`LICENSE`, which was absent at introduction. File provenance and public
+distribution clearance remain open.
+
+## Earlier priority — owner decision
 
 The owner requested that provenance investigation be paused and development continue as closed source, with open sourcing reconsidered later if needed. Keep existing notices and this unresolved record; do not treat the priority decision as a finding about code origin. Resume review when preparing public distribution or reconsidering the project license. This investigation is not a gate for ongoing local development and playtesting.
 
@@ -154,9 +165,8 @@ so the questions are specific rather than general:
   is an import, the notice stands where the licence requires it, and the file needs attribution or a
   replacement.
 
-Until that is answered, the position is the one already recorded: the notices were removed by owner
-decision on 2026-09-16 as a policy matter, the tree states the closed-source policy in its root `LICENSE`,
-and **public distribution clearance remains open**. Nothing enforces that mechanically: the release sweep
+The September removal and December restoration are both documented above. The root `LICENSE`
+records the project-wide policy, and **public distribution clearance remains open**. The release sweep
 carried a check for the root `LICENSE`, for a foreign notice reappearing and for the survival of this record,
 and the owner had it removed on 2026-09-16. Keeping the policy in place is therefore a discipline rather
 than a gate.

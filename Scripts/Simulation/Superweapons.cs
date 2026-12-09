@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 // Superweapons.cs — 推进风暴装置的充能、施放预告和区域打击。
 // 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
 // 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。

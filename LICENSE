@@ -11,8 +11,10 @@ A per-file ownership claim is deliberately NOT made over the source files whose
 origin is still under review. The project's own review records that 33 files
 carried a conflicting GPL notice until 2026-09-16, that every one of them first
 appeared with that notice already present, and that no evidence has been produced
-showing the notices were inserted in error. Removing them was an owner decision
-about project policy, not a finding about where the code came from.
+showing the notices were inserted in error. On 2026-12-08 the historical notices
+were restored verbatim on the corresponding source files. Their original
+"see LICENSE" text predates this root notice. Applicable third-party rights
+in those files take precedence over the project-wide terms above.
 
 Those files, the commits that introduced their notices, and the upstream screen
 are recorded in `docs/SOURCE_LICENSE_REVIEW.md` and the retained history table

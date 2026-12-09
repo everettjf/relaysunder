@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 // ReplayStorage.cs — 预览并执行回放及诊断文件的显式保留策略。
 // 学习顺序：对应的 Core 数据契约 → 当前文件 → Application 或 Presentation 的组合调用点。
 // 使用方式：在边界处理输入、异常和资源释放；调用前确认文件路径、服务地址与取消令牌的来源。
