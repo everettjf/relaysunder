@@ -31,6 +31,10 @@ public sealed partial class Simulation
     public readonly Dictionary<int,int> SignalFocusShots=new();
     public readonly Dictionary<int,float> SignalFocusRawBonus=new();
     public bool StationaryArmored(Unit unit)=>StationaryArmorEnabled&&unit.Alive&&unit.Kind==Kind.Tank&&unit.Faction==Faction.Bastion&&unit.BraceTimer>=1.5f&&(ActualStationaryArmor?unit.Position.DistanceSquaredTo(unit.BracePosition)<.00000001f:unit.Path.Count==0&&!PathPending(unit));
+#if DIAGNOSTICS
+    // Report only hits accepted by the simulation, after immunity and armor checks.
+    internal Action<Unit,int>? ObserveDamage;
+#endif
     internal void ApplyDamage(Unit unit,float amount,int attacker=-1,bool directFire=false)
     {
         if(!unit.Alive||amount<=0)return;
@@ -39,6 +43,9 @@ public sealed partial class Simulation
         if(directFire&&StationaryArmored(unit)){ArmorPreventedDamage[unit.Team]=ArmorPreventedDamage.GetValueOrDefault(unit.Team)+amount*.2f;amount*=.8f;}
         amount*=RankArmor(unit);
         if(attacker>=0)CombatDamage[(attacker,unit.Team)]=CombatDamage.GetValueOrDefault((attacker,unit.Team))+Math.Min(unit.Hp,amount);
+#if DIAGNOSTICS
+        ObserveDamage?.Invoke(unit,attacker);
+#endif
         unit.Hp-=amount;
         if(unit.Alive){NoticeLocalAttack(unit,attacker);return;}
         if(unit.Kind!=Kind.Wall)

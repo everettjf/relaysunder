@@ -90,6 +90,7 @@ public partial class Main
             pickerSwitchMs.Add(System.Diagnostics.Stopwatch.GetElapsedTime(pickerStarted).TotalMilliseconds);
             if(pickerPending!=index||pickerPreview.Map!=Maps.All[index])throw new Exception("Map picker did not preview the clicked map");
             if(pickerMode!=0||!pickerScenic.Visible||pickerScenic.Texture==null)throw new Exception($"Map {index} has no scenic battle capture");
+            if(!pickerPreview.Compact||!pickerPreview.Visible||!pickerScenic.GetRect().Encloses(pickerPreview.GetRect()))throw new Exception("Scenic overview is missing or outside the image");
             if(pickerView!=FeaturedScenicView(Maps.All[index]))throw new Exception($"Map {index} did not open at its featured terrain view");
             for(int view=0;view<3;view++)
             {

@@ -18,6 +18,7 @@ public sealed partial class Simulation
     private void TickGroundStandingOrders(int team)
     {
         if(!ComputerEnabled||Finished||Time<GroundStrikeAt(team))return;
+        ContestOvertimeRelay(team);
         ContinueRelayAssault(team);
         bool reinforce=UsesGroundStrikeReinforcements(team);
         if(reinforce)MaintainGroundStrikeEscort(team);
@@ -55,6 +56,10 @@ public sealed partial class Simulation
         var escortRally=reinforce?waiting.FirstOrDefault(u=>u.Reason==GroundEscortReason):null;
         if(escortRally!=null)minimumSquad=System.Math.Min(3,minimumSquad);
         var leaders=escortRally==null?waiting.Take(sendable):sendable>0?new[]{escortRally}:System.Array.Empty<Unit>();
+        // A formed group outside the base no longer consumes the home garrison's slots.
+        // Keep the opening and artillery escort rules; only release already-forward late squads.
+        if(reinforce&&ModernControls&&Time>=300&&escortRally==null)
+            leaders=leaders.Concat(waiting.Where(u=>u.Position.DistanceSquaredTo(home)>HomeGuardRadius*HomeGuardRadius)).Distinct();
         foreach(var leader in leaders)
         {
             var squad=waiting.Where(u=>u.Position.DistanceTo(leader.Position)<=(escortRally==null?4:6))

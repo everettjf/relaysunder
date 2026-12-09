@@ -19,9 +19,14 @@ public static class SkirmishBenchmark
     {
         try
         {
+            bool modern=OS.GetCmdlineUserArgs().Contains("--modern-skirmish");
+            int limit=modern?1800:900;
             bool siege=OS.GetCmdlineUserArgs().Contains("--siege-player");
             bool fortified=OS.GetCmdlineUserArgs().Contains("--fortified-player");
-            bool combined=fortified||OS.GetCmdlineUserArgs().Contains("--combined-arms-player");
+            bool seaRoute=OS.GetCmdlineUserArgs().Contains("--shoreline-player");
+            bool landRoute=OS.GetCmdlineUserArgs().Contains("--land-route-player");
+            if(seaRoute&&landRoute)throw new ArgumentException("Choose one route per match.");
+            bool combined=seaRoute||landRoute||fortified||OS.GetCmdlineUserArgs().Contains("--combined-arms-player");
             float sampleInterval=OS.GetCmdlineUserArgs().Contains("--economy-trace")?30:120;
             var clearanceArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--building-clearance="));
             float clearance=clearanceArg==null?Simulation.BuildingClearance:float.Parse(clearanceArg["--building-clearance=".Length..],System.Globalization.CultureInfo.InvariantCulture);
@@ -43,7 +48,12 @@ public static class SkirmishBenchmark
             foreach(var faction in new[]{Faction.Bastion,Faction.Veil})
             {
                 var enemy=faction==Faction.Bastion?Faction.Veil:Faction.Bastion;
-                var sim=new Simulation(map,faction,enemy){Difficulty=difficulty,LegacyAirDefensePlacement=OS.GetCmdlineUserArgs().Contains("--legacy-air-defense-placement")};
+                var sim=modern?Simulation.ForSkirmish(map,faction,enemy,difficulty,Simulation.DefaultSkirmishCredits,true,RuleSet.Balanced):
+                    new Simulation(map,faction,enemy){Difficulty=difficulty};
+                // Diagnostic startup normally chooses grid routes. A fresh player profile chooses
+                // eight-way routes; --grid-movement reproduces a player who disabled them.
+                if(modern)sim.EightWayRoutes=!OS.GetCmdlineUserArgs().Contains("--grid-movement");
+                sim.LegacyAirDefensePlacement=OS.GetCmdlineUserArgs().Contains("--legacy-air-defense-placement");
                 sim.DiagnosticBuildingClearance=clearance;
                 // Optional per-match recording: the comparison tool can then report order counts and action
                 // mixes per match, not only winners and lengths. Recording only collects state, so the
@@ -63,9 +73,28 @@ public static class SkirmishBenchmark
                 var observedSupports=new System.Collections.Generic.HashSet<SupportStrike>();
                 var blackoutGeneratorSeconds=new float[2];
                 var milestones=new System.Collections.Generic.Dictionary<string,double>();
+                if(modern)sim.ObserveDamage=(unit,attacker)=>
+                {
+                    if(unit.Team==1&&attacker==0&&unit.Kind is Kind.Refinery or Kind.Harvester)
+                        milestones.TryAdd("enemyEconomyHit",Math.Round(sim.Time,2));
+                    if(unit.Kind==Kind.Base)
+                    {
+                        string source=attacker<0?"Environment":"Combat";
+                        milestones.TryAdd($"team{unit.Team}Core{source}Hit",Math.Round(sim.Time,2));
+                    }
+                };
+                int previousOwner=sim.RelayOwner;
+                var relayChanges=new List<(int Tick,int Owner)>();
+                var phaseMs=new Dictionary<string,double>();
+                if(OS.GetCmdlineUserArgs().Contains("--preview-profile"))
+                    sim.StepMeasured=(phase,ms)=>
+                    {
+                        if(!phase.StartsWith("alloc:",StringComparison.Ordinal))
+                            phaseMs[phase]=phaseMs.GetValueOrDefault(phase)+ms;
+                    };
                 float commandAt=0,sampleAt=sampleInterval;
                 int lateSamples=0,knownStructureSamples=0,missileBudgetSamples=0,missileAffordableSamples=0,baseRaidSamples=0;
-                while(!sim.Finished&&sim.Time<900)
+                while(!sim.Finished&&sim.Time<limit)
                 {
                     if(sim.Time>=commandAt)
                     {
@@ -83,7 +112,7 @@ public static class SkirmishBenchmark
                                 .OrderByDescending(u=>faction==Faction.Veil?u.Kind==Kind.PowerPlant:u.Kind==Kind.Base).FirstOrDefault();
                             if(target!=null)sim.CastSupport(0,target.Position,out _);
                         }
-                        if(combined)CombinedArmsPlayer.Tick(sim,fortified,OS.GetCmdlineUserArgs().Contains("--threat-aware-player"));else PlayerCommands(sim,defend,siege);commandAt=sim.Time+3;
+                        if(combined)CombinedArmsPlayer.Tick(sim,fortified,OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),seaRoute,landRoute);else PlayerCommands(sim,defend,siege);commandAt=sim.Time+3;
                     }
                     sim.TickHybridAi();sim.Tick(1f/30);
                     foreach(var shot in sim.Shots.Where(s=>s.SourceKind==Kind.Tidebreaker))observedNavalShots.Add(shot);
@@ -95,14 +124,25 @@ public static class SkirmishBenchmark
                             var tower=sim.Units.Where(u=>u.Kind==shot.SourceKind&&u.Position==shot.From).OrderByDescending(u=>u.Id).FirstOrDefault();
                             if(tower!=null)defenseShots[tower.Id]=defenseShots.GetValueOrDefault(tower.Id)+1;
                         }
-                    if(combined)
+                    if(combined||modern)
                     {
                         void Mark(string key,bool reached){if(reached)milestones.TryAdd(key,Math.Round(sim.Time,2));}
+                        if(sim.RelayOwner!=previousOwner)
+                        {
+                            previousOwner=sim.RelayOwner;
+                            relayChanges.Add((sim.TickIndex,previousOwner));
+                        }
+                        Mark("relayContested",sim.RelayContested);
+                        Mark("playerShipAtEnemyShore",sim.Units.Any(u=>u.Team==0&&u.Ready&&u.Seaborne&&
+                            u.Reason==CombinedArmsPlayer.ShorelineOrder&&u.Position.DistanceSquaredTo(u.Goal)<=4));
+                        Mark("playerShipFired",sim.Shots.Any(s=>s.SourceKind==Kind.Tidebreaker&&s.SourceFaction==faction));
                         Mark("playerRelay",sim.RelayOwner==0);
                         Mark("computerRelay",sim.RelayOwner==1);
                         Mark("playerSecondRefinery",sim.Units.Count(u=>u.Team==0&&u.Ready&&u.Kind==Kind.Refinery)>=2);
                         foreach(int team in new[]{0,1})
                         {
+                            Mark($"team{team}GroundAssaultAtEnemyBase",sim.Units.Any(u=>u.Team==team&&u.Ready&&!u.Building&&
+                                u.Armed&&!u.Seaborne&&!u.Airborne&&u.Position.DistanceSquaredTo(sim.Base(1-team).Position)<=49));
                             Mark($"team{team}CoreDamage",sim.Base(team).Hp<sim.Base(team).MaxHp);
                             Mark($"team{team}MobileDamage",sim.Units.Any(u=>u.Team==team&&!u.Building&&u.Hp<u.MaxHp));
                             Mark($"team{team}MobileLoss",sim.Units.Any(u=>u.Team==team&&!u.Building&&!u.Alive));
@@ -116,7 +156,7 @@ public static class SkirmishBenchmark
                     for(int team=0;team<2;team++)
                     {
                         if(sim.Units.Any(u=>u.Team==team&&u.Ready&&u.Kind==Kind.PowerPlant&&u.DisabledUntil>sim.Time))blackoutGeneratorSeconds[team]+=1f/30;
-                        if(sim.Teams[team].Credits<-.01f||sim.ReservedMobileCount(team)>Simulation.UnitCap)
+                        if(sim.Teams[team].Credits<-.01f||sim.ReservedMobileCount(team)>sim.ArmyCap)
                             throw new Exception($"Invalid economy or population in match {map}/{faction}/{difficulty}");
                     }
                     if(sim.Time>=sampleAt||sim.Finished)
@@ -129,6 +169,12 @@ public static class SkirmishBenchmark
                                 atlas=sim.CountWithQueues(1,Kind.Atlas),frigates=sim.CountWithQueues(1,Kind.Tidebreaker),
                                 knownStructures=sim.Units.Count(u=>u.Team==0&&u.Ready&&u.Building&&sim.CanSee(1,u)),
                                 visibleBaseRaid=sim.Units.Any(u=>u.Team==0&&u.Ready&&!u.Building&&u.Armed&&sim.CanSee(1,u)&&u.Position.DistanceSquaredTo(sim.Base(1).Position)<49)}}));
+                        if(phaseMs.Count>0)
+                        {
+                            GD.Print(JsonSerializer.Serialize(new{type="stepProfile",seconds=Math.Round(sim.Time),
+                                milliseconds=phaseMs.OrderByDescending(pair=>pair.Value).Take(8).ToDictionary()}));
+                            phaseMs.Clear();
+                        }
                         sampleAt+=sampleInterval;
                     }
                 }
@@ -161,13 +207,13 @@ public static class SkirmishBenchmark
                     System.IO.Directory.CreateDirectory(snapshots);
                     System.IO.File.WriteAllText(System.IO.Path.Combine(snapshots,$"map-{map}-{faction}-{difficulty}.json"),SaveGame.Encode(sim.Snapshot()));
                 }
-                GD.Print(JsonSerializer.Serialize(new{type="result",threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
+                GD.Print(JsonSerializer.Serialize(new{type="result",modern,limit,sim.EightWayRoutes,threatAwarePlayer=OS.GetCmdlineUserArgs().Contains("--threat-aware-player"),playerPolicy=seaRoute?"shoreline":landRoute?"land-route":fortified?"fortified-combined-arms":combined?"combined-arms":siege?"siege":defend?"defensive":"baseline",difficulty=difficulty.ToString(),map=Maps.All[map].Name,faction=faction.ToString(),seconds=Math.Round(sim.Time),
                     sim.RelayOwner,oreMemory=sim.Ores.Select(o=>new{o.Id,o.Amount,known=Enumerable.Range(0,2).Select(t=>sim.KnownOreAmount(t,o))}),
                     navalShots=observedNavalShots.Count,
                     missileLaunches=Enumerable.Range(0,2).Select(team=>observedMissiles.Count(s=>s.Team==team)),
                     supportEnabled=support,supportCasts=Enumerable.Range(0,2).Select(team=>observedSupports.Count(s=>s.Team==team)),blackoutGeneratorSeconds,
                     missileObservations=new{lateSamples,knownStructureSamples,missileBudgetSamples,missileAffordableSamples,baseRaidSamples},
-                    milestones,
+                    milestones,relayChanges=relayChanges.Select(e=>new{e.Tick,e.Owner}),
                     legacyAirDefensePlacement=sim.LegacyAirDefensePlacement,
                     relayObjective=sim.DiagnosticRelayAssault,
                     buildingClearance=clearance,
@@ -181,7 +227,7 @@ public static class SkirmishBenchmark
                         active=sim.Units.Where(u=>u.Team==team&&u.Ready&&!u.Building).Select(u=>new{u.Id,kind=u.Kind.ToString(),u.Hp,u.Action,u.Source,u.Reason,u.Target,
                             x=u.Position.X,y=u.Position.Y,goalX=u.Goal.X,goalY=u.Goal.Y,path=u.Path.Count})})}));
             }
-            GD.Print($"SKIRMISH_BENCHMARK_COMPLETE: {difficulties.Length*maps.Length*2} matches across {difficulties.Length} difficulties, ordinary starting resources, scripted player versus local-rule opponent, 900-second limit; no model or human input");
+            GD.Print($"SKIRMISH_BENCHMARK_COMPLETE: {difficulties.Length*maps.Length*2} matches across {difficulties.Length} difficulties, scripted player versus local-rule opponent, {limit}-second limit; no model or human input");
             tree.Quit();
         }
         catch(Exception error){GD.PrintErr(error);tree.Quit(1);}
@@ -215,9 +261,9 @@ public static class SkirmishBenchmark
             Kind? recruit=producer.Kind switch
             {
                 Kind.Refinery when Count(Kind.Harvester)<2=>Kind.Harvester,
-                Kind.Barracks when sim.ReservedMobileCount(team)<Simulation.UnitCap=>Count(Kind.Rocket)<4?Kind.Rocket:Kind.Infantry,
-                Kind.Factory when sim.ReservedMobileCount(team)<Simulation.UnitCap=>missilePlan?Kind.Atlas:Count(Kind.Medic)<1?Kind.Medic:Count(Kind.Artillery)<2?Kind.Artillery:Kind.Tank,
-                Kind.DroneBay when sim.ReservedMobileCount(team)<Simulation.UnitCap=>siege&&Count(Kind.Wisp)<1?Kind.Wisp:Count(Kind.Kestrel)<1?Kind.Kestrel:Count(Kind.Hornet)<2?Kind.Hornet:null,
+                Kind.Barracks when sim.ReservedMobileCount(team)<sim.ArmyCap=>Count(Kind.Rocket)<4?Kind.Rocket:Kind.Infantry,
+                Kind.Factory when sim.ReservedMobileCount(team)<sim.ArmyCap=>missilePlan?Kind.Atlas:Count(Kind.Medic)<1?Kind.Medic:Count(Kind.Artillery)<2?Kind.Artillery:Kind.Tank,
+                Kind.DroneBay when sim.ReservedMobileCount(team)<sim.ArmyCap=>siege&&Count(Kind.Wisp)<1?Kind.Wisp:Count(Kind.Kestrel)<1?Kind.Kestrel:Count(Kind.Hornet)<2?Kind.Hornet:null,
                 _=>null
             };
             if(recruit!=null)

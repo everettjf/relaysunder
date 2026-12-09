@@ -44,6 +44,18 @@ public static class GroundRelayMissionTests
         var overridden=Fixture();overridden.TickGroundStandingOrders();var controlled=overridden.Units.First(u=>u.Kind==Kind.Infantry);
         overridden.Order(controlled,"hold",-1,controlled.Position,"Explicit model defense");overridden.RelayOwner=1;overridden.TickGroundStandingOrders();
         check(controlled.Source=="Ollama"&&controlled.Action=="hold","relay mission: capture completion preserves explicit model replacement");
+        var overtime=Fixture();
+        overtime.DiagnosticRelayAssault=false;
+        var sentry=overtime.Units.First(u=>u.Kind==Kind.Infantry);
+        var volunteer=overtime.Units.First(u=>u.Kind==Kind.Rocket);
+        overtime.Order(sentry,"hold",-1,sentry.Position,"Explicit defense",true);
+        overtime.Time=Simulation.OvertimeAnnounceSeconds;
+        overtime.TickGroundStandingOrders();
+        check(volunteer.Action=="capture"&&sentry.Source=="Player"&&sentry.Action=="hold",
+            "overtime: available infantry contests a neutral relay without taking a player guard");
+        int captureRevision=volunteer.Revision;
+        overtime.TickGroundStandingOrders();
+        check(volunteer.Revision==captureRevision,"overtime: an active capture retains its order");
         var depleted=Fixture();depleted.DiagnosticRelayAssault=false;depleted.RelayOwner=0;
         var survivor=depleted.Units.First(u=>u.Kind==Kind.Infantry);
         depleted.MutableUnits.RemoveAll(u=>!u.Building&&u!=survivor);

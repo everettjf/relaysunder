@@ -57,6 +57,7 @@ public sealed partial class Simulation
     private float[] pathCost=System.Array.Empty<float>();
     private int[] pathPrevious=System.Array.Empty<int>();
     private int[] pathVisitedStamp=System.Array.Empty<int>();
+    private int[] pathEnterStamp=System.Array.Empty<int>();
     private int[] pathBlockedStamp=System.Array.Empty<int>();
     private int pathVisit,pathBlockedVisit;
     // Diagnostics for the routing benchmark: how many cells a search expanded and how many searches it
@@ -144,10 +145,10 @@ public sealed partial class Simulation
         var start=Cell(from);var end=Cell(to);var result=new List<Vector2>();
         if(start.X<0||start.Y<0||start.X>=Width||start.Y>=Height)return result;
         int cells=Width*Height;
-        if(pathCost.Length<cells){pathCost=new float[cells];pathPrevious=new int[cells];pathVisitedStamp=new int[cells];pathBlockedStamp=new int[cells];}
+        if(pathCost.Length<cells){pathCost=new float[cells];pathPrevious=new int[cells];pathVisitedStamp=new int[cells];pathEnterStamp=new int[cells];pathBlockedStamp=new int[cells];}
         // Stamps avoid clearing the scratch arrays between searches; reset them on the
         // practically unreachable wrap so a long session can never read a stale stamp.
-        if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
+        if(pathVisit==int.MaxValue){System.Array.Clear(pathVisitedStamp);System.Array.Clear(pathEnterStamp);System.Array.Clear(pathBlockedStamp);pathVisit=0;pathBlockedVisit=0;}
         int visit=++pathVisit;
         PathSearches++;LastPathExpansions=0;
         var parked=traffic==null?System.Array.Empty<Unit>():Units.Where(other=>other!=traffic&&other.Ready&&!other.Building&&!other.Airborne&&!other.Seaborne&&SolidVehicle(other)&&
@@ -209,7 +210,18 @@ public sealed partial class Simulation
                 if(((Vector2)p).DistanceTo(other.Position)<BaseBodyRadius(traffic!)+BaseBodyRadius(other)+.15f)return false;
             return true;
         }
-        bool CanEnter(Vector2I p)=>p!=excluded&&TrafficClear(p)&&(sea?SeaWalkable(p):Terrain(p)&&!Occupied(p));
+        // Each diagonal tests two side cells, often again from several neighbours. Terrain,
+        // structures and parked hulls stay fixed during this synchronous request. The stamp
+        // is valid for this request only, including its excluded cell and traffic policy.
+        bool CanEnter(Vector2I p)
+        {
+            ref int stamp=ref pathEnterStamp[p.Y*Width+p.X];
+            if(stamp==visit)return true;
+            if(stamp==-visit)return false;
+            bool passable=p!=excluded && (sea?SeaWalkable(p):Terrain(p)&&!Occupied(p)) && TrafficClear(p);
+            stamp=passable?visit:-visit;
+            return passable;
+        }
         if(end.X<0||end.Y<0||end.X>=Width||end.Y>=Height)return result;
         bool endOpen=CanEnter(end);
         if(!endOpen&&!partial)return result;

@@ -33,6 +33,9 @@ public partial class Main
     private readonly CoreDamageAlert coreDamageAlert=new();
     private Simulation? threatWorld;
     private HomeThreat homeThreat;
+    // First observed contact in this battle and the production state at that moment.
+    private int? firstHomeContactTick;
+    private bool barracksReadyAtContact;
     private float nextThreatCheck,nextThreatSound;
     private Button coreAlertButton=null!;
     private void SetupCoreAlert()
@@ -70,6 +73,13 @@ public partial class Main
         if(sim.Time>=nextThreatCheck)
         {
             var previous=homeThreat;homeThreat=DefenseGuidance.Observe(sim,owner);nextThreatCheck=sim.Time+.5f;
+            if (firstHomeContactTick==null && homeThreat!=HomeThreat.None)
+            {
+                firstHomeContactTick=sim.TickIndex;
+                var economy=sim.Teams[owner];
+                int lane=Simulation.StructureLane(Kind.Barracks);
+                barracksReadyAtContact=economy.LaneKind[lane]==(int)Kind.Barracks && economy.LaneRemaining[lane]<=0;
+            }
             if(homeThreat!=HomeThreat.None&&homeThreat!=previous&&sim.Time>=nextThreatSound)
             {sound=true;nextThreatSound=sim.Time+12;}
         }

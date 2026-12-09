@@ -330,24 +330,16 @@ public partial class Main : Node2D, IBattleUnitArt
         }
     }
 
-    // modernControls: a player's quick skirmish gets the current control and movement rules. Tutorials, drills and
+    // modernControls: quick skirmish and guided training share the current control and movement rules. Drills and
     // diagnostics call this without it and keep the rules their scripts and baselines were written for.
-    private void StartMatch(bool modernControls = false)
+    private void StartMatch(bool modernControls = false, RuleSet? opponentStyle = null)
     {
         if (models.ItemCount == 0)
             return;
-        var world = new Simulation(mapChoice.Selected, Factions.FromChoice(factionChoice.Selected), Factions.DefaultOpponent(Factions.FromChoice(factionChoice.Selected)), startingCredits: startingFunds, wideOreFields: true, officeGarrisons: true)
-        {
-            Difficulty = (OpponentDifficulty)difficultyChoice.Selected,
-            ModernControls = modernControls,
-            SurfaceMovementRecovery = modernControls,
-            SoftBodySpacing = modernControls,
-            ShapedFootprints = modernControls,
-            WideVehicleSpacing = modernControls,
-            CombinedArms = modernControls,
-            // A player's skirmish meets a different personality each time; drills and diagnostics stay Balanced.
-            OpponentStyle = modernControls ? QuickSkirmishStyle() : RuleSet.Balanced
-        };
+        var faction = Factions.FromChoice(factionChoice.Selected);
+        var world = Simulation.ForSkirmish(mapChoice.Selected, faction, Factions.DefaultOpponent(faction),
+            (OpponentDifficulty)difficultyChoice.Selected, startingFunds, modernControls,
+            opponentStyle ?? (modernControls ? QuickSkirmishStyle() : RuleSet.Balanced));
         StartBattleWorld(world);
         if (world.OpponentStyle != RuleSet.Balanced)
             lastEvent = Loc.F("Opponent style: {0}", Loc.T(world.OpponentStyle.ToString()));

@@ -14,7 +14,7 @@ public partial class Main
 {
     private Label debriefReason=null!,debriefStats=null!,debriefPlayer=null!,debriefOpponent=null!,debriefAdvice=null!;
     private Control debriefComparison=null!;
-    private Button debriefSkirmish=null!,debriefReplay=null!,debriefMenu=null!;
+    private Button debriefSkirmish=null!,debriefReplay=null!,debriefMenu=null!,debriefWatch=null!;
     private ColorRect debriefShade=null!;
     private void SetupDebrief()
     {
@@ -47,8 +47,10 @@ public partial class Main
             else if(tutorial!=null)StartTutorial();
             else if(drillMode)StartSiegeDrill();
             else if(sim.Participants!=null)StartParticipantMatch(sim.Participants);
-            else StartMatch(sim.ModernControls);
+            else StartMatch(sim.ModernControls,sim.OpponentStyle);
         });
+        debriefWatch=ButtonAt(result,"Watch this recording",new(36,454),new(608,34),WatchDebriefRecording);
+        debriefWatch.Visible=false;
         debriefMenu=ButtonAt(result,"Main menu",new(352,254),new(292,40),ShowMenu);
     }
     // The mission the debrief offers next, set only after a won shipped mission that has a successor.
@@ -56,6 +58,7 @@ public partial class Main
     private void UpdateDebrief()
     {
         debriefNextMission=null;
+        debriefWatch.Visible=false;
         if(sim.Mission!=null){UpdateMissionDebrief();return;}
         if(sim.Participants!=null){UpdateParticipantDebrief();return;}
         debriefSkirmish.Position=new(36,244);
@@ -65,6 +68,7 @@ public partial class Main
         outcome.Text=Loc.T(graduate?"TRAINING COMPLETE":sim.Winner==0?"VICTORY":sim.Winner==1?"DEFEAT":"DRAW");
         outcome.Modulate=sim.Winner==1?red:cyan;
         debriefReason.Text=Loc.Maybe(sim.EndReason);
+        if(graduate&&tutorial!=null)debriefReason.Text+="\n"+Loc.T("In a skirmish, build and power a radar station to unlock the minimap.");
         debriefStats.Text=Loc.F("TIME  {0}     /     UNITS BUILT  {1}\nCREDITS EARNED  ${2}     /     MODEL ORDERS  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",sim.Teams[LocalOwner].Produced,sim.Teams[LocalOwner].Earned,sim.Applied);
         debriefSkirmish.Visible=graduate;
         debriefSkirmish.Text=Loc.F("Start skirmish / {0}  →",BattleMapName);
@@ -81,8 +85,17 @@ public partial class Main
             debriefStats.Text=Loc.F("TIME  {0}  /  {1}  /  {2}\nMODEL ORDERS (BOTH SIDES)  {3}",$"{(int)sim.Time/60:00}:{(int)sim.Time%60:00}",BattleMapName,Difficulties.Get(sim.Difficulty).Name,sim.Applied);
             debriefPlayer.Text=TeamSummary(0);debriefOpponent.Text=TeamSummary(1);
             debriefAdvice.Text=DefenseGuidance.Debrief(sim,0);
+            if(sim.Winner!=0 && firstHomeContactTick is { } tick && barracksReadyAtContact)
+                debriefAdvice.Text=Loc.F("{0} · Your barracks was ready to place when enemies reached your base.",TimeText(tick))+"\n"+debriefAdvice.Text;
+            if(matchRecording is { } segment && System.IO.File.Exists(segment.Path))
+            {
+                debriefWatch.Visible=true;
+                debriefWatch.Text=firstHomeContactTick is { } contact && contact>=segment.Start && contact<=segment.End
+                    ? Loc.F("Review the first threat near your base · {0}",TimeText(contact)):Loc.T("Watch this recording");
+            }
         }
-        int footer=training?(graduate?304:254):498;
+        debriefWatch.Position=new(36,488);
+        int footer=training?(graduate?304:254):debriefWatch.Visible?534:498;
         result.Size=new(680,footer+76);
         debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
         debriefShade.MoveToFront();result.MoveToFront();
@@ -115,6 +128,31 @@ public partial class Main
         debriefReplay.Position=new(36,footer);debriefMenu.Position=new(352,footer);
         debriefShade.MoveToFront();result.MoveToFront();
         ApplyResponsiveLayout();
+    }
+    // Retain the completed world only while the player reviews this result. A normal
+    // replay or a new battle releases it through ResetReplayPlaybackState.
+    private sealed record DebriefReview(Simulation World,int? Contact,bool BarracksReady,(string Path,int Start,int End) Recording);
+    private DebriefReview? debriefReview;
+    private void WatchDebriefRecording()
+    {
+        if(matchRecording is not { } segment)return;
+        int at=firstHomeContactTick is { } tick && tick>=segment.Start && tick<=segment.End ? tick:segment.Start;
+        try
+        {
+            var review=new DebriefReview(sim,firstHomeContactTick,barracksReadyAtContact,segment);
+            var log=ReplayIO.Load(segment.Path);
+            StartReplayPlayback(segment.Path,log);
+            if(replayUi.Session==null)throw new InvalidOperationException(lastEvent);
+            debriefReview=review;
+            SeekReplay(at,Loc.T("Battle review"));
+            replayUi.Paused=true;
+        }
+        catch(Exception error)
+        {
+            if(debriefReview!=null)StopReplayPlayback();
+            debriefWatch.Visible=false;
+            debriefAdvice.Text=Loc.F("Could not open the recording: {0}",error.Message);
+        }
     }
     private void StartSkirmishAfterTraining()
     {

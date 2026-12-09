@@ -16,13 +16,13 @@ public partial class Main
     // state and who is protected by the relay.
     private void DrawOvertimeBanner()
     {
-        if(!running||drillMode||!sim.OvertimeAnnounced)return;
+        if(!running||drillMode||tutorial!=null||sim.Mission!=null||!sim.OvertimeAnnounced)return;
         bool active=sim.OvertimeActive;
         var color=active?new Color("ff8f6a"):new Color("e7b967");
-        string headline=active?(sim.OvertimeLocksCoreRepair?"RELAY OVERTIME · NO CORE REPAIRS":"RELAY OVERTIME"):Loc.F("RELAY OVERTIME IN {0}s",(int)Math.Max(0,Simulation.OvertimeSeconds-sim.Time));
+        string headline=active?Loc.T(sim.OvertimeLocksCoreRepair?"RELAY OVERTIME · NO CORE REPAIRS":"RELAY OVERTIME"):Loc.F("RELAY OVERTIME IN {0}s",(int)Math.Max(0,Simulation.OvertimeSeconds-sim.Time));
         string detail=active
             ?(sim.RelayOwner<0?Loc.T("Relay unclaimed: every core is taking damage")
-                :Loc.F("Relay held by {0}: other cores are taking damage",sim.RelayOwner==LocalOwner&&!IsParticipantSpectator?Loc.T("you"):Loc.T("the enemy")))
+                :Loc.F("Relay held by {0}: other cores are taking damage",sim.RelayOwner==LocalOwner&&!IsParticipantSpectator?Loc.T("you"):IsParticipantSpectator?Loc.F("Team {0}",sim.RelayOwner+1):sim.AreAllied(LocalOwner,sim.RelayOwner)?Loc.T("your ally"):Loc.T("the enemy")))
             :Loc.T("Hold the relay or your core will be bombarded");
         var size=new Vector2(520,52);
         var origin=new Vector2((ScreenSize.X-size.X)*.5f,86);

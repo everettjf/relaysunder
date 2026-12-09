@@ -1920,7 +1920,28 @@ public partial class Main
             if(debriefAdvice.GetGlobalRect().End.Y>debriefReplay.GetGlobalRect().Position.Y)
                 throw new Exception("Counterplay advice overlaps replay controls");
         }
-        GD.Print("DEBRIEF_RENDER_OK: training and regular result layouts, dynamic panel bounds and graduation visibility");
+        if(debriefWatch.Visible)throw new Exception("A result without this match's recording offered playback");
+        StartMatch(true,RuleSet.Fortress);paused=false;
+        var finishedWorld=sim;
+        var economy=sim.Teams[0];
+        int lane=Simulation.StructureLane(Kind.Barracks);
+        economy.LaneKind[lane]=(int)Kind.Barracks;economy.LaneRemaining[lane]=0;
+        sim.Spawn(1,Kind.Hornet,sim.Base(0).Position+new Vector2(5,0));sim.RefreshVision();
+        ToggleReplayRecording();
+        for(int i=0;i<60;i++)_Process(1d/30);
+        if(firstHomeContactTick is not { } contact||!barracksReadyAtContact)throw new Exception("First threat observation missed paid barracks");
+        ToggleReplayRecording();
+        sim.Surrender(0);_Process(0);
+        if(!debriefWatch.Visible||!debriefWatch.Text.Contains(TimeText(contact))||!debriefAdvice.Text.Contains(TimeText(contact)))
+            throw new Exception("Debrief did not link its observation to the recording");
+        await Capture("debrief-first-threat");
+        debriefWatch.EmitSignal(Button.SignalName.Pressed);
+        if(!replayUi.Paused||replayUi.Session is not { Verified:true }||sim.TickIndex!=contact)throw new Exception("Review did not pause on the recorded event");
+        _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+        if(sim!=finishedWorld||!result.Visible||!debriefWatch.Visible||firstHomeContactTick!=contact)throw new Exception("Exit review lost the completed match");
+        debriefReplay.EmitSignal(Button.SignalName.Pressed);
+        if(sim==finishedWorld||sim.Finished||sim.OpponentStyle!=RuleSet.Fortress||matchRecording!=null||firstHomeContactTick!=null)throw new Exception("Retry retained old battle evidence");
+        GD.Print("DEBRIEF_RENDER_OK: training and regular layouts, counterplay, recorded contact, paused seek, return and fresh retry");
         await ToSignal(GetTree().CreateTimer(.8),SceneTreeTimer.SignalName.Timeout);QuitWithAudio();return true;
     }
 

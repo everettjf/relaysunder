@@ -26,6 +26,7 @@ public partial class BattlefieldPreview : Control
         public bool GroundPassable=>!Rock&&!DeepWater;
     }
     public MapDefinition? Map {get;set;}
+    public bool Compact {get;set;}
     public bool ShowHeight {get;set;}
     private HashSet<Vector2I> rockSet=new();
     // Raised ground for the briefing: rock ridges plus any elevation the map authors, because a mesa is
@@ -48,7 +49,7 @@ public partial class BattlefieldPreview : Control
     public Vector2I? CellAt(Vector2 local)
     {
         if(Map is not { } map)return null;
-        const float legend=26f,pad=10f;
+        float legend=Compact?0:26, pad=Compact?4:10;
         float cell=Mathf.Min((Size.X-pad*2)/map.Width,(Size.Y-legend-pad*2)/map.Height);
         var dimensions=new Vector2(map.Width,map.Height)*cell;
         var origin=new Vector2((Size.X-dimensions.X)*.5f,pad+(Size.Y-legend-pad*2-dimensions.Y)*.5f);
@@ -103,7 +104,7 @@ public partial class BattlefieldPreview : Control
             peakCount=raisedSet.Count(kv=>kv.Value>1);
         }
         // A legend strip is reserved at the bottom, so the chart itself never draws under it.
-        const float legend=26f,pad=10f;
+        float legend=Compact?0:26, pad=Compact?4:10;
         float cell=Mathf.Min((Size.X-pad*2)/map.Width,(Size.Y-legend-pad*2)/map.Height);
         var dimensions=new Vector2(map.Width,map.Height)*cell;
         var origin=new Vector2((Size.X-dimensions.X)*.5f,pad+(Size.Y-legend-pad*2-dimensions.Y)*.5f);
@@ -283,7 +284,7 @@ public partial class BattlefieldPreview : Control
         foreach(var ore in map.Ore)
         {
             var p=Point(ore);
-            const float radius=6f;
+            float radius=Compact?2.6f:6f;
             DrawCircle(p,radius+3.5f,new Color("e1b968",.16f));
             DrawColoredPolygon(new[]{p+new Vector2(0,-radius),p+new Vector2(radius,0),p+new Vector2(0,radius),p+new Vector2(-radius,0)},new Color("efc76f"));
             DrawArc(p,radius,0,Mathf.Tau,20,new Color("6b5426"),1.2f,true);
@@ -291,13 +292,14 @@ public partial class BattlefieldPreview : Control
         if(map.Relay is Vector2 relay)
         {
             var p=Point(relay);
-            DrawCircle(p,9,new Color("111a23"));DrawArc(p,7,0,Mathf.Tau,24,new Color("e1e8ed"),2,true);
-            DrawArc(p,11,0,Mathf.Tau,24,new Color("e1e8ed",.4f),1,true);
+            DrawCircle(p,Compact?5:9,new Color("111a23"));DrawArc(p,Compact?4:7,0,Mathf.Tau,24,new Color("e1e8ed"),2,true);
+            if(!Compact)DrawArc(p,11,0,Mathf.Tau,24,new Color("e1e8ed",.4f),1,true);
         }
         // Starting cores, labelled so the picture reads without the legend.
         void Core(Vector2 tile,Color color,string label)
         {
             var p=Point(tile);
+            if(Compact){DrawCircle(p,5,new Color("111a23"));DrawCircle(p,3.5f,color);return;}
             DrawCircle(p,11,new Color("111a23"));DrawCircle(p,7,color);DrawArc(p,11,0,Mathf.Tau,24,color,1.5f,true);
             DrawString(Loc.File,p+new Vector2(14,-10),label,HorizontalAlignment.Left,-1,10,color);
         }
@@ -314,6 +316,7 @@ public partial class BattlefieldPreview : Control
 
         // Legend: says what the shapes mean and how much of each the map carries, so the chart can be read
         // without hovering anything.
+        if(Compact)return;
         float ly=origin.Y+dimensions.Y+legend*.5f+4;
         float lx=origin.X+2;
         void Swatch(Color color,string label,bool peak=false)

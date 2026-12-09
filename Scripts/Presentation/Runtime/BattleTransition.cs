@@ -26,6 +26,8 @@ public partial class Main
         ResetReplayPlaybackState();
         ResetBattleAudio();
         ResetCoreAlerts();
+        firstHomeContactTick=null;barracksReadyAtContact=false;
+        matchRecording=null;
         movementFeedback.Clear();
         commandFeedbackUntil=commandRejectionUntil=-1;pendingSalvage=-1;
         PrepareGroundDecorations();
@@ -48,6 +50,7 @@ public partial class Main
         minimapDragging = minimapRightHeld = false;
         airControlsFixture = false;
         drillMode = false;
+        tutorialTabMark?.Hide();tutorialCardMark?.Hide();
         tutorial = null;
         navalTraining = false;
         requests = 0;

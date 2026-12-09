@@ -211,18 +211,19 @@ public partial class Main
         (canvas??this).DrawTextureRect(cachedCircleTexture,new Rect2(center-Vector2.One*radius,Vector2.One*radius*2),false,color);
     }
     // Replays, observers and every rule set before revision 25 keep the map; a player needs a working radar.
-    private bool MinimapAvailable=>replayUi.Session!=null||IsParticipantSpectator||ViewOwner<0||sim.RadarOnline(ViewOwner);
+    private bool MinimapAvailable=>tutorial!=null||replayUi.Session!=null||IsParticipantSpectator||ViewOwner<0||sim.RadarOnline(ViewOwner);
     private void DrawMinimap(CanvasItem canvas)
     {
         if(!running)return;
         long sectionStarted=metrics.measureDrawSubmission?System.Diagnostics.Stopwatch.GetTimestamp():0;
         var corner=minimapOrigin;var cell=minimapCell;int viewer=ViewOwner;
         canvas.DrawRect(MinimapPanel,UiPalette.Panel);
-        canvas.DrawString(font,corner-new Vector2(0,5),Loc.T("MAP / CLICK TO VIEW"),HorizontalAlignment.Left,-1,12,UiPalette.Secondary);
+        bool available=MinimapAvailable;
+        canvas.DrawString(font,corner-new Vector2(0,5),Loc.T(available?"MAP / CLICK TO VIEW":"Radar offline"),HorizontalAlignment.Left,-1,12,UiPalette.Secondary);
         DrawMinimapTerrain(MinimapBounds,viewer,canvas);
         // Revision 25: without a powered radar station the player's map is dark - the explored ground shows
         // faintly, but no unit, ore or event is drawn and the map cannot be clicked.
-        if(!MinimapAvailable)
+        if(!available)
         {
             canvas.DrawRect(MinimapBounds,new Color(0.03f,0.05f,0.06f,.86f));
             for(float y=MinimapBounds.Position.Y+2;y<MinimapBounds.End.Y;y+=4)

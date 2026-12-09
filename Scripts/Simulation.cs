@@ -122,6 +122,17 @@ public sealed partial class Simulation
     private float directorAt;
     public int MapIndex { get; private set; }
 
+    // Shared by the live lobby and its deterministic playtest. Opponent style is chosen by the caller.
+    public const int DefaultSkirmishCredits=5000;
+    internal static Simulation ForSkirmish(int map, Faction player, Faction opponent, OpponentDifficulty difficulty,
+        int credits, bool modern, RuleSet style) => new(map, player, opponent, startingCredits: credits,
+            wideOreFields: true, officeGarrisons: true)
+    {
+        Difficulty = difficulty, ModernControls = modern, SurfaceMovementRecovery = modern,
+        SoftBodySpacing = modern, ShapedFootprints = modern, WideVehicleSpacing = modern,
+        CombinedArms = modern, OpponentStyle = style
+    };
+
     public Simulation(int mapIndex = 0, Faction playerFaction = Faction.Legacy, Faction enemyFaction = Faction.Legacy, bool expandedMap = true, MatchParticipants? participants = null, bool adaptiveParticipantLayout = false, int startingCredits = 1200, bool wideOreFields = false, int atlasLayoutRevision = 3, bool officeGarrisons = false, int officeRulesRevision = 14, CustomMap? customMap = null)
     {
         Units = new UnitCollection(units.Items);

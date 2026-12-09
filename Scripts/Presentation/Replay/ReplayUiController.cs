@@ -16,6 +16,8 @@ public partial class Main
     // F6 toggles recording. The log is written next to the player's settings when recording stops.
     // The path of the last recording saved this session, so tests and the event feed can name the file
     // instead of guessing which one is newest.
+    private int recordingStartTick;
+    private (string Path,int Start,int End)? matchRecording;
     public string LastSavedReplayPath = "";
     private void ToggleReplayRecording()
     {
@@ -27,6 +29,7 @@ public partial class Main
 
         if (!recording.Active)
         {
+            recordingStartTick=sim.TickIndex;
             recording.Start(sim, model, tactical, decisionInterval, !(airControlsFixture || drillMode || (tutorial != null && tutorial.Stage != 10)));
             lastEvent = Loc.T("Recording a replay. It is saved when you stop, when the match ends, or when you leave.");
             return;
@@ -51,6 +54,10 @@ public partial class Main
         {
             var path = ReplayIO.Save(log);
             LastSavedReplayPath = path;
+            // Keep the segment containing the observed event when F6 starts another segment later.
+            if(matchRecording is not { } previous || firstHomeContactTick is not { } contact ||
+                contact<previous.Start || contact>previous.End)
+                matchRecording=(path,recordingStartTick,log.Hashes.Count==0?recordingStartTick:log.Hashes[^1].Tick);
             lastEvent = Loc.F("{0}: replay saved ({1} inputs, {2} hash samples) as {3}", reason, log.Entries.Count, log.Hashes.Count, System.IO.Path.GetFileName(path));
             GD.Print($"REPLAY_SAVED path={path} entries={log.Entries.Count} hashes={log.Hashes.Count}");
         }
@@ -106,6 +113,16 @@ public partial class Main
     private static string TimeText(int ticks) => $"{(int)(ticks / 30) / 60:00}:{(int)(ticks / 30) % 60:00}";
     private void StopReplayPlayback()
     {
+        if(debriefReview is { } review)
+        {
+            TransitionBattle(review.World,BattleMode.Live,"Battle review closed");
+            firstHomeContactTick=review.Contact;barracksReadyAtContact=review.BarracksReady;
+            matchRecording=review.Recording;
+            ResetBattleCamera();
+            result.Visible=true;sidebar.Visible=false;
+            UpdateDebrief();
+            return;
+        }
         var status = replayUi.Session?.Status ?? "";
         lastEvent = status.Length > 0 ? Loc.T(status) : Loc.T("Replay stopped.");
         ShowMenu();
@@ -113,6 +130,7 @@ public partial class Main
 
     private void ResetReplayPlaybackState()
     {
+        debriefReview=null;
         replayUi.Session = null;
         replayUi.Paused = false;
         replayUi.Speed = 1;

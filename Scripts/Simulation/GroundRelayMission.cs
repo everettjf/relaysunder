@@ -44,6 +44,25 @@ public sealed partial class Simulation
             }
         }
     }
+    // Once overtime is announced a public objective can decide the game. Dispatch a small
+    // detachment from idle or existing strike troops; keep live defense and explicit orders.
+    private void ContestOvertimeRelay(int team)
+    {
+        if (!OvertimeAnnounced || Mission != null || AreAllied(RelayOwner, team) || TickIndex % 90 != 0) return;
+        bool available(Unit u) => u.Team == team && CanReassignGroundStrike(u) &&
+            (u.Source is "Rally" or "Pending" || u.Source == "Rules" &&
+                u.Reason is GroundStrikeReason or GroundRegroupReason or GroundEscortReason);
+        if (Units.Any(u => RelayAssaultUnit(u, team) && u.Kind is Kind.Infantry or Kind.Rocket && u.Action == "capture")) return;
+        var candidates = Units.Where(u => available(u) && u.Kind is Kind.Infantry or Kind.Rocket)
+            .OrderBy(u => u.Position.DistanceSquaredTo(RelayPosition)).ThenBy(u => u.Id)
+            .Where(u => u.Position.DistanceTo(RelayPosition) <= 1.5f || FindPath(u.Position, RelayPosition).Count > 0)
+            .Take(2).ToArray();
+        foreach (var unit in candidates)
+        {
+            Order(unit, "capture", 20000, RelayPosition, RelayAssaultReason);
+            unit.Source = "Rules";
+        }
+    }
     private bool NeedsRelayMiningRecovery(int team=1)
     {
         if(AreAllied(RelayOwner,team))return false;

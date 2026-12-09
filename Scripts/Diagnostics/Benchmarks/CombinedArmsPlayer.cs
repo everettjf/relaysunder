@@ -13,7 +13,8 @@ namespace SignalFront;
 // Invest in a bounded ground screen, relay expansion and air/naval/missile production.
 internal static class CombinedArmsPlayer
 {
-    internal static void Tick(Simulation sim,bool fortified=false,bool threatAware=false)
+    internal const string ShorelineOrder="Player benchmark flank by sea";
+    internal static void Tick(Simulation sim,bool fortified=false,bool threatAware=false,bool seaRoute=false,bool landRoute=false)
     {
         const int team=0;
         int Count(Kind kind)=>sim.CountWithQueues(team,kind);
@@ -30,7 +31,7 @@ internal static class CombinedArmsPlayer
         // and this policy's numbers stay comparable with the recorded focus matches.
         if(need==null&&fortified&&sim.Time>=90&&Count(Kind.Turret)<2)need=Kind.Turret;
         if(need==null&&sim.Time>=90&&Count(Kind.DroneBay)==0)need=Kind.DroneBay;
-        if(need==null&&sim.Time>=180&&Count(Kind.Shipyard)==0&&
+        if(need==null&&!landRoute&&(seaRoute||sim.Time>=180)&&Count(Kind.Shipyard)==0&&
             sites.Any(p=>sim.BuildSiteRequirement(team,Kind.Shipyard,p)==""))need=Kind.Shipyard;
         var forwardOre=sim.Ores.Where(o=>sim.IsExplored(team,o.Position)&&sim.KnownOreAmount(team,o)>0&&
             !sim.Units.Any(u=>u.Team==team&&u.Alive&&u.Kind==Kind.Refinery&&u.Position.DistanceTo(o.Position)<5))
@@ -39,6 +40,15 @@ internal static class CombinedArmsPlayer
         var localOre=sim.Ores.Where(o=>sim.IsExplored(team,o.Position)&&sim.KnownOreAmount(team,o)>0)
             .OrderBy(o=>o.Position.DistanceSquaredTo(home)).FirstOrDefault();
         var anchor=expand?forwardOre!.Position:need==Kind.Refinery&&localOre!=null?localOre.Position:home+new Vector2(0,2);
+        // Use the public map shoreline. Only the normal visible, legal construction sites
+        // below may extend the economy towards it. The land comparison uses the same army.
+        if(seaRoute&&!expand&&Count(Kind.Shipyard)==0&&sim.Water.Count>0)
+        {
+            var shore=sim.Water.OrderBy(p=>home.DistanceSquaredTo(p)).ThenBy(p=>p.X).ThenBy(p=>p.Y).First();
+            if(need!=Kind.Refinery)anchor=shore;
+            if(need==null&&Count(Kind.PowerPlant)<8&&!sim.Units.Any(u=>u.Team==team&&u.Building&&u.Alive&&!u.Ready))
+                need=Kind.PowerPlant;
+        }
         if(need==Kind.Turret)
         {
             var front=(sim.RelayPosition-home).Normalized();var flank=new Vector2(-front.Y,front.X);
@@ -98,6 +108,16 @@ internal static class CombinedArmsPlayer
             var scout=sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Kind==Kind.Infantry)
                 .OrderBy(u=>u.Position.DistanceSquaredTo(sim.RelayPosition)).FirstOrDefault();
             if(scout!=null)sim.Order(scout,"capture",20000,sim.RelayPosition,"Player benchmark relay expansion",true);
+        }
+        if(seaRoute)
+        {
+            foreach(var ship in sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Seaborne&&u.Source!="Player"))
+            {
+                sim.MarkShipWaters(ship);
+                var coast=sim.Water.Where(sim.SeaWalkable).Where(sim.ShipCanReach)
+                    .OrderBy(p=>sim.Base(1).Position.DistanceSquaredTo(p)).ThenBy(p=>p.X).ThenBy(p=>p.Y).ToArray();
+                if(coast.Length>0)sim.Order(ship,"advance",-1,coast[0],ShorelineOrder,true);
+            }
         }
         if(SkirmishBenchmark.DefendPlayerBase(sim)||sim.Time<300)return;
         foreach(var unit in sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Kind is Kind.Tank or Kind.Artillery or Kind.Rocket&&

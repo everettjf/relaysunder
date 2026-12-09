@@ -35,9 +35,14 @@ public partial class Main
         for(int i=0;i<sections.Length;i++){sections[i].Position=new(pad+i*68,374);sections[i].Size=new(64,28);sections[i].AddThemeFontSizeOverride("font_size",10);}
         buildTab.Position=new(pad,410);trainTab.Position=new(pad,410);
         radarLayer.Size=size;radarLayer.Visible=running;radarLayer.QueueRedraw();
-        feed.Position=new(pad,size.Y-24);feed.Size=new(content,16);
-        feed.AddThemeFontSizeOverride("font_size",9);feed.MaxLinesVisible=1;
-        feed.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        bool teaching = tutorial is { Complete:false };
+        economyHint.Visible=!teaching;
+        feed.Position=teaching ? new(pad,size.Y-92) : new(pad,size.Y-24);
+        feed.Size=teaching ? new(Mathf.Min(520,BattleRight-24),80) : new(content,16);
+        feed.AddThemeFontSizeOverride("font_size",teaching?15:9);
+        feed.MaxLinesVisible=teaching?-1:1;
+        feed.AutowrapMode=teaching?TextServer.AutowrapMode.WordSmart:TextServer.AutowrapMode.Off;
+        feed.TextOverrunBehavior=teaching?TextServer.OverrunBehavior.NoTrimming:TextServer.OverrunBehavior.TrimEllipsis;
         network.Visible=false;
         // Secondary tools live in the battle menu, never over contextual commands.
         if(fieldManualButton!=null)fieldManualButton.Visible=false;

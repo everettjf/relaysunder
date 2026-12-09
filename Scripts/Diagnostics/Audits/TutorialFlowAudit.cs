@@ -32,6 +32,7 @@ public partial class Main
             }
             for(int map=firstMap;map<lastMap;map++)for(int faction=0;faction<Factions.Playable.Count;faction++)
             {
+                buildReadyThenPlace=faction!=1;leftClickOrders=faction==1;
                 mapChoice.Select(map);factionChoice.Select(faction);UpdateMenuStartHint();
                 if(!menuStartHint.Text.Contains(Loc.T(Factions.FromChoice(faction).ToString())))throw new Exception("Training start summary describes wrong faction");
                 MenuButton("GUIDED TRAINING").EmitSignal(Button.SignalName.Pressed);
@@ -43,13 +44,23 @@ public partial class Main
                     if(tutorial.Stage!=stage)throw new Exception($"Training stalled: map={map}, faction={faction}, stage={tutorial.Stage}, expected={stage}, time={sim.Time}, credits={sim.Teams[0].Credits}");
                 }
                 void Focus(Vector2 point)=>CameraInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=minimapOrigin+point*minimapCell});
-                void RightClick(Vector2 point){Focus(point);_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true,Position=Project(point)});_UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=false,Position=Project(point)});}
+                void IssueOrder(Vector2 point){Focus(point);var button=leftClickOrders?MouseButton.Left:MouseButton.Right;_UnhandledInput(new InputEventMouseButton{ButtonIndex=button,Pressed=true,Position=Project(point)});_UnhandledInput(new InputEventMouseButton{ButtonIndex=button,Pressed=false,Position=Project(point)});}
                 void Build(Kind kind,int stage)
                 {
                     UpdateEconomyUI();buildModeButton.EmitSignal(Button.SignalName.Pressed);buildButtons[kind].EmitSignal(Button.SignalName.Pressed);
+                    if(SidebarConstruction)
+                    {
+                        int lane=Simulation.StructureLane(kind);
+                        if(sim.Teams[0].LaneKind[lane]!=(int)kind)throw new Exception("Card did not queue the training structure: "+lastEvent);
+                        float timeout=sim.Time+120;
+                        while(sim.Teams[0].LaneRemaining[lane]>0&&sim.Time<timeout)_Process(1d/30);
+                        UpdateTutorialUI();
+                        if(!feed.Text.Contains(ConstructionLaneHint(kind)))throw new Exception("Training omitted the ready-card instruction");
+                        buildButtons[kind].EmitSignal(Button.SignalName.Pressed);
+                    }
                     if(placing!=kind)throw new Exception($"Training cannot select {kind}: {lastEvent}");
                     var sites=from x in Enumerable.Range(0,sim.Width) from y in Enumerable.Range(0,sim.Height)
-                              let p=new Vector2(x,y) where sim.CanBuild(0,kind,p)=="" orderby p.DistanceSquaredTo(sim.Base(0).Position) select p;
+                              let p=new Vector2(x,y) where PlacementCheck(kind,p)=="" orderby p.DistanceSquaredTo(sim.Base(0).Position) select p;
                     var site=sites.First();Focus(site);
                     _UnhandledInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=Project(site)});
                     if(placing!=null||!sim.Units.Any(u=>u.Team==0&&u.Kind==kind))throw new Exception("Training placement input failed: "+lastEvent);
@@ -57,7 +68,7 @@ public partial class Main
                 }
                 void Recruit(Kind kind,int stage)
                 {
-                    UpdateEconomyUI();trainModeButton.EmitSignal(Button.SignalName.Pressed);
+                    UpdateEconomyUI();(kind==Kind.Infantry?infantryModeButton:trainModeButton).EmitSignal(Button.SignalName.Pressed);
                     if(trainButtons[kind].Disabled)throw new Exception("Training recruit unavailable: "+trainButtons[kind].Text);
                     trainButtons[kind].EmitSignal(Button.SignalName.Pressed);StepTo(stage);
                 }
@@ -68,11 +79,11 @@ public partial class Main
                                  where p.DistanceTo(guard.Position)>2&&sim.Walkable(Simulation.Cell(p))
                                  orderby p.DistanceSquaredTo(guard.Position) select p)
                                  .First(p=>sim.FindPath(guard.Position,p).Count>0);
-                RightClick(destination);StepTo(2);
+                IssueOrder(destination);StepTo(2);
                 Build(Kind.PowerPlant,3);Build(Kind.Refinery,4);StepTo(5);
                 Build(Kind.Barracks,6);Recruit(Kind.Infantry,7);
                 Build(Kind.Factory,8);Recruit(Kind.Tank,9);
-                _UnhandledInput(new InputEventKey{Keycode=Key.Tab,Pressed=true});RightClick(sim.RelayPosition);StepTo(10,180);
+                _UnhandledInput(new InputEventKey{Keycode=Key.Tab,Pressed=true});IssueOrder(sim.RelayPosition);StepTo(10,180);
                 _UnhandledInput(new InputEventKey{Keycode=Key.Q,Pressed=true});StepTo(11);
                 _Process(0);
                 if(!sim.Finished||sim.Winner!=0||!result.Visible||pending!=null||sim.Teams[0].Credits<0)

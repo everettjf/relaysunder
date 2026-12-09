@@ -91,6 +91,8 @@ public sealed class SavedGame
     public string Model="qwen2.5:7b";
     public bool Tactical=true,ComputerEnabled=true,RelayContested;
     public float Gap=1,Time,DirectorAt,RelayProgress;
+    // Absolute simulation times. Restoring between two defense scans must preserve their phase.
+    public float NextPlayerDefenseAt,NextBaseDefenseAt;
     public int Applied,RelayOwner=-1,RelayCapturing=-1;
     public List<UnitSnapshot> Units=new();
     public List<Ore> Ores=new();

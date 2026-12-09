@@ -72,6 +72,7 @@ public partial class Main
         pickerScenic=new TextureRect{Position=new(352,106),Size=new(800,456),MouseFilter=Control.MouseFilterEnum.Ignore,
             ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered};
         pickerBox.AddChild(pickerScenic);
+        pickerBox.MoveChild(pickerPreview,-1);
         string[] modes={"SCENIC","TACTICAL","HEIGHT"};
         for(int mode=0;mode<modes.Length;mode++)
         {
@@ -141,6 +142,13 @@ public partial class Main
             +(water>0?Loc.F("coastal ({0} water tiles)",water):Loc.T("landlocked"));
         pickerFactsBase=Loc.F("Terrain style: {0}   ·   ridge cover: {1} tiles   ·   ",Loc.T(map.Style.ToString()),map.Rocks.Length)
             +Loc.T(water>0?"ships and shipyards available":"no naval access");
+        pickerFactsBase=map.Name switch
+        {
+            "Willowbend Valley"=>Loc.T("Send infantry to the central ford. Use a side bridge if the ford is defended."),
+            "Cinder Boulevard"=>Loc.T("Scout the plaza before crossing. The avenue bridges offer two other approaches."),
+            "Ironjaw Strait"=>Loc.T("Cross the bridges to take the island relay, or build toward the coast to launch a fleet."),
+            _=>pickerFactsBase
+        };
         pickerFacts.Text=pickerFactsBase;
     }
     private void SetPickerView(int view)
@@ -162,7 +170,9 @@ public partial class Main
         pickerMode=Math.Clamp(mode,0,2);
         if(pickerMode==0&&pickerScenic.Texture==null)pickerMode=1;
         pickerScenic.Visible=pickerMode==0;
-        pickerPreview.Visible=pickerMode!=0;
+        pickerPreview.Compact=pickerMode==0;
+        pickerPreview.Position=pickerMode==0?new(900,384):pickerScenic.Position;
+        pickerPreview.Size=pickerMode==0?new(242,168):pickerScenic.Size;
         pickerPreview.MouseFilter=pickerMode==2?Control.MouseFilterEnum.Stop:Control.MouseFilterEnum.Ignore;
         pickerPreview.ShowHeight=pickerMode==2;
         pickerPreview.QueueRedraw();

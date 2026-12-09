@@ -34,6 +34,11 @@ public static class GroundStandingOrdersTests
         for(int i=0;i<11;i++)single.Spawn(1,Kind.Harvester,new Vector2(20,10));
         single.TickGroundStandingOrders();
         check(survivor.Action=="hold","ground capacity: a lone survivor is not sent on a forced attack");
+        var forward=new Simulation(expandedMap:false){Time=600,ModernControls=true,SurfaceMovementRecovery=true};
+        forward.Rocks.Clear();forward.MutableUnits.RemoveAll(u=>!u.Building);
+        var front=Enumerable.Range(0,4).Select(i=>forward.Spawn(1,Kind.Tank,new Vector2(7+i%2,10+i/2))).ToArray();
+        forward.TickGroundStandingOrders();
+        check(front.All(u=>u.Action=="advance"),"ground rules: an assembled forward squad can advance when no troops are waiting at home");
         var scattered=new Simulation(expandedMap:false){Time=200};scattered.Rocks.Clear();scattered.MutableUnits.RemoveAll(u=>!u.Building);scattered.Teams[1].Credits=0;
         var reserves=new[]{new Vector2(15,5),new Vector2(21,5),new Vector2(15,15),new Vector2(21,15)}
             .Select(p=>scattered.Spawn(1,Kind.Tank,p)).ToArray();

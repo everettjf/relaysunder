@@ -11,8 +11,22 @@ namespace SignalFront;
 // 本分文件负责：根据本方经济与生产状态生成可操作的建议；与同名 partial 类型共享状态。
 public partial class Main
 {
+    private string ConstructionLaneHint(Kind kind)
+    {
+        var remaining=sim.Teams[LocalOwner].LaneRemaining[Simulation.StructureLane(kind)];
+        var name=Content.DisplayName(kind);
+        return remaining <= 0 ? Loc.F("{0} ready: click its card to place.",name)
+            : Loc.F("{0} BUILDING / {1}s",name,Math.Ceiling(remaining));
+    }
     private string EconomyGuidance()
     {
+        if (SidebarConstruction)
+        {
+            var lanes=sim.Teams[LocalOwner];
+            for(int i=0;i<lanes.LaneKind.Length;i++)
+                if(lanes.LaneKind[i]>=0 && lanes.LaneRemaining[i]<=0) return ConstructionLaneHint((Kind)lanes.LaneKind[i]);
+            if(lanes.LaneKind[0]>=0) return ConstructionLaneHint((Kind)lanes.LaneKind[0]);
+        }
         Unit? Pending(Kind kind)=>sim.Units.Where(u=>u.Team==LocalOwner&&u.Alive&&u.Kind==kind&&u.Construction>0)
             .OrderBy(u=>u.Construction).FirstOrDefault();
         string? Building(Kind kind,string name)=>Pending(kind) is { } unit?Loc.F("{0} BUILDING / {1}s",Loc.T(name),Math.Ceiling(unit.Construction)):null;

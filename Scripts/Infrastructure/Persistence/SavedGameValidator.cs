@@ -100,6 +100,8 @@ internal sealed class SavedGameValidator(SavedGame s, MapDefinition map, MatchPa
             || !Fin(s.Time)
             || s.Time < 0
             || !Fin(s.DirectorAt)
+            || !Fin(s.NextPlayerDefenseAt) || s.NextPlayerDefenseAt<0
+            || !Fin(s.NextBaseDefenseAt) || s.NextBaseDefenseAt<0
             || !Fin(s.Gap)
             || s.Gap < .5
             || s.Gap > 5

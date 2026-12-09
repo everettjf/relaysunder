@@ -22,6 +22,9 @@ public static class ComputerBaseDefenseTests
         sim.TickHybridAi();
         check(guard.Target==raider.Id&&guard.Source=="Rules"&&guard.Action=="attack","base defense: nearby guard intercepts visible raider before opening strike time");
         check(manual.Source=="Player"&&model.Source=="Ollama","base defense: player and model missions are preserved");
+        var resumed=Simulation.Restore(SaveGame.Decode(SaveGame.Encode(sim.Snapshot())));
+        resumed.Time+=.1f;resumed.Get(raider.Id)!.Position=new(2,2);resumed.RefreshVision();resumed.TickHybridAi();
+        check(resumed.Get(guard.Id)!.Target==raider.Id,"base defense: restoring between scans keeps the computer interception phase");
         int revision=guard.Revision;sim.Time+=.6f;sim.TickHybridAi();
         check(guard.Revision==revision,"base defense: unchanged contact does not churn revisions");
         check(!sim.Apply(guard.Id,revision-1,"hold",-1,"stale",true),"base defense: stale inference cannot overwrite interception");

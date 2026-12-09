@@ -11,8 +11,8 @@ namespace SignalFront;
 // 本分文件负责：维护开局资金等对局配置选项；与同名 partial 类型共享状态。
 public partial class Main
 {
-    private static readonly int[] StartingFundsOptions={1200,5000,10000};
-    private int startingFunds=5000;
+    private static readonly int[] StartingFundsOptions={1200,Simulation.DefaultSkirmishCredits,10000};
+    private int startingFunds=Simulation.DefaultSkirmishCredits;
     private readonly List<OptionButton> fundsChoices=new();
     private OptionButton StartingFundsChoice()
     {
@@ -24,7 +24,7 @@ public partial class Main
     }
     private void SetStartingFunds(int amount)
     {
-        startingFunds=Array.IndexOf(StartingFundsOptions,amount)>=0?amount:5000;
+        startingFunds=Array.IndexOf(StartingFundsOptions,amount)>=0?amount:Simulation.DefaultSkirmishCredits;
         foreach(var choice in fundsChoices)choice.Select(Array.IndexOf(StartingFundsOptions,startingFunds));
     }
 }

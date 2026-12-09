@@ -80,6 +80,7 @@ public partial class Main
     private void DrawCommandRejection()
     {
         if(!running||CommandFeedbackNow>=commandRejectionUntil||commandRejection.Length==0)return;
+        if(placing!=null && PlacementHint() is { Valid:false } hint && hint.Text==commandRejection)return;
         float width=Mathf.Clamp(font.GetStringSize(commandRejection,HorizontalAlignment.Left,-1,13).X+12,150,350);
         var position=new Vector2(Mathf.Clamp(commandRejectionPosition.X+14,8,BattleRight-width-8),
             Mathf.Clamp(commandRejectionPosition.Y-12,24,BattleBottom-12));
