@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // ResizeLayoutAudit.cs — checks responsive battle controls and map coordinates at multiple aspect ratios.
 // Read ResponsiveLayout first. AuditUiLayout awaits this check after attaching the sidebar.
 // A native run exercises the window manager. Headless mode checks its single content rectangle.

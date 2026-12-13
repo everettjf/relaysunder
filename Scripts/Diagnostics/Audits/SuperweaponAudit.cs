@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // SuperweaponAudit.cs — exercises targeting keys, charge badges and accepted battle commands.
 // Read docs/SUPERWEAPONS.md and the four battle power controls before running --superweapon-audit.
 // Native captures show telegraphs. Headless runs still exercise input and fixed-step effects.
@@ -45,6 +45,21 @@ public partial class Main
             UpdateChronoFieldButtons();
             var buttons = new[] { stormButton, warheadButton, chronoButton, fieldButton };
             Require(buttons.All(b => b.Visible && b.Disabled), "charging structures must show inactive controls");
+            foreach (var (key, isAiming) in new (Key, Func<bool>)[]
+            {
+                (Key.T, () => targetingChrono), (Key.B, () => targetingField),
+                (Key.V, () => targetingStorm), (Key.N, () => targetingWarhead)
+            })
+            {
+                _UnhandledInput(new InputEventKey { Keycode = key, Pressed = true });
+                Require(isAiming(), $"charging hotkey {key} must enter targeting");
+                string prompt = lastEvent;
+                _UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = Project(target), Pressed = true });
+                Require(isAiming() && lastEvent.Length > 0 && lastEvent != prompt,
+                    $"charging hotkey {key} must report a rejected launch and keep targeting");
+                _UnhandledInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+                Require(!isAiming(), $"Escape must cancel charging hotkey {key}");
+            }
             economy.StormCharge = Simulation.StormChargeSeconds;
             economy.NukeCharge = Simulation.NukeChargeSeconds;
             economy.ChronoCharge = Simulation.ChronoChargeSeconds;

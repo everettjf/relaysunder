@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // WarheadTests.cs — 跟踪弹头从充能、拦截与命中到辐射消散。
 // 学习顺序：MissileDefense → Siege → Warhead。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

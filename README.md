@@ -4,6 +4,10 @@ An original planetary RTS in the classic base-building tradition, built with God
 
 Version **0.20.1** is a macOS preview for hands-on testing on Apple silicon Macs ([release notes](docs/RELEASE_NOTES_0.20.1.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)); it follows the 0.20.0 preview ([notes](docs/RELEASE_NOTES_0.20.0.md)), the 0.19.0 preview ([notes](docs/RELEASE_NOTES_0.19.0.md)), the 0.18.0 preview ([notes](docs/RELEASE_NOTES_0.18.0.md)), the 0.17.0 preview ([notes](docs/RELEASE_NOTES_0.17.0.md)), the 0.16.0 preview ([notes](docs/RELEASE_NOTES_0.16.0.md)), the 0.15.0 preview ([notes](docs/RELEASE_NOTES_0.15.0.md)), the 0.14.0 preview ([notes](docs/RELEASE_NOTES_0.14.0.md)), the 0.13.0 preview ([notes](docs/RELEASE_NOTES_0.13.0.md)) and the 0.12.0 preview ([notes](docs/RELEASE_NOTES_0.12.0.md)), the 0.11.0 preview ([notes](docs/RELEASE_NOTES_0.11.0.md)), the 0.10.0 preview ([notes](docs/RELEASE_NOTES_0.10.0.md)) and the 0.9.0 release candidate ([notes](docs/RELEASE_NOTES_0.9.0.md)). The gates still open before publishing — human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization — are tracked in [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md); validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
 
+## License
+
+The project’s own game code is free software under **GPL-3.0-only**. You may run, modify and redistribute it under GPL version 3. If you distribute builds, the GPL’s corresponding-source requirements apply. Artwork, branding and separately supplied game content have their own terms. See the [license and scope](LICENSE) and [third-party notices](THIRD_PARTY.md).
+
 ## Run
 
 Install **.NET SDK 8 or newer** and **Godot 4.7.2 .NET**. The standard Godot editor and the .NET runtime alone are not sufficient.

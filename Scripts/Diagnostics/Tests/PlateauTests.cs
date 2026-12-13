@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // PlateauTests.cs — 检查高度差在移动、寻路和视野边界上的作用。
 // 学习顺序：Maps → Simulation.HeightStep → Vision。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

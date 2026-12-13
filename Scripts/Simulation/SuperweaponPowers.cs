@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // SuperweaponPowers.cs — controls the chrono arrival and the protective dome.
 // Read Superweapons for the shared charge cycle, then DestructionFeedback for immunity.
 // The simulation selects travellers from current world state at the instant of arrival.

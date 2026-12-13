@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // StrikeAirAudit.cs — checks aircraft commands, a fighter pass, gunship fire and airlift input.
 // Read AirWarfare, TransportUI and the aircraft section of docs/SUPERWEAPONS.md first.
 // Run --strike-air-audit in the diagnostic host. Native runs can save selected frames.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // HierarchicalPath.cs — optional two-level routing for long land orders.
 // Read SimulationPathfinding for normal A*, waypoint smoothing and movement budgets.
 // Game-thread searches connect sampled cluster boundaries with walkable local routes.

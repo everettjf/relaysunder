@@ -402,7 +402,7 @@
 | [Scripts/Presentation/Battle/Powers/NukeSpectacle.cs](../../Scripts/Presentation/Battle/Powers/NukeSpectacle.cs) | 战术弹头演出：发射烟柱、飞行烟迹、白闪、震屏、冲击波、连环爆炸、蘑菇云、焦土 | UpdateNukeSpectacle、DrawNukeGround、DrawNukeAir、DrawNukeFlash |
 | [Scripts/Presentation/Battle/Powers/SignalSuperweaponView.cs](../../Scripts/Presentation/Battle/Powers/SignalSuperweaponView.cs) | 绘制信号尖塔及其可见状态 | DrawSignalSpire |
 | [Scripts/Presentation/Battle/Powers/StormUI.cs](../../Scripts/Presentation/Battle/Powers/StormUI.cs) | 提供风暴技能按钮、选点与世界充能表现 | SetupStormButton、BeginStorm、StormInput、UpdateStormButton |
-| [Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs](../../Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs) | 提供超时空与防护场技能输入和建筑表现 | SetupChronoFieldButtons、BeginChrono、BeginField、ChronoFieldInput |
+| [Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs](../../Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs) | 提供超时空与防护场技能输入和建筑表现 | SetupChronoFieldButtons、BeginChronoField、ChronoFieldInput |
 | [Scripts/Presentation/Battle/Powers/WarheadUI.cs](../../Scripts/Presentation/Battle/Powers/WarheadUI.cs) | 提供弹头发射输入、发射井充能及飞行表现 | SetupWarheadButton、BeginWarhead、WarheadInput、UpdateWarheadButton |
 | [Scripts/Presentation/Battle/Sidebar/BattleSidebar.cs](../../Scripts/Presentation/Battle/Sidebar/BattleSidebar.cs) | 构建战斗侧栏、目录分类与手动命令区 | SectionFor、SelectCatalog、BeginGroundTarget、SetupBattleSidebar |
 | [Scripts/Presentation/Battle/Sidebar/CoreAlert.cs](../../Scripts/Presentation/Battle/Sidebar/CoreAlert.cs) | 根据核心受威胁状态更新警报界面 | Update、SetupCoreAlert、UpdateCoreAlert |
@@ -518,7 +518,7 @@
 | [Scripts/Presentation/Shared/EffectArt.cs](../../Scripts/Presentation/Shared/EffectArt.cs) | 以模拟时间和显式参数绘制可复现的区域特效 | VaporIndices、Vapor、Noise、Loop |
 | [Scripts/Presentation/Shared/Localization.cs](../../Scripts/Presentation/Shared/Localization.cs) | 加载双语文本表并对接领域翻译目录 | Load、SetLanguage、LoadTable、Parse |
 | [Scripts/Presentation/Shared/LocalizationFont.cs](../../Scripts/Presentation/Shared/LocalizationFont.cs) | 为界面配置 CJK 字体与绘制字号 | ApplyFont |
-| [Scripts/Presentation/Shared/LocalizationUI.cs](../../Scripts/Presentation/Shared/LocalizationUI.cs) | 维护控件与翻译来源的绑定，语言切换时刷新动态文本 | Bind、BindRender、SetText、GetText |
+| [Scripts/Presentation/Shared/LocalizationUI.cs](../../Scripts/Presentation/Shared/LocalizationUI.cs) | 维护控件与翻译来源的绑定，语言切换时刷新动态文本 | Bind、BindRender、Refresh、Verify |
 | [Scripts/Presentation/Shared/MusicSynthesis.cs](../../Scripts/Presentation/Shared/MusicSynthesis.cs) | 合成循环环境音乐的采样数据 | Render |
 | [Scripts/Presentation/Shared/OrderedQuadBatch.cs](../../Scripts/Presentation/Shared/OrderedQuadBatch.cs) | 按遮挡边界批量提交固定容量的有序面片与线段 | OrderedQuadBatch、OrderedLineBatch、Add、Flush |
 | [Scripts/Presentation/Shared/ProjectedQuadBatch.cs](../../Scripts/Presentation/Shared/ProjectedQuadBatch.cs) | 复用精确长度的投影面片数组以降低绘制分配 | ProjectedQuadBatch、Add、Flush |

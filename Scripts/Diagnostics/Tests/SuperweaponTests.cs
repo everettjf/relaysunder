@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // SuperweaponTests.cs — 通过实际施放、反制与回放检查风暴，提供独立的充能夹具。
 // 学习顺序：Content → Simulation 的超武入口 → ReplayRunner。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

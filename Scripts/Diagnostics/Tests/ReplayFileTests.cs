@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // ReplayFileTests.cs — 检验真实磁盘录制在开局及中盘的重建结果。
 // 学习顺序：ReplayLog → ReplayIO → ReplaySession。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

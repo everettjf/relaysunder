@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // Localization.cs — 将 Godot 翻译资源接入共享领域词表。
 // 学习顺序：TranslationCatalog → Localization → LocalizationUI。
 // 使用方式：设置语言可选择同步刷新界面树，所有 Godot 资源操作在游戏线程上执行。

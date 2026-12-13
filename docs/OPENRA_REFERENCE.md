@@ -5,6 +5,8 @@ Assessment for **Signal Front / RA7** of the OpenRA codebase
 `{DEV_VERSION}`). The checkout used for this review was a sparse clone of `OpenRA.Game` and
 `OpenRA.Mods.Common` kept outside the repository, under `.build-cache/openra` (git-ignored).
 
+The game code adopted GPL-3.0-only on 2026-12-13. The September assessment below records the earlier policy and design references. See the [source review](SOURCE_LICENSE_REVIEW.md).
+
 ## Decision (recorded 2026-09): closed source, ideas only, our own assets
 
 The project stays **unlicensed / all rights reserved** and keeps using its own generated artwork, audio

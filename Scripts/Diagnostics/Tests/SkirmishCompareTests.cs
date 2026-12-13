@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // SkirmishCompareTests.cs — 检验跨日志对局配对、结果分类与报告序列化。
 // 学习顺序：SkirmishBenchmark → SkirmishCompare。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

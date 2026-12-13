@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // ReplayDiffTests.cs — 定位两段采样时间线的首个分歧，并检查清理录制的范围。
 // 学习顺序：ReplayLog → ReplayDiff → ReplayStorage。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

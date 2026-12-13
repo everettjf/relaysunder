@@ -42,7 +42,8 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     shutil.copy(root / f"docs/RELEASE_NOTES_{info['CFBundleShortVersionString']}.md", stage / 'RELEASE_NOTES.md')
     notices = stage / 'Licenses'
     shutil.copytree(root / 'docs/licenses', notices)
-    shutil.copy(root / 'THIRD_PARTY.md', stage / 'THIRD_PARTY.md')
+    for name in ('LICENSE', 'THIRD_PARTY.md'):
+        shutil.copy(root / name, stage / name)
     versions = {}
     # The local playtest build is Apple silicon only (arm64, one copy of each compressed texture); a universal
     # export also carries x86_64, and each bundled runtime ships its own notices.

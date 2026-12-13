@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // Warhead.cs — implements missile-silo charging, ballistic flight and residual damage.
 // Read Siege and MissileDefense for the impact and interception phases of a simulation step.
 // Only an unintercepted shell reaches DetonateWarhead. Its target is in world tiles.

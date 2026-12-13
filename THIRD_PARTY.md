@@ -3,6 +3,10 @@
 This file records what the project depends on, what informed its design, and what it deliberately does
 **not** contain. It is shipped with every packaged build.
 
+## Game code and content
+
+AtomSprout licenses the current project-authored game code under GPL-3.0-only. The root [LICENSE](LICENSE) gives the grant, its scope and the full GPL text. Game artwork, branding and standalone game data have separate terms. Bundled external components and media keep the licenses below.
+
 ## Bundled with every build
 
 | Component | Version | License | What we do |

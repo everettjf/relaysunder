@@ -62,8 +62,9 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
     for name in ('PROJECT_ASSETS.md', 'ASSET_INVENTORY.json'):
         if (stage / 'Licenses' / name).read_bytes() != (root / 'docs/licenses' / name).read_bytes():
             raise SystemExit(f'Archive contains stale project asset records: {name}')
-    if (stage / 'THIRD_PARTY.md').read_bytes() != (root / 'THIRD_PARTY.md').read_bytes():
-        raise SystemExit('Archive contains stale third-party notices')
+    for name in ('LICENSE', 'THIRD_PARTY.md'):
+        if not (stage / name).is_file() or (stage / name).read_bytes() != (root / name).read_bytes():
+            raise SystemExit(f'Missing or stale license notice: {name}')
     app = stage / 'Orbiraze.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     shipped_manifest = json.loads((stage / 'BUILD.json').read_text())

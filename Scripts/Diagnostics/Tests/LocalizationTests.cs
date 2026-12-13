@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // LocalizationTests.cs — exercises the shipped dictionary, locale settings and live controls.
 // Read TranslationCatalog, LocalizationUI and localization/README.md for their contracts.
 // Run through the Godot test host so resource paths and Control lifetimes are real.

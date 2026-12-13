@@ -11,14 +11,14 @@ sees one tile further. Mesa Shelf, Mire Delta and Frost Summit use authored elev
 shipped map definitions remain unchanged. Wetlands are walkable ground, not navigable sea, and do not
 currently slow units. See `docs/PLANETARY_TERRAIN_AND_PREVIEW_PLAN.md` for the terrain goals.
 
-All artwork, audio and map data in this project were created for it: raster textures by image generation
-with retained prompts, units and effects by procedural C# drawing, sound and music by runtime synthesis,
-and hand-authored map data. `docs/licenses/PROJECT_ASSETS.md` and `ASSET_INVENTORY.json` record the
-per-asset provenance, and `THIRD_PARTY.md` lists the engine and runtime notices plus the reference
-projects that informed the design without contributing any code.
+Project content includes generated textures with retained prompts, procedural C# drawing, synthesized
+audio and hand-authored maps. The project also bundles four CC0 recordings and the OFL-licensed
+Noto Sans CJK SC font. The [asset inventory](licenses/ASSET_INVENTORY.json) and
+[provenance notes](licenses/PROJECT_ASSETS.md) record the artwork. The [third-party register](../THIRD_PARTY.md)
+identifies external dependencies, media and design references.
 
 No Command & Conquer or Red Alert asset, brand or audio file is included. Command & Conquer™ and
 Command & Conquer: Red Alert™ are trademarks or registered trademarks of Electronic Arts Inc.; this is an
 independent project that is not affiliated with, endorsed by or supported by Electronic Arts Inc.
 
-The root [`LICENSE`](../LICENSE) records the project's rights-retained policy. The historical GPL-related notices on 33 source files were removed on 2026-09-16 and restored verbatim on 2026-12-08. The [source review](SOURCE_LICENSE_REVIEW.md) and [history table](playtests/license-header-history.json) record the affected files, notices and upstream screen. Public distribution clearance remains open.
+The project licenses its game code under GPL-3.0-only. Project artwork, branding and standalone map data have separate terms. The four CC0 tracks and OFL font retain their own licenses. See the [license scope](../LICENSE), [third-party notices](../THIRD_PARTY.md) and [source review](SOURCE_LICENSE_REVIEW.md).

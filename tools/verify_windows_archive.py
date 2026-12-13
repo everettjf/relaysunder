@@ -25,6 +25,10 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-windows-verify-') as temporary
     for path in (stage/'Orbiraze.exe',data/'coreclr.dll'):
         blob=path.read_bytes();offset=struct.unpack_from('<I',blob,0x3c)[0]
         if blob[:2]!=b'MZ' or blob[offset:offset+4]!=b'PE\0\0' or struct.unpack_from('<H',blob,offset+4)[0]!=0x8664:raise SystemExit('Expected x64 PE binary')
+    for name in ('LICENSE', 'THIRD_PARTY.md'):
+        notice = stage / 'Licenses' / name
+        if not notice.is_file() or notice.read_bytes() != (root / name).read_bytes():
+            raise SystemExit(f'Missing or stale license notice: {name}')
     build=json.loads((stage/'BUILD.json').read_text())
     frameworks=json.loads((data/'RA7.runtimeconfig.json').read_text())['runtimeOptions']['includedFrameworks']
     if not any(f['name']=='Microsoft.NETCore.App' and f['version']==build['runtime'] for f in frameworks):raise SystemExit('Runtime version mismatch')

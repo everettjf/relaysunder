@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // HierarchicalPathTests.cs — 用独立的邻格检查验证分层路线、阻挡失效和回退。
 // 学习顺序：SimulationPathfinding → HierarchicalPath。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

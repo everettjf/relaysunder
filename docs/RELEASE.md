@@ -2,6 +2,10 @@
 
 This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
 
+## Distributing builds of the GPL-licensed code
+
+For versions covered by GPL-3.0-only, distribute the license and applicable dependency notices with the build. When offering a binary download, provide its complete corresponding source, including the scripts used to build and install it, with equivalent access from the same place under GPLv3 section 6(d). Identify the exact source revision for each build. Independently check the rights to the content included in the package. See the [code license](../LICENSE) and [asset notices](../THIRD_PARTY.md).
+
 ## macOS waterfront previews 0.18.0 through 0.20.0 — 2026-12-08
 
 The three local arm64 archives were exported from the clean source commits below on an Apple M6 running macOS 27.2. Each extracted package passed SHA-256, ZIP CRC, ad-hoc signature and runtime checks, 7,169 self-test assertions, all 168 map/faction training cases and naval training.

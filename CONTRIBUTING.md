@@ -2,6 +2,10 @@
 
 欢迎通过修复问题、完善规则测试、改进界面、翻译和文档参与 Orbiraze。先从 [README](README.md) 运行项目，再按 [源码学习指南](docs/development/CODE_GUIDE.md) 找到相关层；[逐文件索引](docs/development/SOURCE_INDEX.md) 说明每个源码文件的职责和阅读入口。[AGENTS.md](AGENTS.md) 是自动化协作者的仓库约定。
 
+## 贡献授权
+
+提交自有代码即表示你有权将这项贡献按 GPL-3.0-only 提供给项目和接收者。引入第三方代码或素材时，请注明来源、适用许可并保留原有声明。适用范围见[项目许可证](LICENSE)和[第三方声明](THIRD_PARTY.md)。
+
 ## 准备环境
 
 - 游戏使用 Godot **4.7.2 .NET**、C# 12，目标框架为 .NET 8。普通 Godot 编辑器不包含 C# 支持。

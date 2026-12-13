@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // ReplayDiff.cs — 按哈希采样和输入窗口定位两份录制的首个差异。
 // 学习顺序：Scripts/Core/Replay/ReplayLog.cs → Scripts/Replay/ReplayRunner.cs → ReplaySession.cs。
 // 使用方式：从起始快照和外部输入理解重放；保留协议版本、采样边界和首次分歧上下文。

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // StrikeAircraftTests.cs — 检验突击机任务、攻击航线、反制和运输机乘员生命周期。
 // 学习顺序：AirWarfare → Simulation.TickUnitMovement → Transport。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

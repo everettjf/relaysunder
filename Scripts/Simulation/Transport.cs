@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // Transport.cs — transfers infantry between the world roster and a lifter's passenger list.
 // Read UnitCollection, UnitModels and ParticipantReplayControls for ownership and replay.
 // Call on the game thread. Failed drops leave the remaining cargo aboard for a later try.

@@ -1,5 +1,7 @@
 # Orbiraze project assets
 
+The GPL-3.0-only grant for game code includes the procedural drawing code and shaders. Standalone images, font files, recordings, branding and map data remain subject to their respective content terms in the root LICENSE and THIRD_PARTY.md.
+
 The accompanying ASSET_INVENTORY.json identifies the source images and icon used by the project, with SHA256 hashes and repository paths to retained provenance records. Godot imports/encodes textures for the application, so source-image hashes do not describe compiled texture bytes in the PCK.
 
 The nine raster textures have project records describing built-in image generation. Command hub, Photon array and terrain records retain descriptive generation notes; the other building records include adjacent prompt files with varying amounts of generation/edit history. The main-menu coastal battlefield retains its full generation prompt and actual source dimensions in Assets/Menu/PROVENANCE.md. These records do not claim independently verified exclusivity or a legal clearance of generated output.

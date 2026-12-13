@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // PlateauAuthoringTests.cs — 从两方出生点独立遍历每幅高地地图的坡道与资源。
 // 学习顺序：Maps.Mesa Shelf → Simulation.ApplyMapElevation。
 // 使用方式：从游戏线程调用；诊断运行使用独立场景并通过检查回调报告结果。

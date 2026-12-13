@@ -1,6 +1,39 @@
-# Source notice reconciliation — unresolved
+# Game code license and contribution review
 
-This report records repository evidence. It does not clear the source for distribution or change any license notice.
+## Current decision, 2026-12-13
+
+Everett identified AtomSprout as the organization they founded and confirmed authority to license all project-owned game code on behalf of both, including the initial import and AI-assisted contributions. They confirmed that no additional rights holder needs to consent for those contributions. On that basis AtomSprout grants **GPL-3.0-only** for the current project-owned code. The [root license](../LICENSE) defines the scope. Earlier grants still apply to earlier versions. Third-party notices, separate game content and platform distribution are covered in [THIRD_PARTY.md](../THIRD_PARTY.md) and the [release guide](RELEASE.md).
+
+At the review base `616c04c7301aa3a96f2f19639c700db6c3ec0429`, all 158 commits reachable from main had the Git author Everett, including the initial import at `a388630b0f2509d72c7cad9799b783debfafe4d8`. The only co-author trailers named AI assistants (16 Claude Fable 5.1, 15 Fable 5.2 and 43 Claude Opus 5.5). GitHub also appears as a merge committer. These records identify contributors named in Git. The authority for the grant comes from the owner's confirmation. The 33 independently replaced files now carry the current SPDX identifier. Their historical notices, including the original spelling on the replay diagnostics panel, remain in the [notice history](playtests/license-header-history.json) and the [original blob inventory](playtests/source-origins-2026-12-08.json).
+
+The notice search covered tracked gameplay and tool source, including the C# tree, scripts, shaders and launchers. The dependency and influence register records Godot and .NET notices, the OFL font, four CC0 recordings, and design or format references to OpenRA, EA's map editors and VERA20K. The review found no additional named code contributor or identified third-party code import requiring a new grant. Short adaptations and undocumented sources cannot be excluded by text comparison.
+
+### Six independent replacements
+
+Three fresh implementation sessions received behaviour specifications, caller contracts, localization keys and a source snapshot with all six old files removed. The snapshot excluded Git history. Integration and comparison with the former implementations were handled separately. Existing paths and Godot UIDs were retained.
+
+| Current file | Matches to the 33 original blobs before replacement | After replacement |
+|---|---:|---:|
+| Scripts/Infrastructure/Replay/ReplayDiffIO.cs | 10 | 0 |
+| Scripts/Replay/ReplayComparisonCli.cs | 5 | 0 |
+| Scripts/Presentation/Shared/LocalizationUI.cs | 37 | 0 |
+| Scripts/Presentation/Battle/Powers/StormUI.cs | 7 | 0 |
+| Scripts/Presentation/Battle/Powers/SuperweaponPowersUI.cs | 36 | 0 |
+| Scripts/Presentation/Battle/Powers/WarheadUI.cs | 11 | 0 |
+
+Using the eight-consecutive-retained-line rules documented below, we compared each replacement to its predecessor at `616c04c`. None shared a window. We also compared all 593 tracked C# files to the 33 original blobs and to all 1,516 tracked C# files at the pinned OpenRA revision `f3ec7f8e1593b482f85fd101652deb740c33dee6`. There were no OpenRA matches. One window outside the six still matches an early RA7 blob in `ReplayDiagnosticsPanel.cs`. It consists of the partial class declaration, six UI state field declarations and the setup method signature. The method body is outside the match.
+
+### Verification of the replacement
+
+The full Godot self-test passed 7,088 assertions. Debug and diagnostics-free ExportRelease builds, pure rules and both semantic architecture configurations passed.
+
+Six command-line cases ran against both executables using the same waterfront replay. Identical samples and unequal lengths returned 0, the first changed hash returned 2, and a missing recording returned 1. Comparing the newest pair returned 0 and an empty comparison directory returned 1. Output lines and exit codes matched after normalizing generated file paths. All four saved JSON reports matched apart from their generation times.
+
+The final macOS Metal run exercised all four charging hotkeys, command rejection and cancellation, charged launches, travelling effects and persistent fields. It captured the warning and impact frames at 3840×2160. The UI layout audit passed at five physical window sizes and the locale audit round-tripped 231 controls with 1,706 translations. The release asset check verified 392 inventory entries after the renderer regenerated 168 map screenshots. All 168 images matched their previous bytes. Packaging fixtures exercised the macOS and Windows ZIP builders and compared the included GPL and third-party notices byte for byte. No Windows native runtime or store submission was exercised.
+
+### Earlier reviews
+
+The dated records below describe the evidence and decisions available at the time. The December 13 grant above applies to the current code.
 
 ## Replacement of the 33 named files, 2026-12-08
 

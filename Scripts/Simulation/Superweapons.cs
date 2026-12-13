@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+// SPDX-License-Identifier: GPL-3.0-only
 // Superweapons.cs — manages charge ownership, strike warnings and lightning pulses.
 // Read EconomyModels and docs/SUPERWEAPONS.md before the three power-rule files.
 // Casts receive world coordinates on the simulation thread and record accepted input.

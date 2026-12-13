@@ -20,6 +20,8 @@ runtime=json.loads((data/'RA7.runtimeconfig.json').read_text())
 version=next(f['version'] for f in runtime['runtimeOptions']['includedFrameworks'] if f['name']=='Microsoft.NETCore.App')
 packages=pathlib.Path(os.environ.get('NUGET_PACKAGES',str(pathlib.Path.home()/'.nuget/packages')))
 notices=stage/'Licenses';shutil.copytree(root/'docs/licenses',notices,dirs_exist_ok=True)
+for name in ('LICENSE', 'THIRD_PARTY.md'):
+    shutil.copy(root / name, notices / name)
 for name in ('LICENSE.TXT','THIRD-PARTY-NOTICES.TXT'):
     shutil.copy(packages/'microsoft.netcore.app.runtime.win-x64'/version/name,notices/('dotnet-win-x64-'+name))
 shutil.copy(root/'docs/WINDOWS_BUILD.md',stage/'READ_ME.md')
