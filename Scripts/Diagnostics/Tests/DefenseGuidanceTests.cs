@@ -21,6 +21,17 @@ public static class DefenseGuidanceTests
         check(DefenseGuidance.Observe(sim,0)==HomeThreat.None,"defense advice never reveals a hidden air attacker");
         sim.RefreshVision();
         check(DefenseGuidance.Observe(sim,0)==HomeThreat.Aircraft&&home.Hp==home.MaxHp,"visible air warning precedes core damage");
+        bomber.Position=p+new Vector2(16,0);
+        Array.Clear(sim.Visible);
+        var approach=Simulation.Cell(bomber.Position);
+        sim.Visible[0,approach.X,approach.Y]=true;
+        check(DefenseGuidance.Observe(sim,0)==HomeThreat.Aircraft,
+            "visible approach at sixteen tiles warns while reserves can still move");
+        bomber.Position=p+new Vector2(19,0);
+        var distant=Simulation.Cell(bomber.Position);
+        sim.Visible[0,distant.X,distant.Y]=true;
+        check(DefenseGuidance.Observe(sim,0)==HomeThreat.None,"distant aircraft does not trigger a base alarm");
+        bomber.Position=p+new Vector2(5,0);sim.RefreshVision();
         bomber.Kind=Kind.Kestrel;
         check(DefenseGuidance.Observe(sim,0)==HomeThreat.None,"an air-only interceptor is not advertised as a core attacker");
         bomber.Kind=Kind.Wisp;

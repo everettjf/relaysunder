@@ -63,7 +63,7 @@ public partial class Main
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 ApplyResponsiveLayout();
                 var bounds = new Rect2(Vector2.Zero, ScreenSize).Grow(1);
-                foreach (Control control in new Control[] { sidebar, hud, economyHint, buildModeButton,
+                foreach (Control control in new Control[] { sidebar, hud, economyHint, readyStructureButton, buildModeButton,
                     trainModeButton, buildTab, trainTab, queueInfo, selectionCaption, selectionHelp,
                     armyControlButton, strategyButton, mapPicker, replayBrowser })
                     Inside(control);

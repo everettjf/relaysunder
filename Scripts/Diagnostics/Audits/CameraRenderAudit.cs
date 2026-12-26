@@ -1872,6 +1872,15 @@ public partial class Main
         UpdateCoreAlert();sim.Base(0).Hp-=30;UpdateCoreAlert();await Capture("core-alert");
         if(!coreAlertButton.Visible)throw new Exception("Core warning missing in native render");
         if(coreAlertButton.GetGlobalRect().End.Y>100)throw new Exception("Core warning overlaps minimap title");
+        sim=Simulation.ForSkirmish(46,Faction.Bastion,Faction.Veil,OpponentDifficulty.Standard,5000,true,RuleSet.Fortress);
+        sim.Time=sim.AssaultTime-119;ResetCoreAlerts();ResetAnnouncer();ResetBattleCamera();
+        foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+        {
+            Loc.SetLanguage(language,ui);ResetCoreAlerts();UpdateCoreAlert();
+            await Capture("pre-assault-warning-"+language);
+            if(!coreAlertButton.Visible||homeThreat!=HomeThreat.None||coreAlertButton.GetGlobalRect().End.Y>100)
+                throw new Exception("Scheduled assault warning is missing or overlaps the sidebar");
+        }
         sim=new Simulation(3){ComputerEnabled=false};ResetBattleCamera();
         sim.Spawn(1,Kind.Hornet,sim.Base(0).Position+new Vector2(5,0));sim.RefreshVision();
         foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
@@ -2021,6 +2030,36 @@ public partial class Main
         if(!economyHint.Text.Contains("FACTORY IDLE"))throw new Exception("Affordable idle factory has no visible sidebar guidance");
         await Capture("sidebar-idle-production");
         sim.Time=previousTime;sim.Teams[0].Credits=previousCredits;UpdateEconomyUI();
+        // A paid structure must remain actionable even when the player has switched to a troop tab.
+        bool priorBuildMode=buildReadyThenPlace;
+        bool priorModernControls=sim.ModernControls;
+        buildReadyThenPlace=true;
+        sim.ModernControls=true;
+        int readyLane=Simulation.StructureLane(Kind.PowerPlant);
+        int previousLaneKind=sim.Teams[0].LaneKind[readyLane];
+        float previousLaneRemaining=sim.Teams[0].LaneRemaining[readyLane];
+        sim.Teams[0].LaneKind[readyLane]=(int)Kind.PowerPlant;
+        sim.Teams[0].LaneRemaining[readyLane]=0;
+        infantryModeButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+        var priorReadyLanguage=Loc.Language;
+        foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
+        {
+            Loc.SetLanguage(language,ui);UpdateEconomyUI();
+            if(!readyStructureButton.Visible||economyHint.Visible||
+                !readyStructureButton.Text.Contains(Loc.T("Power plant")))
+                throw new Exception("Ready structure has no visible named action outside its catalog tab");
+            await Capture("sidebar-ready-structure-"+language);
+        }
+        Loc.SetLanguage(priorReadyLanguage,ui);UpdateEconomyUI();
+        readyStructureButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
+        if(placing!=Kind.PowerPlant||readyStructureButton.Visible||!economyHint.Text.Contains("Esc to cancel"))
+            throw new Exception("Ready action failed to arm placement");
+        _UnhandledInput(new InputEventKey{Keycode=Key.Escape,Pressed=true});
+        sim.Teams[0].LaneKind[readyLane]=previousLaneKind;
+        sim.Teams[0].LaneRemaining[readyLane]=previousLaneRemaining;
+        buildReadyThenPlace=priorBuildMode;
+        sim.ModernControls=priorModernControls;
+        buildModeButton.EmitSignal(Button.SignalName.Pressed);UpdateEconomyUI();
         buildButtons[Kind.PowerPlant].EmitSignal(Button.SignalName.Pressed);
         await Capture("sidebar-placement");
         if(placing!=Kind.PowerPlant||!buildButtons[Kind.PowerPlant].ButtonPressed||buildButtons.Values.Count(b=>b.ButtonPressed)!=1||!economyHint.Text.Contains("Esc to cancel")||economyHint.Text.Contains('\n'))

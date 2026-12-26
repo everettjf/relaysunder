@@ -126,6 +126,17 @@ public static class GroundStandingOrdersTests
         sim.Time = restored.Time;
         sim.TickHybridAi();
         check(bomber.Action=="hold" && bomber.Goal!=sim.Base(0).Position,"opening: explicit hold survives escalation");
+        var probe=Simulation.ForSkirmish(46,Faction.Bastion,Faction.Veil,OpponentDifficulty.Standard,5000,true,RuleSet.Balanced);
+        probe.MutableUnits.RemoveAll(u=>!u.Building);
+        probe.Time=9*60;probe.RelayOwner=1;
+        var probeHome=probe.Base(1).Position;
+        var front=new[]{Kind.Tank,Kind.Rocket,Kind.Tank,Kind.Rocket}
+            .Select((kind,i)=>probe.Spawn(1,kind,probeHome+new Vector2(2+i%2,2+i/2))).ToArray();
+        probe.TickGroundStandingOrders();
+        var approach=probe.Base(0).Position+(probe.RelayPosition-probe.Base(0).Position).Normalized()*8;
+        check(front.Count(u=>u.Goal.DistanceSquaredTo(approach)<4)==2&&
+            front.Count(u=>u.Goal.DistanceSquaredTo(probe.RelayPosition)<4)==2,
+            "opening: a secured relay releases only two ground probes and keeps the rest in midfield");
     }
 
 }

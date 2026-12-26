@@ -1,7 +1,7 @@
 // RuleSets.cs — 定义电脑策略性格及生产、扩张和威胁响应参数。
 // 学习顺序：Scripts/Simulation.cs → 当前文件 → Scripts/Simulation/RuleCapabilities.cs。
 // 使用方式：从 Simulation 的调用点进入；修改状态、遍历顺序或规则门槛时同步检查快照和回放。
-// 阅读入口：Get、TryRuleExpansion。
+// 阅读入口：Get、OpeningObjective、TryRuleExpansion。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using System;
@@ -69,7 +69,16 @@ public sealed partial class Simulation
                 u.Kind is Kind.Refinery or Kind.Harvester && CanSee(unit.Team,u) &&
                 u.Position.DistanceSquaredTo(core) >= 16 * 16)
             .OrderBy(u => u.Position.DistanceSquaredTo(RelayPosition)).ThenBy(u => u.Id).FirstOrDefault();
-        return economy?.Position ?? RelayPosition;
+        if(economy!=null)return economy.Position;
+        // Once the relay is secure, two ground front-liners probe the known approach to the
+        // starting sector before the timed main assault. Others hold the midfield. The probe
+        // uses no hidden enemy positions and leaves the relay garrison in place.
+        var approach=core+(RelayPosition-core).Normalized()*8;
+        if(Time>=8*60&&AreAllied(RelayOwner,unit.Team)&&unit.Kind is (Kind.Rocket or Kind.Tank or Kind.PrismTank)&&
+            Units.Count(u=>u.Team==unit.Team&&u.Ready&&u.Id<unit.Id&&u.Kind is (Kind.Rocket or Kind.Tank or Kind.PrismTank)&&
+                u.Source=="Rules"&&u.Reason==OpeningAdvanceReason&&u.Goal.DistanceSquaredTo(approach)<4)<2)
+            return approach;
+        return RelayPosition;
     }
     private void OrderBaseAdvance(Unit unit,string reason)
     {

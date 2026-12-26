@@ -13,11 +13,14 @@ public enum HomeThreat { None, Aircraft, Siege, Armor, Infantry }
 // Player advice uses only their own forces and currently visible contacts. It never gives orders.
 public static class DefenseGuidance
 {
+    // Give the player time to move reserves before a visible raider reaches the core. Fog still
+    // controls every contact; this radius changes advice only, never targeting or simulation AI.
+    private const float ApproachWarningRadius=18f;
     public static HomeThreat Observe(Simulation sim,int team)
     {
         var home=sim.Base(team);
         var contacts=sim.Units.Where(u=>sim.AreHostile(u.Team,team)&&u.Ready&&Combat.CanTarget(u,home)&&
-            u.Position.DistanceSquaredTo(home.Position)<=144&&sim.CanSee(team,u)).ToArray();
+            u.Position.DistanceSquaredTo(home.Position)<=ApproachWarningRadius*ApproachWarningRadius&&sim.CanSee(team,u)).ToArray();
         if(contacts.Any(u=>u.Airborne))return HomeThreat.Aircraft;
         if(contacts.Any(u=>u.Kind is Kind.Artillery or Kind.Atlas or Kind.Tidebreaker))return HomeThreat.Siege;
         if(contacts.Any(u=>u.Kind==Kind.Tank))return HomeThreat.Armor;

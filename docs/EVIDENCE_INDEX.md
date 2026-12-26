@@ -18,6 +18,7 @@
 
 ## Current diagnostics (authoritative execution notes)
 
+- [December 25 control and pacing pass](playtests/gameplay-control-pass-2026-12-25.md) records the ready-building action, pre-assault warning, limited ground probe, native captures and Cinder Boulevard script results with their limits.
 - [Standard quick-match pacing](playtests/2026-12-09-player-review/pacing.md) compares the same recorded openings and active midfield play under the revised 15-minute goal.
 - [December 9 skirmish retest](playtests/2026-12-09-player-review/retest.md) covers the first-build and defeat-review flows, full-recording verification, relay outcomes and the Ironjaw land/sea comparison.
 - [December 9 player-experience review](playtests/2026-12-09-player-review/README.md) follows guided training into a recorded skirmish defeat and compares historical and modern match pacing on three featured maps.

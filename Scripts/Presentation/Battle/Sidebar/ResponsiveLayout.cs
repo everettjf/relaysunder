@@ -31,6 +31,8 @@ public partial class Main
         // of it: the two boxes overlapped in every earlier layout and nothing checked across their parents.
         hud.Position=new(pad,36);hud.Size=new(201,57);
         economyHint.Position=new(pad,98);
+        readyStructureButton.Position=new(pad,98);
+        readyStructureButton.Size=new(content,24);
         var sections=new[]{buildModeButton,defenseModeButton,infantryModeButton,trainModeButton};
         for(int i=0;i<sections.Length;i++){sections[i].Position=new(pad+i*68,374);sections[i].Size=new(64,28);sections[i].AddThemeFontSizeOverride("font_size",10);}
         buildTab.Position=new(pad,410);trainTab.Position=new(pad,410);

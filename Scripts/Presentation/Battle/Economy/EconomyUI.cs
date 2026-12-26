@@ -1,7 +1,7 @@
 // EconomyUI.cs — 构建建造目录、经济读数和生产输入界面。
 // 学习顺序：Scripts/Main.cs → Scripts/Presentation/Runtime/MainRuntime.cs → 当前文件。
 // 使用方式：Main 的分文件共享同一场景实例；独立绘制或控件类型由其调用点组装，注意坐标与资源生命周期。
-// 阅读入口：SetupEconomyUI、Producer、RefreshBuildCatalog、UpdateEconomyUI。
+// 阅读入口：SetupEconomyUI、ReadyStructure、Producer、RefreshBuildCatalog、UpdateEconomyUI。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
 using Godot;
@@ -23,6 +23,7 @@ public partial class Main
     private Kind? placing;
     private Control buildList=null!,buildTab=null!,trainTab=null!,bottomHud=null!;
     private Label economyHint=null!,queueInfo=null!;
+    private Button readyStructureButton=null!;
     private Button retreatPolicyButton=null!,unitAiLevelButton=null!;
     private readonly Dictionary<Kind,Button> trainButtons=new();
     private readonly Dictionary<Kind,Button> buildButtons=new();
@@ -36,6 +37,15 @@ public partial class Main
         SetupBattleOptions();
         SetupBuildingCursorButtons();
         economyHint=LabelAt(sidebar,"",new(12,84),new(268,20),10,UiPalette.Technology);
+        // A completed, paid structure needs one unmistakable next action in an ordinary match.
+        // This occupies the hint row only while there is something ready to place.
+        readyStructureButton=ButtonAt(sidebar,"",new(12,98),new(268,24),()=>
+        {
+            if(ReadyStructure() is { } kind)BuildFromCard(kind);
+        });
+        readyStructureButton.Visible=false;
+        readyStructureButton.AddThemeFontSizeOverride("font_size",12);
+        StylePrimaryAction(readyStructureButton);
         buildModeButton=ButtonAt(sidebar,"BUILD",new(12,108),new(131,26),()=>SelectCatalog(CatalogSection.Structures));
         trainModeButton=ButtonAt(sidebar,"RECRUIT",new(149,108),new(131,26),()=>SelectCatalog(CatalogSection.Vehicles));
         buildTab=new Control{Position=new(12,140),Size=new(268,600),MouseFilter=Control.MouseFilterEnum.Ignore};sidebar.AddChild(buildTab);
@@ -118,6 +128,16 @@ public partial class Main
     // Placement preview and feed: a finished lane structure is already paid for, so only the site is checked.
     private string PlacementCheck(Kind kind,Vector2 site)=>PlacingReadyStructure?sim.PlacementRequirement(LocalOwner,kind,site):sim.CanBuild(LocalOwner,kind,site);
     private bool SidebarConstruction=>buildReadyThenPlace&&sim.ReadyStructuresEnabled&&!IsParticipantSpectator;
+    // Read the paid lane, not the catalog selection: another tab may be open when construction finishes.
+    // Game thread only; this does not prepare or place anything until the player presses the action.
+    private Kind? ReadyStructure()
+    {
+        if(!running||sim.Finished||BattleSuspended||!SidebarConstruction||placing.HasValue)return null;
+        var lanes=sim.Teams[LocalOwner];
+        for(int lane=0;lane<lanes.LaneKind.Length;lane++)
+            if(lanes.LaneKind[lane]>=0&&lanes.LaneRemaining[lane]<=0)return (Kind)lanes.LaneKind[lane];
+        return null;
+    }
     private void BuildFromCard(Kind kind)
     {
         if(!running||BattleSuspended||sim.Finished)return;
@@ -268,6 +288,15 @@ public partial class Main
         battleHud.UpdateHeader(battle.Queries.Economy(LocalOwner),running,BattleSuspended,BattleMapName);
         UpdateResourceReadout();
         economyHint.Text=placing.HasValue?Loc.F("PLACE {0} / Esc to cancel",Content.DisplayName(placing.Value).ToUpperInvariant()):EconomyGuidance();
+        var ready=ReadyStructure();
+        readyStructureButton.Visible=ready.HasValue;
+        economyHint.Visible=!ready.HasValue&&tutorial is not { Complete:false };
+        if(ready is { } readyKind)
+        {
+            readyStructureButton.Text=Loc.F("PLACE {0}  →",Content.DisplayName(readyKind));
+            readyStructureButton.AccessibilityName=readyStructureButton.Text;
+            readyStructureButton.TooltipText=Loc.T("Click, then choose clear ground near your core. Esc keeps the structure ready.");
+        }
         if(metrics.profileAllocations){long allocNow=GC.GetAllocatedBytesForCurrentThread();metrics.allocEconomyHeader+=allocNow-economyMark;economyMark=allocNow;}
         // The unavailable/dim styling depends on suspension as well as on the status text, and the
         // build buttons' line text does not change when a pause starts, so a suspended toggle

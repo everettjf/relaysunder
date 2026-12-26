@@ -76,6 +76,14 @@ public partial class Main
             camera.Zoom=1.7f;camera.Offset=new(150,-90);coreAlertButton.EmitSignal(Button.SignalName.Pressed);
             if(Project(sim.Base(0).Position).DistanceTo(battleCenter)>.01f)throw new System.Exception("Core alert did not center camera at current zoom");
             sim.Finished=true;UpdateCoreAlert();if(coreAlertButton.Visible)throw new System.Exception("Core alert obscures result");
+            sim=Simulation.ForSkirmish(46,Faction.Bastion,Faction.Veil,OpponentDifficulty.Standard,5000,true,RuleSet.Fortress);
+            sim.Time=sim.AssaultTime-119;UpdateCoreAlert();
+            if(!coreAlertButton.Visible||!coreAlertButton.Text.Contains("ASSAULT IN 119s")||homeThreat!=HomeThreat.None)
+                throw new System.Exception("Quick skirmish omitted its pre-assault defense prompt");
+            coreAlertButton.EmitSignal(Button.SignalName.Pressed);
+            if(!lastEvent.Contains("Prepare a reserve"))throw new System.Exception("Pre-assault prompt has no actionable guidance");
+            sim.Time=sim.AssaultTime+1;UpdateCoreAlert();
+            if(coreAlertButton.Visible)throw new System.Exception("Expired assault preparation prompt remained visible");
             sim=new Simulation(3){ComputerEnabled=false};
             sim.Spawn(1,Kind.Hornet,sim.Base(0).Position+new Vector2(5,0));sim.RefreshVision();UpdateCoreAlert();
             if(!coreAlertButton.Visible||homeThreat!=HomeThreat.Aircraft||sim.Base(0).Hp!=sim.Base(0).MaxHp)
