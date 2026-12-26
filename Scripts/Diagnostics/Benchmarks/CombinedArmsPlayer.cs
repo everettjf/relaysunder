@@ -120,8 +120,11 @@ internal static class CombinedArmsPlayer
             }
         }
         if(SkirmishBenchmark.DefendPlayerBase(sim)||sim.Time<300)return;
+        // Factory and barracks rally positions can be more than seven cells from the core on
+        // large authored maps. Include that staging ring so the scripted assault actually
+        // issues orders to the paid army it built, without taking over an ongoing advance.
         foreach(var unit in sim.Units.Where(u=>u.Team==team&&u.Ready&&u.Kind is Kind.Tank or Kind.Artillery or Kind.Rocket&&
-            u.Hp>=u.MaxHp*.6f&&u.Position.DistanceSquaredTo(home)<49&&u.Action!="advance").ToArray())
+            u.Hp>=u.MaxHp*.6f&&u.Position.DistanceSquaredTo(home)<256&&u.Action!="advance").ToArray())
             sim.Order(unit,"advance",-1,sim.Base(1).Position,"Player benchmark combined-arms assault",true);
     }
 }

@@ -1,6 +1,6 @@
 // HandmadeMapAudit.cs — 检查十张手工地图的对称与公平（各出生点到中继、矿点和邻居的地面路程，矿点品级，桥梁与科技点），并导出俯视设计图。
 // 学习顺序：Scripts/Core/Maps/MapCanvas.cs → Scripts/Core/Maps/HandmadeMaps.cs → WorldAtlasAudit.cs → 当前诊断。
-// 使用方式：开发构建 --handmade-map-audit（无头）；--handmade-dump=<目录> 另存每张图的 PNG 俯视图（默认 .build-cache/handmade），--handmade-matches=<分钟> 追加每张图一场电脑对局。只读地图定义和独立的模拟实例，不写存档。
+// 使用方式：用 DiagnosticHost.tscn 运行 --handmade-map-audit（无头）；--handmade-only=<序号> 选图，--handmade-dump=<目录> 另存 PNG（默认 .build-cache/handmade），--handmade-matches=<分钟> 追加电脑对局。只读地图定义和独立的模拟实例，不写存档。
 // 阅读入口：Run、Verify、Dump、Match。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
@@ -102,6 +102,19 @@ internal static class HandmadeMapAudit
             grades.Add($"{grade[0]}@{route[0]}");
         }
         Require(world.Ores[0].Grade==OreGrade.Standard&&world.Ores.Any(o=>o.Grade==OreGrade.Rich)&&world.Ores.Any(o=>o.Grade==OreGrade.Poor),"needs standard home, poor natural and rich forward fields");
+        if(map.Name=="Ironjaw Strait")
+        {
+            // The forward pair should reward a fleet without putting the opening mine in gun range.
+            var coastal=world.Ores.Where(o=>MathF.Abs(o.Position.Y-100)<.1f&&
+                (MathF.Abs(o.Position.X-88)<.1f||MathF.Abs(o.Position.X-151)<.1f)).ToArray();
+            Require(coastal.Length==2,"both seats need a coastal forward deposit");
+            foreach(var ore in coastal)
+                Require(world.Water.Any(cell=>world.SeaWalkable(cell)&&((Vector2)cell).DistanceTo(ore.Position)<=7.1f&&
+                    world.ClearShot(cell,ore.Position)),"forward deposit lacks a clear frigate firing position: "+ore.Position);
+            foreach(var ore in world.Ores.Where(o=>o.Position.X<45||o.Position.X>194).Take(2))
+                Require(!world.Water.Any(cell=>((Vector2)cell).DistanceTo(ore.Position)<=7.1f),
+                    "home mining starts in frigate range: "+ore.Position);
+        }
         // Every seat sees the same set of distances to its rivals.
         var rivals=Enumerable.Range(0,n).Select(o=>Enumerable.Range(0,n).Where(x=>x!=o).Select(x=>Route(o,map.Spawns[x])).OrderBy(v=>v).ToArray()).ToArray();
         for(int rank=0;rank<n-1;rank++)Require(Even(rivals.Select(r=>r[rank]).ToArray()),$"distance to rival {rank} differs: "+string.Join(",",rivals.Select(r=>r[rank])));

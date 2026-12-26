@@ -272,7 +272,9 @@ internal static class HandmadeMaps
         c.Road(44,100,58,44,98,12,119.5f,12);
         c.Road(44,100,48,140);
         c.Road(119.5f,12,119.5f,68);
-        c.Ore(38,107);c.Ore(30,136);c.Ore(110,106);c.Ore(72,32);
+        // The forward deposit is a coastal objective: frigates can contest its harvesters
+        // from the strait, while the home and northern deposits remain inland alternatives.
+        c.Ore(38,107);c.Ore(30,136);c.Ore(88,100);c.Ore(72,32);
         c.Water(Box(-2,164,241,182).Roughen(2));
         c.Water(Box(88,24,151,182).Roughen(1));
         c.Land(Oval(119.5f,92,17,26));
@@ -281,6 +283,7 @@ internal static class HandmadeMaps
         c.Ridge(Box(109,-2,130,24));
         c.Raise(Box(68,56,81,124).Roughen(1));
         c.Ramp(Path(5,64,89.5f,86,89.5f));
+        c.Ramp(Path(5,64,107,86,107));
         c.District(Box(108,70,131,82),DistrictKind.Towers);
         c.District(Box(48,64,64,84),DistrictKind.Homes);
         c.District(Box(50,108,64,124),DistrictKind.Homes);

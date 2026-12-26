@@ -1,6 +1,6 @@
 // SkirmishBenchmark.cs — 运行脚本遭遇战并记录胜负和控制输入。
 // 学习顺序：tests/README.md → Scripts/Diagnostics/StartupDiagnostics.cs → 当前诊断。
-// 使用方式：在开发构建中通过已登记入口运行；参数见 docs/DEVELOPER_FLAGS.md，真实服务或原生窗口需求以入口为准。
+// 使用方式：在开发构建中通过已登记入口运行；--benchmark-seconds=120..1800 可截取早期对局，其他参数见 docs/DEVELOPER_FLAGS.md。
 // 阅读入口：Run、PlayerCommands、DefendPlayerBase。
 // 项目导航与修改验证：docs/development/CODE_GUIDE.md、CONTRIBUTING.md。
 
@@ -61,6 +61,9 @@ public static class SkirmishBenchmark
         {
             bool modern=OS.GetCmdlineUserArgs().Contains("--modern-skirmish");
             int limit=modern?1800:900;
+            var durationArg=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--benchmark-seconds="));
+            if(durationArg!=null&&(!int.TryParse(durationArg["--benchmark-seconds=".Length..],out limit)||limit<120||limit>1800))
+                throw new ArgumentException("Benchmark duration must be between 120 and 1800 seconds.");
             bool siege=OS.GetCmdlineUserArgs().Contains("--siege-player");
             bool fortified=OS.GetCmdlineUserArgs().Contains("--fortified-player");
             bool seaRoute=OS.GetCmdlineUserArgs().Contains("--shoreline-player");
@@ -178,6 +181,9 @@ public static class SkirmishBenchmark
                         Mark("playerShipFired",sim.Shots.Any(s=>s.SourceKind==Kind.Tidebreaker&&s.SourceFaction==faction));
                         Mark("playerRelay",sim.RelayOwner==0);
                         Mark("computerRelay",sim.RelayOwner==1);
+                        // Keep the warning-to-impact interval observable in scripted matches. The
+                        // same visible-contact filter drives the player's live sidebar cue.
+                        Mark("playerVisibleHomeThreat",DefenseGuidance.Observe(sim,0)!=HomeThreat.None);
                         Mark("playerSecondRefinery",sim.Units.Count(u=>u.Team==0&&u.Ready&&u.Kind==Kind.Refinery)>=2);
                         foreach(int team in new[]{0,1})
                         {
