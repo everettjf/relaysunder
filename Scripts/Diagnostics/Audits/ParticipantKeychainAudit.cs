@@ -16,7 +16,7 @@ namespace SignalFront;
 /// <summary>验证参与者凭据在系统存储中的读写。</summary>
 public static class ParticipantKeychainAudit
 {
-    private const string Fixture="/private/tmp/ra7-participant-keychain-audit.json";
+    private const string Fixture="/private/tmp/rs-participant-keychain-audit.json";
     /// <summary>跨进程凭据审计保存的引用与摘要，不包含密钥原文。</summary>
     private sealed record Saved(string Reference,string Digest);
     private static string Digest(string value)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));

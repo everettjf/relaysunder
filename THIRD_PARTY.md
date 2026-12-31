@@ -23,7 +23,7 @@ unmodified: *Experiment G* and *Space Collisions* by tricksntraps (T & T Free Cy
 Robotic Battlefield* by illin, and *Technological Messup* by Centurion_of_war. CC0 asks for no attribution; they are
 credited anyway. Sources, dates and hashes: `Assets/Audio/Music/PROVENANCE.md`.
 
-There are no NuGet runtime dependencies: `RA7.csproj` references only `Godot.NET.Sdk`. A package added
+There are no NuGet runtime dependencies: `RS.csproj` references only `Godot.NET.Sdk`. A package added
 later must be listed here, with its license, before it is merged.
 
 ## No Command & Conquer assets, and no affiliation
@@ -70,7 +70,7 @@ repository entirely.
 | Subsystem | Source of the idea | Implemented in |
 |---|---|---|
 | Cell terrain height and sloped cliff feet | Our own map-data design; the RA2-family engine generation was confirmed by reading OpenRA's *Tiberian Sun* mod metadata (`MaximumTerrainHeight`, sub-cell offsets) — no code was taken | `Scripts/Presentation/Rendering/BattleTerrain.cs` (`BuildTerrainHeight`, `DrawTerrainRamps`), `docs/NEXT_STEP_PLAN.md` phase T2.5 |
-| Red Alert 2 skirmish map import | Format references from [EA's FinalAlert 2 source](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e), [VERA20K playfield research](https://github.com/YuriPlanet/vera20k/blob/main/src/map/playfield.rs), [overlay identifiers](https://modenc.renegadeprojects.com/OverlayTypes), and the [Linux LZO format description](https://www.kernel.org/doc/html/latest/staging/lzo.html). The converter and test maps were written for Orbifract. | `Scripts/Infrastructure/Maps/RedAlert2MapImport.cs`, `WestwoodMapCompression.cs` |
+| Red Alert 2 skirmish map import | Format references from [EA's FinalAlert 2 source](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e), [VERA20K playfield research](https://github.com/YuriPlanet/vera20k/blob/main/src/map/playfield.rs), [overlay identifiers](https://modenc.renegadeprojects.com/OverlayTypes), and the [Linux LZO format description](https://www.kernel.org/doc/html/latest/staging/lzo.html). The converter and test maps were written for RelaySunder. | `Scripts/Infrastructure/Maps/RedAlert2MapImport.cs`, `WestwoodMapCompression.cs` |
 
 Chosen sources for the planned items, so that none of them depends on a single implementation: terrain
 height and ramps (our own map-data design, described in `docs/OPENRA_REFERENCE.md`), hierarchical

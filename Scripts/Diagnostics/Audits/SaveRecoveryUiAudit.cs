@@ -13,7 +13,7 @@ public partial class Main
 {
     private void AuditSaveRecoveryUi()
     {
-        string folder=Path.Combine(Path.GetTempPath(),"ra7-save-ui-"+Guid.NewGuid().ToString("N"));
+        string folder=Path.Combine(Path.GetTempPath(),"rs-save-ui-"+Guid.NewGuid().ToString("N"));
         string path=Path.Combine(folder,"quicksave.json");
         var previous=sim;string previousModel=model;
         try

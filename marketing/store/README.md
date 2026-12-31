@@ -1,6 +1,6 @@
 # Store artwork drafts
 
-2026-09-23: both v1 images below contain the retired SIGNAL FRONT name. They remain as historical source records only. New Steam capsule artwork for **Orbiraze / 诸星裂境** must be composed and checked at the required sizes. The active in-game menu and icon now use the planetary-war imagery in `Assets/Menu/orbiraze-interplanetary-v1.png` and `Assets/Brand/orbiraze-orbit-v1.png`.
+2026-09-23: both v1 images below contain the retired SIGNAL FRONT name. They remain as historical source records only. New Steam capsule artwork for **RelaySunder** must be composed and checked at the required sizes. The active in-game menu and icon now use the planetary-war imagery in `Assets/Menu/relaysunder-interplanetary-v1.png` and `Assets/Brand/relaysunder-orbit-v1.png`.
 
 2026-09-20: the v1 illustrations below are retained historical concepts. The colorful overhaul uses red/gold drone armor and blue/violet twilight in the current menu and `Assets/Brand/drone-twilight-v1.png`. Do not present the old silver/orange concepts as the updated game or as gameplay. The native before/after review and current combat clip are in `docs/playtests/colorful-overhaul/`; these are development evidence, not approved storefront screenshots. No store upload is part of this change.
 

@@ -3,9 +3,9 @@
 
 config_version=5
 [application]
-config/name="Orbifract"
+config/name="RelaySunder"
 config/version="0.21.0"
-config/icon="res://Assets/Brand/orbiraze-macos-v1.png"
+config/icon="res://Assets/Brand/relaysunder-macos-v1.png"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 [display]
@@ -18,7 +18,7 @@ window/dpi/allow_hidpi=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 [dotnet]
-project/assembly_name="RA7"
+project/assembly_name="RS"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.macos="mobile"

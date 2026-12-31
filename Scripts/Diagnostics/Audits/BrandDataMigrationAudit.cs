@@ -13,24 +13,28 @@ public static partial class BrandDataMigration
 {
     public static void Audit()
     {
-        string root=Path.Combine(Path.GetTempPath(),"orbifract-data-audit-"+Guid.NewGuid().ToString("N"));
-        string previous=Path.Combine(root,"Orbiraze"),older=Path.Combine(root,"RA7 · Signal Front"),current=Path.Combine(root,"Orbifract");
+        string root=Path.Combine(Path.GetTempPath(),"relaysunder-data-audit-"+Guid.NewGuid().ToString("N"));
+        string previous=Path.Combine(root,"Orbifract"),older=Path.Combine(root,"Orbiraze"),oldest=Path.Combine(root,"RA7 · Signal Front"),current=Path.Combine(root,"RelaySunder");
         try
         {
             Directory.CreateDirectory(Path.Combine(previous,"replays"));
             Directory.CreateDirectory(older);
+            Directory.CreateDirectory(oldest);
             Directory.CreateDirectory(current);
             File.WriteAllText(Path.Combine(previous,"settings.cfg"),"old settings");
             File.WriteAllText(Path.Combine(current,"settings.cfg"),"new settings");
             File.WriteAllText(Path.Combine(previous,"session.cfg"),"saved match");
             File.WriteAllText(Path.Combine(previous,"replays","battle.json"),"replay");
             File.WriteAllText(Path.Combine(older,"session.cfg"),"older match");
-            File.WriteAllText(Path.Combine(older,"legacy.cfg"),"older preference");
+            File.WriteAllText(Path.Combine(older,"replay.cfg"),"older replay");
+            File.WriteAllText(Path.Combine(oldest,"legacy.cfg"),"oldest preference");
             CopyMissing(previous,current);
             CopyMissing(older,current);
+            CopyMissing(oldest,current);
             if(File.ReadAllText(Path.Combine(current,"settings.cfg"))!="new settings"||
                File.ReadAllText(Path.Combine(current,"session.cfg"))!="saved match"||
-               File.ReadAllText(Path.Combine(current,"legacy.cfg"))!="older preference"||
+               File.ReadAllText(Path.Combine(current,"replay.cfg"))!="older replay"||
+               File.ReadAllText(Path.Combine(current,"legacy.cfg"))!="oldest preference"||
                File.ReadAllText(Path.Combine(current,"replays","battle.json"))!="replay"||
                File.ReadAllText(Path.Combine(previous,"settings.cfg"))!="old settings")
                 throw new InvalidDataException("Brand data copy overwrote an existing file or missed a legacy file.");

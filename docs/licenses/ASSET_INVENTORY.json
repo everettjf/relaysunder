@@ -45,7 +45,7 @@
       ]
     },
     {
-      "path": "Assets/Brand/orbiraze-macos-v1.png",
+      "path": "Assets/Brand/relaysunder-macos-v1.png",
       "sha256": "9e13db6d1b588fc338ba72d5904a6660abbf53f8ead304e00e2b9727fd2cdcc9",
       "bytes": 1430719,
       "type": "generated raster (recorded), local grid derivative",
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "path": "Assets/Brand/orbiraze-orbit-v1.png",
+      "path": "Assets/Brand/relaysunder-orbit-v1.png",
       "sha256": "ee4b2bad7acc81eec6c74b17117e566414dbb48d894f9c599eef3df6ee9d8c04",
       "bytes": 2574396,
       "type": "generated raster (recorded)",
@@ -1472,7 +1472,7 @@
       ]
     },
     {
-      "path": "Assets/Menu/orbiraze-interplanetary-v1.png",
+      "path": "Assets/Menu/relaysunder-interplanetary-v1.png",
       "sha256": "64bd1ddd9848310cc8d5e1d5650409cbe9b91a20238f312130b898b5d8953943",
       "bytes": 2322790,
       "type": "generated raster (recorded)",
@@ -2082,8 +2082,8 @@
     },
     {
       "path": "Assets/Previews/map-16-landmark.png",
-      "sha256": "6436995ea732e52b6a020843bd7264c210f330087fd0753bb66c8902b52f9a49",
-      "bytes": 498147,
+      "sha256": "0975831c37ecce27f7406f38abf1c3d489e647344a0f0bfc5367854a93581fe2",
+      "bytes": 498038,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -2802,8 +2802,8 @@
     },
     {
       "path": "Assets/Previews/map-36-landmark.png",
-      "sha256": "e8942fca4605f0ef835803d4b71b5967683d99c3573166fcaa8f3ad941a6e6a0",
-      "bytes": 541399,
+      "sha256": "dc0b0ec53a2ecf33dbf94902d183d3d426a01c219657b8f603abd72f8dc6838a",
+      "bytes": 540926,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",

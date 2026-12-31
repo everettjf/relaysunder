@@ -156,7 +156,7 @@ def main():
     results["packaged archive"] = gate("packaged archive", archive, 5400, False, root)
     if args.determinism:
         import tempfile
-        first = pathlib.Path(tempfile.mkdtemp(prefix="ra7-determinism-")) / "a.log"
+        first = pathlib.Path(tempfile.mkdtemp(prefix="rs-determinism-")) / "a.log"
         second = first.with_name("b.log")
         runs = []
         for target in (first, second):

@@ -12,17 +12,17 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $root 'dist/windows'
 $stage = Join-Path $root 'dist/windows-store-stage'
-$output = Join-Path $root 'dist/Orbifract-Windows-x64-store-candidate.msix'
-$template = Join-Path $root 'Assets/Brand/orbiraze-macos-v1.png'
+$output = Join-Path $root 'dist/RelaySunder-Windows-x64-store-candidate.msix'
+$template = Join-Path $root 'Assets/Brand/relaysunder-macos-v1.png'
 $makeAppx = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Filter makeappx.exe -Recurse -ErrorAction Stop |
     Where-Object { $_.DirectoryName -match '\\x64$' } |
     Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
 if (!$makeAppx) { throw 'Windows SDK MakeAppx.exe (x64) is required.' }
-if (!(Test-Path (Join-Path $source 'Orbifract.exe')) -or !(Test-Path (Join-Path $source 'Orbifract.pck'))) {
+if (!(Test-Path (Join-Path $source 'RelaySunder.exe')) -or !(Test-Path (Join-Path $source 'RelaySunder.pck'))) {
     throw 'Export dist/windows first.'
 }
-if (!(Test-Path (Join-Path $source 'data_RA7_windows_x86_64/RA7.dll'))) { throw 'Missing self-contained .NET export.' }
-if (!(Test-Path $template)) { throw 'Missing Orbifract brand icon.' }
+if (!(Test-Path (Join-Path $source 'data_RS_windows_x86_64/RS.dll'))) { throw 'Missing self-contained .NET export.' }
+if (!(Test-Path $template)) { throw 'Missing RelaySunder brand icon.' }
 if ($IdentityName -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$') { throw 'Invalid MSIX identity name.' }
 if ($Publisher -notmatch '^CN=') { throw 'Publisher must be the exact Partner Center publisher distinguished name (CN=...).' }
 if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Version must have four numeric components.' }
@@ -35,8 +35,8 @@ if (Test-Path $stage) {
     Remove-Item -LiteralPath $stage -Recurse -Force
 }
 New-Item -ItemType Directory -Path $stage | Out-Null
-foreach ($name in @('Orbifract.exe', 'Orbifract.pck')) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $stage }
-foreach ($name in @('data_RA7_windows_x86_64', 'Licenses')) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $stage -Recurse }
+foreach ($name in @('RelaySunder.exe', 'RelaySunder.pck')) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $stage }
+foreach ($name in @('data_RS_windows_x86_64', 'Licenses')) { Copy-Item -LiteralPath (Join-Path $source $name) -Destination $stage -Recurse }
 New-Item -ItemType Directory -Path (Join-Path $stage 'Images') | Out-Null
 Add-Type -AssemblyName System.Drawing
 $icon = [System.Drawing.Image]::FromFile($template)
@@ -66,17 +66,17 @@ $manifest = @"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities">
   <Identity Name="$nameXml" Publisher="$publisherXml" Version="$Version" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Orbifract</DisplayName>
+    <DisplayName>RelaySunder</DisplayName>
     <PublisherDisplayName>$publisherDisplayXml</PublisherDisplayName>
-    <Description>Orbifract strategy game</Description>
+    <Description>RelaySunder strategy game</Description>
     <Logo>Images\Icon50.png</Logo>
   </Properties>
   <Resources><Resource Language="en-us" /><Resource Language="zh-cn" /></Resources>
   <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
   <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
   <Applications>
-    <Application Id="Orbifract" Executable="Orbifract.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
-      <uap:VisualElements DisplayName="Orbifract" Description="Orbifract strategy game"
+    <Application Id="RelaySunder" Executable="RelaySunder.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements DisplayName="RelaySunder" Description="RelaySunder strategy game"
                           Square150x150Logo="Images\Icon150.png" Square44x44Logo="Images\Icon44.png" BackgroundColor="#20242A" />
     </Application>
   </Applications>

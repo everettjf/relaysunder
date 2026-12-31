@@ -33,7 +33,7 @@ public partial class Main
     {
         menu=Panel(ui,Vector2.Zero,new(MenuWidth,MenuHeight),new Color(UiPalette.Surface));
         menu.Theme=CreateInterfaceTheme();
-        MenuLabel(menu,"ORBIFRACT",new(MenuPad,14),new(MenuContentWidth,44),28);
+        MenuLabel(menu,"RelaySunder",new(MenuPad,14),new(MenuContentWidth,44),28);
         MenuLabel(menu,"INTERPLANETARY REAL-TIME STRATEGY",new(MenuPad,58),new(MenuContentWidth,15),10,cyan);
         MenuLabel(menu,"Pick a battlefield, then press START SKIRMISH.",new(MenuPad,78),new(MenuContentWidth,16),10,muted);
         menuQuickPage=MenuPage();
@@ -49,7 +49,7 @@ public partial class Main
         pageSwitchButton=ButtonAt(menu,AdvancedLabel,new(MenuPad,530),new(MenuHalfButton,24),()=>SelectMenuTab(!menuAdvancedTab));
         pageSwitchButton.TooltipText=Loc.T("Faction, unit AI level, AI controllers and the training drills.");
         quitMenuButton=ButtonAt(menu,"Quit game",new(MenuPad+MenuHalfButton+MenuHalfGap,530),new(MenuHalfButton,24),RequestQuit);
-        quitMenuButton.TooltipText=Loc.T("Close Orbifract (Cmd+Q). You will be asked to confirm; cancelling returns here.");
+        quitMenuButton.TooltipText=Loc.T("Close RelaySunder (Cmd+Q). You will be asked to confirm; cancelling returns here.");
         ButtonAt(menu,"Settings [F10]",new(MenuPad,558),new(MenuHalfButton,24),ToggleAudioSettings).TooltipText=Loc.T("Sound, music, mute and pause-on-focus-loss.");
         ButtonAt(menu,"Manual [F1]",new(MenuPad+MenuHalfButton+MenuHalfGap,558),new(MenuHalfButton,24),ToggleFieldManual).TooltipText=Loc.T("Controls, economy, capture, air, sea, missiles and unit AI.");
         SyncMapEntry();

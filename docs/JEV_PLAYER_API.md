@@ -34,7 +34,7 @@ Only submit IDs present in that snapshot. There are at most four choices, one ea
 
 Retry a timed-out submission with the **same RequestId, Snapshot and Choices**. The receipt is retained for the session (maximum 10,000 request IDs); changing its payload is rejected. Never infer failure from a lost HTTP response. HTTP 401 means bad token, 400 malformed input, 409 paused/finished game, 408 expired queued request, 429 busy, and 503 unavailable. At most 16 requests are queued and request bodies are limited to 64 KiB. The bridge applies all operations on the simulation thread.
 
-`tools/jev_client.py` is a standard-library Python example of the full observe → choose with Jev → submit loop. Set `RA7_AGENT_TOKEN` and `JEV_API_KEY` locally, then run `python3 tools/jev_client.py --calls 120 --interval 0.2`. It is intended for external API mode; do not run a second controller alongside the built-in driver.
+`tools/jev_client.py` is a standard-library Python example of the full observe → choose with Jev → submit loop. Set `RS_AGENT_TOKEN` and `JEV_API_KEY` locally, then run `python3 tools/jev_client.py --calls 120 --interval 0.2`. It is intended for external API mode; do not run a second controller alongside the built-in driver.
 
 ## Verification and limits
 

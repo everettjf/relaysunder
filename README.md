@@ -1,8 +1,12 @@
-# Orbifract · 星环裂境
+# RelaySunder
 
-An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten hand-authored featured battlefields among 43, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
+An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten hand-authored featured battlefields among 56, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
 
-Version **0.21.0** is the Orbifract rebrand preview candidate ([release notes](docs/RELEASE_NOTES_0.21.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)). The prior Orbiraze 0.20.1 macOS preview is documented in its [release notes](docs/RELEASE_NOTES_0.20.1.md). Human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization remain open for a broader 1.0 release; see [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md). Validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
+Review the [33 visual resource types and 56 maps](docs/MODEL_MAP_REVIEW_CATALOG.md) one by one. The [45-second preview trailer](marketing/trailer/README.md) includes native superweapon footage.
+
+Version **0.21.0** is the RelaySunder rebrand preview candidate ([release notes](docs/RELEASE_NOTES_0.21.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)). The prior Orbiraze 0.20.1 macOS preview is documented in its [release notes](docs/RELEASE_NOTES_0.20.1.md). Human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization remain open for a broader 1.0 release; see [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md). Validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
+
+Download the source, macOS and Windows previews, and trailer from the [v0.21.0 release](https://github.com/everettjf/relaysunder/releases/tag/v0.21.0). The Windows archive is a cross-export; native Windows play has not yet been verified.
 
 ## License
 
@@ -19,7 +23,7 @@ Install **.NET SDK 8 or newer** and **Godot 4.7.2 .NET**. The standard Godot edi
 
 Both launchers check dependencies, build the game, import assets, and launch from the repository directory. They do not install dependencies automatically. Godot arguments are forwarded; use `./run --help` or `.\run.cmd --help` for launcher help. Game logs are written to `.build-cache/`.
 
-On macOS, the default editor is `/Applications/Godot_mono.app/Contents/MacOS/Godot`. Set `RA7_GODOT` to its executable when installed elsewhere; `GODOT_EXE` is also accepted. On Windows, discovery checks `RA7_GODOT`, then `GODOT_EXE`, an editor under `tools/godot/`, and known editor names on PATH. Use the Godot .NET console `.exe`.
+On macOS, the default editor is `/Applications/Godot_mono.app/Contents/MacOS/Godot`. Set `RS_GODOT` to its executable when installed elsewhere; `GODOT_EXE` is also accepted. On Windows, discovery checks `RS_GODOT`, then `GODOT_EXE`, an editor under `tools/godot/`, and known editor names on PATH. Use the Godot .NET console `.exe`.
 
 See [local build instructions](docs/LOCAL_BUILD.md) and [Windows setup](docs/WINDOWS_BUILD.md) for platform details.
 
@@ -40,7 +44,7 @@ The ordinary source launcher and the Mac App Store export use different platform
 python3 tools/verify_macos_store.py
 ```
 
-The default output is `dist/mac-app-store/Orbifract.app`, an ad-hoc signed test app that cannot be submitted to the store. The store build uses native file panels, container storage and session consent for optional AI requests. Formal package export requires Apple account signing materials and passing release checks; the tool does not upload or submit for review. Local sandbox success does not establish App Store approval or compatibility with every Mac. See the [dated validation record](docs/playtests/mac-store-launchers-2026-09-26.md) for what was actually tested and its limitations.
+The default output is `dist/mac-app-store/RelaySunder.app`, an ad-hoc signed test app that cannot be submitted to the store. The store build uses native file panels, container storage and session consent for optional AI requests. Formal package export requires Apple account signing materials and passing release checks; the tool does not upload or submit for review. Local sandbox success does not establish App Store approval or compatibility with every Mac. See the [dated validation record](docs/playtests/mac-store-launchers-2026-09-26.md) for what was actually tested and its limitations.
 
 ## Learn the code · 学习源码
 
@@ -51,7 +55,7 @@ The default output is `dist/mac-app-store/Orbifract.app`, an ad-hoc signed test 
 3. [How to contribute · 贡献指南](CONTRIBUTING.md)：环境准备、代码与注释约定、验证矩阵和提交流程。
 4. [AGENTS.md](AGENTS.md)：自动化协作者的仓库边界与工作约定。
 
-工程仍保留 `RA7` 程序集名和 `SignalFront` 命名空间；它们是内部标识，公开名称为 Orbifract。`Main` 和 `Simulation` 的 partial 分文件各自组成同一个类型，不能把一个分文件当成独立组件来实例化。
+游戏程序集为 `RS.dll`，`SignalFront` 命名空间是内部工程标识。`Main` 和 `Simulation` 的 partial 分文件各自组成同一个类型，不能把一个分文件当成独立组件来实例化。
 
 ## Develop
 

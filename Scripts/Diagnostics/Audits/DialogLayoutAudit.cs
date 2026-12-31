@@ -17,7 +17,7 @@ public partial class Main
     {
         try
         {
-            var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--capture-dir="))?[14..]??"/private/tmp/ra7-dialogs";
+            var output=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--capture-dir="))?[14..]??"/private/tmp/rs-dialogs";
             Directory.CreateDirectory(output);
             GetWindow().Mode=Window.ModeEnum.Windowed;
             await ToSignal(GetTree().CreateTimer(1),SceneTreeTimer.SignalName.Timeout);

@@ -422,7 +422,7 @@ public static class Tests
             bool corrupt=false;try{SaveGame.Decode("{broken");}catch(System.Text.Json.JsonException){corrupt=true;}Check(corrupt,"malformed save rejected");
             var blockedSave=SaveGame.Decode(savedJson);blockedSave.Units.First(v=>v.Id==producer.Id).Queue[0].Remaining=-2;
             Check(SaveGame.Decode(SaveGame.Encode(blockedSave)).Units.First(v=>v.Id==producer.Id).Queue[0].Remaining==-2,"completed blocked production remains loadable");
-            var savePath=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-save-test-"+Guid.NewGuid()+".json");
+            var savePath=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"rs-save-test-"+Guid.NewGuid()+".json");
             try{SaveGame.WriteAtomic(savePath,saving.Snapshot());Check(SaveGame.Read(savePath).Time==saving.Time&&!System.IO.File.Exists(savePath+".tmp"),"atomic save can be read without leftover temporary file");}finally{System.IO.File.Delete(savePath);}
             var pcm=SoundSynthesis.Pcm("impact");
             Check(pcm.Length==11024&&pcm.Any(b=>b!=0)&&pcm.SequenceEqual(SoundSynthesis.Pcm("impact")),"original impact audio has deterministic nonempty PCM");

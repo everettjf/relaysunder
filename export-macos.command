@@ -7,14 +7,14 @@ set -euo pipefail
 # These are local test packages; production ExportRelease excludes diagnostics by default.
 export EnableDiagnostics=true
 cd "$(dirname "$0")"
-ra7_engine="${RA7_GODOT_ENGINE:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
-if [[ ! -x "$ra7_engine" ]]; then
-  echo "Set RA7_GODOT_ENGINE to the Godot 4.7.2 .NET executable."
+rs_engine="${RS_GODOT_ENGINE:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
+if [[ ! -x "$rs_engine" ]]; then
+  echo "Set RS_GODOT_ENGINE to the Godot 4.7.2 .NET executable."
   exit 1
 fi
-ra7_version="$("$ra7_engine" --version)"
-if [[ "$ra7_version" != 4.7.2.stable.mono.* ]]; then
-  echo "This export requires Godot 4.7.2 .NET. Found: $ra7_version"
+rs_version="$("$rs_engine" --version)"
+if [[ "$rs_version" != 4.7.2.stable.mono.* ]]; then
+  echo "This export requires Godot 4.7.2 .NET. Found: $rs_version"
   exit 1
 fi
 mkdir -p .build-cache dist
@@ -44,7 +44,7 @@ if [[ ! -f .build-cache/macos-arm64.zip || .build-cache/macos.zip -nt .build-cac
 import pathlib, shutil, subprocess, tempfile, zipfile
 source = pathlib.Path('.build-cache/macos.zip')
 target = pathlib.Path('.build-cache/macos-arm64.zip')
-with tempfile.TemporaryDirectory(prefix='ra7-template-') as temporary:
+with tempfile.TemporaryDirectory(prefix='rs-template-') as temporary:
     root = pathlib.Path(temporary)
     with zipfile.ZipFile(source) as archive:
         archive.extractall(root)
@@ -63,20 +63,20 @@ with tempfile.TemporaryDirectory(prefix='ra7-template-') as temporary:
 print('Derived arm64 export template from the universal template')
 PY_ARM64
 fi
-"$ra7_engine" --headless --path . --editor --import
+"$rs_engine" --headless --path . --editor --import
 # Compressed atlases pick through shipped one-bit masks; refuse to export with missing or stale ones.
 python3 tools/build_pick_masks.py --check
 python3 tools/build_identity.py begin
 dotnet build --nologo
-"$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Orbifract.app' > .build-cache/export.log 2>&1
+"$rs_engine" --headless --path . --export-release 'macOS Local Test' 'dist/RelaySunder.app' > .build-cache/export.log 2>&1
 python3 - <<'PY_CHECK'
 import pathlib, plistlib, subprocess, tempfile
 log=pathlib.Path('.build-cache/export.log').read_text()
 if 'ERROR:' in log:
     print(log[-10000:])
     raise SystemExit('Godot reported export errors; no package produced.')
-app=pathlib.Path('dist/Orbifract.app').resolve()
-if not list(app.rglob('RA7.dll')):
+app=pathlib.Path('dist/RelaySunder.app').resolve()
+if not list(app.rglob('RS.dll')):
     raise SystemExit('Export did not contain the game assembly.')
 with (app/'Contents/Info.plist').open('rb') as stream:
     executable=plistlib.load(stream)['CFBundleExecutable']
@@ -88,7 +88,7 @@ if result.returncode or 'TESTS_OK' not in result.stdout or 'ERROR:' in result.st
     raise SystemExit(f'Exported game failed its standalone self-test (exit {result.returncode}).')
 print(result.stdout.splitlines()[-1])
 PY_CHECK
-/usr/bin/codesign --verify --deep --strict 'dist/Orbifract.app'
+/usr/bin/codesign --verify --deep --strict 'dist/RelaySunder.app'
 python3 tools/build_identity.py seal
 python3 tools/package_macos.py
 echo 'Local build ready in dist. This is not a notarized public release.'

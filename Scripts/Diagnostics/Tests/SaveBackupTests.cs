@@ -13,7 +13,7 @@ public static class SaveBackupTests
     /// <summary>回归验证存档备份恢复的正常路径与边界条件；通过套件传入的检查回调报告断言，不依赖人工观察结果。</summary>
     public static void Run(Action<bool,string> check)
     {
-        string folder=Path.Combine(Path.GetTempPath(),"ra7-save-backup-"+Guid.NewGuid().ToString("N"));
+        string folder=Path.Combine(Path.GetTempPath(),"rs-save-backup-"+Guid.NewGuid().ToString("N"));
         string path=Path.Combine(folder,"quicksave.json");
         try
         {

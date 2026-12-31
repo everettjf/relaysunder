@@ -493,7 +493,7 @@ public partial class Main
         quitDialog.Hide();
         quitMenuButton.EmitSignal(Button.SignalName.Pressed);
         for(int settle=0;settle<4&&!quitDialog.Visible;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-        if(!quitDialog.Visible||!quitDialog.DialogText.Contains("Quit Orbifract"))throw new Exception("Home screen quit button did not ask for confirmation");
+        if(!quitDialog.Visible||!quitDialog.DialogText.Contains("Quit RelaySunder"))throw new Exception("Home screen quit button did not ask for confirmation");
         quitDialog.EmitSignal(ConfirmationDialog.SignalName.Canceled);quitDialog.Hide();
         for(int settle=0;settle<3;settle++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         if(!menu.Visible||running)throw new Exception("Cancelling the quit dialog left the home screen");

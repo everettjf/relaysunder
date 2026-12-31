@@ -1,6 +1,6 @@
 # How to contribute · 参与开发
 
-欢迎通过修复问题、完善规则测试、改进界面、翻译和文档参与 Orbifract。先从 [README](README.md) 运行项目，再按 [源码学习指南](docs/development/CODE_GUIDE.md) 找到相关层；[逐文件索引](docs/development/SOURCE_INDEX.md) 说明每个源码文件的职责和阅读入口。[AGENTS.md](AGENTS.md) 是自动化协作者的仓库约定。
+欢迎通过修复问题、完善规则测试、改进界面、翻译和文档参与 RelaySunder。先从 [README](README.md) 运行项目，再按 [源码学习指南](docs/development/CODE_GUIDE.md) 找到相关层；[逐文件索引](docs/development/SOURCE_INDEX.md) 说明每个源码文件的职责和阅读入口。[AGENTS.md](AGENTS.md) 是自动化协作者的仓库约定。
 
 ## 贡献授权
 
@@ -11,7 +11,7 @@
 - 游戏使用 Godot **4.7.2 .NET**、C# 12，目标框架为 .NET 8。普通 Godot 编辑器不包含 C# 支持。
 - 安装能构建 `net8.0` 的 .NET SDK；首次构建需要从 `NuGet.Config` 配置的源还原依赖。ArchitectureChecks 使用当前 SDK 自带的 Roslyn。
 - 工具使用 Python 3。仅在运行相应工具时安装 Pillow、fontTools、Blender 或 Laya/MLX 等额外依赖，详见 [工具指南](tools/README.md)。
-- macOS 启动器默认使用 `/Applications/Godot_mono.app/Contents/MacOS/Godot`。安装位置不同可设置 `RA7_GODOT`；直接执行 Godot 命令时也需要替换路径。
+- macOS 启动器默认使用 `/Applications/Godot_mono.app/Contents/MacOS/Godot`。安装位置不同可设置 `RS_GODOT`；直接执行 Godot 命令时也需要替换路径。
 
 ```sh
 ./run

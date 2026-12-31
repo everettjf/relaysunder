@@ -24,8 +24,8 @@ internal static class GroundTrafficAudit
             string folder = ProjectSettings.GlobalizePath("res://tests/fixtures/ra2-import/yr-river-high");
             var bridge = RedAlert2MapImport.Read(Path.Combine(folder, "battlefield.yrm"), Path.Combine(folder, "theater.ini"),
                 Directory.GetFiles(folder).Where(RedAlert2MapImport.IsTerrainTileFile).ToArray()).Map;
-            bool burstOnly = OS.GetEnvironment("RA7_TRAFFIC_BURST_ONLY") == "1";
-            int.TryParse(OS.GetEnvironment("RA7_TRAFFIC_PATH_EXPANSION_LIMIT"), out var expansionLimit);
+            bool burstOnly = OS.GetEnvironment("RS_TRAFFIC_BURST_ONLY") == "1";
+            int.TryParse(OS.GetEnvironment("RS_TRAFFIC_PATH_EXPANSION_LIMIT"), out var expansionLimit);
             void VerifyTrips(string scene, bool diagonal = false, bool reverse = false)
             {
                 bool burst = scene == "burst";

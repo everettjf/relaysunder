@@ -30,7 +30,7 @@ public partial class Main
     private void SetupEconomyUI()
     {
         sidebar=Panel(ui,new(988,0),new(292,800),new Color(UiPalette.Surface));sidebar.Theme=CreateInterfaceTheme();
-        LabelAt(sidebar,"ORBIFRACT",new(12,10),new(104,24),15,UiPalette.Foreground);
+        LabelAt(sidebar,"RELAYSUNDER",new(12,10),new(142,24),15,UiPalette.Foreground);
         // Resources occupy the sidebar header; the battlefield has no header bar.
         hud.Reparent(sidebar);
         hud.AddThemeColorOverride("font_color",new Color(UiPalette.Text));

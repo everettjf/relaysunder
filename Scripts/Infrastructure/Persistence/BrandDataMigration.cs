@@ -13,8 +13,8 @@ namespace SignalFront;
 // available after the public title changes without altering or deleting the old development folder.
 public static partial class BrandDataMigration
 {
-    private static readonly string[] PreviousFolders={"Orbiraze","RA7 · Signal Front"};
-    private const string Marker=".orbifract-data-imported";
+    private static readonly string[] PreviousFolders={"Orbifract","Orbiraze","RA7 · Signal Front"};
+    private const string Marker=".relaysunder-data-imported";
 
     public static void CopyLegacyUserData()
     {
@@ -34,7 +34,7 @@ public static partial class BrandDataMigration
                     CopyMissing(previous,current);
             }
             File.WriteAllText(marker,"Legacy player data copied without replacing existing files.\n");
-            GD.Print("ORBIFRACT_DATA_IMPORT_OK");
+            GD.Print("RELAYSUNDER_DATA_IMPORT_OK");
         }
         catch(Exception error){GD.PushWarning("Could not import earlier player data: "+error.Message);}
     }

@@ -1,7 +1,7 @@
 // MapEditorAudit.cs — 原生编辑器布局、画布手势、试玩返回和双语截图审计。
 // 学习顺序：MapEditorView.cs → MapEditorCanvas.cs → StartupDiagnostics.cs。
 // 使用方式：--map-editor-audit 需要原生窗口。测试草稿写入临时目录，截图可用 --capture-dir 指定。
-// 测试打包应用时，RA7_MAP_EDITOR_RA2_FIXTURE 指向 yr-river-high；同级 ra2-urban-low 用于六人低桥。
+// 测试打包应用时，RS_MAP_EDITOR_RA2_FIXTURE 指向 yr-river-high；同级 ra2-urban-low 用于六人低桥。
 using Godot;
 using System;
 using System.IO;
@@ -14,7 +14,7 @@ public partial class Main
     {
         try
         {
-            string auditDirectory=Directory.CreateTempSubdirectory("ra7-map-editor-audit-").FullName;
+            string auditDirectory=Directory.CreateTempSubdirectory("rs-map-editor-audit-").FullName;
             pauseWhenUnfocused=false;terrainComparisonCapture=true;
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             async Task Settle()
@@ -69,10 +69,10 @@ public partial class Main
             ShowMenu();await Settle();
             Check(editor.Visible&&CustomMapStore.Digest(editor.Session.Export())==before,"return preserves editor document");
             const string riverFixture="tests/fixtures/ra2-import/yr-river-high";
-            string fixtureOverride=OS.GetEnvironment("RA7_MAP_EDITOR_RA2_FIXTURE");
+            string fixtureOverride=OS.GetEnvironment("RS_MAP_EDITOR_RA2_FIXTURE");
             string fixture=string.IsNullOrEmpty(fixtureOverride)?ProjectSettings.GlobalizePath("res://"+riverFixture):fixtureOverride;
             if(!string.IsNullOrEmpty(fixtureOverride)&&!Directory.Exists(fixture))
-                throw new DirectoryNotFoundException("RA7_MAP_EDITOR_RA2_FIXTURE does not point to the river fixture.");
+                throw new DirectoryNotFoundException("RS_MAP_EDITOR_RA2_FIXTURE does not point to the river fixture.");
             if(Directory.Exists(fixture))
             {
                 foreach(string fixtureName in new[]{"yr-river-high","ra2-urban-low"})
@@ -93,10 +93,10 @@ public partial class Main
                     string originalIni=File.ReadAllText(source);
                     ulong importedHash=editor.Session.Document.ContentHash();
                     Press("Save");await Settle();
-                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbifract destination");
+                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses a RelaySunder destination");
                     picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);
                     Check(CustomMapStore.Read(importedMap).ContentHash()==editor.Session.Document.ContentHash()&&
-                        File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbifract map and preserves the source");
+                        File.ReadAllText(source)==originalIni,"RA2 draft saves as a RelaySunder map and preserves the source");
                     picker.Hide();Press("Open");await Settle();
                     Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFile,"Open chooses a saved map");
                     picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);picker.Hide();await Settle();
@@ -122,7 +122,7 @@ public partial class Main
                     ShowMenu();await Settle();
                 }
             }
-            else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED set RA7_MAP_EDITOR_RA2_FIXTURE to include the imported bridge fixture");
+            else GD.Print("MAP_EDITOR_RA2_CHECK_SKIPPED set RS_MAP_EDITOR_RA2_FIXTURE to include the imported bridge fixture");
             DisplayServer.WindowSetSize(new(1280,720));await Settle();
             Check(editor.Size.X<=ScreenSize.X+1&&editor.Size.Y<=ScreenSize.Y+1,"editor fits 1280 by 720");
             Capture(GetViewport(),"map-editor-small");

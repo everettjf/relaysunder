@@ -12,7 +12,7 @@ public partial class Main
     private Texture2D? menuBackdrop;
     private void DrawMenuBackdrop()
     {
-        menuBackdrop??=GD.Load<Texture2D>("res://Assets/Menu/orbiraze-interplanetary-v1.png");
+        menuBackdrop??=GD.Load<Texture2D>("res://Assets/Menu/relaysunder-interplanetary-v1.png");
         if(menuBackdrop==null){DrawTacticalBackdrop();return;}
         var dimensions=menuBackdrop.GetSize();
         float factor=Mathf.Max(ScreenSize.X/dimensions.X,ScreenSize.Y/dimensions.Y);

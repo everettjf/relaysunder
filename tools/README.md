@@ -62,6 +62,7 @@
 | [test_verify_release.py](test_verify_release.py) | 验证发布门禁拒绝失败或不完整的基准输出 | 先读 BenchmarkCompletionTests；通过 unittest 检查门禁，而非执行发布 |
 | [verify_architecture.py](verify_architecture.py) | 通过静态文本规则快速检查层边界 | 先读目录规则，再运行 Roslyn ArchitectureChecks；该脚本不能替代符号级检查 |
 | [verify_asset_inventory.py](verify_asset_inventory.py) | 检查保留素材清单与来源记录是否完整 | 先读参数与清单字段规则；文件存在不等于已经获得权利或完成视觉验收 |
+| [build_preview_trailer.py](build_preview_trailer.py) | 从本机原生超级武器截图和项目现有素材剪辑 45 秒预告 | 先按 [镜头来源](../marketing/trailer/README.md) 抓取；需要 ffmpeg 和 Pillow，只写 `.build-cache/` 与 `dist/` |
 | [verify_docs.py](verify_docs.py) | 检查文档中的工具路径与参数，并维护参数索引 | 先读 source_flags、flag_descriptions 与 main；普通模式只读，写索引模式更新生成文档 |
 | [verify_environment_assets.py](verify_environment_assets.py) | 检查环境图集安全性与材质连续性 | 先读资源路径与断言；输入是保留的源素材，不修改图像 |
 | [verify_locale.py](verify_locale.py) | 检查翻译表、文本调用与字体覆盖 | 先读 collect 和字形检测；修改文案后运行，字形检查需要额外字体依赖 |
@@ -81,7 +82,7 @@
 | [run_macos_audit.command](run_macos_audit.command) | 启动原生审计；按参数选择场景，保留输出日志。 |
 | [verify_windows_runtime.ps1](verify_windows_runtime.ps1) | 随解压后的 Windows 包运行生产版启动/退出烟雾测试；`-Diagnostics` 仅用于带诊断代码的导出。 |
 | [encode_godot_movie.swift](encode_godot_movie.swift) | 把 Godot AVI 指定帧编码为 MP4；输出同名文件会被替换。 |
-| [根启动入口](../run) / [macOS 启动器](../run-macos.command) | 构建、导入、启动；Godot 路径可通过 RA7_GODOT 覆盖。 |
+| [根启动入口](../run) / [macOS 启动器](../run-macos.command) | 构建、导入、启动；Godot 路径可通过 RS_GODOT 覆盖。 |
 | [Laya 启动器](../run-laya-macos.command) | 启动本地模型桥接，先完成模型环境准备。 |
 | [macOS 导出](../export-macos.command) / [Windows 导出](../export-windows.command) | 使用根 export_presets.cfg；生成 dist 内容并检查模板和构建身份。 |
 

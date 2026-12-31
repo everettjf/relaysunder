@@ -46,12 +46,12 @@ public partial class Main
         persistenceStage=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--participant-persistence-audit="));
         if(persistenceStage!=null)
         {
-            const string root="/private/tmp/ra7-participant-persistence";System.IO.Directory.CreateDirectory(root);
+            const string root="/private/tmp/rs-participant-persistence";System.IO.Directory.CreateDirectory(root);
             SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
         }
         else if(OS.GetCmdlineUserArgs().Contains("--audio-feedback-audit")||OS.GetCmdlineUserArgs().Contains("--participant-load-recording-audit")||OS.GetCmdlineUserArgs().Contains("--three-faction-ui-audit")||OS.GetCmdlineUserArgs().Contains("--faction-artillery-audit")||OS.GetCmdlineUserArgs().Contains("--faction-tank-audit")||OS.GetCmdlineUserArgs().Contains("--aircraft-performance-audit")||OS.GetCmdlineUserArgs().Contains("--faction-aircraft-audit")||OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--participant-native-stress=")))
         {
-            string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-load-recording-"+Guid.NewGuid().ToString("N"));
+            string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"rs-load-recording-"+Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(root);
             SessionPath=root+"/session.cfg";ParticipantSettingsPath=root+"/participant-setup.json";ParticipantProfilesPath=root+"/participant-profiles.json";
         }

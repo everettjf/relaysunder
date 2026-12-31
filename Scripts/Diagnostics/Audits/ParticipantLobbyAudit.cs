@@ -43,7 +43,7 @@ public partial class Main
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 using var frame=GetViewport().GetTexture().GetImage();
-                if(frame.SavePng("/private/tmp/ra7-participant-"+name+".png")!=Error.Ok)throw new Exception("Capture failed");
+                if(frame.SavePng("/private/tmp/rs-participant-"+name+".png")!=Error.Ok)throw new Exception("Capture failed");
             }
             foreach(var language in new[]{GameLanguage.English,GameLanguage.SimplifiedChinese})
             {

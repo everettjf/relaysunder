@@ -1,4 +1,4 @@
-> Orbiraze rebrand, 2026-09-23: the v1 master illustrations contain the retired SIGNAL FRONT title and must not be uploaded. The active icon and menu background are `Assets/Brand/orbiraze-orbit-v1.png` and `Assets/Menu/orbiraze-interplanetary-v1.png`. Final store compositions still require their own delivery pass; use accepted native gameplay for screenshots.
+> Orbiraze rebrand, 2026-09-23: the v1 master illustrations contain the retired SIGNAL FRONT title and must not be uploaded. The active icon and menu background are `Assets/Brand/relaysunder-orbit-v1.png` and `Assets/Menu/relaysunder-interplanetary-v1.png`. Final store compositions still require their own delivery pass; use accepted native gameplay for screenshots.
 
 # Steam artwork delivery checklist
 

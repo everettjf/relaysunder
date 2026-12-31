@@ -86,7 +86,7 @@ dotnet build --no-restore --nologo
 
 - 新增删除连接操作；清理该连接的凭据引用和内存密钥，大厅中原引用席位自动关闭模型并选择纯规则。原生大厅审计覆盖这一行为，连接编辑器截图检查通过。
 - 连接数量限制为 32，读取配置文件上限 256 KiB。更换地址导致不再保存密钥时，清理旧钥匙串引用。
-- 新增 `--participant-keychain-audit=write` / `--participant-keychain-audit=read` 两阶段实测。第一进程生成随机测试凭据写入 macOS Keychain；第二独立进程验证读取、Unicode 更新、删除以及重复删除。两次均退出 0，测试条目及 `/private/tmp/ra7-participant-keychain-audit.json` 已清理。跨进程文件仅保存随机引用和摘要，没有密钥明文。
+- 新增 `--participant-keychain-audit=write` / `--participant-keychain-audit=read` 两阶段实测。第一进程生成随机测试凭据写入 macOS Keychain；第二独立进程验证读取、Unicode 更新、删除以及重复删除。两次均退出 0，测试条目及 `/private/tmp/rs-participant-keychain-audit.json` 已清理。跨进程文件仅保存随机引用和摘要，没有密钥明文。
 - 日志为 `.build-cache/participant-keychain-write.log` 与 `.build-cache/participant-keychain-read.log`。本次没有读取用户既有凭据，也没有云端请求。
 - 仍需完成从设置 UI 保存真实连接、退出、重新打开到对局使用的整体流程，及多方回放、完整模型混战和发布门禁。
 
@@ -371,7 +371,7 @@ dotnet build --no-restore --nologo
 
 ## 大厅与连接元数据跨进程恢复
 
-新增 `--participant-persistence-audit=write|read`，在 _Ready 读取设置前将 session、participant setup 和 profiles 三条路径隔离到 /private/tmp/ra7-participant-persistence。默认用户路径不变；两个独立原生 Godot 进程分别写入和读取。
+新增 `--participant-persistence-audit=write|read`，在 _Ready 读取设置前将 session、participant setup 和 profiles 三条路径隔离到 /private/tmp/rs-participant-persistence。默认用户路径不变；两个独立原生 Godot 进程分别写入和读取。
 
 写阶段调用已有连接表单保存与大厅配置保存；读阶段依靠正常启动加载，ReadParticipantLobby 重新序列化结果与磁盘配置完全一致。六席、3v3 联盟、共享视野、规则/模型角色、自选颜色与出生点、环潮海岸均保留；连接元数据恢复、客户端准备及正确出生点开局通过。
 

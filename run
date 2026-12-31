@@ -7,9 +7,9 @@ set -eu
 case "${1-}" in
   -h|--help)
     echo 'Usage: ./run [Godot arguments]'
-    echo 'Build and launch Orbifract from source on macOS or Windows (run.cmd).'
+    echo 'Build and launch RelaySunder from source on macOS or Windows (run.cmd).'
     echo 'Requires the .NET SDK and Godot 4.7.2 .NET.'
-    echo 'Set RA7_GODOT to override the Godot executable path.'
+    echo 'Set RS_GODOT to override the Godot executable path.'
     exit 0
     ;;
 esac

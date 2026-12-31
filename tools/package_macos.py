@@ -18,14 +18,14 @@ from build_identity import verified_identity
 
 root = pathlib.Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py'), '--release'], check=True)
-app = root / 'dist/Orbifract.app'
-archive = root / 'dist/Orbifract-macOS-local.zip'
+app = root / 'dist/RelaySunder.app'
+archive = root / 'dist/RelaySunder-macOS-local.zip'
 identity = verified_identity(app)
 with (app / 'Contents/Info.plist').open('rb') as source:
     info = plistlib.load(source)
 packages = pathlib.Path(os.environ.get('NUGET_PACKAGES', str(pathlib.Path.home() / '.nuget/packages')))
 with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') as temporary:
-    stage = pathlib.Path(temporary) / 'OrbifractLocal'
+    stage = pathlib.Path(temporary) / 'RelaySunderLocal'
     stage.mkdir()
     subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
     verified_identity(stage / app.name)
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') a
     # The local playtest build is Apple silicon only (arm64, one copy of each compressed texture); a universal
     # export also carries x86_64, and each bundled runtime ships its own notices.
     for architecture in ('arm64', 'x86_64'):
-        runtime = app / f'Contents/Resources/data_RA7_macos_{architecture}/RA7.runtimeconfig.json'
+        runtime = app / f'Contents/Resources/data_RS_macos_{architecture}/RS.runtimeconfig.json'
         if architecture != 'arm64' and not runtime.exists():
             continue
         data = json.loads(runtime.read_text())

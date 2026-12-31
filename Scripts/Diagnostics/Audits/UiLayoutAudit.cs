@@ -153,7 +153,7 @@ public partial class Main
                 await displayModeTransition;
             }
             // Exercise failure/retry against isolated paths, never the player's settings file.
-            var settingsTest=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-settings-"+Guid.NewGuid().ToString("N"));
+            var settingsTest=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"rs-settings-"+Guid.NewGuid().ToString("N"));
             try
             {
                 var motionToggle=settingsBox.GetChildren().OfType<CheckButton>().Single(button=>button.Text==Loc.T("Reduce environment motion"));

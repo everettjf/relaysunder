@@ -8,15 +8,15 @@ root=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
 from build_identity import project_version
 stage=root/'dist/windows'
-data=stage/'data_RA7_windows_x86_64'
-for path in (stage/'Orbifract.exe',stage/'Orbifract.pck',data/'RA7.dll',data/'coreclr.dll',data/'hostfxr.dll',data/'RA7.runtimeconfig.json'):
+data=stage/'data_RS_windows_x86_64'
+for path in (stage/'RelaySunder.exe',stage/'RelaySunder.pck',data/'RS.dll',data/'coreclr.dll',data/'hostfxr.dll',data/'RS.runtimeconfig.json'):
     if not path.is_file() or path.stat().st_size==0: raise SystemExit(f'Missing export file: {path.name}')
-for path in (stage/'Orbifract.exe',data/'coreclr.dll'):
+for path in (stage/'RelaySunder.exe',data/'coreclr.dll'):
     blob=path.read_bytes()
     if blob[:2]!=b'MZ': raise SystemExit('Invalid PE executable')
     offset=struct.unpack_from('<I',blob,0x3c)[0]
     if blob[offset:offset+4]!=b'PE\0\0' or struct.unpack_from('<H',blob,offset+4)[0]!=0x8664: raise SystemExit('Expected x64 PE')
-runtime=json.loads((data/'RA7.runtimeconfig.json').read_text())
+runtime=json.loads((data/'RS.runtimeconfig.json').read_text())
 version=next(f['version'] for f in runtime['runtimeOptions']['includedFrameworks'] if f['name']=='Microsoft.NETCore.App')
 packages=pathlib.Path(os.environ.get('NUGET_PACKAGES',str(pathlib.Path.home()/'.nuget/packages')))
 notices=stage/'Licenses';shutil.copytree(root/'docs/licenses',notices,dirs_exist_ok=True)
@@ -27,10 +27,10 @@ for name in ('LICENSE.TXT','THIRD-PARTY-NOTICES.TXT'):
 shutil.copy(root/'docs/WINDOWS_BUILD.md',stage/'READ_ME.md')
 shutil.copy(root/'tools/verify_windows_runtime.ps1',stage/'verify_windows_runtime.ps1')
 (stage/'BUILD.json').write_text(json.dumps(dict(version=project_version(root),engine='Godot 4.7.2 .NET',architecture='windows-x64',runtime=version,built_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),signing='unsigned',status='cross-exported development build; Windows runtime unverified'),indent=2)+'\n')
-archive=root/'dist/Orbifract-Windows-x64-local.zip'
+archive=root/'dist/RelaySunder-Windows-x64-local.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
     for path in sorted(stage.rglob('*')):
-        if path.is_file():z.write(path,pathlib.Path('OrbifractWindows')/path.relative_to(stage))
+        if path.is_file():z.write(path,pathlib.Path('RelaySunderWindows')/path.relative_to(stage))
 with zipfile.ZipFile(archive) as z:
     if z.testzip() is not None:raise SystemExit('ZIP CRC failure')
 with archive.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()

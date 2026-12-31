@@ -131,7 +131,7 @@ internal static partial class RedAlert2MapImport
         var center = spawns.Aggregate(Vector2.Zero, (sum, spawn) => sum + spawn) / spawns.Count;
         var relay = land.OrderBy(c => spawns.Any(p => p.DistanceSquaredTo(c) < 25))
             .ThenBy(c => center.DistanceSquaredTo(c)).ThenBy(c => c.Y).ThenBy(c => c.X).First();
-        warnings.Add(new("An Orbifract relay was placed near the center. Review the map before playtesting.", relay));
+        warnings.Add(new("A RelaySunder relay was placed near the center. Review the map before playtesting.", relay));
 
         var (style, groundA, groundB) = theaterName switch
         {
@@ -251,7 +251,7 @@ internal static partial class RedAlert2MapImport
                         if (IsLowBridge(OverlayAt(overlay, cell)) && OverlayAt(data, cell) == lane + 1)
                             covered.Add(cell);
                     }
-                warnings.Add(new("The low bridge uses one deck lane in Orbifract.", span.EndA));
+                warnings.Add(new("The low bridge uses one deck lane in RelaySunder.", span.EndA));
             }
         }
         // FinalAlert's low decks are three overlays wide. The native bridge

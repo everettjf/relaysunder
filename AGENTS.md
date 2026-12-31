@@ -1,6 +1,6 @@
 # Repository guidance for coding agents
 
-适用于整个仓库。开始修改前阅读 [README.md](README.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 和 [源码学习指南](docs/development/CODE_GUIDE.md)。这是 Godot 4.7.2 .NET / C# 12 的 RTS，目标框架 net8.0；`SignalFront` 命名空间与 `RA7` 程序集名是保留的工程标识。
+适用于整个仓库。开始修改前阅读 [README.md](README.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 和 [源码学习指南](docs/development/CODE_GUIDE.md)。这是 Godot 4.7.2 .NET / C# 12 的 RTS，目标框架 net8.0；`SignalFront` 命名空间是保留的工程标识，游戏程序集为 `RS.dll`。
 
 ## 找到正确的修改层
 

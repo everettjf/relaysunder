@@ -16,10 +16,10 @@
 | 拟定版本 | 玩家可见的交付 | 预览版验收 |
 |---|---|---|
 | **0.21.0 · 完成一个滨水商业街区** | 集中做沉没巨城的市场路口。让车道接上装卸区，斑马线接上人行道，店面门口有雨棚、铺装和投影。增加两种街树轮廓与一处停车区，再沿岸衔接石岸、沙面和驳岸。 | 同一存档、光照与镜头拍 0.8、1.2、2.5 倍前后图。让首次看到画面的试玩者指出入口、车辆路线及靠泊处，记录答错的位置再调整。用现有实战回放检查树影与摆件是否遮住单位和指令标记。 |
-| **0.22.0 · 红警 2 城市地图导入** | 先支持一个城市剧场、一组道路图块、两类树和一类中立建筑，以 RA7 原创素材呈现。每个支持项记录源类型、方向、地图格和占地。编辑器列出未识别对象及其坐标。 | 在现有六人低桥图基础上制作一张包含转弯、路口和跨格建筑的原创样图。对照源记录逐项检查方向、锚点、占地、道路连通，走完导入、保存、重开和试玩。复跑六图坐标、低桥车船和尤里高桥回放。 |
+| **0.22.0 · 红警 2 城市地图导入** | 先支持一个城市剧场、一组道路图块、两类树和一类中立建筑，以 RelaySunder 原创素材呈现。每个支持项记录源类型、方向、地图格和占地。编辑器列出未识别对象及其坐标。 | 在现有六人低桥图基础上制作一张包含转弯、路口和跨格建筑的原创样图。对照源记录逐项检查方向、锚点、占地、道路连通，走完导入、保存、重开和试玩。复跑六图坐标、低桥车船和尤里高桥回放。 |
 | **0.23.0 · 两张城区战场的实战与性能** | 把审定的街道组件和导入映射用于第二种街区布局。验证树冠、屋顶、队色与选中轮廓在默认视角、近景及交火中的可读性，按实测调整遮挡、绘制和纹理。 | 一张原创图、一张导入图各录至少 30 秒。覆盖矿车进出、楼后框选、桥上会车。用同机 4K 高画质回放做四轮交替对照，每轮预热后采 1800 帧，分别列出 P95、P99 和纹理占用。P95 目标 16.67 ms；达不到时保留失败场景及差值，再决定下一批地图。 |
 
-0.22 的格式依据采用 EA 公开的 FinalAlert 2 编辑器，把官方读写行为转成可重复的源地图样例。地物的美术、通行和遮挡仍由 RA7 的图集和地图模型表达。首个评审件是 0.21 的市场路口默认视角对照，先确认入口和车辆路线，再批量制作物件。[EA 官方编辑器源码](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [当前导入范围](MAP_EDITOR.md)
+0.22 的格式依据采用 EA 公开的 FinalAlert 2 编辑器，把官方读写行为转成可重复的源地图样例。地物的美术、通行和遮挡仍由 RelaySunder 的图集和地图模型表达。首个评审件是 0.21 的市场路口默认视角对照，先确认入口和车辆路线，再批量制作物件。[EA 官方编辑器源码](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [当前导入范围](MAP_EDITOR.md)
 
 ## 0.18.0–0.20.0 高清战场预览里程碑
 
@@ -58,11 +58,11 @@
 
 ### 官方源码参考
 
-- **地图与战役工具**参考 FinalAlert 2 的地图读写和校验，以及重制版编辑器按事件和动作显示参数的做法。采用 RA7 的地图模型、任务规则和界面。 [FinalAlert 2](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [重制版触发器编辑器](https://github.com/electronicarts/CnC_Remastered_Collection/blob/f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae/CnCTDRAMapEditor/Dialogs/TriggersDialog.cs)
+- **地图与战役工具**参考 FinalAlert 2 的地图读写和校验，以及重制版编辑器按事件和动作显示参数的做法。采用 RelaySunder 的地图模型、任务规则和界面。 [FinalAlert 2](https://github.com/electronicarts/CNC_TS_and_RA2_Mission_Editor/tree/6abf0f557469baea73079c6bf6550709e2e3584e) · [重制版触发器编辑器](https://github.com/electronicarts/CnC_Remastered_Collection/blob/f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae/CnCTDRAMapEditor/Dialogs/TriggersDialog.cs)
 - **通行与性能**参考《红警 1》对移动中和停驻阻挡的区分，以及《将军：绝命时刻》按累计检查格数控制寻路队列的做法。比较时记录相同负载下的通行结果和尾部耗时。 [车辆移动](https://github.com/electronicarts/CnC_Red_Alert/blob/0dc09bb1d6188d1ec79ab4765b22a48b75ffee32/CODE/DRIVE.CPP#L1079-L1130) · [寻路队列](https://github.com/electronicarts/CnC_Generals_Zero_Hour/blob/0a05454d8574207440a5fb15241b98ad0b435590/GeneralsMD/Code/GameEngine/Source/GameLogic/AI/AIPathfind.cpp#L5878-L5940)
-- **规则电脑**参考《红警 1》小队的兵种配额与重组行为，从 RA7 现有进攻逻辑扩展。 [小队逻辑](https://github.com/electronicarts/CnC_Red_Alert/blob/0dc09bb1d6188d1ec79ab4765b22a48b75ffee32/CODE/TEAM.CPP) · [RA7 地面常驻任务](../Scripts/Simulation/GroundStandingOrders.cs)
+- **规则电脑**参考《红警 1》小队的兵种配额与重组行为，从 RelaySunder 现有进攻逻辑扩展。 [小队逻辑](https://github.com/electronicarts/CnC_Red_Alert/blob/0dc09bb1d6188d1ec79ab4765b22a48b75ffee32/CODE/TEAM.CPP) · [RelaySunder 地面常驻任务](../Scripts/Simulation/GroundStandingOrders.cs)
 
-每项实现记录参考的官方提交、观察到的行为和对应测试。沿用 [项目来源规范](../THIRD_PARTY.md)，使用 RA7 自己的代码和发行素材。
+每项实现记录参考的官方提交、观察到的行为和对应测试。沿用 [项目来源规范](../THIRD_PARTY.md)，使用 RelaySunder 自己的代码和发行素材。
 
 ## 规划时的现状
 
@@ -128,7 +128,7 @@
 - **Mac**：Developer ID 签名与公证。
 - **Steam Deck**：加分项；"已验证"需要手柄操作与小屏界面，可放到首发之后。
 - **Steamworks**：成就、云存档、Rich Presence、覆盖层（Metal/Vulkan 下需实测）。
-- **合规**：恢复并完成素材来源审查；填写 Steam AI 内容披露；Orbiraze / 诸星裂境 商标检索；年龄分级问卷。
+- **合规**：恢复并完成素材来源审查；填写 Steam AI 内容披露；RelaySunder 商标检索；年龄分级问卷。
 - **商店与营销**：尽早上线 Coming Soon 页积累愿望单；各尺寸胶囊图、预告片、截图；中英双语已具备。
 
 ## 阶段顺序
