@@ -78,7 +78,7 @@ public static class ReplayIO
         var log=JsonSerializer.Deserialize<ReplayLog>(System.IO.File.ReadAllText(path),SaveGame.Options)
             ??throw new InvalidDataException("Replay file is empty or unreadable.");
         if(log.Version is not (1 or 2)||log.HashInterval<=0||log.Hashes.Count==0||log.MapIndex<0||log.MapIndex>=Maps.All.Length)
-            throw new InvalidDataException("Replay file is not a Orbiraze replay.");
+            throw new InvalidDataException("Replay file is not a RelaySunder replay.");
         ReplayRunner.ValidateVersion(log);
         log.DigestOk=log.InputDigest.Length==0||log.InputDigest==ComputeDigest(log);
         return log;

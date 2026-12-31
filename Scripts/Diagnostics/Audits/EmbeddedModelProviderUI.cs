@@ -27,7 +27,7 @@ public partial class Main
             providerUrl.Text="http://localhost:1234/v1";providerKey.Text="";providerError.Text="";
             if(!providerKey.Secret)throw new Exception("Key is not masked");
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            GetViewport().GetTexture().GetImage().SavePng("/private/tmp/ra7-provider-ui.png");
+            GetViewport().GetTexture().GetImage().SavePng("/private/tmp/rs-provider-ui.png");
             providerDialog.Hide();models.Select(0);UpdateMenuAiControls();
             if(interval.Editable)throw new Exception("Rules-only mode still schedules model controls");
             GD.Print("PROVIDER_UI_OK selection, refresh, validation, masked key and rules-only controls");QuitWithAudio();

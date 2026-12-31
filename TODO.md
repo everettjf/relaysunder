@@ -1,4 +1,4 @@
-# Remaining work — Orbiraze / RA7
+# Remaining work — RelaySunder
 
 **Ten hand-authored battlefields (2026-11-11, branch `codex/handmade-maps`, not yet packaged):** atlas 46–55 replace the featured list and the default map; layouts, symmetry checks and computer matches in [the record](docs/playtests/handmade-maps-2026-11-11.md), design in [WORLD_ATLAS](docs/development/WORLD_ATLAS.md). No human has played them; the per-map questions are in [the manual test list](docs/PREVIEW_MANUAL_TEST.md).
 
@@ -27,8 +27,8 @@ Brand update 2026-09-23: the Orbiraze / 诸星裂境 source title, bilingual UI,
 - [x] Obtain the official Godot 4.7.2 .NET export template archive and export `dist/Orbiraze.app`; packaged self-test, native menu checks and independent archive verification pass.
 - [x] Native-sized app icons: the exported `icon.icns` carries every size from 16 px to 1024 px of the planetary drone identity (checked in the 0.9.0 package).
 - [ ] Produce title-correct Steam capsules from the new planetary visual identity (Steam work is deferred); old title-bearing drafts in `marketing/store/` are history only.
-- [ ] Test the renamed normal launch's one-time, missing-only `user://` import from `RA7 · Signal Front` with an existing save, settings and replay, then a fresh install.
-- [ ] Before Steam submission, complete target-market trademark review for Orbiraze / 诸星裂境 and final store-asset compliance.
+- [ ] Test the renamed normal launch's one-time, missing-only `user://` import from the older branded data directories with an existing save, settings and replay, then a fresh install.
+- [ ] Before Steam submission, complete target-market trademark review for RelaySunder and final store-asset compliance.
 
 Updated 2026-09-13 after the release-readiness pass on the `94993ab` working tree. Scope: local macOS first version, Godot .NET / C#, local versus AI. M1–M4 are not yet fully accepted. This current checklist replaces the historical running notes; earlier evidence remains in Git history and [the evidence index](docs/EVIDENCE_INDEX.md).
 

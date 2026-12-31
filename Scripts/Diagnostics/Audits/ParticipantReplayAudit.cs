@@ -47,7 +47,7 @@ public partial class Main
             if(!participantViewStatus.IsVisibleInTree()||!participantViewStatus.Text.Contains("REPLAY"))throw new Exception("Replay status hidden with the command sidebar");
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             using(var image=GetViewport().GetTexture().GetImage())
-                if(image.SavePng("/private/tmp/ra7-participant-replay.png")!=Error.Ok)throw new Exception("Replay capture failed");
+                if(image.SavePng("/private/tmp/rs-participant-replay.png")!=Error.Ok)throw new Exception("Replay capture failed");
             SeekReplay(log.FinalTicks,"Audit end");
             if(!replayUi.Session.Finished||!replayUi.Session.Verified)throw new Exception("End seek did not verify final boundary");
             GD.Print("PARTICIPANT_REPLAY_NATIVE_OK recording, disk round trip, model origins, final boundary, playback, seek, no providers");
@@ -71,7 +71,7 @@ public partial class Main
             if(!recording.Active||!sim.Recording)throw new Exception("Load recording fixture did not start recording");
             for(int frame=0;frame<60;frame++)_Process(1.0/30);
             var original=sim;ulong expected=original.WorldHash();int finalTick=original.TickIndex;
-            string invalidSave=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ra7-invalid-save-"+Guid.NewGuid().ToString("N")+".json");
+            string invalidSave=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"rs-invalid-save-"+Guid.NewGuid().ToString("N")+".json");
             try
             {
                 System.IO.File.WriteAllText(invalidSave,"invalid save fixture");
@@ -133,7 +133,7 @@ public partial class Main
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         using(var pixels=GetViewport().GetTexture().GetImage())
-            if(pixels.SavePng("/private/tmp/ra7-coastal-replay-controls.png")!=Error.Ok)throw new Exception("Coastal replay capture failed");
+            if(pixels.SavePng("/private/tmp/rs-coastal-replay-controls.png")!=Error.Ok)throw new Exception("Coastal replay capture failed");
         _UnhandledInput(new InputEventKey{Keycode=Key.End,Pressed=true});
         if(!replayUi.Session.Finished||!replayUi.Session.Verified||sim.WorldHash()!=log.Hashes[^1].Hash)
             throw new Exception("Coastal end key did not verify final state");

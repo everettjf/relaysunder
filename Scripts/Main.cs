@@ -108,7 +108,7 @@ public partial class Main : Node2D, IBattleUnitArt
             return;
         commandHub = GD.Load<Texture2D>("res://Assets/Buildings/command-hub-v1.png");
         SetupAudio();
-        DisplayServer.WindowSetTitle("Orbiraze");
+        DisplayServer.WindowSetTitle("RelaySunder");
         ui = new Control
         {
             MouseFilter = Control.MouseFilterEnum.Ignore,

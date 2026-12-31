@@ -4,9 +4,9 @@ param([switch]$Diagnostics)
 
 $ErrorActionPreference = 'Stop'
 $gameRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$gameExe = Join-Path $gameRoot 'Orbiraze.exe'
+$gameExe = Join-Path $gameRoot 'RelaySunder.exe'
 if (!(Test-Path $gameExe)) { throw "Missing $gameExe" }
-$checkRoot = Join-Path ([IO.Path]::GetTempPath()) ('orbiraze-check-' + [guid]::NewGuid())
+$checkRoot = Join-Path ([IO.Path]::GetTempPath()) ('relaysunder-check-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $checkRoot | Out-Null
 $audits = if ($Diagnostics) { @('simulation', 'ui') } else { @('startup') }
 foreach ($audit in $audits) {

@@ -19,7 +19,7 @@ public partial class Main
             models.Clear();AddModelChoice(RulesOnlyModel);models.Select(0);
             Loc.SetLanguage(GameLanguage.English);
             var outputArg=OS.GetCmdlineUserArgs().FirstOrDefault(arg=>arg.StartsWith("--capture-dir=",StringComparison.Ordinal));
-            string output=outputArg==null?Directory.CreateTempSubdirectory("ra7-campaign-editor-").FullName:
+            string output=outputArg==null?Directory.CreateTempSubdirectory("rs-campaign-editor-").FullName:
                 Path.GetFullPath(outputArg["--capture-dir=".Length..]);
             Directory.CreateDirectory(output);
             async Task Frame()
@@ -59,7 +59,7 @@ public partial class Main
                 SaveEffectShot(frame,name,output);
             }
 
-            string fixture=OS.GetEnvironment("RA7_MAP_EDITOR_RA2_FIXTURE");
+            string fixture=OS.GetEnvironment("RS_MAP_EDITOR_RA2_FIXTURE");
             if(string.IsNullOrWhiteSpace(fixture))fixture=ProjectSettings.GlobalizePath("res://tests/fixtures/ra2-import/yr-river-high");
             var chosen=new[]{Path.Combine(fixture,"battlefield.yrm"),Path.Combine(fixture,"theater.ini")}
                 .Concat(Directory.GetFiles(fixture).Where(RedAlert2MapImport.IsTerrainTileFile)).ToArray();

@@ -70,7 +70,7 @@ public partial class Main
         providerUrl=new LineEdit{Text="http://127.0.0.1:1234/v1",CustomMinimumSize=new(560,36)};form.AddChild(providerUrl);
         form.AddChild(Caption("Model name"));providerName=new LineEdit{PlaceholderText=Loc.T("Exact model ID"),CustomMinimumSize=new(560,36)};form.AddChild(providerName);
         form.AddChild(Caption("API key (optional; kept only for this session)"));
-        providerKey=new LineEdit{Secret=true,CustomMinimumSize=new(560,36),Text=System.Environment.GetEnvironmentVariable("RA7_AI_API_KEY")??""};form.AddChild(providerKey);
+        providerKey=new LineEdit{Secret=true,CustomMinimumSize=new(560,36),Text=System.Environment.GetEnvironmentVariable("RS_AI_API_KEY")??""};form.AddChild(providerKey);
         providerJson=new CheckBox{Text=Loc.T("Request JSON mode (disable if unsupported)"),ButtonPressed=true};form.AddChild(providerJson);
         form.AddChild(Caption("Rules keep running while the model responds.\nSelecting this provider sends battle observations to your server."));
         Loc.Bind(providerJson,"Request JSON mode (disable if unsupported)");

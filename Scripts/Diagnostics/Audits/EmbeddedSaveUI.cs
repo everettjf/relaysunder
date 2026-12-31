@@ -14,7 +14,7 @@ public partial class Main
 {
     private void AuditSaveEntry()
     {
-        string directory=Path.Combine(Path.GetTempPath(),"ra7-save-entry-"+Guid.NewGuid().ToString("N"));
+        string directory=Path.Combine(Path.GetTempPath(),"rs-save-entry-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);string path=Path.Combine(directory,"quicksave.json");
         try
         {

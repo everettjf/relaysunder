@@ -7,14 +7,14 @@ try {
     Set-Location -LiteralPath $PSScriptRoot
     if ($gameArgs.Count -gt 0 -and $gameArgs[0] -in @('--help', '-h')) {
         Write-Host 'Usage: run.cmd [Godot arguments]. Requires .NET SDK 8+ and Godot 4.7.2 .NET.'
-        Write-Host 'Set RA7_GODOT to the console editor executable, or put it in tools/godot or PATH.'
+        Write-Host 'Set RS_GODOT to the console editor executable, or put it in tools/godot or PATH.'
         exit 0
     }
     $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
     if (!$dotnet) { throw 'Install the .NET SDK: https://dotnet.microsoft.com/download/dotnet/8.0' }
     $sdks = & $dotnet.Source --list-sdks
     if ($LASTEXITCODE -ne 0 -or !($sdks | Where-Object { $_ -match '^(8|9|[1-9][0-9])\.' })) { throw '.NET SDK 8 or newer is required (the runtime alone is not enough).' }
-    $editor = $env:RA7_GODOT
+    $editor = $env:RS_GODOT
     if (!$editor) { $editor = $env:GODOT_EXE }
     if (!$editor) {
         $local = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tools/godot') -Filter '*mono*console.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -26,7 +26,7 @@ try {
             if ($found) { $editor = $found.Source; break }
         }
     }
-    if (!$editor -or !(Test-Path -LiteralPath $editor -PathType Leaf)) { throw 'Install Godot 4.7.2 .NET from https://godotengine.org/download/windows/ and set RA7_GODOT to its console .exe.' }
+    if (!$editor -or !(Test-Path -LiteralPath $editor -PathType Leaf)) { throw 'Install Godot 4.7.2 .NET from https://godotengine.org/download/windows/ and set RS_GODOT to its console .exe.' }
     $version = & $editor --version
     if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '^4\.7\.2\.stable\.mono\.') { throw "Godot 4.7.2 .NET is required. Found: $version" }
     & $dotnet.Source build --nologo -p:Optimize=true

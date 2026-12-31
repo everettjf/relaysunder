@@ -1,4 +1,4 @@
-# Orbiraze — playable release design
+# RelaySunder — playable release design
 
 Status: design target, not a list of shipped features. See [TODO.md](../TODO.md) and [RELEASE.md](RELEASE.md) for current acceptance gates, and [PLAYTEST.md](PLAYTEST.md) for verified behavior. [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md) is the unified docs evidence entry point. Game-facing text is English. Godot .NET and C# remain the implementation stack. Single-player local skirmish is the release focus.
 

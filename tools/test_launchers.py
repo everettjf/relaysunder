@@ -16,7 +16,7 @@ class Launchers(unittest.TestCase):
             fake=pathlib.Path(folder)/'fake godot'
             fake.write_text('#!/bin/sh\necho 4.7.2.stable.official.123\n')
             fake.chmod(0o755)
-            result=subprocess.run(['zsh',str(ROOT/'run-macos.command')],env={**os.environ,'RA7_GODOT':str(fake)},capture_output=True,text=True)
+            result=subprocess.run(['zsh',str(ROOT/'run-macos.command')],env={**os.environ,'RS_GODOT':str(fake)},capture_output=True,text=True)
             self.assertEqual(result.returncode,1)
             self.assertIn('.NET required',result.stderr)
 
@@ -25,6 +25,6 @@ class Launchers(unittest.TestCase):
         shell=shutil.which('pwsh') or 'powershell.exe'
         result=subprocess.run([shell,'-NoProfile','-File',str(ROOT/'run-windows.ps1'),'--help'],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
-        self.assertIn('RA7_GODOT',result.stdout)
+        self.assertIn('RS_GODOT',result.stdout)
 
 if __name__=='__main__': unittest.main()

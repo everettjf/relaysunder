@@ -172,7 +172,7 @@ public partial class Main
             {
                 File.Copy(source,destination,overwrite);
                 string checksum = ReplayIO.FileSha256(destination)[..12];
-                lastEvent = desktop ? Loc.F("Replay exported to Desktop/Orbiraze replays ({0}, sha256 {1}...).",Path.GetFileName(destination),checksum) :
+                lastEvent = desktop ? Loc.F("Replay exported to Desktop/RelaySunder replays ({0}, sha256 {1}...).",Path.GetFileName(destination),checksum) :
                     Loc.F("Replay exported to {0} ({1}, sha256 {2}...).",Path.GetDirectoryName(destination)!,Path.GetFileName(destination),checksum);
                 replaySummary.Text = Loc.F("Exported to {0}",destination);
                 GD.Print($"REPLAY_EXPORTED path={destination} sha256={ReplayIO.FileSha256(destination)}");
@@ -192,7 +192,7 @@ public partial class Main
             return null;
         }
         bool desktop = OS.GetCmdlineUserArgs().Length == 0;
-        string directory = desktop ? Path.Combine(OS.GetSystemDir(OS.SystemDir.Desktop),"Orbiraze replays") : ProjectSettings.GlobalizePath("user://replay-export");
+        string directory = desktop ? Path.Combine(OS.GetSystemDir(OS.SystemDir.Desktop),"RelaySunder replays") : ProjectSettings.GlobalizePath("user://replay-export");
         try
         {
             Directory.CreateDirectory(directory);
@@ -212,7 +212,7 @@ public partial class Main
         var (path,log,_) = replayEntries[replaySelected];
         try
         {
-            DisplayServer.ClipboardSet($"Orbiraze replay / {Path.GetFileName(path)} / {Loc.Maybe(ReplayIO.MapName(log))} / " +
+            DisplayServer.ClipboardSet($"RelaySunder replay / {Path.GetFileName(path)} / {Loc.Maybe(ReplayIO.MapName(log))} / " +
                 $"{TimeText(ReplayComparison.Duration(log))} / {log.Entries.Count} inputs / {log.Hashes.Count} hash samples / " +
                 $"digest {(log.DigestOk ? "ok" : "MISMATCH")} {log.InputDigest} / file sha256 {ReplayIO.FileSha256(path)}");
             replaySummary.Text = Loc.T("Details copied to the clipboard.");

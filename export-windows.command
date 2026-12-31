@@ -7,13 +7,13 @@ set -euo pipefail
 # These are local test packages; production ExportRelease excludes diagnostics by default.
 export EnableDiagnostics=true
 cd "$(dirname "$0")"
-ra7_engine="${RA7_GODOT_ENGINE:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
-ra7_templates="${1:-.build-cache/godot-4.7.2-mono-templates.tpz}"
-ra7_version="$("$ra7_engine" --version)"
-[[ "$ra7_version" == 4.7.2.stable.mono.* ]] || { echo 'Requires Godot 4.7.2 .NET'; exit 1; }
+rs_engine="${RS_GODOT_ENGINE:-/Applications/Godot_mono.app/Contents/MacOS/Godot}"
+rs_templates="${1:-.build-cache/godot-4.7.2-mono-templates.tpz}"
+rs_version="$("$rs_engine" --version)"
+[[ "$rs_version" == 4.7.2.stable.mono.* ]] || { echo 'Requires Godot 4.7.2 .NET'; exit 1; }
 mkdir -p .build-cache/windows dist
 touch .build-cache/.gdignore dist/.gdignore
-python3 - "$ra7_templates" <<'PY'
+python3 - "$rs_templates" <<'PY'
 import pathlib,sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
     if z.read('templates/version.txt').decode().strip()!='4.7.2.stable.mono':
@@ -24,7 +24,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             pathlib.Path('.build-cache/windows',name).write_bytes(z.read('templates/'+name))
 PY
 dotnet build --nologo
-"$ra7_engine" --headless --path . --editor --import
+"$rs_engine" --headless --path . --editor --import
 # Preserve the previous generated folder, then export into an empty directory.
 python3 - <<'PY_STAGE'
 import pathlib, uuid
@@ -33,12 +33,12 @@ if output.is_symlink(): raise SystemExit('Refusing a symlink export directory')
 if output.exists(): output.rename(pathlib.Path('.build-cache')/('windows-previous-'+uuid.uuid4().hex))
 output.mkdir(parents=True)
 PY_STAGE
-"$ra7_engine" --headless --path . --export-release 'Windows Local Test' 'dist/windows/Orbiraze.exe' > .build-cache/windows-export.log 2>&1
+"$rs_engine" --headless --path . --export-release 'Windows Local Test' 'dist/windows/RelaySunder.exe' > .build-cache/windows-export.log 2>&1
 python3 - <<'PY'
 import pathlib
 log=pathlib.Path('.build-cache/windows-export.log').read_text()
 if 'ERROR:' in log: raise SystemExit(log[-10000:])
-if not pathlib.Path('dist/windows/Orbiraze.exe').is_file(): raise SystemExit('Missing executable')
+if not pathlib.Path('dist/windows/RelaySunder.exe').is_file(): raise SystemExit('Missing executable')
 print('Windows export produced. Native Windows runtime validation still required.')
 PY
 python3 tools/package_windows.py

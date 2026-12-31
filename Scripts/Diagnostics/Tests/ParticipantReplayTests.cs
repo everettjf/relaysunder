@@ -45,7 +45,7 @@ public static class ParticipantReplayTests
                 count+"-owner replay preserves disabled model and accepted decision count without any providers");
             session.SeekTo(300);session.SeekTo(1800);session.Step();
             check(session.Finished&&session.Verified,count+"-owner replay seek restores and verifies the complete timeline");
-            string path=Path.Combine(Path.GetTempPath(),"ra7-participant-replay-"+Guid.NewGuid().ToString("N")+".json");
+            string path=Path.Combine(Path.GetTempPath(),"rs-participant-replay-"+Guid.NewGuid().ToString("N")+".json");
             try
             {
                 ReplayIO.Save(log,path);var loaded=ReplayIO.Load(path);
@@ -127,7 +127,7 @@ public static class ParticipantReplayTests
             },world=>world.TickHybridAi());
             check(transportReport.Contains("REPLAY_MATCH_OK")&&transportLog.Entries.Count(e=>e.Action.StartsWith("transport-"))==(initiallyLoaded?1:2),
                 "participant transport replay preserves cargo and revisions, initially loaded="+initiallyLoaded+": "+transportReport);
-            string transportPath=Path.Combine(Path.GetTempPath(),"ra7-transport-"+Guid.NewGuid().ToString("N")+".json");
+            string transportPath=Path.Combine(Path.GetTempPath(),"rs-transport-"+Guid.NewGuid().ToString("N")+".json");
             try
             {
                 ReplayIO.Save(transportLog,transportPath);var restored=ReplayIO.Load(transportPath);

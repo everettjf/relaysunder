@@ -39,7 +39,7 @@ public partial class Main
     {
         TransitionBattle(new Simulation(21,officeGarrisons:true){ComputerEnabled=false},BattleMode.Live,"Office input fixture");
         airControlsFixture=true;traceOfficeControls=true;model=RulesOnlyModel;pauseWhenUnfocused=false;
-        officeInputTracePath=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"ra7-office-input-{OS.GetProcessId()}.log");
+        officeInputTracePath=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"rs-office-input-{OS.GetProcessId()}.log");
         System.IO.File.WriteAllText(officeInputTracePath,"OFFICE_INPUT_TRACE_START\n");
         sim.MutableUnits.RemoveAll(u=>!u.Building);
         var office=sim.Offices.Where(o=>o.Plot.Capacity==2).OrderBy(o=>o.Plot.Position.DistanceSquaredTo(sim.RelayPosition)).First();

@@ -32,9 +32,9 @@ def main():
     args.url = args.url.rstrip('/')
     if args.url != 'http://127.0.0.1:18771':
         parser.error('Use the game loopback endpoint http://127.0.0.1:18771')
-    token, key = os.environ.get('RA7_AGENT_TOKEN'), os.environ.get('JEV_API_KEY')
+    token, key = os.environ.get('RS_AGENT_TOKEN'), os.environ.get('JEV_API_KEY')
     if not token or not key:
-        parser.error('Set RA7_AGENT_TOKEN from Copy API connection, and JEV_API_KEY')
+        parser.error('Set RS_AGENT_TOKEN from Copy API connection, and JEV_API_KEY')
     calls = min(2000, max(1, args.calls))
     for _ in range(calls):
         started = time.monotonic()

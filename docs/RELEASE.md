@@ -1,6 +1,12 @@
-# Release gate — Orbiraze 1.0
+# Release gate — RelaySunder 1.0
 
-This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
+This is a 1.0 release objective, not a relabeling of the prototype. Completion requires evidence for every gate. The 2026-12-26 request authorizes a public GitHub source release and macOS and Windows previews; it supersedes the earlier Windows deferral for this preview. Steam distribution remains part of the intended 1.0 scope. Local packaging alone does not close those gates.
+
+## RelaySunder 0.21.0 public preview preparation
+
+The owner requested public GitHub source, macOS and Windows preview downloads, and a short promotional video. RelaySunder is the selected public title; earlier names remain only in historical reports and data migration. The [name screen](GAME_NAME_REVIEW_2026-12-31.md) is preliminary. GPL-3.0-only continues to cover project code, with the existing separate content terms.
+
+The macOS candidate must be rebuilt from the committed rename, checked outside the repository and described as an Apple silicon preview with ad-hoc signing and no notarization. The Windows cross-export and archive checks on macOS establish structure only; native Windows launch, import, UI and game checks must be recorded on Windows before calling that package Windows-verified. Neither preview closes the 1.0 gates below.
 
 ## Distributing builds of the GPL-licensed code
 
@@ -79,20 +85,20 @@ To reproduce with the standard entry points from the repository root, use an imp
 commands below use the default editor location described in the [local build guide](LOCAL_BUILD.md).
 
 ```sh
-ra7_godot="/Applications/Godot_mono.app/Contents/MacOS/Godot"
-ra7_diagnostic_scene="res://Scripts/Diagnostics/DiagnosticHost.tscn"
-"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --self-test --collect-failures
-"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ra2-compatibility-audit
-"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ground-traffic-audit
-"$ra7_godot" --headless --path . "$ra7_diagnostic_scene" -- --ground-strike-audit
-"$ra7_godot" --headless --path . -- --tutorial-flow-audit
-"$ra7_godot" --headless --path . -- --playtest-suite
-"$ra7_godot" --headless --path . -- --skirmish-benchmark
-"$ra7_godot" --path . -- --ui-layout-audit
-"$ra7_godot" --path . -- --campaign-capture
+rs_godot="/Applications/Godot_mono.app/Contents/MacOS/Godot"
+rs_diagnostic_scene="res://Scripts/Diagnostics/DiagnosticHost.tscn"
+"$rs_godot" --headless --path . "$rs_diagnostic_scene" -- --self-test --collect-failures
+"$rs_godot" --headless --path . "$rs_diagnostic_scene" -- --ra2-compatibility-audit
+"$rs_godot" --headless --path . "$rs_diagnostic_scene" -- --ground-traffic-audit
+"$rs_godot" --headless --path . "$rs_diagnostic_scene" -- --ground-strike-audit
+"$rs_godot" --headless --path . -- --tutorial-flow-audit
+"$rs_godot" --headless --path . -- --playtest-suite
+"$rs_godot" --headless --path . -- --skirmish-benchmark
+"$rs_godot" --path . -- --ui-layout-audit
+"$rs_godot" --path . -- --campaign-capture
 ```
 
-For the extracted preview's native campaign editor audit, point `RA7_MAP_EDITOR_RA2_FIXTURE` to the absolute
+For the extracted preview's native campaign editor audit, point `RS_MAP_EDITOR_RA2_FIXTURE` to the absolute
 path of [the original river fixture](../tests/fixtures/ra2-import/yr-river-high) and run the app executable
 with `-- --campaign-editor-audit --capture-dir=<absolute-output-directory>`. The sweep covers one Apple silicon
 Mac. Human play, other hardware and public distribution gates remain open.

@@ -145,7 +145,7 @@ To rebuild from source, use Godot 4.7.2 .NET and a compatible .NET SDK:
     ./export-macos.command /path/to/Godot_v4.7.2-stable_mono_export_templates.tpz
     python3 tools/verify_macos_archive.py
 
-Later exports reuse cached templates. Set RA7_GODOT_ENGINE if Godot is installed outside /Applications/Godot_mono.app. Output is under dist/. macOS prefers Metal; OpenGL compatibility fallback on older hardware remains unverified. Windows work is deferred while macOS is prioritized.
+Later exports reuse cached templates. Set RS_GODOT_ENGINE if Godot is installed outside /Applications/Godot_mono.app. Output is under dist/. macOS prefers Metal; OpenGL compatibility fallback on older hardware remains unverified. Windows work is deferred while macOS is prioritized.
 
 ## Optional distribution preflight
 
@@ -161,6 +161,6 @@ New matches offer 1,200, 5,000 (default), or 10,000 starting credits equally for
 
 Use `--ground-traffic-audit` to measure ground traffic on the same 30 Hz scenarios.
 Run `godot --headless --path . res://Scripts/Diagnostics/DiagnosticHost.tscn -- --ground-traffic-audit`.
-Set `RA7_TRAFFIC_BURST_ONLY=1` to run the 64-unit crossing in both directions and both routing modes.
+Set `RS_TRAFFIC_BURST_ONLY=1` to run the 64-unit crossing in both directions and both routing modes.
 Each case compares continuous play with a run restored from a mid-crossing save.
-Set `RA7_TRAFFIC_PATH_EXPANSION_LIMIT` to test a search-work ceiling in the diagnostic build.
+Set `RS_TRAFFIC_PATH_EXPANSION_LIMIT` to test a search-work ceiling in the diagnostic build.

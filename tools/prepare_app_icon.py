@@ -42,8 +42,8 @@ SHADOW_OPACITY = 0.26
 SUPERSAMPLE = 4
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'Assets/Brand/orbiraze-orbit-v1.png'
-target = root / 'Assets/Brand/orbiraze-macos-v1.png'
+source = root / 'Assets/Brand/relaysunder-orbit-v1.png'
+target = root / 'Assets/Brand/relaysunder-macos-v1.png'
 
 
 def squircle(size, exponent=EXPONENT, supersample=SUPERSAMPLE):

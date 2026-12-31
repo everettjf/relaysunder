@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clu3j6uprnumy"
-path="res://.godot/imported/orbiraze-interplanetary-v1.png-a6af0683ebc371d69c0b2d54946a9e74.ctex"
+path="res://.godot/imported/relaysunder-interplanetary-v1.png-3d6f98157b955c162997d3451a12afb4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Menu/orbiraze-interplanetary-v1.png"
-dest_files=["res://.godot/imported/orbiraze-interplanetary-v1.png-a6af0683ebc371d69c0b2d54946a9e74.ctex"]
+source_file="res://Assets/Menu/relaysunder-interplanetary-v1.png"
+dest_files=["res://.godot/imported/relaysunder-interplanetary-v1.png-3d6f98157b955c162997d3451a12afb4.ctex"]
 
 [params]
 

@@ -90,7 +90,7 @@ public static class MapEditorTests
         check(copiedMap.ContentHash()!=copiedSession.Document.ContentHash(),"custom map: content hash detects terrain edits");
         var different=MapPlayability.CreateWorld(copiedSession.Export());
         check(MapPlayability.CreateWorld(copiedMap).WorldHash()!=different.WorldHash(),"custom map: world hash includes authored terrain");
-        var temp=Path.Combine(Path.GetTempPath(),"ra7-map-"+Guid.NewGuid().ToString("N")+".orbmap");
+        var temp=Path.Combine(Path.GetTempPath(),"rs-map-"+Guid.NewGuid().ToString("N")+".orbmap");
         try
         {
             CustomMapStore.Write(temp,map);CustomMapStore.Write(temp,decoded);File.WriteAllText(temp,"broken");
@@ -103,7 +103,7 @@ public static class MapEditorTests
 
     private static void RedAlert2Import(Action<bool,string> check)
     {
-        string directory=Path.Combine(Path.GetTempPath(),"ra7-map-import-"+Guid.NewGuid());
+        string directory=Path.Combine(Path.GetTempPath(),"rs-map-import-"+Guid.NewGuid());
         Directory.CreateDirectory(directory);
         try
         {

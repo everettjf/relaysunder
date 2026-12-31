@@ -1,4 +1,4 @@
-# Orbiraze — store and submission draft
+# RelaySunder — store and submission draft
 
 Prepared 2026-09-12; branding revised 2026-09-23. **Internal draft, not published or submitted.** This describes implemented gameplay;
 it is not a claim that the build has passed release acceptance. App ID, publisher identity, price, release
@@ -46,7 +46,7 @@ recordings to inspect orders and battle outcomes.
 ## Artwork and capture brief
 
 Use the new red-and-gold drone and visible neighboring planet as the visual basis for capsule artwork,
-with the Orbiraze title readable at small sizes. The in-game menu background is key art, not a gameplay screenshot. Prepare separate compositions
+with the RelaySunder title readable at small sizes. The in-game menu background is key art, not a gameplay screenshot. Prepare separate compositions
 for the store and library slots rather than stretching the square app icon.
 
 Proposed gameplay capture set: a developed base with active production; combined armor and drone combat;

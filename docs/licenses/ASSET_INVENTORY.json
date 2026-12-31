@@ -45,7 +45,7 @@
       ]
     },
     {
-      "path": "Assets/Brand/orbiraze-macos-v1.png",
+      "path": "Assets/Brand/relaysunder-macos-v1.png",
       "sha256": "9e13db6d1b588fc338ba72d5904a6660abbf53f8ead304e00e2b9727fd2cdcc9",
       "bytes": 1430719,
       "type": "generated raster (recorded), local grid derivative",
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "path": "Assets/Brand/orbiraze-orbit-v1.png",
+      "path": "Assets/Brand/relaysunder-orbit-v1.png",
       "sha256": "ee4b2bad7acc81eec6c74b17117e566414dbb48d894f9c599eef3df6ee9d8c04",
       "bytes": 2574396,
       "type": "generated raster (recorded)",
@@ -1472,7 +1472,7 @@
       ]
     },
     {
-      "path": "Assets/Menu/orbiraze-interplanetary-v1.png",
+      "path": "Assets/Menu/relaysunder-interplanetary-v1.png",
       "sha256": "64bd1ddd9848310cc8d5e1d5650409cbe9b91a20238f312130b898b5d8953943",
       "bytes": 2322790,
       "type": "generated raster (recorded)",
@@ -3366,8 +3366,8 @@
     },
     {
       "path": "Assets/Previews/map-52-center.png",
-      "sha256": "f46dc88253083ddf9906ed530111937e9f3fcfeba1cad0555b204e69e962ff28",
-      "bytes": 351817,
+      "sha256": "6cf3aff5ff850b9a21bf2634092726e81df7d92ba13ef5888f4bc6e91fcfcc78",
+      "bytes": 405259,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3378,8 +3378,8 @@
     },
     {
       "path": "Assets/Previews/map-52-landmark.png",
-      "sha256": "b8b2feaeb923c9a988af3d8d1d803699bd4eeff629bdb8ff70cbea65c16501f5",
-      "bytes": 345545,
+      "sha256": "88689536493529acc484fec06ecd7dfe5d34a9d40e4ce9ad752deb2279a5df06",
+      "bytes": 367932,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",
@@ -3390,8 +3390,8 @@
     },
     {
       "path": "Assets/Previews/map-52-spawn.png",
-      "sha256": "662353ee0dede73afbf53e024be6c8f57fb67c13006010f4a8fed4073444af6b",
-      "bytes": 372455,
+      "sha256": "2c00d10b3d8bc3ee09f0cd1af0e56975e4e01f7a521d8cc8c57e177a7f997da6",
+      "bytes": 369601,
       "type": "original in-engine battle capture",
       "evidence": [
         "Assets/Previews/PROVENANCE.md",

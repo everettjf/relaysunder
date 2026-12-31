@@ -29,8 +29,12 @@ public static class LocalizationTests
             Loc.SetLanguage(GameLanguage.SimplifiedChinese);
             Expect(Loc.IsChinese && Loc.Translated == table.Count, "all bundled entries load in Chinese");
             Expect(Loc.T(sample) == table[sample] && table[sample].Any(Cjk), "content name matches the bundled translation");
+            // The public name is a proper noun in both locales; only these two UI spellings may stay Latin.
+            Expect(table["RELAYSUNDER"] == "RelaySunder" && table["RelaySunder"] == "RelaySunder",
+                "public brand remains exactly RelaySunder in both locales");
 
-            var unlocalized = table.Where(pair => !pair.Value.Any(Cjk) && !pair.Key.StartsWith("{0}"))
+            var unlocalized = table.Where(pair => !pair.Value.Any(Cjk) && !pair.Key.StartsWith("{0}") &&
+                !(pair.Value == "RelaySunder" && (pair.Key == "RELAYSUNDER" || pair.Key == "RelaySunder")))
                 .Select(pair => pair.Key).ToArray();
             Expect(unlocalized.Length == 0, "natural-language values contain Chinese characters: " + string.Join(", ", unlocalized));
             foreach (var key in TutorialProgress.Titles.Concat(TutorialProgress.Instructions))

@@ -18,7 +18,7 @@ public partial class Main
     // Isolated files populate real UI paths. Never overwrite a player's recording or save.
     private async Task AuditReviewInterface(Func<string,Task> capture)
     {
-        string directory=Path.Combine(Path.GetTempPath(),"ra7-review-ui-"+Guid.NewGuid().ToString("N"));
+        string directory=Path.Combine(Path.GetTempPath(),"rs-review-ui-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {

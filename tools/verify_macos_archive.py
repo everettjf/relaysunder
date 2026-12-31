@@ -31,7 +31,7 @@ def run_game(command, **kwargs):
 
 
 root = pathlib.Path(__file__).resolve().parents[1]
-archive = root / 'dist/Orbiraze-macOS-local.zip'
+archive = root / 'dist/RelaySunder-macOS-local.zip'
 expected = (root / 'dist/SHA256SUMS.txt').read_text().split()[0]
 with archive.open('rb') as stream:
     if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
@@ -43,9 +43,9 @@ with zipfile.ZipFile(archive) as package:
         path = pathlib.PurePosixPath(name)
         if path.is_absolute() or '..' in path.parts:
             raise SystemExit('Unsafe archive member')
-with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
+with tempfile.TemporaryDirectory(prefix='relaysunder-verify-') as temporary:
     subprocess.run(['/usr/bin/ditto', '-x', '-k', str(archive), temporary], check=True)
-    stage = pathlib.Path(temporary) / 'OrbirazeLocal'
+    stage = pathlib.Path(temporary) / 'RelaySunderLocal'
     # Runtime notices follow the architectures the build actually bundles (arm64 only for the local playtest).
     bundled = json.loads((stage / 'BUILD.json').read_text()).get('runtime_versions', {}) if (stage / 'BUILD.json').is_file() else {}
     if 'arm64' not in bundled:
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
     for name in ('LICENSE', 'THIRD_PARTY.md'):
         if not (stage / name).is_file() or (stage / name).read_bytes() != (root / name).read_bytes():
             raise SystemExit(f'Missing or stale license notice: {name}')
-    app = stage / 'Orbiraze.app'
+    app = stage / 'RelaySunder.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     shipped_manifest = json.loads((stage / 'BUILD.json').read_text())
     if shipped_manifest.get('placeholder_assets') != 0:
@@ -170,7 +170,7 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
     # cannot silently drop out of coverage; the union of the ranges must be exactly every case.
     count_result = run_game([*launch, '--headless', '--', '--tutorial-flow-audit'], cwd=temporary,
                             capture_output=True, text=True, timeout=300,
-                            env={**game_environment, 'RA7_TUTORIAL_MAP_RANGE': 'count'})
+                            env={**game_environment, 'RS_TUTORIAL_MAP_RANGE': 'count'})
     declared = re.search(r'^TUTORIAL_MAP_COUNT (\d+)', count_result.stdout + count_result.stderr, re.MULTILINE)
     if not declared:
         raise SystemExit('Extracted application did not report its map catalog: ' + (count_result.stdout + count_result.stderr)[-2000:])
@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
         log = open(root / f'.build-cache/archive-training-test-{k}.log', 'w')
         processes.append((subprocess.Popen([*launch, '--headless', '--', '--tutorial-flow-audit'], cwd=temporary,
                                            stdout=log, stderr=subprocess.STDOUT,
-                                           env={**game_environment, 'RA7_TUTORIAL_MAP_RANGE': f'{bounds[k]}:{bounds[k + 1]}'}), log))
+                                           env={**game_environment, 'RS_TUTORIAL_MAP_RANGE': f'{bounds[k]}:{bounds[k + 1]}'}), log))
     failures = []
     for k, (process, log) in enumerate(processes):
         try:

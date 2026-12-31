@@ -24,7 +24,7 @@ public partial class Main
             File.WriteAllText(path,"damaged");var recovered=CustomMapStore.ReadSelectedFile(path,backups,out bool fallback);
             Check(fallback&&recovered.ContentHash()==map.ContentHash(),"container backup recovers selected-file overwrite");
             Check(!File.Exists(path+".bak")&&!File.Exists(path+".tmp"),"selected-file writes do not need sibling access");
-            string forbidden="/private/tmp/orbiraze-ungranted-"+Guid.NewGuid()+".txt";bool denied=false;
+            string forbidden="/private/tmp/relaysunder-ungranted-"+Guid.NewGuid()+".txt";bool denied=false;
             try{File.WriteAllText(forbidden,"sandbox probe");File.Delete(forbidden);}catch(UnauthorizedAccessException){denied=true;}
             Check(denied,"OS denies writes outside granted paths");
             if(OS.GetCmdlineUserArgs().Contains("--store-network-probe"))

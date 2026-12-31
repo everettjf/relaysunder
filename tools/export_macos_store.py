@@ -58,14 +58,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--store', action='store_true', help='Create a signed App Store pkg; requires all signing inputs')
     p.add_argument('--diagnostics', action='store_true', help='Include sandbox audit in local candidate only')
-    p.add_argument('--bundle-id', default='local.ra7.orbiraze.storetest')
+    p.add_argument('--bundle-id', default='local.rs.relaysunder.storetest')
     p.add_argument('--team-id', default='')
     p.add_argument('--identity', default='')
     p.add_argument('--installer-identity', default='')
     p.add_argument('--profile', type=pathlib.Path)
     p.add_argument('--version', default=project_version())
     p.add_argument('--build-version', default='1')
-    p.add_argument('--godot', default=os.environ.get('RA7_GODOT', '/Applications/Godot_mono.app/Contents/MacOS/Godot'))
+    p.add_argument('--godot', default=os.environ.get('RS_GODOT', '/Applications/Godot_mono.app/Contents/MacOS/Godot'))
     args = p.parse_args()
     if platform.system() != 'Darwin':
         p.error('Run this export on macOS with Xcode command-line tools installed.')
@@ -105,7 +105,7 @@ def main():
                     shutil.copy2(pack / name, notices / (architecture + '-' + pack.name + '-' + name))
         for directory in ('Assets', 'Scripts', 'localization'):
             shutil.copytree(ROOT / directory, stage / directory)
-        for name in ('project.godot', 'Main.tscn', 'RA7.csproj', 'RA7.sln', 'NuGet.Config'):
+        for name in ('project.godot', 'Main.tscn', 'RS.csproj', 'RS.sln', 'NuGet.Config'):
             shutil.copy2(ROOT / name, stage / name)
         (stage / 'export_presets.cfg').write_text(preset_text((ROOT / 'export_presets.cfg').read_text(), args, template), encoding='utf-8')
         version = run([args.godot, '--version'], stage, env, log).strip()
@@ -113,7 +113,7 @@ def main():
             raise RuntimeError('Godot 4.7.2 .NET is required')
         run([args.godot, '--headless', '--path', stage, '--editor', '--import', '--quit'], stage, env, log)
         run(['dotnet', 'build', '--nologo', '-c', 'ExportRelease', '-p:EnableDiagnostics=' + env['EnableDiagnostics']], stage, env, log)
-        product = stage / ('Orbiraze.pkg' if args.store else 'Orbiraze.app')
+        product = stage / ('RelaySunder.pkg' if args.store else 'RelaySunder.app')
         run([args.godot, '--headless', '--path', stage, '--export-release', 'Store Candidate', product], stage, env, log)
         if args.store:
             run(['pkgutil', '--check-signature', product], stage, env, log)
