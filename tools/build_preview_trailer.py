@@ -18,7 +18,7 @@ except ModuleNotFoundError as error:
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".build-cache/relaysunder-trailer"
-OUTPUT = ROOT / "dist/RelaySunder-0.21.0-trailer-v2.mp4"
+OUTPUT = ROOT / "dist/RelaySunder-0.1.0-trailer.mp4"
 FONT = Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
 FPS = 30
 

@@ -1,45 +1,9 @@
-# Signal Front 0.1.0 — macOS playtest
+# RelaySunder 0.1.0 预览版
 
-This is the first local playtest candidate. Public release timing has not been announced.
+本版将公开名称改为 RelaySunder。游戏窗口、菜单、手册、导出文件名和打包说明采用新名称；游戏程序集改为 `RS.dll`。
 
-## Your battlefield
+随预览版提供 [33 类视觉资源与 56 张内置地图的逐项评审清单](MODEL_MAP_REVIEW_CATALOG.md)，以及约 45 秒的横屏[宣传视频](../marketing/trailer/README.md)。视频包括四种超级武器的连续画面、战术弹头的发射与命中，并重新编排项目原创音乐和战斗音效。两个游戏预览包与视频均由 0.1.0 源码标签对应的项目制作。
 
-Build an economy, maintain power and defend your command core while commanding armor, infantry, drones, aircraft and naval forces. Choose Bastion, Veil or Resonance. Configure two to six participants for free-for-all or alliance battles, including computer-versus-computer observation. New multiplayer layouts expand with participant count. The classic eleven-map skirmish selection remains available.
+普通版本首次启动时，会按“已有 RelaySunder 数据优先、再补 Orbifract、Orbiraze、RA7 · Signal Front”的顺序复制缺失的设置、存档和回放；旧目录保持不变。Mac App Store 沙盒版本不自动读取容器外旧数据。
 
-Each unit uses local rules. Choose Basic or Tactical behavior and configure retreat thresholds; direct orders let you take control when timing matters. Optional local models or compatible API providers can contribute decisions, but no model is required to play.
-
-The factions offer different support powers: Bastion's Storm Conduit and Field Emitter, Veil's Missile Silo and Chrono Chamber, and Resonance's Signal Spire. Lifter transports carry infantry. Guided training, artillery and naval drills introduce the controls and economy. Save and resume skirmishes, then review recorded matches.
-
-## Current additions
-
-- Completed buildings extend your construction area, allowing connected expansion.
-- `/money` grants the local player 10,000 credits; `/fast` toggles rapid construction and production for that player only. Computer timing is unchanged.
-- F1 → Unit encyclopedia lists each faction’s available units and buildings, costs, prerequisites and abilities under the current saved rules.
-- Faction-specific building samples and tank, artillery, attack-drone, repair-rover and harvester direction atlases are integrated. Harvesters show actual cargo, extraction and delivery feedback. The full visual upgrade is still in progress.
-- Smoother terrain/fog presentation and cached minimap markers reduce rendering work. Short protected-unit tests improved; complete long-run and natural-match performance acceptance remains open.
-
-## New presentation
-
-The orange-cloud drone icon and sunset menu establish the game's visual identity. In battle, warm cream panels, dark text and orange action highlights make production and commands easier to read. Team colors remain distinct from interface accents.
-
-Menus, settings, help, replay panels and match results share the updated theme. Menu buttons accept keyboard focus, and focused text remains readable. English is the default; Simplified Chinese and six translated manual chapters are available. macOS fullscreen/windowed transitions have been stabilized.
-
-## Start playing
-
-Extract `Signal Front-macOS-local.zip` and follow its `READ_ME.md`. Start with **Rules only (no model)** and **GUIDED TRAINING / start here**. The bundled application includes its runtime; Godot and a .NET SDK are not needed to play. This local candidate is not notarized.
-
-Use **F1** for the manual and **F10** for settings. **F11** changes display mode; some Mac keyboards require Fn. **F5** saves a skirmish. Use **Menu** or Pause to pause; Space jumps to the latest event.
-
-## Known limits
-
-- Balance, visual consistency and the battle audio mix still need player feedback.
-- Optional model decisions vary with model, hardware and latency; some earlier long matches stalled. Local fallback and recovery have improvements, but broad late-game acceptance remains open.
-- Physical Intel Mac performance and installation on another clean Mac remain unverified. Minimum hardware requirements are not final.
-- Keyboard page switching has a bounded interactive check; complete mouse-free navigation and controller support are not established.
-- Multiplayer, a campaign, Steam achievements, Steam Cloud, Condor bombers and Windows delivery are not included in this candidate.
-
-## Help shape the first release
-
-First, spend ten minutes checking whether the text is comfortable and the next action is clear. Then try one complete match with each faction, including a coastal map. Report the first confusing or broken step, your Mac model and macOS version, map, faction and difficulty. Include the build revision from `BUILD.json`, reproduction steps, and a screenshot or replay when available.
-
-The included `BUILD.json` identifies the application revision, and `READ_ME.md` provides installation and control details. Automated checks are not a substitute for your judgment of the game's pace and feel.
+源码继续使用 `GPL-3.0-only`；美术、品牌、独立数据和第三方素材的授权范围分别见 `LICENSE`、`THIRD_PARTY.md` 与 `docs/licenses/PROJECT_ASSETS.md`。本次是供试玩反馈的预览，不代表 1.0、商店审核或所有硬件上的验证完成。

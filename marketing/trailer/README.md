@@ -1,8 +1,8 @@
 # RelaySunder preview trailers
 
-The revised 45-second, 1920 × 1080 edit is assembled by `python3 tools/build_preview_trailer.py` into
-`dist/RelaySunder-0.21.0-trailer-v2.mp4`. The source code records the exact shot order, captions,
-music transitions and sound cues. The first preview cut remains an historical release asset.
+The 45-second, 1920 × 1080 edit is assembled by `python3 tools/build_preview_trailer.py` into
+`dist/RelaySunder-0.1.0-trailer.mp4`. The source code records the exact shot order, captions,
+music transitions and sound cues.
 The edit needs `ffmpeg`, `ffprobe` and Pillow.
 
 Capture the current build in a native Godot window before editing:
