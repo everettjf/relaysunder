@@ -83,8 +83,12 @@ problem = [key for key, value in table.items() if not value.strip()]
 if problem:
     raise SystemExit('Empty translations: ' + ', '.join(problem[:5]))
 # A value must carry Chinese unless it is pure layout: "{0}   ${1}" has nothing to translate, while an
-# English sentence pasted into the Chinese column has letters and no Chinese.
-problem = [key for key, value in table.items() if not has_chinese(value) and re.search(r'[A-Za-z]', value)]
+# English sentence pasted into the Chinese column has letters and no Chinese. The exact public
+# proper noun is intentionally identical in both locales, including its all-caps UI key.
+brand_keys = {'RELAYSUNDER', 'RelaySunder'}
+problem = [key for key, value in table.items()
+           if not has_chinese(value) and re.search(r'[A-Za-z]', value)
+           and not (key in brand_keys and value == 'RelaySunder')]
 if problem:
     raise SystemExit('Translation without a Chinese character: ' + ', '.join(problem[:5]))
 
