@@ -308,7 +308,7 @@
     "Scripts/Diagnostics/Audits/MapPreviewCapture.cs": "729359e177c8e1bf1cc877b34a9365757cd0f15a07647a69f55d5403a936d232",
     "Scripts/Main.cs": "db598d6b98ec55308b2b6a7d4af6cdb8738d0526083f6324c556809b30f176ea",
     "Scripts/Presentation/Battle/Commands/BuildingPicking.cs": "965ac28bc7e857be27ab2632e50046c466457f504c218147eb79c70a636a04f6",
-    "Scripts/Presentation/Battle/Economy/EconomyUI.cs": "bdac333582f0e432521298cf66aa40ae32c283ae775c5ce43f98278b8cdf003f",
+    "Scripts/Presentation/Battle/Economy/EconomyUI.cs": "35f380fb9d510b56f072b413c528a3c4abb8f1e76e0afcf53bd934dbf22c9db8",
     "Scripts/Presentation/Battle/Powers/WarheadUI.cs": "7045c1b72927600fbe85e0b34a97f3ff14f6295bbade43a58a702cf71f0eab7f",
     "Scripts/Presentation/Battle/World/AirWarfareView.cs": "3a42e924c3d21374fdcbea6943652888aa4d9936440fee32fa0661cccdfdd883",
     "Scripts/Presentation/Battle/World/BridgeView.cs": "c088903c123c436af6ce3e1cf29341f036975745cef80f828b60eeb1eafac04e",
