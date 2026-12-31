@@ -62,7 +62,7 @@
 | [test_verify_release.py](test_verify_release.py) | 验证发布门禁拒绝失败或不完整的基准输出 | 先读 BenchmarkCompletionTests；通过 unittest 检查门禁，而非执行发布 |
 | [verify_architecture.py](verify_architecture.py) | 通过静态文本规则快速检查层边界 | 先读目录规则，再运行 Roslyn ArchitectureChecks；该脚本不能替代符号级检查 |
 | [verify_asset_inventory.py](verify_asset_inventory.py) | 检查保留素材清单与来源记录是否完整 | 先读参数与清单字段规则；文件存在不等于已经获得权利或完成视觉验收 |
-| [build_preview_trailer.py](build_preview_trailer.py) | 从本机原生超级武器截图和项目现有素材剪辑 45 秒预告 | 先按 [镜头来源](../marketing/trailer/README.md) 抓取；需要 ffmpeg 和 Pillow，只写 `.build-cache/` 与 `dist/` |
+| [build_preview_trailer.py](build_preview_trailer.py) | 从本机原生超级武器连续画面和项目现有素材剪辑 45 秒预告，并编排原创配乐与战斗音效 | 先按 [镜头来源](../marketing/trailer/README.md) 抓取；需要 ffmpeg 和 Pillow，只写 `.build-cache/` 与 `dist/` |
 | [verify_docs.py](verify_docs.py) | 检查文档中的工具路径与参数，并维护参数索引 | 先读 source_flags、flag_descriptions 与 main；普通模式只读，写索引模式更新生成文档 |
 | [verify_environment_assets.py](verify_environment_assets.py) | 检查环境图集安全性与材质连续性 | 先读资源路径与断言；输入是保留的源素材，不修改图像 |
 | [verify_locale.py](verify_locale.py) | 检查翻译表、文本调用与字体覆盖 | 先读 collect 和字形检测；修改文案后运行，字形检查需要额外字体依赖 |

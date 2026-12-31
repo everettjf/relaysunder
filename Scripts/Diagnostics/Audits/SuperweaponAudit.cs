@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SuperweaponAudit.cs — exercises targeting keys, charge badges and accepted battle commands.
 // Read docs/SUPERWEAPONS.md and the four battle power controls before running --superweapon-audit.
-// Native captures show telegraphs. Headless runs still exercise input and fixed-step effects.
+// Native captures show telegraphs; --trailer-frames records the effect sequence for the preview edit.
+// Headless runs still exercise input and fixed-step effects.
 using Godot;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -82,18 +84,45 @@ public partial class Main
             Require(snapshot.ChronoShifts.Count == 1 && snapshot.Fields.Count == 1 &&
                 snapshot.Storms.Count == 1 && snapshot.Shells.Any(s => s.Warhead), "pending effects missing from snapshot");
             await PresentAuditFrame("superweapon-telegraph");
+            bool recordTrailer = OS.GetCmdlineUserArgs().Contains("--trailer-frames");
+            int trailerTick = 0;
             var before = traveller.Position;
             float hp = enemy.Hp;
-            for (int i = 0; i < 95; i++) world.Tick(1f / 30);
+            for (int i = 0; i < 95; i++)
+            {
+                world.Tick(1f / 30);
+                await CaptureTrailerFrame();
+            }
             Require(traveller.Position.DistanceTo(before) > 1 && traveller.LockUntil > world.Time,
                 "marked traveller did not arrive with a lock");
             Require(enemy.Hp < hp && enemy.DisabledUntil > world.Time, "storm pulse missed the marked building");
-            for (int i = 0; i < 155; i++) world.Tick(1f / 30);
+            for (int i = 0; i < 155; i++)
+            {
+                world.Tick(1f / 30);
+                await CaptureTrailerFrame();
+            }
             Require(world.Blasts.Any(b => b.Nuclear) && world.Radiation.Count > 0 && traveller.Alive,
                 "unintercepted warhead did not leave a blast and radiation beside the protected traveller");
             await PresentAuditFrame("superweapon-impact");
             GD.Print("SUPERWEAPON_AUDIT_OK four charged controls, aimed commands, travelling and persistent effects");
             QuitWithAudio();
+
+            async Task CaptureTrailerFrame()
+            {
+                trailerTick++;
+                if (!recordTrailer || trailerTick % 2 != 0 || DisplayServer.GetName() == "headless") return;
+                QueueRedraw();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var frame = GetViewport().GetTexture().GetImage();
+                frame.Resize(1920, 1080);
+                var option = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture-dir=", StringComparison.Ordinal));
+                var directory = option is null ? ProjectSettings.GlobalizePath("res://.build-cache/superweapon-trailer")
+                    : Path.GetFullPath(option["--capture-dir=".Length..]);
+                Directory.CreateDirectory(directory);
+                if (frame.SaveJpg(Path.Combine(directory, $"superweapon-video-{trailerTick / 2:0000}.jpg"), .86f) != Error.Ok)
+                    throw new IOException("Could not save superweapon trailer frame");
+            }
 
             void Aim(Key key, Vector2 point)
             {
