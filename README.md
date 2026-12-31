@@ -2,11 +2,11 @@
 
 An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten hand-authored featured battlefields among 56, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
 
-Review the [33 visual resource types and 56 maps](docs/MODEL_MAP_REVIEW_CATALOG.md) one by one. The [revised 45-second preview trailer](https://github.com/everettjf/relaysunder/releases/download/v0.21.0/RelaySunder-0.21.0-trailer-v2.mp4) includes continuous native superweapon footage and a new soundtrack edit.
+Review the [33 visual resource types and 56 maps](docs/MODEL_MAP_REVIEW_CATALOG.md) one by one. The [45-second preview trailer](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-trailer.mp4) includes continuous native superweapon footage and an original soundtrack edit.
 
-Version **0.21.0** is the RelaySunder rebrand preview candidate ([release notes](docs/RELEASE_NOTES_0.21.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)). The prior Orbiraze 0.20.1 macOS preview is documented in its [release notes](docs/RELEASE_NOTES_0.20.1.md). Human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization remain open for a broader 1.0 release; see [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md). Validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
+Version **0.1.0** is the RelaySunder public preview ([release notes](docs/RELEASE_NOTES_0.1.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)). Human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization remain open for a broader 1.0 release; see [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md). Validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
 
-Download the source, macOS and Windows previews, and trailer from the [v0.21.0 release](https://github.com/everettjf/relaysunder/releases/tag/v0.21.0). The Windows archive is a cross-export; native Windows play has not yet been verified.
+Download the source, macOS and Windows previews, and trailer from the [v0.1.0 release](https://github.com/everettjf/relaysunder/releases/tag/v0.1.0). The Windows archive is a cross-export; native Windows play has not yet been verified.
 
 ## License
 

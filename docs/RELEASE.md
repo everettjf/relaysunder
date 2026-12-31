@@ -2,7 +2,7 @@
 
 This is a 1.0 release objective, not a relabeling of the prototype. Completion requires evidence for every gate. The 2026-12-26 request authorizes a public GitHub source release and macOS and Windows previews; it supersedes the earlier Windows deferral for this preview. Steam distribution remains part of the intended 1.0 scope. Local packaging alone does not close those gates.
 
-## RelaySunder 0.21.0 public preview preparation
+## RelaySunder 0.1.0 public preview preparation
 
 The owner requested public GitHub source, macOS and Windows preview downloads, and a short promotional video. RelaySunder is the selected public title; earlier names remain only in historical reports and data migration. The [name screen](GAME_NAME_REVIEW_2026-12-31.md) is preliminary. GPL-3.0-only continues to cover project code, with the existing separate content terms.
 
