@@ -1,8 +1,34 @@
 # RelaySunder
 
+[![Preview v0.1.0](https://img.shields.io/badge/preview-v0.1.0-ef9b4e)](https://github.com/everettjf/relaysunder/releases/tag/v0.1.0)
+[![macOS arm64](https://img.shields.io/badge/macOS-arm64-555555)](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-macOS-arm64.zip)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-3b75c3)](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-Windows-x64.zip)
+[![Godot 4.7.2 .NET](https://img.shields.io/badge/Godot-4.7.2%20.NET-478cbf)](https://godotengine.org/)
+[![Code license GPL-3.0-only](https://img.shields.io/badge/code-GPL--3.0--only-6b9b52)](LICENSE)
+
 An original planetary RTS in the classic base-building tradition, built with Godot 4.7.2 .NET and C#. Three factions, ten hand-authored featured battlefields among 56, skirmish and 2–6 seat custom battles, a six-mission campaign, a map editor with mission export, local rules AI with optional model controllers, and an eight-track soundtrack. The interface supports English and Simplified Chinese.
 
-Review the [33 visual resource types and 56 maps](docs/MODEL_MAP_REVIEW_CATALOG.md) one by one. The [45-second preview trailer](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-trailer.mp4) includes continuous native superweapon footage and an original soundtrack edit.
+![RelaySunder planetary battlefield key art](Assets/Menu/relaysunder-interplanetary-v1.png)
+
+## Screenshots and videos
+
+| City battlefield | Waterfront battlefield |
+| --- | --- |
+| ![A city battlefield with roads and industrial buildings](Assets/Previews/map-16-landmark.png) | ![A second city battlefield beside water](Assets/Previews/map-36-landmark.png) |
+
+These images are from the project artwork and in-game map previews. Explore the [33 visual resource types and 56 maps](docs/MODEL_MAP_REVIEW_CATALOG.md) one by one.
+
+[![Native game capture of a superweapon strike](marketing/trailer/superweapon-native.jpg)](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-superweapons.mp4)
+
+*A native game capture. Select the image to watch the superweapons cut.*
+
+| Video | What it shows |
+| --- | --- |
+| [▶ 45-second preview trailer](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-trailer.mp4) | Battles, maps and superweapons with an original soundtrack edit. |
+| [▶ Gameplay cut · 15 seconds](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-gameplay.mp4) | Combat and battlefield views. |
+| [▶ Superweapons cut · 18 seconds](https://github.com/everettjf/relaysunder/releases/download/v0.1.0/RelaySunder-0.1.0-superweapons.mp4) | Four superweapon effects and a warhead strike from native game captures. |
+
+The MP4 files are [v0.1.0 Release attachments](https://github.com/everettjf/relaysunder/releases/tag/v0.1.0); they are not stored in Git.
 
 Version **0.1.0** is the RelaySunder public preview ([release notes](docs/RELEASE_NOTES_0.1.0.md), [manual test checklist](docs/PREVIEW_MANUAL_TEST.md)). Human play acceptance, another clean Mac, Intel support, Developer ID signing and notarization remain open for a broader 1.0 release; see [docs/RELEASE.md](docs/RELEASE.md) and [TODO.md](TODO.md). Validation results are indexed in [docs/EVIDENCE_INDEX.md](docs/EVIDENCE_INDEX.md).
 
