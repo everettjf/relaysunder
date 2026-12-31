@@ -360,7 +360,7 @@ Flags: 379.
 | `--timestamp` | `tools/sign_and_notarize_macos.py` | not described in prose yet |
 | `--traffic-match-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs` | not described in prose yet |
 | `--traffic-only` | `Scripts/Diagnostics/Tests/Tests.cs` | not described in prose yet |
-| `--trailer-frames` | `Scripts/Diagnostics/Audits/NukeCapture.cs` | not described in prose yet |
+| `--trailer-frames` | `Scripts/Diagnostics/Audits/NukeCapture.cs`, `Scripts/Diagnostics/Audits/SuperweaponAudit.cs` | not described in prose yet |
 | `--tutorial-flow-audit` | `Scripts/Diagnostics/StartupDiagnostics.cs`, `tools/verify_release.py` | | --tutorial-flow-audit | all current map/faction guided-training cases through the real handlers | |
 | `--type` | `tools/check_macos_release.py` | not described in prose yet |
 | `--ui-capture` | `Scripts/Diagnostics/StartupDiagnostics.cs` | --ui-capture renders the real interface in each state the player meets and saves one capture per state, so a |
