@@ -50,7 +50,7 @@ def inspect(app):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", type=pathlib.Path, default=pathlib.Path("dist/Orbiraze.app"))
+    parser.add_argument("--app", type=pathlib.Path, default=pathlib.Path("dist/Orbifract.app"))
     parser.add_argument("--report", type=pathlib.Path, default=pathlib.Path(".build-cache/macos-release-preflight.json"))
     args = parser.parse_args()
     report = inspect(args.app.resolve())

@@ -19,14 +19,14 @@
 python3 tools/verify_macos_store.py
 ```
 
-默认导出 `dist/mac-app-store/Orbiraze.app`，使用独立 `local.ra7.orbiraze.storetest` 标识、App Sandbox 和 ad-hoc 测试签名，排除诊断代码。此包不能提交商店。脚本复制最小源码工程到临时目录并在那里注入导出设置，保留原工程配置；导出日志和源码身份记录在输出目录。许可声明嵌入 `Licenses` 资源。
+默认导出 `dist/mac-app-store/Orbifract.app`，使用独立 `local.ra7.orbiraze.storetest` 标识、App Sandbox 和 ad-hoc 测试签名，排除诊断代码。此包不能提交商店。脚本复制最小源码工程到临时目录并在那里注入导出设置，保留原工程配置；导出日志和源码身份记录在输出目录。许可声明嵌入 `Licenses` 资源。
 
 本地审计才使用 `--diagnostics`：包含 `--mac-store-audit` 容器写入、容器外拒绝、备份恢复、渠道功能和 AI 授权检查；`--store-file-panel` 在此审计中打开真实原生保存面板，选择一个测试文件后验证保存和再次覆盖；`--store-network-probe` 连接 **127.0.0.1:18379** 的测试服务验证出站网络（`/api/tags` 返回 audit 模型，`/api/chat` 返回两个 3×4 对称水域编辑操作），不使用真实密钥。这些参数不包含在默认生产导出中。
 
 ```sh
 ./export-mac-app-store.command --diagnostics
-./dist/mac-app-store/Orbiraze.app/Contents/MacOS/Orbiraze -- --mac-store-audit
-./dist/mac-app-store/Orbiraze.app/Contents/MacOS/Orbiraze -- --mac-store-audit --store-file-panel
+./dist/mac-app-store/Orbifract.app/Contents/MacOS/Orbifract -- --mac-store-audit
+./dist/mac-app-store/Orbifract.app/Contents/MacOS/Orbifract -- --mac-store-audit --store-file-panel
 ```
 
 ## 正式候选包
@@ -42,7 +42,7 @@ python3 tools/verify_macos_store.py
   --version 0.1.0 --build-version 1
 ```
 
-正式路径先执行素材发布校验，再用 Godot 的 App Store 分发类型和 Xcode codesign/productbuild 生成 `dist/mac-app-store/Orbiraze.pkg`，检查 installer 签名。脚本不上传、不提交审核。`verify_macos_store.py --app <已展开的.app> --submission` 进一步拒绝 ad-hoc、缺少 profile/身份、禁用 library validation 的应用；这是静态检查，不是 Apple 审核结论。
+正式路径先执行素材发布校验，再用 Godot 的 App Store 分发类型和 Xcode codesign/productbuild 生成 `dist/mac-app-store/Orbifract.pkg`，检查 installer 签名。脚本不上传、不提交审核。`verify_macos_store.py --app <已展开的.app> --submission` 进一步拒绝 ad-hoc、缺少 profile/身份、禁用 library validation 的应用；这是静态检查，不是 Apple 审核结论。
 
 ## 提交前仍需完成
 

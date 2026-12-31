@@ -31,7 +31,7 @@ def run_game(command, **kwargs):
 
 
 root = pathlib.Path(__file__).resolve().parents[1]
-archive = root / 'dist/Orbiraze-macOS-local.zip'
+archive = root / 'dist/Orbifract-macOS-local.zip'
 expected = (root / 'dist/SHA256SUMS.txt').read_text().split()[0]
 with archive.open('rb') as stream:
     if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
@@ -43,9 +43,9 @@ with zipfile.ZipFile(archive) as package:
         path = pathlib.PurePosixPath(name)
         if path.is_absolute() or '..' in path.parts:
             raise SystemExit('Unsafe archive member')
-with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
+with tempfile.TemporaryDirectory(prefix='orbifract-verify-') as temporary:
     subprocess.run(['/usr/bin/ditto', '-x', '-k', str(archive), temporary], check=True)
-    stage = pathlib.Path(temporary) / 'OrbirazeLocal'
+    stage = pathlib.Path(temporary) / 'OrbifractLocal'
     # Runtime notices follow the architectures the build actually bundles (arm64 only for the local playtest).
     bundled = json.loads((stage / 'BUILD.json').read_text()).get('runtime_versions', {}) if (stage / 'BUILD.json').is_file() else {}
     if 'arm64' not in bundled:
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='orbiraze-verify-') as temporary:
     for name in ('LICENSE', 'THIRD_PARTY.md'):
         if not (stage / name).is_file() or (stage / name).read_bytes() != (root / name).read_bytes():
             raise SystemExit(f'Missing or stale license notice: {name}')
-    app = stage / 'Orbiraze.app'
+    app = stage / 'Orbifract.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     shipped_manifest = json.loads((stage / 'BUILD.json').read_text())
     if shipped_manifest.get('placeholder_assets') != 0:

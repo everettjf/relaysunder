@@ -5,7 +5,7 @@
 
 set -euo pipefail
 ra7_root="$(cd "$(dirname "$0")/.." && pwd)"
-ra7_binary="$ra7_root/dist/Orbiraze.app/Contents/MacOS/Orbiraze"
+ra7_binary="$ra7_root/dist/Orbifract.app/Contents/MacOS/Orbifract"
 ra7_output="${RA7_AUDIT_OUTPUT:-$ra7_root/.build-cache/native-audit-$(date +%Y%m%d-%H%M%S)}"
 if [[ ! -x "$ra7_binary" ]]; then
   echo "Export the macOS application before running this audit."

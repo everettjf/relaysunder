@@ -30,7 +30,7 @@ internal sealed class BattleHud(Label header)
             (int)status.Credits,status.Demand,status.Supply,status.MobileUnits,status.UnitLimit,
             suspended?Loc.T("PAUSED"):$"{(int)status.Time/60:00}:{(int)status.Time%60:00}",
             mapName,Difficulties.Get(status.Difficulty).Name,(int)Math.Max(0,status.CoreHealth)):
-            Loc.T("ORBIRAZE   /   BASE OPERATIONS");
+            Loc.T("ORBIFRACT   /   BASE OPERATIONS");
         Header.TooltipText=text;
         Header.Text=string.Join("\n",text.Split('\n')[0].Split("     "));
         readoutText=running?Header.Text:"";

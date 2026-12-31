@@ -72,7 +72,7 @@ def main():
         data = json.loads(IDENTITY.read_text())
         if data['source'] != source_snapshot(ROOT):
             raise SystemExit('Source changed during export; rerun from a stable worktree')
-        data['app_files'] = app_snapshot(ROOT / 'dist/Orbiraze.app')
+        data['app_files'] = app_snapshot(ROOT / 'dist/Orbifract.app')
         data['build_finished_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     IDENTITY.write_text(json.dumps(data, indent=2) + '\n')
 

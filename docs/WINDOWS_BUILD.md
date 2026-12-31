@@ -1,6 +1,6 @@
-# Orbiraze — Windows x64 build
+# Orbifract — Windows x64 build
 
-The Windows build is a self-contained Godot 4.7.2 .NET export. Extract the entire ZIP and run `Orbiraze.exe` with `Orbiraze.pck` and `data_RA7_windows_x86_64` beside it. The .NET runtime is included. Rules-only play works offline.
+The Windows build is a self-contained Godot 4.7.2 .NET export. Extract the entire ZIP and run `Orbifract.exe` with `Orbifract.pck` and `data_RA7_windows_x86_64` beside it. The .NET runtime is included. Rules-only play works offline.
 
 ## One-click source launch
 
@@ -18,12 +18,12 @@ Copy-Item (Join-Path $templates 'windows_debug_x86_64.exe') '.build-cache\window
 Copy-Item (Join-Path $templates 'windows_release_x86_64.exe') '.build-cache\windows\windows_release_x86_64.exe'
 dotnet build --nologo -c ExportRelease -p:EnableDiagnostics=false
 & $godot --headless --path . --editor --import --quit
-& $godot --headless --path . --export-release 'Windows Local Test' 'dist/windows/Orbiraze.exe'
+& $godot --headless --path . --export-release 'Windows Local Test' 'dist/windows/Orbifract.exe'
 python tools/package_windows.py
 python tools/verify_windows_archive.py
 ```
 
-The export directory must exist before calling Godot. The ZIP is `dist/Orbiraze-Windows-x64-local.zip`; `dist/SHA256SUMS-Windows.txt` records its checksum. On macOS, `./export-windows.command` cross-exports the same preset. A structural archive check cannot prove that the game runs on Windows. From an extracted production ZIP, run `verify_windows_runtime.ps1` for a headless startup and shutdown smoke test; its `-Diagnostics` mode is only for a separately built diagnostics-enabled export.
+The export directory must exist before calling Godot. The ZIP is `dist/Orbifract-Windows-x64-local.zip`; `dist/SHA256SUMS-Windows.txt` records its checksum. On macOS, `./export-windows.command` cross-exports the same preset. A structural archive check cannot prove that the game runs on Windows. From an extracted production ZIP, run `verify_windows_runtime.ps1` for a headless startup and shutdown smoke test; its `-Diagnostics` mode is only for a separately built diagnostics-enabled export.
 
 ## Windows validation
 

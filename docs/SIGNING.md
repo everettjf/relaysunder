@@ -32,7 +32,7 @@ what is missing, and `--dry-run` prints every command without running anything:
 
 ```
 # 1. Build and package exactly as the local flow does (this also runs the asset gate)
-godot --headless --path . --export-release "macOS Local Test" "dist/Orbiraze.app"
+godot --headless --path . --export-release "macOS Local Test" "dist/Orbifract.app"
 python3 tools/package_macos.py
 
 # 2. Sign inside-out with the hardened runtime and a timestamp, submit, staple, re-check

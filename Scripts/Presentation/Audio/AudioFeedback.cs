@@ -172,8 +172,8 @@ public partial class Main
     private void RequestQuit()
     {
         leaveForMenu=false;
-        quitDialog.Title=Loc.T("Quit Orbiraze");quitDialog.OkButtonText=Loc.T("Quit game");
-        OpenLeaveDialog(Loc.T(running&&!sim.Finished?"Quit the game? Unsaved match progress will be lost.":"Quit Orbiraze?"));
+        quitDialog.Title=Loc.T("Quit Orbifract");quitDialog.OkButtonText=Loc.T("Quit game");
+        OpenLeaveDialog(Loc.T(running&&!sim.Finished?"Quit the game? Unsaved match progress will be lost.":"Quit Orbifract?"));
     }
     private void RequestMainMenu()
     {
@@ -461,7 +461,7 @@ public partial class Main
     {
         GetTree().AutoAcceptQuit=false;
         GetWindow().CloseRequested+=HandleSystemQuit;systemQuitConnected=true;
-        quitDialog=new ConfirmationDialog{Title=Loc.T("Quit Orbiraze"),OkButtonText=Loc.T("Quit game"),CancelButtonText=Loc.T("Keep playing"),Exclusive=true};
+        quitDialog=new ConfirmationDialog{Title=Loc.T("Quit Orbifract"),OkButtonText=Loc.T("Quit game"),CancelButtonText=Loc.T("Keep playing"),Exclusive=true};
         AddChild(quitDialog);
         quitDialog.Theme=CreateDialogTheme();
         quitDialog.DialogAutowrap=true;

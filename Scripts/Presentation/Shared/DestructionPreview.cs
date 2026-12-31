@@ -10,7 +10,7 @@ namespace SignalFront;
 public sealed partial class DestructionPreview : Node2D
 {
     private float clock;private bool paused;
-    public override void _Ready()=>DisplayServer.WindowSetTitle("Orbiraze / Destruction preview");
+    public override void _Ready()=>DisplayServer.WindowSetTitle("Orbifract / Destruction preview");
     public override void _Process(double delta){if(!paused)clock+=(float)delta;QueueRedraw();}
     public override void _UnhandledInput(InputEvent input)
     {

@@ -58,7 +58,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--store', action='store_true', help='Create a signed App Store pkg; requires all signing inputs')
     p.add_argument('--diagnostics', action='store_true', help='Include sandbox audit in local candidate only')
-    p.add_argument('--bundle-id', default='local.ra7.orbiraze.storetest')
+    p.add_argument('--bundle-id', default='local.ra7.orbifract.storetest')
     p.add_argument('--team-id', default='')
     p.add_argument('--identity', default='')
     p.add_argument('--installer-identity', default='')
@@ -113,7 +113,7 @@ def main():
             raise RuntimeError('Godot 4.7.2 .NET is required')
         run([args.godot, '--headless', '--path', stage, '--editor', '--import', '--quit'], stage, env, log)
         run(['dotnet', 'build', '--nologo', '-c', 'ExportRelease', '-p:EnableDiagnostics=' + env['EnableDiagnostics']], stage, env, log)
-        product = stage / ('Orbiraze.pkg' if args.store else 'Orbiraze.app')
+        product = stage / ('Orbifract.pkg' if args.store else 'Orbifract.app')
         run([args.godot, '--headless', '--path', stage, '--export-release', 'Store Candidate', product], stage, env, log)
         if args.store:
             run(['pkgutil', '--check-signature', product], stage, env, log)

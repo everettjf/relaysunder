@@ -1,6 +1,12 @@
-# Release gate — Orbiraze 1.0
+# Release gate — Orbifract 1.0
 
-This is a release objective, not a relabeling of the prototype. Completion requires evidence for every gate. macOS is the current delivery priority; Windows work is deferred per the user's September 9 direction (see MACOS_PRIORITY.md). Steam distribution remains part of the intended delivery scope. Local packaging alone does not close those gates. Do not publish/upload without an explicit destination request.
+This is a 1.0 release objective, not a relabeling of the prototype. Completion requires evidence for every gate. The 2026-12-26 request authorizes a public GitHub source release and macOS and Windows previews; it supersedes the earlier Windows deferral for this preview. Steam distribution remains part of the intended 1.0 scope. Local packaging alone does not close those gates.
+
+## Orbifract 0.21.0 public preview preparation
+
+The owner requested public GitHub source and separate macOS and Windows preview downloads on 2026-12-26. The public title changes from Orbiraze／诸星裂境 to Orbifract／星环裂境; the old name remains in historical reports and data migration. The [name screen](GAME_NAME_REVIEW_2026-12-26.md) is preliminary. GPL-3.0-only continues to cover project code, with the existing separate content terms.
+
+The macOS candidate must be rebuilt from the committed rename, checked outside the repository and described as an Apple silicon preview with ad-hoc signing and no notarization. The Windows cross-export and archive checks on macOS establish structure only; native Windows launch, import, UI and game checks must be recorded on Windows before calling that package Windows-verified. Neither preview closes the 1.0 gates below.
 
 ## Distributing builds of the GPL-licensed code
 

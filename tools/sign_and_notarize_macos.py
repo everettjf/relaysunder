@@ -49,7 +49,7 @@ def signable_files(app):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--app", type=pathlib.Path, default=pathlib.Path("dist/Orbiraze.app"))
+    parser.add_argument("--app", type=pathlib.Path, default=pathlib.Path("dist/Orbifract.app"))
     parser.add_argument("--identity", default=os.environ.get("DEVELOPER_ID_APPLICATION", ""))
     parser.add_argument("--profile", default=os.environ.get("NOTARY_PROFILE", "signal-front-notary"))
     parser.add_argument("--dry-run", action="store_true", help="print the commands without running them")
@@ -59,7 +59,7 @@ def main():
     if not (app / "Contents/Info.plist").is_file():
         raise SystemExit(
             f"No app bundle at {app}. Export and package one first:\n"
-            "  godot --headless --path . --export-release \"macOS Local Test\" \"dist/Orbiraze.app\"\n"
+            "  godot --headless --path . --export-release \"macOS Local Test\" \"dist/Orbifract.app\"\n"
             "  python3 tools/package_macos.py"
         )
     if not args.identity:
@@ -95,7 +95,7 @@ def main():
         run(sign_command + [target])
     run(sign_command + [app])
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", app])
-    archive = pathlib.Path("dist/Orbiraze-macOS-notarize.zip")
+    archive = pathlib.Path("dist/Orbifract-macOS-notarize.zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
     run(["/usr/bin/ditto", "-c", "-k", "--keepParent", app, archive])
     run(["/usr/bin/xcrun", "notarytool", "submit", archive, "--keychain-profile", args.profile, "--wait"])

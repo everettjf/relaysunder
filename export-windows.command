@@ -33,12 +33,12 @@ if output.is_symlink(): raise SystemExit('Refusing a symlink export directory')
 if output.exists(): output.rename(pathlib.Path('.build-cache')/('windows-previous-'+uuid.uuid4().hex))
 output.mkdir(parents=True)
 PY_STAGE
-"$ra7_engine" --headless --path . --export-release 'Windows Local Test' 'dist/windows/Orbiraze.exe' > .build-cache/windows-export.log 2>&1
+"$ra7_engine" --headless --path . --export-release 'Windows Local Test' 'dist/windows/Orbifract.exe' > .build-cache/windows-export.log 2>&1
 python3 - <<'PY'
 import pathlib
 log=pathlib.Path('.build-cache/windows-export.log').read_text()
 if 'ERROR:' in log: raise SystemExit(log[-10000:])
-if not pathlib.Path('dist/windows/Orbiraze.exe').is_file(): raise SystemExit('Missing executable')
+if not pathlib.Path('dist/windows/Orbifract.exe').is_file(): raise SystemExit('Missing executable')
 print('Windows export produced. Native Windows runtime validation still required.')
 PY
 python3 tools/package_windows.py

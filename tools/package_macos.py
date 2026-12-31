@@ -18,14 +18,14 @@ from build_identity import verified_identity
 
 root = pathlib.Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable, str(root / 'tools/verify_asset_inventory.py'), '--release'], check=True)
-app = root / 'dist/Orbiraze.app'
-archive = root / 'dist/Orbiraze-macOS-local.zip'
+app = root / 'dist/Orbifract.app'
+archive = root / 'dist/Orbifract-macOS-local.zip'
 identity = verified_identity(app)
 with (app / 'Contents/Info.plist').open('rb') as source:
     info = plistlib.load(source)
 packages = pathlib.Path(os.environ.get('NUGET_PACKAGES', str(pathlib.Path.home() / '.nuget/packages')))
 with tempfile.TemporaryDirectory(prefix='package-', dir=root / '.build-cache') as temporary:
-    stage = pathlib.Path(temporary) / 'OrbirazeLocal'
+    stage = pathlib.Path(temporary) / 'OrbifractLocal'
     stage.mkdir()
     subprocess.run(['/usr/bin/ditto', str(app), str(stage / app.name)], check=True)
     verified_identity(stage / app.name)

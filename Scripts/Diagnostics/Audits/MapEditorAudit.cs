@@ -93,10 +93,10 @@ public partial class Main
                     string originalIni=File.ReadAllText(source);
                     ulong importedHash=editor.Session.Document.ContentHash();
                     Press("Save");await Settle();
-                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbiraze destination");
+                    Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.SaveFile,"RA2 draft Save chooses an Orbifract destination");
                     picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);
                     Check(CustomMapStore.Read(importedMap).ContentHash()==editor.Session.Document.ContentHash()&&
-                        File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbiraze map and preserves the source");
+                        File.ReadAllText(source)==originalIni,"RA2 draft saves as an Orbifract map and preserves the source");
                     picker.Hide();Press("Open");await Settle();
                     Check(picker.Visible&&picker.FileMode==FileDialog.FileModeEnum.OpenFile,"Open chooses a saved map");
                     picker.EmitSignal(FileDialog.SignalName.FileSelected,importedMap);picker.Hide();await Settle();

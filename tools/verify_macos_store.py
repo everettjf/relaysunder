@@ -35,7 +35,7 @@ def inspect(app, submission=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--app',type=pathlib.Path,default=pathlib.Path('dist/mac-app-store/Orbiraze.app'))
+    p.add_argument('--app',type=pathlib.Path,default=pathlib.Path('dist/mac-app-store/Orbifract.app'))
     p.add_argument('--submission',action='store_true')
     args=p.parse_args()
     report=inspect(args.app,args.submission)

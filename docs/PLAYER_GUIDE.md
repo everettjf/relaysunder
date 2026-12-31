@@ -1,4 +1,4 @@
-# Playing Orbiraze
+# Playing Orbifract
 
 Controls, battle systems, factions and model-player setup. For current release status, see [TODO](../TODO.md).
 
@@ -20,7 +20,7 @@ During a player-controlled match, press `/`, finish typing `/money`, and press E
 
 Modern faction tanks now use offline-rendered hull and turret direction atlases, with independent aiming, ownership stripes and recoil. `--legacy-tank-art` restores the previous renderer for comparison. `--faction-tank-audit` captures all three factions and headings; add `--tank-atlas-benchmark` for the frozen 384-tank ABBA draw comparison. See [the tank atlas pipeline](../Assets/Factions/TANK_ATLAS_PIPELINE.md). Full battle performance remains below the release target. `--faction-art-load-audit` checks runtime resource loading, including from an exported PCK.
 
-The source now builds and runs under the Orbiraze name. With the official Godot 4.7.2 .NET export templates, `./export-macos.command` creates the local `dist/Orbiraze.app` and `dist/Orbiraze-macOS-local.zip` (both excluded from Git). See [local build instructions](../docs/LOCAL_BUILD.md). This is version 0.1.0 for testing; release gates remain incomplete.
+The source now builds and runs under the Orbifract name. With the official Godot 4.7.2 .NET export templates, `./export-macos.command` creates the local `dist/Orbifract.app` and `dist/Orbifract-macOS-local.zip` (both excluded from Git). See [local build instructions](../docs/LOCAL_BUILD.md). This is version 0.1.0 for testing; release gates remain incomplete.
 
 New players can choose **GUIDED TRAINING / Start here**. Eleven event-driven steps teach selection, movement, power, refinery delivery, infantry and tank production, relay capture and delegating a selected unit to real local AI. Enemy mobile units and economic development are disabled in this practice session; normal player economics remain active. Model decisions are withheld during the first ten manual lessons and enabled for the final delegation lesson. Training cannot overwrite a skirmish save, and Main menu exits it.
 
@@ -151,7 +151,7 @@ the row nearest the playhead stays highlighted, so finding a moment in a long ma
 reading marks on the timeline. Inside that list `F` cycles the kind of order (move, attack, build and
 recruit, other orders), `U` cycles by unit, the up and down keys select a row and Enter jumps to it, with the
 selection and the playhead highlight kept visually distinct. The replay list can **export** a
-recording to `Desktop/Orbiraze replays` (opening the folder) or **copy its details**, including the file
+recording to `Desktop/Orbifract replays` (opening the folder) or **copy its details**, including the file
 checksum, to the clipboard, and `D` during playback writes a **diagnostics bundle** — the divergent tick with
 both hashes, the orders around it and a snapshot of both teams and every living unit — which is also written
 automatically if a replay ever stops reproducing its recording. Every recording carries a checksum of its own

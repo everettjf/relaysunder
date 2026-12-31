@@ -68,14 +68,14 @@ fi
 python3 tools/build_pick_masks.py --check
 python3 tools/build_identity.py begin
 dotnet build --nologo
-"$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Orbiraze.app' > .build-cache/export.log 2>&1
+"$ra7_engine" --headless --path . --export-release 'macOS Local Test' 'dist/Orbifract.app' > .build-cache/export.log 2>&1
 python3 - <<'PY_CHECK'
 import pathlib, plistlib, subprocess, tempfile
 log=pathlib.Path('.build-cache/export.log').read_text()
 if 'ERROR:' in log:
     print(log[-10000:])
     raise SystemExit('Godot reported export errors; no package produced.')
-app=pathlib.Path('dist/Orbiraze.app').resolve()
+app=pathlib.Path('dist/Orbifract.app').resolve()
 if not list(app.rglob('RA7.dll')):
     raise SystemExit('Export did not contain the game assembly.')
 with (app/'Contents/Info.plist').open('rb') as stream:
@@ -88,7 +88,7 @@ if result.returncode or 'TESTS_OK' not in result.stdout or 'ERROR:' in result.st
     raise SystemExit(f'Exported game failed its standalone self-test (exit {result.returncode}).')
 print(result.stdout.splitlines()[-1])
 PY_CHECK
-/usr/bin/codesign --verify --deep --strict 'dist/Orbiraze.app'
+/usr/bin/codesign --verify --deep --strict 'dist/Orbifract.app'
 python3 tools/build_identity.py seal
 python3 tools/package_macos.py
 echo 'Local build ready in dist. This is not a notarized public release.'

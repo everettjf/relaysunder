@@ -179,7 +179,7 @@ public partial class MapEditorView : PanelContainer
             Directory.CreateDirectory(Root);
             files.FileMode=save?FileDialog.FileModeEnum.SaveFile:FileDialog.FileModeEnum.OpenFile;
             files.Title=T(save?"Save":"Open");
-            files.Filters=new[]{"*.orbmap ; "+T("Orbiraze map")};
+            files.Filters=new[]{"*.orbmap ; "+T("Orbifract map")};
             files.CurrentDir=Root;
             files.CurrentFile=save?Session.Document.Id+".orbmap":"";
             files.PopupCenteredRatio(.8f);

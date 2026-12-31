@@ -1,4 +1,4 @@
-# Orbiraze project assets
+# Orbifract project assets
 
 The GPL-3.0-only grant for game code includes the procedural drawing code and shaders. Standalone images, font files, recordings, branding and map data remain subject to their respective content terms in the root LICENSE and THIRD_PARTY.md.
 

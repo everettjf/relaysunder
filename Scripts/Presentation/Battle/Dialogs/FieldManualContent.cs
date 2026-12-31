@@ -131,7 +131,7 @@ The storm conduit is a superweapon building: it needs a vehicle factory, draws 1
 [b]SIGNAL STORM[/b]
 Resonance requires a powered Signal Spire, a vehicle factory and 150 power. The spire costs $1300 and charges for 270 seconds. Press V and mark visible terrain. After three seconds of warning, hostile armed ground units within six tiles recover their weapons at quarter speed for fourteen seconds. They can still move and obey orders. Leave the marked area, cut power or destroy the spire to counter it; aircraft, buildings and unarmed harvesters are unaffected. Signal Suppression from R is weaker and shorter; overlapping signals do not multiply the slowdown.",
         @"[b]ABOUT[/b]
-Orbiraze is an independent project: Command & Conquer and Red Alert are trademarks of Electronic Arts Inc., no EA game data is included, and this project is not affiliated with or endorsed by EA. Its own artwork, sound and maps were created for it.
+Orbifract is an independent project: Command & Conquer and Red Alert are trademarks of Electronic Arts Inc., no EA game data is included, and this project is not affiliated with or endorsed by EA. Its own artwork, sound and maps were created for it.
 
 [b]LOCAL RULES AND OPTIONAL MODEL[/b]
 Rules-only mode works offline. Rules handle local reactions, role-specific behavior and Tactical emergencies. Jev can control an AI seat; macOS also supports Laya. A model is not required to play.

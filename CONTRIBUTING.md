@@ -1,6 +1,6 @@
 # How to contribute · 参与开发
 
-欢迎通过修复问题、完善规则测试、改进界面、翻译和文档参与 Orbiraze。先从 [README](README.md) 运行项目，再按 [源码学习指南](docs/development/CODE_GUIDE.md) 找到相关层；[逐文件索引](docs/development/SOURCE_INDEX.md) 说明每个源码文件的职责和阅读入口。[AGENTS.md](AGENTS.md) 是自动化协作者的仓库约定。
+欢迎通过修复问题、完善规则测试、改进界面、翻译和文档参与 Orbifract。先从 [README](README.md) 运行项目，再按 [源码学习指南](docs/development/CODE_GUIDE.md) 找到相关层；[逐文件索引](docs/development/SOURCE_INDEX.md) 说明每个源码文件的职责和阅读入口。[AGENTS.md](AGENTS.md) 是自动化协作者的仓库约定。
 
 ## 贡献授权
 
